@@ -958,6 +958,10 @@
     return navigator.standalone === true;
   }
 
+  function installMode(){
+    return isIOS() ? 'ios' : (isAndroid() ? (isSamsung() ? 'samsung' : 'android') : 'desktop');
+  }
+
   function intentUrl(){
     var rest = location.search + location.hash;
     return 'intent://hhauz-schedule.vercel.app/' + rest + '#Intent;scheme=https;package=com.android.chrome;end';
@@ -1053,7 +1057,7 @@
 
   async function doInstall(){
     if (!deferredPrompt){
-      openInstallHelp(isIOS() ? 'ios' : (isSamsung() ? 'samsung' : 'android'));
+      openInstallHelp(installMode());
       return;
     }
     var ev = deferredPrompt;
@@ -1071,7 +1075,7 @@
       }
     } catch(e){
       deferredPrompt = null;
-      openInstallHelp(isIOS() ? 'ios' : 'android');
+      openInstallHelp(installMode());
     }
   }
 
@@ -1100,6 +1104,14 @@
         ['\'현재 페이지 추가\' → \'홈 화면\'', '목록에서 <em>현재 페이지 추가</em>를 눌러 <em>홈 화면</em>을 선택합니다.']
       ],
       hint: '크롬에서 열면 <b>앱 설치</b>로 더 깔끔하게 설치할 수 있어요.'
+    },
+    desktop: {
+      desc: 'PC 크롬에서는 주소창의 설치 아이콘으로 바로 앱처럼 설치할 수 있어요.',
+      steps: [
+        ['주소창 오른쪽 설치 아이콘', '크롬 주소창 오른쪽의 <em>설치</em> 아이콘(모니터에 화살표가 있는 모양)을 누릅니다.'],
+        ['설치 선택', '뜨는 창에서 <em>설치</em>를 누르면 별도 창의 앱으로 열립니다.']
+      ],
+      hint: '아이콘이 없다면 주소창 옆 <b>⋮ → 저장 및 공유 → 바로가기 만들기</b>로도 만들 수 있어요.'
     },
     android: {
       desc: '크롬 오른쪽 위 메뉴에서 한 번만 누르면 설치돼요.',
@@ -2318,7 +2330,7 @@
         break;
       case 'share-site': shareSite(); break;
       case 'install': doInstall(); break;
-      case 'install-help': openInstallHelp(isIOS() ? 'ios' : (isSamsung() ? 'samsung' : 'android')); break;
+      case 'install-help': openInstallHelp(installMode()); break;
       case 'dismiss-install': installBannerOff(); break;
       case 'open-external': openExternalBrowser(); break;
       case 'dismiss-inapp': dismissInApp(); break;
