@@ -1,2 +1,21 @@
 User-agent: *
 Disallow: /
+
+# 링크 미리보기(카톡·문자·메신저) 수집기는 OG 카드 확인을 위해 허용
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: kakaotalk-scrap
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: Slackbot
+Allow: /
+
+User-agent: TelegramBot
+Allow: /
+
+User-agent: Discordbot
+Allow: /
