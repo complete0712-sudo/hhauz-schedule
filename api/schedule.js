@@ -7,7 +7,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { put, list, del } from '@vercel/blob';
 
-const STATE_PATH = 'schedule/state.json';
+/* 예전 단일 파일(schedule/state.json)도 같은 prefix로 읽혀 자동으로 이어진다. */
+const STATE_PREFIX = 'schedule/state';
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 90;
 const DEFAULT_PIN = '0000';
 
@@ -361,38 +362,61 @@ function normalizeDoc(raw) {
 }
 
 /* 같은 pathname에 여러 버전이 남아 list()에 함께 나올 수 있다 — 가장 최근 업로드본을 고른다. */
+function sortNewest(blobs) {
+  return (blobs || []).slice().sort((a, b) => String(b.uploadedAt || '').localeCompare(String(a.uploadedAt || '')));
+}
+
 function latestBlob(blobs, pathname) {
   const matches = (blobs || []).filter((b) => b && b.pathname === pathname);
   if (!matches.length) return null;
-  matches.sort((a, b) => String(b.uploadedAt || '').localeCompare(String(a.uploadedAt || '')));
-  return matches[0];
+  return sortNewest(matches)[0];
 }
 
+/*
+ * 상태는 저장마다 새 pathname(state-<rev>-<ts>.json)에 쓴다.
+ * Blob CDN이 pathname 기준으로 캐시해 덮어쓴 직후 읽으면 이전 내용이 돌아오기 때문이다.
+ * 읽기는 목록에서 가장 최근 것부터 시도하고, 오래된 버전은 몇 개만 남기고 정리한다.
+ */
 async function readDoc() {
-  const found = await list({ prefix: STATE_PATH, limit: 20 });
-  const blob = latestBlob(found.blobs, STATE_PATH);
-  if (blob) {
-    const res = await fetch(blob.url + '?t=' + Date.now(), { cache: 'no-store' });
-    if (res.ok) {
+  const found = await list({ prefix: STATE_PREFIX, limit: 50 });
+  const candidates = sortNewest(found.blobs);
+  for (const b of candidates.slice(0, 5)) {
+    try {
+      const res = await fetch(b.url + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) continue;
       const parsed = normalizeDoc(await res.json());
       if (parsed) return parsed;
-    }
+    } catch (e) {}
+  }
+  if (candidates.length) {
+    /* 파일은 있는데 읽지 못한 상황 — 빈 상태로 새로 쓰지 않고 오류로 알린다. */
+    throw new Error('저장된 공정표를 읽지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
   }
   const seeded = seedDoc();
   await writeDoc(seeded, true);
   return seeded;
 }
 
+async function pruneStates(keep) {
+  try {
+    const found = await list({ prefix: STATE_PREFIX, limit: 50 });
+    const all = sortNewest(found.blobs);
+    for (const b of all.slice(keep || 4)) await del(b.url);
+  } catch (e) {}
+}
+
 async function writeDoc(doc, keepRev) {
   if (!keepRev) doc.rev = (doc.rev || 0) + 1;
   doc.updatedAt = nowIso();
-  await put(STATE_PATH, JSON.stringify(doc), {
+  const path = STATE_PREFIX + '-' + String(doc.rev).padStart(6, '0') + '-' + Date.now().toString(36) + '.json';
+  await put(path, JSON.stringify(doc), {
     access: 'public',
     contentType: 'application/json; charset=utf-8',
     addRandomSuffix: false,
     allowOverwrite: true,
     cacheControlMaxAge: 0
   });
+  await pruneStates(4);
 }
 
 function fileIds(doc) {

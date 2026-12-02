@@ -2112,11 +2112,11 @@
       if (okToast) toast('정산 정보를 저장했어요');
     } catch(err){
       failed = true;
-      if (err.code === 'notfound' && !form.__retried){
-        /* 현장을 막 만들었을 때 Blob CDN 반영 지연으로 잠깐 404가 날 수 있다 — 한 번 더 시도. */
-        form.__retried = true;
+      if (err.code === 'notfound' && (form.__retries || 0) < 3){
+        /* 현장을 막 만들었거나 직전 저장이 반영되기 전에는 잠깐 404가 날 수 있다 — 몇 번 더 시도. */
+        form.__retries = (form.__retries || 0) + 1;
         setPayStatus('잠시 후 다시 저장…', true);
-        setTimeout(function(){ savePaymentsForm(form, okToast); }, 1600);
+        setTimeout(function(){ savePaymentsForm(form, okToast); }, 1800);
         return;
       }
       setPayStatus('저장 실패', false);
