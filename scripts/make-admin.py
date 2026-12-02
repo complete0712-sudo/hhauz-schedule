@@ -22,7 +22,7 @@ HEAD_REPLACEMENTS = [
     ),
     (
         '<meta name="description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">',
-        '<meta name="description" content="전체 현장 일정 등록 · 수정 · 마감사진 관리 (관리자 전용)">',
+        '<meta name="description" content="전체 현장 일정 등록 · 수정 · 정산·계약서 관리 (관리자 전용)">',
     ),
     (
         '<meta property="og:site_name" content="하우즈 현장공정표">',
@@ -34,7 +34,7 @@ HEAD_REPLACEMENTS = [
     ),
     (
         '<meta property="og:description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">',
-        '<meta property="og:description" content="전체 현장 일정 등록 · 수정 · 마감사진 관리 (관리자 전용)">',
+        '<meta property="og:description" content="전체 현장 일정 등록 · 수정 · 정산·계약서 관리 (관리자 전용)">',
     ),
     (
         '<meta property="og:url" content="https://hhauz-schedule.vercel.app/">',
@@ -58,7 +58,7 @@ HEAD_REPLACEMENTS = [
     ),
     (
         '<meta name="twitter:description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">',
-        '<meta name="twitter:description" content="전체 현장 일정 등록 · 수정 · 마감사진 관리 (관리자 전용)">',
+        '<meta name="twitter:description" content="전체 현장 일정 등록 · 수정 · 정산·계약서 관리 (관리자 전용)">',
     ),
     (
         '<meta name="twitter:image" content="https://hhauz-schedule.vercel.app/og-card.png">',

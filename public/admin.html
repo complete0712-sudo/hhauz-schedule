@@ -7,11 +7,11 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>현장공정표 (관리자용) · 하우즈</title>
-<meta name="description" content="전체 현장 일정 등록 · 수정 · 마감사진 관리 (관리자 전용)">
+<meta name="description" content="전체 현장 일정 등록 · 수정 · 정산·계약서 관리 (관리자 전용)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="하우즈 현장공정표 (관리자용)">
 <meta property="og:title" content="하우즈 현장공정표 (관리자용)">
-<meta property="og:description" content="전체 현장 일정 등록 · 수정 · 마감사진 관리 (관리자 전용)">
+<meta property="og:description" content="전체 현장 일정 등록 · 수정 · 정산·계약서 관리 (관리자 전용)">
 <meta property="og:url" content="https://hhauz-schedule.vercel.app/admin">
 <meta property="og:image" content="https://hhauz-schedule.vercel.app/og-card-admin.png">
 <meta property="og:image:secure_url" content="https://hhauz-schedule.vercel.app/og-card-admin.png">
@@ -22,7 +22,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="하우즈 현장공정표 (관리자용)">
-<meta name="twitter:description" content="전체 현장 일정 등록 · 수정 · 마감사진 관리 (관리자 전용)">
+<meta name="twitter:description" content="전체 현장 일정 등록 · 수정 · 정산·계약서 관리 (관리자 전용)">
 <meta name="twitter:image" content="https://hhauz-schedule.vercel.app/og-card-admin.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -458,6 +458,11 @@
   .dv-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
   .dv-actions a{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 14px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-size:12.5px;font-weight:750;text-decoration:none}
   .dv-actions a[hidden]{display:none}
+
+  @media (max-width:380px){
+    .paygrid{grid-template-columns:minmax(0,1fr)}
+    .paysum b{font-size:13.5px}
+  }
 
   /* ---------- lightbox ---------- */
   .lightbox{z-index:200;background:rgba(12,11,9,.94);align-items:center;justify-content:center;cursor:zoom-out}
@@ -2680,8 +2685,8 @@
     var hint = document.getElementById('loginHint');
     if (hint){
       hint.innerHTML = state.pinIsDefault
-        ? '처음 설정 그대로면 PIN은 <b>0000</b>입니다. 운영 전에 Netlify 환경변수 <b>EDIT_PIN</b>으로 바꿔 주세요.'
-        : 'PIN은 Netlify 환경변수 <b>EDIT_PIN</b>에 설정된 값입니다.';
+        ? '처음 설정 그대로면 PIN은 <b>0000</b>입니다. 운영 전에 Vercel 환경변수 <b>EDIT_PIN</b>으로 바꿔 주세요.'
+        : 'PIN은 Vercel 환경변수 <b>EDIT_PIN</b>에 설정된 값입니다.';
     }
     var overlay = document.getElementById('loginOverlay');
     if (overlay) overlay.hidden = false;

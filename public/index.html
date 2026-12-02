@@ -459,6 +459,11 @@
   .dv-actions a{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 14px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-size:12.5px;font-weight:750;text-decoration:none}
   .dv-actions a[hidden]{display:none}
 
+  @media (max-width:380px){
+    .paygrid{grid-template-columns:minmax(0,1fr)}
+    .paysum b{font-size:13.5px}
+  }
+
   /* ---------- lightbox ---------- */
   .lightbox{z-index:200;background:rgba(12,11,9,.94);align-items:center;justify-content:center;cursor:zoom-out}
   .lb-img{max-width:96vw;max-height:82vh;max-height:82dvh;object-fit:contain;border-radius:4px;display:block;cursor:default}
@@ -2680,8 +2685,8 @@
     var hint = document.getElementById('loginHint');
     if (hint){
       hint.innerHTML = state.pinIsDefault
-        ? '처음 설정 그대로면 PIN은 <b>0000</b>입니다. 운영 전에 Netlify 환경변수 <b>EDIT_PIN</b>으로 바꿔 주세요.'
-        : 'PIN은 Netlify 환경변수 <b>EDIT_PIN</b>에 설정된 값입니다.';
+        ? '처음 설정 그대로면 PIN은 <b>0000</b>입니다. 운영 전에 Vercel 환경변수 <b>EDIT_PIN</b>으로 바꿔 주세요.'
+        : 'PIN은 Vercel 환경변수 <b>EDIT_PIN</b>에 설정된 값입니다.';
     }
     var overlay = document.getElementById('loginOverlay');
     if (overlay) overlay.hidden = false;
