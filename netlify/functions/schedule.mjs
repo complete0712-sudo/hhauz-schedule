@@ -23,7 +23,7 @@ const LIMITS = {
   memo: 500,
   sites: 40,
   tasks: 60,
-  photos: 4,
+  photos: 20,
   body: 300 * 1024
 };
 

@@ -45,7 +45,7 @@
   - `POST /api/photo` — `{"action":"upload","token":"...","data":"data:image/jpeg;base64,..."}` (또는 `Content-Type: image/*` 바이너리) → `{ ok, id }`
   - `GET /api/photo?id=...` — 이미지 바이너리 (장기 캐시, id는 추측 불가한 UUID)
   - `DELETE /api/photo?id=...` — `Authorization: Bearer <token>` 필요
-  - 공정 하나에 최대 4장. 사진을 공정/현장에서 떼어내면 Blobs에서도 정리됩니다.
+  - 공정 하나에 최대 20장. 사진을 공정/현장에서 떼어내면 Blobs에서도 정리됩니다.
   - 업로드 전 브라우저에서 **긴 변 1000px · JPEG 0.78**로 압축합니다(보통 150~400KB).
 
 로그인 실패는 IP 기준 10분에 8회까지로 제한합니다(함수 인스턴스 단위).

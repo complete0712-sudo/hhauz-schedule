@@ -1128,7 +1128,7 @@
     if (photos.length < 4){
       cells += '<button type="button" class="photo add" data-act="photo-add" data-id="' + esc(t.id) + '">+ 마감사진<br>첨부</button>';
     }
-    return '<div class="photos-label">마감사진 <em>' + photos.length + '/4</em></div>'
+    return '<div class="photos-label">마감사진 <em>' + photos.length + '/20</em></div>'
       + '<div class="photos">' + cells + '</div>';
   }
 
@@ -1194,10 +1194,10 @@
     var idx0 = findTask(list0, taskId);
     if (idx0 < 0) return;
     var have = (list0[idx0].photos || []).length;
-    var room = 4 - have;
-    if (room <= 0){ toast('사진은 공정당 4장까지예요'); return; }
+    var room = 20 - have;
+    if (room <= 0){ toast('사진은 공정당 20장까지예요'); return; }
     var pickedList = files.slice(0, room);
-    if (files.length > room) toast('4장까지만 저장돼요. 앞의 ' + room + '장만 올렸어요');
+    if (files.length > room) toast('20장까지만 저장돼요. 앞의 ' + room + '장만 올렸어요');
 
     state.photoBusy = true;
     state.saving++;
@@ -1223,7 +1223,7 @@
       var tasks = fresh ? loadTasks(fresh.id).slice() : [];
       var j = findTask(tasks, taskId);
       if (j >= 0){
-        var merged = (tasks[j].photos || []).concat(added).slice(0, 4);
+        var merged = (tasks[j].photos || []).concat(added).slice(0, 20);
         tasks[j] = Object.assign({}, tasks[j], { photos: merged });
         await mutate({ action: 'save-tasks', siteId: fresh.id, tasks: tasks }, null);
         state.editingTask = taskId;
