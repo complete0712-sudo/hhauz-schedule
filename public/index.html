@@ -898,7 +898,7 @@
     var el = document.getElementById('chips');
     var wrap = document.getElementById('chipsWrap');
     if (!el || !wrap) return;
-    if (state.sites.length < 2){
+    if (!state.sites.length){
       el.innerHTML = '';
       wrap.hidden = true;
       return;
