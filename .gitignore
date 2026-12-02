@@ -1,0 +1,7 @@
+node_modules/
+.netlify/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
