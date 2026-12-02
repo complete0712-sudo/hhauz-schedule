@@ -306,7 +306,8 @@ async function writeDoc(doc, keepRev) {
     access: 'public',
     contentType: 'application/json; charset=utf-8',
     addRandomSuffix: false,
-    allowOverwrite: true
+    allowOverwrite: true,
+    cacheControlMaxAge: 0
   });
 }
 
