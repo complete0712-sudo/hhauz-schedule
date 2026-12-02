@@ -760,6 +760,7 @@
         id: s.id, name: s.name || '', pyeong: s.pyeong || '',
         start: s.start || '', end: s.end || '', sample: s.sample === true,
         hasViewPin: s.hasViewPin === true, locked: s.locked === true,
+        viewPin: typeof s.viewPin === 'string' ? s.viewPin : '',
         createdAt: s.createdAt || '', updatedAt: s.updatedAt || ''
       });
     }
@@ -1189,7 +1190,7 @@
   }
 
   function shareText(site){
-    var pin = sitePins()[site.id] || '';
+    var pin = site.viewPin || sitePins()[site.id] || '';
     var lines = [
       '[하우즈 현장공정표 앱]',
       '아래 링크를 눌러 우리 집 공사 일정과 마감사진을 확인하세요.',
@@ -2050,7 +2051,9 @@
       form.elements.start.value = site.start || todayStr();
       form.elements.end.value = site.end || addDays(todayStr(), 30);
       form.elements.viewPin.value = '';
-      form.elements.viewPin.placeholder = site.hasViewPin ? '새 동·호수 입력 시 변경 · 비워두면 기존 유지' : '예: 101동 1204호 (비워두면 아파트명만으로 열람)';
+      form.elements.viewPin.placeholder = site.hasViewPin
+        ? '현재: ' + (site.viewPin || '설정됨') + ' · 새 값 입력 시 변경 · 비워두면 유지'
+        : '예: 101동 1204호 (비워두면 아파트명만으로 열람)';
       if (clearRow) clearRow.hidden = !site.hasViewPin;
     } else {
       form.elements.name.value = '';

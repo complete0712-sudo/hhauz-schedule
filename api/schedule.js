@@ -381,6 +381,8 @@ function sanitizeSiteForClient(site, isEditor, siteTokens) {
     sample: site.sample,
     createdAt: site.createdAt,
     updatedAt: site.updatedAt,
+    /* 동·호수는 팀장(편집 토큰 보유)에게만 돌려준다. 고객 응답에는 포함하지 않는다. */
+    ...(isEditor ? { viewPin: site.viewPin || '' } : {}),
     tasks: site.tasks
   };
 }
