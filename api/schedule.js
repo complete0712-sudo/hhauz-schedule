@@ -1,0 +1,590 @@
+// 하우즈 현장공정표 — Vercel Serverless Function + Vercel Blob
+// GET  /api/schedule  : 전체 현장·공정 조회 (누구나, 읽기 전용)
+// POST /api/schedule  : action=login | session | create-site | update-site |
+//                       delete-site | save-tasks | toggle-task
+
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { put, list, del } from '@vercel/blob';
+
+const STATE_PATH = 'schedule/state.json';
+const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 90;
+const DEFAULT_PIN = '0000';
+
+const LIMITS = {
+  name: 80,
+  pyeong: 40,
+  assignee: 30,
+  memo: 500,
+  sites: 40,
+  tasks: 60,
+  photos: 20,
+  body: 300 * 1024
+};
+
+const STANDARD = [
+  ['철거', 2], ['설비·방수', 3], ['창호', 1], ['목공', 5], ['전기·조명', 2],
+  ['타일', 4], ['필름', 1], ['도배·도장', 3], ['마루', 1], ['가구·중문', 2], ['입주청소', 1]
+];
+
+function send(res, status, body) {
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  res.end(JSON.stringify(body));
+}
+
+function nowIso() { return new Date().toISOString(); }
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function kstToday() {
+  const d = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+}
+
+function addDays(dateStr, n) {
+  const p = String(dateStr).split('-').map(Number);
+  const d = new Date(Date.UTC(p[0], p[1] - 1, p[2] || 1));
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+}
+
+function daysBetween(a, b) {
+  const pa = String(a).split('-').map(Number);
+  const pb = String(b).split('-').map(Number);
+  const A = Date.UTC(pa[0], pa[1] - 1, pa[2] || 1);
+  const B = Date.UTC(pb[0], pb[1] - 1, pb[2] || 1);
+  return Math.round((B - A) / 86400000);
+}
+
+function cleanText(value, max) {
+  if (typeof value !== 'string') return '';
+  let s = value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  s = s.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  return s.slice(0, max);
+}
+
+function cleanDate(value) {
+  return (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) ? value : '';
+}
+
+function cleanId(value) {
+  return (typeof value === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(value)) ? value : '';
+}
+
+function cleanPhotoId(value) {
+  return (typeof value === 'string' && /^[0-9a-f-]{20,64}$/i.test(value)) ? value : '';
+}
+
+function cleanPhotoList(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (let i = 0; i < raw.length && out.length < LIMITS.photos; i++) {
+    const id = cleanPhotoId(raw[i]);
+    if (id && out.indexOf(id) < 0) out.push(id);
+  }
+  return out;
+}
+
+function newId(prefix) {
+  return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+function pinConfig() {
+  const raw = typeof process.env.EDIT_PIN === 'string' ? process.env.EDIT_PIN.trim() : '';
+  if (!raw) return { value: DEFAULT_PIN, isDefault: true };
+  return { value: raw, isDefault: false };
+}
+
+function tokenSecret() {
+  const extra = typeof process.env.EDIT_SECRET === 'string' ? process.env.EDIT_SECRET.trim() : '';
+  return 'hhauz-schedule|' + pinConfig().value + '|' + (extra || 'v1');
+}
+
+function b64url(buf) {
+  return Buffer.from(buf).toString('base64')
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function signPayload(payload) {
+  return b64url(createHmac('sha256', tokenSecret()).update(payload).digest());
+}
+
+function issueToken() {
+  const payload = 'v1.' + (Date.now() + TOKEN_TTL_MS);
+  return payload + '.' + signPayload(payload);
+}
+
+function safeEqual(a, b) {
+  const ba = Buffer.from(String(a), 'utf8');
+  const bb = Buffer.from(String(b), 'utf8');
+  if (ba.length !== bb.length) {
+    timingSafeEqual(ba, ba);
+    return false;
+  }
+  return timingSafeEqual(ba, bb);
+}
+
+function verifyToken(token) {
+  if (typeof token !== 'string' || token.length < 8 || token.length > 200) return false;
+  const parts = token.split('.');
+  if (parts.length !== 3 || parts[0] !== 'v1') return false;
+  const payload = parts[0] + '.' + parts[1];
+  if (!safeEqual(signPayload(payload), parts[2])) return false;
+  const exp = Number(parts[1]);
+  return Number.isFinite(exp) && exp > Date.now();
+}
+
+const attempts = new Map();
+const ATTEMPT_WINDOW_MS = 10 * 60 * 1000;
+const ATTEMPT_MAX = 8;
+
+function attemptKey(req) {
+  const ip = req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || 'unknown';
+  return String(ip).split(',')[0].trim();
+}
+
+function isBlocked(key) {
+  const row = attempts.get(key);
+  if (!row) return false;
+  if (row.resetAt < Date.now()) { attempts.delete(key); return false; }
+  return row.count >= ATTEMPT_MAX;
+}
+
+function noteFailure(key) {
+  const now = Date.now();
+  const row = attempts.get(key);
+  if (!row || row.resetAt < now) {
+    attempts.set(key, { count: 1, resetAt: now + ATTEMPT_WINDOW_MS });
+    return;
+  }
+  row.count += 1;
+}
+
+function clearFailures(key) { attempts.delete(key); }
+
+function buildTasks(start, end) {
+  const span = (start && end) ? Math.max(0, daysBetween(start, end)) : 0;
+  const days = span + 1;
+  const totalW = STANDARD.reduce((a, x) => a + x[1], 0);
+  const bounds = [0];
+  let acc = 0;
+  for (let i = 0; i < STANDARD.length; i++) {
+    acc += STANDARD[i][1];
+    bounds.push(Math.min(days, Math.max(1, Math.round(acc / totalW * days))));
+  }
+  for (let j = 1; j < bounds.length; j++) {
+    if (bounds[j] < bounds[j - 1]) bounds[j] = bounds[j - 1];
+  }
+  bounds[bounds.length - 1] = days;
+
+  return STANDARD.map((st, i) => {
+    const so = Math.min(bounds[i], days - 1);
+    const eo = Math.min(days - 1, Math.max(so, bounds[i + 1] - 1));
+    return {
+      id: newId('t'),
+      name: st[0],
+      start: addDays(start, so),
+      end: addDays(start, eo),
+      assignee: '',
+      memo: '',
+      photos: [],
+      done: false,
+      doneAt: null
+    };
+  });
+}
+
+function cleanTask(raw, index) {
+  if (!raw || typeof raw !== 'object') return null;
+  const name = cleanText(raw.name, LIMITS.name);
+  if (!name) return null;
+  let start = cleanDate(raw.start);
+  let end = cleanDate(raw.end);
+  if (start && end && end < start) end = start;
+  return {
+    id: cleanId(raw.id) || newId('t') + index,
+    name,
+    start,
+    end,
+    assignee: cleanText(raw.assignee, LIMITS.assignee),
+    memo: cleanText(raw.memo, LIMITS.memo),
+    photos: cleanPhotoList(raw.photos),
+    done: raw.done === true,
+    doneAt: raw.done === true
+      ? (typeof raw.doneAt === 'string' ? raw.doneAt.slice(0, 40) : nowIso())
+      : null
+  };
+}
+
+function cleanSite(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const name = cleanText(raw.name, LIMITS.name);
+  if (!name) return null;
+  let start = cleanDate(raw.start);
+  let end = cleanDate(raw.end);
+  if (start && end && end < start) end = start;
+  const listArr = Array.isArray(raw.tasks) ? raw.tasks.slice(0, LIMITS.tasks) : [];
+  const tasks = [];
+  for (let i = 0; i < listArr.length; i++) {
+    const t = cleanTask(listArr[i], i);
+    if (t) tasks.push(t);
+  }
+  return {
+    id: cleanId(raw.id) || newId('site'),
+    name,
+    pyeong: cleanText(raw.pyeong, LIMITS.pyeong),
+    start,
+    end,
+    viewPin: typeof raw.viewPin === 'string' ? cleanText(raw.viewPin, 20) : '',
+    sample: raw.sample === true,
+    createdAt: typeof raw.createdAt === 'string' ? raw.createdAt.slice(0, 40) : nowIso(),
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt.slice(0, 40) : nowIso(),
+    tasks
+  };
+}
+
+function sampleSite() {
+  const start = addDays(kstToday(), -12);
+  const end = addDays(kstToday(), 18);
+  const tasks = buildTasks(start, end);
+  for (let i = 0; i < 3 && i < tasks.length; i++) {
+    tasks[i].done = true;
+    tasks[i].doneAt = nowIso();
+  }
+  return {
+    id: newId('site'),
+    name: '미사강변 센트럴자이 101동',
+    pyeong: '34평',
+    start,
+    end,
+    sample: true,
+    createdAt: nowIso(),
+    updatedAt: nowIso(),
+    tasks
+  };
+}
+
+function seedDoc() {
+  return { version: 1, rev: 1, updatedAt: nowIso(), sites: [sampleSite()] };
+}
+
+function normalizeDoc(raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.sites)) return null;
+  const sites = [];
+  for (let i = 0; i < raw.sites.length && sites.length < LIMITS.sites; i++) {
+    const s = cleanSite(raw.sites[i]);
+    if (s) sites.push(s);
+  }
+  return {
+    version: 1,
+    rev: Number.isFinite(raw.rev) ? raw.rev : 1,
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : nowIso(),
+    sites
+  };
+}
+
+async function readDoc() {
+  const found = await list({ prefix: STATE_PATH, limit: 5 });
+  const blob = (found.blobs || []).find((b) => b.pathname === STATE_PATH);
+  if (blob) {
+    const res = await fetch(blob.url + '?t=' + Date.now(), { cache: 'no-store' });
+    if (res.ok) {
+      const parsed = normalizeDoc(await res.json());
+      if (parsed) return parsed;
+    }
+  }
+  const seeded = seedDoc();
+  await writeDoc(seeded, true);
+  return seeded;
+}
+
+async function writeDoc(doc, keepRev) {
+  if (!keepRev) doc.rev = (doc.rev || 0) + 1;
+  doc.updatedAt = nowIso();
+  await put(STATE_PATH, JSON.stringify(doc), {
+    access: 'public',
+    contentType: 'application/json; charset=utf-8',
+    addRandomSuffix: false,
+    allowOverwrite: true
+  });
+}
+
+function allPhotoIds(doc) {
+  const set = new Set();
+  for (const s of doc.sites || []) {
+    for (const t of s.tasks || []) {
+      for (const id of t.photos || []) set.add(id);
+    }
+  }
+  return set;
+}
+
+async function prunePhotos(beforeSet, doc) {
+  const afterSet = allPhotoIds(doc);
+  for (const id of beforeSet) {
+    if (!afterSet.has(id)) {
+      try {
+        const found = await list({ prefix: 'photos/' + id, limit: 2 });
+        for (const b of found.blobs || []) await del(b.url);
+      } catch (e) {}
+    }
+  }
+}
+
+function findSite(doc, id) {
+  return (doc.sites || []).find((s) => s.id === id) || null;
+}
+
+function issueSiteToken(siteId) {
+  const payload = 's1.' + siteId + '.' + (Date.now() + TOKEN_TTL_MS);
+  return payload + '.' + signPayload(payload);
+}
+
+function verifySiteToken(token, siteId) {
+  if (typeof token !== 'string' || token.length < 10 || token.length > 240) return false;
+  const parts = token.split('.');
+  if (parts.length !== 4 || parts[0] !== 's1' || parts[1] !== siteId) return false;
+  const payload = parts[0] + '.' + parts[1] + '.' + parts[2];
+  if (!safeEqual(signPayload(payload), parts[3])) return false;
+  const exp = Number(parts[2]);
+  return Number.isFinite(exp) && exp > Date.now();
+}
+
+function sanitizeSiteForClient(site, isEditor, siteTokens) {
+  const hasPin = !!(site.viewPin && site.viewPin.length > 0);
+  const unlocked = isEditor || !hasPin || (siteTokens && verifySiteToken(siteTokens[site.id], site.id));
+  if (!unlocked) {
+    return {
+      id: site.id,
+      name: site.name,
+      pyeong: site.pyeong,
+      start: site.start,
+      end: site.end,
+      hasViewPin: true,
+      locked: true,
+      sample: site.sample,
+      createdAt: site.createdAt,
+      updatedAt: site.updatedAt,
+      tasks: []
+    };
+  }
+  return {
+    id: site.id,
+    name: site.name,
+    pyeong: site.pyeong,
+    start: site.start,
+    end: site.end,
+    hasViewPin: hasPin,
+    locked: false,
+    sample: site.sample,
+    createdAt: site.createdAt,
+    updatedAt: site.updatedAt,
+    tasks: site.tasks
+  };
+}
+
+function publicDoc(doc, pin, isEditor, siteTokens) {
+  return {
+    ok: true,
+    rev: doc.rev,
+    updatedAt: doc.updatedAt,
+    pinIsDefault: pin.isDefault,
+    sites: (doc.sites || []).map((s) => sanitizeSiteForClient(s, isEditor, siteTokens))
+  };
+}
+
+async function readJsonBody(req) {
+  if (req.body && typeof req.body === 'object') return req.body;
+  if (typeof req.body === 'string') return JSON.parse(req.body);
+  const chunks = [];
+  let total = 0;
+  for await (const ch of req) {
+    total += ch.length;
+    if (total > LIMITS.body) throw new Error('BODY_TOO_LARGE');
+    chunks.push(ch);
+  }
+  const raw = Buffer.concat(chunks).toString('utf8');
+  return raw ? JSON.parse(raw) : {};
+}
+
+function readAuthHeaders(req) {
+  const auth = req.headers['authorization'] || '';
+  const token = (typeof auth === 'string' && auth.slice(0, 7).toLowerCase() === 'bearer ') ? auth.slice(7).trim() : '';
+  const isEditor = verifyToken(token);
+  let siteTokens = {};
+  const rawSt = req.headers['x-site-tokens'] || '';
+  if (typeof rawSt === 'string' && rawSt.length > 2 && rawSt.length < 4096) {
+    try {
+      const parsed = JSON.parse(rawSt);
+      if (parsed && typeof parsed === 'object') siteTokens = parsed;
+    } catch (e) {}
+  }
+  return { isEditor, siteTokens };
+}
+
+export default async function handler(req, res) {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    return send(res, 500, {
+      ok: false,
+      error: 'Vercel Storage(Blob) 연결이 필요합니다. Vercel 프로젝트 Storage 탭에서 Blob을 생성·연결해 주세요.'
+    });
+  }
+
+  const pin = pinConfig();
+
+  if (req.method === 'GET') {
+    try {
+      const doc = await readDoc();
+      const { isEditor, siteTokens } = readAuthHeaders(req);
+      return send(res, 200, publicDoc(doc, pin, isEditor, siteTokens));
+    } catch (e) {
+      return send(res, 500, { ok: false, error: '저장소를 불러오지 못했습니다.' });
+    }
+  }
+
+  if (req.method !== 'POST') {
+    return send(res, 405, { ok: false, error: 'Method Not Allowed' });
+  }
+
+  let body;
+  try {
+    body = await readJsonBody(req);
+  } catch (e) {
+    if (e && e.message === 'BODY_TOO_LARGE') {
+      return send(res, 413, { ok: false, error: '요청 데이터가 너무 큽니다.' });
+    }
+    return send(res, 400, { ok: false, error: '잘못된 요청 형식입니다.' });
+  }
+
+  const action = body && typeof body.action === 'string' ? body.action : '';
+
+  if (action === 'login') {
+    const key = attemptKey(req);
+    if (isBlocked(key)) {
+      return send(res, 429, { ok: false, error: '시도 횟수가 너무 많습니다. 10분 뒤 다시 시도해 주세요.' });
+    }
+    const candidate = typeof body.pin === 'string' ? body.pin.trim() : '';
+    if (!candidate || !safeEqual(candidate, pin.value)) {
+      noteFailure(key);
+      return send(res, 401, { ok: false, error: 'PIN 번호가 맞지 않습니다.' });
+    }
+    clearFailures(key);
+    return send(res, 200, { ok: true, token: issueToken(), pinIsDefault: pin.isDefault });
+  }
+
+  if (action === 'session') {
+    return send(res, 200, { ok: true, valid: verifyToken(body.token), pinIsDefault: pin.isDefault });
+  }
+
+  if (action === 'unlock-site') {
+    const key = attemptKey(req) + ':site';
+    if (isBlocked(key)) {
+      return send(res, 429, { ok: false, error: '비밀번호 시도 횟수가 너무 많습니다. 10분 뒤 다시 시도해 주세요.' });
+    }
+    const doc = await readDoc();
+    const site = findSite(doc, cleanId(body.siteId));
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    if (!site.viewPin) {
+      return send(res, 200, { ok: true, siteToken: '', site: sanitizeSiteForClient(site, false, {}) });
+    }
+    const candidate = typeof body.pin === 'string' ? body.pin.trim() : '';
+    if (!candidate || !safeEqual(candidate, site.viewPin)) {
+      noteFailure(key);
+      return send(res, 401, { ok: false, error: '현장 비밀번호가 맞지 않습니다.' });
+    }
+    clearFailures(key);
+    const st = issueSiteToken(site.id);
+    return send(res, 200, { ok: true, siteToken: st, site: sanitizeSiteForClient(site, false, { [site.id]: st }) });
+  }
+
+  if (!verifyToken(body.token)) {
+    return send(res, 401, { ok: false, error: '편집 권한이 없습니다. 팀장 로그인 후 다시 시도해 주세요.' });
+  }
+
+  const doc = await readDoc();
+  const beforePhotos = allPhotoIds(doc);
+
+  if (action === 'create-site') {
+    if (doc.sites.length >= LIMITS.sites) {
+      return send(res, 400, { ok: false, error: '현장은 최대 ' + LIMITS.sites + '개까지 저장할 수 있습니다.' });
+    }
+    const site = cleanSite(body.site || {});
+    if (!site) return send(res, 400, { ok: false, error: '단지명을 입력해 주세요.' });
+    if (!site.tasks.length) site.tasks = buildTasks(site.start, site.end);
+    if (findSite(doc, site.id)) site.id = newId('site');
+    doc.sites.push(site);
+    await writeDoc(doc);
+    await prunePhotos(beforePhotos, doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  if (action === 'update-site') {
+    const incoming = body.site || {};
+    const site = findSite(doc, cleanId(incoming.id));
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    const name = cleanText(incoming.name, LIMITS.name);
+    if (!name) return send(res, 400, { ok: false, error: '단지명을 입력해 주세요.' });
+    let start = cleanDate(incoming.start);
+    let end = cleanDate(incoming.end);
+    if (start && end && end < start) end = start;
+    site.name = name;
+    site.pyeong = cleanText(incoming.pyeong, LIMITS.pyeong);
+    site.start = start;
+    site.end = end;
+    if (incoming.clearViewPin === true) {
+      site.viewPin = '';
+    } else if (typeof incoming.viewPin === 'string' && incoming.viewPin.trim()) {
+      site.viewPin = cleanText(incoming.viewPin, 20);
+    }
+    site.sample = false;
+    site.updatedAt = nowIso();
+    await writeDoc(doc);
+    await prunePhotos(beforePhotos, doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  if (action === 'delete-site') {
+    const id = cleanId(body.id);
+    const before = doc.sites.length;
+    doc.sites = doc.sites.filter((s) => s.id !== id);
+    if (doc.sites.length === before) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    await writeDoc(doc);
+    await prunePhotos(beforePhotos, doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  if (action === 'save-tasks') {
+    const site = findSite(doc, cleanId(body.siteId));
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    const listArr = Array.isArray(body.tasks) ? body.tasks.slice(0, LIMITS.tasks) : [];
+    const tasks = [];
+    for (let i = 0; i < listArr.length; i++) {
+      const t = cleanTask(listArr[i], i);
+      if (t) tasks.push(t);
+    }
+    site.tasks = tasks;
+    site.sample = false;
+    site.updatedAt = nowIso();
+    await writeDoc(doc);
+    await prunePhotos(beforePhotos, doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  if (action === 'toggle-task') {
+    const site = findSite(doc, cleanId(body.siteId));
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    const taskId = cleanId(body.taskId);
+    const found = (site.tasks || []).find((t) => t.id === taskId) || null;
+    if (!found) return send(res, 404, { ok: false, error: '공정을 찾지 못했습니다.' });
+    const done = body.done === undefined ? !found.done : body.done === true;
+    found.done = done;
+    found.doneAt = done ? nowIso() : null;
+    site.sample = false;
+    site.updatedAt = nowIso();
+    await writeDoc(doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  return send(res, 400, { ok: false, error: '알 수 없는 요청입니다.' });
+}

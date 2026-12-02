@@ -423,6 +423,13 @@
         <label class="field"><span>공사 시작일</span><input type="date" name="start"></label>
         <label class="field"><span>공사 종료일</span><input type="date" name="end"></label>
       </div>
+      <label class="field"><span>고객 열람 비밀번호 <em>선택 · 비워두면 공개</em></span>
+        <input name="viewPin" placeholder="예: 1234 (이 현장 고객님만 볼 수 있어요)" autocomplete="off">
+      </label>
+      <label class="field" id="clearPinRow" hidden style="flex-direction:row;align-items:center;gap:8px;cursor:pointer">
+        <input type="checkbox" name="clearViewPin" style="width:18px;height:18px">
+        <span style="font-size:13px;font-weight:600">열람 비밀번호 해제 (누구나 볼 수 있게)</span>
+      </label>
       <p class="err" id="siteErr" hidden></p>
       <div class="sheet-actions">
         <button type="button" class="btn ghost" data-act="close-modal">취소</button>
@@ -475,6 +482,7 @@
   /* ================= config ================= */
   var API = '/api/schedule';
   var TOKEN_KEY = 'hhauz:edit-token';
+  var SITE_TOKENS_KEY = 'hhauz:site-tokens';
   var SS_SITE = 'ui:currentSite';
   var SS_FILTER = 'ui:filter';
   var AUTO_REFRESH_MS = 20000;
@@ -568,7 +576,11 @@
 
   async function apiGet(){
     var res;
-    try { res = await fetch(API, { method: 'GET', headers: { 'Accept': 'application/json' }, cache: 'no-store' }); }
+    var headers = { 'Accept': 'application/json' };
+    if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+    var st = readSiteTokens();
+    if (st && Object.keys(st).length) headers['X-Site-Tokens'] = JSON.stringify(st);
+    try { res = await fetch(API, { method: 'GET', headers: headers, cache: 'no-store' }); }
     catch(err){ throw apiError('서버에 연결하지 못했어요', 'network'); }
     var body = null;
     try { body = await res.json(); } catch(err){ body = null; }
@@ -613,6 +625,18 @@
     return body;
   }
 
+  function readSiteTokens(){
+    try { return JSON.parse(localStorage.getItem(SITE_TOKENS_KEY) || '{}') || {}; } catch(e){ return {}; }
+  }
+  function writeSiteToken(siteId, token){
+    try {
+      var map = readSiteTokens();
+      if (token) map[siteId] = token;
+      else delete map[siteId];
+      localStorage.setItem(SITE_TOKENS_KEY, JSON.stringify(map));
+    } catch(e){}
+  }
+
   function readToken(){
     try { return localStorage.getItem(TOKEN_KEY) || null; } catch(e){ return null; }
   }
@@ -636,6 +660,7 @@
       sites.push({
         id: s.id, name: s.name || '', pyeong: s.pyeong || '',
         start: s.start || '', end: s.end || '', sample: s.sample === true,
+        hasViewPin: s.hasViewPin === true, locked: s.locked === true,
         createdAt: s.createdAt || '', updatedAt: s.updatedAt || ''
       });
     }
@@ -885,11 +910,13 @@
       var st = stats(s, loadTasks(s.id));
       var active = s.id === state.currentId ? ' active' : '';
       var sub = (s.pyeong ? esc(s.pyeong) + ' · ' : '') + esc(periodShort(s));
+      var lockMark = (s.locked || s.hasViewPin) ? '🔒 ' : '';
       return '<button type="button" class="site-item' + active + '" data-act="open-site" data-id="' + esc(s.id) + '">'
-        + '<span class="si-top"><span class="si-name">' + esc(s.name) + '</span><span class="si-dd">' + st.dd.value + '</span></span>'
+        + '<span class="si-top"><span class="si-name">' + lockMark + esc(s.name) + '</span><span class="si-dd">' + st.dd.value + '</span></span>'
         + '<span class="si-sub">' + sub + '</span>'
-        + '<span class="si-bar"><i style="width:' + st.pct + '%"></i></span>'
-        + '<span class="si-foot">완료 ' + st.done + '/' + st.total + ' · ' + st.pct + '%</span>'
+        + (s.locked
+            ? '<span class="si-foot">열람 비밀번호 필요</span>'
+            : '<span class="si-bar"><i style="width:' + st.pct + '%"></i></span><span class="si-foot">완료 ' + st.done + '/' + st.total + ' · ' + st.pct + '%</span>')
         + '</button>';
     }).join('');
   }
@@ -907,8 +934,9 @@
     el.innerHTML = state.sites.map(function(s){
       var st = stats(s, loadTasks(s.id));
       var on = s.id === state.currentId ? ' on' : '';
+      var lockMark = (s.locked || s.hasViewPin) ? '🔒 ' : '';
       return '<button type="button" class="site-chip' + on + '" data-act="open-site" data-id="' + esc(s.id) + '">'
-        + '<span class="nm">' + esc(s.name) + '</span><b>' + st.pct + '%</b></button>';
+        + '<span class="nm">' + lockMark + esc(s.name) + '</span><b>' + (s.locked ? '잠금' : (st.pct + '%')) + '</b></button>';
     }).join('');
   }
 
@@ -1028,6 +1056,7 @@
       +     '<div class="tags">'
       +       (site.pyeong ? '<span class="tag">' + esc(site.pyeong) + '</span>' : '')
       +       (site.sample ? '<span class="tag sample">예시</span>' : '')
+      +       (site.hasViewPin ? '<span class="tag">🔒 비밀번호</span>' : '')
       +       (state.canEdit ? '' : '<span class="tag sample">보기 전용</span>')
       +     '</div>'
       +     '<h1>' + esc(site.name) + '</h1>'
@@ -1058,6 +1087,20 @@
             + '</span></div>'
           : '')
       + '</section>';
+
+    if (site.locked){
+      html += '<section class="head" style="margin-top:14px;text-align:center;padding:28px 18px">'
+        + '<div style="font-size:28px;margin-bottom:8px">🔒</div>'
+        + '<h2 style="font-size:17px;font-weight:800;margin-bottom:6px">이 현장은 열람 비밀번호가 걸려 있어요</h2>'
+        + '<p style="font-size:13px;color:var(--sub);margin-bottom:16px">안내받으신 현장 비밀번호를 입력하면 공정표와 마감사진을 볼 수 있어요.</p>'
+        + '<form data-form="unlock-site" data-site-id="' + esc(site.id) + '" style="max-width:260px;margin:0 auto;display:grid;gap:8px" onsubmit="return false;">'
+        +   '<input name="pin" type="password" autocomplete="off" placeholder="현장 비밀번호 입력" style="height:44px;border-radius:12px;border:1px solid var(--line-strong);padding:0 14px;text-align:center;font-size:16px;background:var(--bg)">'
+        +   '<button type="submit" class="btn primary" style="height:44px">현장 열기</button>'
+        + '</form>'
+        + '</section>';
+      view.innerHTML = html;
+      return;
+    }
 
     var rows = tasks.map(function(t, i){ return { t: t, i: i }; }).filter(function(row){
       if (state.filter === 'done') return row.t.done;
@@ -1562,16 +1605,23 @@
     if (errEl){ errEl.hidden = true; errEl.textContent = ''; }
 
     form.elements.id.value = site ? site.id : '';
+    var clearRow = document.getElementById('clearPinRow');
     if (site){
       form.elements.name.value = site.name || '';
       form.elements.pyeong.value = site.pyeong || '';
       form.elements.start.value = site.start || todayStr();
       form.elements.end.value = site.end || addDays(todayStr(), 30);
+      form.elements.viewPin.value = '';
+      form.elements.viewPin.placeholder = site.hasViewPin ? '새 비밀번호 입력 시 변경 · 비워두면 기존 유지' : '예: 1234 (비워두면 누구나 열람)';
+      if (clearRow) clearRow.hidden = !site.hasViewPin;
     } else {
       form.elements.name.value = '';
       form.elements.pyeong.value = '';
       form.elements.start.value = todayStr();
       form.elements.end.value = addDays(todayStr(), 30);
+      form.elements.viewPin.value = '';
+      form.elements.viewPin.placeholder = '예: 1234 (이 현장 고객님만 볼 수 있어요)';
+      if (clearRow) clearRow.hidden = true;
     }
     document.getElementById('sheetTitle').textContent = site ? '현장 수정' : '새 현장';
     document.getElementById('siteSubmit').textContent = site ? '저장' : '현장 만들기';
@@ -1595,6 +1645,8 @@
     var pyeong = form.elements.pyeong.value.trim();
     var start = form.elements.start.value;
     var end = form.elements.end.value;
+    var viewPin = form.elements.viewPin ? form.elements.viewPin.value.trim() : '';
+    var clearViewPin = !!(form.elements.clearViewPin && form.elements.clearViewPin.checked);
 
     if (!name){
       if (errEl){ errEl.textContent = '단지명을 입력해 주세요.'; errEl.hidden = false; }
@@ -1615,7 +1667,7 @@
     try {
       var id = form.elements.id.value;
       if (id){
-        var body = await mutate({ action: 'update-site', site: { id: id, name: name, pyeong: pyeong, start: start, end: end } },
+        var body = await mutate({ action: 'update-site', site: { id: id, name: name, pyeong: pyeong, start: start, end: end, viewPin: viewPin, clearViewPin: clearViewPin } },
           fixed ? '종료일을 시작일에 맞춰 저장했어요' : '현장 정보를 저장했어요');
         if (!body) return;
         closeModal();
@@ -1623,7 +1675,7 @@
       } else {
         var newId = uid('site');
         var tasks = buildTasks(start, end);
-        var made = await mutate({ action: 'create-site', site: { id: newId, name: name, pyeong: pyeong, start: start, end: end }, tasks: tasks },
+        var made = await mutate({ action: 'create-site', site: { id: newId, name: name, pyeong: pyeong, start: start, end: end, viewPin: viewPin }, tasks: tasks },
           '현장을 만들었어요 · 표준 11공정 자동 생성');
         if (!made) return;
         state.currentId = newId;
@@ -1856,6 +1908,28 @@
     if (form.getAttribute('data-form') === 'task'){
       e.preventDefault();
       saveTaskFromForm(form);
+      return;
+    }
+    if (form.getAttribute('data-form') === 'unlock-site'){
+      e.preventDefault();
+      unlockSite(form);
+    }
+  }
+
+  async function unlockSite(form){
+    var siteId = form.getAttribute('data-site-id');
+    var pin = form.elements.pin ? form.elements.pin.value.trim() : '';
+    if (!siteId || !pin){
+      toast('비밀번호를 입력해 주세요', 'err');
+      return;
+    }
+    try {
+      var res = await apiPost({ action: 'unlock-site', siteId: siteId, pin: pin });
+      if (res && res.siteToken) writeSiteToken(siteId, res.siteToken);
+      await refreshNow(false);
+      toast('현장이 열렸어요');
+    } catch(err){
+      toast(err.message || '비밀번호가 맞지 않습니다.', 'err');
     }
   }
 

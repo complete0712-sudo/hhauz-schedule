@@ -2,12 +2,13 @@
   "name": "hhauz-schedule",
   "version": "1.0.0",
   "private": true,
-  "description": "하우즈 실시간 현장공정표 (Netlify Functions + Blobs)",
+  "description": "하우즈 실시간 현장공정표 (Vercel + Netlify)",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
-    "@netlify/blobs": "^8.1.0"
+    "@netlify/blobs": "^8.1.0",
+    "@vercel/blob": "^0.27.3"
   }
 }
