@@ -85,10 +85,6 @@ async function readJsonBody(req) {
 }
 
 export default async function handler(req, res) {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    return sendJson(res, 500, { ok: false, error: 'Vercel Storage(Blob) 연결이 필요합니다.' });
-  }
-
   if (req.method === 'GET') {
     const id = cleanPhotoId(req.query && req.query.id);
     if (!id) return sendJson(res, 400, { ok: false, error: '잘못된 사진 ID입니다.' });

@@ -439,13 +439,6 @@ function readAuthHeaders(req) {
 }
 
 export default async function handler(req, res) {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    return send(res, 500, {
-      ok: false,
-      error: 'Vercel Storage(Blob) 연결이 필요합니다. Vercel 프로젝트 Storage 탭에서 Blob을 생성·연결해 주세요.'
-    });
-  }
-
   const pin = pinConfig();
 
   if (req.method === 'GET') {
@@ -454,7 +447,7 @@ export default async function handler(req, res) {
       const { isEditor, siteTokens } = readAuthHeaders(req);
       return send(res, 200, publicDoc(doc, pin, isEditor, siteTokens));
     } catch (e) {
-      return send(res, 500, { ok: false, error: '저장소를 불러오지 못했습니다.' });
+      return send(res, 500, { ok: false, error: '저장소를 불러오지 못했습니다: ' + (e && e.message ? e.message : 'unknown') });
     }
   }
 
