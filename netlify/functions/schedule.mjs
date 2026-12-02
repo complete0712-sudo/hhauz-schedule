@@ -9,7 +9,7 @@
 //   EDIT_SECRET  (선택) 토큰 서명 비밀값. 없으면 PIN에서 파생.
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { getStore } from '@netlify/blobs';
+import { getStore, connectLambda } from '@netlify/blobs';
 
 const STORE_NAME = 'hhauz-schedule';
 const DOC_KEY = 'state';
@@ -540,6 +540,7 @@ async function handleWrite(body, event, pin) {
 }
 
 export const handler = async (event) => {
+  if (event && event.blobs) connectLambda(event);
   const method = String(event.httpMethod || 'GET').toUpperCase();
   const pin = pinConfig();
 

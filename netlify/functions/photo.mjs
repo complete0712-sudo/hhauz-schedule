@@ -6,7 +6,7 @@
 // 사진은 메인 JSON과 분리해 Blobs 키 `photo:{id}` 에 저장한다.
 
 import { randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
-import { getStore } from '@netlify/blobs';
+import { getStore, connectLambda } from '@netlify/blobs';
 
 const STORE_NAME = 'hhauz-schedule';
 const DEFAULT_PIN = '0000';
@@ -95,6 +95,7 @@ function decodeDataUrl(value) {
 }
 
 export const handler = async (event) => {
+  if (event && event.blobs) connectLambda(event);
   const method = String(event.httpMethod || 'GET').toUpperCase();
   const headers = event.headers || {};
 
