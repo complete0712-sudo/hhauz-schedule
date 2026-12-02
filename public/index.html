@@ -411,7 +411,7 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="grab"></div>
     <h2 id="sheetTitle">새 현장</h2>
-    <form id="siteForm" novalidate>
+    <form id="siteForm" novalidate onsubmit="return false;">
       <input type="hidden" name="id" value="">
       <label class="field"><span>단지명</span>
         <input name="name" placeholder="예: 미사강변 센트럴자이 101동" autocomplete="off" enterkeyhint="done">
@@ -426,7 +426,7 @@
       <p class="err" id="siteErr" hidden></p>
       <div class="sheet-actions">
         <button type="button" class="btn ghost" data-act="close-modal">취소</button>
-        <button type="submit" class="btn primary" id="siteSubmit">현장 만들기</button>
+        <button type="button" class="btn primary" id="siteSubmit" data-act="submit-site">현장 만들기</button>
       </div>
     </form>
   </div>
@@ -1788,6 +1788,7 @@
       case 'login': openLogin(); break;
       case 'logout': logout(); break;
       case 'new-site': openSiteModal(null); break;
+      case 'submit-site': submitSite(document.getElementById('siteForm')); break;
       case 'open-site': if (id) selectSite(id); break;
       case 'edit-site': openSiteModal(currentSite()); break;
       case 'ask-del-site':
