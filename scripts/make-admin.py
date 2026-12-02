@@ -41,11 +41,11 @@ HEAD_REPLACEMENTS = [
         '<meta property="og:url" content="https://hhauz-schedule.vercel.app/admin">',
     ),
     (
-        '<meta property="og:image" content="https://hhauz-schedule.vercel.app/og-card.png">',
+        '<meta property="og:image" content="https://hhauz-schedule.vercel.app/og-card-client.png">',
         '<meta property="og:image" content="https://hhauz-schedule.vercel.app/og-card-admin.png">',
     ),
     (
-        '<meta property="og:image:secure_url" content="https://hhauz-schedule.vercel.app/og-card.png">',
+        '<meta property="og:image:secure_url" content="https://hhauz-schedule.vercel.app/og-card-client.png">',
         '<meta property="og:image:secure_url" content="https://hhauz-schedule.vercel.app/og-card-admin.png">',
     ),
     (
@@ -61,7 +61,7 @@ HEAD_REPLACEMENTS = [
         '<meta name="twitter:description" content="전체 현장 일정 등록 · 수정 · 정산·계약서 관리 (관리자 전용)">',
     ),
     (
-        '<meta name="twitter:image" content="https://hhauz-schedule.vercel.app/og-card.png">',
+        '<meta name="twitter:image" content="https://hhauz-schedule.vercel.app/og-card-client.png">',
         '<meta name="twitter:image" content="https://hhauz-schedule.vercel.app/og-card-admin.png">',
     ),
     (
