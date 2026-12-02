@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="하우즈 현장공정표 (관리자용)">
 <meta property="og:title" content="하우즈 현장공정표 (관리자용)">
 <meta property="og:description" content="전체 현장 일정 등록 · 수정 · 마감사진 관리 (관리자 전용)">
-<meta property="og:url" content="https://hhauz-schedule.vercel.app/?edit=1">
+<meta property="og:url" content="https://hhauz-schedule.vercel.app/admin">
 <meta property="og:image" content="https://hhauz-schedule.vercel.app/og-card-admin.png">
 <meta property="og:image:secure_url" content="https://hhauz-schedule.vercel.app/og-card-admin.png">
 <meta property="og:image:type" content="image/png">
@@ -2433,7 +2433,7 @@
 
     try {
       var params = new URLSearchParams(location.search);
-      if (params.get('edit') === '1') state.wantLogin = true;
+      if (params.get('edit') === '1' || location.pathname.indexOf('/admin') === 0) state.wantLogin = true;
     } catch(e){}
 
     document.addEventListener('click', handleClick);

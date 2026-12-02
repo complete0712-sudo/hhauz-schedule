@@ -83,7 +83,7 @@ def make_card(out_path, is_admin=False):
 
     # 하단 푸터
     d.line([(left, 512), (left + 1008, 512)], fill=(232, 226, 216), width=1)
-    url_txt = "hhauz-schedule.vercel.app/?edit=1" if is_admin else "hhauz-schedule.vercel.app"
+    url_txt = "hhauz-schedule.vercel.app/admin" if is_admin else "hhauz-schedule.vercel.app"
     text(d, (left, 540), url_txt, font(21), FAINT, spacing=1.2)
     right_txt = "HHAUZ  ·  ADMIN" if is_admin else "HHAUZ  ·  INTERIOR"
     tw = d.textlength(right_txt, font=font(18))
