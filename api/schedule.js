@@ -410,6 +410,8 @@ async function pruneStates(keep) {
   try {
     const found = await list({ prefix: STATE_PREFIX, limit: 50 });
     const all = sortNewest(found.blobs);
+    /* 시각을 알 수 없는 항목이 섞여 있으면 가장 최근 것을 지울 수 있으니 정리하지 않는다. */
+    if (all.some((b) => !blobTime(b))) return;
     for (const b of all.slice(keep || 4)) await del(b.url);
   } catch (e) {}
 }
