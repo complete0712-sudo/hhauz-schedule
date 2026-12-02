@@ -65,13 +65,19 @@ def make_card(out_path, is_admin=False):
     # 좌측 텍스트 블록
     left = 96
     w_brand = text(d, (left, 132), "하우즈", font(30), BRONZE, stroke=0, spacing=9)
+
+    # 배지 — 관리자용: 진한 브론즈 / 고객용: 아이보리 바탕 + 브론즈 테두리
+    bx = left + w_brand + 14
+    by = 128
+    bw, bh = 148, 46
+    label = "관리자용" if is_admin else "고객용"
+    tw_b = d.textlength(label, font=font(24))
     if is_admin:
-        bx = left + w_brand + 14
-        by = 128
-        bw, bh = 148, 46
         d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=23, fill=BRONZE)
-        tw_b = d.textlength("관리자용", font=font(24))
-        text(d, (bx + (bw - tw_b) / 2, by + 5), "관리자용", font(24), (255, 253, 250), stroke=1)
+        text(d, (bx + (bw - tw_b) / 2, by + 5), label, font(24), (255, 253, 250), stroke=1)
+    else:
+        d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=23, fill=(241, 232, 218), outline=BRONZE, width=2)
+        text(d, (bx + (bw - tw_b) / 2, by + 5), label, font(24), (110, 84, 52), stroke=1)
 
     text(d, (left - 3, 186), "현장공정표", font(104), INK, stroke=2, spacing=-1)
 
