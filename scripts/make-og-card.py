@@ -76,7 +76,7 @@ def main():
     # 하단 푸터
     d.line([(left, 512), (left + 1008, 512)], fill=(232, 226, 216), width=1)
     text(d, (left, 540), "hhauz-schedule.vercel.app", font(21), FAINT, spacing=1.2)
-    right_txt = "HAUZ  ·  INTERIOR"
+    right_txt = "HHAUZ  ·  INTERIOR"
     tw = d.textlength(right_txt, font=font(18))
     text(d, (left + 1008 - tw, 542), right_txt, font(18), BRONZE, spacing=2.2)
 
