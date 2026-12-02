@@ -385,12 +385,27 @@ function sanitizeSiteForClient(site, isEditor, siteTokens) {
 }
 
 function publicDoc(doc, pin, isEditor, siteTokens) {
+  if (isEditor) {
+    return {
+      ok: true,
+      rev: doc.rev,
+      updatedAt: doc.updatedAt,
+      pinIsDefault: pin.isDefault,
+      sites: (doc.sites || []).map((s) => sanitizeSiteForClient(s, true, null))
+    };
+  }
+  const unlockedSites = [];
+  for (const s of doc.sites || []) {
+    if (siteTokens && verifySiteToken(siteTokens[s.id], s.id)) {
+      unlockedSites.push(sanitizeSiteForClient(s, false, siteTokens));
+    }
+  }
   return {
     ok: true,
     rev: doc.rev,
     updatedAt: doc.updatedAt,
     pinIsDefault: pin.isDefault,
-    sites: (doc.sites || []).map((s) => sanitizeSiteForClient(s, isEditor, siteTokens))
+    sites: unlockedSites
   };
 }
 
@@ -480,18 +495,26 @@ export default async function handler(req, res) {
   if (action === 'unlock-site') {
     const key = attemptKey(req) + ':site';
     if (isBlocked(key)) {
-      return send(res, 429, { ok: false, error: '비밀번호 시도 횟수가 너무 많습니다. 10분 뒤 다시 시도해 주세요.' });
+      return send(res, 429, { ok: false, error: '시도 횟수가 너무 많습니다. 10분 뒤 다시 시도해 주세요.' });
     }
     const doc = await readDoc();
-    const site = findSite(doc, cleanId(body.siteId));
-    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
-    if (!site.viewPin) {
-      return send(res, 200, { ok: true, siteToken: '', site: sanitizeSiteForClient(site, false, {}) });
+    let site = null;
+    if (body.siteId) {
+      site = findSite(doc, cleanId(body.siteId));
+    } else if (typeof body.siteName === 'string' && body.siteName.trim()) {
+      const target = body.siteName.trim().replace(/\s+/g, ' ').toLowerCase();
+      site = (doc.sites || []).find((s) => (s.name || '').trim().replace(/\s+/g, ' ').toLowerCase() === target) || null;
     }
-    const candidate = typeof body.pin === 'string' ? body.pin.trim() : '';
-    if (!candidate || !safeEqual(candidate, site.viewPin)) {
+    if (!site) {
       noteFailure(key);
-      return send(res, 401, { ok: false, error: '현장 비밀번호가 맞지 않습니다.' });
+      return send(res, 401, { ok: false, error: '입력하신 현장명을 찾지 못했습니다.' });
+    }
+    if (site.viewPin) {
+      const candidate = typeof body.pin === 'string' ? body.pin.trim() : '';
+      if (!candidate || !safeEqual(candidate, site.viewPin)) {
+        noteFailure(key);
+        return send(res, 401, { ok: false, error: '현장 비밀번호가 맞지 않습니다.' });
+      }
     }
     clearFailures(key);
     const st = issueSiteToken(site.id);

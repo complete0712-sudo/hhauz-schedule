@@ -1036,6 +1036,19 @@
 
     var site = currentSite();
     if (!site){
+      if (!state.canEdit){
+        view.innerHTML = '<section class="head" style="max-width:420px;margin:24px auto;text-align:center;padding:28px 20px">'
+          + '<div style="font-size:28px;margin-bottom:8px">🏠</div>'
+          + '<h2 style="font-size:18px;font-weight:800;margin-bottom:6px">내 현장 공정표 보기</h2>'
+          + '<p style="font-size:13px;color:var(--sub);margin-bottom:18px">안내받으신 <b>현장명</b>과 <b>비밀번호</b>를 입력하면<br>해당 현장의 실시간 공정표와 마감사진을 볼 수 있어요.</p>'
+          + '<form data-form="lookup-site" style="display:grid;gap:10px;text-align:left" onsubmit="return false;">'
+          +   '<label class="field"><span>현장명</span><input name="siteName" autocomplete="off" placeholder="예: 미사강변 센트럴자이 101동" required></label>'
+          +   '<label class="field"><span>열람 비밀번호 <em>설정된 경우</em></span><input name="pin" type="password" autocomplete="off" placeholder="비밀번호 입력"></label>'
+          +   '<button type="submit" class="btn primary" style="height:44px;margin-top:4px">내 현장 보기</button>'
+          + '</form>'
+          + '</section>';
+        return;
+      }
       view.innerHTML = '<div class="empty">'
         + '<div class="empty-emoji">🏗️</div>'
         + '<h2>' + (state.canEdit ? '현장을 하나 만들어 볼까요?' : '아직 공정표가 없어요') + '</h2>'
@@ -1881,6 +1894,11 @@
       case 'lb-close': closeLightbox(); break;
       case 'lb-prev': stepLightbox(-1); break;
       case 'lb-next': stepLightbox(1); break;
+      case 'reset-customer-view':
+        try { localStorage.removeItem(SITE_TOKENS_KEY); } catch(e){}
+        state.currentId = null;
+        refreshNow(false);
+        break;
       default: break;
     }
   }
@@ -1913,6 +1931,31 @@
     if (form.getAttribute('data-form') === 'unlock-site'){
       e.preventDefault();
       unlockSite(form);
+      return;
+    }
+    if (form.getAttribute('data-form') === 'lookup-site'){
+      e.preventDefault();
+      lookupSite(form);
+    }
+  }
+
+  async function lookupSite(form){
+    var siteName = form.elements.siteName ? form.elements.siteName.value.trim() : '';
+    var pin = form.elements.pin ? form.elements.pin.value.trim() : '';
+    if (!siteName){
+      toast('현장명을 입력해 주세요', 'err');
+      return;
+    }
+    try {
+      var res = await apiPost({ action: 'unlock-site', siteName: siteName, pin: pin });
+      if (res && res.siteToken && res.site && res.site.id){
+        writeSiteToken(res.site.id, res.siteToken);
+        state.currentId = res.site.id;
+      }
+      await refreshNow(false);
+      toast('현장이 열렸어요');
+    } catch(err){
+      toast(err.message || '현장명 또는 비밀번호를 확인해 주세요.', 'err');
     }
   }
 
