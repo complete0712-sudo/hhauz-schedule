@@ -1545,6 +1545,8 @@
   function renderView(){
     var view = document.getElementById('view');
     if (!view) return;
+    /* 화면을 다시 그리면 정산 입력 폼도 새로 만들어지므로 입력 중 상태를 풀어 준다. */
+    state.payEditing = false;
 
     if (!state.loaded && state.failed){
       view.innerHTML = '<div class="empty">'
@@ -1902,8 +1904,10 @@
     return isFinite(n) ? n : 0;
   }
   function moneyText(n){
-    n = Number(n) || 0;
-    return n.toLocaleString('ko-KR');
+    n = Math.round(Number(n) || 0);
+    var neg = n < 0;
+    var s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + s;
   }
   function fmtBytes(n){
     n = Number(n) || 0;
