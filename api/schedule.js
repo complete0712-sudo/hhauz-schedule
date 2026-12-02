@@ -501,13 +501,14 @@ export default async function handler(req, res) {
     }
     if (!site) {
       noteFailure(key);
-      return send(res, 401, { ok: false, error: '입력하신 현장명을 찾지 못했습니다.' });
+      return send(res, 401, { ok: false, error: '입력하신 아파트명을 찾지 못했습니다.' });
     }
     if (site.viewPin) {
-      const candidate = typeof body.pin === 'string' ? body.pin.trim() : '';
-      if (!candidate || !safeEqual(candidate, site.viewPin)) {
+      const candidate = typeof body.pin === 'string' ? body.pin.trim().replace(/\s+/g, ' ').toLowerCase() : '';
+      const stored = String(site.viewPin).trim().replace(/\s+/g, ' ').toLowerCase();
+      if (!candidate || !safeEqual(candidate, stored)) {
         noteFailure(key);
-        return send(res, 401, { ok: false, error: '현장 비밀번호가 맞지 않습니다.' });
+        return send(res, 401, { ok: false, error: '동·호수가 맞지 않습니다.' });
       }
     }
     clearFailures(key);

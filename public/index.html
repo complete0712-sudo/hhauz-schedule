@@ -413,22 +413,22 @@
     <h2 id="sheetTitle">새 현장</h2>
     <form id="siteForm" novalidate onsubmit="return false;">
       <input type="hidden" name="id" value="">
-      <label class="field"><span>단지명</span>
-        <input name="name" placeholder="예: 미사강변 센트럴자이 101동" autocomplete="off" enterkeyhint="done">
+      <label class="field"><span>아파트명</span>
+        <input name="name" placeholder="예: 미사강변 센트럴자이" autocomplete="off" enterkeyhint="done">
       </label>
       <label class="field"><span>평형 · 범위 <em>선택</em></span>
-        <input name="pyeong" placeholder="예: 34평 / 101~105동" autocomplete="off">
+        <input name="pyeong" placeholder="예: 34평 / 전체 리모델링" autocomplete="off">
       </label>
       <div class="two">
         <label class="field"><span>공사 시작일</span><input type="date" name="start"></label>
         <label class="field"><span>공사 종료일</span><input type="date" name="end"></label>
       </div>
-      <label class="field"><span>고객 열람 비밀번호 <em>선택 · 비워두면 공개</em></span>
-        <input name="viewPin" placeholder="예: 1234 (이 현장 고객님만 볼 수 있어요)" autocomplete="off">
+      <label class="field"><span>동·호수 <em>고객 열람 확인용 · 선택</em></span>
+        <input name="viewPin" placeholder="예: 101동 1204호 (입력 시 해당 고객님만 열람)" autocomplete="off">
       </label>
       <label class="field" id="clearPinRow" hidden style="flex-direction:row;align-items:center;gap:8px;cursor:pointer">
         <input type="checkbox" name="clearViewPin" style="width:18px;height:18px">
-        <span style="font-size:13px;font-weight:600">열람 비밀번호 해제 (누구나 볼 수 있게)</span>
+        <span style="font-size:13px;font-weight:600">동·호수 확인 해제 (아파트명만으로 열람)</span>
       </label>
       <p class="err" id="siteErr" hidden></p>
       <div class="sheet-actions">
@@ -1040,10 +1040,10 @@
         view.innerHTML = '<section class="head" style="max-width:420px;margin:24px auto;text-align:center;padding:28px 20px">'
           + '<div style="font-size:28px;margin-bottom:8px">🏠</div>'
           + '<h2 style="font-size:18px;font-weight:800;margin-bottom:6px">내 현장 공정표 보기</h2>'
-          + '<p style="font-size:13px;color:var(--sub);margin-bottom:18px">안내받으신 <b>현장명</b>과 <b>비밀번호</b>를 입력하면<br>해당 현장의 실시간 공정표와 마감사진을 볼 수 있어요.</p>'
+          + '<p style="font-size:13px;color:var(--sub);margin-bottom:18px">안내받으신 <b>아파트명</b>과 <b>동·호수</b>를 입력하면<br>해당 현장의 실시간 공정표와 마감사진을 볼 수 있어요.</p>'
           + '<form data-form="lookup-site" style="display:grid;gap:10px;text-align:left" onsubmit="return false;">'
-          +   '<label class="field"><span>현장명</span><input name="siteName" autocomplete="off" placeholder="예: 미사강변 센트럴자이 101동" required></label>'
-          +   '<label class="field"><span>열람 비밀번호 <em>설정된 경우</em></span><input name="pin" type="password" autocomplete="off" placeholder="비밀번호 입력"></label>'
+          +   '<label class="field"><span>아파트명</span><input name="siteName" autocomplete="off" placeholder="예: 미사강변 센트럴자이" required></label>'
+          +   '<label class="field"><span>동·호수 <em>설정된 경우</em></span><input name="pin" autocomplete="off" placeholder="예: 101동 1204호"></label>'
           +   '<button type="submit" class="btn primary" style="height:44px;margin-top:4px">내 현장 보기</button>'
           + '</form>'
           + '</section>';
@@ -1069,7 +1069,7 @@
       +     '<div class="tags">'
       +       (site.pyeong ? '<span class="tag">' + esc(site.pyeong) + '</span>' : '')
       +       (site.sample ? '<span class="tag sample">예시</span>' : '')
-      +       (site.hasViewPin ? '<span class="tag">🔒 비밀번호</span>' : '')
+      +       (site.hasViewPin ? '<span class="tag">🔒 동·호수 확인</span>' : '')
       +       (state.canEdit ? '' : '<span class="tag sample">보기 전용</span>')
       +     '</div>'
       +     '<h1>' + esc(site.name) + '</h1>'
@@ -1625,7 +1625,7 @@
       form.elements.start.value = site.start || todayStr();
       form.elements.end.value = site.end || addDays(todayStr(), 30);
       form.elements.viewPin.value = '';
-      form.elements.viewPin.placeholder = site.hasViewPin ? '새 비밀번호 입력 시 변경 · 비워두면 기존 유지' : '예: 1234 (비워두면 누구나 열람)';
+      form.elements.viewPin.placeholder = site.hasViewPin ? '새 동·호수 입력 시 변경 · 비워두면 기존 유지' : '예: 101동 1204호 (비워두면 아파트명만으로 열람)';
       if (clearRow) clearRow.hidden = !site.hasViewPin;
     } else {
       form.elements.name.value = '';
@@ -1633,7 +1633,7 @@
       form.elements.start.value = todayStr();
       form.elements.end.value = addDays(todayStr(), 30);
       form.elements.viewPin.value = '';
-      form.elements.viewPin.placeholder = '예: 1234 (이 현장 고객님만 볼 수 있어요)';
+      form.elements.viewPin.placeholder = '예: 101동 1204호 (입력 시 해당 고객님만 열람)';
       if (clearRow) clearRow.hidden = true;
     }
     document.getElementById('sheetTitle').textContent = site ? '현장 수정' : '새 현장';
@@ -1943,7 +1943,7 @@
     var siteName = form.elements.siteName ? form.elements.siteName.value.trim() : '';
     var pin = form.elements.pin ? form.elements.pin.value.trim() : '';
     if (!siteName){
-      toast('현장명을 입력해 주세요', 'err');
+      toast('아파트명을 입력해 주세요', 'err');
       return;
     }
     try {
@@ -1955,7 +1955,7 @@
       await refreshNow(false);
       toast('현장이 열렸어요');
     } catch(err){
-      toast(err.message || '현장명 또는 비밀번호를 확인해 주세요.', 'err');
+      toast(err.message || '아파트명 또는 동·호수를 확인해 주세요.', 'err');
     }
   }
 
