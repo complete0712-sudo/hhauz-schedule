@@ -180,6 +180,13 @@ async function savePhoto(buffer, contentType) {
   if (!buffer || !buffer.length) return reply(400, { ok: false, error: '사진 데이터가 비어 있습니다.' });
   if (buffer.length > MAX_BYTES) return reply(413, { ok: false, error: '사진은 3MB 이하만 올릴 수 있습니다.' });
   const id = randomUUID();
-  await store().set('photo:' + id, buffer, { metadata: { contentType: contentType, bytes: buffer.length } });
+  // Blobs에는 ArrayBuffer로 넣는다 (Buffer는 뷰일 수 있음)
+  let payload = buffer;
+  if (buffer && buffer.buffer && typeof buffer.byteOffset === 'number') {
+    payload = (buffer.byteOffset === 0 && buffer.byteLength === buffer.buffer.byteLength)
+      ? buffer.buffer
+      : buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
+  }
+  await store().set('photo:' + id, payload, { metadata: { contentType: contentType, bytes: buffer.length } });
   return reply(200, { ok: true, id: id, bytes: buffer.length });
 }
