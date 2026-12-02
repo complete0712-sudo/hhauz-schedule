@@ -62,10 +62,18 @@ function verifyToken(token) {
   return Number.isFinite(exp) && exp > Date.now();
 }
 
+function blobTime(b) {
+  const v = b && b.uploadedAt;
+  if (v instanceof Date) return v.getTime();
+  if (typeof v === 'number') return v;
+  const t = Date.parse(String(v || ''));
+  return Number.isFinite(t) ? t : 0;
+}
+
 function latestBlob(blobs, pathname) {
   const matches = (blobs || []).filter((b) => b && b.pathname === pathname);
   if (!matches.length) return null;
-  matches.sort((a, b) => String(b.uploadedAt || '').localeCompare(String(a.uploadedAt || '')));
+  matches.sort((a, b) => blobTime(b) - blobTime(a));
   return matches[0];
 }
 

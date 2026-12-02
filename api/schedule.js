@@ -362,8 +362,17 @@ function normalizeDoc(raw) {
 }
 
 /* 같은 pathname에 여러 버전이 남아 list()에 함께 나올 수 있다 — 가장 최근 업로드본을 고른다. */
+/* list()의 uploadedAt은 Date 또는 문자열 — 숫자 시각으로 비교한다. */
+function blobTime(b) {
+  const v = b && b.uploadedAt;
+  if (v instanceof Date) return v.getTime();
+  if (typeof v === 'number') return v;
+  const t = Date.parse(String(v || ''));
+  return Number.isFinite(t) ? t : 0;
+}
+
 function sortNewest(blobs) {
-  return (blobs || []).slice().sort((a, b) => String(b.uploadedAt || '').localeCompare(String(a.uploadedAt || '')));
+  return (blobs || []).slice().sort((a, b) => blobTime(b) - blobTime(a));
 }
 
 function latestBlob(blobs, pathname) {
