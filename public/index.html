@@ -7,6 +7,23 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>현장공정표 · 하우즈</title>
+<meta name="description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="하우즈 현장공정표">
+<meta property="og:title" content="하우즈 현장공정표">
+<meta property="og:description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">
+<meta property="og:url" content="https://hhauz-schedule.vercel.app/">
+<meta property="og:image" content="https://hhauz-schedule.vercel.app/og-card.png">
+<meta property="og:image:secure_url" content="https://hhauz-schedule.vercel.app/og-card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="하우즈 현장공정표 — 우리 집 공사 일정 · 마감사진 실시간 확인">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="하우즈 현장공정표">
+<meta name="twitter:description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">
+<meta name="twitter:image" content="https://hhauz-schedule.vercel.app/og-card.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -298,6 +315,59 @@
   .toast-action{border:0;background:transparent;color:var(--toast-accent);font-weight:800;font-size:13px;padding:2px;white-space:nowrap}
   .toast-action[hidden]{display:none}
 
+  /* ---------- install / in-app notice ---------- */
+  .notice{display:grid;gap:8px;margin:0 0 12px}
+  .notice:empty{display:none}
+  .ncard{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 11px 10px 12px;border-radius:14px;
+    background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
+  }
+  .ncard.accent{background:var(--bronze-soft);border-color:rgba(140,109,70,.24)}
+  .ncard .nico{font-size:18px;line-height:1;flex:0 0 auto}
+  .ncard .ntext{flex:1 1 auto;min-width:0}
+  .ncard .ntext b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.022em;line-height:1.3}
+  .ncard .ntext span{display:block;margin-top:2px;font-size:11.5px;color:var(--sub);line-height:1.45;word-break:keep-all}
+  .ncard .nact{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+  .nclose{
+    width:28px;height:28px;min-width:28px;padding:0;border-radius:50%;border:0;
+    background:transparent;color:var(--faint);font-size:17px;line-height:1;display:grid;place-items:center;
+  }
+  .nclose:active{background:var(--bg-2)}
+
+  .installpill{
+    display:inline-flex;align-items:center;gap:5px;height:31px;padding:0 12px;border-radius:999px;
+    background:var(--card);border:1px solid var(--line);color:var(--bronze-ink);
+    font-size:12.2px;font-weight:750;box-shadow:var(--shadow);
+  }
+  .notice-line{display:flex}
+  .ntext span em{font-style:normal;font-weight:750;color:var(--bronze-ink)}
+
+  .steps{display:grid;gap:9px;margin:2px 0 6px}
+  .step{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;border-radius:13px;background:var(--bg);border:1px solid var(--line)}
+  .step .num{
+    flex:0 0 auto;width:22px;height:22px;margin-top:1px;border-radius:50%;
+    display:grid;place-items:center;background:var(--bronze);color:var(--on-strong);
+    font-size:11.5px;font-weight:800;
+  }
+  .step .stxt{min-width:0;font-size:13px;line-height:1.5;color:var(--sub)}
+  .step .stxt b{display:block;font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em;margin-bottom:1px}
+  .step .stxt em{font-style:normal;font-weight:750;color:var(--bronze-ink)}
+  .share-preview{
+    margin:2px 0 4px;padding:12px 13px;border-radius:12px;white-space:pre-wrap;
+    background:var(--bg);border:1px solid var(--line);font-size:12.5px;line-height:1.6;color:var(--sub);
+    max-height:34vh;overflow:auto;word-break:break-word;
+  }
+  .head-actions .btn{height:34px;padding:0 11px;font-size:12.5px;border-radius:9px}
+  .share-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .sharebtn{
+    height:36px;padding:0 13px;font-size:12.7px;border-radius:10px;
+    background:var(--bronze-soft);border-color:rgba(140,109,70,.30);color:var(--bronze-ink);
+  }
+  @media (max-width:430px){
+    .head-actions .btn .lbl-long{display:none}
+  }
+
   @keyframes fade{from{opacity:0}to{opacity:1}}
   @keyframes up{from{transform:translateY(24px)}to{transform:translateY(0)}}
 
@@ -397,6 +467,7 @@
     </div>
     <div class="chips-wrap" id="chipsWrap"><div class="chips" id="chips"></div></div>
     <div class="content">
+      <div class="notice" id="notice"></div>
       <div class="syncbar" id="syncbar"></div>
       <section id="view"></section>
     </div>
@@ -458,6 +529,33 @@
   </div>
 </div>
 
+<div class="overlay" id="installOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <div class="grab"></div>
+    <h2 id="installTitle">📱 홈 화면에 앱으로 추가</h2>
+    <p class="login-desc" id="installDesc">홈 화면에 추가하면 주소창 없이 앱처럼 바로 열리고, 새 소식도 알림으로 볼 수 있어요.</p>
+    <div class="steps" id="installSteps"></div>
+    <p class="login-hint" id="installHint"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn ghost" data-act="close-install">닫기</button>
+      <button type="button" class="btn primary" data-act="copy-link">링크 복사</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="shareOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="grab"></div>
+    <h2 id="shareTitle">📤 고객에게 보낼 안내</h2>
+    <p class="login-desc">아래 문구를 그대로 복사해 카톡·문자로 보내주세요.</p>
+    <div class="share-preview" id="sharePreview"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn ghost" data-act="close-share">닫기</button>
+      <button type="button" class="btn primary" data-act="copy-share">문구 복사</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay lightbox" id="lightbox" hidden>
   <button type="button" class="lb-close" data-act="lb-close" aria-label="닫기">×</button>
   <button type="button" class="lb-nav lb-prev" id="lbPrev" data-act="lb-prev" aria-label="이전 사진">‹</button>
@@ -483,6 +581,7 @@
   var API = '/api/schedule';
   var TOKEN_KEY = 'hhauz:edit-token';
   var SITE_TOKENS_KEY = 'hhauz:site-tokens';
+  var SITE_PINS_KEY = 'hhauz:site-pins';
   var SS_SITE = 'ui:currentSite';
   var SS_FILTER = 'ui:filter';
   var AUTO_REFRESH_MS = 20000;
@@ -833,6 +932,313 @@
   var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7 7.6 20h8.8L17.5 7"/></svg>';
   var ICON_REFRESH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
 
+  /* ================= install · external browser · share ================= */
+  var APP_URL = 'https://hhauz-schedule.vercel.app';
+  var INSTALL_DISMISS_KEY = 'hhauz:install-hint-off';
+  var EXT_TRIED_KEY = 'hhauz:ext-tried';
+  var deferredPrompt = null;
+
+  function uaText(){ return navigator.userAgent || ''; }
+  function isIOS(){
+    return /iPad|iPhone|iPod/.test(uaText()) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function isAndroid(){ return /Android/i.test(uaText()); }
+  function isSamsung(){ return /SamsungBrowser/i.test(uaText()); }
+  function isInApp(){
+    return /KAKAOTALK|NAVER\(inapp|DaumApps|Instagram|FBAN|FBAV|Line\/|KakaoStory/i.test(uaText());
+  }
+  function isInstalled(){
+    try {
+      if (window.matchMedia){
+        if (window.matchMedia('(display-mode: standalone)').matches) return true;
+        if (window.matchMedia('(display-mode: minimal-ui)').matches) return true;
+        if (window.matchMedia('(display-mode: fullscreen)').matches) return true;
+      }
+    } catch(e){}
+    return navigator.standalone === true;
+  }
+
+  function intentUrl(){
+    var rest = location.search + location.hash;
+    return 'intent://hhauz-schedule.vercel.app/' + rest + '#Intent;scheme=https;package=com.android.chrome;end';
+  }
+
+  function extTried(){
+    try { return sessionStorage.getItem(EXT_TRIED_KEY) === '1'; } catch(e){ return false; }
+  }
+  function markExtTried(){
+    try { sessionStorage.setItem(EXT_TRIED_KEY, '1'); } catch(e){}
+  }
+
+  function openExternalBrowser(){
+    if (isAndroid()){
+      try { location.href = intentUrl(); }
+      catch(e){ toast('링크를 복사해 크롬에 붙여넣어 주세요'); }
+    } else {
+      openInstallHelp('external');
+    }
+  }
+
+  function installBannerOff(){
+    try { localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now())); } catch(e){}
+    renderNotice();
+  }
+  function installBannerHidden(){
+    try {
+      var t = Number(localStorage.getItem(INSTALL_DISMISS_KEY) || 0);
+      return t > 0 && (Date.now() - t) < 1000 * 60 * 60 * 24 * 14;
+    } catch(e){ return false; }
+  }
+
+  function renderNotice(){
+    var el = document.getElementById('notice');
+    if (!el) return;
+    if (isInstalled()){ el.innerHTML = ''; return; }
+
+    var html = '';
+
+    if (isInApp()){
+      if (inAppOff()){ el.innerHTML = ''; return; }
+      var sub = isAndroid()
+        ? '카톡 창에서는 설치가 안 돼요. 아래 버튼으로 크롬에서 열어 주세요.'
+        : (isIOS()
+            ? '오른쪽 위 <em>⋯</em> 또는 공유 버튼을 눌러 <em>Safari로 열기</em>를 선택해 주세요.'
+            : '메뉴에서 <em>브라우저로 열기</em>를 선택해 주세요.');
+      html += '<div class="ncard accent">'
+        + '<span class="nico">🔗</span>'
+        + '<div class="ntext"><b>크롬·사파리로 열어야 앱처럼 설치돼요</b><span>' + sub + '</span></div>'
+        + '<div class="nact"><button type="button" class="btn primary sm" data-act="open-external">' + (isAndroid() ? '크롬으로 열기' : '여는 방법') + '</button>'
+        + '<button type="button" class="nclose" data-act="dismiss-inapp" aria-label="안내 닫기">×</button></div>'
+        + '</div>';
+      el.innerHTML = html;
+      return;
+    }
+
+    if (deferredPrompt && !installBannerHidden()){
+      html += '<div class="ncard">'
+        + '<span class="nico">📱</span>'
+        + '<div class="ntext"><b>앱으로 설치하기</b><span>한 번만 누르면 홈 화면에 바로 추가돼요.</span></div>'
+        + '<div class="nact"><button type="button" class="btn primary sm" data-act="install">설치</button>'
+        + '<button type="button" class="nclose" data-act="dismiss-install" aria-label="배너 닫기">×</button></div>'
+        + '</div>';
+    } else if (!installBannerHidden()){
+      html += '<div class="notice-line"><button type="button" class="installpill" data-act="install-help">📱 홈 화면에 앱으로 추가</button></div>';
+    }
+
+    el.innerHTML = html;
+  }
+
+  function inAppOff(){
+    try { return sessionStorage.getItem('hhauz:inapp-off') === '1'; } catch(e){ return false; }
+  }
+  function dismissInApp(){
+    try { sessionStorage.setItem('hhauz:inapp-off', '1'); } catch(e){}
+    renderNotice();
+  }
+
+  async function copyLink(){
+    var ok = await copyText(APP_URL + '/');
+    toast(ok ? '링크를 복사했어요' : '복사가 안 되면 주소를 길게 눌러 복사해 주세요');
+  }
+  async function copyShareText(){
+    var box = document.getElementById('sharePreview');
+    var text = box ? box.textContent : '';
+    if (!text){
+      var site = currentSite();
+      text = site ? shareText(site) : APP_URL + '/';
+    }
+    var ok = await copyText(text);
+    toast(ok ? '안내 문구를 복사했어요' : '문구를 길게 눌러 직접 복사해 주세요');
+  }
+
+  async function doInstall(){
+    if (!deferredPrompt){
+      openInstallHelp(isIOS() ? 'ios' : (isSamsung() ? 'samsung' : 'android'));
+      return;
+    }
+    var ev = deferredPrompt;
+    try {
+      ev.prompt();
+      var choice = await ev.userChoice;
+      deferredPrompt = null;
+      if (choice && choice.outcome === 'accepted'){
+        try { localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now())); } catch(e){}
+        renderNotice();
+        toast('앱으로 설치했어요. 홈 화면에서 바로 열 수 있어요');
+      } else {
+        renderNotice();
+        toast('나중에 다시 설치할 수 있어요');
+      }
+    } catch(e){
+      deferredPrompt = null;
+      openInstallHelp(isIOS() ? 'ios' : 'android');
+    }
+  }
+
+  var INSTALL_STEPS = {
+    ios: {
+      desc: '사파리에서만 홈 화면에 추가할 수 있어요. 두 단계면 끝나요.',
+      steps: [
+        ['공유 버튼 누르기', '사파리 화면 아래(기종에 따라 위쪽)의 <em>공유</em> 버튼(⬆︎)을 누릅니다.'],
+        ['\'홈 화면에 추가\' 선택', '목록을 조금 내리면 <em>홈 화면에 추가</em>가 있어요. 누른 뒤 <em>추가</em>를 선택합니다.']
+      ],
+      hint: '카톡·인스타 안에서 열렸다면 먼저 <b>Safari로 열기</b>를 해 주세요.'
+    },
+    external: {
+      desc: '지금 화면은 앱 안의 브라우저예요. 사파리로 옮기기만 하면 됩니다.',
+      steps: [
+        ['오른쪽 위 ⋯ / 공유 버튼', '화면 오른쪽 위의 <em>⋯</em>이나 공유 버튼을 누릅니다.'],
+        ['Safari로 열기 선택', '목록에서 <em>Safari로 열기</em>(또는 <em>다른 브라우저로 열기</em>)를 누릅니다.'],
+        ['사파리에서 홈 화면에 추가', '사파리의 <em>공유</em> 버튼 → <em>홈 화면에 추가</em>를 선택합니다.']
+      ],
+      hint: '버튼이 보이지 않으면 <b>링크 복사</b>로 주소를 복사해 사파리 주소창에 붙여넣어 주세요.'
+    },
+    samsung: {
+      desc: '삼성 인터넷에서는 메뉴에서 바로 추가할 수 있어요.',
+      steps: [
+        ['하단 메뉴(≡) 누르기', '삼성 인터넷 오른쪽 아래의 <em>메뉴</em> 버튼을 누릅니다.'],
+        ['\'현재 페이지 추가\' → \'홈 화면\'', '목록에서 <em>현재 페이지 추가</em>를 눌러 <em>홈 화면</em>을 선택합니다.']
+      ],
+      hint: '크롬에서 열면 <b>앱 설치</b>로 더 깔끔하게 설치할 수 있어요.'
+    },
+    android: {
+      desc: '크롬 오른쪽 위 메뉴에서 한 번만 누르면 설치돼요.',
+      steps: [
+        ['오른쪽 위 ⋮ 메뉴', '크롬 오른쪽 위의 <em>⋮</em> 버튼을 누릅니다.'],
+        ['\'앱 설치\' 또는 \'홈 화면에 추가\'', '목록에서 <em>앱 설치</em>(또는 <em>홈 화면에 추가</em>)를 선택하고 <em>설치</em>를 누릅니다.']
+      ],
+      hint: '메뉴에 항목이 없다면 크롬을 최신 버전으로 업데이트해 주세요.'
+    }
+  };
+
+  function openInstallHelp(mode){
+    var conf = INSTALL_STEPS[mode] || INSTALL_STEPS.android;
+    var desc = document.getElementById('installDesc');
+    var steps = document.getElementById('installSteps');
+    var hint = document.getElementById('installHint');
+    if (desc) desc.textContent = conf.desc;
+    if (steps){
+      steps.innerHTML = conf.steps.map(function(s, i){
+        return '<div class="step"><span class="num">' + (i + 1) + '</span>'
+          + '<span class="stxt"><b>' + s[0] + '</b>' + s[1] + '</span></div>';
+      }).join('');
+    }
+    if (hint) hint.innerHTML = conf.hint;
+    var overlay = document.getElementById('installOverlay');
+    if (overlay){ overlay.hidden = false; document.body.classList.add('modal-open'); }
+  }
+
+  function closeInstallHelp(){
+    var overlay = document.getElementById('installOverlay');
+    if (!overlay || overlay.hidden) return;
+    overlay.hidden = true;
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+  }
+
+  /* --- 클립보드 --- */
+  function fallbackCopy(text){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ta.setSelectionRange(0, ta.value.length); } catch(e){}
+      var ok = document.execCommand('copy');
+      ta.parentNode.removeChild(ta);
+      return !!ok;
+    } catch(e){ return false; }
+  }
+  function copyText(text){
+    return new Promise(function(resolve){
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ resolve(true); }, function(){ resolve(fallbackCopy(text)); });
+      } else {
+        resolve(fallbackCopy(text));
+      }
+    });
+  }
+
+  /* --- 현장별 동·호수 기억 (공유 문구용) --- */
+  function sitePins(){
+    try { return JSON.parse(localStorage.getItem(SITE_PINS_KEY) || '{}') || {}; } catch(e){ return {}; }
+  }
+  function rememberSitePin(id, pin){
+    if (!id) return;
+    try {
+      var map = sitePins();
+      if (pin) map[id] = pin;
+      else delete map[id];
+      localStorage.setItem(SITE_PINS_KEY, JSON.stringify(map));
+    } catch(e){}
+  }
+
+  function shareText(site){
+    var pin = sitePins()[site.id] || '';
+    var lines = [
+      '[하우즈 현장공정표 앱]',
+      '아래 링크를 눌러 우리 집 공사 일정과 마감사진을 확인하세요.',
+      '',
+      '🔗 ' + APP_URL + '/',
+      '아파트명: ' + site.name
+    ];
+    if (pin) lines.push('동·호수: ' + pin);
+    else if (site.hasViewPin) lines.push('동·호수: 안내받으신 동·호수를 입력해 주세요');
+    return lines.join('\n');
+  }
+
+  function openShareSheet(text){
+    var box = document.getElementById('sharePreview');
+    if (box) box.textContent = text;
+    var overlay = document.getElementById('shareOverlay');
+    if (overlay){ overlay.hidden = false; document.body.classList.add('modal-open'); }
+  }
+  function closeShareSheet(){
+    var overlay = document.getElementById('shareOverlay');
+    if (!overlay || overlay.hidden) return;
+    overlay.hidden = true;
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+  }
+
+  async function shareSite(){
+    var site = currentSite();
+    if (!site){ toast('공유할 현장을 먼저 선택해 주세요'); return; }
+    var text = shareText(site);
+    var title = '하우즈 현장공정표 · ' + site.name;
+
+    if (navigator.share){
+      try {
+        await navigator.share({ title: title, text: text });
+        return;
+      } catch(err){
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    var ok = await copyText(text);
+    if (ok){
+      toast('복사했어요 · 카톡에 붙여넣어 보내세요', { label: '미리보기', fn: function(){ openShareSheet(text); } });
+    } else {
+      openShareSheet(text);
+    }
+  }
+
+  /* --- 설치 이벤트 수신 (가능한 한 빨리) --- */
+  window.addEventListener('beforeinstallprompt', function(e){
+    if (e && e.preventDefault) e.preventDefault();
+    deferredPrompt = e;
+    renderNotice();
+  });
+  window.addEventListener('appinstalled', function(){
+    deferredPrompt = null;
+    try { localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now())); } catch(e){}
+    renderNotice();
+    toast('앱으로 설치됐어요 · 홈 화면에서 바로 열 수 있어요');
+  });
+
   /* ================= render ================= */
   function render(){
     renderTools();
@@ -840,6 +1246,7 @@
     renderChips();
     renderView();
     renderSync();
+    renderNotice();
     var bar = document.getElementById('bottombar');
     if (bar) bar.hidden = !(state.canEdit && state.loaded && currentSite());
     var sideNew = document.getElementById('sideNew');
@@ -1082,6 +1489,9 @@
             + '</div>'
           : '')
       + '</div>'
+      + (state.canEdit
+          ? '<div class="share-row"><button type="button" class="btn sharebtn" data-act="share-site">📤 고객에게 앱 공유하기</button></div>'
+          : '')
       + '<div class="statgrid">'
       +   '<div class="stat"><span>' + st.dd.label + '</span><b>' + st.dd.value + '</b></div>'
       +   '<div class="stat"><span>진행률</span><b>' + st.pct + '<i>%</i></b></div>'
@@ -1603,7 +2013,10 @@
     var a = document.getElementById('overlay');
     var b = document.getElementById('loginOverlay');
     var c = document.getElementById('lightbox');
-    return (!a || a.hidden) && (!b || b.hidden) && (!c || c.hidden);
+    var d = document.getElementById('installOverlay');
+    var e = document.getElementById('shareOverlay');
+    return (!a || a.hidden) && (!b || b.hidden) && (!c || c.hidden)
+      && (!d || d.hidden) && (!e || e.hidden);
   }
 
   function openSiteModal(site){
@@ -1683,6 +2096,8 @@
         var body = await mutate({ action: 'update-site', site: { id: id, name: name, pyeong: pyeong, start: start, end: end, viewPin: viewPin, clearViewPin: clearViewPin } },
           fixed ? '종료일을 시작일에 맞춰 저장했어요' : '현장 정보를 저장했어요');
         if (!body) return;
+        if (clearViewPin) rememberSitePin(id, '');
+        else if (viewPin) rememberSitePin(id, viewPin);
         closeModal();
         render();
       } else {
@@ -1691,6 +2106,7 @@
         var made = await mutate({ action: 'create-site', site: { id: newId, name: name, pyeong: pyeong, start: start, end: end, viewPin: viewPin }, tasks: tasks },
           '현장을 만들었어요 · 표준 11공정 자동 생성');
         if (!made) return;
+        if (viewPin) rememberSitePin(newId, viewPin);
         state.currentId = newId;
         state.filter = 'all';
         try { sessionStorage.setItem(SS_SITE, newId); } catch(e){}
@@ -1790,6 +2206,7 @@
   var toastTimer = null;
   function toast(message, action, ms){
     var el = document.getElementById('toast');
+    if (!el) return;
     var msg = el.querySelector('.toast-msg');
     var btn = el.querySelector('.toast-action');
     msg.textContent = message;
@@ -1899,6 +2316,16 @@
         state.currentId = null;
         refreshNow(false);
         break;
+      case 'share-site': shareSite(); break;
+      case 'install': doInstall(); break;
+      case 'install-help': openInstallHelp(isIOS() ? 'ios' : (isSamsung() ? 'samsung' : 'android')); break;
+      case 'dismiss-install': installBannerOff(); break;
+      case 'open-external': openExternalBrowser(); break;
+      case 'dismiss-inapp': dismissInApp(); break;
+      case 'close-install': closeInstallHelp(); break;
+      case 'close-share': closeShareSheet(); break;
+      case 'copy-link': copyLink(); break;
+      case 'copy-share': copyShareText(); break;
       default: break;
     }
   }
@@ -1977,6 +2404,12 @@
   }
 
   function init(){
+    /* 카톡 등 인앱 브라우저에서 열렸으면 외부(크롬)로 한 번 넘겨본다 */
+    if (isInApp() && isAndroid() && !isInstalled() && !extTried()){
+      markExtTried();
+      setTimeout(openExternalBrowser, 300);
+    }
+
     var savedSite = null, savedFilter = null;
     try { savedSite = sessionStorage.getItem(SS_SITE); } catch(e){}
     try { savedFilter = sessionStorage.getItem(SS_FILTER); } catch(e){}
@@ -1995,6 +2428,10 @@
     if (overlay) overlay.addEventListener('click', function(e){ if (e.target === overlay) closeModal(); });
     var loginOverlay = document.getElementById('loginOverlay');
     if (loginOverlay) loginOverlay.addEventListener('click', function(e){ if (e.target === loginOverlay) closeLogin(); });
+    var installOverlay = document.getElementById('installOverlay');
+    if (installOverlay) installOverlay.addEventListener('click', function(e){ if (e.target === installOverlay) closeInstallHelp(); });
+    var shareOverlay = document.getElementById('shareOverlay');
+    if (shareOverlay) shareOverlay.addEventListener('click', function(e){ if (e.target === shareOverlay) closeShareSheet(); });
 
     var lightbox = document.getElementById('lightbox');
     if (lightbox) lightbox.addEventListener('click', function(e){
@@ -2008,6 +2445,10 @@
         if (e.key === 'ArrowRight'){ stepLightbox(1); return; }
       }
       if (e.key !== 'Escape') return;
+      var io = document.getElementById('installOverlay');
+      if (io && !io.hidden){ closeInstallHelp(); return; }
+      var so = document.getElementById('shareOverlay');
+      if (so && !so.hidden){ closeShareSheet(); return; }
       if (loginOverlay && !loginOverlay.hidden){ closeLogin(); return; }
       if (overlay && !overlay.hidden){ closeModal(); return; }
       if (state.editingTask){ closeEditor(); }
@@ -2040,6 +2481,11 @@
     window.addEventListener('storage', function(e){
       if (e.key === TOKEN_KEY && state.loaded) refreshNow(false);
     });
+
+    try {
+      var mq = window.matchMedia('(display-mode: standalone)');
+      if (mq && mq.addEventListener) mq.addEventListener('change', function(){ renderNotice(); });
+    } catch(e){}
 
     render();
     loadInitial();

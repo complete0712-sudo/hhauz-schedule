@@ -2,7 +2,7 @@
   "name": "현장공정표 · 하우즈",
   "short_name": "현장공정표",
   "description": "하우즈 실시간 현장별 공사 공정표 및 마감사진 관리",
-  "start_url": "/?edit=1",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
