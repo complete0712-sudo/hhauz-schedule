@@ -1,6 +1,23 @@
 {
   "buildCommand": "",
   "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "edit",
+          "value": "1"
+        }
+      ],
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    }
+  ],
   "functions": {
     "api/*.js": {
       "maxDuration": 10

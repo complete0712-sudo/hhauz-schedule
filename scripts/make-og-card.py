@@ -3,8 +3,9 @@
 
 브랜드 톤: 크림/아이보리 바탕(#FAF8F5), 브론즈 포인트(#8C6D46), 얇은 선의 아치 심볼.
 실행: python3 scripts/make-og-card.py
-결과: public/og-card.png
+결과: public/og-card.png, public/og-card-admin.png
 """
+import random
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1200, 630
@@ -42,12 +43,11 @@ def arch(d, cx, base_y, width, height, color, w=3):
     d.line([(cx + r, top_y), (cx + r, base_y)], fill=color, width=w)
 
 
-def main():
+def make_card(out_path, is_admin=False):
     img = Image.new("RGB", (W, H), CREAM)
     d = ImageDraw.Draw(img)
 
     # 아주 옅은 종이 질감 (아이콘과 같은 톤)
-    import random
     random.seed(7)
     px = img.load()
     for _ in range(26000):
@@ -64,24 +64,38 @@ def main():
 
     # 좌측 텍스트 블록
     left = 96
-    text(d, (left, 132), "하우즈", font(30), BRONZE, stroke=0, spacing=9)
+    w_brand = text(d, (left, 132), "하우즈", font(30), BRONZE, stroke=0, spacing=9)
+    if is_admin:
+        bx = left + w_brand + 14
+        by = 128
+        bw, bh = 148, 46
+        d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=23, fill=BRONZE)
+        tw_b = d.textlength("관리자용", font=font(24))
+        text(d, (bx + (bw - tw_b) / 2, by + 5), "관리자용", font(24), (255, 253, 250), stroke=1)
 
     text(d, (left - 3, 186), "현장공정표", font(104), INK, stroke=2, spacing=-1)
 
     # 얇은 브론즈 구분선
     d.line([(left, 336), (left + 64, 336)], fill=BRONZE, width=3)
 
-    text(d, (left, 372), "우리 집 공사 일정 · 마감사진 실시간 확인", font(34), SUB, stroke=0, spacing=-0.5)
+    sub_txt = "전체 현장 일정 등록 · 수정 · 마감사진 관리" if is_admin else "우리 집 공사 일정 · 마감사진 실시간 확인"
+    text(d, (left, 372), sub_txt, font(34), SUB, stroke=0, spacing=-0.5)
 
     # 하단 푸터
     d.line([(left, 512), (left + 1008, 512)], fill=(232, 226, 216), width=1)
-    text(d, (left, 540), "hhauz-schedule.vercel.app", font(21), FAINT, spacing=1.2)
-    right_txt = "HHAUZ  ·  INTERIOR"
+    url_txt = "hhauz-schedule.vercel.app/?edit=1" if is_admin else "hhauz-schedule.vercel.app"
+    text(d, (left, 540), url_txt, font(21), FAINT, spacing=1.2)
+    right_txt = "HHAUZ  ·  ADMIN" if is_admin else "HHAUZ  ·  INTERIOR"
     tw = d.textlength(right_txt, font=font(18))
-    text(d, (left + 1008 - tw, 542), right_txt, font(18), BRONZE, spacing=2.2)
+    text(d, (left + 1008 - tw - len(right_txt) * 1.1, 542), right_txt, font(18), BRONZE, spacing=2.2)
 
-    img.save("public/og-card.png", "PNG", optimize=True)
-    print("saved public/og-card.png", img.size)
+    img.save(out_path, "PNG", optimize=True)
+    print("saved", out_path, img.size)
+
+
+def main():
+    make_card("public/og-card.png", is_admin=False)
+    make_card("public/og-card-admin.png", is_admin=True)
 
 
 if __name__ == "__main__":
