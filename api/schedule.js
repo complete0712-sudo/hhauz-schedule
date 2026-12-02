@@ -1,7 +1,8 @@
-// 하우즈 현장공정표 — Vercel Serverless Function + Vercel Blob (v3)
-// GET  /api/schedule  : 전체 현장·공정 조회 (누구나, 읽기 전용)
+// 하우즈 현장공정표 — Vercel Serverless Function + Vercel Blob (v4)
+// GET  /api/schedule  : 전체 현장·공정 조회 (누구나, 읽기 전용 — 정산 금액/계약서는 팀장에게만)
 // POST /api/schedule  : action=login | session | create-site | update-site |
-//                       delete-site | save-tasks | toggle-task
+//                       delete-site | save-tasks | toggle-task |
+//                       save-payments | save-contracts
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { put, list, del } from '@vercel/blob';
@@ -15,11 +16,17 @@ const LIMITS = {
   pyeong: 40,
   assignee: 30,
   memo: 500,
+  payMemo: 120,
   sites: 40,
   tasks: 60,
   photos: 20,
+  contracts: 10,
   body: 300 * 1024
 };
+
+const PAY_KEYS = ['deposit', 'interim', 'balance'];
+const MAX_AMOUNT = 999999999999;
+const CONTRACT_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 
 const STANDARD = [
   ['철거', 2], ['설비·방수', 3], ['창호', 1], ['목공', 5], ['전기·조명', 2],
@@ -88,6 +95,71 @@ function cleanPhotoList(raw) {
 
 function newId(prefix) {
   return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+function cleanAmount(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(Math.round(n), MAX_AMOUNT);
+}
+
+function cleanPayItem(raw) {
+  const o = (raw && typeof raw === 'object') ? raw : {};
+  return {
+    amount: cleanAmount(o.amount),
+    date: cleanDate(o.date),
+    paid: o.paid === true,
+    memo: cleanText(o.memo, LIMITS.payMemo)
+  };
+}
+
+function cleanPayments(raw) {
+  const o = (raw && typeof raw === 'object') ? raw : {};
+  const out = { showDatesToClient: o.showDatesToClient === true };
+  for (const k of PAY_KEYS) out[k] = cleanPayItem(o[k]);
+  return out;
+}
+
+function cleanContract(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const id = cleanPhotoId(raw.id);
+  if (!id) return null;
+  let name = cleanText(typeof raw.name === 'string' ? raw.name.replace(/[\\/]/g, ' ').split(/\s+/).join(' ') : '', 90);
+  if (!name) name = '계약서';
+  const type = CONTRACT_TYPES.indexOf(raw.type) >= 0 ? raw.type : '';
+  const sizeNum = Number(raw.size);
+  return {
+    id,
+    name,
+    type,
+    size: Number.isFinite(sizeNum) && sizeNum > 0 ? Math.round(Math.min(sizeNum, 8 * 1024 * 1024)) : 0,
+    uploadedAt: typeof raw.uploadedAt === 'string' ? raw.uploadedAt.slice(0, 40) : nowIso()
+  };
+}
+
+function cleanContractList(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const seen = new Set();
+  for (let i = 0; i < raw.length && out.length < LIMITS.contracts; i++) {
+    const c = cleanContract(raw[i]);
+    if (c && !seen.has(c.id)) { seen.add(c.id); out.push(c); }
+  }
+  return out;
+}
+
+/* 고객 응답용 정산 정보 — 금액·메모는 절대 내보내지 않고, 날짜/입금여부만. */
+function paymentsForClient(p) {
+  if (!p || p.showDatesToClient !== true) return null;
+  const out = {};
+  let any = false;
+  for (const k of PAY_KEYS) {
+    const it = p[k] || {};
+    const date = cleanDate(it.date);
+    out[k] = { date, paid: it.paid === true };
+    if (date) any = true;
+  }
+  return any ? out : null;
 }
 
 function pinConfig() {
@@ -240,6 +312,8 @@ function cleanSite(raw) {
     sample: raw.sample === true,
     createdAt: typeof raw.createdAt === 'string' ? raw.createdAt.slice(0, 40) : nowIso(),
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt.slice(0, 40) : nowIso(),
+    payments: cleanPayments(raw.payments),
+    contracts: cleanContractList(raw.contracts),
     tasks
   };
 }
@@ -261,6 +335,8 @@ function sampleSite() {
     sample: true,
     createdAt: nowIso(),
     updatedAt: nowIso(),
+    payments: cleanPayments(null),
+    contracts: [],
     tasks
   };
 }
@@ -311,25 +387,33 @@ async function writeDoc(doc, keepRev) {
   });
 }
 
-function allPhotoIds(doc) {
-  const set = new Set();
+function fileIds(doc) {
+  const photos = new Set();
+  const docs = new Set();
   for (const s of doc.sites || []) {
     for (const t of s.tasks || []) {
-      for (const id of t.photos || []) set.add(id);
+      for (const id of t.photos || []) photos.add(id);
     }
+    for (const c of s.contracts || []) docs.add(c.id);
   }
-  return set;
+  return { photos, docs };
 }
 
-async function prunePhotos(beforeSet, doc) {
-  const afterSet = allPhotoIds(doc);
-  for (const id of beforeSet) {
-    if (!afterSet.has(id)) {
-      try {
-        const found = await list({ prefix: 'photos/' + id, limit: 2 });
-        for (const b of found.blobs || []) await del(b.url);
-      } catch (e) {}
-    }
+async function deleteBlobPrefix(prefix) {
+  try {
+    const found = await list({ prefix, limit: 3 });
+    for (const b of found.blobs || []) await del(b.url);
+  } catch (e) {}
+}
+
+/* 사진·계약서 파일이 문서에서 빠지면 Blob에서도 정리한다. */
+async function pruneFiles(before, doc) {
+  const after = fileIds(doc);
+  for (const id of before.photos) {
+    if (!after.photos.has(id)) await deleteBlobPrefix('photos/' + id);
+  }
+  for (const id of before.docs) {
+    if (!after.docs.has(id)) await deleteBlobPrefix('docs/' + id);
   }
 }
 
@@ -370,7 +454,8 @@ function sanitizeSiteForClient(site, isEditor, siteTokens) {
       tasks: []
     };
   }
-  return {
+  const clientPay = isEditor ? null : paymentsForClient(site.payments);
+  const out = {
     id: site.id,
     name: site.name,
     pyeong: site.pyeong,
@@ -381,10 +466,18 @@ function sanitizeSiteForClient(site, isEditor, siteTokens) {
     sample: site.sample,
     createdAt: site.createdAt,
     updatedAt: site.updatedAt,
-    /* 동·호수는 팀장(편집 토큰 보유)에게만 돌려준다. 고객 응답에는 포함하지 않는다. */
-    ...(isEditor ? { viewPin: site.viewPin || '' } : {}),
     tasks: site.tasks
   };
+  if (isEditor) {
+    /* 동·호수, 정산 전체(금액·날짜·입금여부·메모), 계약서 목록은 팀장에게만. */
+    out.viewPin = site.viewPin || '';
+    out.payments = site.payments || cleanPayments(null);
+    out.contracts = site.contracts || [];
+  } else if (clientPay) {
+    /* 고객에게는 날짜·입금여부만. 금액(amount)·메모(memo)·계약서는 미포함. */
+    out.payments = clientPay;
+  }
+  return out;
 }
 
 function publicDoc(doc, pin, isEditor, siteTokens) {
@@ -523,7 +616,7 @@ export default async function handler(req, res) {
   }
 
   const doc = await readDoc();
-  const beforePhotos = allPhotoIds(doc);
+  const beforeFiles = fileIds(doc);
 
   if (action === 'create-site') {
     if (doc.sites.length >= LIMITS.sites) {
@@ -535,7 +628,7 @@ export default async function handler(req, res) {
     if (findSite(doc, site.id)) site.id = newId('site');
     doc.sites.push(site);
     await writeDoc(doc);
-    await prunePhotos(beforePhotos, doc);
+    await pruneFiles(beforeFiles, doc);
     return send(res, 200, publicDoc(doc, pin, true, null));
   }
 
@@ -560,7 +653,28 @@ export default async function handler(req, res) {
     site.sample = false;
     site.updatedAt = nowIso();
     await writeDoc(doc);
-    await prunePhotos(beforePhotos, doc);
+    await pruneFiles(beforeFiles, doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  if (action === 'save-payments') {
+    const site = findSite(doc, cleanId(body.siteId));
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    site.payments = cleanPayments(body.payments);
+    site.sample = false;
+    site.updatedAt = nowIso();
+    await writeDoc(doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  if (action === 'save-contracts') {
+    const site = findSite(doc, cleanId(body.siteId));
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    site.contracts = cleanContractList(body.contracts);
+    site.sample = false;
+    site.updatedAt = nowIso();
+    await writeDoc(doc);
+    await pruneFiles(beforeFiles, doc);
     return send(res, 200, publicDoc(doc, pin, true, null));
   }
 
@@ -570,7 +684,7 @@ export default async function handler(req, res) {
     doc.sites = doc.sites.filter((s) => s.id !== id);
     if (doc.sites.length === before) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
     await writeDoc(doc);
-    await prunePhotos(beforePhotos, doc);
+    await pruneFiles(beforeFiles, doc);
     return send(res, 200, publicDoc(doc, pin, true, null));
   }
 
@@ -587,7 +701,7 @@ export default async function handler(req, res) {
     site.sample = false;
     site.updatedAt = nowIso();
     await writeDoc(doc);
-    await prunePhotos(beforePhotos, doc);
+    await pruneFiles(beforeFiles, doc);
     return send(res, 200, publicDoc(doc, pin, true, null));
   }
 

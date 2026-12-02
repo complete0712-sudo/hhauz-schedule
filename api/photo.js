@@ -1,15 +1,19 @@
-// 하우즈 현장공정표 — 공정별 마감사진 API (Vercel Serverless Function + Vercel Blob, v2)
+// 하우즈 현장공정표 — 마감사진 · 계약서 파일 API (Vercel Serverless Function + Vercel Blob, v3)
 // POST   /api/photo            : 사진 업로드 (팀장 토큰 필요)
-// GET    /api/photo?id=...     : 사진 바이너리 반환
-// DELETE /api/photo?id=...     : 사진 삭제 (팀장 토큰 필요)
+// POST   /api/photo?kind=contract : 계약서(PDF·사진) 업로드 (팀장 토큰 필요)
+// GET    /api/photo?id=...     : 사진 바이너리 반환 (공개)
+// GET    /api/photo?id=...&kind=contract : 계약서 바이너리 반환 (팀장 토큰 필요)
+// DELETE /api/photo?id=...     : 사진/계약서 삭제 (팀장 토큰 필요)
 
 import { randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
 import { put, list, del } from '@vercel/blob';
 
 const DEFAULT_PIN = '0000';
-const MAX_BYTES = 3 * 1024 * 1024;
-const MAX_BODY = 5 * 1024 * 1024;
-const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_BYTES = 4 * 1024 * 1024;
+const MAX_BODY = 6 * 1024 * 1024;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const CONTRACT_TYPES = IMAGE_TYPES.concat(['application/pdf']);
+const KINDS = ['photo', 'contract'];
 
 function sendJson(res, status, body) {
   res.statusCode = status;
@@ -62,12 +66,36 @@ function cleanPhotoId(v) {
   return (typeof v === 'string' && /^[0-9a-f-]{20,64}$/i.test(v)) ? v : '';
 }
 
-function authToken(req, body) {
+function cleanKind(v) {
+  const k = typeof v === 'string' ? v.trim().toLowerCase() : '';
+  return KINDS.indexOf(k) >= 0 ? k : '';
+}
+
+function cleanFileName(v) {
+  if (typeof v !== 'string') return '';
+  const base = v.replace(/[\\/]/g, ' ').replace(/[\u0000-\u001F\u007F]/g, '').replace(/\s+/g, ' ').trim();
+  return base.slice(0, 90);
+}
+
+function prefixOf(kind) {
+  return kind === 'contract' ? 'docs/' : 'photos/';
+}
+
+function bearer(req) {
   const h = req.headers['authorization'] || '';
-  if (typeof h === 'string' && h.slice(0, 7).toLowerCase() === 'bearer ') {
-    return h.slice(7).trim();
-  }
+  return (typeof h === 'string' && h.slice(0, 7).toLowerCase() === 'bearer ') ? h.slice(7).trim() : '';
+}
+
+function authToken(req, body) {
+  const fromHeader = bearer(req);
+  if (fromHeader) return fromHeader;
   return body && typeof body.token === 'string' ? body.token : '';
+}
+
+function queryValue(req, key) {
+  const q = req.query || {};
+  const v = q[key];
+  return Array.isArray(v) ? v[0] : v;
 }
 
 async function readJsonBody(req) {
@@ -86,17 +114,25 @@ async function readJsonBody(req) {
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
-    const id = cleanPhotoId(req.query && req.query.id);
-    if (!id) return sendJson(res, 400, { ok: false, error: '잘못된 사진 ID입니다.' });
-    const found = await list({ prefix: 'photos/' + id, limit: 2 });
-    const blob = (found.blobs || []).find((b) => b.pathname === 'photos/' + id);
-    if (!blob) return sendJson(res, 404, { ok: false, error: '사진을 찾지 못했습니다.' });
+    const kind = cleanKind(queryValue(req, 'kind')) || 'photo';
+    const id = cleanPhotoId(queryValue(req, 'id'));
+    if (!id) return sendJson(res, 400, { ok: false, error: '잘못된 파일 ID입니다.' });
+
+    /* 계약서는 관리자 전용 — 팀장 토큰 없이는 파일 자체를 내려주지 않는다. */
+    if (kind === 'contract' && !verifyToken(bearer(req) || authToken(req, null))) {
+      return sendJson(res, 401, { ok: false, error: '편집 권한이 없습니다.' });
+    }
+
+    const path = prefixOf(kind) + id;
+    const found = await list({ prefix: path, limit: 2 });
+    const blob = (found.blobs || []).find((b) => b.pathname === path);
+    if (!blob) return sendJson(res, 404, { ok: false, error: '파일을 찾지 못했습니다.' });
     const upstream = await fetch(blob.url);
-    if (!upstream.ok) return sendJson(res, 404, { ok: false, error: '사진을 불러오지 못했습니다.' });
+    if (!upstream.ok) return sendJson(res, 404, { ok: false, error: '파일을 불러오지 못했습니다.' });
     const buf = Buffer.from(await upstream.arrayBuffer());
     res.statusCode = 200;
-    res.setHeader('Content-Type', upstream.headers.get('content-type') || 'image/jpeg');
-    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('Content-Type', upstream.headers.get('content-type') || (kind === 'contract' ? 'application/pdf' : 'image/jpeg'));
+    res.setHeader('Cache-Control', kind === 'contract' ? 'private, no-store, max-age=0' : 'public, max-age=31536000, immutable');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
     res.end(buf);
     return;
@@ -108,7 +144,7 @@ export default async function handler(req, res) {
       body = await readJsonBody(req);
     } catch (e) {
       if (e && e.message === 'BODY_TOO_LARGE') {
-        return sendJson(res, 413, { ok: false, error: '사진 파일이 너무 큽니다.' });
+        return sendJson(res, 413, { ok: false, error: '파일이 너무 큽니다. 4MB 이하로 올려 주세요.' });
       }
       return sendJson(res, 400, { ok: false, error: '잘못된 요청입니다.' });
     }
@@ -117,35 +153,53 @@ export default async function handler(req, res) {
       return sendJson(res, 401, { ok: false, error: '편집 권한이 없습니다.' });
     }
 
+    const kind = cleanKind(body.kind) || 'photo';
     const dataUrl = typeof body.data === 'string' ? body.data : '';
-    const m = dataUrl.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
-    if (!m || !TYPES.includes(m[1])) {
-      return sendJson(res, 400, { ok: false, error: '지원하는 이미지 형식(JPEG/PNG/WEBP)이 아닙니다.' });
+    const m = dataUrl.match(/^data:(image\/(?:jpeg|png|webp)|application\/pdf);base64,([A-Za-z0-9+/=]+)$/);
+    const allowed = kind === 'contract' ? CONTRACT_TYPES : IMAGE_TYPES;
+    if (!m || allowed.indexOf(m[1]) < 0) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: kind === 'contract'
+          ? '지원하는 파일 형식(PDF/JPEG/PNG/WEBP)이 아닙니다.'
+          : '지원하는 이미지 형식(JPEG/PNG/WEBP)이 아닙니다.'
+      });
     }
     const buf = Buffer.from(m[2], 'base64');
     if (!buf.length || buf.length > MAX_BYTES) {
-      return sendJson(res, 400, { ok: false, error: '사진 용량은 3MB 이하만 올릴 수 있습니다.' });
+      return sendJson(res, 400, { ok: false, error: '파일 용량은 4MB 이하만 올릴 수 있습니다.' });
     }
 
     const id = randomUUID();
-    await put('photos/' + id, buf, {
+    const name = cleanFileName(body.name) || (kind === 'contract' ? '계약서' : '마감사진');
+    await put(prefixOf(kind) + id, buf, {
       access: 'public',
       contentType: m[1],
       addRandomSuffix: false,
       allowOverwrite: true
     });
-    return sendJson(res, 200, { ok: true, id });
+    return sendJson(res, 200, {
+      ok: true,
+      id,
+      kind,
+      name,
+      type: m[1],
+      size: buf.length,
+      uploadedAt: new Date().toISOString()
+    });
   }
 
   if (req.method === 'DELETE') {
     if (!verifyToken(authToken(req, null))) {
       return sendJson(res, 401, { ok: false, error: '편집 권한이 없습니다.' });
     }
-    const id = cleanPhotoId(req.query && req.query.id);
-    if (!id) return sendJson(res, 400, { ok: false, error: '잘못된 사진 ID입니다.' });
-    const found = await list({ prefix: 'photos/' + id, limit: 2 });
+    const kind = cleanKind(queryValue(req, 'kind')) || 'photo';
+    const id = cleanPhotoId(queryValue(req, 'id'));
+    if (!id) return sendJson(res, 400, { ok: false, error: '잘못된 파일 ID입니다.' });
+    const path = prefixOf(kind) + id;
+    const found = await list({ prefix: path, limit: 2 });
     for (const b of found.blobs || []) {
-      await del(b.url);
+      if (b.pathname === path) await del(b.url);
     }
     return sendJson(res, 200, { ok: true });
   }

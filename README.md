@@ -1,29 +1,42 @@
 # 하우즈 현장공정표 (hhauz-schedule)
 
 단지별 인테리어 공정표를 **팀장은 실시간으로 수정**하고, **고객·협력업체는 링크로 보기만** 하는 웹앱입니다.
-피클 앱 없이 `https://hhauz-schedule.netlify.app` 주소로 열립니다.
+피클 앱 없이 `https://hhauz-schedule.vercel.app` 주소로 열립니다.
 
-- 프런트: `public/index.html` (단일 HTML, 외부 CDN 없음)
-- API: `netlify/functions/schedule.mjs`, `netlify/functions/photo.mjs` (Netlify Functions + Netlify Blobs)
-- 저장소: Netlify Blobs 스토어 `hhauz-schedule`
-  - `state` — 현장·공정 JSON (사진은 id만 들어가 가볍게 유지)
-  - `photo:{id}` — 공정별 마감사진 바이너리 (JPEG/PNG/WebP, 3MB 이하)
+- 프런트: `public/index.html` (단일 HTML, 외부 CDN 없음) · `public/admin.html` 은 같은 코드에서 파생
+- API: `api/schedule.js`, `api/photo.js` (Vercel Serverless Functions + Vercel Blob)
+- 저장소: Vercel Blob
+  - `schedule/state.json` — 현장·공정·정산·계약서 목록 JSON (파일은 id만 들어가 가볍게 유지)
+  - `photos/{id}` — 공정별 마감사진 바이너리 (JPEG/PNG/WebP, 4MB 이하)
+  - `docs/{id}` — 계약서 파일 바이너리 (PDF/JPEG/PNG/WebP, 4MB 이하) · 관리자 전용
+- 옛 Netlify 배포본(`netlify/`, `hhauz-schedule.netlify.app`)은 무료 크레딧 소진으로 멈춰 있고, 최신 본선은 Vercel입니다.
 
 ## 화면 모드
 
 | 모드 | 들어가는 방법 | 할 수 있는 일 |
 |---|---|---|
-| 보기 전용 (기본) | 주소 그대로 접속 | 현장·공정·진행률 조회, 20초 자동 새로고침, 수동 새로고침 |
-| 팀장 편집 | 우측 상단 `팀장 로그인` → 4자리 PIN (또는 `?edit=1`) | 현장 추가·수정·삭제, 공정 완료 체크, 일정·순서·담당·메모 수정, 공정 추가·삭제, 마감사진 첨부 |
+| 보기 전용 (기본) | 주소 그대로 접속 (`/`) | 현장·공정·진행률 조회, 20초 자동 새로고침, 수동 새로고침, 관리자가 켠 경우 입금 예정일 확인 |
+| 팀장 편집 | `/admin` 또는 `?edit=1` → 4자리 PIN | 현장 추가·수정·삭제, 공정 완료 체크, 일정·순서·담당·메모 수정, 마감사진 첨부, **정산(선금·중도금·잔금) 관리, 계약서 첨부** |
 
 편집 권한은 PIN으로 발급한 토큰(90일)을 브라우저 `localStorage`(`hhauz:edit-token`)에 보관합니다.
 `편집 중 · 나가기`를 누르면 토큰이 지워지고 보기 전용으로 돌아갑니다.
 보기 전용 화면에서는 체크·추가·수정·삭제 버튼이 아예 그려지지 않고, 서버도 토큰 없는 쓰기 요청을 401로 거부합니다.
 
-## 환경변수 (Netlify → Site configuration → Environment variables)
+## 정산 · 계약서 (관리자 전용)
+
+`💰 정산 · 계약서 (관리자 전용)` 카드는 팀장으로 로그인했을 때만 현장 카드 아래에 나타납니다.
+
+- 선금 / 중도금 / 잔금 각각 **금액·입금 예정일·입금 완료·메모**를 입력하면 자동 저장되고, 합계·입금·미수금이 바로 계산됩니다.
+- `고객 화면에 입금 예정일 표시` 스위치를 켜면 고객 화면에 **날짜와 입금 여부만** 보입니다.
+  금액(`amount`)과 메모(`memo`)는 서버가 고객 응답에서 아예 제거하므로 화면을 넘어설 수 없습니다.
+- **계약서 첨부**: PDF·사진을 최대 10개(파일당 4MB)까지 올리고 보기·내려받기·삭제할 수 있습니다.
+  계약서 목록과 파일 열람은 모두 팀장 토큰이 있어야 하며, 고객 응답에는 포함되지 않습니다.
+
+## 환경변수 (Vercel → Settings → Environment Variables)
 
 | 이름 | 필수 | 설명 |
 |---|---|---|
+| `BLOB_READ_WRITE_TOKEN` | 필수 | Vercel Blob 스토어 연결 시 자동 주입됩니다. |
 | `EDIT_PIN` | 권장 | 팀장 편집 PIN. **설정하지 않으면 기본값 `0000`** 이고, 앱 로그인 창에 "초기 PIN 0000" 안내가 표시됩니다. |
 | `EDIT_SECRET` | 선택 | 토큰 서명 비밀값. 비워 두면 `EDIT_PIN`에서 파생됩니다. |
 
@@ -31,34 +44,39 @@
 
 ## API
 
-- `GET /api/schedule` → `{ ok, rev, updatedAt, pinIsDefault, sites:[{ ..., tasks:[...] }] }`
+- `GET /api/schedule` → `{ ok, rev, updatedAt, pinIsDefault, sites:[...] }`
+  - 팀장 토큰(Authorization: Bearer)이 있으면 `payments` 전체와 `contracts` 까지,
+    고객에게는 `payments.showDatesToClient` 가 켜진 경우 `{ deposit:{date,paid}, ... }` 만 내려갑니다(금액·메모 없음).
 - `POST /api/schedule`
-  - `{"action":"login","pin":"0000"}` → `{ ok, token }`
+  - `{"action":"login","pin":"****"}` → `{ ok, token }`
   - `{"action":"session","token":"..."}` → 토큰 유효성 확인
+  - `{"action":"unlock-site","siteName":"...","pin":"101동 1204호"}` → 고객 열람 토큰
   - `{"action":"create-site","token":"...","site":{...},"tasks":[...]}`
   - `{"action":"update-site","token":"...","site":{id,name,pyeong,start,end}}`
   - `{"action":"delete-site","token":"...","id":"site_..."}`
   - `{"action":"save-tasks","token":"...","siteId":"site_...","tasks":[...]}`
   - `{"action":"toggle-task","token":"...","siteId":"site_...","taskId":"t_...","done":true}`
+  - `{"action":"save-payments","token":"...","siteId":"site_...","payments":{deposit,interim,balance,showDatesToClient}}`
+  - `{"action":"save-contracts","token":"...","siteId":"site_...","contracts":[{id,name,type,size,uploadedAt}]}`
   - 쓰기 응답은 항상 최신 전체 상태를 돌려줍니다.
-- 마감사진 API
-  - `POST /api/photo` — `{"action":"upload","token":"...","data":"data:image/jpeg;base64,..."}` (또는 `Content-Type: image/*` 바이너리) → `{ ok, id }`
+- 파일 API
+  - `POST /api/photo` — `{"action":"upload","token":"...","data":"data:image/jpeg;base64,..."}` → `{ ok, id }`
+  - `POST /api/photo?kind=contract` — `{"action":"upload","kind":"contract","name":"계약서.pdf","data":"data:application/pdf;base64,..."}`
   - `GET /api/photo?id=...` — 이미지 바이너리 (장기 캐시, id는 추측 불가한 UUID)
-  - `DELETE /api/photo?id=...` — `Authorization: Bearer <token>` 필요
-  - 공정 하나에 최대 20장. 사진을 공정/현장에서 떼어내면 Blobs에서도 정리됩니다.
-  - 업로드 전 브라우저에서 **긴 변 1000px · JPEG 0.78**로 압축합니다(보통 150~400KB).
+  - `GET /api/photo?id=...&kind=contract` — **`Authorization: Bearer <token>` 필수**
+  - `DELETE /api/photo?id=...&kind=contract` — 팀장 토큰 필요
+  - 공정 하나에 사진 최대 20장, 현장 하나에 계약서 최대 10개. 문서에서 떼어내면 Blob에서도 정리됩니다.
+  - 마감사진은 업로드 전 브라우저에서 **긴 변 1000px · JPEG 0.78** 로, 계약서 사진은 **1600px · 0.85** 로 압축합니다.
 
 로그인 실패는 IP 기준 10분에 8회까지로 제한합니다(함수 인스턴스 단위).
 
 ## 배포
 
-1. GitHub `complete0712-sudo/hhauz-schedule` 저장소에 이 폴더를 푸시합니다.
-2. Netlify에서 **Add new site → Import an existing project → GitHub** 로 이 저장소를 연결합니다.
-   - Build command: 없음(비워 둠), Publish directory: `public` — `netlify.toml`이 그대로 잡습니다.
-3. 배포가 끝나면 **Site configuration → Environment variables** 에 `EDIT_PIN`(원하는 4자리)을 넣고 재배포합니다.
-4. 사이트 주소 `hhauz-schedule.netlify.app` 을 열어 `팀장 로그인`이 되는지, 시크릿 창에서 보기 전용으로 열리는지 확인합니다.
-
-Netlify Blobs는 별도 설정 없이 Functions 런타임에서 자동으로 붙습니다. 첫 조회 때 예시 현장 1개가 생성됩니다.
+1. GitHub `complete0712-sudo/hhauz-schedule` `main` 에 푸시하면 Vercel이 자동으로 프로덕션 배포합니다.
+   (자동 배포가 안 걸리면 Vercel 대시보드에서 `main` 브랜치로 직접 배포)
+2. `https://hhauz-schedule.vercel.app/` 은 고객용, `https://hhauz-schedule.vercel.app/admin` 은 관리자용입니다.
+3. `admin.html` 은 `index.html` 을 고친 뒤 `python3 scripts/make-admin.py` 로 다시 만들어 주세요(제목·OG 메타·`/admin` 로그인 한 줄만 다릅니다).
+4. 첫 조회 때 예시 현장 1개가 생성됩니다.
 
 ## 검색 노출 차단
 

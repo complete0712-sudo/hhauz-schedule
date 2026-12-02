@@ -382,6 +382,83 @@
   .photos-label{display:flex;align-items:center;gap:6px;margin-top:12px;margin-bottom:6px;font-size:11.5px;font-weight:750;color:var(--sub)}
   .photos-label em{font-style:normal;font-weight:600;color:var(--faint)}
 
+  /* ---------- payments · contracts (관리자 전용) ---------- */
+  .admincard{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 13px;box-shadow:var(--shadow)}
+  .ac-head{display:flex;align-items:center;gap:7px;margin-bottom:4px;flex-wrap:wrap}
+  .ac-head b{font-size:15px;font-weight:800;letter-spacing:-.03em}
+  .ac-head .tag{background:var(--danger-soft);color:var(--danger)}
+  .ac-status{margin-left:auto;font-size:11px;font-weight:700;color:var(--faint);white-space:nowrap}
+  .ac-status.busy{color:var(--bronze-ink)}
+  .ac-note{font-size:11px;color:var(--faint)}
+  .payrow{padding:11px 0;border-top:1px solid var(--line)}
+  .payrow:first-of-type{border-top:0;padding-top:8px}
+  .payrow-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .payrow-head>b{font-size:13px;font-weight:800;letter-spacing:-.02em}
+  .payswitch{display:inline-flex;align-items:center;gap:6px;margin-left:auto;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--bg-2);font-size:11px;font-weight:800;color:var(--faint);white-space:nowrap;cursor:pointer}
+  .payswitch input{position:absolute;width:0;height:0;opacity:0;pointer-events:none}
+  .payswitch::before{content:'';width:12px;height:12px;border-radius:50%;background:var(--line-strong);transition:background .15s}
+  .payswitch.on{background:var(--sage-soft);border-color:transparent;color:var(--sage)}
+  .payswitch.on::before{background:var(--sage)}
+  .paygrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:7px}
+  .payfield{display:block;min-width:0}
+  .payfield>span{display:block;font-size:10.5px;font-weight:750;color:var(--faint);margin-bottom:4px}
+  .payfield input{width:100%;height:40px;padding:0 11px;border-radius:11px;background:var(--bg);border:1px solid var(--line);outline:none;font-size:15px;font-weight:700}
+  .payfield input:focus{border-color:var(--bronze);background:var(--card)}
+  .moneywrap{position:relative;display:block}
+  .moneywrap input{padding-right:26px;text-align:right}
+  .moneywrap em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11.5px;font-weight:750;color:var(--faint);pointer-events:none}
+  .pay-memo{grid-column:1/-1;width:100%;height:38px;padding:0 11px;border-radius:11px;background:var(--bg);border:1px solid var(--line);outline:none;font-size:13px}
+  .pay-memo:focus{border-color:var(--bronze);background:var(--card)}
+  .paysum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
+  .paysum>div{background:var(--bg);border-radius:11px;padding:8px 10px;min-width:0}
+  .paysum span{display:block;font-size:10.5px;font-weight:750;color:var(--faint)}
+  .paysum b{display:block;margin-top:1px;font-size:15px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .paysum b i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--sub);margin-left:1px}
+  .paysum .left b{color:var(--danger)}
+  .paysum .paid b{color:var(--sage)}
+  .switchrow{display:flex;align-items:flex-start;gap:9px;margin-top:12px;padding:10px 11px;border-radius:12px;background:var(--bg);cursor:pointer}
+  .switchrow .sw{position:relative;flex:0 0 auto;width:38px;height:22px;margin-top:1px;border-radius:99px;background:var(--line-strong);transition:background .16s}
+  .switchrow .sw input{position:absolute;width:0;height:0;opacity:0;pointer-events:none}
+  .switchrow .sw i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .16s}
+  .switchrow .sw.on{background:var(--sage)}
+  .switchrow .sw.on i{transform:translateX(16px)}
+  .swtext{min-width:0}
+  .swtext b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em}
+  .swtext em{display:block;margin-top:2px;font-style:normal;font-size:11px;color:var(--sub);line-height:1.45;word-break:keep-all}
+  .docs{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+  .docs-head{display:flex;align-items:baseline;gap:7px;margin-bottom:9px;flex-wrap:wrap}
+  .docs-head b{font-size:13px;font-weight:800;letter-spacing:-.02em}
+  .docs-head span{font-size:11px;color:var(--faint);font-weight:650}
+  .docs-empty{padding:4px 2px 2px;font-size:12px;color:var(--faint)}
+  .doclist{display:grid;gap:6px}
+  .docrow{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:12px;background:var(--bg);border:1px solid var(--line);min-width:0}
+  .docico{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--bronze-soft);color:var(--bronze-ink);font-size:9.5px;font-weight:800;letter-spacing:.04em}
+  .docico.pdf{background:var(--danger-soft);color:var(--danger)}
+  .docmeta{flex:1 1 auto;min-width:0}
+  .docmeta b{display:block;font-size:12.5px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .docmeta span{display:block;font-size:10.5px;color:var(--faint);margin-top:1px}
+  .docrow .btn{flex:0 0 auto}
+  .docconfirm{display:flex;gap:4px;flex:0 0 auto}
+  .payclient{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+  .payclient .pc-head{font-size:12.5px;font-weight:800;color:var(--bronze-ink);margin-bottom:9px}
+  .payclient ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .payclient li{display:flex;align-items:center;gap:8px;font-size:13px}
+  .payclient li>span{flex:0 0 auto;width:48px;font-size:11.5px;font-weight:750;color:var(--faint)}
+  .payclient li>b{font-weight:750}
+  .payclient li>em{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--bronze-soft);color:var(--bronze-ink)}
+  .payclient li>em.done{background:var(--sage-soft);color:var(--sage)}
+  .docview{align-items:center;justify-content:center;background:rgba(12,11,9,.9);z-index:210}
+  .dv-inner{width:min(94vw,760px);height:min(80vh,80dvh);display:flex;flex-direction:column;gap:10px}
+  .dv-top{display:flex;align-items:center;gap:8px;color:#fff;min-width:0}
+  .dv-top b{font-size:13.5px;font-weight:750;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dv-close{margin-left:auto;width:34px;height:34px;min-width:34px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:19px;line-height:1;display:grid;place-items:center}
+  .dv-body{flex:1 1 auto;min-height:0;background:#fff;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .dv-body img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .dv-body iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+  .dv-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .dv-actions a{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 14px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-size:12.5px;font-weight:750;text-decoration:none}
+  .dv-actions a[hidden]{display:none}
+
   /* ---------- lightbox ---------- */
   .lightbox{z-index:200;background:rgba(12,11,9,.94);align-items:center;justify-content:center;cursor:zoom-out}
   .lb-img{max-width:96vw;max-height:82vh;max-height:82dvh;object-fit:contain;border-radius:4px;display:block;cursor:default}
@@ -564,7 +641,22 @@
   <div class="lb-count" id="lbCount"></div>
 </div>
 
+<div class="overlay docview" id="docOverlay" hidden>
+  <div class="dv-inner" role="dialog" aria-modal="true" aria-labelledby="docName">
+    <div class="dv-top"><b id="docName">계약서</b><button type="button" class="dv-close" data-act="doc-close" aria-label="닫기">×</button></div>
+    <div class="dv-body">
+      <img id="docImg" alt="계약서 미리보기" hidden>
+      <iframe id="docFrame" title="계약서 미리보기" hidden></iframe>
+    </div>
+    <div class="dv-actions">
+      <a id="docOpen" href="#" target="_blank" rel="noopener">새 창에서 열기</a>
+      <a id="docSave" href="#" download>내려받기</a>
+    </div>
+  </div>
+</div>
+
 <input type="file" id="photoInput" accept="image/*" multiple hidden>
+<input type="file" id="contractInput" accept="image/*,application/pdf" multiple hidden>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden>
   <span class="toast-msg"></span>
@@ -591,6 +683,11 @@
     ['타일', 4], ['필름', 1], ['도배·도장', 3], ['마루', 1], ['가구·중문', 2], ['입주청소', 1]
   ];
 
+  var PAY_KEYS = ['deposit', 'interim', 'balance'];
+  var PAY_LABEL = { deposit: '선금', interim: '중도금', balance: '잔금' };
+  var MAX_CONTRACTS = 10;
+  var MAX_CONTRACT_BYTES = 4 * 1024 * 1024;
+
   var state = {
     sites: [], tasks: {},
     currentId: null, filter: 'all',
@@ -601,6 +698,8 @@
     saving: 0, updatedAt: null,
     loginOpen: false, loginError: '', loginBusy: false,
     wantLogin: false, photoTaskId: null, photoBusy: false,
+    payEditing: false, paySaving: false, payQueued: false,
+    contractBusy: false, confirmDeleteDoc: null, docUrls: null,
     lightbox: null
   };
   var refreshTimer = null;
@@ -761,7 +860,9 @@
         start: s.start || '', end: s.end || '', sample: s.sample === true,
         hasViewPin: s.hasViewPin === true, locked: s.locked === true,
         viewPin: typeof s.viewPin === 'string' ? s.viewPin : '',
-        createdAt: s.createdAt || '', updatedAt: s.updatedAt || ''
+        createdAt: s.createdAt || '', updatedAt: s.updatedAt || '',
+        payments: (s.payments && typeof s.payments === 'object') ? s.payments : null,
+        contracts: Array.isArray(s.contracts) ? s.contracts : []
       });
     }
     state.sites = sites;
@@ -808,6 +909,10 @@
 
   function refreshNow(manual){
     if (state.saving > 0) return Promise.resolve(false);
+    if (state.payEditing) {
+      if (manual) toast('정산 입력 중이라 새로고침을 잠시 미뤘어요');
+      return Promise.resolve(false);
+    }
     if (state.editingTask || state.loginOpen || !isModalClosed()) {
       state.pendingRefresh = true;
       if (manual) toast('수정 중이라 새로고침을 잠시 미뤘어요');
@@ -838,6 +943,7 @@
     autoTimer = setInterval(function(){
       if (document.hidden) return;
       if (state.saving > 0) return;
+      if (state.payEditing) return;
       if (state.editingTask || state.loginOpen || !isModalClosed()) return;
       refreshNow(false);
     }, AUTO_REFRESH_MS);
@@ -1538,6 +1644,9 @@
       return;
     }
 
+    if (state.canEdit) html += paymentsCardHTML(site);
+    else if (site.payments) html += clientPaymentsHTML(site.payments);
+
     var rows = tasks.map(function(t, i){ return { t: t, i: i }; }).filter(function(row){
       if (state.filter === 'done') return row.t.done;
       if (state.filter === 'left') return !row.t.done;
@@ -1618,14 +1727,15 @@
       + '<div class="photos">' + cells + '</div>';
   }
 
-  function compressImage(file){
+  function compressImage(file, maxSize, quality){
     return new Promise(function(resolve, reject){
       var url = null;
       try { url = URL.createObjectURL(file); } catch(e){ reject(apiError('사진을 읽지 못했어요')); return; }
       var img = new Image();
       img.onload = function(){
         try {
-          var max = 1000;
+          var max = maxSize || 1000;
+          var q = quality || 0.78;
           var w = img.naturalWidth || img.width;
           var h = img.naturalHeight || img.height;
           if (!w || !h) { URL.revokeObjectURL(url); reject(apiError('사진 크기를 읽지 못했어요')); return; }
@@ -1639,7 +1749,7 @@
           ctx.fillStyle = '#FFFFFF';
           ctx.fillRect(0, 0, cw, ch);
           ctx.drawImage(img, 0, 0, cw, ch);
-          var out = canvas.toDataURL('image/jpeg', 0.78);
+          var out = canvas.toDataURL('image/jpeg', q);
           URL.revokeObjectURL(url);
           resolve(out);
         } catch(err){
@@ -1783,6 +1893,404 @@
     var img = document.getElementById('lbImg');
     if (img) img.removeAttribute('src');
     if (isModalClosed()) document.body.classList.remove('modal-open');
+  }
+
+  /* ================= payments · contracts (관리자 전용) ================= */
+  function moneyValue(v){
+    var n = Number(String(v == null ? '' : v).replace(/[^\d]/g, ''));
+    return isFinite(n) ? n : 0;
+  }
+  function moneyText(n){
+    n = Number(n) || 0;
+    return n.toLocaleString('ko-KR');
+  }
+  function fmtBytes(n){
+    n = Number(n) || 0;
+    if (!n) return '용량 미상';
+    if (n < 1024) return n + 'B';
+    if (n < 1024 * 1024) return Math.round(n / 1024) + 'KB';
+    return (Math.round(n / 1024 / 1024 * 10) / 10 + '').replace(/\.0$/, '') + 'MB';
+  }
+  function siteById(id){
+    for (var i = 0; i < state.sites.length; i++){
+      if (state.sites[i].id === id) return state.sites[i];
+    }
+    return null;
+  }
+  function payItem(p, k){
+    var it = (p && p[k]) || {};
+    return {
+      amount: Number(it.amount) || 0,
+      date: typeof it.date === 'string' ? it.date : '',
+      paid: it.paid === true,
+      memo: typeof it.memo === 'string' ? it.memo : ''
+    };
+  }
+  function sitePayments(site){
+    var p = (site && site.payments) || {};
+    var out = { showDatesToClient: p.showDatesToClient === true };
+    for (var i = 0; i < PAY_KEYS.length; i++) out[PAY_KEYS[i]] = payItem(p, PAY_KEYS[i]);
+    return out;
+  }
+  function paySumInner(p){
+    var total = 0, paid = 0;
+    for (var i = 0; i < PAY_KEYS.length; i++){
+      var it = (p && p[PAY_KEYS[i]]) || {};
+      var amt = Number(it.amount) || 0;
+      total += amt;
+      if (it.paid) paid += amt;
+    }
+    var left = Math.max(0, total - paid);
+    return '<div><span>합계</span><b>' + moneyText(total) + '<i>원</i></b></div>'
+      + '<div class="paid"><span>입금 완료</span><b>' + moneyText(paid) + '<i>원</i></b></div>'
+      + '<div class="left"><span>미수금</span><b>' + moneyText(left) + '<i>원</i></b></div>';
+  }
+
+  function paymentsCardHTML(site){
+    var p = sitePayments(site);
+    var html = '<section class="admincard" data-site="' + esc(site.id) + '">'
+      + '<div class="ac-head"><b>💰 정산 · 계약서</b><span class="tag">관리자 전용</span>'
+      +   '<span class="ac-status" id="payStatus"></span></div>'
+      + '<form data-form="payments" data-site-id="' + esc(site.id) + '" novalidate>';
+
+    for (var i = 0; i < PAY_KEYS.length; i++){
+      var k = PAY_KEYS[i];
+      var it = p[k];
+      html += '<div class="payrow" data-key="' + k + '">'
+        + '<div class="payrow-head"><b>' + PAY_LABEL[k] + '</b>'
+        +   '<label class="payswitch' + (it.paid ? ' on' : '') + '"><input type="checkbox" name="' + k + '.paid"' + (it.paid ? ' checked' : '') + '><span>입금 완료</span></label>'
+        + '</div>'
+        + '<div class="paygrid">'
+        +   '<label class="payfield"><span>금액</span><span class="moneywrap"><input class="pay-amount" name="' + k + '.amount" inputmode="numeric" autocomplete="off" value="' + (it.amount ? esc(moneyText(it.amount)) : '') + '" placeholder="0"><em>원</em></span></label>'
+        +   '<label class="payfield"><span>입금 예정일</span><input type="date" name="' + k + '.date" value="' + esc(it.date) + '"></label>'
+        +   '<input class="pay-memo" name="' + k + '.memo" maxlength="120" autocomplete="off" placeholder="메모 · 관리자만 보입니다" value="' + esc(it.memo) + '">'
+        + '</div></div>';
+    }
+
+    html += '<div class="paysum">' + paySumInner(p) + '</div>'
+      + '<label class="switchrow">'
+      +   '<span class="sw' + (p.showDatesToClient ? ' on' : '') + '"><input type="checkbox" name="showDatesToClient"' + (p.showDatesToClient ? ' checked' : '') + '><i></i></span>'
+      +   '<span class="swtext"><b>고객 화면에 입금 예정일 표시</b><em>날짜와 입금 여부만 보입니다. 금액·메모는 고객 화면에 절대 표시되지 않습니다.</em></span>'
+      + '</label>'
+      + '<div class="ed-actions" style="margin-top:11px">'
+      +   '<button type="submit" class="btn primary sm">정산 저장</button>'
+      +   '<span class="grow"></span><span class="ac-note">입력하면 자동 저장돼요</span>'
+      + '</div>'
+      + '</form>';
+
+    html += docsHTML(site);
+    html += '</section>';
+    return html;
+  }
+
+  function docsHTML(site){
+    var docs = Array.isArray(site.contracts) ? site.contracts : [];
+    var html = '<div class="docs"><div class="docs-head"><b>📄 계약서 첨부</b>'
+      + '<span>PDF · 사진 · ' + docs.length + '/' + MAX_CONTRACTS + ' · 파일당 4MB</span></div>';
+
+    if (docs.length){
+      html += '<div class="doclist">' + docs.map(function(d){
+        var isPdf = d.type === 'application/pdf';
+        var confirming = state.confirmDeleteDoc === d.id;
+        return '<div class="docrow" data-doc="' + esc(d.id) + '">'
+          + '<span class="docico' + (isPdf ? ' pdf' : '') + '">' + (isPdf ? 'PDF' : 'IMG') + '</span>'
+          + '<div class="docmeta"><b>' + esc(d.name || '계약서') + '</b>'
+          +   '<span>' + fmtBytes(d.size) + ' · ' + fmtFull(String(d.uploadedAt || '').slice(0, 10)) + '</span></div>'
+          + (confirming
+              ? '<span class="docconfirm">'
+                + '<button type="button" class="btn danger sm" data-act="contract-del-confirm" data-id="' + esc(d.id) + '">삭제</button>'
+                + '<button type="button" class="btn ghost sm" data-act="contract-del-cancel">취소</button></span>'
+              : '<button type="button" class="btn sm" data-act="contract-open" data-id="' + esc(d.id) + '">보기</button>'
+                + '<button type="button" class="icon-btn sm" data-act="contract-del" data-id="' + esc(d.id) + '" aria-label="계약서 삭제">×</button>')
+          + '</div>';
+      }).join('') + '</div>';
+    } else {
+      html += '<p class="docs-empty">아직 첨부된 계약서가 없어요.</p>';
+    }
+
+    if (docs.length < MAX_CONTRACTS){
+      html += '<button type="button" class="addcard" data-act="contract-add">+ 계약서 파일 올리기</button>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function clientPaymentsHTML(pay){
+    if (!pay) return '';
+    var rows = '';
+    for (var i = 0; i < PAY_KEYS.length; i++){
+      var k = PAY_KEYS[i];
+      var it = pay[k] || {};
+      if (!it.date) continue;
+      rows += '<li><span>' + PAY_LABEL[k] + '</span><b>' + fmtFull(it.date) + '</b>'
+        + '<em class="' + (it.paid ? 'done' : '') + '">' + (it.paid ? '입금 완료' : '입금 예정') + '</em></li>';
+    }
+    if (!rows) return '';
+    return '<section class="payclient"><div class="pc-head">💰 입금 일정</div><ul>' + rows + '</ul></section>';
+  }
+
+  function readPaymentsForm(form){
+    var p = { showDatesToClient: !!(form.elements['showDatesToClient'] && form.elements['showDatesToClient'].checked) };
+    for (var i = 0; i < PAY_KEYS.length; i++){
+      var k = PAY_KEYS[i];
+      var amt = form.elements[k + '.amount'];
+      var dt = form.elements[k + '.date'];
+      var pd = form.elements[k + '.paid'];
+      var mm = form.elements[k + '.memo'];
+      p[k] = {
+        amount: amt ? moneyValue(amt.value) : 0,
+        date: dt ? (dt.value || '') : '',
+        paid: !!(pd && pd.checked),
+        memo: mm ? String(mm.value || '').trim().slice(0, 120) : ''
+      };
+    }
+    return p;
+  }
+
+  function formatMoneyField(input){
+    var raw = input.value;
+    var caret = input.selectionStart;
+    var digitsBefore = raw.slice(0, caret == null ? raw.length : caret).replace(/[^\d]/g, '').length;
+    var digits = raw.replace(/[^\d]/g, '').slice(0, 12);
+    var text = digits ? moneyText(Number(digits)) : '';
+    if (text === raw) return;
+    input.value = text;
+    if (caret == null) return;
+    var pos = 0, seen = 0;
+    while (pos < text.length && seen < digitsBefore){
+      if (/\d/.test(text.charAt(pos))) seen++;
+      pos++;
+    }
+    try { input.setSelectionRange(pos, pos); } catch(e){}
+  }
+
+  function setPayStatus(text, busy){
+    var el = document.getElementById('payStatus');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'ac-status' + (busy ? ' busy' : '');
+  }
+
+  function updatePaySummary(form, p){
+    if (!form) return;
+    var box = form.querySelector('.paysum');
+    if (box) box.innerHTML = paySumInner(p);
+  }
+
+  var payTimer = null;
+  function queuePaySave(form, delay){
+    if (!form || !state.canEdit) return;
+    setPayStatus('입력 중…', true);
+    clearTimeout(payTimer);
+    payTimer = setTimeout(function(){ payTimer = null; savePaymentsForm(form, false); }, delay || 900);
+  }
+
+  async function savePaymentsForm(form, okToast){
+    if (!form || !state.canEdit) return;
+    var site = currentSite();
+    var siteId = form.getAttribute('data-site-id');
+    if (!site || siteId !== site.id) return;
+    if (state.paySaving){
+      state.payQueued = true;
+      return;
+    }
+    var payload = readPaymentsForm(form);
+    state.paySaving = true;
+    state.saving++;
+    setPayStatus('저장 중…', true);
+    renderSync();
+    var failed = false;
+    try {
+      var body = await apiPost(withToken({ action: 'save-payments', siteId: siteId, payments: payload }));
+      var target = siteById(siteId);
+      if (target){ target.payments = payload; target.sample = false; }
+      state.updatedAt = body.updatedAt || nowIso();
+      if (typeof body.pinIsDefault === 'boolean') state.pinIsDefault = body.pinIsDefault;
+      setPayStatus('저장됨 ' + fmtClock(state.updatedAt), false);
+      updatePaySummary(form, payload);
+      if (okToast) toast('정산 정보를 저장했어요');
+    } catch(err){
+      failed = true;
+      setPayStatus('저장 실패', false);
+      if (err.code === 'unauthorized'){
+        clearToken();
+        state.canEdit = false;
+        state.loginError = '편집 권한이 만료됐어요. PIN을 다시 넣어 주세요.';
+        render();
+        openLogin();
+      } else {
+        toast(err.message || '정산 정보를 저장하지 못했어요');
+      }
+    } finally {
+      state.paySaving = false;
+      state.saving--;
+      renderSync();
+      if (state.payQueued && !failed){
+        state.payQueued = false;
+        savePaymentsForm(document.querySelector('form[data-form="payments"]'), false);
+      }
+    }
+  }
+
+  /* --- 계약서 파일 --- */
+  function isPdfFile(f){ return !!(f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''))); }
+  function isImageFile(f){ return !!(f && /^image\/(jpeg|png|webp|jpg)$/i.test(f.type || '')); }
+  function readAsDataUrl(file){
+    return new Promise(function(resolve, reject){
+      try {
+        var r = new FileReader();
+        r.onload = function(){ resolve(String(r.result || '')); };
+        r.onerror = function(){ reject(apiError('파일을 읽지 못했어요')); };
+        r.readAsDataURL(file);
+      } catch(e){ reject(apiError('파일을 읽지 못했어요')); }
+    });
+  }
+
+  function pickContract(){
+    if (!state.canEdit || state.contractBusy) return;
+    var input = document.getElementById('contractInput');
+    if (!input) return;
+    input.value = '';
+    input.click();
+  }
+
+  async function onContractPicked(input){
+    if (!state.canEdit || state.contractBusy) return;
+    var site = currentSite();
+    if (!site) return;
+    var files = [];
+    var picked = input.files || [];
+    for (var i = 0; i < picked.length; i++) files.push(picked[i]);
+    input.value = '';
+    if (!files.length) return;
+
+    var have = (Array.isArray(site.contracts) ? site.contracts : []).length;
+    var room = MAX_CONTRACTS - have;
+    if (room <= 0){ toast('계약서는 최대 ' + MAX_CONTRACTS + '개까지 첨부할 수 있어요'); return; }
+    var list = files.slice(0, room);
+    if (files.length > room) toast('계약서는 ' + MAX_CONTRACTS + '개까지라 앞의 ' + room + '개만 올렸어요');
+
+    state.contractBusy = true;
+    state.saving++;
+    renderSync();
+    var added = [];
+    var failed = 0;
+    try {
+      for (var k = 0; k < list.length; k++){
+        var file = list[k];
+        toast('계약서 올리는 중… ' + (k + 1) + '/' + list.length, null, 20000);
+        var dataUrl = '';
+        if (isPdfFile(file)){
+          if (file.size > MAX_CONTRACT_BYTES) throw apiError((file.name || 'PDF') + ' · PDF는 4MB까지 올릴 수 있어요');
+          dataUrl = await readAsDataUrl(file);
+        } else if (isImageFile(file)){
+          dataUrl = await compressImage(file, 1600, 0.85);
+        } else {
+          throw apiError((file.name || '파일') + ' · PDF나 사진(JPG·PNG)만 올릴 수 있어요');
+        }
+        var res = await apiPost({ action: 'upload', kind: 'contract', name: file.name || '계약서', data: dataUrl }, '/api/photo');
+        if (res && res.id){
+          added.push({
+            id: res.id,
+            name: res.name || file.name || '계약서',
+            type: res.type || (isPdfFile(file) ? 'application/pdf' : 'image/jpeg'),
+            size: res.size || file.size || 0,
+            uploadedAt: res.uploadedAt || nowIso()
+          });
+        }
+      }
+    } catch(err){
+      failed = list.length - added.length;
+      toast(err.message || '계약서를 올리지 못했어요', null, 4600);
+    }
+    state.saving--;
+    state.contractBusy = false;
+
+    if (added.length){
+      var fresh = currentSite();
+      var base = fresh && Array.isArray(fresh.contracts) ? fresh.contracts.slice() : [];
+      var body = await mutate({ action: 'save-contracts', siteId: (fresh || site).id, contracts: base.concat(added).slice(0, MAX_CONTRACTS) }, null);
+      if (body) toast(added.length + '개 계약서를 첨부했어요' + (failed ? ' · ' + failed + '개 실패' : ''));
+      return;
+    }
+    render();
+  }
+
+  async function openContract(id){
+    var site = currentSite();
+    if (!site) return;
+    var docs = Array.isArray(site.contracts) ? site.contracts : [];
+    var doc = null;
+    for (var i = 0; i < docs.length; i++) if (docs[i].id === id) doc = docs[i];
+    if (!doc) return;
+    var headers = state.token ? { 'Authorization': 'Bearer ' + state.token } : {};
+    try {
+      toast('계약서 불러오는 중…', null, 8000);
+      var res = await fetch('/api/photo?kind=contract&id=' + encodeURIComponent(id), { headers: headers, cache: 'no-store' });
+      if (!res.ok) throw apiError(res.status === 401 ? '로그인이 만료됐어요. 다시 로그인해 주세요.' : '계약서를 열지 못했어요');
+      showDocModal(doc, await res.blob());
+    } catch(err){
+      toast(err.message || '계약서를 열지 못했어요');
+    }
+  }
+
+  function revokeDocUrls(){
+    if (!state.docUrls) return;
+    try { URL.revokeObjectURL(state.docUrls.main); } catch(e){}
+    state.docUrls = null;
+  }
+
+  function showDocModal(doc, blob){
+    var overlay = document.getElementById('docOverlay');
+    var img = document.getElementById('docImg');
+    var frame = document.getElementById('docFrame');
+    if (!overlay || !img || !frame) return;
+    revokeDocUrls();
+    state.docUrls = { main: URL.createObjectURL(blob) };
+    var isImg = /^image\//.test((blob && blob.type) || doc.type || '');
+    if (isImg){
+      img.src = state.docUrls.main;
+      img.hidden = false;
+      frame.hidden = true;
+      frame.removeAttribute('src');
+    } else {
+      frame.src = state.docUrls.main;
+      frame.hidden = false;
+      img.hidden = true;
+      img.removeAttribute('src');
+    }
+    var nameEl = document.getElementById('docName');
+    if (nameEl) nameEl.textContent = doc.name || '계약서';
+    var open = document.getElementById('docOpen');
+    if (open){ open.href = state.docUrls.main; open.hidden = isImg; }
+    var save = document.getElementById('docSave');
+    if (save){ save.href = state.docUrls.main; save.download = doc.name || '계약서'; }
+    overlay.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+
+  function closeDocModal(){
+    var overlay = document.getElementById('docOverlay');
+    if (!overlay || overlay.hidden) return;
+    overlay.hidden = true;
+    var img = document.getElementById('docImg');
+    if (img){ img.removeAttribute('src'); img.hidden = true; }
+    var frame = document.getElementById('docFrame');
+    if (frame){ frame.removeAttribute('src'); frame.hidden = true; }
+    revokeDocUrls();
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+  }
+
+  async function deleteContract(id){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var list = (Array.isArray(site.contracts) ? site.contracts : []).filter(function(c){ return c.id !== id; });
+    var body = await mutate({ action: 'save-contracts', siteId: site.id, contracts: list }, null);
+    if (!body) return;
+    try { await apiDelete('/api/photo?kind=contract&id=' + encodeURIComponent(id)); } catch(e){}
+    state.confirmDeleteDoc = null;
+    render();
+    toast('계약서를 삭제했어요');
   }
 
   /* ================= mutations ================= */
@@ -2003,6 +2511,7 @@
     state.editingTask = null;
     state.confirmDeleteTask = null;
     state.confirmDeleteSite = false;
+    state.confirmDeleteDoc = null;
     state.filter = 'all';
     try {
       sessionStorage.setItem(SS_SITE, id);
@@ -2029,7 +2538,12 @@
     var d = document.getElementById('installOverlay');
     var e = document.getElementById('shareOverlay');
     return (!a || a.hidden) && (!b || b.hidden) && (!c || c.hidden)
-      && (!d || d.hidden) && (!e || e.hidden);
+      && (!d || d.hidden) && (!e || e.hidden) && isDocClosed();
+  }
+
+  function isDocClosed(){
+    var el = document.getElementById('docOverlay');
+    return !el || el.hidden;
   }
 
   function openSiteModal(site){
@@ -2213,6 +2727,9 @@
     state.editingTask = null;
     state.confirmDeleteTask = null;
     state.confirmDeleteSite = false;
+    state.confirmDeleteDoc = null;
+    state.payEditing = false;
+    closeDocModal();
     render();
     toast('보기 전용으로 돌아왔어요');
   }
@@ -2256,6 +2773,7 @@
       sites: state.sites.map(function(s){
         return {
           meta: { id: s.id, name: s.name, pyeong: s.pyeong, start: s.start, end: s.end, sample: s.sample },
+          payments: s.payments || null,
           tasks: loadTasks(s.id)
         };
       })
@@ -2332,6 +2850,15 @@
         refreshNow(false);
         break;
       case 'share-site': shareSite(); break;
+      case 'contract-add': pickContract(); break;
+      case 'contract-open': openContract(id); break;
+      case 'contract-del':
+        state.confirmDeleteDoc = id;
+        render();
+        break;
+      case 'contract-del-cancel': state.confirmDeleteDoc = null; render(); break;
+      case 'contract-del-confirm': deleteContract(id); break;
+      case 'doc-close': closeDocModal(); break;
       case 'install': doInstall(); break;
       case 'install-help': openInstallHelp(installMode()); break;
       case 'dismiss-install': installBannerOff(); break;
@@ -2363,6 +2890,13 @@
     if (form.id === 'loginForm'){
       e.preventDefault();
       submitLogin(form);
+      return;
+    }
+    if (form.getAttribute('data-form') === 'payments'){
+      e.preventDefault();
+      clearTimeout(payTimer);
+      payTimer = null;
+      savePaymentsForm(form, true);
       return;
     }
     if (form.getAttribute('data-form') === 'task'){
@@ -2447,6 +2981,8 @@
     if (installOverlay) installOverlay.addEventListener('click', function(e){ if (e.target === installOverlay) closeInstallHelp(); });
     var shareOverlay = document.getElementById('shareOverlay');
     if (shareOverlay) shareOverlay.addEventListener('click', function(e){ if (e.target === shareOverlay) closeShareSheet(); });
+    var docOverlay = document.getElementById('docOverlay');
+    if (docOverlay) docOverlay.addEventListener('click', function(e){ if (e.target === docOverlay) closeDocModal(); });
 
     var lightbox = document.getElementById('lightbox');
     if (lightbox) lightbox.addEventListener('click', function(e){
@@ -2460,6 +2996,7 @@
         if (e.key === 'ArrowRight'){ stepLightbox(1); return; }
       }
       if (e.key !== 'Escape') return;
+      if (!isDocClosed()){ closeDocModal(); return; }
       var io = document.getElementById('installOverlay');
       if (io && !io.hidden){ closeInstallHelp(); return; }
       var so = document.getElementById('shareOverlay');
@@ -2487,6 +3024,53 @@
     if (photoInput){
       photoInput.addEventListener('change', function(){ onPhotoPicked(photoInput); });
     }
+
+    var contractInput = document.getElementById('contractInput');
+    if (contractInput){
+      contractInput.addEventListener('change', function(){ onContractPicked(contractInput); });
+    }
+
+    /* ---- 정산 · 계약서 ---- */
+    document.addEventListener('input', function(e){
+      var t = e.target;
+      if (!t || !t.name) return;
+      var form = t.closest ? t.closest('form[data-form="payments"]') : null;
+      if (!form) return;
+      if (/^[a-z]+\.amount$/.test(t.name)) formatMoneyField(t);
+      queuePaySave(form, 900);
+    });
+
+    document.addEventListener('change', function(e){
+      var t = e.target;
+      if (!t || !t.name) return;
+      var form = t.closest ? t.closest('form[data-form="payments"]') : null;
+      if (!form) return;
+      if (/\.paid$/.test(t.name)){
+        var sw = t.closest('.payswitch');
+        if (sw) sw.className = 'payswitch' + (t.checked ? ' on' : '');
+      }
+      if (t.name === 'showDatesToClient'){
+        var sw2 = t.closest('.switchrow');
+        var knob = sw2 ? sw2.querySelector('.sw') : null;
+        if (knob) knob.className = 'sw' + (t.checked ? ' on' : '');
+      }
+      updatePaySummary(form, readPaymentsForm(form));
+      queuePaySave(form, 0);
+    });
+
+    document.addEventListener('focusin', function(e){
+      var form = e.target && e.target.closest ? e.target.closest('form[data-form="payments"]') : null;
+      if (form) state.payEditing = true;
+    });
+    document.addEventListener('focusout', function(e){
+      var form = e.target && e.target.closest ? e.target.closest('form[data-form="payments"]') : null;
+      if (!form) return;
+      setTimeout(function(){
+        var active = document.activeElement;
+        var still = active && active.closest ? active.closest('form[data-form="payments"]') : null;
+        if (!still) state.payEditing = false;
+      }, 0);
+    });
 
     document.addEventListener('visibilitychange', function(){
       if (!document.hidden && state.loaded) refreshNow(false);
