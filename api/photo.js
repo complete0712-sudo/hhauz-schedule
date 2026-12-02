@@ -1,4 +1,4 @@
-// 하우즈 현장공정표 — 공정별 마감사진 API (Vercel Serverless Function + Vercel Blob)
+// 하우즈 현장공정표 — 공정별 마감사진 API (Vercel Serverless Function + Vercel Blob, v2)
 // POST   /api/photo            : 사진 업로드 (팀장 토큰 필요)
 // GET    /api/photo?id=...     : 사진 바이너리 반환
 // DELETE /api/photo?id=...     : 사진 삭제 (팀장 토큰 필요)
