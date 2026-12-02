@@ -1551,7 +1551,11 @@
   }
 
   function openSiteModal(site){
-    if (!state.canEdit) return;
+    if (!state.canEdit){
+      toast('먼저 팀장 로그인(PIN)을 해 주세요', 'err');
+      openLogin();
+      return;
+    }
     var form = document.getElementById('siteForm');
     form.reset();
     var errEl = document.getElementById('siteErr');
@@ -1604,25 +1608,33 @@
     var fixed = false;
     if (end < start){ end = start; form.elements.end.value = start; fixed = true; }
 
-    var id = form.elements.id.value;
-    if (id){
-      var body = await mutate({ action: 'update-site', site: { id: id, name: name, pyeong: pyeong, start: start, end: end } },
-        fixed ? '종료일을 시작일에 맞춰 저장했어요' : '현장 정보를 저장했어요');
-      if (!body) return;
-      closeModal();
-      render();
-    } else {
-      var newId = uid('site');
-      var tasks = buildTasks(start, end);
-      var made = await mutate({ action: 'create-site', site: { id: newId, name: name, pyeong: pyeong, start: start, end: end }, tasks: tasks },
-        '현장을 만들었어요 · 표준 11공정 자동 생성');
-      if (!made) return;
-      state.currentId = newId;
-      state.filter = 'all';
-      try { sessionStorage.setItem(SS_SITE, newId); } catch(e){}
-      closeModal();
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    var submitBtn = document.getElementById('siteSubmit');
+    var prevBtnText = submitBtn ? submitBtn.textContent : '';
+    if (submitBtn){ submitBtn.disabled = true; submitBtn.textContent = '저장 중…'; }
+
+    try {
+      var id = form.elements.id.value;
+      if (id){
+        var body = await mutate({ action: 'update-site', site: { id: id, name: name, pyeong: pyeong, start: start, end: end } },
+          fixed ? '종료일을 시작일에 맞춰 저장했어요' : '현장 정보를 저장했어요');
+        if (!body) return;
+        closeModal();
+        render();
+      } else {
+        var newId = uid('site');
+        var tasks = buildTasks(start, end);
+        var made = await mutate({ action: 'create-site', site: { id: newId, name: name, pyeong: pyeong, start: start, end: end }, tasks: tasks },
+          '현장을 만들었어요 · 표준 11공정 자동 생성');
+        if (!made) return;
+        state.currentId = newId;
+        state.filter = 'all';
+        try { sessionStorage.setItem(SS_SITE, newId); } catch(e){}
+        closeModal();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    } finally {
+      if (submitBtn){ submitBtn.disabled = false; submitBtn.textContent = prevBtnText; }
     }
   }
 
