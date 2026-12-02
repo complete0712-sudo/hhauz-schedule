@@ -62,6 +62,13 @@ function verifyToken(token) {
   return Number.isFinite(exp) && exp > Date.now();
 }
 
+function latestBlob(blobs, pathname) {
+  const matches = (blobs || []).filter((b) => b && b.pathname === pathname);
+  if (!matches.length) return null;
+  matches.sort((a, b) => String(b.uploadedAt || '').localeCompare(String(a.uploadedAt || '')));
+  return matches[0];
+}
+
 function cleanPhotoId(v) {
   return (typeof v === 'string' && /^[0-9a-f-]{20,64}$/i.test(v)) ? v : '';
 }
@@ -124,8 +131,8 @@ export default async function handler(req, res) {
     }
 
     const path = prefixOf(kind) + id;
-    const found = await list({ prefix: path, limit: 2 });
-    const blob = (found.blobs || []).find((b) => b.pathname === path);
+    const found = await list({ prefix: path, limit: 10 });
+    const blob = latestBlob(found.blobs, path);
     if (!blob) return sendJson(res, 404, { ok: false, error: '파일을 찾지 못했습니다.' });
     const upstream = await fetch(blob.url);
     if (!upstream.ok) return sendJson(res, 404, { ok: false, error: '파일을 불러오지 못했습니다.' });
@@ -197,7 +204,7 @@ export default async function handler(req, res) {
     const id = cleanPhotoId(queryValue(req, 'id'));
     if (!id) return sendJson(res, 400, { ok: false, error: '잘못된 파일 ID입니다.' });
     const path = prefixOf(kind) + id;
-    const found = await list({ prefix: path, limit: 2 });
+    const found = await list({ prefix: path, limit: 10 });
     for (const b of found.blobs || []) {
       if (b.pathname === path) await del(b.url);
     }

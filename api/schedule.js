@@ -360,9 +360,17 @@ function normalizeDoc(raw) {
   };
 }
 
+/* 같은 pathname에 여러 버전이 남아 list()에 함께 나올 수 있다 — 가장 최근 업로드본을 고른다. */
+function latestBlob(blobs, pathname) {
+  const matches = (blobs || []).filter((b) => b && b.pathname === pathname);
+  if (!matches.length) return null;
+  matches.sort((a, b) => String(b.uploadedAt || '').localeCompare(String(a.uploadedAt || '')));
+  return matches[0];
+}
+
 async function readDoc() {
-  const found = await list({ prefix: STATE_PATH, limit: 5 });
-  const blob = (found.blobs || []).find((b) => b.pathname === STATE_PATH);
+  const found = await list({ prefix: STATE_PATH, limit: 20 });
+  const blob = latestBlob(found.blobs, STATE_PATH);
   if (blob) {
     const res = await fetch(blob.url + '?t=' + Date.now(), { cache: 'no-store' });
     if (res.ok) {
@@ -401,7 +409,7 @@ function fileIds(doc) {
 
 async function deleteBlobPrefix(prefix) {
   try {
-    const found = await list({ prefix, limit: 3 });
+    const found = await list({ prefix, limit: 10 });
     for (const b of found.blobs || []) await del(b.url);
   } catch (e) {}
 }
