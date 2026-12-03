@@ -2215,7 +2215,8 @@
       html += '<button type="button" class="icon-btn" data-act="refresh" aria-label="새로고침">' + ICON_REFRESH + '</button>';
     } else {
       html += '<button type="button" class="icon-btn" data-act="refresh" aria-label="새로고침">' + ICON_REFRESH + '</button>';
-      html += '<button type="button" class="btn sm" data-act="login">관리자 로그인</button>';
+      /* 고객 전용 링크(?c=)는 그 집 화면만 — 관리자 로그인 버튼도 두지 않는다. */
+      if (!CLIENT_MODE) html += '<button type="button" class="btn sm" data-act="login">관리자 로그인</button>';
     }
     return html;
   }
