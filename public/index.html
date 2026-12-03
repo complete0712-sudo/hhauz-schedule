@@ -492,7 +492,7 @@
 
   /* ---------- lightbox ---------- */
   .lightbox{z-index:200;background:rgba(12,11,9,.94);flex-direction:column;align-items:stretch;justify-content:flex-start;cursor:default;
-    padding:calc(52px + env(safe-area-inset-top, 0px)) 0 calc(8px + env(safe-area-inset-bottom, 0px));gap:4px}
+    padding:calc(60px + env(safe-area-inset-top, 0px)) 0 calc(8px + env(safe-area-inset-bottom, 0px));gap:4px}
   .lb-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8px;cursor:zoom-out}
   .lb-img{max-width:96vw;max-height:100%;object-fit:contain;border-radius:4px;display:block;cursor:default}
   .lb-panel{flex:0 0 auto;width:100%;max-width:600px;margin:0 auto;padding:2px 16px 0;color:#fff;display:grid;gap:9px}
@@ -524,12 +524,29 @@
   .lb-prev{left:10px}
   .lb-next{right:10px}
 
-  /* ---------- lightbox · 낙서(그림판) ---------- */
-  .lb-drawbtn{position:fixed;top:calc(12px + env(safe-area-inset-top, 0px));left:14px;z-index:2;
-    display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 13px;border-radius:999px;border:0;
-    background:rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:800;letter-spacing:-.01em}
-  .lb-drawbtn[hidden]{display:none}
-  .lb-drawbtn:active{background:rgba(255,255,255,.32)}
+  /* ---------- lightbox · 표시(그림·글자) ---------- */
+  .lb-annot{position:fixed;z-index:1;display:none;pointer-events:none;border-radius:4px}
+  .ann-sq{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:9px}
+  .lb-drawcta{position:fixed;top:calc(12px + env(safe-area-inset-top, 0px));left:14px;z-index:3;
+    display:inline-flex;align-items:stretch;height:42px;padding:0;border-radius:999px;overflow:hidden;
+    border:2px solid #fff;background:linear-gradient(180deg,#FFC53D 0%,#FF9E1B 100%);
+    box-shadow:0 6px 18px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.55);
+    -webkit-tap-highlight-color:transparent}
+  .lb-drawcta[hidden]{display:none}
+  .lb-drawbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:100%;
+    padding:0 14px;border:0;background:transparent;color:#1A1203;
+    font-size:15px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent}
+  .lb-drawbtn b{font-size:16px;font-weight:900;letter-spacing:0}
+  .lb-drawbtn:active{background:rgba(0,0,0,.13)}
+  .lb-drawbtn-text{background:rgba(255,255,255,.36);padding:0 15px}
+  .lb-drawbtn-text:active{background:rgba(0,0,0,.15)}
+  .lb-drawcta-sep{width:1px;margin:8px 0;background:rgba(26,18,3,.3)}
+  @media (max-width:360px){
+    .lb-drawcta{height:40px}
+    .lb-drawbtn{font-size:14px;padding:0 11px}
+    .lb-drawbtn-text{padding:0 12px}
+  }
   .lb-draw{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;background:#0b0a08;color:#fff;
     display:flex;flex-direction:column;--ld-accent:#CBA57A;
     padding:calc(10px + env(safe-area-inset-top, 0px)) 0 calc(10px + env(safe-area-inset-bottom, 0px))}
@@ -544,8 +561,26 @@
     user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
   .ld-inks{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:4px;
     touch-action:none;cursor:crosshair;touch-action:none}
+  .ld-box.mode-text .ld-inks{cursor:text}
+  .ld-textedit{position:fixed;z-index:9;width:min(300px,calc(100vw - 24px));padding:8px;border-radius:14px;
+    background:#fff;color:#171410;display:grid;gap:7px;
+    box-shadow:0 12px 34px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35)}
+  .ld-textedit[hidden]{display:none}
+  .ld-textedit input{width:100%;height:40px;padding:0 11px;border-radius:9px;border:1.5px solid #d8d2c8;background:#faf8f5;
+    color:#171410;font-size:16px;font-weight:750;outline:none;-webkit-appearance:none}
+  .ld-textedit input:focus{border-color:#E08A00;box-shadow:0 0 0 3px rgba(255,158,27,.28)}
+  .ld-te-actions{display:flex;gap:6px;justify-content:flex-end}
+  .ld-te-actions button{height:34px;padding:0 14px;border-radius:9px;border:1px solid #ddd6ca;background:#f4f1ec;
+    color:#4a443c;font-size:13.5px;font-weight:800}
+  .ld-te-actions button.primary{background:#FF9E1B;border-color:transparent;color:#1A1203}
   .ld-bar{flex:0 0 auto;width:100%;max-width:620px;margin:0 auto;padding:10px 16px 0;display:grid;gap:9px}
   .ld-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ld-modes{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .ld-modes .ld-tool{height:34px;padding:0 11px;font-size:13px}
+  .ld-modes .ld-tool b{font-size:13.5px;font-weight:900}
+  .ld-tool.danger{background:#E8453C;border-color:transparent;color:#fff;font-weight:800}
+  .ld-tool.danger:active:not(:disabled){background:#C93830}
+  .ld-lbl{font-size:11px;font-weight:800;color:rgba(255,255,255,.6)}
   .ld-colors{display:flex;align-items:center;gap:8px}
   .ld-sw{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.28);
     background:var(--c,#FF3B30);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
@@ -633,7 +668,7 @@
     <div class="side-foot">
       <div class="side-tools" id="sideTools"></div>
       <button class="linkbtn" id="sideExport" data-act="export" style="text-align:left;padding:0">현장 전체 백업 (JSON)</button>
-      <p id="sideNote">공유 링크는 보기 전용입니다.</p>
+      <p id="sideNote">공유 링크는 보기 전용입니다. 사진 위에는 그림·글자를 남길 수 있어요.</p>
     </div>
   </aside>
 
@@ -741,6 +776,7 @@
   <button type="button" class="lb-nav lb-prev" id="lbPrev" data-act="lb-prev" aria-label="이전 사진">‹</button>
   <button type="button" class="lb-nav lb-next" id="lbNext" data-act="lb-next" aria-label="다음 사진">›</button>
   <div class="lb-stage" id="lbStage"><img class="lb-img" id="lbImg" alt="현장 사진"></div>
+  <canvas class="lb-annot" id="lbAnnot" aria-hidden="true"></canvas>
   <div class="lb-panel" id="lbPanel">
     <div class="lb-phead">
       <span class="lb-kind" id="lbKind">마감사진</span>
@@ -755,8 +791,12 @@
     </form>
   </div>
 
-  <!-- 관리자 전용: 사진 위에 낙서(표시)하고 저장 -->
-  <button type="button" class="lb-drawbtn" id="lbDrawBtn" data-act="lb-draw" aria-label="사진 위에 그리기" hidden>✏️ 그리기</button>
+  <!-- 사진 위에 표시(그림·글자) 남기기 — 관리자와 현장 링크를 가진 고객 모두 -->
+  <div class="lb-drawcta" id="lbDrawCta" hidden>
+    <button type="button" class="lb-drawbtn" id="lbDrawBtn" data-act="lb-draw" aria-label="사진 위에 그리기"><span aria-hidden="true">✏️</span> 그리기</button>
+    <span class="lb-drawcta-sep" aria-hidden="true"></span>
+    <button type="button" class="lb-drawbtn lb-drawbtn-text" id="lbDrawTextBtn" data-act="lb-draw-text" aria-label="사진 위에 글자 넣기"><b aria-hidden="true">T</b> 텍스트</button>
+  </div>
   <div class="lb-draw" id="lbDraw" hidden role="dialog" aria-modal="true" aria-label="사진 위에 그리기">
     <div class="ld-top">
       <span class="k" id="ldKind">마감사진</span>
@@ -771,6 +811,11 @@
     </div>
     <div class="ld-bar">
       <div class="ld-row">
+        <div class="ld-modes" id="ldModes">
+          <button type="button" class="ld-tool on" id="ldPen" data-act="draw-pen" aria-pressed="true">✏️ 펜</button>
+          <button type="button" class="ld-tool" id="ldText" data-act="draw-text" aria-pressed="false"><b>T</b> 텍스트</button>
+          <button type="button" class="ld-tool" id="ldEraser" data-act="draw-eraser" aria-pressed="false">🧽 지우개</button>
+        </div>
         <div class="ld-colors" id="ldColors">
           <button type="button" class="ld-sw on" data-act="draw-color" data-color="#FF3B30" style="--c:#FF3B30" aria-label="빨강" aria-pressed="true"></button>
           <button type="button" class="ld-sw" data-act="draw-color" data-color="#FFD60A" style="--c:#FFD60A" aria-label="노랑" aria-pressed="false"></button>
@@ -778,20 +823,28 @@
           <button type="button" class="ld-sw" data-act="draw-color" data-color="#111111" style="--c:#111111" aria-label="검정" aria-pressed="false"></button>
           <button type="button" class="ld-sw" data-act="draw-color" data-color="#FFFFFF" style="--c:#FFFFFF" aria-label="흰색" aria-pressed="false"></button>
         </div>
-        <button type="button" class="ld-tool" id="ldEraser" data-act="draw-eraser" aria-pressed="false">🧽 지우개</button>
       </div>
       <div class="ld-row">
+        <span class="ld-lbl" id="ldWidthLbl">굵기</span>
         <div class="ld-widths" id="ldWidths">
           <button type="button" class="ld-wd" data-act="draw-width" data-width="thin" aria-label="얇게" aria-pressed="false"><i style="height:2px"></i></button>
           <button type="button" class="ld-wd on" data-act="draw-width" data-width="normal" aria-label="보통" aria-pressed="true"><i style="height:4px"></i></button>
           <button type="button" class="ld-wd" data-act="draw-width" data-width="thick" aria-label="굵게" aria-pressed="false"><i style="height:8px"></i></button>
         </div>
         <button type="button" class="ld-tool" id="ldUndo" data-act="draw-undo" disabled>↶ 되돌리기</button>
-        <button type="button" class="ld-tool" id="ldClear" data-act="draw-clear" disabled>전체 지우기</button>
+        <button type="button" class="ld-tool" id="ldClear" data-act="draw-clear" disabled>모두 지우기</button>
+        <button type="button" class="ld-tool danger" id="ldClearCustomer" data-act="draw-clear-customer" hidden>🗑 고객 표시 지우기</button>
       </div>
       <div class="ld-row ld-actions">
         <button type="button" class="ld-btn" data-act="draw-cancel">취소</button>
         <button type="button" class="ld-btn primary" id="ldSave" data-act="draw-save" disabled>저장</button>
+      </div>
+    </div>
+    <div class="ld-textedit" id="ldTextEdit" hidden>
+      <input id="ldTextInput" type="text" maxlength="120" autocomplete="off" placeholder="넣을 글자" aria-label="사진에 넣을 글자" enterkeyhint="done">
+      <div class="ld-te-actions">
+        <button type="button" data-act="draw-text-cancel">취소</button>
+        <button type="button" class="primary" data-act="draw-text-add">넣기</button>
       </div>
     </div>
   </div>
@@ -1531,6 +1584,7 @@
     renderView();
     renderSync();
     renderNotice();
+    decorateThumbAnnots();
     var bar = document.getElementById('bottombar');
     if (bar) bar.hidden = !(state.canEdit && state.loaded && currentSite());
     var sideNew = document.getElementById('sideNew');
@@ -1540,7 +1594,7 @@
     var sideNote = document.getElementById('sideNote');
     if (sideNote) sideNote.textContent = state.canEdit
       ? '변경 사항은 누르는 즉시 서버에 저장됩니다.'
-      : '공유 링크는 보기 전용입니다.';
+      : '공유 링크는 보기 전용입니다. 사진 위에는 그림·글자를 남길 수 있어요.';
   }
 
   function toolsHTML(){
@@ -1851,7 +1905,7 @@
     html += '<p class="foot">' + (state.canEdit
         ? '완료 표시와 일정 수정은 누르는 즉시 서버에 저장되고, 이 링크를 보는 화면에도 반영돼요.<br>'
           + '<button type="button" class="linkbtn" data-act="export">현장 전체 백업 내려받기</button>'
-        : '이 화면은 보기 전용입니다. 수정은 관리자 로그인 후에만 가능해요.') + '</p>';
+        : '이 화면은 보기 전용입니다. 사진을 크게 열면 그림·글자를 남길 수 있어요.') + '</p>';
 
     view.innerHTML = html;
 
@@ -2399,10 +2453,13 @@
         : ((ctx.task && ctx.task.name) || '');
     }
     renderLbTags();
-    var drawEntry = document.getElementById('lbDrawBtn');
-    if (drawEntry) drawEntry.hidden = !(state.canEdit && !state.draw);
+    var cta = document.getElementById('lbDrawCta');
+    if (cta) cta.hidden = !(!state.draw && canAnnotate() && lightboxDrawable());
     el.hidden = false;
     document.body.classList.add('modal-open');
+    img.onload = function(){ layoutLightboxAnnot(); };
+    if (img.complete && img.naturalWidth) setTimeout(layoutLightboxAnnot, 0);
+    layoutLightboxAnnot();
   }
 
   function fmtTagTime(iso){
@@ -2464,36 +2521,68 @@
     if (state.draw) closeDraw();
     el.hidden = true;
     state.lightbox = null;
+    var annot = document.getElementById('lbAnnot');
+    if (annot){ annot.style.display = 'none'; annot.width = 1; annot.height = 1; }
     var img = document.getElementById('lbImg');
-    if (img) img.removeAttribute('src');
+    if (img){ img.onload = null; img.removeAttribute('src'); }
     var input = document.getElementById('lbTagText');
     if (input) input.value = '';
     if (isModalClosed()) document.body.classList.remove('modal-open');
   }
 
-  /* ================= lightbox · 낙서(그림판) =================
-     원본 사진은 그대로 두고, 그 위 투명 캔버스에만 획을 그린다.
-     - 지우개는 이 낙서 캔버스에만 destination-out 으로 적용된다(원본 훼손 없음).
-     - 되돌리기는 획 목록을 다시 그려 정확히 한 획씩 취소한다.
-     - 저장은 원본 + 낙서를 고해상도 JPEG 로 합성해 새 파일로 올리고,
-       서버(replace-file)가 그 항목의 id 만 바꾸며 태그를 새 id로 옮긴다. */
-  var DRAW_COLORS = ['#FF3B30', '#FFD60A', '#0A84FF', '#111111', '#FFFFFF'];
+  /* ================= lightbox · 표시(그림·글자) =================
+     원본 사진 파일은 건드리지 않는다. 그림은 정규화(0~1) 좌표의 벡터 획으로,
+     글자는 같은 좌표계의 텍스트로 task.annotations[파일 id] 에 쌓인다.
+     - 고객: 자기 현장 사진에 획·글자를 남길 수 있다(현장 열람 토큰).
+     - 관리자: 남길 수도 있고, 고객이 남긴 표시를 하나씩/한 번에 지울 수도 있다.
+     - 지우개는 픽셀이 아니라 획·글자 단위로 지운다(원본 훼손 없음). */
+  var ANN_COLORS = ['#FF3B30', '#FFD60A', '#0A84FF', '#111111', '#FFFFFF'];
   var DRAW_WIDTHS = { thin: 0.004, normal: 0.009, thick: 0.018 };
-  var DRAW_ERASE_SCALE = 3.2;
-  var DRAW_MAX_BASE = 2000;
-  var DRAW_MAX_BYTES = 3.6 * 1024 * 1024;
+  var TEXT_SIZES = { thin: 0.045, normal: 0.062, thick: 0.085 };
+  var ANN_FONT = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif';
+  var ANN_MAX_ITEMS = 60;
+  var ANN_MAX_POINTS = 400;
 
   function drawEl(id){ return document.getElementById(id); }
 
-  function openDraw(){
-    if (!state.canEdit){ toast('그리기는 관리자 로그인 후에 쓸 수 있어요'); return; }
+  function annotationsOf(task, fileId){
+    var map = (task && task.annotations) || {};
+    var list = map[fileId];
+    return Array.isArray(list) ? list : [];
+  }
+
+  /* 그림·글자를 남길 수 있는 사람: 관리자이거나, 이 현장의 열람 토큰을 가진 고객. */
+  function canAnnotate(){
+    if (state.canEdit) return true;
+    var site = currentSite();
+    if (!site) return false;
+    return !!readSiteTokens()[site.id];
+  }
+
+  function annRound(v, digits){
+    var p = Math.pow(10, digits);
+    return Math.round(v * p) / p;
+  }
+
+  function annNewId(){
+    return 'ann-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function openDraw(mode){
     var ctx = lbContext();
     if (!ctx){ return; }
+    if (!canAnnotate()){ toast('표시를 남기려면 그 현장의 공유 링크로 열어 주세요'); return; }
+    if (ctx.lb.kind === 'workorder' && ctx.wo && ctx.wo.type === 'application/pdf'){
+      toast('PDF 작업지시서에는 표시를 남길 수 없어요');
+      return;
+    }
     var img = drawEl('ldImg');
     if (!img) return;
     var d = {
       siteId: ctx.lb.siteId, taskId: ctx.lb.taskId, kind: ctx.lb.kind, fileId: ctx.fileId,
-      strokes: [], color: DRAW_COLORS[0], width: 'normal', erase: false, busy: false, pointer: null
+      base: annotationsOf(ctx.task, ctx.fileId).slice(),
+      items: [], color: ANN_COLORS[0], width: 'normal',
+      mode: mode === 'text' ? 'text' : 'pen', busy: false, pointer: null, editing: null, vvBound: false
     };
     state.draw = d;
     var kindEl = drawEl('ldKind');
@@ -2512,6 +2601,7 @@
   }
 
   function closeDraw(){
+    cancelText();
     var el = drawEl('lbDraw');
     if (el) el.hidden = true;
     state.draw = null;
@@ -2549,86 +2639,180 @@
     redrawInk();
   }
 
-  function mid2(a, b){ return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+  /* ---------- 그리기(벡터) ---------- */
 
-  /* 획 하나를 캔버스에 그리는 공통 루틴 — 손가락 입력의 꺾인 점들을 중간점 기준 이차곡선으로 이어 부드럽게 만든다. */
-  function strokeStyle(g, cv, s){
-    var W = cv.width;
-    g.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
-    g.strokeStyle = s.color;
-    g.fillStyle = s.color;
-    g.lineWidth = Math.max(1, s.w * W);
+  function annLineWidth(a, W){ return Math.max(1, (a.w || DRAW_WIDTHS.normal) * W); }
+
+  function paintAnnStroke(g, W, H, a){
+    var pts = a.pts || [];
+    var n = Math.floor(pts.length / 2);
+    if (!n) return;
+    g.save();
+    g.globalCompositeOperation = 'source-over';
+    g.strokeStyle = a.color || '#FF3B30';
+    g.fillStyle = a.color || '#FF3B30';
+    g.lineWidth = annLineWidth(a, W);
     g.lineCap = 'round';
     g.lineJoin = 'round';
-    return g.lineWidth;
-  }
-
-  function dotAt(g, cv, s, p){
-    var W = cv.width, H = cv.height;
-    g.beginPath();
-    g.arc(p.x * W, p.y * H, Math.max(0.6, g.lineWidth / 2), 0, Math.PI * 2);
-    g.fill();
-  }
-
-  /* 새 점 하나가 추가된 직후 그 증가분만 그린다(전체를 다시 그리지 않아 길게 그어도 빠르다). */
-  function paintIncrement(g, cv, s){
-    var pts = s.pts, n = pts.length;
-    var W = cv.width, H = cv.height;
-    if (!n) return;
-    g.save();
-    strokeStyle(g, cv, s);
     if (n === 1){
-      dotAt(g, cv, s, pts[0]);
-    } else if (n === 2){
-      var m = mid2(pts[0], pts[1]);
       g.beginPath();
-      g.moveTo(pts[0].x * W, pts[0].y * H);
-      g.lineTo(m.x * W, m.y * H);
-      g.stroke();
-    } else {
-      var a = mid2(pts[n - 3], pts[n - 2]), c = pts[n - 2], b = mid2(pts[n - 2], pts[n - 1]);
-      g.beginPath();
-      g.moveTo(a.x * W, a.y * H);
-      g.quadraticCurveTo(c.x * W, c.y * H, b.x * W, b.y * H);
-      g.stroke();
-    }
-    g.restore();
-  }
-
-  /* 획 전체를 처음부터 다시 그린다(되돌리기·전체 지우기·화면 크기 변경). */
-  function paintStroke(g, cv, s){
-    var pts = s.pts, n = pts.length;
-    var W = cv.width, H = cv.height;
-    if (!n) return;
-    g.save();
-    strokeStyle(g, cv, s);
-    if (n === 1){
-      dotAt(g, cv, s, pts[0]);
+      g.arc(pts[0] * W, pts[1] * H, Math.max(0.6, g.lineWidth / 2), 0, Math.PI * 2);
+      g.fill();
     } else {
       g.beginPath();
-      g.moveTo(pts[0].x * W, pts[0].y * H);
+      g.moveTo(pts[0] * W, pts[1] * H);
       if (n === 2){
-        g.lineTo(pts[1].x * W, pts[1].y * H);
+        g.lineTo(pts[2] * W, pts[3] * H);
       } else {
-        var m = mid2(pts[0], pts[1]);
-        g.lineTo(m.x * W, m.y * H);
+        var mx = (pts[0] + pts[2]) / 2, my = (pts[1] + pts[3]) / 2;
+        g.lineTo(mx * W, my * H);
         for (var i = 1; i < n - 1; i++){
-          var c = pts[i], e = mid2(pts[i], pts[i + 1]);
-          g.quadraticCurveTo(c.x * W, c.y * H, e.x * W, e.y * H);
+          var cx = pts[i * 2], cy = pts[i * 2 + 1];
+          var ex = (pts[i * 2] + pts[i * 2 + 2]) / 2, ey = (pts[i * 2 + 1] + pts[i * 2 + 3]) / 2;
+          g.quadraticCurveTo(cx * W, cy * H, ex * W, ey * H);
         }
+        g.lineTo(pts[(n - 1) * 2] * W, pts[(n - 1) * 2 + 1] * H);
       }
       g.stroke();
     }
     g.restore();
   }
 
+  /* 손가락이 움직이는 동안 새로 그린 부분만 칠한다(긴 획도 빠르게). 손을 떼면 전체를 다시 그려 마무리. */
+  function paintAnnIncrement(g, W, H, a){
+    var pts = a.pts || [];
+    var n = Math.floor(pts.length / 2);
+    if (!n) return;
+    g.save();
+    g.globalCompositeOperation = 'source-over';
+    g.strokeStyle = a.color || '#FF3B30';
+    g.fillStyle = a.color || '#FF3B30';
+    g.lineWidth = annLineWidth(a, W);
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    if (n === 1){
+      g.beginPath();
+      g.arc(pts[0] * W, pts[1] * H, Math.max(0.6, g.lineWidth / 2), 0, Math.PI * 2);
+      g.fill();
+    } else if (n === 2){
+      var m1x = (pts[0] + pts[2]) / 2, m1y = (pts[1] + pts[3]) / 2;
+      g.beginPath();
+      g.moveTo(pts[0] * W, pts[1] * H);
+      g.lineTo(m1x * W, m1y * H);
+      g.stroke();
+    } else {
+      var ax = (pts[(n - 3) * 2] + pts[(n - 2) * 2]) / 2, ay = (pts[(n - 3) * 2 + 1] + pts[(n - 2) * 2 + 1]) / 2;
+      var bx = (pts[(n - 2) * 2] + pts[(n - 1) * 2]) / 2, by = (pts[(n - 2) * 2 + 1] + pts[(n - 1) * 2 + 1]) / 2;
+      g.beginPath();
+      g.moveTo(ax * W, ay * H);
+      g.quadraticCurveTo(pts[(n - 2) * 2] * W, pts[(n - 2) * 2 + 1] * H, bx * W, by * H);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function annFontPx(a, W){ return Math.max(7, (a.fs || TEXT_SIZES.normal) * W); }
+
+  function wrapAnnText(g, text, maxW){
+    var lines = [];
+    var paras = String(text || '').split(/\n/).slice(0, 4);
+    for (var p = 0; p < paras.length && lines.length < 6; p++){
+      var words = paras[p].split(/\s+/);
+      var cur = '';
+      for (var i = 0; i < words.length && lines.length < 6; i++){
+        var word = words[i];
+        if (!word) continue;
+        var test = cur ? cur + ' ' + word : word;
+        if (g.measureText(test).width <= maxW){
+          cur = test;
+        } else if (!cur && g.measureText(word).width > maxW){
+          var chunk = '';
+          for (var c = 0; c < word.length; c++){
+            if (chunk && g.measureText(chunk + word[c]).width > maxW){ lines.push(chunk); chunk = word[c]; }
+            else chunk += word[c];
+          }
+          cur = chunk;
+        } else {
+          lines.push(cur);
+          cur = word;
+        }
+      }
+      if (cur) lines.push(cur);
+    }
+    return lines.slice(0, 6);
+  }
+
+  function annTextBox(g, W, H, a){
+    var fs = annFontPx(a, W);
+    g.save();
+    g.font = '900 ' + fs + 'px ' + ANN_FONT;
+    g.textBaseline = 'top';
+    g.textAlign = 'left';
+    var lines = wrapAnnText(g, a.text, W * 0.92);
+    var lh = fs * 1.24;
+    var bw = 0;
+    for (var i = 0; i < lines.length; i++) bw = Math.max(bw, g.measureText(lines[i]).width);
+    g.restore();
+    var x = Math.max(W * 0.015, Math.min((a.x || 0) * W, W - bw - W * 0.015));
+    var y = Math.max(H * 0.01, Math.min((a.y || 0) * H, H - lines.length * lh - H * 0.01));
+    return { fs: fs, lines: lines, lh: lh, w: bw, x: x, y: y };
+  }
+
+  function isLightColor(hex){
+    var m = /^#([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return false;
+    var n = parseInt(m[1], 16);
+    var r = (n >> 16) & 255, g2 = (n >> 8) & 255, b = n & 255;
+    return (0.299 * r + 0.587 * g2 + 0.114 * b) > 150;
+  }
+
+  function paintAnnText(g, W, H, a){
+    var box = annTextBox(g, W, H, a);
+    if (!box.lines.length) return;
+    var light = isLightColor(a.color);
+    g.save();
+    g.font = '900 ' + box.fs + 'px ' + ANN_FONT;
+    g.textBaseline = 'top';
+    g.textAlign = 'left';
+    g.lineJoin = 'round';
+    g.miterLimit = 2;
+    g.strokeStyle = light ? 'rgba(0,0,0,.72)' : 'rgba(255,255,255,.92)';
+    g.lineWidth = Math.max(2, box.fs * 0.17);
+    g.fillStyle = a.color || '#FF3B30';
+    g.shadowColor = 'rgba(0,0,0,.5)';
+    g.shadowBlur = box.fs * 0.22;
+    g.shadowOffsetY = box.fs * 0.05;
+    for (var i = 0; i < box.lines.length; i++){
+      var ly = box.y + i * box.lh;
+      g.strokeText(box.lines[i], box.x, ly);
+      g.shadowColor = 'transparent';
+      g.shadowBlur = 0;
+      g.fillText(box.lines[i], box.x, ly);
+    }
+    g.restore();
+  }
+
+  function paintAnn(g, W, H, a){
+    if (!a) return;
+    if (a.type === 'text') paintAnnText(g, W, H, a);
+    else paintAnnStroke(g, W, H, a);
+  }
+
+  function paintAnnList(g, W, H, list){
+    for (var i = 0; i < list.length; i++) paintAnn(g, W, H, list[i]);
+  }
+
   function redrawInk(){
     var d = state.draw, cv = inkCanvas();
     if (!d || !cv) return;
     var g = cv.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, cv.width, cv.height);
-    for (var i = 0; i < d.strokes.length; i++) paintStroke(g, cv, d.strokes[i]);
+    paintAnnList(g, cv.width, cv.height, d.base);
+    paintAnnList(g, cv.width, cv.height, d.items);
   }
+
+  /* ---------- 입력 ---------- */
 
   function pointerId(e){ return (e && e.pointerId != null) ? e.pointerId : 1; }
 
@@ -2641,56 +2825,99 @@
     };
   }
 
+  function distToSeg(px, py, ax, ay, bx, by){
+    var dx = bx - ax, dy = by - ay;
+    var len = dx * dx + dy * dy;
+    var t = len ? ((px - ax) * dx + (py - ay) * dy) / len : 0;
+    t = Math.max(0, Math.min(1, t));
+    var qx = ax + t * dx, qy = ay + t * dy;
+    return Math.sqrt((px - qx) * (px - qx) + (py - qy) * (py - qy));
+  }
+
+  /* 탭한 곳에 닿은 표시를 위에 그려진 것부터 찾는다. */
+  function annHit(list, p, W, H, g){
+    if (!list || !list.length) return null;
+    var px = p.x * W, py = p.y * H;
+    var thr = Math.max(14, W * 0.04);
+    for (var i = list.length - 1; i >= 0; i--){
+      var a = list[i];
+      if (a.type === 'text'){
+        var box = annTextBox(g, W, H, a);
+        if (px >= box.x - 8 && px <= box.x + box.w + 8 && py >= box.y - 6 && py <= box.y + box.lines.length * box.lh + 6) return a;
+      } else {
+        var pts = a.pts || [];
+        var n = Math.floor(pts.length / 2);
+        if (!n) continue;
+        if (n === 1){
+          if (Math.sqrt((px - pts[0] * W) * (px - pts[0] * W) + (py - pts[1] * H) * (py - pts[1] * H)) <= thr) return a;
+          continue;
+        }
+        for (var k = 0; k + 3 < pts.length; k += 2){
+          if (distToSeg(px, py, pts[k] * W, pts[k + 1] * H, pts[k + 2] * W, pts[k + 3] * H) <= thr) return a;
+        }
+      }
+    }
+    return null;
+  }
+
   function drawStart(e){
     var d = state.draw, cv = inkCanvas();
-    if (!d || d.busy || !cv) return;
+    if (!d || d.busy || !cv || d.editing) return;
     if (d.pointer != null) return;
     if (e.pointerType === 'mouse' && e.button != null && e.button !== 0) return;
     if (e.preventDefault) e.preventDefault();
-    d.pointer = pointerId(e);
-    try { if (cv.setPointerCapture && e.pointerId != null) cv.setPointerCapture(e.pointerId); } catch(err){}
     var p = drawPoint(e, cv);
     if (!p) return;
-    var base = DRAW_WIDTHS[d.width] || DRAW_WIDTHS.normal;
-    var st = {
-      color: d.erase ? 'rgba(0,0,0,1)' : d.color,
-      w: d.erase ? base * DRAW_ERASE_SCALE : base,
-      erase: !!d.erase,
-      pts: [p]
+
+    if (d.mode === 'text'){ openTextEditor(p, e); return; }
+    if (d.mode === 'erase'){ eraseAt(p, cv); return; }
+
+    d.pointer = pointerId(e);
+    try { if (cv.setPointerCapture && e.pointerId != null) cv.setPointerCapture(e.pointerId); } catch(err){}
+    var item = {
+      id: annNewId(),
+      type: 'stroke',
+      color: d.color,
+      w: DRAW_WIDTHS[d.width] || DRAW_WIDTHS.normal,
+      pts: [annRound(p.x, 3), annRound(p.y, 3)]
     };
-    d.strokes.push(st);
-    paintIncrement(cv.getContext('2d'), cv, st);
+    d.items.push(item);
+    paintAnnIncrement(cv.getContext('2d'), cv.width, cv.height, item);
     syncDrawUI();
   }
 
   function drawMove(e){
     var d = state.draw, cv = inkCanvas();
-    if (!d || !cv || d.pointer == null) return;
+    if (!d || !cv || d.pointer == null || d.editing) return;
     if (pointerId(e) !== d.pointer) return;
     if (e.preventDefault) e.preventDefault();
-    var st = d.strokes[d.strokes.length - 1];
-    if (!st) return;
+    var item = d.items[d.items.length - 1];
+    if (!item || item.type !== 'stroke') return;
+    var n = item.pts.length / 2;
+    if (n >= ANN_MAX_POINTS) return;
     var p = drawPoint(e, cv);
     if (!p) return;
-    var last = st.pts[st.pts.length - 1];
-    if (Math.abs(p.x - last.x) * cv.width < 0.7 && Math.abs(p.y - last.y) * cv.height < 0.7) return;
-    st.pts.push(p);
-    paintIncrement(cv.getContext('2d'), cv, st);
+    var lx = item.pts[(n - 1) * 2] * cv.width, ly = item.pts[(n - 1) * 2 + 1] * cv.height;
+    if (Math.abs(p.x * cv.width - lx) < 1.2 && Math.abs(p.y * cv.height - ly) < 1.2) return;
+    item.pts.push(annRound(p.x, 3), annRound(p.y, 3));
+    paintAnnIncrement(cv.getContext('2d'), cv.width, cv.height, item);
   }
 
   function drawEnd(e){
     var d = state.draw;
     if (!d) return;
     if (e && e.pointerId != null && d.pointer != null && e.pointerId !== d.pointer) return;
+    if (d.pointer == null) return;
     d.pointer = null;
+    redrawInk();
     syncDrawUI();
   }
 
   function setDrawColor(color){
     var d = state.draw;
-    if (!d || DRAW_COLORS.indexOf(color) < 0) return;
+    if (!d || ANN_COLORS.indexOf(color) < 0) return;
     d.color = color;
-    d.erase = false;
+    if (d.mode === 'erase') d.mode = 'pen';
     syncDrawUI();
   }
 
@@ -2701,21 +2928,260 @@
     syncDrawUI();
   }
 
-  function toggleEraser(){
+  function setDrawMode(mode){
     var d = state.draw;
     if (!d) return;
-    d.erase = !d.erase;
+    if (d.editing) cancelText();
+    d.mode = (mode === 'text' || mode === 'erase') ? mode : 'pen';
     syncDrawUI();
+  }
+
+  /* ---------- 글자 입력 ---------- */
+
+  function placeTextEditor(cx, cy){
+    var box = drawEl('ldTextEdit');
+    if (!box || box.hidden) return;
+    var vv = window.visualViewport;
+    var vw = (vv && vv.width) || window.innerWidth;
+    var vh = (vv && vv.height) || window.innerHeight;
+    var ox = (vv && vv.offsetLeft) || 0;
+    var oy = (vv && vv.offsetTop) || 0;
+    var w = box.offsetWidth || Math.min(300, vw - 24);
+    var h = box.offsetHeight || 96;
+    var left = Math.max(ox + 8, Math.min(cx + 10, ox + vw - w - 8));
+    var top = Math.max(oy + 8, Math.min(cy + 12, oy + vh - h - 8));
+    box.style.left = Math.round(left) + 'px';
+    box.style.top = Math.round(top) + 'px';
+    box.__cx = cx;
+    box.__cy = cy;
+  }
+
+  function onTextEditorViewport(){
+    var box = drawEl('ldTextEdit');
+    if (!box || box.hidden) return;
+    placeTextEditor(box.__cx == null ? window.innerWidth / 2 : box.__cx, box.__cy == null ? window.innerHeight / 2 : box.__cy);
+  }
+
+  function openTextEditor(p, e){
+    var d = state.draw;
+    if (!d || d.editing) return;
+    var box = drawEl('ldTextEdit'), input = drawEl('ldTextInput');
+    if (!box || !input) return;
+    d.editing = { x: p.x, y: p.y };
+    input.value = '';
+    box.hidden = false;
+    var cx = (e && e.clientX != null) ? e.clientX : window.innerWidth / 2;
+    var cy = (e && e.clientY != null) ? e.clientY : window.innerHeight / 2;
+    box.__cx = cx; box.__cy = cy;
+    placeTextEditor(cx, cy);
+    if (window.visualViewport && !d.vvBound){
+      d.vvBound = true;
+      window.visualViewport.addEventListener('resize', onTextEditorViewport);
+      window.visualViewport.addEventListener('scroll', onTextEditorViewport);
+    }
+    setTimeout(function(){ try { input.focus(); } catch(err){} }, 40);
+  }
+
+  function cancelText(){
+    var d = state.draw;
+    var box = drawEl('ldTextEdit'), input = drawEl('ldTextInput');
+    if (box) box.hidden = true;
+    if (input) input.value = '';
+    if (d) d.editing = null;
+  }
+
+  function commitText(){
+    var d = state.draw;
+    if (!d || !d.editing) return;
+    var input = drawEl('ldTextInput');
+    var text = input ? String(input.value || '').replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+    var at = { x: d.editing.x, y: d.editing.y };
+    cancelText();
+    if (!text) return;
+    if (d.items.length + d.base.length >= ANN_MAX_ITEMS){
+      toast('이 사진에는 표시를 ' + ANN_MAX_ITEMS + '개까지 남길 수 있어요', 'err', 3600);
+      return;
+    }
+    d.items.push({
+      id: annNewId(),
+      type: 'text',
+      text: text,
+      x: annRound(at.x, 4),
+      y: annRound(at.y, 4),
+      color: d.color,
+      fs: TEXT_SIZES[d.width] || TEXT_SIZES.normal
+    });
+    redrawInk();
+    syncDrawUI();
+  }
+
+  /* ---------- 지우개(획·글자 단위) ---------- */
+
+  function eraseAt(p, cv){
+    var d = state.draw;
+    if (!d || d.busy) return;
+    var g = cv.getContext('2d');
+    var W = cv.width, H = cv.height;
+    var mine = annHit(d.items, p, W, H, g);
+    if (mine){
+      d.items = d.items.filter(function(a){ return a !== mine; });
+      redrawInk();
+      syncDrawUI();
+      return;
+    }
+    var saved = annHit(d.base, p, W, H, g);
+    if (!saved) return;
+    if (!state.canEdit){
+      toast('이미 저장된 표시는 관리자만 지울 수 있어요');
+      return;
+    }
+    deleteAnnotation(saved);
+  }
+
+  async function deleteAnnotation(ann){
+    var d = state.draw;
+    if (!d || d.busy || !ann || !state.canEdit) return;
+    d.busy = true;
+    state.saving++;
+    renderSync();
+    syncDrawUI();
+    try {
+      var body = await apiPost(withToken({
+        action: 'delete-photo-annotation',
+        siteId: d.siteId, taskId: d.taskId, fileId: d.fileId, annotationId: ann.id
+      }));
+      applyServerState(body);
+      var list = loadTasks(d.siteId);
+      var idx = findTask(list, d.taskId);
+      d.base = idx >= 0 ? annotationsOf(list[idx], d.fileId).slice() : [];
+      redrawInk();
+      toast('표시를 지웠어요');
+    } catch(err){
+      toast((err && err.message) || '표시를 지우지 못했어요', 'err', 4000);
+    }
+    d.busy = false;
+    state.saving--;
+    renderSync();
+    syncDrawUI();
+  }
+
+  async function clearCustomerAnnotations(){
+    var d = state.draw;
+    if (!d || d.busy || !state.canEdit) return;
+    var n = 0;
+    for (var i = 0; i < d.base.length; i++) if (d.base[i].by === '고객') n++;
+    if (!n){ toast('지울 고객 표시가 없어요'); return; }
+    if (!window.confirm('고객이 남긴 표시 ' + n + '개를 모두 지울까요?\n원본 사진은 그대로 남고, 고객 표시만 사라집니다.')) return;
+    d.busy = true;
+    state.saving++;
+    renderSync();
+    syncDrawUI();
+    try {
+      var body = await apiPost(withToken({
+        action: 'clear-customer-annotations',
+        siteId: d.siteId, taskId: d.taskId, fileId: d.fileId
+      }));
+      applyServerState(body);
+      var list = loadTasks(d.siteId);
+      var idx = findTask(list, d.taskId);
+      d.base = idx >= 0 ? annotationsOf(list[idx], d.fileId).slice() : [];
+      redrawInk();
+      toast('고객 표시 ' + (body.removed || n) + '개를 지웠어요');
+    } catch(err){
+      toast((err && err.message) || '고객 표시를 지우지 못했어요', 'err', 4000);
+    }
+    d.busy = false;
+    state.saving--;
+    renderSync();
+    syncDrawUI();
+  }
+
+  /* ---------- 되돌리기 · 모두 지우기(이번에 새로 그린 것) ---------- */
+
+  function undoStroke(){
+    var d = state.draw;
+    if (!d || d.busy || !d.items.length) return;
+    d.items.pop();
+    redrawInk();
+    syncDrawUI();
+  }
+
+  function clearStrokes(){
+    var d = state.draw;
+    if (!d || d.busy || !d.items.length) return;
+    var snap = d.items.slice();
+    d.items = [];
+    redrawInk();
+    syncDrawUI();
+    toast('새로 그린 표시를 모두 지웠어요', {
+      label: '되돌리기',
+      fn: function(){
+        var cur = state.draw;
+        if (!cur) return;
+        cur.items = snap;
+        redrawInk();
+        syncDrawUI();
+      }
+    });
+  }
+
+  /* ---------- 저장(서버에 벡터로 쌓기 · 원본 무수정) ---------- */
+
+  async function saveDrawing(){
+    var d = state.draw;
+    if (!d || d.busy) return;
+    if (!canAnnotate()){ toast('표시를 남길 권한이 없어요'); return; }
+    if (!d.items.length){ toast('먼저 표시할 부분을 그리거나 글자를 넣어 주세요'); return; }
+    d.busy = true;
+    state.saving++;
+    renderSync();
+    syncDrawUI();
+    toast('표시 저장 중…', null, 20000);
+    try {
+      var payload = {
+        action: 'add-photo-annotations',
+        siteId: d.siteId, taskId: d.taskId, fileId: d.fileId,
+        annotations: d.items
+      };
+      if (state.token) payload.token = state.token;
+      var body = await apiPost(payload);
+      applyServerState(body);
+      state.saving--;
+      closeDraw();
+      render();
+      showLightbox();
+      toast('표시를 저장했어요 · 원본 사진은 그대로예요');
+    } catch(err){
+      state.saving--;
+      d.busy = false;
+      renderSync();
+      syncDrawUI();
+      if (err && err.code === 'unauthorized' && state.canEdit){
+        state.loginError = '편집 권한이 만료됐어요. 비밀번호를 다시 넣어 주세요.';
+        clearToken();
+        state.canEdit = false;
+        closeDraw();
+        render();
+        openLogin();
+        return;
+      }
+      toast((err && err.message) || '표시를 저장하지 못했어요', 'err', 4200);
+    }
   }
 
   function syncDrawUI(){
     var d = state.draw;
     var el = drawEl('lbDraw');
-    if (!el) return;
-    el.hidden = !d;
-    var entry = drawEl('lbDrawBtn');
-    if (entry) entry.hidden = !(state.canEdit && state.lightbox && !d);
+    if (el) el.hidden = !d;
+    var cta = drawEl('lbDrawCta');
+    if (cta) cta.hidden = !(state.lightbox && !d && canAnnotate() && lightboxDrawable());
     if (!d) return;
+    var pen = drawEl('ldPen'), txt = drawEl('ldText'), er = drawEl('ldEraser');
+    if (pen){ pen.classList.toggle('on', d.mode === 'pen'); pen.setAttribute('aria-pressed', d.mode === 'pen' ? 'true' : 'false'); }
+    if (txt){ txt.classList.toggle('on', d.mode === 'text'); txt.setAttribute('aria-pressed', d.mode === 'text' ? 'true' : 'false'); }
+    if (er){ er.classList.toggle('on', d.mode === 'erase'); er.setAttribute('aria-pressed', d.mode === 'erase' ? 'true' : 'false'); }
+    var box = drawEl('ldBox');
+    if (box) box.classList.toggle('mode-text', d.mode === 'text');
     var sws = el.querySelectorAll('[data-act="draw-color"]');
     for (var i = 0; i < sws.length; i++){
       var on = sws[i].getAttribute('data-color') === d.color;
@@ -2728,137 +3194,114 @@
       wds[j].classList.toggle('on', won);
       wds[j].setAttribute('aria-pressed', won ? 'true' : 'false');
     }
-    var er = drawEl('ldEraser');
-    if (er){ er.classList.toggle('on', !!d.erase); er.setAttribute('aria-pressed', d.erase ? 'true' : 'false'); }
-    var any = d.strokes.length > 0;
+    var wlbl = drawEl('ldWidthLbl');
+    if (wlbl) wlbl.textContent = d.mode === 'text' ? '크기' : '굵기';
+    var any = d.items.length > 0;
     var undo = drawEl('ldUndo');
     if (undo) undo.disabled = d.busy || !any;
     var clr = drawEl('ldClear');
     if (clr) clr.disabled = d.busy || !any;
     var save = drawEl('ldSave');
     if (save){ save.disabled = d.busy || !any; save.textContent = d.busy ? '저장 중…' : '저장'; }
-    var cnt = drawEl('ldCount');
-    if (cnt) cnt.textContent = any ? d.strokes.length + '획 · ' + (d.erase ? '지우개' : '펜') : '손가락으로 표시';
-  }
-
-  function undoStroke(){
-    var d = state.draw;
-    if (!d || d.busy || !d.strokes.length) return;
-    d.strokes.pop();
-    redrawInk();
-    syncDrawUI();
-  }
-
-  function clearStrokes(){
-    var d = state.draw;
-    if (!d || d.busy || !d.strokes.length) return;
-    var snap = d.strokes.slice();
-    d.strokes = [];
-    redrawInk();
-    syncDrawUI();
-    toast('낙서를 모두 지웠어요', {
-      label: '되돌리기',
-      fn: function(){
-        var cur = state.draw;
-        if (!cur) return;
-        cur.strokes = snap;
-        redrawInk();
-        syncDrawUI();
-      }
-    });
-  }
-
-  function dataUrlBytes(url){
-    var i = String(url || '').indexOf(',');
-    var b64 = i >= 0 ? url.slice(i + 1) : String(url || '');
-    return Math.floor(b64.length * 3 / 4);
-  }
-
-  /* 원본 사진 + 낙서 캔버스를 한 장으로 합성 (4MB 제한 안으로 들어오게 조절) */
-  function compositeDrawing(img, ink){
-    var nw = img.naturalWidth || 0, nh = img.naturalHeight || 0;
-    if (!nw || !nh) return '';
-    var base = Math.min(1, DRAW_MAX_BASE / Math.max(nw, nh));
-    var scales = [1, 0.82, 0.66];
-    var qualities = [0.92, 0.85, 0.76, 0.64];
-    var last = '';
-    for (var s = 0; s < scales.length; s++){
-      var w = Math.max(1, Math.round(nw * base * scales[s]));
-      var h = Math.max(1, Math.round(nh * base * scales[s]));
-      var cv = document.createElement('canvas');
-      cv.width = w;
-      cv.height = h;
-      var g = cv.getContext('2d');
-      g.fillStyle = '#FFFFFF';
-      g.fillRect(0, 0, w, h);
-      g.drawImage(img, 0, 0, w, h);
-      if (ink && ink.width > 1 && ink.height > 1) g.drawImage(ink, 0, 0, w, h);
-      for (var q = 0; q < qualities.length; q++){
-        last = cv.toDataURL('image/jpeg', qualities[q]);
-        if (dataUrlBytes(last) <= DRAW_MAX_BYTES) return last;
-      }
+    var del = drawEl('ldClearCustomer');
+    if (del){
+      var cn = 0;
+      for (var k = 0; k < d.base.length; k++) if (d.base[k].by === '고객') cn++;
+      del.hidden = !(state.canEdit && cn > 0 && !d.busy);
+      del.textContent = '🗑 고객 표시 ' + cn + '개 지우기';
     }
-    return '';
+    var cnt = drawEl('ldCount');
+    if (cnt){
+      if (any) cnt.textContent = d.items.length + '개 · ' + (d.mode === 'text' ? '글자' : (d.mode === 'erase' ? '지우개' : '펜'));
+      else if (d.mode === 'text') cnt.textContent = '사진을 탭해 글자 넣기';
+      else if (d.mode === 'erase') cnt.textContent = '지울 표시를 탭하세요';
+      else cnt.textContent = d.base.length ? ('저장된 표시 ' + d.base.length + '개') : '손가락으로 표시';
+    }
   }
 
-  async function saveDrawing(){
-    var d = state.draw;
-    if (!d || d.busy) return;
-    if (!state.canEdit){ toast('그림 저장은 관리자만 할 수 있어요'); return; }
-    if (!d.strokes.length){ toast('먼저 표시할 부분을 그려 주세요'); return; }
-    var img = drawEl('ldImg');
-    if (!img || !img.naturalWidth){ toast('사진을 아직 불러오지 못했어요', 'err', 3600); return; }
-    var dataUrl = '';
-    try { dataUrl = compositeDrawing(img, inkCanvas()); }
-    catch(err){ dataUrl = ''; }
-    if (!dataUrl){ toast('그림을 이미지로 합성하지 못했어요', 'err', 4000); return; }
+  /* ---------- 라이트박스·썸네일 위에 겹쳐 보여주기 ---------- */
 
-    var fkind = d.kind === 'workorder' ? 'workorder' : 'photo';
-    var name = fkind === 'workorder' ? ((drawEl('ldTitle') || {}).textContent || '작업지시서') : '마감사진';
-    d.busy = true;
-    state.saving++;
-    renderSync();
-    syncDrawUI();
-    toast('그림 저장 중…', null, 20000);
-    var newId = '';
-    try {
-      var up = await apiPost({ action: 'upload', kind: fkind, name: name, data: dataUrl }, '/api/photo');
-      newId = (up && up.id) ? up.id : '';
-      if (!newId) throw apiError('그림을 서버에 올리지 못했어요');
-      var body = await apiPost(withToken({
-        action: 'replace-file', siteId: d.siteId, taskId: d.taskId, kind: fkind,
-        oldId: d.fileId, newId: newId,
-        file: { name: name, type: 'image/jpeg', size: (up && up.size) || 0, uploadedAt: (up && up.uploadedAt) || nowIso() }
-      }));
-      applyServerState(body);
-      if (state.lightbox){
-        for (var i = 0; i < state.lightbox.ids.length; i++){
-          if (state.lightbox.ids[i] === d.fileId){ state.lightbox.ids[i] = newId; break; }
-        }
+  function lightboxDrawable(){
+    var ctx = lbContext();
+    if (!ctx) return false;
+    if (ctx.lb.kind === 'workorder' && ctx.wo && ctx.wo.type === 'application/pdf') return false;
+    return true;
+  }
+
+  function layoutLightboxAnnot(){
+    var lb = state.lightbox;
+    var img = drawEl('lbImg'), cv = drawEl('lbAnnot');
+    if (!lb || !img || !cv) return;
+    if (state.draw){ cv.style.display = 'none'; return; }
+    var ctx = lbContext();
+    var list = ctx ? annotationsOf(ctx.task, ctx.fileId) : [];
+    if (!list.length){ cv.style.display = 'none'; return; }
+    var r = img.getBoundingClientRect();
+    if (!r.width || !r.height){ cv.style.display = 'none'; return; }
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.style.left = r.left + 'px';
+    cv.style.top = r.top + 'px';
+    cv.style.width = r.width + 'px';
+    cv.style.height = r.height + 'px';
+    var bw = Math.max(1, Math.round(r.width * dpr));
+    var bh = Math.max(1, Math.round(r.height * dpr));
+    if (cv.width !== bw || cv.height !== bh){ cv.width = bw; cv.height = bh; }
+    cv.style.display = 'block';
+    var g = cv.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, bw, bh);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    paintAnnList(g, r.width, r.height, list);
+  }
+
+  function paintThumbAnnot(cv, img, list){
+    var cell = cv.parentNode;
+    var W = cell ? cell.clientWidth : 0, H = cell ? cell.clientHeight : 0;
+    var nw = img.naturalWidth || 0, nh = img.naturalHeight || 0;
+    if (!W || !H || !nw || !nh) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var bw = Math.max(1, Math.round(W * dpr));
+    var bh = Math.max(1, Math.round(H * dpr));
+    if (cv.width !== bw || cv.height !== bh){ cv.width = bw; cv.height = bh; }
+    var g = cv.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, bw, bh);
+    /* 썸네일은 정사각형에 꽉 채워 자르므로(object-fit:cover) 같은 방식으로 좌표를 맞춘다. */
+    var scale = Math.max(W / nw, H / nh);
+    var ox = (W - nw * scale) / 2, oy = (H - nh * scale) / 2;
+    g.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
+    paintAnnList(g, nw, nh, list);
+  }
+
+  function decorateThumbAnnots(){
+    var site = currentSite();
+    if (!site) return;
+    var tasks = loadTasks(site.id);
+    var cells = document.querySelectorAll('.photo[data-id]');
+    for (var i = 0; i < cells.length; i++){
+      var cell = cells[i];
+      var taskId = cell.getAttribute('data-id');
+      var idx = Number(cell.getAttribute('data-index')) || 0;
+      var idx2 = findTask(tasks, taskId);
+      if (idx2 < 0) continue;
+      var task = tasks[idx2];
+      var pid = (task.photos || [])[idx];
+      var list = annotationsOf(task, pid);
+      var img = cell.querySelector('img');
+      if (!img || !list.length) continue;
+      var cv = cell.querySelector('canvas.ann-sq');
+      if (!cv){
+        cv = document.createElement('canvas');
+        cv.className = 'ann-sq';
+        cell.appendChild(cv);
       }
-      state.saving--;
-      closeDraw();
-      render();
-      showLightbox();
-      toast('그림을 저장했어요');
-    } catch(err){
-      state.saving--;
-      if (newId){
-        try { await apiDelete('/api/photo?kind=' + encodeURIComponent(fkind) + '&id=' + encodeURIComponent(newId)); } catch(e){}
+      if (img.complete && img.naturalWidth){
+        paintThumbAnnot(cv, img, list);
+      } else {
+        img.onload = (function(cvv, im, ls){
+          return function(){ paintThumbAnnot(cvv, im, ls); };
+        })(cv, img, list);
       }
-      d.busy = false;
-      renderSync();
-      syncDrawUI();
-      if (err && err.code === 'unauthorized'){
-        state.loginError = '편집 권한이 만료됐어요. 비밀번호를 다시 넣어 주세요.';
-        clearToken();
-        state.canEdit = false;
-        closeDraw();
-        render();
-        openLogin();
-        return;
-      }
-      toast((err && err.message) || '그림을 저장하지 못했어요', 'err', 4200);
     }
   }
 
@@ -3353,6 +3796,14 @@
 
   async function mutate(payload, okMsg){
     if (!state.canEdit) return null;
+    /* 공정 저장에는 표시(주석)를 싣지 않는다 — 서버가 기존 값을 그대로 지킨다. */
+    if (payload && payload.action === 'save-tasks' && Array.isArray(payload.tasks)){
+      payload = Object.assign({}, payload, { tasks: payload.tasks.map(function(t){
+        var c = Object.assign({}, t);
+        delete c.annotations;
+        return c;
+      }) });
+    }
     state.saving++;
     renderSync();
     try {
@@ -3911,12 +4362,18 @@
       case 'lb-close': closeLightbox(); break;
       case 'lb-prev': stepLightbox(-1); break;
       case 'lb-next': stepLightbox(1); break;
-      case 'lb-draw': openDraw(); break;
+      case 'lb-draw': openDraw('pen'); break;
+      case 'lb-draw-text': openDraw('text'); break;
       case 'draw-color': setDrawColor(el.getAttribute('data-color')); break;
       case 'draw-width': setDrawWidth(el.getAttribute('data-width')); break;
-      case 'draw-eraser': toggleEraser(); break;
+      case 'draw-pen': setDrawMode('pen'); break;
+      case 'draw-text': setDrawMode('text'); break;
+      case 'draw-eraser': setDrawMode('erase'); break;
+      case 'draw-text-add': commitText(); break;
+      case 'draw-text-cancel': cancelText(); break;
       case 'draw-undo': undoStroke(); break;
       case 'draw-clear': clearStrokes(); break;
+      case 'draw-clear-customer': clearCustomerAnnotations(); break;
       case 'draw-cancel': closeDraw(); break;
       case 'draw-save': saveDrawing(); break;
       case 'reset-customer-view':
@@ -4138,11 +4595,23 @@
       }
     }
 
-    window.addEventListener('resize', function(){ if (state.draw) layoutDraw(); });
-    window.addEventListener('orientationchange', function(){ if (state.draw) setTimeout(layoutDraw, 250); });
+    window.addEventListener('resize', function(){
+      if (state.draw) layoutDraw();
+      if (state.lightbox) layoutLightboxAnnot();
+      decorateThumbAnnots();
+    });
+    window.addEventListener('orientationchange', function(){
+      if (state.draw) setTimeout(layoutDraw, 250);
+      if (state.lightbox) setTimeout(layoutLightboxAnnot, 300);
+    });
 
     document.addEventListener('keydown', function(e){
       if (state.draw){
+        if (state.draw.editing){
+          if (e.key === 'Escape'){ e.preventDefault(); cancelText(); return; }
+          if (e.key === 'Enter'){ e.preventDefault(); commitText(); return; }
+          return;
+        }
         if (e.key === 'Escape'){ e.preventDefault(); closeDraw(); return; }
         if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')){ e.preventDefault(); undoStroke(); return; }
         return;

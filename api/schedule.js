@@ -30,7 +30,11 @@ const LIMITS = {
   tagsPerFile: 30,
   tagText: 40,
   tagBy: 20,
-  body: 300 * 1024
+  annotationsPerFile: 60,
+  annotationPoints: 400,
+  annotationText: 120,
+  annotationColor: 7,
+  body: 512 * 1024
 };
 
 const PAY_KEYS = ['deposit', 'interim', 'balance'];
@@ -223,6 +227,84 @@ function tagKeysFor(task) {
   return ids;
 }
 
+/*
+ * 이미지(마감사진·작업지시서) 위 표시 — 원본 파일은 건드리지 않고 벡터로만 쌓는다.
+ * { <파일 id>: [{ id, type:'stroke'|'text', ... , by:'관리자'|'고객', at }] }
+ * 획은 정규화(0~1) 좌표를 [x1,y1,x2,y2,...] 로, 글자는 x·y·fs(이미지 너비 대비)로 저장해
+ * 어떤 화면 크기에서도 같은 자리에 같은 크기로 그려진다. 지우개는 획·글자 단위 삭제다.
+ */
+const ANN_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+function annNum(value, min, max) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return null;
+  return Math.min(max, Math.max(min, n));
+}
+
+function annRound(value, digits) {
+  const p = Math.pow(10, digits);
+  return Math.round(value * p) / p;
+}
+
+function cleanAnnotation(raw, byLabel) {
+  if (!raw || typeof raw !== 'object') return null;
+  const type = raw.type === 'text' ? 'text' : (raw.type === 'stroke' ? 'stroke' : '');
+  if (!type) return null;
+  const color = ANN_COLOR_RE.test(String(raw.color || '')) ? String(raw.color).toUpperCase() : '#FF3B30';
+  const out = {
+    id: cleanId(raw.id) || newId('ann'),
+    type,
+    color,
+    by: byLabel,
+    at: typeof raw.at === 'string' ? raw.at.slice(0, 40) : nowIso()
+  };
+  if (type === 'text') {
+    const text = cleanText(raw.text, LIMITS.annotationText);
+    if (!text) return null;
+    const x = annNum(raw.x, 0, 1);
+    const y = annNum(raw.y, 0, 1);
+    if (x === null || y === null) return null;
+    const fs = annNum(raw.fs, 0.01, 0.3);
+    out.text = text;
+    out.x = annRound(x, 4);
+    out.y = annRound(y, 4);
+    out.fs = annRound(fs === null ? 0.06 : fs, 4);
+    return out;
+  }
+  const src = Array.isArray(raw.pts) ? raw.pts : [];
+  const pts = [];
+  for (let i = 0; i + 1 < src.length && pts.length < LIMITS.annotationPoints * 2; i += 2) {
+    const x = annNum(src[i], 0, 1);
+    const y = annNum(src[i + 1], 0, 1);
+    if (x === null || y === null) continue;
+    pts.push(annRound(x, 3), annRound(y, 3));
+  }
+  if (pts.length < 2) return null;
+  const w = annNum(raw.w, 0.001, 0.2);
+  out.pts = pts;
+  out.w = annRound(w === null ? 0.009 : w, 4);
+  return out;
+}
+
+function cleanAnnotationMap(raw, allowedIds) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const key of Object.keys(raw)) {
+    if (!allowedIds.has(key)) continue;
+    const arr = Array.isArray(raw[key]) ? raw[key] : [];
+    const list = [];
+    const seen = new Set();
+    for (let i = 0; i < arr.length && list.length < LIMITS.annotationsPerFile; i++) {
+      const a = arr[i];
+      if (!a || typeof a !== 'object') continue;
+      const ann = cleanAnnotation(a, a.by === '관리자' ? '관리자' : '고객');
+      if (ann && !seen.has(ann.id)) { seen.add(ann.id); list.push(ann); }
+    }
+    if (list.length) out[key] = list;
+  }
+  return out;
+}
+
 /* 고객 응답용 정산 정보 — 금액·메모는 절대 내보내지 않고, 날짜/입금여부만. */
 function paymentsForClient(p) {
   if (!p || p.showDatesToClient !== true) return null;
@@ -367,6 +449,99 @@ async function addTagToState(siteId, taskId, fileId, text, by, isEditor) {
   return last;
 }
 
+/* 고객 표시(주석)도 비밀번호 없이 들어오므로 IP당 시간당 횟수만 느슨하게 제한한다. */
+const annHits = new Map();
+const ANN_MAX = 120;
+
+function annHitAllowed(key) {
+  const now = Date.now();
+  const row = annHits.get(key);
+  if (!row || row.resetAt < now) {
+    annHits.set(key, { count: 1, resetAt: now + TAG_WINDOW_MS });
+    return true;
+  }
+  if (row.count >= ANN_MAX) return false;
+  row.count += 1;
+  return true;
+}
+
+/*
+ * 표시(그림·글자) 저장도 태그와 같은 write-verify-retry — 여러 사람이 거의 동시에
+ * 그려도 먼저 쓴 표시가 통째로 지워지지 않게 쓴 뒤 다시 읽어 확인한다.
+ */
+const ANN_WRITE_TRIES = 3;
+
+function annotationsForTask(task, fileId) {
+  const map = (task && task.annotations && typeof task.annotations === 'object' && !Array.isArray(task.annotations)) ? task.annotations : {};
+  return Array.isArray(map[fileId]) ? map[fileId] : [];
+}
+
+async function addAnnotationsToState(siteId, taskId, fileId, items) {
+  let last = null;
+  for (let attempt = 0; attempt < ANN_WRITE_TRIES; attempt++) {
+    const doc = await readDoc();
+    const site = findSite(doc, siteId);
+    if (!site) return { status: 404, error: '현장을 찾지 못했습니다.' };
+    const task = (site.tasks || []).find((t) => t.id === taskId) || null;
+    if (!task) return { status: 404, error: '공정을 찾지 못했습니다.' };
+    const cur = annotationsForTask(task, fileId);
+    const seen = new Set(cur.map((a) => a.id));
+    const fresh = items.filter((a) => !seen.has(a.id));
+    if (!fresh.length) return { status: 200, doc, list: cur, added: 0 };
+    if (cur.length + fresh.length > LIMITS.annotationsPerFile) {
+      return { status: 400, error: '이 사진에는 표시를 ' + LIMITS.annotationsPerFile + '개까지 남길 수 있습니다.' };
+    }
+    const map = (task.annotations && typeof task.annotations === 'object' && !Array.isArray(task.annotations)) ? task.annotations : {};
+    map[fileId] = cur.concat(fresh);
+    task.annotations = map;
+    site.updatedAt = nowIso();
+    await writeDoc(doc);
+    await sleep(150);
+    const check = await readDoc();
+    const ct = ((findSite(check, siteId) || {}).tasks || []).find((t) => t.id === taskId) || null;
+    const now = annotationsForTask(ct, fileId);
+    last = { status: 200, doc: check, list: now, added: fresh.length };
+    if (fresh.every((a) => now.some((x) => x.id === a.id))) return last;
+  }
+  return last;
+}
+
+/* annotationId 가 있으면 그 하나만, 없고 onlyCustomer 면 고객이 남긴 것만 모두 지운다. */
+async function deleteAnnotationsFromState(siteId, taskId, fileId, annotationId, onlyCustomer) {
+  let removed = 0;
+  let last = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const doc = await readDoc();
+    const site = findSite(doc, siteId);
+    if (!site) return { status: 404, error: '현장을 찾지 못했습니다.' };
+    const task = (site.tasks || []).find((t) => t.id === taskId) || null;
+    if (!task) return { status: 404, error: '공정을 찾지 못했습니다.' };
+    const cur = annotationsForTask(task, fileId);
+    const next = onlyCustomer
+      ? cur.filter((a) => a.by !== '고객')
+      : cur.filter((a) => a.id !== annotationId);
+    if (next.length !== cur.length) {
+      removed += cur.length - next.length;
+      const map = (task.annotations && typeof task.annotations === 'object' && !Array.isArray(task.annotations)) ? task.annotations : {};
+      if (next.length) map[fileId] = next;
+      else delete map[fileId];
+      task.annotations = map;
+      site.updatedAt = nowIso();
+      await writeDoc(doc);
+      await sleep(150);
+    }
+    const check = await readDoc();
+    const ct = ((findSite(check, siteId) || {}).tasks || []).find((t) => t.id === taskId) || null;
+    const now = annotationsForTask(ct, fileId);
+    last = { status: 200, doc: check, list: now, removed };
+    const gone = onlyCustomer
+      ? !now.some((a) => a.by === '고객')
+      : !now.some((a) => a.id === annotationId);
+    if (gone) break;
+  }
+  return last;
+}
+
 function buildTasks(start, end) {
   const span = (start && end) ? Math.max(0, daysBetween(start, end)) : 0;
   const days = span + 1;
@@ -429,7 +604,8 @@ function cleanTask(raw, index) {
     done: raw.done === true,
     doneAt: raw.done === true
       ? (typeof raw.doneAt === 'string' ? raw.doneAt.slice(0, 40) : nowIso())
-      : null
+      : null,
+    annotations: cleanAnnotationMap(raw.annotations, tagKeysFor({ photos, workOrders }))
   };
 }
 
@@ -858,12 +1034,85 @@ export default async function handler(req, res) {
     return send(res, 200, out);
   }
 
+  /*
+   * 이미지 위 표시(그림·글자) — 원본 사진 파일은 건드리지 않고 벡터로만 쌓는다.
+   * 관리자 토큰이 없어도 그 현장의 동·호수 열람 토큰(X-Site-Tokens)이 있으면 고객으로 남길 수 있다.
+   */
+  if (action === 'add-photo-annotations') {
+    const auth = readAuthHeaders(req);
+    const isEditor = auth.isEditor || verifyToken(body.token);
+    const siteTokens = auth.siteTokens;
+    const doc0 = await readDoc();
+    const siteId = cleanId(body.siteId);
+    const site = findSite(doc0, siteId);
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    if (!isEditor && !verifySiteToken(siteTokens[siteId], siteId)) {
+      return send(res, 401, { ok: false, error: '현장 열람 권한이 없습니다. 아파트명과 동·호수를 다시 확인해 주세요.' });
+    }
+    const key = attemptKey(req) + ':ann';
+    if (!annHitAllowed(key)) {
+      return send(res, 429, { ok: false, error: '표시를 너무 많이 남겼습니다. 잠시 뒤 다시 시도해 주세요.' });
+    }
+    const taskId = cleanId(body.taskId);
+    const task = (site.tasks || []).find((t) => t.id === taskId) || null;
+    if (!task) return send(res, 404, { ok: false, error: '공정을 찾지 못했습니다.' });
+    const fileId = cleanPhotoId(body.fileId);
+    const isPhoto = (task.photos || []).indexOf(fileId) >= 0;
+    const wo = (task.workOrders || []).find((w) => w.id === fileId) || null;
+    if (!isPhoto && !wo) return send(res, 400, { ok: false, error: '이 현장의 이미지가 아닙니다.' });
+    if (wo && (wo.type === 'application/pdf' || (task.woPublic === false && !isEditor))) {
+      return send(res, 400, { ok: false, error: '이 파일에는 표시를 남길 수 없습니다.' });
+    }
+    const raw = Array.isArray(body.annotations) ? body.annotations.slice(0, 40) : [];
+    if (!raw.length) return send(res, 400, { ok: false, error: '저장할 표시가 없습니다.' });
+    const byLabel = isEditor ? '관리자' : '고객';
+    const items = [];
+    for (const r of raw) {
+      const ann = cleanAnnotation(r, byLabel);
+      if (ann) items.push(ann);
+    }
+    if (!items.length) return send(res, 400, { ok: false, error: '표시 형식이 올바르지 않습니다.' });
+    const result = await addAnnotationsToState(siteId, taskId, fileId, items);
+    if (result.status !== 200) return send(res, result.status, { ok: false, error: result.error });
+    const out = publicDoc(result.doc, pin, isEditor, siteTokens);
+    out.fileId = fileId;
+    out.annotations = result.list || [];
+    out.added = result.added || 0;
+    return send(res, 200, out);
+  }
+
   if (!verifyToken(body.token)) {
     return send(res, 401, { ok: false, error: '편집 권한이 없습니다. 관리자 로그인 후 다시 시도해 주세요.' });
   }
 
   const doc = await readDoc();
   const beforeFiles = fileIds(doc);
+
+  /* 관리자만: 고객·관리자가 남긴 표시를 하나씩 지우거나, 고객 표시만 모아서 지운다. */
+  if (action === 'delete-photo-annotation' || action === 'clear-customer-annotations') {
+    const siteId = cleanId(body.siteId);
+    const site = findSite(doc, siteId);
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    const taskId = cleanId(body.taskId);
+    const task = (site.tasks || []).find((t) => t.id === taskId) || null;
+    if (!task) return send(res, 404, { ok: false, error: '공정을 찾지 못했습니다.' });
+    const fileId = cleanPhotoId(body.fileId);
+    const known = (task.photos || []).indexOf(fileId) >= 0 || (task.workOrders || []).some((w) => w.id === fileId);
+    if (!known) return send(res, 400, { ok: false, error: '이 현장의 이미지가 아닙니다.' });
+    const onlyCustomer = action === 'clear-customer-annotations';
+    const annotationId = onlyCustomer ? '' : cleanId(body.annotationId);
+    if (!onlyCustomer && !annotationId) return send(res, 400, { ok: false, error: '지울 표시 정보가 올바르지 않습니다.' });
+    const result = await deleteAnnotationsFromState(siteId, taskId, fileId, annotationId, onlyCustomer);
+    if (result.status !== 200) return send(res, result.status, { ok: false, error: result.error });
+    if (!result.removed) {
+      return send(res, 404, { ok: false, error: onlyCustomer ? '지울 고객 표시가 없습니다.' : '표시를 찾지 못했습니다.' });
+    }
+    const out = publicDoc(result.doc, pin, true, null);
+    out.fileId = fileId;
+    out.annotations = result.list || [];
+    out.removed = result.removed;
+    return send(res, 200, out);
+  }
 
   if (action === 'create-site') {
     if (doc.sites.length >= LIMITS.sites) {
@@ -941,6 +1190,12 @@ export default async function handler(req, res) {
       if (allowed.has(k)) tags[k] = task.tags[k];
     }
     task.tags = tags;
+    /* 빠진 작업지시서에 달린 표시(주석)도 함께 정리한다. */
+    const anns = {};
+    for (const k of Object.keys(task.annotations || {})) {
+      if (allowed.has(k)) anns[k] = task.annotations[k];
+    }
+    task.annotations = anns;
     site.sample = false;
     site.updatedAt = nowIso();
     await writeDoc(doc);
@@ -995,6 +1250,18 @@ export default async function handler(req, res) {
       delete tags[oldId];
     }
     task.tags = cleanTagMap(tags, tagKeysFor(task));
+
+    /* 표시(그림·글자)도 새 id로 옮긴다. */
+    const anns = (task.annotations && typeof task.annotations === 'object' && !Array.isArray(task.annotations)) ? task.annotations : {};
+    const movingAnns = Array.isArray(anns[oldId]) ? anns[oldId] : [];
+    if (movingAnns.length) {
+      const keepA = Array.isArray(anns[newId0]) ? anns[newId0] : [];
+      delete anns[oldId];
+      anns[newId0] = keepA.concat(movingAnns).slice(0, LIMITS.annotationsPerFile);
+    } else {
+      delete anns[oldId];
+    }
+    task.annotations = cleanAnnotationMap(anns, tagKeysFor(task));
 
     site.sample = false;
     site.updatedAt = nowIso();
@@ -1059,6 +1326,10 @@ export default async function handler(req, res) {
       const t = cleanTask(listArr[i], i);
       if (t) tasks.push(t);
     }
+    /* 표시(주석)는 전용 액션(add/delete-photo-annotation)으로만 바뀐다 —
+       공정 편집 저장이 실수로 덮어쓰지 않게 기존 값을 그대로 되살린다. */
+    const prevAnn = new Map((site.tasks || []).map((t) => [t.id, t.annotations || {}]));
+    for (const t of tasks) t.annotations = prevAnn.get(t.id) || {};
     site.tasks = tasks;
     site.sample = false;
     site.updatedAt = nowIso();
