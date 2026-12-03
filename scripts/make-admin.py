@@ -20,18 +20,19 @@ SRC = ROOT / "public" / "index.html"
 BASE_URL = "https://hhauz-schedule.vercel.app"
 
 ADMIN_REPLACEMENTS = [
-    ("<title>현장공정표 · 하우즈</title>", "<title>현장공정표 (관리자용) · 하우즈</title>"),
+    ('<h2 id="loginTitle">관리자 비밀번호</h2>', '<h2 id="loginTitle">하우즈 업무지원</h2>'),
+    ("<title>현장공정표 · 하우즈</title>", "<title>하우즈 업무지원</title>"),
     (
         '<meta name="description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">',
         '<meta name="description" content="전체 현장 일정 등록 · 수정 · 정산·계약서 관리 (관리자 전용)">',
     ),
     (
         '<meta property="og:site_name" content="하우즈 현장공정표">',
-        '<meta property="og:site_name" content="하우즈 현장공정표 (관리자용)">',
+        '<meta property="og:site_name" content="하우즈 업무지원">',
     ),
     (
         '<meta property="og:title" content="하우즈 현장공정표">',
-        '<meta property="og:title" content="하우즈 현장공정표 (관리자용)">',
+        '<meta property="og:title" content="하우즈 업무지원">',
     ),
     (
         '<meta property="og:description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">',
@@ -55,7 +56,7 @@ ADMIN_REPLACEMENTS = [
     ),
     (
         '<meta name="twitter:title" content="하우즈 현장공정표">',
-        '<meta name="twitter:title" content="하우즈 현장공정표 (관리자용)">',
+        '<meta name="twitter:title" content="하우즈 업무지원">',
     ),
     (
         '<meta name="twitter:description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">',
@@ -67,7 +68,7 @@ ADMIN_REPLACEMENTS = [
     ),
     (
         '<meta name="apple-mobile-web-app-title" content="현장공정표">',
-        '<meta name="apple-mobile-web-app-title" content="현장공정표(관리자)">',
+        '<meta name="apple-mobile-web-app-title" content="하우즈 업무지원">',
     ),
     (
         "if (params.get('edit') === '1') state.wantLogin = true;",

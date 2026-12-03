@@ -130,7 +130,8 @@ def make_card(out_path, is_admin=False):
         d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=23, fill=(241, 232, 218), outline=BRONZE, width=2)
         text(d, (bx + (bw - tw_b) / 2, by + 5), label, font(24), (110, 84, 52), stroke=1)
 
-    text(d, (left - 3, 186), "현장공정표", font(104), INK, stroke=2, spacing=-1)
+    title_txt = "하우즈 업무지원" if is_admin else "현장공정표"
+    text(d, (left - 3, 186), title_txt, font(96 if is_admin else 104), INK, stroke=2, spacing=-1)
 
     # 얇은 브론즈 구분선
     d.line([(left, 336), (left + 64, 336)], fill=BRONZE, width=3)

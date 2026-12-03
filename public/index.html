@@ -2648,6 +2648,7 @@
 
   /* ================= render ================= */
   function render(){
+    syncBrandTitle();
     if (PARTNER_MODE) document.body.classList.add('partner-mode');
     ensureSiteOrder();
     renderTools();
@@ -3520,6 +3521,15 @@
       btns[i].setAttribute('aria-pressed', String(pc));
       btns[i].setAttribute('title', pc ? '모바일 보기로 전환' : 'PC처럼 넓게 보기');
     }
+  }
+
+  /* 화면 이름 — 관리자(/admin·편집 모드)는 '하우즈 업무지원', 고객·시공자는 '현장공정표'. */
+  function syncBrandTitle(){
+    var ttl = document.querySelector('.brandline .title');
+    if (!ttl) return;
+    if (PARTNER_MODE){ ttl.textContent = '현장공정표 · 시공자용'; return; }
+    if (CLIENT_MODE){ ttl.textContent = '현장공정표'; return; }
+    ttl.textContent = (state.canEdit || ADMIN_ENTRY) ? '하우즈 업무지원' : '현장공정표';
   }
 
   function viewModeIsPc(){
