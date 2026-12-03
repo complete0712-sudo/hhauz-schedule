@@ -97,8 +97,18 @@
     }
     // 중앙에서 2px 벗어난 자리 — 스냅이면 정확히 중앙에 붙는다
     pe(cv, 'pointermove', grabX + dx + 2, grabY + dy, 1);
-    window.__ready = true;
     window.__box = box;
+    if (q.get('dragtest') === '2'){
+      await sleep(600);
+      var before = redBox(cv);
+      var label = doc.getElementById('ldCount').textContent;
+      pe(cv, 'pointerup', grabX + dx + 2, grabY + dy, 0);
+      await sleep(400);
+      var after = redBox(cv);
+      window.__measure = {before: before, after: after, label: label,
+        dropped: doc.getElementById('ldCount').textContent};
+    }
+    window.__ready = true;
   }
   frame.addEventListener('load', function(){ run().catch(function(e){ document.title = 'ERR ' + e.message; }); });
 })();

@@ -3127,6 +3127,14 @@
     dr.ann.x = annRound(nx, 4);
     dr.ann.y = annRound(ny, 4);
     if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dr.moved = true;
+    /* 어디에 놓이는지 숫자로도 바로 보이게 — 중앙에 붙으면 그 사실을 적는다. */
+    var cnt = drawEl('ldCount');
+    if (cnt){
+      cnt.textContent = (dr.snapX && dr.snapY) ? '옮기는 중 · 가운데'
+        : dr.snapX ? '옮기는 중 · 가로 가운데'
+        : dr.snapY ? '옮기는 중 · 세로 가운데'
+        : '옮기는 중 · ' + Math.round(nx * 100) + '%, ' + Math.round(ny * 100) + '%';
+    }
     redrawInk();
     return true;
   }
