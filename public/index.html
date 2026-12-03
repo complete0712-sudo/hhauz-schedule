@@ -453,6 +453,7 @@
   .dv-top b{font-size:13.5px;font-weight:750;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .dv-close{margin-left:auto;width:34px;height:34px;min-width:34px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:19px;line-height:1;display:grid;place-items:center}
   .dv-body{flex:1 1 auto;min-height:0;background:#fff;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .dv-body img[hidden],.dv-body iframe[hidden]{display:none}
   .dv-body img{max-width:100%;max-height:100%;object-fit:contain;display:block}
   .dv-body iframe{width:100%;height:100%;border:0;display:block;background:#fff}
   .dv-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -1773,6 +1774,11 @@
 
   /* ================= photos ================= */
   function photoUrl(id){ return '/api/photo?id=' + encodeURIComponent(id); }
+  function fileUrl(kind, id){
+    return kind === 'workorder'
+      ? '/api/photo?kind=workorder&id=' + encodeURIComponent(id)
+      : photoUrl(id);
+  }
 
   function tagsOf(t, fileId){
     var map = (t && t.tags) || {};
@@ -2167,8 +2173,10 @@
     var count = document.getElementById('lbCount');
     var prev = document.getElementById('lbPrev');
     var next = document.getElementById('lbNext');
-    img.src = photoUrl(ctx.fileId);
-    img.alt = ((ctx.task && ctx.task.name) || '현장') + ' 사진';
+    img.src = fileUrl(lb.kind, ctx.fileId);
+    img.alt = lb.kind === 'workorder'
+      ? (((ctx.wo && ctx.wo.name) || '작업지시서') + ' 미리보기')
+      : (((ctx.task && ctx.task.name) || '현장') + ' 마감사진');
     if (count) count.textContent = (lb.index + 1) + ' / ' + lb.ids.length;
     if (prev) prev.hidden = lb.ids.length < 2;
     if (next) next.hidden = lb.ids.length < 2;
@@ -2684,6 +2692,7 @@
     var img = document.getElementById('docImg');
     var frame = document.getElementById('docFrame');
     if (!overlay || !img || !frame) return;
+    hideToast();
     revokeDocUrls();
     state.docUrls = { main: URL.createObjectURL(blob) };
     var isImg = /^image\//.test((blob && blob.type) || doc.type || '');
