@@ -2008,8 +2008,7 @@
       view.innerHTML = '<div class="empty">'
         + '<div class="empty-emoji">' + (PARTNER_MODE ? '🔗' : '📶') + '</div>'
         + '<h2>' + (PARTNER_MODE ? '시공자용 링크를 열지 못했어요' : '현장 정보를 불러오지 못했어요') + '</h2>'
-        + '<p>' + esc(state.failMessage || '잠시 후 다시 시도해 주세요.')
-        + (PARTNER_MODE ? '<br>담당자에게 시공자용 링크를 다시 받아 주세요.' : '') + '</p>'
+        + '<p>' + esc(state.failMessage || '잠시 후 다시 시도해 주세요.') + '</p>'
         + '<button type="button" class="btn primary" data-act="refresh">다시 시도</button>'
         + '</div>';
       return;
