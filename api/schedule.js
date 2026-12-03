@@ -58,8 +58,11 @@ const LIMITS = {
   /* AS·하자 접수 */
   asRequests: 60,
   asLocation: 80,
+  asProcess: 40,
   asSymptom: 1000,
+  asNote: 300,
   asMemo: 600,
+  asPhone: 30,
   asPhotos: 5,
   body: 512 * 1024
 };
@@ -127,6 +130,15 @@ function cleanText(value, max) {
 
 function cleanDate(value) {
   return (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) ? value : '';
+}
+
+/* 실제로 있는 날짜만 — 2026-13-40 같은 값은 빈 값으로 돌린다. */
+function cleanDay(value) {
+  const s = cleanDate(value);
+  if (!s) return '';
+  const y = Number(s.slice(0, 4)), m = Number(s.slice(5, 7)), d = Number(s.slice(8, 10));
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d) ? s : '';
 }
 
 function cleanId(value) {
@@ -378,13 +390,24 @@ function cleanAsRequest(raw) {
   const location = cleanText(raw.location, LIMITS.asLocation);
   if (!symptom && !location) return null;
   const status = AS_STATUS.indexOf(raw.status) >= 0 ? raw.status : 'received';
+  const moveIn = raw.moveIn === 'before' || raw.moveIn === 'living' ? raw.moveIn : '';
+  const wantTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw.wantTime || '')) ? String(raw.wantTime) : '';
   return {
     id: cleanId(raw.id) || newId('as'),
     location,
+    /* 공정 — 현장 공정 이름 또는 기본 분류(철거·목공·타일 등) */
+    process: cleanText(raw.process, LIMITS.asProcess),
     symptom,
     photos: cleanPhotoListLimit(raw.photos, LIMITS.asPhotos),
     donePhotos: cleanPhotoListLimit(raw.donePhotos, LIMITS.asPhotos),
     status,
+    /* 고객 입주 여부 · 희망 일정·시간 · 연락처(작업자 공개 여부) */
+    moveIn,
+    wantDate: cleanDay(raw.wantDate),
+    wantTime,
+    note: cleanText(raw.note, LIMITS.asNote),
+    customerPhone: cleanText(raw.customerPhone, LIMITS.asPhone),
+    sharePhoneWithWorker: raw.sharePhoneWithWorker === true,
     memo: cleanText(raw.memo, LIMITS.asMemo),
     partnerVisible: raw.partnerVisible === true,
     createdAt: isoText(raw.createdAt),
@@ -1508,12 +1531,20 @@ function changeForClient(c) {
   };
 }
 
-/* AS 접수 — 고객·시공자에게는 위치·증상·사진·진행 상태만(관리자 메모·노출설정은 빠진다). */
+/* AS 접수 — 고객·시공자에게는 위치·공정·내용·사진·진행 상태만(관리자 메모·노출설정은 빠진다).
+   고객 연락처는 고객 화면에는 보이고, 시공자 화면에는 공개에 동의한 건만 보인다. */
 function asForClient(a) {
   return {
     id: a.id,
     location: a.location,
+    process: a.process || '',
     symptom: a.symptom,
+    moveIn: a.moveIn || '',
+    wantDate: a.wantDate || '',
+    wantTime: a.wantTime || '',
+    note: a.note || '',
+    customerPhone: a.customerPhone || '',
+    sharePhoneWithWorker: a.sharePhoneWithWorker === true,
     photos: Array.isArray(a.photos) ? a.photos : [],
     donePhotos: Array.isArray(a.donePhotos) ? a.donePhotos : [],
     status: a.status,
@@ -1521,6 +1552,14 @@ function asForClient(a) {
     updatedAt: a.updatedAt,
     doneAt: a.doneAt || null
   };
+}
+
+/* 시공자 응답 — 고객 연락처는 `작업자에게 공개`에 동의한 건에서만 실린다. */
+function asForPartner(a) {
+  const out = asForClient(a);
+  if (a.sharePhoneWithWorker !== true) delete out.customerPhone;
+  delete out.sharePhoneWithWorker;
+  return out;
 }
 
 function sanitizeSiteForPartner(site) {
@@ -1552,7 +1591,7 @@ function sanitizeSiteForPartner(site) {
     managerName: site.managerName || '',
     managerTitle: site.managerTitle || '',
     /* 관리자가 시공자에게 넘긴(노출 ON) AS 건만 — 고객 이름·금액은 담지 않는다. */
-    asRequests: (site.asRequests || []).filter((a) => a.partnerVisible === true).map(asForClient),
+    asRequests: (site.asRequests || []).filter((a) => a.partnerVisible === true).map(asForPartner),
     sample: site.sample,
     createdAt: site.createdAt,
     updatedAt: site.updatedAt,
@@ -1948,12 +1987,23 @@ async function handle(req, res) {
     }
     const symptom = cleanText(body.symptom, LIMITS.asSymptom);
     const location = cleanText(body.location, LIMITS.asLocation);
-    if (!symptom) return send(res, 400, { ok: false, error: '증상이나 요청 내용을 적어 주세요.' });
+    if (!location) return send(res, 400, { ok: false, error: '위치를 입력해 주세요.' });
+    if (!symptom) return send(res, 400, { ok: false, error: '세부내용을 적어 주세요.' });
     const photos = cleanPhotoListLimit(body.photos, LIMITS.asPhotos);
+    const process = cleanText(body.process, LIMITS.asProcess);
+    const moveIn = body.moveIn === 'before' || body.moveIn === 'living' ? body.moveIn : '';
+    const wantTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(body.wantTime || '')) ? String(body.wantTime) : '';
     const request = {
       id: (cleanId(body.requestId) || newId('as')),
       location,
+      process,
       symptom,
+      moveIn,
+      wantDate: cleanDay(body.wantDate),
+      wantTime,
+      note: cleanText(body.note, LIMITS.asNote),
+      customerPhone: cleanText(body.customerPhone, LIMITS.asPhone),
+      sharePhoneWithWorker: body.sharePhoneWithWorker === true,
       photos,
       donePhotos: [],
       status: 'received',

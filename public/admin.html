@@ -253,6 +253,8 @@
   .as-badge.assigned{background:#FFF0DC;color:#8A5A12}
   .as-date{margin-left:auto;font-size:11.5px;color:var(--faint);white-space:nowrap}
   .as-sym{margin-top:5px;font-size:12.5px;color:var(--sub);white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}
+  .as-note{margin-top:5px;padding:6px 9px;border-radius:8px;background:var(--bg-2);font-size:11.5px;line-height:1.55;color:var(--sub);white-space:pre-wrap;overflow-wrap:anywhere}
+  .as-note b{font-size:10.5px;font-weight:850;color:var(--bronze-ink);margin-right:4px}
   .as-photos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   .as-ph{width:66px;height:66px;border-radius:9px;overflow:hidden;border:1px solid var(--line);padding:0;background:var(--bg-2);flex:0 0 auto}
   .as-ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -275,6 +277,18 @@
   .as-thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .as-thumb button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(20,18,15,.72);color:#fff;font-size:12px;line-height:1;display:grid;place-items:center;padding:0}
   .as-prog{font-size:11.5px;color:var(--faint);margin-top:6px}
+  /* 하자 카드 머리 — 위치·공정·입주·희망일정·연락처 칩 */
+  .as-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:6px}
+  .as-tag{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px;border-radius:999px;background:var(--bg-2);color:var(--sub);font-size:11px;font-weight:750;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .as-tag.proc{background:var(--bronze-soft);color:var(--bronze-ink)}
+  .as-tag.live{background:var(--sage-soft);color:var(--sage)}
+  .as-tag.wish{background:var(--card);border:1px solid var(--line-strong);color:var(--ink)}
+  .as-tag.tel{background:var(--card);border:1px solid var(--bronze);color:var(--bronze-ink);text-decoration:none}
+  .as-tag.share{background:var(--sage-soft);color:var(--sage)}
+  .field select{width:100%;height:42px;padding:0 12px;border-radius:11px;background:var(--bg);border:1px solid var(--line);outline:none;font-size:16px;font-weight:650;color:var(--ink);appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--faint) 50%),linear-gradient(135deg,var(--faint) 50%,transparent 50%);background-position:calc(100% - 17px) 18px,calc(100% - 12px) 18px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+  .field select:focus{border-color:var(--bronze);background-color:var(--card)}
+  .as-share{margin-top:2px;margin-bottom:4px}
 
   .share-row .btn.partner{border-color:var(--ink);color:var(--ink);background:var(--card)}
 
@@ -431,7 +445,7 @@
   /* ---------- 인쇄 / PDF ----------
      지금 보고 있는 화면(공정표·공통정보·전체일정·손익정산)만 A4로 깔끔하게 남긴다. */
   @media print{
-    @page{size:A4 portrait;margin:12mm}
+    @page{size:A4 portrait;margin:10mm}
     html,body{background:#fff!important;color:#111!important}
     body{overflow:visible!important}
     .topbar,.chips-wrap,.bottombar,.sidebar,.sitefilter,.modetabs,.syncbar,.notice,.foot,.foot-tools,
@@ -440,16 +454,40 @@
     .addcard,.icon-btn,.btn,.linkbtn,.jump,.stat .icon{display:none!important}
     .app{display:block!important;min-height:0!important}
     .main,.content{display:block!important;max-width:none!important;padding:0!important;margin:0!important}
+    .agenda{display:block!important;gap:0!important}
     .agenda.zoomed{position:static!important;overflow:visible!important;max-width:none!important;width:auto!important;padding:0!important;background:#fff!important}
     .agenda.zoomed .ag-brief,.agenda.zoomed .daylist{display:none!important}
     .agenda.zoomed .cal-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important}
-    .cal{box-shadow:none!important;border-color:#ddd!important;overflow:visible!important;break-inside:avoid}
-    .cal-d,.cal-d.zc{min-height:0!important;max-height:none!important;overflow:visible!important;background:#fff!important;border:1px solid #e3e3e3!important;break-inside:avoid}
+    .cal{box-shadow:none!important;border-color:#ddd!important;overflow:visible!important;break-inside:auto!important;page-break-inside:auto!important;margin:0!important;padding:0!important}
+    .cal-head{border-bottom:1px solid #ddd;padding-bottom:3px;margin-bottom:4px}
+    .cal-title{font-size:12pt!important;font-weight:800!important}
+    .cal-d,.cal-d.zc{min-height:0!important;max-height:none!important;overflow:visible!important;background:#fff!important;border:1px solid #e3e3e3!important;break-inside:avoid!important;page-break-inside:avoid!important;padding:2px 2px 3px!important;gap:1px!important;display:block!important;font-size:8pt!important}
+    .cal-d .dn{font-size:9pt!important;font-weight:800!important;line-height:1.1!important}
+    .cal-cn{position:static!important;float:right;font-size:7pt!important;font-weight:700!important}
+    .cal-hol{display:block!important;font-size:6.5pt!important;line-height:1.15!important;white-space:normal!important}
+    .cal-bars{display:none!important}
+    .cal-labs{display:block!important;margin-top:1px!important}
+    .cal-lab{display:block!important;flex-wrap:nowrap!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:6.8pt!important;line-height:1.25!important;margin-bottom:1px!important}
+    .cal-lab i{display:none!important}
+    .cal-lab .cal-nm,.cal-lab .cal-tk,.cal-lab .cal-memo{display:inline!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:inherit!important;color:#222!important;word-break:break-all!important}
+    .cal-lab .cal-memo{color:#555!important}
+    .cal-lab.more{color:#666!important;padding-left:0!important}
+    .cz-evs{display:block!important;margin-top:1px!important}
+    .zc-ev{display:block!important;padding:1px 2px!important;border-left:1.5px solid #bbb!important;background:#fff!important;margin-bottom:2px!important;break-inside:avoid!important}
+    .zc-ev-h{display:block!important}
+    .zc-site{font-size:6.5pt!important;color:#333!important;white-space:normal!important;overflow:visible!important}
+    .zc-task{display:block!important;font-size:8pt!important;color:#111!important}
+    .zc-memo{display:block!important;font-size:6.8pt!important;color:#444!important;white-space:normal!important;overflow:visible!important;word-break:break-all!important}
+    .zc-meta{display:block!important;font-size:6.3pt!important;color:#555!important;white-space:normal!important}
+    .zc-meta a{color:#333!important;font-weight:700!important}
+    .zc-ev .badge{font-size:6.3pt!important;padding:0 3px!important;border:1px solid #ddd!important;background:#fff!important;color:#333!important}
     .head,.siteinfo,.daylist,.fincard,.bc,.task,.revbox,.dl-row,.stat{box-shadow:none!important;break-inside:avoid;background:#fff!important}
     .tasks{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-    .agenda.zoomed .cal-d.zc{font-size:9px}
+    .siteinfo{border-color:#ddd!important}
+    .siteinfo .si-k{font-size:8pt!important;color:#555!important}
+    .siteinfo .si-v{font-size:9.5pt!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+    .siteinfo .si-v.pin{font-size:11pt!important;background:#fff!important;border:1px solid #bbb!important}
     a{color:#111!important;text-decoration:none}
-    .badge{border:1px solid #ddd!important;background:#fff!important;color:#333!important}
   }
   .ed-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
   .grow{flex:1 1 auto}
@@ -3246,25 +3284,33 @@
     toast(ok ? label + '를 복사했어요' : '복사가 안 되면 값을 길게 눌러 복사해 주세요');
   }
 
-  /* ================= 주소 검색 (다음 우편번호 · 무료) =================
+  /* ================= 주소 검색 (카카오 우편번호 · 무료) =================
      스크립트는 처음 한 번만 불러오고, 오프라인·차단이면 직접 입력으로 자연스럽게 넘긴다.
-     주소는 로드 즉시 바로 반영하고, 동·호수는 입력란 끝에서 바로 덧붙일 수 있게 커서를 둔다. */
-  var DAUM_POSTCODE_SRC = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+     주소는 로드 즉시 바로 반영하고, 동·호수는 입력란 끝에서 바로 덧붙일 수 있게 커서를 둔다.
+     ※ 카카오 공지(#1562) — 기존 daum CDN 은 2026-12-20 종료 예정이라 kakaocdn 도메인을 쓴다. */
+  var POSTCODE_SRC = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+
+  function postcodeCtor(){
+    if (window.kakao && window.kakao.Postcode) return window.kakao.Postcode;
+    if (window.daum && window.daum.Postcode) return window.daum.Postcode;
+    return null;
+  }
 
   function loadPostcode(){
     return new Promise(function(resolve, reject){
-      if (window.daum && window.daum.Postcode) return resolve(window.daum.Postcode);
-      var s = document.getElementById('daumPostcodeScript');
+      var ctor = postcodeCtor();
+      if (ctor) return resolve(ctor);
+      var s = document.getElementById('kakaoPostcodeScript');
       if (s){
-        s.addEventListener('load', function(){ resolve((window.daum && window.daum.Postcode) || null); });
+        s.addEventListener('load', function(){ resolve(postcodeCtor()); });
         s.addEventListener('error', function(){ reject(new Error('postcode-load')); });
         return;
       }
       s = document.createElement('script');
-      s.id = 'daumPostcodeScript';
-      s.src = DAUM_POSTCODE_SRC;
+      s.id = 'kakaoPostcodeScript';
+      s.src = POSTCODE_SRC;
       s.async = true;
-      s.onload = function(){ resolve((window.daum && window.daum.Postcode) || null); };
+      s.onload = function(){ resolve(postcodeCtor()); };
       s.onerror = function(){ reject(new Error('postcode-load')); };
       document.head.appendChild(s);
     });
@@ -3746,6 +3792,45 @@
 
   /* ================= AS·하자 접수 ================= */
   var AS_STATUS_LABEL = { received: '접수됨', assigned: '시공자 전달', done: '처리 완료' };
+  var AS_PROCESS_DEFAULT = ['철거', '설비·방수', '목공', '전기·조명', '타일', '욕실', '필름', '도장', '도배', '마루·바닥', '가구·주방', '창호', '중문', '기타'];
+
+  /* 공정 선택지 — 기본 분류 + 이 현장에 등록된 공정 이름 */
+  function asProcessOptions(site){
+    var seen = {}, out = [];
+    var add = function(name){
+      var n = String(name || '').trim();
+      if (!n || seen[n]) return;
+      seen[n] = 1; out.push(n);
+    };
+    for (var i = 0; i < AS_PROCESS_DEFAULT.length; i++) add(AS_PROCESS_DEFAULT[i]);
+    var tasks = site ? loadTasks(site.id) : [];
+    for (var j = 0; j < tasks.length; j++) add(tasks[j].name);
+    return out;
+  }
+
+  function asWantText(a){
+    var d = a.wantDate ? fmtShort(a.wantDate) : '';
+    return [d, a.wantTime].filter(Boolean).join(' ');
+  }
+
+  /* 위치·공정·입주 여부·희망일정·연락처를 한 줄 칩으로 */
+  function asMetaHTML(a, admin){
+    var out = '';
+    if (a.process) out += '<span class="as-tag proc">' + esc(a.process) + '</span>';
+    if (a.moveIn === 'before') out += '<span class="as-tag">입주 전</span>';
+    else if (a.moveIn === 'living') out += '<span class="as-tag live">입주 완료 · 거주 중</span>';
+    var wish = asWantText(a);
+    if (wish) out += '<span class="as-tag wish">희망 ' + esc(wish) + '</span>';
+    if (a.customerPhone){
+      out += '<a class="as-tag tel" href="' + esc(telHref(a.customerPhone)) + '">☎ ' + esc(a.customerPhone) + '</a>';
+      if (admin) out += '<span class="as-tag' + (a.sharePhoneWithWorker ? ' share' : '') + '">' + (a.sharePhoneWithWorker ? '시공자 공개' : '시공자 비공개') + '</span>';
+    }
+    return out ? '<div class="as-meta">' + out + '</div>' : '';
+  }
+
+  function asNoteHTML(a){
+    return a && a.note ? '<p class="as-note"><b>특이사항</b> ' + esc(a.note) + '</p>' : '';
+  }
 
   function asOf(site){
     return (site && Array.isArray(site.asRequests)) ? site.asRequests : [];
@@ -3775,7 +3860,9 @@
       + '<div class="asitem-top">' + asStatusHTML(a)
       +   (a.location ? '<span class="as-loc">' + esc(a.location) + '</span>' : '')
       +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
+      + asMetaHTML(a)
       + (a.symptom ? '<p class="as-sym">' + esc(a.symptom) + '</p>' : '')
+      + asNoteHTML(a)
       + asPhotosHTML(a.photos, '접수 사진')
       + asDoneBlockHTML(a)
       + (a.status === 'received' ? '<p class="as-prog">접수됐어요. 확인 후 시공자를 배정하면 상태가 바뀝니다.</p>' : '')
@@ -3807,18 +3894,32 @@
 
   function asFormHTML(site, adminForm){
     var submitLabel = adminForm ? '하자 등록하기' : 'AS 접수하기';
-    var tasks = loadTasks(site.id);
-    var opts = tasks.map(function(t){ return '<option value="' + esc(t.name) + '"></option>'; }).join('');
+    var procOpts = asProcessOptions(site).map(function(n){
+      return '<option value="' + esc(n) + '">' + esc(n) + '</option>';
+    }).join('');
     return '<form class="as-form" data-form="as" data-site-id="' + esc(site.id) + '" novalidate>'
-      + '<label class="field"><span>위치 · 공정 <em>선택</em></span>'
-      +   '<input name="location" list="asLocList" maxlength="80" autocomplete="off" placeholder="예: 주방 싱크대 하부 / 타일">'
-      +   '<datalist id="asLocList">' + opts + '</datalist></label>'
-      + '<label class="field"><span>증상 · 요청 내용</span>'
-      +   '<textarea name="symptom" rows="3" maxlength="1000" placeholder="예: 도어가 덜컥거리고 경첩이 헐거워졌어요"></textarea></label>'
       + '<div class="field" style="gap:6px"><span>사진 <em>선택 · 최대 5장</em></span>'
       +   '<div class="chg-acts" style="margin-top:0"><button type="button" class="btn sm" data-act="as-pick">📷 사진 첨부</button>'
       +   '<span class="as-tip" id="asFileCount">' + (state.asFiles.length ? state.asFiles.length + '장 선택됨' : '증상을 보여 주는 사진이 있으면 함께 올려 주세요') + '</span></div>'
       +   '<div class="as-thumbs" id="asThumbs">' + asThumbHTML() + '</div></div>'
+      + '<label class="field"><span>위치 <em>필수</em></span>'
+      +   '<input name="location" maxlength="80" autocomplete="off" placeholder="예: 안방 / 거실 베란다 / 주방 싱크대"></label>'
+      + '<label class="field"><span>공정 <em>선택</em></span>'
+      +   '<select name="process"><option value="">공정 선택</option>' + procOpts + '</select></label>'
+      + '<label class="field"><span>세부내용 <em>필수</em></span>'
+      +   '<textarea name="symptom" rows="3" maxlength="1000" placeholder="예: 도어가 덜컥거리고 경첩이 헐거워졌어요"></textarea></label>'
+      + '<label class="field"><span>고객 입주 여부</span>'
+      +   '<select name="moveIn"><option value="">선택 안 함</option><option value="before">입주 전</option><option value="living">입주 완료(거주 중)</option></select></label>'
+      + '<div class="two">'
+      +   '<label class="field"><span>희망 날짜 <em>선택</em></span><input type="date" name="wantDate"></label>'
+      +   '<label class="field"><span>희망 시간 <em>선택</em></span><input type="time" name="wantTime"></label>'
+      + '</div>'
+      + '<label class="field"><span>특이사항 <em>선택</em></span>'
+      +   '<textarea name="note" rows="2" maxlength="300" placeholder="예: 입주 완료 — 현관 비번이 바뀌었어요 / 대면 방문 필요"></textarea></label>'
+      + '<label class="field"><span>고객님 연락처 <em>선택</em></span>'
+      +   '<input name="customerPhone" type="tel" inputmode="tel" maxlength="30" autocomplete="off" placeholder="예: 010-1234-5678"></label>'
+      + '<label class="switchrow as-share"><span class="sw"><input type="checkbox" name="sharePhone"><i></i></span>'
+      +   '<span class="swtext"><b>작업자에게 연락처 공개</b><em>켜면 시공자 화면에도 고객님 연락처가 보입니다.</em></span></label>'
       + '<div class="ed-actions">'
       +   '<button type="submit" class="btn primary sm" id="asSubmit">' + submitLabel + '</button>'
       +   '<button type="button" class="btn ghost sm" data-act="as-cancel">취소</button>'
@@ -3857,7 +3958,9 @@
       + '<div class="asitem-top">' + asStatusHTML(a)
       +   (a.location ? '<span class="as-loc">' + esc(a.location) + '</span>' : '')
       +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
+      + asMetaHTML(a, true)
       + (a.symptom ? '<p class="as-sym">' + esc(a.symptom) + '</p>' : '')
+      + asNoteHTML(a)
       + asPhotosHTML(a.photos, '접수 사진')
       + '<div class="as-tools"><div class="as-status" role="group" aria-label="AS 진행 상태">' + seg + '</div>'
       +   '<label class="asvis"><input type="checkbox" data-act="as-visible" data-id="' + esc(a.id) + '"' + (a.partnerVisible ? ' checked' : '') + '><span>시공자 화면 노출</span></label>'
@@ -3908,7 +4011,9 @@
         + '<div class="asitem-top">' + asStatusHTML(a)
         +   (a.location ? '<span class="as-loc">' + esc(a.location) + '</span>' : '')
         +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
+        + asMetaHTML(a)
         + (a.symptom ? '<p class="as-sym">' + esc(a.symptom) + '</p>' : '')
+        + asNoteHTML(a)
         + asPhotosHTML(a.photos, '접수 사진')
         + asDoneBlockHTML(a)
         + '</div>';
@@ -3932,13 +4037,26 @@
   async function submitAsRequest(form){
     var site = currentSite();
     if (!site || state.asBusy) return;
+    var location = form.elements.location ? String(form.elements.location.value || '').trim().slice(0, 80) : '';
+    if (!location){
+      toast('위치를 입력해 주세요', 'err');
+      if (form.elements.location) form.elements.location.focus();
+      return;
+    }
     var symptom = form.elements.symptom ? String(form.elements.symptom.value || '').trim().slice(0, 1000) : '';
     if (!symptom){
-      toast('증상이나 요청 내용을 적어 주세요', 'err');
+      toast('세부내용을 적어 주세요', 'err');
       if (form.elements.symptom) form.elements.symptom.focus();
       return;
     }
-    var location = form.elements.location ? String(form.elements.location.value || '').trim().slice(0, 80) : '';
+    var process = form.elements.process ? String(form.elements.process.value || '').trim().slice(0, 40) : '';
+    var moveIn = form.elements.moveIn ? String(form.elements.moveIn.value || '') : '';
+    if (moveIn !== 'before' && moveIn !== 'living') moveIn = '';
+    var wantDate = form.elements.wantDate ? String(form.elements.wantDate.value || '') : '';
+    var wantTime = form.elements.wantTime ? String(form.elements.wantTime.value || '') : '';
+    var note = form.elements.note ? String(form.elements.note.value || '').trim().slice(0, 300) : '';
+    var customerPhone = form.elements.customerPhone ? String(form.elements.customerPhone.value || '').trim().slice(0, 30) : '';
+    var sharePhone = !!(form.elements.sharePhone && form.elements.sharePhone.checked);
     var files = state.asFiles.slice(0, 5);
     var btn = document.getElementById('asSubmit');
     state.asBusy = true;
@@ -3951,7 +4069,9 @@
         var up = await apiPost({ action: 'upload-as-photo', siteId: site.id, data: dataUrl });
         if (up && up.id) ids.push(up.id);
       }
-      var body = await apiPost({ action: 'create-as-request', siteId: site.id, location: location, symptom: symptom, photos: ids });
+      var body = await apiPost({ action: 'create-as-request', siteId: site.id, location: location, process: process, symptom: symptom,
+        moveIn: moveIn, wantDate: wantDate, wantTime: wantTime, note: note, customerPhone: customerPhone,
+        sharePhoneWithWorker: sharePhone, photos: ids });
       applyServerState(body);
       clearAsFiles();
       state.asForm = false;
