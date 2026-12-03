@@ -1405,13 +1405,14 @@ async function writeDoc(doc, keepRev) {
 }
 
 /* 관리자 화면용 저장소 사용량 — 2분에 한 번만 실제로 잰다. */
-let usageCache = { at: 0, bytes: 0 };
+let usageCache = { at: 0, bytes: 0, source: '' };
 async function storageBytesFor(doc) {
-  if (usageCache.at && Date.now() - usageCache.at < 120000) return usageCache.bytes;
+  if (usageCache.at && Date.now() - usageCache.at < 120000) return usageCache;
   let bytes = null;
+  let source = '';
   try {
     const u = await storageUsage();
-    if (u && Number.isFinite(u.bytes) && u.bytes >= 0) bytes = u.bytes;
+    if (u && Number.isFinite(u.bytes) && u.bytes >= 0) { bytes = u.bytes; source = 'redis'; }
   } catch (e) {}
   if (bytes == null) {
     /* INFO 를 지원하지 않는 저장소 — 저장된 본문과 파일 바이트를 직접 합산한다. */
@@ -1427,18 +1428,20 @@ async function storageBytesFor(doc) {
       const files = await measureStoredBytes(keys);
       sum += files == null ? 0 : files;
       bytes = sum;
+      source = 'local';
     } catch (e) { bytes = null; }
   }
-  if (bytes != null) usageCache = { at: Date.now(), bytes };
-  return usageCache.bytes;
+  if (bytes != null) usageCache = { at: Date.now(), bytes, source };
+  return usageCache;
 }
 
-function storageReport(bytes) {
-  const n = Math.max(0, Number(bytes) || 0);
+function storageReport(usage) {
+  const n = Math.max(0, Number(usage && usage.bytes) || 0);
   return {
     bytes: n,
     limit: STORAGE_LIMIT,
-    percent: Math.round((n / STORAGE_LIMIT) * 1000) / 10
+    percent: Math.round((n / STORAGE_LIMIT) * 1000) / 10,
+    source: (usage && usage.source) || ''
   };
 }
 
