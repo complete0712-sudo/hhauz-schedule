@@ -99,7 +99,7 @@
     pe(cv, 'pointermove', grabX + dx + 2, grabY + dy, 1);
     window.__box = box;
     if (q.get('dragtest') === '2'){
-      await sleep(600);
+      await sleep(9000);
       var before = redBox(cv);
       var label = doc.getElementById('ldCount').textContent;
       pe(cv, 'pointerup', grabX + dx + 2, grabY + dy, 0);
@@ -110,7 +110,11 @@
     }
     window.__ready = true;
   }
-  frame.addEventListener('load', function(){ run().catch(function(e){ document.title = 'ERR ' + e.message; }); });
+  function boot(){ run().catch(function(e){ document.title = 'ERR ' + e.message; }); }
+  frame.addEventListener('load', boot);
+  if (frame.contentDocument && frame.contentDocument.readyState === 'complete'){
+    setTimeout(boot, 300);
+  }
 })();
 </script>
 </body>
