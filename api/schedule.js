@@ -770,7 +770,7 @@ export default async function handler(req, res) {
     const candidate = typeof body.pin === 'string' ? body.pin.trim() : '';
     if (!candidate || !safeEqual(candidate, pin.value)) {
       noteFailure(key);
-      return send(res, 401, { ok: false, error: 'PIN 번호가 맞지 않습니다.' });
+      return send(res, 401, { ok: false, error: '비밀번호가 맞지 않습니다.' });
     }
     clearFailures(key);
     return send(res, 200, { ok: true, token: issueToken(), pinIsDefault: pin.isDefault });
@@ -853,7 +853,7 @@ export default async function handler(req, res) {
   }
 
   if (!verifyToken(body.token)) {
-    return send(res, 401, { ok: false, error: '편집 권한이 없습니다. 팀장 로그인 후 다시 시도해 주세요.' });
+    return send(res, 401, { ok: false, error: '편집 권한이 없습니다. 관리자 로그인 후 다시 시도해 주세요.' });
   }
 
   const doc = await readDoc();

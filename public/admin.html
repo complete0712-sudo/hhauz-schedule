@@ -637,11 +637,11 @@
 <div class="overlay" id="loginOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <div class="grab"></div>
-    <h2 id="loginTitle">팀장 로그인</h2>
-    <p class="login-desc">4자리 PIN을 넣으면 현장 추가, 공정 체크, 일정 수정을 할 수 있어요.<br>이 링크를 받은 다른 사람은 보기만 합니다.</p>
+    <h2 id="loginTitle">관리자 비밀번호</h2>
+    <p class="login-desc">4자리 비밀번호를 넣으면 현장 추가, 공정 체크, 일정 수정을 할 수 있어요.<br>이 링크를 받은 다른 사람은 보기만 합니다.</p>
     <form id="loginForm" novalidate>
-      <label class="field"><span>PIN</span>
-        <input class="pin-input" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="4자리 PIN">
+      <label class="field"><span>비밀번호</span>
+        <input class="pin-input" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="4자리 비밀번호">
       </label>
       <p class="err" id="loginErr" hidden></p>
       <div class="sheet-actions">
@@ -867,7 +867,7 @@
     } catch(err){ throw apiError('서버에 연결하지 못했어요', 'network'); }
     var body = null;
     try { body = await res.json(); } catch(err){ body = null; }
-    if (res.status === 401) throw apiError((body && body.error) || 'PIN이 맞지 않습니다.', 'unauthorized');
+    if (res.status === 401) throw apiError((body && body.error) || '비밀번호가 맞지 않습니다.', 'unauthorized');
     if (res.status === 429) throw apiError((body && body.error) || '시도가 너무 많습니다.', 'locked');
     if (res.status === 404) throw apiError((body && body.error) || '대상을 찾지 못했어요.', 'notfound');
     if (!res.ok || !body || body.ok !== true) {
@@ -1455,7 +1455,7 @@
       html += '<button type="button" class="btn primary sm" data-act="new-site">+ 현장</button>';
     } else {
       html += '<button type="button" class="icon-btn" data-act="refresh" aria-label="새로고침">' + ICON_REFRESH + '</button>';
-      html += '<button type="button" class="btn sm" data-act="login">팀장 로그인</button>';
+      html += '<button type="button" class="btn sm" data-act="login">관리자 로그인</button>';
     }
     return html;
   }
@@ -1753,7 +1753,7 @@
     html += '<p class="foot">' + (state.canEdit
         ? '완료 표시와 일정 수정은 누르는 즉시 서버에 저장되고, 이 링크를 보는 화면에도 반영돼요.<br>'
           + '<button type="button" class="linkbtn" data-act="export">현장 전체 백업 내려받기</button>'
-        : '이 화면은 보기 전용입니다. 수정은 팀장 로그인 후에만 가능해요.') + '</p>';
+        : '이 화면은 보기 전용입니다. 수정은 관리자 로그인 후에만 가능해요.') + '</p>';
 
     view.innerHTML = html;
 
@@ -2548,7 +2548,7 @@
       if (err.code === 'unauthorized'){
         clearToken();
         state.canEdit = false;
-        state.loginError = '편집 권한이 만료됐어요. PIN을 다시 넣어 주세요.';
+        state.loginError = '편집 권한이 만료됐어요. 비밀번호를 다시 넣어 주세요.';
         render();
         openLogin();
       } else {
@@ -2761,7 +2761,7 @@
       if (err.code === 'unauthorized'){
         clearToken();
         state.canEdit = false;
-        state.loginError = '편집 권한이 만료됐어요. PIN을 다시 넣어 주세요.';
+        state.loginError = '편집 권한이 만료됐어요. 비밀번호를 다시 넣어 주세요.';
         render();
         openLogin();
         return null;
@@ -2995,7 +2995,7 @@
 
   function openSiteModal(site){
     if (!state.canEdit){
-      toast('먼저 팀장 로그인(PIN)을 해 주세요', 'err');
+      toast('먼저 관리자 로그인을 해 주세요', 'err');
       openLogin();
       return;
     }
@@ -3108,8 +3108,8 @@
     var hint = document.getElementById('loginHint');
     if (hint){
       hint.innerHTML = state.pinIsDefault
-        ? '처음 설정 그대로면 PIN은 <b>0000</b>입니다. 운영 전에 Vercel 환경변수 <b>EDIT_PIN</b>으로 바꿔 주세요.'
-        : 'PIN은 Vercel 환경변수 <b>EDIT_PIN</b>에 설정된 값입니다.';
+        ? '처음 설정 그대로면 비밀번호는 <b>0000</b>입니다. 운영 전에 Vercel 환경변수 <b>EDIT_PIN</b>으로 바꿔 주세요.'
+        : '비밀번호는 Vercel 환경변수 <b>EDIT_PIN</b>에 설정된 값입니다.';
     }
     var overlay = document.getElementById('loginOverlay');
     if (overlay) overlay.hidden = false;
@@ -3137,7 +3137,7 @@
     var pin = String(input.value || '').replace(/\D/g, '').slice(0, 4);
 
     if (pin.length !== 4){
-      if (errEl){ errEl.textContent = 'PIN 4자리를 입력해 주세요.'; errEl.hidden = false; }
+      if (errEl){ errEl.textContent = '비밀번호 4자리를 입력해 주세요.'; errEl.hidden = false; }
       input.focus();
       return;
     }
@@ -3161,7 +3161,7 @@
     } catch(err){
       state.loginBusy = false;
       if (btn){ btn.disabled = false; btn.textContent = '편집 시작'; }
-      state.loginError = err.message || 'PIN이 맞지 않습니다.';
+      state.loginError = err.message || '비밀번호가 맞지 않습니다.';
       if (errEl){ errEl.textContent = state.loginError; errEl.hidden = false; }
       input.value = '';
       input.focus();
