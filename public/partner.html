@@ -187,10 +187,7 @@
   .siteinfo .si-v{font-size:13.5px;font-weight:800;letter-spacing:.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   /* 공동현관·세대현관 비밀번호 — 한눈에 읽히되 박스는 작게. */
   .siteinfo .si-row.pin{align-items:center}
-  .siteinfo .si-v.pin{font-size:16px;font-weight:850;letter-spacing:.02em;font-variant-numeric:tabular-nums;
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Malgun Gothic",monospace;
-    background:var(--bronze-soft);color:var(--ink);border:1px solid rgba(140,109,70,.26);
-    border-radius:7px;padding:1px 8px;line-height:1.35;justify-self:start;max-width:100%}
+  .siteinfo .si-v.pin{line-height:1.35}
   .siteinfo .si-row.pin .si-copy{height:28px;padding:0 11px;font-size:11.5px;font-weight:800;color:var(--bronze-ink)}
   .siteinfo .si-tel{font-size:13.5px;font-weight:800;color:var(--bronze-ink);text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .siteinfo .si-copy{justify-self:end;height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);font-size:11.5px;font-weight:750;color:var(--sub)}
@@ -203,14 +200,17 @@
   .siteinfo .si-row.addr .si-acts{grid-column:3;grid-row:1;justify-self:end;margin:0;display:flex;gap:6px}
   .siteinfo .si-row.addr .si-v{grid-column:1/-1;grid-row:2;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.45;color:var(--ink)}
   .siteinfo .si-row.addr .si-v.si-empty{grid-column:2;grid-row:1;align-self:center;font-size:12.5px;font-weight:650;color:var(--faint)}
-  /* 값 글꼴 통일 — 현장 주소도 동·호수와 같은 글꼴·크기·굵기로 또렷하게 읽힌다(박스는 비번·동호수만). */
+  /* 값 글꼴·박스 통일 — 현장 주소도 동·호수·비밀번호와 같은 글꼴·크기·굵기, 같은 테두리 박스로 또렷하게 읽힌다.
+     주소가 길면 박스 안에서 여러 줄로 자연스럽게 접힌다(justify-self:start + max-width:100%). */
   .siteinfo .si-v.pin,
   .siteinfo .si-row.addr .si-v.addr-v{
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Malgun Gothic",monospace;
     font-size:16px;font-weight:850;letter-spacing:.005em;color:var(--ink);
     font-variant-numeric:tabular-nums;
+    background:var(--bronze-soft);border:1px solid rgba(140,109,70,.26);border-radius:7px;
+    padding:2px 9px;justify-self:start;max-width:100%;
   }
-  .siteinfo .si-row.addr .si-v.addr-v{padding:1px 0;line-height:1.42}
+  .siteinfo .si-row.addr .si-v.addr-v{line-height:1.42;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
   .siteinfo .si-acts{justify-self:end;display:flex;gap:6px}
   .siteinfo .si-form-mgr .si-in + .si-in{margin-top:6px}
   /* 공통정보 항목별 바로 수정 — 주소·공동비번·세대비번만 그 자리에서 고친다. */
@@ -585,7 +585,7 @@
     .siteinfo .si-k{font-size:8pt!important;color:#555!important}
     .siteinfo .si-v{font-size:9.5pt!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
     .siteinfo .si-v.pin{font-size:11pt!important;background:#fff!important;border:1px solid #bbb!important}
-    .siteinfo .si-row.addr .si-v.addr-v{font-size:11pt!important;line-height:1.4!important}
+    .siteinfo .si-row.addr .si-v.addr-v{font-size:11pt!important;line-height:1.4!important;background:#fff!important;border:1px solid #bbb!important;border-radius:3px!important;padding:0 3px!important}
     /* 인쇄 미리보기의 시트 하나만 출력한다(A4 1장, 여백 0 — 시트가 여백을 직접 잡는다). */
     body.pv-printing{background:#fff!important}
     body.pv-printing > *{display:none!important}
