@@ -23,6 +23,17 @@ const WORK_ORDER_TYPES = IMAGE_TYPES.concat(['application/pdf']);
 const KINDS = ['photo', 'contract', 'workorder', 'signature'];
 const SIGNATURE_TYPES = ['image/png'];
 
+/*
+ * 사진·서명은 브라우저에만 캐시한다(private). 예전에는 public·1년 immutable 로 내려
+ * Vercel 엣지에 사본이 남았고, 현장을 '완전 삭제'해 Redis 키를 지워도 원본 URL 로
+ * 계속 열렸다. 공유 캐시에 사본을 두지 않으면 삭제가 실제로 삭제가 된다.
+ * 계약서는 관리자 전용이므로 아예 저장하지 않는다.
+ */
+function fileCacheControl(kind) {
+  if (kind === 'contract') return 'private, no-store, max-age=0';
+  return 'private, max-age=86400';
+}
+
 function sendJson(res, status, body) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -147,7 +158,7 @@ export default async function handler(req, res) {
       const buf = Buffer.from(stored.base64, 'base64');
       res.statusCode = 200;
       res.setHeader('Content-Type', stored.type || (kind === 'photo' ? 'image/jpeg' : (kind === 'signature' ? 'image/png' : 'application/pdf')));
-      res.setHeader('Cache-Control', kind === 'contract' ? 'private, no-store, max-age=0' : 'public, max-age=31536000, immutable');
+      res.setHeader('Cache-Control', fileCacheControl(kind));
       res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
       res.end(buf);
       return;
@@ -160,7 +171,7 @@ export default async function handler(req, res) {
         const buf = Buffer.from(await upstream.arrayBuffer());
         res.statusCode = 200;
         res.setHeader('Content-Type', upstream.headers.get('content-type') || (kind === 'photo' ? 'image/jpeg' : (kind === 'signature' ? 'image/png' : 'application/pdf')));
-        res.setHeader('Cache-Control', kind === 'contract' ? 'private, no-store, max-age=0' : 'public, max-age=31536000, immutable');
+        res.setHeader('Cache-Control', fileCacheControl(kind));
         res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
         res.end(buf);
         return;
