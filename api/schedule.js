@@ -23,6 +23,7 @@ const LIMITS = {
   pyeong: 40,
   assignee: 30,
   workerName: 40,
+  workerTitle: 20,
   memo: 500,
   payMemo: 120,
   sites: 40,
@@ -34,6 +35,8 @@ const LIMITS = {
   lobbyPin: 24,
   doorPin: 24,
   managerPhone: 30,
+  managerName: 40,
+  managerTitle: 20,
   expenses: 300,
   expenseCategory: 40,
   expenseVendor: 40,
@@ -1085,6 +1088,8 @@ function cleanTask(raw, index) {
     assignee: cleanText(raw.assignee, LIMITS.assignee),
     /* 현장 담당 반장·업체 연락처 — 관리자 화면에서만 보인다(고객·시공자 응답에서 뺀다). */
     workerName: cleanText(raw.workerName, LIMITS.workerName),
+    /* 직책·공종 역할 — 이름 옆에 붙여 보여 준다(관리자 전용). */
+    workerTitle: cleanText(raw.workerTitle, LIMITS.workerTitle),
     workerPhone: cleanPhone(raw.workerPhone),
     memo: cleanText(raw.memo, LIMITS.memo),
     photos,
@@ -1128,6 +1133,9 @@ function cleanSite(raw) {
     lobbyPin: cleanText(raw.lobbyPin, LIMITS.lobbyPin),
     doorPin: cleanText(raw.doorPin, LIMITS.doorPin),
     managerPhone: cleanText(raw.managerPhone, LIMITS.managerPhone),
+    /* 담당자 이름·직책 — 전화번호와 함께 `이름 직책 · 010-…` 로 보인다(모두 선택). */
+    managerName: cleanText(raw.managerName, LIMITS.managerName),
+    managerTitle: cleanText(raw.managerTitle, LIMITS.managerTitle),
     /* 시공자 전용 링크 키 — 관리자만 받는다. 없으면 관리자 화면에서 백필한다. */
     partnerKey: (typeof raw.partnerKey === 'string' && PARTNER_KEY_RE.test(raw.partnerKey)) ? raw.partnerKey : '',
     /* 고객 전용 링크 키 — 관리자만 받는다. 없으면 읽을 때 백필한다. */
@@ -1454,6 +1462,7 @@ function tasksForClient(tasks) {
     /* 담당 반장·업체 연락처는 관리자 전용 — 고객 응답에는 어떤 형태로도 넣지 않는다. */
     const t = Object.assign({}, raw);
     delete t.workerName;
+    delete t.workerTitle;
     delete t.workerPhone;
     if (t.woPublic !== false) return t;
     const woIds = new Set();
@@ -1540,6 +1549,8 @@ function sanitizeSiteForPartner(site) {
     lobbyPin: site.lobbyPin || '',
     doorPin: site.doorPin || '',
     managerPhone: site.managerPhone || '',
+    managerName: site.managerName || '',
+    managerTitle: site.managerTitle || '',
     /* 관리자가 시공자에게 넘긴(노출 ON) AS 건만 — 고객 이름·금액은 담지 않는다. */
     asRequests: (site.asRequests || []).filter((a) => a.partnerVisible === true).map(asForClient),
     sample: site.sample,
@@ -1581,6 +1592,8 @@ function sanitizeSiteForClient(site, isEditor, siteTokens) {
     lobbyPin: site.lobbyPin || '',
     doorPin: site.doorPin || '',
     managerPhone: site.managerPhone || '',
+    managerName: site.managerName || '',
+    managerTitle: site.managerTitle || '',
     /* 추가공사·변경 — 고객에게는 서명 결과까지, 관리자에게는 그대로. */
     changes: isEditor ? (site.changes || []) : (site.changes || []).map(changeForClient),
     /* AS·하자 접수 — 고객에게는 메모·노출설정을 뺀 기록만 보인다. */
@@ -2175,6 +2188,8 @@ async function handle(req, res) {
     if (typeof incoming.lobbyPin === 'string') site.lobbyPin = cleanText(incoming.lobbyPin, LIMITS.lobbyPin);
     if (typeof incoming.doorPin === 'string') site.doorPin = cleanText(incoming.doorPin, LIMITS.doorPin);
     if (typeof incoming.managerPhone === 'string') site.managerPhone = cleanText(incoming.managerPhone, LIMITS.managerPhone);
+    if (typeof incoming.managerName === 'string') site.managerName = cleanText(incoming.managerName, LIMITS.managerName);
+    if (typeof incoming.managerTitle === 'string') site.managerTitle = cleanText(incoming.managerTitle, LIMITS.managerTitle);
     if (!site.partnerKey) site.partnerKey = newPartnerKey();
     if (!site.clientKey) site.clientKey = newClientKey();
     await writeDoc(doc);
