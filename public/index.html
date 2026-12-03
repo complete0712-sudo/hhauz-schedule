@@ -701,6 +701,13 @@
   .lb-tag i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52vw}
   .lb-tag em{font-style:normal;font-weight:600;color:rgba(255,255,255,.68);font-size:12px;white-space:nowrap}
   .lb-tag .x{flex:0 0 auto;border:0;background:transparent;color:rgba(255,255,255,.85);font-size:18px;line-height:1;padding:0 2px}
+  /* 고객 수정 요청 처리 상태 — 최소 배지·셀렉트만 */
+  .lb-state{flex:0 0 auto;display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:6px;background:rgba(255,255,255,.2);color:#fff;font-size:11px;font-weight:800;letter-spacing:.01em;white-space:nowrap}
+  .lb-state.st-checking{background:rgba(10,132,255,.85)}
+  .lb-state.st-working{background:rgba(255,149,0,.92)}
+  .lb-state.st-done{background:rgba(52,199,89,.92)}
+  .lb-tag select.lb-status{flex:0 0 auto;height:26px;padding:0 4px;border-radius:7px;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.14);color:#fff;font-size:12px;font-weight:700;-webkit-appearance:none;appearance:none;text-align:center}
+  .lb-tag select.lb-status option{color:#171410;background:#fff}
   .lb-presets{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
   .lb-presets::-webkit-scrollbar{display:none}
   .lb-presets button{flex:0 0 auto;height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.1);color:#fff;font-size:13.5px;font-weight:700}
@@ -896,6 +903,7 @@
     <div class="side-foot">
       <div class="side-tools" id="sideTools"></div>
       <button class="linkbtn" id="sideExport" data-act="export" style="text-align:left;padding:0">현장 전체 백업 (JSON)</button>
+      <button class="linkbtn" id="sideBackupAll" data-act="backup-all" style="text-align:left;padding:0" hidden>전체 백업 (ZIP · 복구용)</button>
       <p id="sideNote">공유 링크는 보기 전용입니다. 사진 위에는 그림·글자를 남길 수 있어요.</p>
     </div>
   </aside>
@@ -1028,6 +1036,9 @@
     </div>
   </div>
 </div>
+
+<!-- 전체 백업(ZIP) 복구 파일 선택 -->
+<input type="file" id="restoreFile" accept=".zip,application/zip,application/x-zip-compressed" hidden>
 
 <!-- 현장 삭제 확인 — 백업을 먼저 받게 안내한다 -->
 <div class="overlay" id="delOverlay" hidden>
@@ -1239,6 +1250,17 @@
   var MAX_WORK_ORDER_BYTES = 4 * 1024 * 1024;
   var MAX_TAGS = 30;
   var TAG_PRESETS = ['확인 완료', '수정 요청', '재시공 문의', '색감/마감 좋음', '자재 확인', '일정 조정'];
+  /* 고객 수정 요청 처리 상태 — 접수 / 확인 / 작업 중 / 완료 */
+  var TAG_STATUS = [
+    { key: 'received', label: '접수' },
+    { key: 'checking', label: '확인' },
+    { key: 'working', label: '작업 중' },
+    { key: 'done', label: '완료' }
+  ];
+  function tagStatusLabel(k){
+    for (var i = 0; i < TAG_STATUS.length; i++) if (TAG_STATUS[i].key === k) return TAG_STATUS[i].label;
+    return '접수';
+  }
   /* 손익정산 증빙구분 — 서버(api/schedule.js PROOF_TYPES)와 같은 순서·키 */
   var PROOF_ORDER = ['tax', 'withholding', 'simple', 'card'];
   var PROOF_LABEL = { tax: '세금계산서', withholding: '원천징수 3.3%', simple: '간이영수증·현금', card: '카드·기타' };
@@ -1250,7 +1272,7 @@
     editingTask: null, confirmDeleteTask: null, confirmDeleteSite: false,
     focusEditor: false, pendingRefresh: false,
     loaded: false, failed: false, failMessage: '',
-    token: null, canEdit: false, pinIsDefault: true,
+    token: null, canEdit: false, pinIsDefault: false, pinConfigured: true,
     saving: 0, updatedAt: null,
     loginOpen: false, loginError: '', loginBusy: false,
     wantLogin: false, photoTaskId: null, photoBusy: false,
@@ -1370,7 +1392,7 @@
     return apiGetPartner();
   }
 
-  async function apiPost(payload, url){
+  async function apiPost(payload, url, retried){
     var res;
     var headers = { 'Content-Type': 'application/json' };
     if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
@@ -1387,6 +1409,14 @@
     try { body = await res.json(); } catch(err){ body = null; }
     if (res.status === 401) throw apiError((body && body.error) || '비밀번호가 맞지 않습니다.', 'unauthorized');
     if (res.status === 429) throw apiError((body && body.error) || '시도가 너무 많습니다.', 'locked');
+    /* 다른 관리자가 같은 순간에 먼저 저장함(409) — 최신 상태를 받아 한 번만 다시 보낸다. */
+    if (res.status === 409){
+      if (!retried){
+        try { applyServerState(await apiGet()); render(); } catch(e){}
+        return apiPost(payload, url, true);
+      }
+      throw apiError((body && body.error) || '다른 곳에서 먼저 저장했습니다. 새로고침 후 다시 시도해 주세요.', 'conflict');
+    }
     if (res.status === 404) throw apiError((body && body.error) || '대상을 찾지 못했어요.', 'notfound');
     if (!res.ok || !body || body.ok !== true) {
       throw apiError((body && body.error) || '저장하지 못했어요', 'failed');
@@ -1462,6 +1492,7 @@
     state.tasks = map;
     state.updatedAt = body.updatedAt || nowIso();
     if (typeof body.pinIsDefault === 'boolean') state.pinIsDefault = body.pinIsDefault;
+    if (typeof body.pinConfigured === 'boolean') state.pinConfigured = body.pinConfigured;
     if (!state.currentId || !map.hasOwnProperty(state.currentId)) {
       state.currentId = state.sites.length ? state.sites[0].id : null;
     }
@@ -1992,6 +2023,8 @@
     if (sideNew) sideNew.hidden = PARTNER_MODE || !state.canEdit;
     var sideExport = document.getElementById('sideExport');
     if (sideExport) sideExport.hidden = PARTNER_MODE || !state.canEdit;
+    var sideBackupAll = document.getElementById('sideBackupAll');
+    if (sideBackupAll) sideBackupAll.hidden = PARTNER_MODE || !state.canEdit;
     var sideNote = document.getElementById('sideNote');
     if (sideNote) sideNote.textContent = PARTNER_MODE
       ? '시공자용 보기 화면입니다. 일정·작업지시서·사진을 확인하실 수 있어요.'
@@ -2630,7 +2663,8 @@
     state.asFiles = [];
   }
 
-  function asFormHTML(site){
+  function asFormHTML(site, adminForm){
+    var submitLabel = adminForm ? '하자 등록하기' : 'AS 접수하기';
     var tasks = loadTasks(site.id);
     var opts = tasks.map(function(t){ return '<option value="' + esc(t.name) + '"></option>'; }).join('');
     return '<form class="as-form" data-form="as" data-site-id="' + esc(site.id) + '" novalidate>'
@@ -2644,7 +2678,7 @@
       +   '<span class="as-tip" id="asFileCount">' + (state.asFiles.length ? state.asFiles.length + '장 선택됨' : '증상을 보여 주는 사진이 있으면 함께 올려 주세요') + '</span></div>'
       +   '<div class="as-thumbs" id="asThumbs">' + asThumbHTML() + '</div></div>'
       + '<div class="ed-actions">'
-      +   '<button type="submit" class="btn primary sm" id="asSubmit">AS 접수하기</button>'
+      +   '<button type="submit" class="btn primary sm" id="asSubmit">' + submitLabel + '</button>'
       +   '<button type="button" class="btn ghost sm" data-act="as-cancel">취소</button>'
       + '</div></form>';
   }
@@ -2654,7 +2688,7 @@
     var html = '<section class="ascard"><div class="as-head"><b>🔧 AS·하자 접수</b>'
       + '<span class="ac-note">' + (list.length ? list.length + '건 · 진행 상태는 실시간으로 보여요' : '공사 중이거나 끝난 뒤에도 접수할 수 있어요') + '</span></div>';
     if (state.asForm){
-      html += asFormHTML(site);
+      html += asFormHTML(site, false);
     } else {
       html += '<div class="as-tools" style="margin-top:10px"><button type="button" class="btn primary sm" data-act="as-open">+ AS 접수하기</button>'
         + '<span class="as-tip">증상과 사진을 남겨 주시면 확인 후 연락드려요.</span></div>';
@@ -2704,6 +2738,12 @@
     for (var i = 0; i < list.length; i++){ if (list[i].status === 'done') done++; else open++; }
     var html = '<section class="ascard"><div class="as-head"><b>🔧 AS·하자 관리</b><span class="tag">관리자 전용</span>'
       + '<span class="ac-note">' + (list.length ? '진행 ' + open + '건 · 완료 ' + done + '건' : '접수된 AS가 없어요') + '</span></div>';
+    if (state.asForm){
+      html += asFormHTML(site, true);
+    } else {
+      html += '<div class="as-tools" style="margin-top:10px"><button type="button" class="btn primary sm" data-act="as-open">+ 하자 직접 등록</button>'
+        + '<span class="as-tip">고객 접수와 같은 방식으로 대표님이 직접 하자·AS를 등록할 수 있어요.</span></div>';
+    }
     if (!list.length){
       html += '<p class="as-empty">고객이 AS를 접수하면 여기에서 상태 변경·메모·완료 사진을 관리할 수 있어요.</p>';
     } else {
@@ -2774,12 +2814,12 @@
       clearAsFiles();
       state.asForm = false;
       render();
-      toast('AS 접수됐어요 · 처리 상태는 여기에서 확인하실 수 있어요');
+      toast(state.canEdit ? '하자·AS를 등록했어요 · 아래에서 상태를 관리하세요' : 'AS 접수됐어요 · 처리 상태는 여기에서 확인하실 수 있어요');
     } catch(err){
       toast(err.message || 'AS를 접수하지 못했어요', 'err', 4200);
     } finally {
       state.asBusy = false;
-      if (btn){ btn.disabled = false; btn.textContent = 'AS 접수하기'; }
+      if (btn){ btn.disabled = false; btn.textContent = state.canEdit ? '하자 등록하기' : 'AS 접수하기'; }
     }
   }
 
@@ -3092,6 +3132,8 @@
           ? '완료 표시와 일정 수정은 누르는 즉시 서버에 저장되고, 이 링크를 보는 화면에도 반영돼요.<br>'
             + '<button type="button" class="linkbtn" data-act="zip-backup">📦 현장 백업(ZIP)</button>'
             + ' · <button type="button" class="linkbtn" data-act="export">JSON 백업</button>'
+            + ' · <button type="button" class="linkbtn" data-act="backup-all">전체 백업(ZIP)</button>'
+            + ' · <button type="button" class="linkbtn" data-act="restore-backup">백업으로 복구</button>'
           : '이 화면은 보기 전용입니다. 사진을 크게 열면 그림·글자를 남길 수 있어요.')) + '</p>';
 
     view.innerHTML = html;
@@ -3674,8 +3716,17 @@
       } else {
         box.innerHTML = list.map(function(tg){
           var at = fmtTagTime(tg.at);
+          var statusKey = tagStatusLabel(tg.status) === '접수' && tg.status !== 'received' ? 'received' : (tg.status || 'received');
+          var status = state.canEdit && !PARTNER_MODE
+            ? '<select class="lb-status" data-act="tag-status" data-tag="' + esc(tg.id) + '" aria-label="처리 상태">'
+                + TAG_STATUS.map(function(s){
+                    return '<option value="' + s.key + '"' + (s.key === statusKey ? ' selected' : '') + '>' + s.label + '</option>';
+                  }).join('')
+                + '</select>'
+            : '<span class="lb-state st-' + esc(statusKey) + '">' + esc(tagStatusLabel(statusKey)) + '</span>';
           return '<span class="lb-tag"><i>' + esc(tg.text) + '</i><em>'
             + esc(tg.by || '고객') + (at ? ' · ' + esc(at) : '') + '</em>'
+            + status
             + (state.canEdit
                 ? '<button type="button" class="x" data-act="tag-del" data-tag="' + esc(tg.id) + '" aria-label="태그 삭제">×</button>'
                 : '')
@@ -5039,6 +5090,31 @@
     renderSync();
   }
 
+  async function setTagStatus(tagId, status){
+    if (!state.canEdit || state.tagBusy || !tagId) return;
+    var ctx = lbContext();
+    var site = currentSite();
+    if (!ctx || !site) return;
+    if (TAG_STATUS.map(function(s){ return s.key; }).indexOf(status) < 0) return;
+    state.tagBusy = true;
+    state.saving++;
+    renderSync();
+    try {
+      var payload = { action: 'set-tag-status', siteId: site.id, taskId: ctx.lb.taskId, fileId: ctx.fileId, tagId: tagId, status: status };
+      var body = await apiPost(withToken(payload));
+      applyServerState(body);
+      render();
+      showLightbox();
+      toast('처리 상태를 ' + tagStatusLabel(status) + '(으)로 바꿨어요');
+    } catch(err){
+      toast(err.message || '처리 상태를 바꾸지 못했어요');
+      renderLbTags();
+    }
+    state.tagBusy = false;
+    state.saving--;
+    renderSync();
+  }
+
   /* ================= payments · contracts (관리자 전용) ================= */
   function moneyValue(v){
     var n = Number(String(v == null ? '' : v).replace(/[^\d]/g, ''));
@@ -6313,9 +6389,13 @@
     if (errEl){ errEl.hidden = true; errEl.textContent = ''; }
     var hint = document.getElementById('loginHint');
     if (hint){
-      hint.innerHTML = state.pinIsDefault
-        ? '처음 설정 그대로면 비밀번호는 <b>0000</b>입니다. 운영 전에 Vercel 환경변수 <b>EDIT_PIN</b>으로 바꿔 주세요.'
-        : '비밀번호는 Vercel 환경변수 <b>EDIT_PIN</b>에 설정된 값입니다.';
+      if (state.pinConfigured === false){
+        hint.innerHTML = '서버에 관리자 비밀번호가 설정되지 않아 편집이 잠겨 있습니다. Vercel 환경변수 <b>EDIT_PIN</b> 을 설정해 주세요.';
+      } else {
+        hint.innerHTML = state.pinIsDefault
+          ? '처음 설정 그대로면 비밀번호는 <b>0000</b>입니다. 운영 전에 Vercel 환경변수 <b>EDIT_PIN</b>으로 바꿔 주세요.'
+          : '비밀번호는 Vercel 환경변수 <b>EDIT_PIN</b>에 설정된 값입니다.';
+      }
     }
     var overlay = document.getElementById('loginOverlay');
     if (overlay) overlay.hidden = false;
@@ -6765,6 +6845,7 @@
     var tasks = loadTasks(site.id);
     state.zipBusy = true;
     state.zipResult = null;
+    zipSetTitle('📦 현장 백업(ZIP)');
     zipOpen();
 
     var entries = [];
@@ -6920,6 +7001,249 @@
     }
   }
 
+  /* ================= 전체 백업(ZIP) · 복구 =================
+     데이터 JSON + 저장소에 든 사진·계약서·작업지시서·서명을 한 ZIP 으로 묶는다.
+     복구는 그 ZIP 을 그 자리에서 풀어 파일을 하나씩 되돌려 쓴 뒤 데이터를 한 번에 교체한다.
+     기존 현장별 📦 현장 백업(ZIP) 은 그대로 둔다. */
+  async function backupApiGet(){
+    var res = await fetch('/api/backup', {
+      method: 'GET',
+      headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + state.token },
+      cache: 'no-store'
+    });
+    var body = null;
+    try { body = await res.json(); } catch(e){ body = null; }
+    if (!res.ok || !body || body.ok !== true) {
+      throw new Error((body && body.error) || '백업 데이터를 불러오지 못했어요');
+    }
+    return body;
+  }
+
+  async function backupApiPost(payload){
+    var res = await fetch('/api/backup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + state.token },
+      body: JSON.stringify(payload)
+    });
+    var body = null;
+    try { body = await res.json(); } catch(e){ body = null; }
+    if (!res.ok || !body || body.ok !== true) {
+      var msg = (body && body.error) || '백업 서버 요청을 처리하지 못했어요';
+      var err = new Error(msg);
+      err.code = res.status === 409 ? 'conflict' : (res.status === 401 ? 'unauthorized' : 'failed');
+      throw err;
+    }
+    return body;
+  }
+
+  function backupFileExt(type){
+    if (/pdf/i.test(type || '')) return '.pdf';
+    if (/png/i.test(type || '')) return '.png';
+    if (/webp/i.test(type || '')) return '.webp';
+    return '.jpg';
+  }
+
+  function bytesToBase64(bytes){
+    var out = '';
+    var STEP = 0x8000;
+    for (var i = 0; i < bytes.length; i += STEP){
+      out += String.fromCharCode.apply(null, bytes.subarray(i, i + STEP));
+    }
+    return btoa(out);
+  }
+
+  function zipSetTitle(text){
+    var el = document.getElementById('zipTitle');
+    if (el) el.textContent = text;
+  }
+
+  async function backupAllZip(){
+    if (!state.canEdit || state.zipBusy) return;
+    state.zipBusy = true;
+    state.zipResult = null;
+    zipSetTitle('🗄 전체 백업(ZIP)');
+    zipOpen();
+    zipSetBar(2);
+    try {
+      zipSetNote('현장 데이터와 파일 목록을 불러오는 중…');
+      var data = await backupApiGet();
+      var files = Array.isArray(data.files) ? data.files : [];
+      var got = [];
+      var missing = [];
+      var total = files.length;
+      zipSetBar(8);
+      for (var i = 0; i < total; i += 4){
+        var chunk = files.slice(i, i + 4);
+        var res = await Promise.all(chunk.map(function(item){
+          var url = '/api/photo?kind=' + encodeURIComponent(item.kind) + '&id=' + encodeURIComponent(item.id);
+          return fetchZipPart({ url: url, kind: item.kind })
+            .then(function(r){ return { item: item, ok: true, r: r }; })
+            .catch(function(err){ return { item: item, ok: false, err: err }; });
+        }));
+        for (var j = 0; j < res.length; j++){
+          var g = res[j];
+          if (g.ok) got.push({ item: g.item, bytes: g.r.bytes, type: g.r.type || g.item.type || '' });
+          else missing.push({ path: g.item.kind + '/' + g.item.id, reason: (g.err && g.err.message) || '받지 못함' });
+        }
+        zipSetBar(total ? 8 + (i + chunk.length) / total * 82 : 90);
+        zipSetNote('파일 ' + Math.min(i + chunk.length, total) + ' / ' + total + ' 받는 중…');
+      }
+
+      var entries = [
+        { name: 'state.json', data: zipBytes(JSON.stringify(data.state, null, 2)) },
+        { name: '00_백업요약.txt', data: zipBytes(
+            '하우즈 현장공정표 — 전체 백업\r\n'
+            + '백업 시각: ' + fmtFull(todayStr()) + ' ' + fmtClock(nowIso()) + '\r\n'
+            + '데이터 리비전: ' + (data.rev || 0) + '\r\n'
+            + '현장: ' + ((data.state && data.state.sites) ? data.state.sites.length : 0) + '개\r\n'
+            + '파일: ' + got.length + '개' + (missing.length ? ' (누락 ' + missing.length + '개 — 누락파일안내.txt)' : '') + '\r\n\r\n'
+            + 'state.json 과 files/ 폴더를 그대로 두고, 관리자 화면의 [백업으로 복구]에서 이 ZIP 을 고르면 됩니다.\r\n') }
+      ];
+      var dirs = {};
+      got.forEach(function(f){
+        var segs = ['files', f.item.kind, '' ];
+        var name = 'files/' + f.item.kind + '/' + f.item.id + backupFileExt(f.type);
+        var acc = '';
+        var parts = name.split('/');
+        for (var s = 0; s < parts.length - 1; s++){ acc += parts[s] + '/'; dirs[acc] = true; }
+        entries.push({ name: name, data: f.bytes });
+      });
+      Object.keys(dirs).sort().forEach(function(d){
+        entries.push({ name: d, data: new Uint8Array(0), dir: true });
+      });
+      if (missing.length){
+        var mt = ['아래 파일은 받지 못해 ZIP 에 들어가지 않았습니다.', '']; 
+        missing.forEach(function(m){ mt.push('- ' + m.path + '  —  ' + m.reason); });
+        entries.push({ name: '누락파일안내.txt', data: zipBytes(mt.join('\r\n') + '\r\n') });
+      }
+
+      zipSetBar(94);
+      zipSetNote('ZIP 파일로 묶는 중…');
+      var blob = buildZip(entries);
+      var filename = '하우즈_전체백업_' + todayStr() + '.zip';
+      triggerDownload(blob, filename);
+      zipSetBar(100);
+      zipSetNote('✅ ' + filename + ' (' + fmtBytes(blob.size) + ') · 현장 '
+        + ((data.state && data.state.sites) ? data.state.sites.length : 0) + '개 · 파일 ' + got.length + '개'
+        + (missing.length ? ' · 누락 ' + missing.length + '건' : ''), missing.length ? 'warn' : 'done');
+      toast(missing.length ? ('전체 백업 완료 · 누락 ' + missing.length + '건') : '전체 백업 파일을 내려받았어요');
+    } catch(err){
+      zipSetBar(100);
+      zipSetNote('전체 백업하지 못했어요: ' + ((err && err.message) || '알 수 없는 오류'), 'warn');
+      toast('전체 백업하지 못했어요');
+    } finally {
+      state.zipBusy = false;
+      var close = document.getElementById('zipClose');
+      if (close) close.disabled = false;
+    }
+  }
+
+  /* 무압축(store) ZIP 읽기 — 이 앱이 만든 백업만 풀 수 있으면 된다. */
+  function unzipStore(buffer){
+    var bytes = new Uint8Array(buffer);
+    var dv = new DataView(buffer);
+    var eocd = -1;
+    var floor = Math.max(0, bytes.length - 65558);
+    for (var i = bytes.length - 22; i >= floor; i--){
+      if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('ZIP 파일을 읽지 못했어요');
+    var count = dv.getUint16(eocd + 10, true);
+    var p = dv.getUint32(eocd + 16, true);
+    var out = [];
+    var dec = new TextDecoder('utf-8');
+    for (var n = 0; n < count; n++){
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('ZIP 목록이 손상되었습니다');
+      var method = dv.getUint16(p + 10, true);
+      var csize = dv.getUint32(p + 20, true);
+      var nameLen = dv.getUint16(p + 28, true);
+      var extraLen = dv.getUint16(p + 30, true);
+      var cmtLen = dv.getUint16(p + 32, true);
+      var locOff = dv.getUint32(p + 42, true);
+      var name = dec.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+      p += 46 + nameLen + extraLen + cmtLen;
+      if (name.slice(-1) === '/') continue;
+      if (method !== 0) throw new Error('압축된 ZIP 은 복구할 수 없어요. 이 앱에서 받은 ZIP 을 골라 주세요.');
+      if (dv.getUint32(locOff, true) !== 0x04034b50) throw new Error('ZIP 항목이 손상되었습니다');
+      var lnameLen = dv.getUint16(locOff + 26, true);
+      var lextraLen = dv.getUint16(locOff + 28, true);
+      var start = locOff + 30 + lnameLen + lextraLen;
+      out.push({ name: name, bytes: bytes.subarray(start, start + csize) });
+    }
+    return out;
+  }
+
+  async function restoreFromBackupFile(file){
+    if (!file || !state.canEdit || state.zipBusy) return;
+    var okConfirm = window.confirm('백업 파일로 전체 데이터를 되돌립니다.\n지금 서버에 저장된 현장·공정·손익·사진이 백업 시점으로 바뀝니다.\n복구할까요?');
+    if (!okConfirm) return;
+    state.zipBusy = true;
+    state.zipResult = null;
+    zipSetTitle('♻️ 백업으로 복구');
+    zipOpen();
+    zipSetBar(2);
+    try {
+      zipSetNote('ZIP 파일을 읽는 중…');
+      var entries = unzipStore(await file.arrayBuffer());
+      var stateEntry = null;
+      var fileEntries = [];
+      for (var i = 0; i < entries.length; i++){
+        var e = entries[i];
+        if (e.name === 'state.json') stateEntry = e;
+        else if (e.name.indexOf('files/') === 0) fileEntries.push(e);
+      }
+      if (!stateEntry) throw new Error('이 ZIP 에는 state.json 이 없어요. 전체 백업(ZIP)으로 받은 파일인지 확인해 주세요.');
+      var backupState = JSON.parse(new TextDecoder('utf-8').decode(stateEntry.bytes));
+      if (!backupState || !Array.isArray(backupState.sites)) throw new Error('백업 데이터가 손상되었습니다.');
+
+      var uploaded = 0;
+      var skipped = [];
+      zipSetBar(5);
+      for (var f = 0; f < fileEntries.length; f++){
+        var fe = fileEntries[f];
+        var segs = fe.name.split('/');
+        var kind = segs[1] || '';
+        var base = (segs[2] || '').replace(/\.[a-z0-9]+$/i, '');
+        if (!kind || !base){ skipped.push(fe.name); continue; }
+        if (fe.bytes.length > 3.2 * 1024 * 1024){
+          skipped.push(fe.name + ' (한 파일 3.2MB 초과)');
+          continue;
+        }
+        await backupApiPost({
+          action: 'restore-file',
+          kind: kind,
+          id: base,
+          type: (/pdf$/i.test(fe.name) ? 'application/pdf' : (/png$/i.test(fe.name) ? 'image/png' : (/webp$/i.test(fe.name) ? 'image/webp' : 'image/jpeg'))),
+          data: 'data:' + (/pdf$/i.test(fe.name) ? 'application/pdf' : (/png$/i.test(fe.name) ? 'image/png' : (/webp$/i.test(fe.name) ? 'image/webp' : 'image/jpeg'))) + ';base64,' + bytesToBase64(fe.bytes)
+        });
+        uploaded++;
+        zipSetBar(fileEntries.length ? 5 + uploaded / fileEntries.length * 80 : 85);
+        zipSetNote('파일 ' + uploaded + ' / ' + fileEntries.length + ' 되돌리는 중…');
+      }
+
+      zipSetNote('현장 데이터를 교체하는 중…');
+      var res = await backupApiPost({ action: 'restore-state', state: backupState });
+      zipSetBar(96);
+      var verify = await backupApiPost({ action: 'verify' });
+      zipSetBar(100);
+      zipSetNote('✅ 복구 완료 · 현장 ' + res.sites + '개 · 파일 ' + uploaded + '개'
+        + (skipped.length ? ' · 건너뜀 ' + skipped.length + '개' : '')
+        + (res.verified ? ' · 데이터 검증 통과' : ' · 검증 실패')
+        + ((verify.missing && verify.missing.length) ? ' · 저장소 누락 ' + verify.missing.length + '건' : ''),
+        res.verified && !(verify.missing && verify.missing.length) ? 'done' : 'warn');
+      await resync();
+      toast('백업으로 복구했어요 · 현장 ' + res.sites + '개');
+    } catch(err){
+      zipSetBar(100);
+      zipSetNote('복구하지 못했어요: ' + ((err && err.message) || '알 수 없는 오류'), 'warn');
+      toast('복구하지 못했어요');
+    } finally {
+      state.zipBusy = false;
+      var close = document.getElementById('zipClose');
+      if (close) close.disabled = false;
+    }
+  }
+
   /* 삭제 확인 — 백업을 먼저 받게 안내한다. */
   function openDelSite(){
     var site = currentSite();
@@ -7012,6 +7336,11 @@
         state.zipFromDelete = !(document.getElementById('delOverlay') || { hidden: true }).hidden;
         closeDelSite();
         backupSiteZip();
+        break;
+      case 'backup-all': backupAllZip(); break;
+      case 'restore-backup':
+        var rf = document.getElementById('restoreFile');
+        if (rf){ rf.value = ''; rf.click(); }
         break;
       case 'chg-add':
         if (!state.canEdit) break;
@@ -7481,7 +7810,18 @@
       var act = t.getAttribute('data-act');
       if (act === 'as-visible') setAsVisible(t.getAttribute('data-id'), t.checked);
       else if (act === 'as-memo') saveAsMemo(t.getAttribute('data-id'), t.value);
+      else if (act === 'tag-status') setTagStatus(t.getAttribute('data-tag'), t.value);
     });
+
+    /* 전체 백업(ZIP) 복구 파일 선택 */
+    var restoreInput = document.getElementById('restoreFile');
+    if (restoreInput){
+      restoreInput.addEventListener('change', function(){
+        var picked = restoreInput.files && restoreInput.files[0];
+        restoreInput.value = '';
+        if (picked) restoreFromBackupFile(picked);
+      });
+    }
 
     /* 고객 손가락 서명 캔버스 */
     var sigCv = document.getElementById('sigPad');

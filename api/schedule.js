@@ -8,12 +8,15 @@
 // replace-file 은 낙서(주석)를 합성해 새로 올린 파일 id로 기존 항목을 갈아끼우고, 그 이미지의 태그를 옮긴다.
 // add-photo-tag 는 관리자 토큰이 없어도 해당 현장의 동·호수 열람 토큰이 있으면 허용한다(고객 태그).
 
-import { createHmac, timingSafeEqual, randomBytes, randomUUID } from 'node:crypto';
-import { readState, writeState, deleteFile as deleteStoredFile, deleteFiles as deleteStoredFiles, writeFile as writeStoredFile } from '../lib/store.js';
+import { createHmac, createHash, timingSafeEqual, randomBytes, randomUUID } from 'node:crypto';
+import {
+  readStateSnapshot, writeState,
+  deleteFile as deleteStoredFile, deleteFiles as deleteStoredFiles, writeFile as writeStoredFile,
+  incrCounter, getCounter, resetCounter
+} from '../lib/store.js';
 
 /* 상태는 저장소의 고정 키 하나(hhauz:state)에 통째로 쓴다. */
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 90;
-const DEFAULT_PIN = '0000';
 
 const LIMITS = {
   name: 80,
@@ -60,6 +63,9 @@ const LIMITS = {
 const PAY_KEYS = ['deposit', 'interim', 'balance'];
 /* AS·하자 접수 진행 상태 — 접수됨 / 시공자 전달 / 처리 완료 */
 const AS_STATUS = ['received', 'assigned', 'done'];
+/* 고객 수정 요청(태그) 처리 상태 — 접수 / 확인 / 작업 중 / 완료 */
+const TAG_STATUS = ['received', 'checking', 'working', 'done'];
+const TAG_HISTORY_MAX = 30;
 /* 고객 서명 PNG dataURL — 캔버스 서명 한 장(보통 20~80KB)을 담는다. */
 const SIGNATURE_RE = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/;
 const MAX_SIGNATURE_CHARS = 400 * 1024;
@@ -408,16 +414,43 @@ function cleanWorkOrderList(raw) {
   return out;
 }
 
-/* 이미지(마감사진·작업지시서)별 고객 태그 — { <파일 id>: [{id, text, by, at}] } */
+/*
+ * 이미지(마감사진·작업지시서)별 고객 태그 — { <파일 id>: [{id, text, by, at, status, history}] }
+ * status 는 고객 수정 요청 처리 상태(접수·확인·작업 중·완료)이고,
+ * history 는 상태가 바뀔 때마다 { status, at, by } 를 쌓아 처리 이력을 보존한다.
+ * v16 까지 저장된 태그(status 없음)는 접수 상태로 읽고, 처음 저장될 때 함께 기록된다.
+ */
+function cleanTagHistory(raw, status, at, by) {
+  const out = [];
+  const src = Array.isArray(raw) ? raw : [];
+  for (let i = 0; i < src.length && out.length < TAG_HISTORY_MAX; i++) {
+    const h = src[i];
+    if (!h || typeof h !== 'object') continue;
+    if (TAG_STATUS.indexOf(h.status) < 0) continue;
+    out.push({
+      status: h.status,
+      at: typeof h.at === 'string' ? h.at.slice(0, 40) : at,
+      by: cleanText(h.by, LIMITS.tagBy)
+    });
+  }
+  if (!out.length && status) out.push({ status, at, by });
+  return out;
+}
+
 function cleanTag(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const text = cleanText(raw.text, LIMITS.tagText);
   if (!text) return null;
+  const at = typeof raw.at === 'string' ? raw.at.slice(0, 40) : nowIso();
+  const by = cleanText(raw.by, LIMITS.tagBy);
+  const status = TAG_STATUS.indexOf(raw.status) >= 0 ? raw.status : 'received';
   return {
     id: cleanId(raw.id) || newId('tag'),
     text,
-    by: cleanText(raw.by, LIMITS.tagBy),
-    at: typeof raw.at === 'string' ? raw.at.slice(0, 40) : nowIso()
+    by,
+    at,
+    status,
+    history: cleanTagHistory(raw.history, status, at, by)
   };
 }
 
@@ -537,10 +570,14 @@ function paymentsForClient(p) {
   return any ? out : null;
 }
 
+/*
+ * 관리자 PIN — v17 부터 기본값 '0000' 을 쓰지 않는다.
+ * EDIT_PIN 이 없으면 로그인·토큰 발급·검증을 모두 막아 편집 자체를 잠근다.
+ */
 function pinConfig() {
   const raw = typeof process.env.EDIT_PIN === 'string' ? process.env.EDIT_PIN.trim() : '';
-  if (!raw) return { value: DEFAULT_PIN, isDefault: true };
-  return { value: raw, isDefault: false };
+  if (!raw) return { value: '', isDefault: false, configured: false };
+  return { value: raw, isDefault: false, configured: true };
 }
 
 function tokenSecret() {
@@ -558,6 +595,7 @@ function signPayload(payload) {
 }
 
 function issueToken() {
+  if (!pinConfig().configured) return '';
   const payload = 'v1.' + (Date.now() + TOKEN_TTL_MS);
   return payload + '.' + signPayload(payload);
 }
@@ -573,15 +611,25 @@ function safeEqual(a, b) {
 }
 
 function verifyToken(token) {
+  if (!pinConfig().configured) return false;
   if (typeof token !== 'string' || token.length < 8 || token.length > 200) return false;
   const parts = token.split('.');
   if (parts.length !== 3 || parts[0] !== 'v1') return false;
+  if (!/^\d{10,16}$/.test(parts[1])) return false;
   const payload = parts[0] + '.' + parts[1];
+  /* 서명을 먼저 타이밍 세이프하게 비교한 뒤 만료를 본다. */
   if (!safeEqual(signPayload(payload), parts[2])) return false;
   const exp = Number(parts[1]);
-  return Number.isFinite(exp) && exp > Date.now();
+  if (!Number.isFinite(exp) || exp <= Date.now()) return false;
+  /* 발급 후 90일을 넘게 남은 만료 시각은 위조로 본다. */
+  return exp <= Date.now() + TOKEN_TTL_MS + 60 * 1000;
 }
 
+/*
+ * 로그인·동·호수 시도 제한 — 서버 메모리(인스턴스마다 따로)가 아니라 Redis 카운터로 센다.
+ * Vercel 은 함수 인스턴스가 여러 개라 메모리 카운터는 우회되기 쉽다.
+ * Redis 장애 시에도 잠금이 사라지지 않게 메모리 카운터를 보조로 같이 센다.
+ */
 const attempts = new Map();
 const ATTEMPT_WINDOW_MS = 10 * 60 * 1000;
 const ATTEMPT_MAX = 8;
@@ -591,14 +639,18 @@ function attemptKey(req) {
   return String(ip).split(',')[0].trim();
 }
 
-function isBlocked(key) {
+function failureKey(key) {
+  return 'hhauz:rl:' + createHash('sha256').update(String(key)).digest('hex').slice(0, 32);
+}
+
+function memBlocked(key) {
   const row = attempts.get(key);
   if (!row) return false;
   if (row.resetAt < Date.now()) { attempts.delete(key); return false; }
   return row.count >= ATTEMPT_MAX;
 }
 
-function noteFailure(key) {
+function memNoteFailure(key) {
   const now = Date.now();
   const row = attempts.get(key);
   if (!row || row.resetAt < now) {
@@ -608,7 +660,24 @@ function noteFailure(key) {
   row.count += 1;
 }
 
-function clearFailures(key) { attempts.delete(key); }
+async function isBlocked(key) {
+  if (memBlocked(key)) return true;
+  try {
+    return (await getCounter(failureKey(key))) >= ATTEMPT_MAX;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function noteFailure(key) {
+  memNoteFailure(key);
+  try { await incrCounter(failureKey(key), ATTEMPT_WINDOW_MS / 1000); } catch (e) {}
+}
+
+async function clearFailures(key) {
+  attempts.delete(key);
+  try { await resetCounter(failureKey(key)); } catch (e) {}
+}
 
 /* 고객 태그는 비밀번호 없이 들어오므로 IP당 시간당 횟수만 느슨하게 제한한다. */
 const tagHits = new Map();
@@ -682,17 +751,55 @@ async function addTagToState(siteId, taskId, fileId, text, by, isEditor) {
     if (cur.length >= LIMITS.tagsPerFile) {
       return { status: 400, error: '이 사진에는 태그를 ' + LIMITS.tagsPerFile + '개까지 남길 수 있습니다.' };
     }
-    const tag = { id: newId('tag'), text, by: by || (isEditor ? '관리자' : '고객'), at: nowIso() };
+    const at = nowIso();
+    const tag = {
+      id: newId('tag'), text, by: by || (isEditor ? '관리자' : '고객'), at,
+      status: 'received', history: [{ status: 'received', at, by: by || (isEditor ? '관리자' : '고객') }]
+    };
     tags[fileId] = cur.concat([tag]);
     task.tags = tags;
     site.updatedAt = nowIso();
     await writeDoc(doc);
-    await sleep(150);
-    const check = await readDoc();
+    const check = doc;
     const ct = ((findSite(check, siteId) || {}).tasks || []).find((t) => t.id === taskId) || null;
     const now = (ct && ct.tags && Array.isArray(ct.tags[fileId])) ? ct.tags[fileId] : [];
     last = { status: 200, doc: check, tags: now };
     if (now.some((t) => t.id === tag.id || t.text === text)) return last;
+  }
+  return last;
+}
+
+/*
+ * 고객 수정 요청(태그) 처리 상태 변경 — 관리자만.
+ * 상태가 바뀔 때마다 history 에 { status, at, by } 를 쌓아 이력을 보존한다.
+ */
+const TAG_STATUS_TRIES = 3;
+
+async function setTagStatusInState(siteId, taskId, fileId, tagId, status) {
+  let last = null;
+  for (let attempt = 0; attempt < TAG_STATUS_TRIES; attempt++) {
+    const doc = await readDoc();
+    const site = findSite(doc, siteId);
+    if (!site) return { status: 404, error: '현장을 찾지 못했습니다.' };
+    const task = (site.tasks || []).find((t) => t.id === taskId) || null;
+    if (!task) return { status: 404, error: '공정을 찾지 못했습니다.' };
+    const tags = (task.tags && typeof task.tags === 'object' && !Array.isArray(task.tags)) ? task.tags : {};
+    const cur = Array.isArray(tags[fileId]) ? tags[fileId] : [];
+    const tag = cur.find((t) => t.id === tagId) || null;
+    if (!tag) return { status: 404, error: '요청을 찾지 못했습니다.' };
+    if (tag.status !== status) {
+      const at = nowIso();
+      const history = (Array.isArray(tag.history) ? tag.history : []).concat([{ status, at, by: '관리자' }]);
+      tag.status = status;
+      tag.history = history.slice(-TAG_HISTORY_MAX);
+      site.updatedAt = nowIso();
+      await writeDoc(doc);
+    }
+    const ct = ((findSite(doc, siteId) || {}).tasks || []).find((t) => t.id === taskId) || null;
+    const now = (ct && ct.tags && Array.isArray(ct.tags[fileId])) ? ct.tags[fileId] : [];
+    const got = now.find((t) => t.id === tagId) || null;
+    last = { status: 200, doc, tags: now, tag: got };
+    if (got && got.status === status) return last;
   }
   return last;
 }
@@ -1033,25 +1140,180 @@ function normalizeDoc(raw) {
 /*
  * 상태는 저장소의 고정 키 하나에 통째로 쓴다 — 목록 조회(list)도, 여러 버전 파일도 없다.
  * 읽기는 GET 한 번이라 페이지 조회가 아무리 많아도 저장소 한도에 부담이 없다.
+ *
+ * v17: 읽을 때의 헤더(=버전 토큰)를 문서에 숨겨 두고, 쓸 때 그 헤더일 때만 교체한다(CAS).
+ *      그 사이 다른 사람이 먼저 저장했으면 다시 읽어 내 변경만 다시 얹어 재시도한다(3-way rebase).
+ *      재시도 안에서도 계속 부딪히면 409 Conflict 로 알린다.
  */
-async function readDoc() {
-  const text = await readState();
-  if (text != null && text !== '') {
-    let parsed = null;
-    try { parsed = normalizeDoc(JSON.parse(text)); } catch (e) { parsed = null; }
-    if (parsed) return parsed;
-    /* 저장된 값이 깨졌을 때 — 빈 상태로 덮어쓰지 않고 오류로 알린다. */
-    throw new Error('저장된 공정표를 읽지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+const BASE_PROP = '__base';
+const HEAD_PROP = '__head';
+const CONFLICT_CODE = 'WRITE_CONFLICT';
+const WRITE_TRIES = 8;
+
+function cloneJson(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
+function jsonEq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+function attachMeta(doc, base, head) {
+  Object.defineProperty(doc, BASE_PROP, { value: base, enumerable: false, configurable: true, writable: true });
+  Object.defineProperty(doc, HEAD_PROP, { value: head, enumerable: false, configurable: true, writable: true });
+}
+
+function conflictError() {
+  const e = new Error('다른 곳에서 먼저 저장했습니다. 최신 내용을 불러와 다시 시도해 주세요.');
+  e.code = CONFLICT_CODE;
+  return e;
+}
+
+function isConflict(e) { return !!(e && e.code === CONFLICT_CODE); }
+
+/*
+ * 3-way 병합 — 같은 문서를 두 사람이 고쳤을 때 서로 다른 부분은 모두 살린다.
+ * base: 내가 읽었을 때의 내용, mine: 내가 바꾼 내용, latest: 그 사이 다른 사람이 저장한 내용.
+ * 목록은 id 기준으로 맞추고, 같은 항목의 같은 필드를 둘 다 바꿨으면 내 값을 쓴다.
+ */
+function mergeList(baseList, mineList, latestList, mergeItem) {
+  const base = Array.isArray(baseList) ? baseList : [];
+  const mine = Array.isArray(mineList) ? mineList : [];
+  const latest = Array.isArray(latestList) ? latestList : [];
+  const baseById = new Map(base.map((x) => [x.id, x]));
+  const mineById = new Map(mine.map((x) => [x.id, x]));
+  const latestById = new Map(latest.map((x) => [x.id, x]));
+  const out = [];
+  for (const item of latest) {
+    if (!baseById.has(item.id)) { out.push(item); continue; }
+    if (!mineById.has(item.id)) continue;
+    const b = baseById.get(item.id);
+    const m = mineById.get(item.id);
+    out.push(jsonEq(b, m) ? item : (mergeItem ? mergeItem(b, m, item) : mergePlain(b, m, item)));
   }
-  const seeded = seedDoc();
-  await writeDoc(seeded, true);
-  return seeded;
+  for (const item of mine) {
+    if (!baseById.has(item.id) && !latestById.has(item.id)) out.push(item);
+  }
+  return out;
+}
+
+function mergeMapOfLists(baseMap, mineMap, latestMap, mergeItem) {
+  const base = (baseMap && typeof baseMap === 'object') ? baseMap : {};
+  const mine = (mineMap && typeof mineMap === 'object') ? mineMap : {};
+  const latest = (latestMap && typeof latestMap === 'object') ? latestMap : {};
+  const out = {};
+  const keys = new Set(Object.keys(base).concat(Object.keys(mine)).concat(Object.keys(latest)));
+  for (const key of keys) {
+    const b = base[key];
+    const m = mine[key];
+    const l = latest[key];
+    if (jsonEq(b, m)) {
+      if (l !== undefined) out[key] = l;
+      continue;
+    }
+    const merged = mergeList(b, m, l, mergeItem);
+    if (merged.length) out[key] = merged;
+  }
+  return out;
+}
+
+function mergePlain(base, mine, latest, special) {
+  const b = base || {};
+  const m = mine || {};
+  const out = Object.assign({}, latest || {});
+  const keys = new Set(Object.keys(b).concat(Object.keys(m)).concat(Object.keys(latest || {})));
+  for (const key of keys) {
+    if (special && special[key]) {
+      out[key] = special[key](b[key], m[key], (latest || {})[key]);
+      continue;
+    }
+    if (jsonEq(b[key], m[key])) {
+      if (latest && Object.prototype.hasOwnProperty.call(latest, key)) out[key] = latest[key];
+      else delete out[key];
+      continue;
+    }
+    if (Object.prototype.hasOwnProperty.call(m, key)) out[key] = m[key];
+    else delete out[key];
+  }
+  return out;
+}
+
+function mergeTask(base, mine, latest) {
+  return mergePlain(base, mine, latest, {
+    tags: (b, m, l) => mergeMapOfLists(b, m, l),
+    annotations: (b, m, l) => mergeMapOfLists(b, m, l)
+  });
+}
+
+function mergeSite(base, mine, latest) {
+  return mergePlain(base, mine, latest, {
+    tasks: (b, m, l) => mergeList(b, m, l, mergeTask),
+    contracts: (b, m, l) => mergeList(b, m, l),
+    changes: (b, m, l) => mergeList(b, m, l),
+    asRequests: (b, m, l) => mergeList(b, m, l),
+    payments: (b, m, l) => mergePlain(b, m, l),
+    finance: (b, m, l) => mergePlain(b, m, l, {
+      expenses: (eb, em, el) => mergeList(eb, em, el)
+    })
+  });
+}
+
+function mergeDoc(base, mine, latest) {
+  const sites = mergeList(base.sites, mine.sites, latest.sites, mergeSite);
+  return {
+    version: 1,
+    rev: latest.rev,
+    updatedAt: latest.updatedAt,
+    sites
+  };
+}
+
+async function readDoc() {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const snap = await readStateSnapshot();
+    if (snap.text != null && snap.text !== '') {
+      let parsed = null;
+      try { parsed = normalizeDoc(JSON.parse(snap.text)); } catch (e) { parsed = null; }
+      if (!parsed) throw new Error('저장된 공정표를 읽지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      attachMeta(parsed, cloneJson(parsed), snap.head);
+      return parsed;
+    }
+    const seeded = seedDoc();
+    attachMeta(seeded, cloneJson(seeded), null);
+    try {
+      await writeDoc(seeded, true);
+      return seeded;
+    } catch (e) {
+      if (!isConflict(e)) throw e;
+      /* 다른 인스턴스가 먼저 예시 현장을 만들었다 — 다시 읽는다. */
+    }
+  }
+  throw new Error('공정표를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
 }
 
 async function writeDoc(doc, keepRev) {
-  if (!keepRev) doc.rev = (doc.rev || 0) + 1;
-  doc.updatedAt = nowIso();
-  await writeState(JSON.stringify(doc));
+  const base = doc[BASE_PROP] || cloneJson(doc);
+  const mine = cloneJson(doc);
+  let head = doc[HEAD_PROP];
+  let latest = null;
+  for (let attempt = 0; attempt < WRITE_TRIES; attempt++) {
+    const target = attempt === 0 ? mine : mergeDoc(base, mine, latest);
+    if (!(keepRev && attempt === 0)) {
+      target.rev = Math.max(Number(target.rev) || 0, Number(base.rev) || 0) + 1;
+    }
+    target.updatedAt = nowIso();
+    const res = await writeState(JSON.stringify(target), { expectedHead: head, rev: target.rev });
+    if (res.ok) {
+      /* 호출자가 들고 있는 doc 참조 그대로 최신 내용으로 바꿔 둔다(이후 응답·추가 저장용). */
+      for (const key of Object.keys(doc)) delete doc[key];
+      Object.assign(doc, cloneJson(target));
+      attachMeta(doc, cloneJson(target), res.head);
+      return doc;
+    }
+    const snap = await readStateSnapshot();
+    head = snap.head;
+    let parsed = null;
+    if (snap.text) {
+      try { parsed = normalizeDoc(JSON.parse(snap.text)); } catch (e) { parsed = null; }
+    }
+    latest = parsed || seedDoc();
+  }
+  throw conflictError();
 }
 
 function fileIds(doc) {
@@ -1294,7 +1556,8 @@ function publicDoc(doc, pin, isEditor, siteTokens) {
       ok: true,
       rev: doc.rev,
       updatedAt: doc.updatedAt,
-      pinIsDefault: pin.isDefault,
+      pinIsDefault: false,
+      pinConfigured: pin.configured,
       sites: (doc.sites || []).map((s) => sanitizeSiteForClient(s, true, null))
     };
   }
@@ -1308,7 +1571,8 @@ function publicDoc(doc, pin, isEditor, siteTokens) {
     ok: true,
     rev: doc.rev,
     updatedAt: doc.updatedAt,
-    pinIsDefault: pin.isDefault,
+    pinIsDefault: false,
+    pinConfigured: pin.configured,
     sites: unlockedSites
   };
 }
@@ -1352,7 +1616,7 @@ function readQuery(req) {
   return out;
 }
 
-export default async function handler(req, res) {
+async function handle(req, res) {
   const pin = pinConfig();
 
   if (req.method === 'GET') {
@@ -1408,26 +1672,30 @@ export default async function handler(req, res) {
   const action = body && typeof body.action === 'string' ? body.action : '';
 
   if (action === 'login') {
+    /* EDIT_PIN 미설정 — 안전하게 편집을 잠근다(기본 PIN 0000 으로 열리지 않게). */
+    if (!pin.configured) {
+      return send(res, 503, { ok: false, error: '관리자 비밀번호가 서버에 설정되지 않아 편집이 잠겨 있습니다. Vercel 환경변수 EDIT_PIN 을 설정해 주세요.' });
+    }
     const key = attemptKey(req);
-    if (isBlocked(key)) {
+    if (await isBlocked(key)) {
       return send(res, 429, { ok: false, error: '시도 횟수가 너무 많습니다. 10분 뒤 다시 시도해 주세요.' });
     }
     const candidate = typeof body.pin === 'string' ? body.pin.trim() : '';
     if (!candidate || !safeEqual(candidate, pin.value)) {
-      noteFailure(key);
+      await noteFailure(key);
       return send(res, 401, { ok: false, error: '비밀번호가 맞지 않습니다.' });
     }
-    clearFailures(key);
-    return send(res, 200, { ok: true, token: issueToken(), pinIsDefault: pin.isDefault });
+    await clearFailures(key);
+    return send(res, 200, { ok: true, token: issueToken(), pinIsDefault: false, pinConfigured: true });
   }
 
   if (action === 'session') {
-    return send(res, 200, { ok: true, valid: verifyToken(body.token), pinIsDefault: pin.isDefault });
+    return send(res, 200, { ok: true, valid: verifyToken(body.token), pinIsDefault: false, pinConfigured: pin.configured });
   }
 
   if (action === 'unlock-site') {
     const key = attemptKey(req) + ':site';
-    if (isBlocked(key)) {
+    if (await isBlocked(key)) {
       return send(res, 429, { ok: false, error: '시도 횟수가 너무 많습니다. 10분 뒤 다시 시도해 주세요.' });
     }
     const doc = await readDoc();
@@ -1439,18 +1707,18 @@ export default async function handler(req, res) {
       site = (doc.sites || []).find((s) => (s.name || '').trim().replace(/\s+/g, ' ').toLowerCase() === target) || null;
     }
     if (!site) {
-      noteFailure(key);
+      await noteFailure(key);
       return send(res, 401, { ok: false, error: '입력하신 아파트명을 찾지 못했습니다.' });
     }
     if (site.viewPin) {
       const candidate = typeof body.pin === 'string' ? body.pin.trim().replace(/\s+/g, ' ').toLowerCase() : '';
       const stored = String(site.viewPin).trim().replace(/\s+/g, ' ').toLowerCase();
       if (!candidate || !safeEqual(candidate, stored)) {
-        noteFailure(key);
+        await noteFailure(key);
         return send(res, 401, { ok: false, error: '동·호수가 맞지 않습니다.' });
       }
     }
-    clearFailures(key);
+    await clearFailures(key);
     const st = issueSiteToken(site.id);
     return send(res, 200, { ok: true, siteToken: st, site: sanitizeSiteForClient(site, false, { [site.id]: st }) });
   }
@@ -2252,6 +2520,26 @@ export default async function handler(req, res) {
     return send(res, 200, body2);
   }
 
+  if (action === 'set-tag-status') {
+    const siteId = cleanId(body.siteId);
+    const taskId = cleanId(body.taskId);
+    const fileId0 = cleanPhotoId(body.fileId);
+    const tagId = cleanId(body.tagId);
+    if (TAG_STATUS.indexOf(body.status) < 0) {
+      return send(res, 400, { ok: false, error: '처리 상태가 올바르지 않습니다.' });
+    }
+    if (!tagId || !fileId0 || !siteId || !taskId) {
+      return send(res, 400, { ok: false, error: '요청 정보가 올바르지 않습니다.' });
+    }
+    const result = await setTagStatusInState(siteId, taskId, fileId0, tagId, body.status);
+    if (result.status !== 200) return send(res, result.status, { ok: false, error: result.error });
+    const out = publicDoc(result.doc, pin, true, null);
+    out.fileId = fileId0;
+    out.tags = result.tags || [];
+    out.tag = result.tag || null;
+    return send(res, 200, out);
+  }
+
   if (action === 'delete-site') {
     const id = cleanId(body.id);
     const before = doc.sites.length;
@@ -2302,4 +2590,23 @@ export default async function handler(req, res) {
   }
 
   return send(res, 400, { ok: false, error: '알 수 없는 요청입니다.' });
+}
+
+/*
+ * 핸들러 바깥에서 동시 수정 충돌을 409 로 바꿔 준다.
+ * (여러 관리자가 같은 순간에 저장해 재시도까지 실패한 경우 — 화면은 새로고침 후 다시 보내면 된다.)
+ */
+export default async function handler(req, res) {
+  try {
+    return await handle(req, res);
+  } catch (e) {
+    if (res.headersSent) {
+      try { res.end(); } catch (err) {}
+      return;
+    }
+    if (isConflict(e)) {
+      return send(res, 409, { ok: false, code: 'conflict', error: e.message });
+    }
+    return send(res, 500, { ok: false, error: '저장 중 오류가 발생했습니다: ' + (e && e.message ? e.message : 'unknown') });
+  }
 }

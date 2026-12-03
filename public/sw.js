@@ -1,5 +1,5 @@
 /* 현장공정표 PWA service worker (network-first, API untouched) */
-const CACHE = 'hhauz-schedule-v16';
+const CACHE = 'hhauz-schedule-v17';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

@@ -14,7 +14,6 @@
 import { randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
 import { readFile, writeFile, deleteFile } from '../lib/store.js';
 
-const DEFAULT_PIN = '0000';
 const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_BODY = 6 * 1024 * 1024;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -42,14 +41,15 @@ function sendJson(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+/* v17 — 기본 PIN '0000' 을 쓰지 않는다. EDIT_PIN 이 없으면 파일 쓰기·계약서 열람을 모두 잠근다. */
 function pinConfig() {
   const raw = typeof process.env.EDIT_PIN === 'string' ? process.env.EDIT_PIN.trim() : '';
-  return raw || DEFAULT_PIN;
+  return { value: raw, configured: !!raw };
 }
 
 function tokenSecret() {
   const extra = typeof process.env.EDIT_SECRET === 'string' ? process.env.EDIT_SECRET.trim() : '';
-  return 'hhauz-schedule|' + pinConfig() + '|' + (extra || 'v1');
+  return 'hhauz-schedule|' + pinConfig().value + '|' + (extra || 'v1');
 }
 
 function b64url(buf) {
@@ -72,13 +72,16 @@ function safeEqual(a, b) {
 }
 
 function verifyToken(token) {
+  if (!pinConfig().configured) return false;
   if (typeof token !== 'string' || token.length < 8 || token.length > 200) return false;
   const parts = token.split('.');
   if (parts.length !== 3 || parts[0] !== 'v1') return false;
+  if (!/^\d{10,16}$/.test(parts[1])) return false;
   const payload = parts[0] + '.' + parts[1];
   if (!safeEqual(signPayload(payload), parts[2])) return false;
   const exp = Number(parts[1]);
-  return Number.isFinite(exp) && exp > Date.now();
+  if (!Number.isFinite(exp) || exp <= Date.now()) return false;
+  return exp <= Date.now() + 1000 * 60 * 60 * 24 * 90 + 60 * 1000;
 }
 
 function cleanPhotoId(v) {
