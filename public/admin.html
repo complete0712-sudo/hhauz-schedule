@@ -412,6 +412,77 @@
   .photos-label{display:flex;align-items:center;gap:6px;margin-top:12px;margin-bottom:6px;font-size:11.5px;font-weight:750;color:var(--sub)}
   .photos-label em{font-style:normal;font-weight:600;color:var(--faint)}
 
+  /* ---------- 손익정산 탭 (관리자 전용) ---------- */
+  .modetabs{display:flex;gap:5px;margin:0 0 10px;padding:4px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line)}
+  .modetabs[hidden]{display:none}
+  .mtab{flex:1 1 0;min-width:0;height:38px;padding:0 10px;border:0;border-radius:10px;background:transparent;
+    font-size:13px;font-weight:800;letter-spacing:-.02em;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mtab.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(26,24,22,.10)}
+  .fincard{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+  .fin-head{display:flex;align-items:center;gap:7px;margin-bottom:10px;flex-wrap:wrap}
+  .fin-head>b{font-size:15px;font-weight:800;letter-spacing:-.03em}
+  .fin-head .tag{background:var(--danger-soft);color:var(--danger)}
+  .fin-head .ac-note{margin-left:auto}
+  .fin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  @media (min-width:700px){.fin-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .fstat{background:var(--bg);border-radius:12px;padding:9px 10px;min-width:0}
+  .fstat span{display:block;font-size:10.5px;font-weight:750;color:var(--faint)}
+  .fstat b{display:block;margin-top:1px;font-size:16px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fstat b i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--sub);margin-left:1px}
+  .fstat .mini{display:block;margin-top:2px;font-size:10px;font-weight:700;color:var(--faint)}
+  .fstat.rev b{color:var(--bronze-ink)}
+  .fstat.profit b{color:var(--sage)}
+  .fstat.loss b{color:var(--danger)}
+  .fin-note{margin-top:9px;font-size:11px;line-height:1.55;color:var(--faint);word-break:keep-all}
+  .fin-note b{font-weight:800;color:var(--sub)}
+  .siterow{display:flex;align-items:center;gap:9px;width:100%;text-align:left;margin-top:6px;padding:9px 10px;
+    border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+  .siterow.on{border-color:var(--bronze);background:var(--bronze-soft)}
+  .siterow .sr-n{flex:1 1 auto;min-width:0}
+  .siterow .sr-n b{display:block;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .siterow .sr-n span{display:block;margin-top:1px;font-size:10.5px;color:var(--faint)}
+  .siterow .sr-v{flex:0 0 auto;text-align:right;white-space:nowrap}
+  .siterow .sr-v b{display:block;font-size:12.5px;font-weight:800}
+  .siterow .sr-v span{display:block;margin-top:1px;font-size:10.5px;color:var(--sub);font-weight:700}
+  .proofgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+  @media (min-width:700px){.proofgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .pcard{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-width:0}
+  .pcard .pc-k{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:var(--sub)}
+  .pcard .pc-k em{font-style:normal;margin-left:auto;font-size:10px;font-weight:800;color:var(--faint)}
+  .pcard .pc-v{margin-top:3px;font-size:14px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pcard .pc-s{margin-top:2px;font-size:10px;color:var(--faint);line-height:1.45;word-break:keep-all}
+  .exp{display:grid;gap:4px;margin-top:6px;padding:9px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+  .exp.on{border-color:var(--bronze)}
+  .ex-top{display:flex;align-items:baseline;gap:6px;min-width:0}
+  .ex-top .ex-b{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ex-top .ex-amt{flex:0 0 auto;font-size:13.5px;font-weight:800;letter-spacing:-.03em}
+  .ex-top .ex-amt i{font-style:normal;font-size:10px;font-weight:700;color:var(--sub);margin-left:1px}
+  .ex-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10.5px;color:var(--faint)}
+  .ex-meta .pf{padding:1px 6px;border-radius:6px;background:var(--bg-2);font-weight:800;color:var(--sub)}
+  .ex-meta .pf.tax{background:var(--bronze-soft);color:var(--bronze-ink)}
+  .ex-meta .pf.withholding{background:var(--sage-soft);color:var(--sage)}
+  .ex-meta .pf.card{background:var(--bg-2);color:var(--sub)}
+  .ex-meta .em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .ex-acts{display:flex;gap:5px;margin-left:auto}
+  .ex-acts .btn,.ex-acts .icon-btn{flex:0 0 auto}
+  .expform{margin-top:8px;padding:11px;border-radius:13px;background:var(--bg);border:1px solid var(--line-strong);display:grid;gap:8px}
+  .expform .etitle{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800}
+  .expform .etitle .tag{background:var(--bronze-soft);color:var(--bronze-ink)}
+  .finsel{width:100%;height:42px;padding:0 10px;border-radius:11px;background:var(--card);border:1px solid var(--line);
+    font:inherit;font-size:13px;font-weight:700;color:inherit;outline:none}
+  .finsel:focus{border-color:var(--bronze)}
+  .exp-preview{display:grid;gap:3px;padding:9px 10px;border-radius:11px;background:var(--card);border:1px dashed var(--line-strong);font-size:12px}
+  .exp-preview .pl{display:flex;align-items:baseline;gap:6px}
+  .exp-preview .pl span{font-size:10.5px;font-weight:750;color:var(--faint)}
+  .exp-preview .pl b{margin-left:auto;font-size:12.5px;font-weight:800;white-space:nowrap}
+  .exp-preview .pt{border-top:1px solid var(--line);padding-top:3px;margin-top:1px}
+  .exp-preview .pt b{font-size:13.5px}
+  .exp-vat[hidden]{display:none}
+  .fin-empty{padding:6px 2px 2px;font-size:12px;color:var(--faint)}
+  .fin-tbl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+  .fin-total{font-size:11.5px;color:var(--sub)}
+  .fin-total b{font-weight:800;color:var(--ink)}
+
   /* ---------- payments · contracts (관리자 전용) ---------- */
   .admincard{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 13px;box-shadow:var(--shadow)}
   .ac-head{display:flex;align-items:center;gap:7px;margin-bottom:4px;flex-wrap:wrap}
@@ -746,6 +817,7 @@
     </div>
     <div class="chips-wrap" id="chipsWrap"><div class="chips" id="chips"></div></div>
     <div class="content">
+      <div class="modetabs" id="modetabs" hidden></div>
       <div class="notice" id="notice"></div>
       <div class="syncbar" id="syncbar"></div>
       <section id="view"></section>
@@ -1013,6 +1085,10 @@
   var MAX_WORK_ORDER_BYTES = 4 * 1024 * 1024;
   var MAX_TAGS = 30;
   var TAG_PRESETS = ['확인 완료', '수정 요청', '재시공 문의', '색감/마감 좋음', '자재 확인', '일정 조정'];
+  /* 손익정산 증빙구분 — 서버(api/schedule.js PROOF_TYPES)와 같은 순서·키 */
+  var PROOF_ORDER = ['tax', 'withholding', 'simple', 'card'];
+  var PROOF_LABEL = { tax: '세금계산서', withholding: '원천징수 3.3%', simple: '간이영수증·현금', card: '카드·기타' };
+  var MAX_EXPENSES = 300;
 
   var state = {
     sites: [], tasks: {},
@@ -1025,6 +1101,7 @@
     loginOpen: false, loginError: '', loginBusy: false,
     wantLogin: false, photoTaskId: null, photoBusy: false,
     payEditing: false, paySaving: false, payQueued: false,
+    tab: 'schedule', finEdit: null, finFocus: false, confirmDelExpense: null,
     contractBusy: false, confirmDeleteDoc: null, docUrls: null,
     lightbox: null, woTaskId: null, woBusy: false, tagBusy: false, lbSwipe: null, lbSwipeAt: 0,
     draw: null
@@ -1216,6 +1293,7 @@
         partnerKey: typeof s.partnerKey === 'string' ? s.partnerKey : '',
         createdAt: s.createdAt || '', updatedAt: s.updatedAt || '',
         payments: (s.payments && typeof s.payments === 'object') ? s.payments : null,
+        finance: (s.finance && typeof s.finance === 'object') ? s.finance : { contractTotal: 0, expenses: [] },
         contracts: Array.isArray(s.contracts) ? s.contracts : []
       });
     }
@@ -1267,6 +1345,10 @@
       if (manual) toast('정산 입력 중이라 새로고침을 잠시 미뤘어요');
       return Promise.resolve(false);
     }
+    if (state.finEdit) {
+      if (manual) toast('지출 입력 중이라 새로고침을 잠시 미뤘어요');
+      return Promise.resolve(false);
+    }
     if (state.editingTask || state.loginOpen || !isModalClosed()) {
       state.pendingRefresh = true;
       if (manual) toast('수정 중이라 새로고침을 잠시 미뤘어요');
@@ -1298,6 +1380,7 @@
       if (document.hidden) return;
       if (state.saving > 0) return;
       if (state.payEditing) return;
+      if (state.finEdit) return;
       if (state.editingTask || state.loginOpen || !isModalClosed()) return;
       refreshNow(false);
     }, AUTO_REFRESH_MS);
@@ -1737,12 +1820,13 @@
     renderTools();
     renderSidebar();
     renderChips();
+    renderTabs();
     renderView();
     renderSync();
     renderNotice();
     decorateThumbAnnots();
     var bar = document.getElementById('bottombar');
-    if (bar) bar.hidden = PARTNER_MODE || !(state.canEdit && state.loaded && currentSite());
+    if (bar) bar.hidden = PARTNER_MODE || state.tab === 'finance' || !(state.canEdit && state.loaded && currentSite());
     var sideNew = document.getElementById('sideNew');
     if (sideNew) sideNew.hidden = PARTNER_MODE || !state.canEdit;
     var sideExport = document.getElementById('sideExport');
@@ -1782,6 +1866,24 @@
     var html = toolsHTML();
     if (top) top.innerHTML = html;
     if (side) side.innerHTML = html;
+  }
+
+  /* 관리자 로그인 시에만 뜨는 상단 탭 — 공정표 / 손익정산 */
+  function renderTabs(){
+    var el = document.getElementById('modetabs');
+    if (!el) return;
+    if (PARTNER_MODE || !state.canEdit || !state.loaded){
+      el.hidden = true;
+      el.innerHTML = '';
+      return;
+    }
+    var tab = state.tab === 'finance' ? 'finance' : 'schedule';
+    if (state.tab !== tab) state.tab = tab;
+    el.hidden = false;
+    el.innerHTML = '<button type="button" class="mtab' + (tab === 'schedule' ? ' on' : '') + '" role="tab"'
+        + ' aria-selected="' + (tab === 'schedule' ? 'true' : 'false') + '" data-act="tab" data-tab="schedule">📋 공정표</button>'
+      + '<button type="button" class="mtab' + (tab === 'finance' ? ' on' : '') + '" role="tab"'
+        + ' aria-selected="' + (tab === 'finance' ? 'true' : 'false') + '" data-act="tab" data-tab="finance">💰 손익정산</button>';
   }
 
   function renderSync(){
@@ -2016,6 +2118,12 @@
 
     if (!state.loaded){
       view.innerHTML = '<div class="loading"><span class="spinner"></span><span>현장 공정표를 불러오는 중…</span></div>';
+      return;
+    }
+
+    /* 손익정산 탭 — 관리자 전용 화면 */
+    if (!PARTNER_MODE && state.canEdit && state.tab === 'finance'){
+      renderFinanceView(view);
       return;
     }
 
@@ -4520,6 +4628,432 @@
     toast('계약서를 삭제했어요');
   }
 
+  /* ================= 손익정산 (관리자 전용) =================
+   * 매출 = 계약 총액(직접 입력) 또는 선금+중도금+잔금 합계.
+   * 지출 = 지출 한 건의 세전 금액(supplyAmount) 합계 — 부가세·원천세는 따로 쌓아 보여준다.
+   */
+  function pctText(v){
+    var n = Number(v);
+    if (!isFinite(n)) n = 0;
+    return (Math.round(n * 10) / 10).toFixed(1) + '%';
+  }
+
+  /* 서버(api/schedule.js computeExpense)와 같은 계산 — 화면 미리보기용 */
+  function calcExpense(proofType, amount, vatIncluded){
+    var a = Math.round(Number(amount) || 0);
+    if (proofType === 'tax'){
+      if (vatIncluded){
+        var supply = Math.round(a / 1.1);
+        return { supplyAmount: supply, taxAmount: a - supply, netPaid: a };
+      }
+      var tvat = Math.round(a * 0.1);
+      return { supplyAmount: a, taxAmount: tvat, netPaid: a + tvat };
+    }
+    if (proofType === 'withholding'){
+      var w = Math.round(a * 0.033);
+      return { supplyAmount: a, taxAmount: w, netPaid: a - w };
+    }
+    return { supplyAmount: a, taxAmount: 0, netPaid: a };
+  }
+
+  function financeOf(site){
+    var f = (site && site.finance) || {};
+    var list = Array.isArray(f.expenses) ? f.expenses.slice() : [];
+    var contractTotal = Number(f.contractTotal) || 0;
+    var pay = sitePayments(site);
+    var payTotal = 0;
+    for (var i = 0; i < PAY_KEYS.length; i++) payTotal += Number(pay[PAY_KEYS[i]].amount) || 0;
+    var revenue = contractTotal > 0 ? contractTotal : payTotal;
+    var by = {};
+    for (var p = 0; p < PROOF_ORDER.length; p++){
+      by[PROOF_ORDER[p]] = { count: 0, supply: 0, tax: 0, net: 0 };
+    }
+    var spend = 0, netPaid = 0;
+    for (var j = 0; j < list.length; j++){
+      var e = list[j] || {};
+      var supply = Number(e.supplyAmount) || 0;
+      var tax = Number(e.taxAmount) || 0;
+      var net = Number(e.netPaid) || 0;
+      var g = by[e.proofType] || by.simple;
+      spend += supply; netPaid += net;
+      g.count++; g.supply += supply; g.tax += tax; g.net += net;
+    }
+    list.sort(function(a, b){
+      var da = String(a.date || ''), db = String(b.date || '');
+      if (da !== db) return da < db ? 1 : -1;
+      return String(a.createdAt || '') < String(b.createdAt || '') ? 1 : -1;
+    });
+    var profit = revenue - spend;
+    return {
+      expenses: list,
+      contractTotal: contractTotal,
+      revenueAuto: !(contractTotal > 0),
+      payTotal: payTotal,
+      revenue: revenue,
+      spend: spend,
+      netPaid: netPaid,
+      vat: by.tax.tax,
+      withholdingTax: by.withholding.tax,
+      profit: profit,
+      margin: revenue > 0 ? profit / revenue * 100 : 0,
+      by: by
+    };
+  }
+
+  function financeTotals(){
+    var t = { revenue: 0, spend: 0, netPaid: 0, vat: 0, withholdingTax: 0, profit: 0, margin: 0, count: 0 };
+    for (var i = 0; i < state.sites.length; i++){
+      var f = financeOf(state.sites[i]);
+      t.revenue += f.revenue;
+      t.spend += f.spend;
+      t.netPaid += f.netPaid;
+      t.vat += f.vat;
+      t.withholdingTax += f.withholdingTax;
+      t.count += f.expenses.length;
+    }
+    t.profit = t.revenue - t.spend;
+    t.margin = t.revenue > 0 ? t.profit / t.revenue * 100 : 0;
+    return t;
+  }
+
+  function fstatHTML(kind, label, value, extra){
+    return '<div class="fstat' + (kind ? ' ' + kind : '') + '"><span>' + esc(label) + '</span>'
+      + '<b>' + value + '</b>'
+      + (extra ? '<span class="mini">' + esc(extra) + '</span>' : '')
+      + '</div>';
+  }
+
+  function proofCardsHTML(fin){
+    var out = '';
+    for (var i = 0; i < PROOF_ORDER.length; i++){
+      var k = PROOF_ORDER[i];
+      var g = fin.by[k] || { count: 0, supply: 0, tax: 0, net: 0 };
+      var lines;
+      if (k === 'tax') lines = '공급가 ' + moneyText(g.supply) + ' · 부가세 ' + moneyText(g.tax) + ' · 지급 ' + moneyText(g.net);
+      else if (k === 'withholding') lines = '총액 ' + moneyText(g.supply) + ' · 공제 ' + moneyText(g.tax) + ' · 실지급 ' + moneyText(g.net);
+      else lines = '실지출 ' + moneyText(g.supply) + '원';
+      out += '<div class="pcard"><span class="pc-k">' + esc(PROOF_LABEL[k]) + '<em>' + g.count + '건</em></span>'
+        + '<div class="pc-v">' + moneyText(g.supply) + '원</div>'
+        + '<div class="pc-s">' + esc(lines) + '</div></div>';
+    }
+    return out;
+  }
+
+  function expensePreviewHTML(pt, amount, vat){
+    var c = calcExpense(pt, amount, vat);
+    if (pt === 'tax'){
+      return '<div class="pl"><span>공급가</span><b>' + moneyText(c.supplyAmount) + '원</b></div>'
+        + '<div class="pl"><span>부가세 10%</span><b>' + moneyText(c.taxAmount) + '원</b></div>'
+        + '<div class="pl"><span style="font-size:10px;color:var(--faint)">' + (vat ? '총액에서 역산' : '공급가 기준 10%') + '</span><b></b></div>'
+        + '<div class="pl pt"><span>합계 · 실지출</span><b>' + moneyText(c.netPaid) + '원</b></div>';
+    }
+    if (pt === 'withholding'){
+      return '<div class="pl"><span>총 인건비 (세전)</span><b>' + moneyText(c.supplyAmount) + '원</b></div>'
+        + '<div class="pl"><span>원천세 3.3% (소득3%+지방0.3%)</span><b>-' + moneyText(c.taxAmount) + '원</b></div>'
+        + '<div class="pl pt"><span>실지급액</span><b>' + moneyText(c.netPaid) + '원</b></div>';
+    }
+    return '<div class="pl pt"><span>실지출</span><b>' + moneyText(c.netPaid) + '원</b></div>';
+  }
+
+  function expenseFormHTML(site, exp){
+    var e = exp || {};
+    var pt = PROOF_ORDER.indexOf(e.proofType) >= 0 ? e.proofType : 'tax';
+    var vat = pt === 'tax' && e.vatIncluded === true;
+    var amtLabel = pt === 'withholding' ? '총 인건비 (세전)' : (pt === 'tax' ? (vat ? '총액 (부가세 포함)' : '공급가액 (세전)') : '금액');
+    var opts = '';
+    for (var i = 0; i < PROOF_ORDER.length; i++){
+      var k = PROOF_ORDER[i];
+      opts += '<option value="' + k + '"' + (k === pt ? ' selected' : '') + '>' + esc(PROOF_LABEL[k]) + '</option>';
+    }
+    var amount = Number(e.amountInput) || 0;
+    return '<form class="expform" data-form="expense" data-site-id="' + esc(site.id) + '" data-id="' + esc(e.id || '') + '" novalidate>'
+      + '<div class="etitle">' + (exp ? '지출 수정' : '지출 추가') + '<span class="tag">관리자 전용</span></div>'
+      + '<div class="two">'
+      +   '<label class="field"><span>날짜</span><input type="date" name="date" value="' + esc(e.date || todayStr()) + '"></label>'
+      +   '<label class="field"><span>증빙구분</span><select class="finsel" name="proofType">' + opts + '</select></label>'
+      + '</div>'
+      + '<div class="two">'
+      +   '<label class="field"><span>공종 · 항목</span><input name="category" maxlength="40" autocomplete="off" placeholder="예: 목공" value="' + esc(e.category || '') + '"></label>'
+      +   '<label class="field"><span>업체 · 작업자 <em>선택</em></span><input name="vendor" maxlength="40" autocomplete="off" placeholder="예: ○○목공" value="' + esc(e.vendor || '') + '"></label>'
+      + '</div>'
+      + '<label class="field"><span class="exp-amt-label">' + esc(amtLabel) + '</span>'
+      +   '<span class="moneywrap"><input class="exp-amount" name="amountInput" inputmode="numeric" autocomplete="off" placeholder="0" value="' + (amount ? esc(moneyText(amount)) : '') + '"><em>원</em></span></label>'
+      + '<label class="switchrow exp-vat"' + (pt === 'tax' ? '' : ' hidden') + '>'
+      +   '<span class="sw' + (vat ? ' on' : '') + '"><input type="checkbox" name="vatIncluded"' + (vat ? ' checked' : '') + '><i></i></span>'
+      +   '<span class="swtext"><b>부가세 포함 금액으로 입력</b><em>켜면 총액에서 공급가·부가세를 역산합니다.</em></span>'
+      + '</label>'
+      + '<div class="exp-preview">' + expensePreviewHTML(pt, amount, vat) + '</div>'
+      + '<label class="field"><span>메모 <em>선택</em></span><input name="memo" maxlength="200" autocomplete="off" placeholder="예: 3차 목공 잔금" value="' + esc(e.memo || '') + '"></label>'
+      + '<div class="ed-actions">'
+      +   '<button type="submit" class="btn primary sm">' + (exp ? '수정 저장' : '지출 기록') + '</button>'
+      +   '<button type="button" class="btn ghost sm" data-act="exp-cancel">취소</button>'
+      + '</div>'
+      + '</form>';
+  }
+
+  function refreshExpenseForm(form){
+    if (!form || !form.elements) return;
+    var pt = form.elements.proofType ? form.elements.proofType.value : 'tax';
+    if (PROOF_ORDER.indexOf(pt) < 0) pt = 'simple';
+    var vatOn = !!(form.elements.vatIncluded && form.elements.vatIncluded.checked);
+    var useVat = pt === 'tax' && vatOn;
+    var vatBox = form.querySelector('.exp-vat');
+    if (vatBox) vatBox.hidden = pt !== 'tax';
+    var lbl = form.querySelector('.exp-amt-label');
+    if (lbl) lbl.textContent = pt === 'withholding' ? '총 인건비 (세전)' : (pt === 'tax' ? (useVat ? '총액 (부가세 포함)' : '공급가액 (세전)') : '금액');
+    var amount = form.elements.amountInput ? moneyValue(form.elements.amountInput.value) : 0;
+    var box = form.querySelector('.exp-preview');
+    if (box) box.innerHTML = expensePreviewHTML(pt, amount, useVat);
+  }
+
+  function readExpenseForm(form){
+    var pt = form.elements.proofType ? form.elements.proofType.value : 'tax';
+    if (PROOF_ORDER.indexOf(pt) < 0) pt = 'simple';
+    var vat = pt === 'tax' && !!(form.elements.vatIncluded && form.elements.vatIncluded.checked);
+    var amount = form.elements.amountInput ? moneyValue(form.elements.amountInput.value) : 0;
+    return {
+      id: form.getAttribute('data-id') || '',
+      date: form.elements.date ? (form.elements.date.value || todayStr()) : todayStr(),
+      category: form.elements.category ? String(form.elements.category.value || '').trim().slice(0, 40) : '',
+      vendor: form.elements.vendor ? String(form.elements.vendor.value || '').trim().slice(0, 40) : '',
+      proofType: pt,
+      amountInput: amount,
+      vatIncluded: vat,
+      memo: form.elements.memo ? String(form.elements.memo.value || '').trim().slice(0, 200) : ''
+    };
+  }
+
+  function expenseRowHTML(e){
+    var confirming = state.confirmDelExpense === e.id;
+    var detail;
+    if (e.proofType === 'tax') detail = '공급가 ' + moneyText(e.supplyAmount) + ' · 부가세 ' + moneyText(e.taxAmount) + (e.vatIncluded ? ' (포함 입력)' : '');
+    else if (e.proofType === 'withholding') detail = '총액 ' + moneyText(e.supplyAmount) + ' · 원천세 ' + moneyText(e.taxAmount) + ' · 실지급 ' + moneyText(e.netPaid);
+    else detail = '실지출 ' + moneyText(e.netPaid) + '원';
+    var name = e.category ? esc(e.category) : '지출';
+    if (e.vendor) name += ' <span style="font-weight:600;color:var(--faint)">· ' + esc(e.vendor) + '</span>';
+    return '<div class="exp' + (state.finEdit === e.id ? ' on' : '') + '">'
+      + '<div class="ex-top"><span class="ex-b">' + name + '</span>'
+      +   '<span class="ex-amt">' + moneyText(e.supplyAmount) + '<i>원</i></span></div>'
+      + '<div class="ex-meta"><span class="pf ' + esc(e.proofType) + '">' + esc(PROOF_LABEL[e.proofType] || e.proofType) + '</span>'
+      +   '<span>' + esc(fmtFull(e.date)) + '</span><span class="em">' + esc(detail) + '</span></div>'
+      + (e.memo ? '<div class="ex-meta"><span class="em">📝 ' + esc(e.memo) + '</span></div>' : '')
+      + '<div class="ex-acts">'
+      +   (confirming
+          ? '<button type="button" class="btn danger sm" data-act="exp-del-confirm" data-id="' + esc(e.id) + '">삭제</button>'
+            + '<button type="button" class="btn ghost sm" data-act="exp-del-cancel">취소</button>'
+          : '<button type="button" class="btn sm" data-act="exp-edit" data-id="' + esc(e.id) + '">수정</button>'
+            + '<button type="button" class="icon-btn sm" data-act="exp-del-ask" data-id="' + esc(e.id) + '" aria-label="지출 삭제">' + ICON_TRASH + '</button>')
+      + '</div></div>';
+  }
+
+  function renderFinanceView(view){
+    var site = currentSite();
+    var t = financeTotals();
+    var html = '<section class="fincard">'
+      + '<div class="fin-head"><b>💰 사업 전체 손익</b><span class="tag">관리자 전용</span>'
+      +   '<span class="ac-status">' + state.sites.length + '개 현장 · 지출 ' + t.count + '건</span></div>'
+      + '<div class="fin-grid">'
+      +   fstatHTML('rev', '총 계약매출', moneyText(t.revenue) + '<i>원</i>')
+      +   fstatHTML('', '총 지출 (세전)', moneyText(t.spend) + '<i>원</i>')
+      +   fstatHTML(t.profit >= 0 ? 'profit' : 'loss', '총 순이익', moneyText(t.profit) + '<i>원</i>')
+      +   fstatHTML(t.margin >= 0 ? 'profit' : 'loss', '평균 마진율', pctText(t.margin))
+      + '</div>'
+      + '<p class="fin-note">매출 = <b>계약 총액</b>(비우면 선금+중도금+잔금) · 지출 = <b>세전 공급가·총 인건비</b> 기준'
+      +   '<br>부가세 매입 <b>' + moneyText(t.vat) + '원</b> · 원천세 납부 <b>' + moneyText(t.withholdingTax) + '원</b>'
+      +   ' · 부가세 포함 실지출 <b>' + moneyText(t.netPaid) + '원</b></p>'
+      + '</section>';
+
+    html += '<section class="fincard"><div class="fin-head"><b>현장별 손익</b>'
+      + '<span class="ac-note">현장을 누르면 아래 상세가 바뀝니다</span></div>';
+    if (!state.sites.length){
+      html += '<p class="fin-empty">아직 등록된 현장이 없어요.</p>';
+    } else {
+      for (var i = 0; i < state.sites.length; i++){
+        var s = state.sites[i];
+        var f = financeOf(s);
+        html += '<button type="button" class="siterow' + (site && site.id === s.id ? ' on' : '') + '" data-act="open-site" data-id="' + esc(s.id) + '">'
+          + '<span class="sr-n"><b>' + esc(s.name) + '</b><span>'
+          +   (f.revenueAuto ? '매출 자동(선금+중도금+잔금)' : '계약 총액 직접 입력') + ' · 지출 ' + f.expenses.length + '건</span></span>'
+          + '<span class="sr-v"><b>' + moneyText(f.profit) + '원</b><span>마진 ' + pctText(f.margin) + '</span></span>'
+          + '</button>';
+      }
+    }
+    html += '</section>';
+
+    if (site){
+      var fin = financeOf(site);
+      html += '<section class="fincard">'
+        + '<div class="fin-head"><b>계약매출 · ' + esc(site.name) + '</b></div>'
+        + '<form data-form="contract" data-site-id="' + esc(site.id) + '" novalidate>'
+        +   '<label class="field"><span>총 계약금액 <em>입력하면 이 금액을 매출로 씀</em></span>'
+        +     '<span class="moneywrap"><input name="contractTotal" inputmode="numeric" autocomplete="off" value="'
+        +       (fin.contractTotal ? esc(moneyText(fin.contractTotal)) : '') + '" placeholder="' + esc(moneyText(fin.payTotal)) + '"><em>원</em></span></label>'
+        +   '<div class="ed-actions"><button type="submit" class="btn primary sm">저장</button>'
+        +     (fin.contractTotal ? '<button type="button" class="btn ghost sm" data-act="contract-reset">자동으로 되돌리기</button>' : '')
+        +   '</div>'
+        + '</form>'
+        + '<p class="fin-note">지금 매출 기준: <b>' + (fin.revenueAuto ? '선금+중도금+잔금 자동' : '총 계약금액 직접 입력') + ' · '
+        +   moneyText(fin.revenue) + '원</b>'
+        +   '<br>선금·중도금·잔금 합계 <b>' + moneyText(fin.payTotal) + '원</b>은 공정표 탭의 <b>정산 · 계약서</b> 카드에서 입력합니다.</p>'
+        + '</section>';
+
+      html += '<section class="fincard">'
+        + '<div class="fin-head"><b>지출 요약</b><span class="ac-note">' + fin.expenses.length + '건</span></div>'
+        + '<div class="fin-grid">'
+        +   fstatHTML('', '지출 (세전)', moneyText(fin.spend) + '<i>원</i>')
+        +   fstatHTML('', '부가세 포함 실지출', moneyText(fin.netPaid) + '<i>원</i>')
+        +   fstatHTML('', '부가세 매입', moneyText(fin.vat) + '<i>원</i>')
+        +   fstatHTML('', '원천세 납부', moneyText(fin.withholdingTax) + '<i>원</i>')
+        + '</div>'
+        + '<div class="proofgrid">' + proofCardsHTML(fin) + '</div>'
+        + '<div class="fin-grid" style="margin-top:8px">'
+        +   fstatHTML(fin.profit >= 0 ? 'profit' : 'loss', '순이익', moneyText(fin.profit) + '<i>원</i>')
+        +   fstatHTML(fin.margin >= 0 ? 'profit' : 'loss', '마진율', pctText(fin.margin), '매출 ' + moneyText(fin.revenue) + '원 기준')
+        + '</div>'
+        + '</section>';
+
+      html += '<section class="fincard">'
+        + '<div class="fin-head"><b>지출 내역</b>'
+        +   '<button type="button" class="linkbtn" data-act="fin-csv" style="margin-left:auto">⬇ CSV(엑셀) 내려받기</button></div>';
+
+      if (state.finEdit){
+        var editing = null;
+        if (state.finEdit !== 'new'){
+          for (var q = 0; q < fin.expenses.length; q++){
+            if (fin.expenses[q].id === state.finEdit){ editing = fin.expenses[q]; break; }
+          }
+        }
+        html += expenseFormHTML(site, editing);
+      }
+
+      if (!fin.expenses.length){
+        html += '<p class="fin-empty">아직 기록한 지출이 없어요. 아래 [+ 지출 추가]로 첫 장을 남겨 보세요.</p>';
+      } else {
+        for (var r = 0; r < fin.expenses.length; r++) html += expenseRowHTML(fin.expenses[r]);
+      }
+
+      html += '<div class="fin-tbl">'
+        + '<span class="fin-total">합계 <b>' + moneyText(fin.spend) + '원</b> (세전) · 실지출 <b>' + moneyText(fin.netPaid) + '원</b></span>'
+        + '<span class="grow" style="flex:1 1 auto"></span>'
+        + (state.finEdit ? '' : '<button type="button" class="btn primary sm" data-act="exp-add">+ 지출 추가</button>')
+        + '</div>'
+        + '</section>';
+    }
+
+    view.innerHTML = html;
+
+    if (state.finFocus){
+      state.finFocus = false;
+      var fm = view.querySelector('.expform');
+      if (fm && fm.scrollIntoView) fm.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  }
+
+  async function saveExpense(form){
+    if (!state.canEdit || !form) return;
+    var site = currentSite();
+    if (!site) return;
+    var expense = readExpenseForm(form);
+    if (!expense.amountInput){
+      toast('지출 금액을 입력해 주세요', 'err');
+      if (form.elements.amountInput) form.elements.amountInput.focus();
+      return;
+    }
+    var editing = !!expense.id;
+    if (!expense.id) expense.id = uid('exp');
+    var btn = form.querySelector('button[type="submit"]');
+    if (btn){ btn.disabled = true; btn.textContent = '저장 중…'; }
+    var body = await mutate({ action: editing ? 'update-expense' : 'add-expense', siteId: site.id, expense: expense });
+    if (btn){ btn.disabled = false; btn.textContent = editing ? '수정 저장' : '지출 기록'; }
+    if (body){
+      state.finEdit = null;
+      state.confirmDelExpense = null;
+      render();
+      toast(editing ? '지출 내역을 수정했어요' : '지출을 기록했어요');
+    }
+  }
+
+  async function deleteExpense(id){
+    var site = currentSite();
+    if (!site || !state.canEdit || !id) return;
+    var body = await mutate({ action: 'delete-expense', siteId: site.id, expenseId: id });
+    state.confirmDelExpense = null;
+    if (state.finEdit === id) state.finEdit = null;
+    render();
+    if (body) toast('지출 내역을 지웠어요');
+  }
+
+  async function saveContractTotal(value){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var n = moneyValue(value);
+    var body = await mutate({ action: 'set-contract-total', siteId: site.id, contractTotal: n });
+    if (body){
+      render();
+      toast(n ? '총 계약금액을 저장했어요' : '선금+중도금+잔금 합계로 돌아갔어요');
+    }
+  }
+
+  function csvCell(v){
+    var s = String(v == null ? '' : v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  /* 엑셀에서 바로 열리는 CSV — UTF-8 BOM + CRLF */
+  function exportFinanceCsv(){
+    var site = currentSite();
+    if (!site){ toast('먼저 현장을 선택해 주세요'); return; }
+    var fin = financeOf(site);
+    var list = fin.expenses.slice().sort(function(a, b){
+      var da = String(a.date || ''), db = String(b.date || '');
+      if (da !== db) return da < db ? -1 : 1;
+      return String(a.createdAt || '') < String(b.createdAt || '') ? -1 : 1;
+    });
+    var head = ['날짜', '증빙구분', '공종/항목', '업체/작업자', '입력금액', '부가세포함', '공급가(세전)', '부가세', '원천세', '실지출', '메모'];
+    var rows = [head.map(csvCell).join(',')];
+    var tot = { input: 0, supply: 0, vat: 0, wh: 0, net: 0 };
+    for (var i = 0; i < list.length; i++){
+      var e = list[i] || {};
+      var vat = e.proofType === 'tax' ? (Number(e.taxAmount) || 0) : 0;
+      var wh = e.proofType === 'withholding' ? (Number(e.taxAmount) || 0) : 0;
+      tot.input += Number(e.amountInput) || 0;
+      tot.supply += Number(e.supplyAmount) || 0;
+      tot.vat += vat;
+      tot.wh += wh;
+      tot.net += Number(e.netPaid) || 0;
+      rows.push([
+        e.date || '',
+        PROOF_LABEL[e.proofType] || e.proofType || '',
+        e.category || '',
+        e.vendor || '',
+        String(Number(e.amountInput) || 0),
+        (e.proofType === 'tax' && e.vatIncluded ? '포함' : '별도'),
+        String(Number(e.supplyAmount) || 0),
+        String(vat),
+        String(wh),
+        String(Number(e.netPaid) || 0),
+        e.memo || ''
+      ].map(csvCell).join(','));
+    }
+    rows.push('');
+    rows.push(['합계', '', '', '', String(tot.input), '', String(tot.supply), String(tot.vat), String(tot.wh), String(tot.net), ''].map(csvCell).join(','));
+    rows.push('');
+    rows.push(['계약매출', String(fin.revenue), fin.revenueAuto ? '선금+중도금+잔금 자동' : '총 계약금액 직접 입력'].map(csvCell).join(','));
+    rows.push(['지출(세전)', String(fin.spend), '순이익', String(fin.profit), '마진율', pctText(fin.margin)].map(csvCell).join(','));
+    var csv = '\ufeff' + rows.join('\r\n') + '\r\n';
+    var safeName = String(site.name || '현장').replace(/[\\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim() || '현장';
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '손익정산_' + safeName + '_' + todayStr() + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    toast('지출 내역 CSV를 내려받았어요');
+  }
+
   /* ================= mutations ================= */
   function withToken(payload){
     var out = { token: state.token };
@@ -4753,6 +5287,8 @@
     state.confirmDeleteTask = null;
     state.confirmDeleteSite = false;
     state.confirmDeleteDoc = null;
+    state.finEdit = null;
+    state.confirmDelExpense = null;
     state.filter = 'all';
     try {
       sessionStorage.setItem(SS_SITE, id);
@@ -4979,6 +5515,9 @@
     state.confirmDeleteSite = false;
     state.confirmDeleteDoc = null;
     state.payEditing = false;
+    state.tab = 'schedule';
+    state.finEdit = null;
+    state.confirmDelExpense = null;
     closeDocModal();
     render();
     toast('보기 전용으로 돌아왔어요');
@@ -5024,6 +5563,7 @@
         return {
           meta: { id: s.id, name: s.name, pyeong: s.pyeong, start: s.start, end: s.end, sample: s.sample },
           payments: s.payments || null,
+          finance: s.finance || null,
           tasks: loadTasks(s.id)
         };
       })
@@ -5050,6 +5590,46 @@
 
     switch (act){
       case 'refresh': refreshNow(true); break;
+      case 'tab':
+        var nextTab = el.getAttribute('data-tab') === 'finance' ? 'finance' : 'schedule';
+        if (!state.canEdit) nextTab = 'schedule';
+        if (state.tab !== nextTab){
+          state.tab = nextTab;
+          state.finEdit = null;
+          state.confirmDelExpense = null;
+          render();
+          window.scrollTo({ top: 0 });
+        }
+        break;
+      case 'exp-add':
+        if (!state.canEdit) break;
+        state.finEdit = 'new';
+        state.confirmDelExpense = null;
+        state.finFocus = true;
+        render();
+        break;
+      case 'exp-edit':
+        if (!state.canEdit || !id) break;
+        state.finEdit = id;
+        state.confirmDelExpense = null;
+        state.finFocus = true;
+        render();
+        break;
+      case 'exp-cancel':
+        state.finEdit = null;
+        render();
+        break;
+      case 'exp-del-ask':
+        state.confirmDelExpense = id;
+        render();
+        break;
+      case 'exp-del-cancel':
+        state.confirmDelExpense = null;
+        render();
+        break;
+      case 'exp-del-confirm': deleteExpense(id); break;
+      case 'fin-csv': exportFinanceCsv(); break;
+      case 'contract-reset': saveContractTotal(''); break;
       case 'login': openLogin(); break;
       case 'logout': logout(); break;
       case 'new-site': openSiteModal(null); break;
@@ -5177,6 +5757,16 @@
       clearTimeout(payTimer);
       payTimer = null;
       savePaymentsForm(form, true);
+      return;
+    }
+    if (form.getAttribute('data-form') === 'expense'){
+      e.preventDefault();
+      saveExpense(form);
+      return;
+    }
+    if (form.getAttribute('data-form') === 'contract'){
+      e.preventDefault();
+      saveContractTotal(form.elements.contractTotal ? form.elements.contractTotal.value : '');
       return;
     }
     if (form.getAttribute('data-form') === 'task'){
@@ -5435,6 +6025,33 @@
       if (!form) return;
       if (/^[a-z]+\.amount$/.test(t.name)) formatMoneyField(t);
       queuePaySave(form, 900);
+    });
+
+    /* ---- 손익정산: 금액 서식 + 자동 계산 미리보기 ---- */
+    document.addEventListener('input', function(e){
+      var t = e.target;
+      if (!t || !t.name) return;
+      var form = t.closest ? t.closest('form[data-form="expense"]') : null;
+      if (form){
+        if (t.name === 'amountInput') formatMoneyField(t);
+        refreshExpenseForm(form);
+        return;
+      }
+      var cf = t.closest ? t.closest('form[data-form="contract"]') : null;
+      if (cf && t.name === 'contractTotal') formatMoneyField(t);
+    });
+
+    document.addEventListener('change', function(e){
+      var t = e.target;
+      if (!t || !t.name) return;
+      var form = t.closest ? t.closest('form[data-form="expense"]') : null;
+      if (!form) return;
+      if (t.name === 'vatIncluded'){
+        var sw = t.closest('.switchrow');
+        var knob = sw ? sw.querySelector('.sw') : null;
+        if (knob) knob.className = 'sw' + (t.checked ? ' on' : '');
+      }
+      refreshExpenseForm(form);
     });
 
     document.addEventListener('change', function(e){

@@ -3,7 +3,8 @@
 // POST /api/schedule  : action=login | session | unlock-site | add-photo-tag |
 //                       create-site | update-site | delete-site | save-tasks | toggle-task |
 //                       save-payments | save-contracts | save-workorders | replace-file |
-//                       delete-photo-tag
+//                       delete-photo-tag | add-expense | update-expense | delete-expense | set-contract-total
+// 손익정산(finance: 계약 총액·지출 내역)은 관리자 응답에만 실린다 — 고객·시공자 응답에서는 통째로 빠진다.
 // replace-file 은 낙서(주석)를 합성해 새로 올린 파일 id로 기존 항목을 갈아끼우고, 그 이미지의 태그를 옮긴다.
 // add-photo-tag 는 관리자 토큰이 없어도 해당 현장의 동·호수 열람 토큰이 있으면 허용한다(고객 태그).
 
@@ -30,6 +31,10 @@ const LIMITS = {
   lobbyPin: 24,
   doorPin: 24,
   managerPhone: 30,
+  expenses: 300,
+  expenseCategory: 40,
+  expenseVendor: 40,
+  expenseMemo: 200,
   tagsPerFile: 30,
   tagText: 40,
   tagBy: 20,
@@ -42,6 +47,9 @@ const LIMITS = {
 
 const PAY_KEYS = ['deposit', 'interim', 'balance'];
 const MAX_AMOUNT = 999999999999;
+/* 증빙구분 — tax: 세금계산서(부가세 10%) · withholding: 원천징수 3.3% · simple: 간이영수증·현금 · card: 카드·기타 */
+const PROOF_TYPES = ['tax', 'withholding', 'simple', 'card'];
+const WITHHOLDING_RATE = 0.033;
 const CONTRACT_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 const WORK_ORDER_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 
@@ -158,6 +166,78 @@ function cleanPayments(raw) {
   const out = { showDatesToClient: o.showDatesToClient === true };
   for (const k of PAY_KEYS) out[k] = cleanPayItem(o[k]);
   return out;
+}
+
+/*
+ * 손익정산 — 현장별 계약 총액(수동 덮어쓰기)과 지출 내역. 관리자 전용 데이터다.
+ *
+ * 지출 한 건은 입력값(amountInput · proofType · vatIncluded)만 받고, 공급가·세액·실지급액은
+ * 서버가 다시 계산해 저장한다(화면 계산과 어긋난 값이 저장되지 않게).
+ *   tax          세금계산서·부가세: 공급가 입력 시 부가세 10%, 총액 입력(포함) 시 역산
+ *   withholding  원천징수 3.3%: 총 인건비(세전) 입력 → 원천세 3.3% · 실지급 96.7%
+ *   simple/card  간이영수증·현금 / 카드·기타: 입력 금액 그대로
+ * 손익 지출 기준은 supplyAmount(세전·총 인건비)다. 부가세·원천세는 별도로 쌓아
+ * 매입세액·신고·납부액을 따로 볼 수 있게 한다.
+ */
+function cleanExpenseAmount(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(Math.round(n), MAX_AMOUNT);
+}
+
+function computeExpense(proofType, amountInput, vatIncluded) {
+  const amount = cleanExpenseAmount(amountInput);
+  if (proofType === 'tax') {
+    if (vatIncluded === true) {
+      const total = amount;
+      const supply = Math.round(total / 1.1);
+      return { supplyAmount: supply, taxAmount: total - supply, netPaid: total };
+    }
+    const supply = amount;
+    return { supplyAmount: supply, taxAmount: Math.round(supply * 0.1), netPaid: supply + Math.round(supply * 0.1) };
+  }
+  if (proofType === 'withholding') {
+    const total = amount;
+    const tax = Math.round(total * WITHHOLDING_RATE);
+    return { supplyAmount: total, taxAmount: tax, netPaid: total - tax };
+  }
+  return { supplyAmount: amount, taxAmount: 0, netPaid: amount };
+}
+
+function cleanExpense(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const amountInput = cleanExpenseAmount(raw.amountInput);
+  if (!amountInput) return null;
+  const proofType = PROOF_TYPES.indexOf(raw.proofType) >= 0 ? raw.proofType : 'simple';
+  const vatIncluded = proofType === 'tax' && raw.vatIncluded === true;
+  const calc = computeExpense(proofType, amountInput, vatIncluded);
+  return {
+    id: cleanId(raw.id) || newId('exp'),
+    date: cleanDate(raw.date) || kstToday(),
+    category: cleanText(raw.category, LIMITS.expenseCategory),
+    vendor: cleanText(raw.vendor, LIMITS.expenseVendor),
+    proofType,
+    amountInput,
+    vatIncluded,
+    supplyAmount: calc.supplyAmount,
+    taxAmount: calc.taxAmount,
+    netPaid: calc.netPaid,
+    memo: cleanText(raw.memo, LIMITS.expenseMemo),
+    createdAt: typeof raw.createdAt === 'string' ? raw.createdAt.slice(0, 40) : nowIso(),
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt.slice(0, 40) : nowIso()
+  };
+}
+
+function cleanFinance(raw) {
+  const o = (raw && typeof raw === 'object') ? raw : {};
+  const arr = Array.isArray(o.expenses) ? o.expenses.slice(0, LIMITS.expenses) : [];
+  const expenses = [];
+  const seen = new Set();
+  for (const e of arr) {
+    const c = cleanExpense(e);
+    if (c && !seen.has(c.id)) { seen.add(c.id); expenses.push(c); }
+  }
+  return { contractTotal: cleanExpenseAmount(o.contractTotal), expenses };
 }
 
 function cleanContract(raw) {
@@ -436,6 +516,37 @@ function tagHitAllowed(key) {
 }
 
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+/*
+ * 손익정산 쓰기 — 태그·표시와 같은 write-verify-retry.
+ * 지출은 여러 기기에서 거의 동시에 추가될 수 있고, 상태를 통째로 다시 쓰는 구조라
+ * 쓴 뒤 다시 읽어 반영을 확인하고, 안 보이면 최신 상태에 다시 적용한다.
+ * mutateFn(site)는 실패 시 { status, error }를, 성공 시 null을 돌려준다.
+ * verifyFn(finance)은 저장본에 반영됐는지 확인한다.
+ */
+const FIN_WRITE_TRIES = 3;
+
+async function editFinance(siteId, mutateFn, verifyFn) {
+  let last = null;
+  for (let attempt = 0; attempt < FIN_WRITE_TRIES; attempt++) {
+    const doc = await readDoc();
+    const site = findSite(doc, siteId);
+    if (!site) return { status: 404, error: '현장을 찾지 못했습니다.' };
+    const fail = mutateFn(site);
+    if (fail) return fail;
+    site.finance = cleanFinance(site.finance);
+    site.sample = false;
+    site.updatedAt = nowIso();
+    await writeDoc(doc);
+    await sleep(150);
+    const check = await readDoc();
+    const cs = findSite(check, siteId);
+    const finance = (cs && cs.finance) || cleanFinance(null);
+    last = { status: 200, doc: check, finance };
+    if (verifyFn(finance)) return last;
+  }
+  return last;
+}
 
 /*
  * Blob list()는 방금 쓴 파일을 잠깐 늦게 보여준다. 상태를 통째로 다시 쓰는 구조라
@@ -739,6 +850,8 @@ function cleanSite(raw) {
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt.slice(0, 40) : nowIso(),
     payments: cleanPayments(raw.payments),
     contracts: cleanContractList(raw.contracts),
+    /* 손익정산 — 관리자 응답에만 실린다(고객·시공자 sanitize 에는 포함하지 않는다). */
+    finance: cleanFinance(raw.finance),
     tasks
   };
 }
@@ -1013,6 +1126,8 @@ function sanitizeSiteForClient(site, isEditor, siteTokens) {
     out.partnerKey = site.partnerKey || '';
     out.payments = site.payments || cleanPayments(null);
     out.contracts = site.contracts || [];
+    /* 계약 총액·지출 내역 — 관리자에게만. 고객·시공자 응답에는 이 키가 아예 없다. */
+    out.finance = site.finance || cleanFinance(null);
   } else if (clientPay) {
     /* 고객에게는 날짜·입금여부만. 금액(amount)·메모(memo)·계약서는 미포함. */
     out.payments = clientPay;
@@ -1423,6 +1538,107 @@ export default async function handler(req, res) {
     site.updatedAt = nowIso();
     await writeDoc(doc);
     return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  /* ================= 손익정산 (관리자 전용) ================= */
+
+  /* 지출 한 건 추가 — 금액이 없으면 거절. 같은 id가 이미 있으면 그것으로 성공 처리(재시도 안전). */
+  if (action === 'add-expense') {
+    const siteId = cleanId(body.siteId);
+    const expense = cleanExpense(body.expense || {});
+    if (!expense) return send(res, 400, { ok: false, error: '지출 금액을 입력해 주세요.' });
+    const expId = expense.id;
+    const result = await editFinance(siteId, function(site) {
+      const f = site.finance || cleanFinance(null);
+      if (f.expenses.some((x) => x.id === expId)) return null;
+      if (f.expenses.length >= LIMITS.expenses) {
+        return { status: 400, error: '지출 내역은 현장당 ' + LIMITS.expenses + '건까지 기록할 수 있습니다.' };
+      }
+      f.expenses.push(expense);
+      site.finance = f;
+      return null;
+    }, function(fin) { return fin.expenses.some((x) => x.id === expId); });
+    if (result.status !== 200) {
+      return send(res, result.status, { ok: false, error: result.error || '지출을 저장하지 못했습니다.' });
+    }
+    const out = publicDoc(result.doc, pin, true, null);
+    out.expense = result.finance.expenses.find((x) => x.id === expId) || null;
+    return send(res, 200, out);
+  }
+
+  if (action === 'update-expense') {
+    const siteId = cleanId(body.siteId);
+    const incoming = body.expense || {};
+    const expId = cleanId(incoming.id);
+    if (!expId) return send(res, 400, { ok: false, error: '수정할 지출 정보가 올바르지 않습니다.' });
+    const next = cleanExpense(incoming);
+    if (!next) return send(res, 400, { ok: false, error: '지출 금액을 입력해 주세요.' });
+    const result = await editFinance(siteId, function(site) {
+      const f = site.finance || cleanFinance(null);
+      const at = f.expenses.findIndex((x) => x.id === expId);
+      if (at < 0) return { status: 404, error: '지출 내역을 찾지 못했습니다.' };
+      next.id = expId;
+      next.createdAt = f.expenses[at].createdAt;
+      next.updatedAt = nowIso();
+      f.expenses[at] = next;
+      site.finance = f;
+      return null;
+    }, function(fin) {
+      const cur = fin.expenses.find((x) => x.id === expId);
+      return !!cur && cur.amountInput === next.amountInput && cur.proofType === next.proofType
+        && cur.supplyAmount === next.supplyAmount && cur.netPaid === next.netPaid;
+    });
+    if (result.status !== 200) {
+      return send(res, result.status, { ok: false, error: result.error || '지출을 수정하지 못했습니다.' });
+    }
+    const out = publicDoc(result.doc, pin, true, null);
+    out.expense = result.finance.expenses.find((x) => x.id === expId) || null;
+    return send(res, 200, out);
+  }
+
+  if (action === 'delete-expense') {
+    const siteId = cleanId(body.siteId);
+    const expId = cleanId(body.expenseId);
+    if (!expId) return send(res, 400, { ok: false, error: '지울 지출 정보가 올바르지 않습니다.' });
+    let found = false;
+    const result = await editFinance(siteId, function(site) {
+      const f = site.finance || cleanFinance(null);
+      const next = f.expenses.filter((x) => x.id !== expId);
+      if (next.length === f.expenses.length) return null;
+      found = true;
+      f.expenses = next;
+      site.finance = f;
+      return null;
+    }, function(fin) { return !fin.expenses.some((x) => x.id === expId); });
+    if (result.status !== 200) {
+      return send(res, result.status, { ok: false, error: result.error || '지출을 지우지 못했습니다.' });
+    }
+    if (!found && result.finance.expenses.some((x) => x.id === expId)) {
+      return send(res, 404, { ok: false, error: '지출 내역을 찾지 못했습니다.' });
+    }
+    const out = publicDoc(result.doc, pin, true, null);
+    out.expenseId = expId;
+    return send(res, 200, out);
+  }
+
+  /* 계약매출 덮어쓰기 — 0 이면 선금+중도금+잔금 합계를 쓰는 자동 모드로 돌아간다. */
+  if (action === 'set-contract-total') {
+    const siteId = cleanId(body.siteId);
+    if (!siteId) return send(res, 400, { ok: false, error: '현장 정보가 올바르지 않습니다.' });
+    const raw = body.contractTotal;
+    const total = (raw === '' || raw === null || raw === undefined) ? 0 : cleanExpenseAmount(raw);
+    const result = await editFinance(siteId, function(site) {
+      const f = site.finance || cleanFinance(null);
+      f.contractTotal = total;
+      site.finance = f;
+      return null;
+    }, function(fin) { return fin.contractTotal === total; });
+    if (result.status !== 200) {
+      return send(res, result.status, { ok: false, error: result.error || '계약 총액을 저장하지 못했습니다.' });
+    }
+    const out = publicDoc(result.doc, pin, true, null);
+    out.contractTotal = result.finance.contractTotal;
+    return send(res, 200, out);
   }
 
   if (action === 'save-contracts') {

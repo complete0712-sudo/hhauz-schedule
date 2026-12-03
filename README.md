@@ -59,6 +59,26 @@
 - **계약서 첨부**: PDF·사진을 최대 10개(파일당 4MB)까지 올리고 보기·내려받기·삭제할 수 있습니다.
   계약서 목록과 파일 열람은 모두 관리자 토큰이 있어야 하며, 고객 응답에는 포함되지 않습니다.
 
+## 손익정산 (관리자 전용)
+
+관리자(`/admin`)로 로그인하면 상단에 `📋 공정표` / `💰 손익정산` 탭이 생깁니다. 고객·시공자 화면에는 이 탭도, 손익 데이터도 없습니다.
+
+- **사업 전체**: 총 계약매출 · 총 지출(세전) · 총 순이익 · 평균 마진율(총 순이익 ÷ 총 계약매출).
+  부가세 매입 · 원천세 납부 · 부가세 포함 실지출도 함께 보여줍니다.
+- **현장별 손익**: 현장마다 매출·지출·순이익·마진율이 한 줄로 나오고, 누르면 아래 상세가 그 현장으로 바뀝니다.
+- **계약매출**: 기본은 선금+중도금+잔금 합계. `총 계약금액` 을 직접 넣으면 그 금액을 쓰고, 비우면(자동으로 되돌리기) 다시 합계 기준으로 돌아갑니다.
+- **지출 기록** — 날짜 · 증빙구분 · 공종/항목 · 업체/작업자 · 금액 · 메모. 증빙구분별로 자동 계산됩니다.
+  | 증빙구분 | 입력 | 자동 계산 |
+  |---|---|---|
+  | 세금계산서 | 공급가(세전) | 부가세 10% · 합계 = 공급가+부가세 |
+  | 세금계산서 + 부가세 포함 토글 | 총액 | 공급가 = 총액÷1.1 · 부가세 = 차액 (역산) |
+  | 원천징수 3.3% | 총 인건비(세전) | 원천세 3.3%(소득3%+지방0.3%) · 실지급 = 총액−원천세 |
+  | 간이영수증·현금 / 카드·기타 | 금액 | 입력 금액 그대로 |
+- **손익 지출 기준은 세전 금액**(공급가 · 총 인건비)입니다. 부가세 매입액과 원천세 납부액은 따로 합산해 신고·납부에 쓸 수 있고, 실지출(부가세 포함·원천세 차감 후)도 별도로 보입니다.
+- 지출은 추가·수정·삭제할 수 있고, `⬇ CSV(엑셀) 내려받기` 로 **UTF-8 BOM** CSV(엑셀에서 한글 안 깨짐)를 받습니다. 열: 날짜·증빙구분·공종/항목·업체/작업자·입력금액·부가세포함·공급가(세전)·부가세·원천세·실지출·메모 + 합계/계약매출/순이익 요약행.
+- 서버가 입력값에서 공급가·세액·실지급액을 다시 계산해 저장합니다(화면 계산과 어긋난 값은 저장되지 않음). 현장당 지출 300건까지.
+- 고객·시공자 응답에는 `finance` 키 자체가 없습니다(관리자 토큰이 있을 때만 내려갑니다).
+
 ## 작업지시서 · 이미지별 태그
 
 - **작업지시서**: 공정을 수정하면 `📋 작업지시서` 칸에서 사진·PDF를 공정당 20개(파일당 4MB)까지 올리고 보기·삭제할 수 있습니다.
@@ -107,7 +127,7 @@
 ## API
 
 - `GET /api/schedule` → `{ ok, rev, updatedAt, pinIsDefault, sites:[...] }`
-  - 관리자 토큰(Authorization: Bearer)이 있으면 `payments` 전체와 `contracts` 까지,
+  - 관리자 토큰(Authorization: Bearer)이 있으면 `payments` 전체와 `contracts`, `finance`(계약 총액·지출 내역) 까지,
     고객에게는 `payments.showDatesToClient` 가 켜진 경우 `{ deposit:{date,paid}, ... }` 만 내려갑니다(금액·메모 없음).
   - 관리자 응답의 현장에는 `partnerKey` 가 함께 오고, 열람이 풀린 현장에는 `lobbyPin`·`doorPin`·`managerPhone` 이 옵니다.
 - `GET /api/schedule?partner=1&site=<id>&k=<partnerKey>` → 시공자용 `{ ok, partner:true, rev, sites:[그 현장 하나] }`
@@ -125,6 +145,13 @@
   - `{"action":"toggle-task","token":"...","siteId":"site_...","taskId":"t_...","done":true}`
   - `{"action":"save-payments","token":"...","siteId":"site_...","payments":{deposit,interim,balance,showDatesToClient}}`
   - `{"action":"save-contracts","token":"...","siteId":"site_...","contracts":[{id,name,type,size,uploadedAt}]}`
+  - 손익정산 (`token` 필요, 매일 전화 정산 뒤 그대로 호출해도 되는 스키마)
+    - `{"action":"add-expense","token":"...","siteId":"site_...","expense":{"id":"exp_...","date":"2026-12-03","category":"목공","vendor":"○○목공","proofType":"tax|withholding|simple|card","amountInput":1000000,"vatIncluded":false,"memo":"3차 잔금"}}`
+      — `id` 는 생략 가능(서버 발급). `supplyAmount`·`taxAmount`·`netPaid` 는 서버가 계산해 응답의 `expense` 로 돌려줍니다.
+    - `{"action":"update-expense","token":"...","siteId":"site_...","expense":{"id":"exp_...", ...같은 필드}}` — 없는 id면 404
+    - `{"action":"delete-expense","token":"...","siteId":"site_...","expenseId":"exp_..."}`
+    - `{"action":"set-contract-total","token":"...","siteId":"site_...","contractTotal":45000000}` — `0` 또는 `""` 이면 선금+중도금+잔금 자동
+    - 지출 쓰기는 write-verify-retry(쓰고 다시 읽어 확인, 최대 3회)로 동시 입력에서도 잃지 않습니다.
   - `{"action":"save-workorders","token":"...","siteId":"site_...","taskId":"t_...","workOrders":[{id,name,type,size,uploadedAt}],"woPublic":true,"workOrderMemo":"여러 줄 메모"}`
     — `workOrderMemo`(최대 1,500자)는 보낸 경우에만 갱신되므로 파일 추가·삭제·공개 토글 때는 빠져도 유지됩니다.
   - `{"action":"replace-file","token":"...","siteId":"site_...","taskId":"t_...","kind":"photo|workorder","oldId":"...","newId":"...","file":{name,type,size,uploadedAt}}`
