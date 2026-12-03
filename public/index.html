@@ -332,6 +332,17 @@
   .task.done .check svg{opacity:1;transform:scale(1)}
   .check.view{cursor:default;pointer-events:none}
   .task-body{min-width:0;cursor:pointer}
+  .task,.task-body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  /* 공정 빠른 편집 — ↑↓·중간 추가·바로 삭제 */
+  .task-quick{grid-column:1/-1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-left:52px;margin-top:2px}
+  .tq{height:30px;min-width:30px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--sub);font-size:12px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:3px}
+  .tq:disabled{opacity:.32}
+  .tq.add{color:var(--bronze-ink);border-color:rgba(140,109,70,.32)}
+  .tq.del{color:var(--danger);border-color:rgba(162,69,47,.34)}
+  .tq.del.on{background:var(--danger);color:#fff;border-color:transparent}
+  .task.drag-on{opacity:.6;border-color:var(--bronze);box-shadow:0 10px 24px rgba(20,18,15,.18);transform:scale(1.01)}
+  .task.drop-on{border-color:var(--bronze);box-shadow:inset 0 0 0 2px var(--bronze)}
+  @media (max-width:520px){ .task-quick{padding-left:0} }
   .task-body.static{cursor:default}
   .task-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
   .order{font-size:11px;font-weight:800;color:var(--bronze);letter-spacing:.06em}
@@ -1745,6 +1756,7 @@
     zipBusy: false, zipResult: null, zipFromDelete: false,
     changeEdit: null, confirmDelChange: null,
     orderBusy: false, orderDirty: false, orderManual: false, siteFilter: 'all',
+    quickDel: null, taskDrag: null, suppressTaskClick: false,
     calMonth: null, calSel: null, calView: 'month', calSite: 'all', calZoom: false,
     inlineField: null,
     sign: null,
@@ -2680,10 +2692,10 @@
     el.hidden = false;
     el.innerHTML = '<button type="button" class="mtab' + (tab === 'schedule' ? ' on' : '') + '" role="tab"'
         + ' aria-selected="' + (tab === 'schedule' ? 'true' : 'false') + '" data-act="tab" data-tab="schedule">공정표</button>'
-      + '<button type="button" class="mtab' + (tab === 'finance' ? ' on' : '') + '" role="tab"'
-        + ' aria-selected="' + (tab === 'finance' ? 'true' : 'false') + '" data-act="tab" data-tab="finance">손익정산</button>'
       + '<button type="button" class="mtab' + (tab === 'agenda' ? ' on' : '') + '" role="tab"'
-        + ' aria-selected="' + (tab === 'agenda' ? 'true' : 'false') + '" data-act="tab" data-tab="agenda">전체일정</button>';
+        + ' aria-selected="' + (tab === 'agenda' ? 'true' : 'false') + '" data-act="tab" data-tab="agenda">전체일정</button>'
+      + '<button type="button" class="mtab' + (tab === 'finance' ? ' on' : '') + '" role="tab"'
+        + ' aria-selected="' + (tab === 'finance' ? 'true' : 'false') + '" data-act="tab" data-tab="finance">손익정산</button>';
   }
 
   function renderSync(){
@@ -2912,7 +2924,7 @@
     if (!orderPress) return;
     var p = orderPress;
     orderPress = null;
-    orderDrag = { el: p.el, container: p.el.parentNode, before: orderIdsOf(p.el.parentNode), moved: false };
+    orderDrag = { el: p.el, container: p.el.parentNode, before: orderIdsOf(p.el.parentNode), moved: false, touch: p.type === 'touch' };
     p.el.classList.add('drag-on');
     if (orderDrag.container) orderDrag.container.classList.add('dragging');
     document.body.classList.add('order-dragging');
@@ -2962,37 +2974,26 @@
   function orderDown(e){
     if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
     if (e.button != null && e.button !== 0) return;
+    /* 손가락은 touch 이벤트로 처리한다(pointercancel 에 끊기지 않게). */
+    if (e.pointerType === 'touch') return;
     var el = orderChip(e.target);
     if (!el || !el.parentNode) return;
     var id = el.getAttribute('data-id');
     if (!id) return;
     orderPressCancel();
-    orderPress = { el: el, x: e.clientX, y: e.clientY, type: e.pointerType || 'touch', timer: null };
+    orderPress = { el: el, x: e.clientX, y: e.clientY, type: 'mouse', timer: null };
     /* 데스크톱 마우스는 바로 끌 수 있게, 손가락은 350ms 꾹 누르면 시작 */
-    if (orderPress.type === 'mouse') return;
-    orderPress.timer = setTimeout(orderDragStart, ORDER_PRESS_MS);
   }
 
-  function orderMove(e){
-    if (!orderPress && !orderDrag) return;
-    if (!orderDrag){
-      var dx = Math.abs(e.clientX - orderPress.x), dy = Math.abs(e.clientY - orderPress.y);
-      if (orderPress.type === 'mouse'){
-        if (dx + dy < 5) return;
-        orderDragStart();
-      } else {
-        if (dx + dy > 8) orderPressCancel();   /* 꾹 누르기 전에 움직이면 그냥 스크롤 */
-        return;
-      }
-    }
+  function orderDragMoveTo(x, y, target){
     if (!orderDrag) return;
     orderDrag.moved = true;
-    var hit = orderChip(e.target);
+    var hit = orderChip(target);
     if (hit && hit !== orderDrag.el && hit.parentNode === orderDrag.container){
       var rect = hit.getBoundingClientRect ? hit.getBoundingClientRect() : null;
       var horizontal = orderDrag.container.id === 'chips';
       var sized = !!(rect && (rect.width || rect.height));
-      var past = !sized || (horizontal ? e.clientX > rect.left + rect.width / 2 : e.clientY > rect.top + rect.height / 2);
+      var past = !sized || (horizontal ? x > rect.left + rect.width / 2 : y > rect.top + rect.height / 2);
       if (past) orderDrag.container.insertBefore(orderDrag.el, hit.nextSibling);
       else orderDrag.container.insertBefore(orderDrag.el, hit);
     }
@@ -3000,13 +3001,59 @@
     if (box && box.id === 'chips'){
       var b = box.getBoundingClientRect ? box.getBoundingClientRect() : null;
       if (b && b.width){
-        if (e.clientX < b.left + 34) box.scrollLeft -= 10;
-        else if (e.clientX > b.right - 34) box.scrollLeft += 10;
+        if (x < b.left + 34) box.scrollLeft -= 10;
+        else if (x > b.right - 34) box.scrollLeft += 10;
       }
     }
   }
 
+  function orderMove(e){
+    if (!orderPress && !orderDrag) return;
+    if (!orderDrag){
+      if (!orderPress || orderPress.type !== 'mouse') return;
+      var dx = Math.abs(e.clientX - orderPress.x), dy = Math.abs(e.clientY - orderPress.y);
+      if (dx + dy < 5) return;
+      orderDragStart();
+    }
+    orderDragMoveTo(e.clientX, e.clientY, e.target);
+  }
+
+  /* 손가락 롱프레스 — touchstart/touchmove/touchend 로 직접 처리해
+     브라우저가 스크롤로 판단해 pointercancel 을 보내도 끊기지 않는다. */
+  function orderTouchStart(e){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+    var t = e.touches && e.touches[0];
+    if (!t) return;
+    var el = orderChip(e.target);
+    if (!el || !el.parentNode) return;
+    var id = el.getAttribute('data-id');
+    if (!id) return;
+    orderPressCancel();
+    orderPress = { el: el, x: t.clientX, y: t.clientY, type: 'touch', timer: null };
+    orderPress.timer = setTimeout(orderDragStart, ORDER_PRESS_MS);
+  }
+
+  function orderTouchMove(e){
+    if (!orderPress && !orderDrag) return;
+    var t = e.touches && e.touches[0];
+    if (!t) return;
+    if (orderPress && !orderDrag){
+      if (Math.abs(t.clientX - orderPress.x) > 12 || Math.abs(t.clientY - orderPress.y) > 12) orderPressCancel();
+      return;
+    }
+    if (orderDrag){
+      if (e.cancelable) e.preventDefault();
+      orderDragMoveTo(t.clientX, t.clientY, e.target);
+    }
+  }
+
+  function orderTouchEnd(){
+    if (orderDrag){ if (orderDragFinish()) suppressOrderClick(); return; }
+    orderPressCancel();
+  }
+
   function orderUp(){
+    if ((orderPress && orderPress.type === 'touch') || (orderDrag && orderDrag.touch)) return;
     if (orderDrag){
       if (orderDragFinish()) suppressOrderClick();
       return;
@@ -3015,6 +3062,7 @@
   }
 
   function orderCancel(){
+    if ((orderPress && orderPress.type === 'touch') || (orderDrag && orderDrag.touch)) return;
     if (orderDrag) orderDragCancel();
     else orderPressCancel();
   }
@@ -3097,6 +3145,12 @@
       +   trackHTML(site, t)
       + '</div>'
       + (state.canEdit ? '<button type="button" class="icon-btn sm" data-act="edit" data-id="' + esc(t.id) + '" aria-label="공정 수정">' + ICON_PENCIL + '</button>' : '<span></span>')
+      + (state.canEdit ? '<div class="task-quick">'
+        + '<button type="button" class="tq" data-act="task-up" data-id="' + esc(t.id) + '" aria-label="공정 위로 이동"' + (order === 0 ? ' disabled' : '') + '>↑</button>'
+        + '<button type="button" class="tq" data-act="task-down" data-id="' + esc(t.id) + '" aria-label="공정 아래로 이동"' + (order === total - 1 ? ' disabled' : '') + '>↓</button>'
+        + '<button type="button" class="tq add" data-act="task-insert" data-id="' + esc(t.id) + '">＋ 아래에 추가</button>'
+        + '<button type="button" class="tq del' + (state.quickDel === t.id ? ' on' : '') + '" data-act="task-del" data-id="' + esc(t.id) + '">' + (state.quickDel === t.id ? '정말 삭제?' : '삭제') + '</button>'
+        + '</div>' : '')
       + '</article>';
   }
 
@@ -8041,6 +8095,204 @@
     render();
   }
 
+  /* 공정 행에서 바로 ↑↓ — 편집기를 열지 않고 순서만 저장 */
+  async function moveTaskQuick(id, dir){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var tasks = loadTasks(site.id).slice();
+    var idx = findTask(tasks, id);
+    var to = idx + dir;
+    if (idx < 0 || to < 0 || to >= tasks.length) return;
+    var tmp = tasks[idx];
+    tasks[idx] = tasks[to];
+    tasks[to] = tmp;
+    var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks }, null);
+    if (!body) return;
+    state.quickDel = null;
+    render();
+    toast('공정 순서를 옮겼어요');
+  }
+
+  /* 공정 바로 아래에 새 공정을 끼워 넣고 편집기를 연다 */
+  async function insertTaskAfter(id){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var tasks = loadTasks(site.id).slice();
+    var idx = findTask(tasks, id);
+    if (idx < 0) idx = tasks.length - 1;
+    var src = tasks[idx] || {};
+    var base = toDate(src.start) ? src.start : todayStr();
+    var end = toDate(src.end) ? src.end : base;
+    var task = {
+      id: uid('t'), name: '새 공정', start: base, end: end,
+      assignee: '', memo: '', photos: [], workOrders: [], woPublic: true, tags: {},
+      done: false, doneAt: null
+    };
+    tasks.splice(idx + 1, 0, task);
+    var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks }, null);
+    if (!body) return;
+    state.editingTask = task.id;
+    state.focusEditor = true;
+    render();
+    toast('공정을 끼워 넣었어요 · 이름을 적어 주세요');
+  }
+
+  /* ================= 공정 순서 — 350ms 꾹 누른 뒤 드래그 ================= */
+  var TASK_PRESS_MS = 350;
+  var taskPress = null, taskPressTimer = null;
+
+  function clearTaskPress(){
+    if (taskPressTimer){ clearTimeout(taskPressTimer); taskPressTimer = null; }
+    taskPress = null;
+  }
+
+  function beginTaskDrag(card, id, touch){
+    if (!card || !id) return;
+    state.taskDrag = { id: id, touch: !!touch, overId: null, lastX: 0, lastY: 0 };
+    state.suppressTaskClick = true;
+    card.classList.add('drag-on');
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch(err){}
+    setTimeout(function(){ state.suppressTaskClick = false; }, 900);
+  }
+
+  function startTaskPress(e, touch){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE || state.editingTask) return;
+    var card = e.target && e.target.closest ? e.target.closest('#view .task') : null;
+    if (!card) return;
+    if (e.target.closest('button,a,input,textarea,select')) return;
+    var id = card.getAttribute('data-id');
+    if (!id) return;
+    var pt = touch ? ((e.touches && e.touches[0]) || null) : e;
+    if (!pt) return;
+    clearTaskPress();
+    taskPress = { id: id, card: card, x: pt.clientX, y: pt.clientY, touch: !!touch };
+    taskPressTimer = setTimeout(function(){
+      if (!taskPress) return;
+      var p = taskPress;
+      taskPressTimer = null;
+      taskPress = null;
+      beginTaskDrag(p.card, p.id, p.touch);
+    }, TASK_PRESS_MS);
+  }
+
+  function taskDragHighlight(x, y, target){
+    var cards = document.querySelectorAll('#view .task');
+    var over = null;
+    for (var i = 0; i < cards.length; i++){
+      var r = cards[i].getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom){ over = cards[i]; break; }
+    }
+    if (!over && target && target.closest) over = target.closest('#view .task');
+    for (var j = 0; j < cards.length; j++) cards[j].classList.toggle('drop-on', !!over && cards[j] === over);
+    if (state.taskDrag){
+      state.taskDrag.overId = over ? over.getAttribute('data-id') : null;
+      state.taskDrag.lastX = x;
+      state.taskDrag.lastY = y;
+    }
+  }
+
+  function finishTaskDrag(x, y){
+    var dragging = state.taskDrag;
+    clearTaskPress();
+    if (!dragging) return;
+    state.taskDrag = null;
+    var cards = document.querySelectorAll('#view .task');
+    for (var i = 0; i < cards.length; i++) cards[i].classList.remove('drag-on', 'drop-on');
+    var over = null;
+    try { over = document.elementFromPoint ? document.elementFromPoint(x, y) : null; } catch(err){ over = null; }
+    var target = over && over.closest ? over.closest('#view .task') : null;
+    if (!target && dragging.overId){
+      for (var k = 0; k < cards.length; k++){
+        if (cards[k].getAttribute('data-id') === dragging.overId){ target = cards[k]; break; }
+      }
+    }
+    if (!target) return;
+    var targetId = target.getAttribute('data-id');
+    if (!targetId || targetId === dragging.id) return;
+    var rect = target.getBoundingClientRect();
+    dropTaskAt(dragging.id, targetId, y < rect.top + rect.height / 2);
+  }
+
+  function taskPressDown(e){
+    if (e.pointerType === 'touch') return;   /* 손가락은 touch 이벤트로 */
+    startTaskPress(e, false);
+  }
+
+  function taskPressMove(e){
+    if (e.pointerType === 'touch') return;
+    if (!taskPress && !state.taskDrag) return;
+    if (taskPress && !state.taskDrag){
+      if (Math.abs(e.clientX - taskPress.x) > 12 || Math.abs(e.clientY - taskPress.y) > 12) clearTaskPress();
+      return;
+    }
+    if (!state.taskDrag) return;
+    if (e.cancelable) e.preventDefault();
+    taskDragHighlight(e.clientX, e.clientY, e.target);
+  }
+
+  function taskPressUp(e){
+    if (e.pointerType === 'touch') return;
+    if (state.taskDrag && state.taskDrag.touch) return;
+    if (!state.taskDrag){ clearTaskPress(); return; }
+    finishTaskDrag(e.clientX, e.clientY);
+  }
+
+  /* 손가락 — 같은 350ms 꾹 누르기, 12px까지는 손떨림으로 보아 넘긴다. */
+  function taskTouchStart(e){
+    startTaskPress(e, true);
+  }
+
+  function taskTouchMove(e){
+    var t = e.touches && e.touches[0];
+    if (!t) return;
+    if (taskPress && !state.taskDrag){
+      if (Math.abs(t.clientX - taskPress.x) > 12 || Math.abs(t.clientY - taskPress.y) > 12) clearTaskPress();
+      return;
+    }
+    if (state.taskDrag){
+      if (e.cancelable) e.preventDefault();
+      taskDragHighlight(t.clientX, t.clientY, e.target);
+    }
+  }
+
+  function taskTouchEnd(e){
+    if (state.taskDrag){
+      var t = (e.changedTouches && e.changedTouches[0]) || null;
+      var x = t ? t.clientX : state.taskDrag.lastX;
+      var y = t ? t.clientY : state.taskDrag.lastY;
+      finishTaskDrag(x, y);
+      return;
+    }
+    clearTaskPress();
+  }
+
+  function taskTouchCancel(){
+    if (state.taskDrag){
+      var cards = document.querySelectorAll('#view .task');
+      for (var i = 0; i < cards.length; i++) cards[i].classList.remove('drag-on', 'drop-on');
+      state.taskDrag = null;
+    }
+    clearTaskPress();
+  }
+
+  async function dropTaskAt(id, targetId, before){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var tasks = loadTasks(site.id).slice();
+    var from = findTask(tasks, id);
+    if (from < 0) return;
+    var moved = tasks.splice(from, 1)[0];
+    var to = findTask(tasks, targetId);
+    if (to < 0) to = tasks.length;
+    else if (!before) to = to + 1;
+    tasks.splice(to, 0, moved);
+    var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks }, null);
+    if (!body) return;
+    state.quickDel = null;
+    render();
+    toast('공정 순서를 옮겼어요');
+  }
+
   async function deleteTask(id){
     var site = currentSite();
     if (!site || !state.canEdit) return;
@@ -8102,6 +8354,8 @@
     state.currentId = id;
     state.subTab = 'tasks';
     state.inlineField = null;
+    state.quickDel = null;
+    state.taskDrag = null;
     state.editingTask = null;
     state.confirmDeleteTask = null;
     state.confirmDeleteSite = false;
@@ -9484,6 +9738,7 @@
       case 'toggle': toggleTask(id); break;
       case 'edit':
         if (!state.canEdit) break;
+        if (state.suppressTaskClick){ state.suppressTaskClick = false; break; }
         state.editingTask = id;
         state.confirmDeleteTask = null;
         state.confirmDeleteSite = false;
@@ -9499,6 +9754,14 @@
       case 'confirm-del-task': deleteTask(id); break;
       case 'move-up': moveTask(id, -1); break;
       case 'move-down': moveTask(id, 1); break;
+      case 'task-up': moveTaskQuick(id, -1); break;
+      case 'task-down': moveTaskQuick(id, 1); break;
+      case 'task-insert': insertTaskAfter(id); break;
+      case 'task-del':
+        if (!state.canEdit || !id) break;
+        if (state.quickDel === id){ state.quickDel = null; deleteTask(id); }
+        else { state.quickDel = id; render(); }
+        break;
       case 'add-task': addTask(); break;
       case 'filter': filterBy(el.getAttribute('data-filter')); break;
       case 'sort-date': sortTasks(); break;
@@ -9723,11 +9986,30 @@
       if (!orderBoxes[ob]) continue;
       orderBoxes[ob].addEventListener('pointerdown', orderDown);
       orderBoxes[ob].addEventListener('contextmenu', function(e){ if (orderPress || orderDrag) e.preventDefault(); });
+      orderBoxes[ob].addEventListener('touchstart', orderTouchStart, { passive: true });
+      orderBoxes[ob].addEventListener('touchmove', orderTouchMove, { passive: false });
+      orderBoxes[ob].addEventListener('touchend', orderTouchEnd);
+      orderBoxes[ob].addEventListener('touchcancel', orderTouchEnd);
     }
     document.addEventListener('pointermove', orderMove);
     document.addEventListener('pointerup', orderUp);
     document.addEventListener('pointercancel', orderCancel);
     document.addEventListener('touchmove', function(e){ if (orderDrag) e.preventDefault(); }, { passive: false });
+
+    /* 공정 순서 — 카드를 350ms 꾹 누른 뒤 끌어서 옮긴다 */
+    var viewBox = document.getElementById('view');
+    if (viewBox){
+      viewBox.addEventListener('pointerdown', taskPressDown);
+      viewBox.addEventListener('touchstart', taskTouchStart, { passive: true });
+      viewBox.addEventListener('touchmove', taskTouchMove, { passive: false });
+      viewBox.addEventListener('touchend', taskTouchEnd);
+      viewBox.addEventListener('touchcancel', taskTouchCancel);
+      viewBox.addEventListener('contextmenu', function(e){ if (state.taskDrag) e.preventDefault(); });
+    }
+    document.addEventListener('pointermove', taskPressMove, { passive: false });
+    document.addEventListener('pointerup', taskPressUp);
+    document.addEventListener('pointercancel', function(){ if (state.taskDrag && state.taskDrag.touch) return; clearTaskPress(); state.taskDrag = null; });
+    document.addEventListener('touchmove', function(e){ if (state.taskDrag && e.cancelable) e.preventDefault(); }, { passive: false });
 
     /* 작업지시서 메모 — 입력이 멈추면 자동 저장 */
     document.addEventListener('input', function(e){
