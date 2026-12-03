@@ -3,7 +3,7 @@
 단지별 인테리어 공정표를 **팀장은 실시간으로 수정**하고, **고객·협력업체는 링크로 보기만** 하는 웹앱입니다.
 피클 앱 없이 `https://hhauz-schedule.vercel.app` 주소로 열립니다.
 
-- 프런트: `public/index.html` (단일 HTML · 사진 글자용 Pretendard만 CDN, 없으면 기기 폰트로 폴백) · `public/admin.html` 은 같은 코드에서 파생
+- 프런트: `public/index.html` (단일 HTML · 사진 글자용 Pretendard만 CDN, 없으면 기기 폰트로 폴백) · `public/admin.html`·`public/partner.html` 은 같은 코드에서 파생
 - API: `api/schedule.js`, `api/photo.js` (Vercel Serverless Functions + Vercel Blob)
 - 저장소: Vercel Blob
   - `schedule/state.json` — 현장·공정·정산·계약서·작업지시서 목록과 이미지별 태그·표시(그림·글자) JSON (파일은 id만 들어가 가볍게 유지)
@@ -19,10 +19,35 @@
 | 보기 전용 (기본) | 주소 그대로 접속 (`/`) | 현장·공정·진행률 조회, 20초 자동 새로고침, 수동 새로고침, 관리자가 켠 경우 입금 예정일 확인 |
 | 팀장 편집 | `/admin` 또는 `?edit=1` → 4자리 PIN | 현장 추가·수정·삭제, 공정 완료 체크, 일정·순서·담당·메모 수정, 마감사진 첨부, **작업지시서 첨부·공개 설정**, **정산(선금·중도금·잔금) 관리, 계약서 첨부**, 이미지 태그 삭제 |
 | 고객 태그·표시 | 아파트명 + 동·호수로 연 현장 | 마감사진·작업지시서를 크게 보고 이미지마다 태그 남기기, **✏️ 그리기·T 텍스트로 그림·글자 남기기** |
+| 시공자용 (협력업체) | 관리자가 보낸 `/partner?site=<현장 id>&k=<키>` 링크 | **그 현장 하나만** 일정·작업지시서·현장사진 열람. 로그인·동호수 입력 없음, 수정·태그·그리기 없음 |
 
 편집 권한은 PIN으로 발급한 토큰(90일)을 브라우저 `localStorage`(`hhauz:edit-token`)에 보관합니다.
 `편집 중 · 나가기`를 누르면 토큰이 지워지고 보기 전용으로 돌아갑니다.
 보기 전용 화면에서는 체크·추가·수정·삭제 버튼이 아예 그려지지 않고, 서버도 토큰 없는 쓰기 요청을 401로 거부합니다.
+
+## 현장 공통정보 · 시공자용 화면
+
+### 현장 공통정보 (고객 · 시공자 공통)
+
+`새 현장` / `현장 수정` 모달에서 세 항목을 선택 입력으로 넣습니다.
+
+- `lobbyPin` 공동현관 비밀번호 · `doorPin` 세대현관 비밀번호 · `managerPhone` 담당자 연락처
+- 입력된 항목만 현장 상단 정보 카드에 줄로 나옵니다. 비밀번호 옆 `복사` 버튼은 클립보드 복사 + 토스트,
+  담당자 연락처는 탭하면 바로 전화(`tel:`)가 걸리고 복사 버튼도 함께 있습니다.
+- 고객·시공자·관리자 화면 모두 같은 카드를 쓰며, 동·호수가 잠긴 현장 응답에는 값이 아예 없습니다.
+
+### 시공자(협력업체) 전용 `/partner` — 완전 보기 전용
+
+- 관리자 화면 현장 헤더의 `👷 시공자용 링크 복사` 를 누르면 카톡 전달용 문구까지 함께 복사됩니다.
+  링크는 `/partner?site=<현장 id>&k=<partnerKey>` 이고, `partnerKey` 는 현장마다 서버가 자동 발급합니다
+  (이 기능 이전에 만든 현장도 관리자 화면을 열면 자동 백필).
+- 시공자는 로그인도 동·호수 입력도 없이 그 현장 **하나만** 봅니다. 키가 틀리면 403, 다른 현장은 응답에 없습니다.
+- 서버(`api/schedule.js`)가 시공자 응답에서 **완전히 빼는 것**: 계약서(`contracts`), 정산(`payments`),
+  동·호수 확인값(`viewPin`), 고객 태그(`by === '고객'`), 고객 그림·글자 주석(`by === '고객'`).
+- 서버가 내려주는 것: 공정 일정, 현장 공통정보 3종, 마감사진,
+  **작업지시서 파일·메모(고객 공개 토글과 무관하게 항상)**, 관리자 태그·관리자 마킹.
+- `/partner` 화면에는 그리기·텍스트·태그 입력 버튼, 정산·계약서 영역, 편집·삭제 버튼이 없습니다.
+- 카톡 썸네일은 `og-card-partner.png`(어두운 스튜디오 톤 · `협력업체용` / `HHAUZ · PARTNER`)로 따로 나갑니다.
 
 ## 정산 · 계약서 (관리자 전용)
 
@@ -82,12 +107,17 @@
 - `GET /api/schedule` → `{ ok, rev, updatedAt, pinIsDefault, sites:[...] }`
   - 팀장 토큰(Authorization: Bearer)이 있으면 `payments` 전체와 `contracts` 까지,
     고객에게는 `payments.showDatesToClient` 가 켜진 경우 `{ deposit:{date,paid}, ... }` 만 내려갑니다(금액·메모 없음).
+  - 팀장 응답의 현장에는 `partnerKey` 가 함께 오고, 열람이 풀린 현장에는 `lobbyPin`·`doorPin`·`managerPhone` 이 옵니다.
+- `GET /api/schedule?partner=1&site=<id>&k=<partnerKey>` → 시공자용 `{ ok, partner:true, rev, sites:[그 현장 하나] }`
+  - 키가 틀리거나 현장이 없으면 403. 계약서·정산·동호수·고객 태그/주석은 응답에 없습니다.
 - `POST /api/schedule`
   - `{"action":"login","pin":"****"}` → `{ ok, token }`
   - `{"action":"session","token":"..."}` → 토큰 유효성 확인
   - `{"action":"unlock-site","siteName":"...","pin":"101동 1204호"}` → 고객 열람 토큰
   - `{"action":"create-site","token":"...","site":{...},"tasks":[...]}`
-  - `{"action":"update-site","token":"...","site":{id,name,pyeong,start,end}}`
+  - `{"action":"update-site","token":"...","site":{id,name,pyeong,start,end,viewPin,clearViewPin,lobbyPin,doorPin,managerPhone}}`
+    — `lobbyPin`·`doorPin`·`managerPhone` 은 보낸 경우에만 바뀝니다(예전 화면이 값을 지우지 않게).
+  - `{"action":"partner-link","token":"...","siteId":"site_..."}` → `{ ok, siteId, partnerKey, siteName }` — 키가 없으면 발급해 저장
   - `{"action":"delete-site","token":"...","id":"site_..."}`
   - `{"action":"save-tasks","token":"...","siteId":"site_...","tasks":[...]}`
   - `{"action":"toggle-task","token":"...","siteId":"site_...","taskId":"t_...","done":true}`
@@ -123,8 +153,10 @@
 
 1. GitHub `complete0712-sudo/hhauz-schedule` `main` 에 푸시하면 Vercel이 자동으로 프로덕션 배포합니다.
    (자동 배포가 안 걸리면 Vercel 대시보드에서 `main` 브랜치로 직접 배포)
-2. `https://hhauz-schedule.vercel.app/` 은 고객용, `https://hhauz-schedule.vercel.app/admin` 은 관리자용입니다.
-3. `admin.html` 은 `index.html` 을 고친 뒤 `python3 scripts/make-admin.py` 로 다시 만들어 주세요(제목·OG 메타·`/admin` 로그인 한 줄만 다릅니다).
+2. `https://hhauz-schedule.vercel.app/` 은 고객용, `https://hhauz-schedule.vercel.app/admin` 은 관리자용,
+   `https://hhauz-schedule.vercel.app/partner?site=…&k=…` 은 시공자용입니다.
+3. `admin.html`·`partner.html` 은 `index.html` 을 고친 뒤 `python3 scripts/make-admin.py` 로 다시 만들어 주세요(제목·OG 메타·`/admin` 로그인 한 줄만 다릅니다).
+   `og-card-partner.png` 는 `python3 scripts/make-og-card.py` 로 함께 생성됩니다.
 4. 첫 조회 때 예시 현장 1개가 생성됩니다.
 
 ## 검색 노출 차단

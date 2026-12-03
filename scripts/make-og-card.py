@@ -2,8 +2,9 @@
 """하우즈 현장공정표 OG 카드(1200x630) 생성 스크립트.
 
 브랜드 톤: 크림/아이보리 바탕(#FAF8F5), 브론즈 포인트(#8C6D46), 얇은 선의 아치 심볼.
+시공자용은 어두운 스튜디오 톤 + 브론즈 라인.
 실행: python3 scripts/make-og-card.py
-결과: public/og-card.png, public/og-card-admin.png
+결과: public/og-card.png, public/og-card-admin.png, public/og-card-partner.png
 """
 import random
 from PIL import Image, ImageDraw, ImageFont
@@ -14,6 +15,8 @@ INK = (26, 24, 22)
 SUB = (111, 103, 96)
 FAINT = (154, 145, 136)
 BRONZE = (140, 109, 70)
+DARK = (23, 20, 16)
+BRONZE_LIGHT = (201, 165, 123)
 
 FONT_PATH = "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.otf"
 
@@ -41,6 +44,54 @@ def arch(d, cx, base_y, width, height, color, w=3):
     d.arc([cx - r, top_y - r, cx + r, top_y + r], 180, 360, fill=color, width=w)
     d.line([(cx - r, top_y), (cx - r, base_y)], fill=color, width=w)
     d.line([(cx + r, top_y), (cx + r, base_y)], fill=color, width=w)
+
+
+def make_partner_card(out_path):
+    """시공자용 — 어두운 스튜디오 톤, 상단 `협력업체용` 배지, 하단 HHAUZ · PARTNER."""
+    img = Image.new("RGB", (W, H), DARK)
+    d = ImageDraw.Draw(img)
+
+    # 아주 옅은 필름 그레인
+    random.seed(11)
+    px = img.load()
+    for _ in range(24000):
+        x = random.randrange(W)
+        y = random.randrange(H)
+        r, g, b = px[x, y]
+        n = random.choice((-2, -1, 1, 2))
+        px[x, y] = (max(0, min(255, r + n)), max(0, min(255, g + n)), max(0, min(255, b + n)))
+
+    # 오른쪽 아래 큰 아치 라인(브론즈, 옅게)
+    arch_color = (74, 60, 43)
+    arch(d, 952, 500, 330, 420, arch_color, w=3)
+    d.line([(742, 500), (1162, 500)], fill=arch_color, width=3)
+
+    left = 96
+    w_brand = text(d, (left, 132), "하우즈", font(30), BRONZE_LIGHT, spacing=9)
+
+    # 상단 배지 — 협력업체용 (브론즈 채움)
+    bx = left + w_brand + 14
+    by = 128
+    label = "협력업체용"
+    bw = 186
+    bh = 46
+    tw_b = d.textlength(label, font=font(24))
+    d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=23, fill=BRONZE)
+    text(d, (bx + (bw - tw_b) / 2, by + 5), label, font(24), (255, 253, 250), stroke=1)
+
+    text(d, (left - 3, 186), "현장공정표", font(104), CREAM, stroke=2, spacing=-1)
+
+    d.line([(left, 336), (left + 64, 336)], fill=BRONZE_LIGHT, width=3)
+    text(d, (left, 372), "현장 일정 · 작업지시서 · 현장사진", font(34), (206, 196, 181), spacing=-0.5)
+
+    d.line([(left, 512), (left + 1008, 512)], fill=(58, 51, 42), width=1)
+    text(d, (left, 540), "hhauz-schedule.vercel.app/partner", font(21), (140, 130, 116), spacing=1.2)
+    right_txt = "HHAUZ  ·  PARTNER"
+    tw = d.textlength(right_txt, font=font(18))
+    text(d, (left + 1008 - tw - len(right_txt) * 1.1, 542), right_txt, font(18), BRONZE_LIGHT, spacing=2.2)
+
+    img.save(out_path, "PNG", optimize=True)
+    print("saved", out_path, img.size)
 
 
 def make_card(out_path, is_admin=False):
@@ -102,6 +153,7 @@ def make_card(out_path, is_admin=False):
 def main():
     make_card("public/og-card.png", is_admin=False)
     make_card("public/og-card-admin.png", is_admin=True)
+    make_partner_card("public/og-card-partner.png")
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@
 // replace-file 은 낙서(주석)를 합성해 새로 올린 파일 id로 기존 항목을 갈아끼우고, 그 이미지의 태그를 옮긴다.
 // add-photo-tag 는 팀장 토큰이 없어도 해당 현장의 동·호수 열람 토큰이 있으면 허용한다(고객 태그).
 
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, timingSafeEqual, randomBytes } from 'node:crypto';
 import { put, list, del } from '@vercel/blob';
 
 /* 예전 단일 파일(schedule/state.json)도 같은 prefix로 읽혀 자동으로 이어진다. */
@@ -27,6 +27,9 @@ const LIMITS = {
   contracts: 10,
   workOrders: 20,
   workOrderMemo: 1500,
+  lobbyPin: 24,
+  doorPin: 24,
+  managerPhone: 30,
   tagsPerFile: 30,
   tagText: 40,
   tagBy: 20,
@@ -109,6 +112,29 @@ function cleanPhotoList(raw) {
 
 function newId(prefix) {
   return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+/*
+ * 시공자(협력업체) 전용 링크 키 — 현장마다 하나, 24자(혼동하기 쉬운 0·1·l·o 제외).
+ * 링크를 아는 사람만 그 현장 하나를 볼 수 있고, 다른 현장은 서버가 아예 내려주지 않는다.
+ */
+const PARTNER_KEY_RE = /^[a-z0-9]{16,64}$/;
+
+function newPartnerKey() {
+  const alphabet = 'abcdefghijkmnpqrstuvwxyz23456789';
+  const bytes = randomBytes(24);
+  let s = '';
+  for (let i = 0; i < 24; i++) s += alphabet[bytes[i] % alphabet.length];
+  return s;
+}
+
+/* 키가 없는 현장(이 기능 이전에 만든 현장)에 키를 채운다 — 채웠으면 true. */
+function ensurePartnerKeys(doc) {
+  let changed = false;
+  for (const s of doc.sites || []) {
+    if (!s.partnerKey) { s.partnerKey = newPartnerKey(); changed = true; }
+  }
+  return changed;
 }
 
 function cleanAmount(value) {
@@ -668,6 +694,12 @@ function cleanSite(raw) {
     start,
     end,
     viewPin: typeof raw.viewPin === 'string' ? cleanText(raw.viewPin, 20) : '',
+    /* 현장 공통정보 — 고객·협력업체 화면에 함께 보인다(모두 선택 입력). */
+    lobbyPin: cleanText(raw.lobbyPin, LIMITS.lobbyPin),
+    doorPin: cleanText(raw.doorPin, LIMITS.doorPin),
+    managerPhone: cleanText(raw.managerPhone, LIMITS.managerPhone),
+    /* 시공자 전용 링크 키 — 관리자만 받는다. 없으면 관리자 화면에서 백필한다. */
+    partnerKey: (typeof raw.partnerKey === 'string' && PARTNER_KEY_RE.test(raw.partnerKey)) ? raw.partnerKey : '',
     sample: raw.sample === true,
     createdAt: typeof raw.createdAt === 'string' ? raw.createdAt.slice(0, 40) : nowIso(),
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt.slice(0, 40) : nowIso(),
@@ -856,6 +888,55 @@ function tasksForClient(tasks) {
   });
 }
 
+/*
+ * 시공자(협력업체) 응답 — 그 현장 하나만, 보기 전용.
+ * 내려보내지 않는 것: 계약서·정산(선금/중도금/잔금)·동호수 확인값·고객 태그·고객 그림/글자.
+ * 내려보내는 것: 공정 일정·현장 공통정보(공동현관/세대현관 비번·담당자 연락처)·
+ *   마감사진·작업지시서(파일·메모, 고객 공개 여부와 무관)·관리자 태그·관리자 마킹.
+ * 고객이 남긴 태그·마킹은 서버에서 지우고 내보낸다(파트너는 남길 수도 없다 — 쓰기 토큰 없음).
+ */
+function onlyAdminEntries(map) {
+  const out = {};
+  if (!map || typeof map !== 'object' || Array.isArray(map)) return out;
+  for (const key of Object.keys(map)) {
+    const list = Array.isArray(map[key]) ? map[key].filter((x) => x && x.by === '관리자') : [];
+    if (list.length) out[key] = list;
+  }
+  return out;
+}
+
+function sanitizeSiteForPartner(site) {
+  const tasks = (site.tasks || []).map((t) => ({
+    id: t.id,
+    name: t.name,
+    start: t.start,
+    end: t.end,
+    assignee: t.assignee,
+    memo: t.memo,
+    photos: Array.isArray(t.photos) ? t.photos : [],
+    workOrders: Array.isArray(t.workOrders) ? t.workOrders : [],
+    workOrderMemo: typeof t.workOrderMemo === 'string' ? t.workOrderMemo : '',
+    tags: onlyAdminEntries(t.tags),
+    annotations: onlyAdminEntries(t.annotations),
+    done: t.done === true,
+    doneAt: t.doneAt || null
+  }));
+  return {
+    id: site.id,
+    name: site.name,
+    pyeong: site.pyeong,
+    start: site.start,
+    end: site.end,
+    lobbyPin: site.lobbyPin || '',
+    doorPin: site.doorPin || '',
+    managerPhone: site.managerPhone || '',
+    sample: site.sample,
+    createdAt: site.createdAt,
+    updatedAt: site.updatedAt,
+    tasks
+  };
+}
+
 function sanitizeSiteForClient(site, isEditor, siteTokens) {
   const hasPin = !!(site.viewPin && site.viewPin.length > 0);
   const unlocked = isEditor || !hasPin || (siteTokens && verifySiteToken(siteTokens[site.id], site.id));
@@ -883,14 +964,19 @@ function sanitizeSiteForClient(site, isEditor, siteTokens) {
     end: site.end,
     hasViewPin: hasPin,
     locked: false,
+    /* 현장 공통정보 — 열람이 풀린 화면(고객·관리자·시공자)에서만 보인다. */
+    lobbyPin: site.lobbyPin || '',
+    doorPin: site.doorPin || '',
+    managerPhone: site.managerPhone || '',
     sample: site.sample,
     createdAt: site.createdAt,
     updatedAt: site.updatedAt,
     tasks: isEditor ? site.tasks : tasksForClient(site.tasks)
   };
   if (isEditor) {
-    /* 동·호수, 정산 전체(금액·날짜·입금여부·메모), 계약서 목록은 팀장에게만. */
+    /* 동·호수, 정산 전체(금액·날짜·입금여부·메모), 계약서 목록, 시공자 링크 키는 팀장에게만. */
     out.viewPin = site.viewPin || '';
+    out.partnerKey = site.partnerKey || '';
     out.payments = site.payments || cleanPayments(null);
     out.contracts = site.contracts || [];
   } else if (clientPay) {
@@ -954,13 +1040,49 @@ function readAuthHeaders(req) {
   return { isEditor, siteTokens };
 }
 
+function readQuery(req) {
+  if (req.query && typeof req.query === 'object') return req.query;
+  const out = {};
+  try {
+    const u = new URL('http://x' + (req.url || '/'));
+    u.searchParams.forEach((v, k) => { out[k] = v; });
+  } catch (e) {}
+  return out;
+}
+
 export default async function handler(req, res) {
   const pin = pinConfig();
 
   if (req.method === 'GET') {
     try {
+      /*
+       * 시공자 전용 링크 — 로그인도 동·호수 입력도 없이, 키가 맞는 현장 하나만.
+       * 다른 현장 목록·계약서·정산·고객 내역은 이 응답에 존재하지 않는다.
+       */
+      const q = readQuery(req);
+      if (q && (q.partner !== undefined || q.s !== undefined)) {
+        const doc = await readDoc();
+        const siteId = cleanId(q.site || q.partner || q.s);
+        const key = typeof q.k === 'string' ? q.k.trim().toLowerCase() : '';
+        const site = siteId ? findSite(doc, siteId) : null;
+        if (!site || !site.partnerKey || !PARTNER_KEY_RE.test(key) || !safeEqual(site.partnerKey, key)) {
+          return send(res, 403, { ok: false, error: '링크가 올바르지 않습니다. 담당자에게 새 링크를 받아 주세요.' });
+        }
+        return send(res, 200, {
+          ok: true,
+          partner: true,
+          rev: doc.rev,
+          updatedAt: doc.updatedAt,
+          sites: [sanitizeSiteForPartner(site)]
+        });
+      }
+
       const doc = await readDoc();
       const { isEditor, siteTokens } = readAuthHeaders(req);
+      /* 관리자 화면용: 시공자 링크 키가 없는 기존 현장에 한 번만 자동 발급해 저장한다. */
+      if (isEditor && ensurePartnerKeys(doc)) {
+        try { await writeDoc(doc); } catch (e) {}
+      }
       return send(res, 200, publicDoc(doc, pin, isEditor, siteTokens));
     } catch (e) {
       return send(res, 500, { ok: false, error: '저장소를 불러오지 못했습니다: ' + (e && e.message ? e.message : 'unknown') });
@@ -1183,6 +1305,7 @@ export default async function handler(req, res) {
     if (!site) return send(res, 400, { ok: false, error: '단지명을 입력해 주세요.' });
     if (!site.tasks.length) site.tasks = buildTasks(site.start, site.end);
     if (findSite(doc, site.id)) site.id = newId('site');
+    if (!site.partnerKey) site.partnerKey = newPartnerKey();
     doc.sites.push(site);
     await writeDoc(doc);
     await pruneFiles(beforeFiles, doc);
@@ -1209,9 +1332,26 @@ export default async function handler(req, res) {
     }
     site.sample = false;
     site.updatedAt = nowIso();
+    /* 공통정보 3종 — 보낸 경우에만 갱신한다(예전 화면의 저장이 값을 지우지 않게). */
+    if (typeof incoming.lobbyPin === 'string') site.lobbyPin = cleanText(incoming.lobbyPin, LIMITS.lobbyPin);
+    if (typeof incoming.doorPin === 'string') site.doorPin = cleanText(incoming.doorPin, LIMITS.doorPin);
+    if (typeof incoming.managerPhone === 'string') site.managerPhone = cleanText(incoming.managerPhone, LIMITS.managerPhone);
+    if (!site.partnerKey) site.partnerKey = newPartnerKey();
     await writeDoc(doc);
     await pruneFiles(beforeFiles, doc);
     return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  /* 관리자 화면의 `시공자용 링크 복사` — 키가 없으면 이때 발급해 저장하고 돌려준다. */
+  if (action === 'partner-link') {
+    const site = findSite(doc, cleanId(body.siteId));
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    if (!site.partnerKey) {
+      site.partnerKey = newPartnerKey();
+      site.updatedAt = nowIso();
+      await writeDoc(doc);
+    }
+    return send(res, 200, { ok: true, siteId: site.id, partnerKey: site.partnerKey, siteName: site.name });
   }
 
   if (action === 'save-payments') {

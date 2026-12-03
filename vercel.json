@@ -16,6 +16,14 @@
     {
       "source": "/admin",
       "destination": "/admin.html"
+    },
+    {
+      "source": "/partner",
+      "destination": "/partner.html"
+    },
+    {
+      "source": "/partner/",
+      "destination": "/partner.html"
     }
   ],
   "functions": {
