@@ -2017,7 +2017,8 @@ async function handle(req, res) {
       donePhotos: [],
       status: 'received',
       memo: '',
-      partnerVisible: false,
+      /* 하자 접수는 기본으로 시공자 화면에도 보인다(관리자가 건별로 끌 수 있다). */
+      partnerVisible: body.partnerVisible === false ? false : true,
       createdAt: nowIso(),
       updatedAt: nowIso(),
       doneAt: null

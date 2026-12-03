@@ -197,7 +197,7 @@
   .siteinfo .si-row.addr .si-v{grid-column:1/-1;grid-row:2;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.45;font-size:14px;font-weight:800;color:var(--ink)}
   .siteinfo .si-row.addr .si-v.si-empty{grid-column:2;grid-row:1;align-self:center;font-size:12.5px;font-weight:650;color:var(--faint)}
   .siteinfo .si-acts{justify-self:end;display:flex;gap:6px}
-  .siteinfo .si-map{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);font-size:11.5px;font-weight:750;color:var(--bronze-ink);text-decoration:none;display:inline-flex;align-items:center}
+  .siteinfo .si-form-mgr .si-in + .si-in{margin-top:6px}
   /* 공통정보 항목별 바로 수정 — 주소·공동비번·세대비번만 그 자리에서 고친다. */
   .siteinfo .si-row.si-edit{align-items:start;row-gap:6px}
   .siteinfo .si-row.si-edit > .si-k{grid-column:1;grid-row:1;padding-top:8px}
@@ -290,6 +290,8 @@
   .as-tag.wish{background:var(--card);border:1px solid var(--line-strong);color:var(--ink)}
   .as-tag.tel{background:var(--card);border:1px solid var(--bronze);color:var(--bronze-ink);text-decoration:none}
   .as-tag.share{background:var(--sage-soft);color:var(--sage)}
+  /* 하자 카드 상단 — 어느 공정의 하자인지 한눈에 */
+  .as-proc{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:7px;background:var(--bronze);color:var(--on-strong);font-size:11.5px;font-weight:850;letter-spacing:-.01em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .field select{width:100%;height:42px;padding:0 12px;border-radius:11px;background:var(--bg);border:1px solid var(--line);outline:none;font-size:16px;font-weight:650;color:var(--ink);appearance:none;
     background-image:linear-gradient(45deg,transparent 50%,var(--faint) 50%),linear-gradient(135deg,var(--faint) 50%,transparent 50%);background-position:calc(100% - 17px) 18px,calc(100% - 12px) 18px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
   .field select:focus{border-color:var(--bronze);background-color:var(--card)}
@@ -345,7 +347,7 @@
   .tq.add{color:var(--bronze-ink);border-color:rgba(140,109,70,.32)}
   .tq.del{color:var(--danger);border-color:rgba(162,69,47,.34)}
   .tq.del.on{background:var(--danger);color:#fff;border-color:transparent}
-  /* 공정 행 편집 버튼 줄 — 수정·삭제·파트너·아래에 공정 추가·위치 이동 */
+  /* 공정 행 편집 버튼 줄 — 공정수정·시공담당자정보·마감사진·아래에 공정 추가·위치 이동·삭제(맨 오른쪽) */
   .task-acts{grid-column:1/-1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
   .task-acts .grow{flex:1 1 8px;min-width:0}
   .task-acts .tq{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--sub);font-size:11.5px;font-weight:750;white-space:nowrap;letter-spacing:-.01em;line-height:1}
@@ -355,13 +357,15 @@
   .task-acts .tq.add{color:var(--bronze-ink);border-color:rgba(140,109,70,.30);background:var(--card)}
   .task-acts .tq.partner{color:var(--bronze-ink);border-color:rgba(140,109,70,.30);background:var(--card)}
   .task-acts .tq.partner.on{background:var(--bronze-soft);border-color:transparent}
-  .task-acts .tq.del{color:var(--danger);border-color:rgba(162,69,47,.28);background:var(--card)}
+  .task-acts .tq.photos{color:var(--bronze-ink);border-color:rgba(140,109,70,.30);background:var(--card)}
+  .task-acts .tq.photos.has{background:var(--bronze-soft);border-color:transparent}
+  .task-acts .tq.del{color:var(--danger);border-color:rgba(162,69,47,.28);background:var(--card);margin-left:auto}
   .task-acts .tq.del.on{background:var(--danger);color:#fff;border-color:transparent}
-  .task-acts .tq-move{display:inline-flex;align-items:center;gap:3px;margin-left:auto;height:30px;padding:0 3px 0 10px;border-radius:999px;background:var(--bg-2)}
+  .task-acts .tq-move{display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 3px 0 10px;border-radius:999px;background:var(--bg-2)}
   .task-acts .tq-lbl{font-size:10.5px;font-weight:800;color:var(--faint);white-space:nowrap;letter-spacing:-.01em;padding-right:1px}
   .task-acts .tq.ar{width:24px;height:24px;min-width:24px;padding:0;font-size:12px;font-weight:800;color:var(--sub);background:var(--card);border-color:transparent}
   .task-acts .tq.ar:active{background:var(--line)}
-  /* 파트너 패널(관리자 전용) */
+  /* 시공담당자정보 · 마감사진 패널(관리자 전용) */
   .pv-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
   .pv-head h2{font-size:18px;font-weight:800;letter-spacing:-.03em;margin:0;flex:none}
   .pv-task{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:750;color:var(--bronze-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -371,9 +375,26 @@
   #partnerBody .womemo-field{margin-top:14px}
   #partnerBody .wos-tip{display:block;margin-top:6px}
   #partnerBody .doclist{margin-top:8px}
+  #photoBody .photos-label{margin-top:2px}
+  #photoBody .photos{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  #photoBody .photo{aspect-ratio:1/1}
+  #photoBody .wos-empty{margin-top:10px}
+  #photoBody .sheet-actions{margin-top:16px}
   .task.drag-on{opacity:.6;border-color:var(--bronze);box-shadow:0 10px 24px rgba(20,18,15,.18);transform:scale(1.01)}
   .task.drop-on{border-color:var(--bronze);box-shadow:inset 0 0 0 2px var(--bronze)}
-  @media (max-width:520px){ .task-quick{padding-left:0} }
+  /* 폰 폭 — 3칸 격자로 정갈하게: 윗줄 공정수정·시공담당자정보·마감사진,
+     아랫줄 공정 추가·공정 위치 ↑↓·삭제(맨 오른쪽). */
+  @media (max-width:520px){
+    .task-quick{padding-left:0}
+    .task-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:center}
+    .task-acts .tq{width:100%;min-width:0;padding:0 4px;font-size:10px;letter-spacing:-.02em}
+    .task-acts .tq.edit,.task-acts .tq.partner,.task-acts .tq.photos{overflow:hidden;text-overflow:ellipsis}
+    .task-acts .tq.add{grid-column:1;justify-self:stretch}
+    .task-acts .tq-move{grid-column:2;justify-self:stretch;display:flex;justify-content:center;height:30px;padding:0 2px;margin:0}
+    .task-acts .tq-lbl{display:none}
+    .task-acts .tq.ar{width:24px;min-width:24px;height:24px;font-size:11px}
+    .task-acts .tq.del{grid-column:3;justify-self:end;width:auto;min-width:46px;padding:0 10px;margin-left:0}
+  }
   .task-body.static{cursor:default}
   .task-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
   .order{font-size:11px;font-weight:800;color:var(--bronze);letter-spacing:.06em}
@@ -494,8 +515,11 @@
     .head-actions,.share-row,.sharebtn,.siteinfo .si-copy,.siteinfo .si-copyall,.siteinfo .si-acts,.siteinfo .si-form,.task-acts,
     .cal-nav,.cal-today,.cal-seg,.cal-zoom,.az-bar,.ag-filters,.dl-head .cnt,.toast,.overlay,
     .addcard,.icon-btn,.btn,.linkbtn,.jump,.stat .icon{display:none!important}
-    .app{display:block!important;min-height:0!important}
+    .app{display:block!important;min-height:0!important;max-width:none!important;border:0!important}
     .main,.content{display:block!important;max-width:none!important;padding:0!important;margin:0!important}
+    html[data-view="mobile"] .app,html[data-view="mobile"] .content{max-width:none!important;width:auto!important;border:0!important}
+    body.print-agenda .agenda{padding:0!important;max-width:none!important}
+    body.print-agenda .cal-grid{width:100%!important}
     .agenda{display:block!important;gap:0!important}
     .agenda.zoomed{position:static!important;overflow:visible!important;max-width:none!important;width:auto!important;padding:0!important;background:#fff!important}
     .agenda.zoomed .ag-brief,.agenda.zoomed .daylist{display:none!important}
@@ -524,6 +548,19 @@
     .zc-meta a{color:#333!important;font-weight:700!important}
     .zc-ev .badge{font-size:6.3pt!important;padding:0 3px!important;border:1px solid #ddd!important;background:#fff!important;color:#333!important}
     .head,.siteinfo,.daylist,.fincard,.bc,.task,.revbox,.dl-row,.stat{box-shadow:none!important;break-inside:avoid;background:#fff!important}
+    /* 전체일정 인쇄 — 고른 현장과 달력만 남기고 브리핑·필터·버튼·선택 날짜 목록은 숨긴다. */
+    body.print-agenda .ag-head,
+    body.print-agenda .ag-brief,
+    body.print-agenda .ag-filters,
+    body.print-agenda .ag-sitechips,
+    body.print-agenda .daylist,
+    body.print-agenda .ag-print-head{display:none!important}
+    body.print-agenda .ag-print-head{display:flex!important;justify-content:space-between;align-items:baseline;margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid #bbb}
+    body.print-agenda .ag-print-head b{font-size:15pt;font-weight:850;color:#111}
+    body.print-agenda .ag-print-head span{font-size:10pt;font-weight:700;color:#444}
+    body.print-agenda .agenda{display:block!important;gap:0!important}
+    body.print-agenda .cal{border:0!important;box-shadow:none!important}
+    body.print-agenda .cal-d,body.print-agenda .cal-d.zc{min-height:34mm!important;max-height:none!important}
     .tasks{grid-template-columns:repeat(2,minmax(0,1fr))!important}
     .siteinfo{border-color:#ddd!important}
     .siteinfo .si-k{font-size:8pt!important;color:#555!important}
@@ -574,6 +611,33 @@
   .foot-tools .linkbtn:hover{border-color:var(--line-strong);color:var(--ink)}
   .foot-tools .linkbtn.set{font-weight:850;color:var(--bronze-ink)}
   .foot-tools .gear{font-size:12px;margin-right:3px}
+  /* PDF로 저장 — 캡처하는 동안에는 화면 도구를 잠시 감춘다. */
+  body.pdf-export .task-acts,
+  body.pdf-export .siteinfo .si-acts,
+  body.pdf-export .siteinfo .si-foot,
+  body.pdf-export .head-actions,
+  body.pdf-export .foot-tools,
+  body.pdf-export .foot,
+  body.pdf-export .modetabs,
+  body.pdf-export .syncbar,
+  body.pdf-export .notice,
+  body.pdf-export .as-tools,
+  body.pdf-export .asvis,
+  body.pdf-export .chg-acts,
+  body.pdf-export .addcard,
+  body.pdf-export .btn,
+  body.pdf-export .icon-btn{display:none!important}
+  body.pdf-export .ag-head,
+  body.pdf-export .ag-brief,
+  body.pdf-export .ag-filters,
+  body.pdf-export .ag-sitechips,
+  body.pdf-export .az-bar,
+  body.pdf-export .daylist{display:none!important}
+  body.pdf-export .ag-print-head{display:flex!important;justify-content:space-between;align-items:baseline;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line-strong)}
+  body.pdf-export .ag-print-head b{font-size:20px;font-weight:850;letter-spacing:-.03em}
+  body.pdf-export .ag-print-head span{font-size:13px;font-weight:750;color:var(--sub)}
+  body.pdf-export .cal{border:0!important;box-shadow:none!important}
+  body.pdf-export .cal-d,body.pdf-export .cal-d.zc{min-height:120px!important}
   /* 설정 시트 — 보기 방식 · 백업을 한 곳에 */
   .set-sheet{width:100%;max-width:430px;padding:16px 16px 18px;border-radius:20px 20px 0 0}
   @media (min-width:700px){.set-sheet{border-radius:18px}}
@@ -1163,6 +1227,15 @@
   .ag-head p{font-size:11.5px;color:var(--sub);margin-top:2px;line-height:1.5}
   .ag-filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
   .ag-sitesel{margin-left:auto;max-width:58vw;height:31px;padding:0 9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12px;font-weight:700}
+  /* 전체일정 — 현장 한 곳만 골라 보는 칩 줄(가로 스크롤) */
+  .ag-sitechips{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:1px 0 3px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .ag-sitechips::-webkit-scrollbar{display:none}
+  .ag-sitechip{flex:0 0 auto;height:30px;max-width:190px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:12px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+  .ag-sitechip.on{background:var(--bronze);border-color:transparent;color:var(--on-strong)}
+  .ag-sitechip .n{font-style:normal;font-weight:800;color:var(--faint);margin-left:4px;font-size:10.5px}
+  .ag-sitechip.on .n{color:rgba(255,255,255,.75)}
+  .ag-print-head{display:none}
+  @media (min-width:900px){ .ag-sitechips{flex-wrap:wrap;overflow:visible} }
   .ag-brief{display:grid;gap:8px}
   @media (min-width:760px){ .ag-brief{grid-template-columns:repeat(2,minmax(0,1fr))} }
   .bc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px;box-shadow:var(--shadow);min-width:0}
@@ -1399,6 +1472,7 @@
       <div class="side-tools" id="sideTools"></div>
       <div class="utilrow">
         <button type="button" class="utilbtn" data-act="print">인쇄</button>
+        <button type="button" class="utilbtn" data-act="pdf-save">PDF 저장</button>
         <button type="button" class="utilbtn" data-act="settings-open" aria-label="설정 열기">⚙ 설정</button>
       </div>
       <p id="sideNote">공유 링크는 보기 전용입니다. 사진 위에는 그림·글자를 남길 수 있어요.</p>
@@ -1549,17 +1623,31 @@
   </div>
 </div>
 
-<!-- 파트너 — 공정별 업체명·직책·연락처·작업지시서 (관리자 전용) -->
+<!-- 시공담당자정보 — 공정별 업체명·직책·연락처·작업지시서 (관리자 전용) -->
 <div class="overlay" id="partnerOverlay" hidden>
   <div class="sheet partner-sheet" role="dialog" aria-modal="true" aria-labelledby="partnerTitle">
     <div class="grab"></div>
     <div class="pv-head">
-      <h2 id="partnerTitle">파트너</h2>
+      <h2 id="partnerTitle">시공담당자정보</h2>
       <span class="pv-task" id="partnerTaskName"></span>
-      <button type="button" class="pv-close" data-act="close-partner" aria-label="파트너 닫기">✕</button>
+      <button type="button" class="pv-close" data-act="close-partner" aria-label="시공담당자정보 닫기">✕</button>
     </div>
     <p class="pv-sub">업체명·직책·연락처·작업지시서는 <b>관리자 화면에서만</b> 보여요.</p>
     <div id="partnerBody"></div>
+  </div>
+</div>
+
+<!-- 마감사진 — 공정별 사진 첨부·삭제 (관리자 전용) -->
+<div class="overlay" id="photoOverlay" hidden>
+  <div class="sheet photo-sheet" role="dialog" aria-modal="true" aria-labelledby="photoTitle">
+    <div class="grab"></div>
+    <div class="pv-head">
+      <h2 id="photoTitle">마감사진</h2>
+      <span class="pv-task" id="photoTaskName"></span>
+      <button type="button" class="pv-close" data-act="close-photos" aria-label="마감사진 닫기">✕</button>
+    </div>
+    <p class="pv-sub">첨부한 사진은 <b>고객·시공자 화면에 바로</b> 보여요 · 공정당 20장까지</p>
+    <div id="photoBody"></div>
   </div>
 </div>
 
@@ -1829,7 +1917,7 @@
     zipBusy: false, zipResult: null, zipFromDelete: false,
     changeEdit: null, confirmDelChange: null,
     orderBusy: false, orderDirty: false, orderManual: false, siteFilter: 'all',
-    quickDel: null, partnerTask: null, taskDrag: null, suppressTaskClick: false,
+    quickDel: null, partnerTask: null, photoTask: null, taskDrag: null, suppressTaskClick: false, pdfBusy: false,
     calMonth: null, calSel: null, calView: 'month', calSite: 'all', calZoom: false,
     inlineField: null,
     sign: null,
@@ -2112,6 +2200,8 @@
         start: s.start || '', end: s.end || '', sample: s.sample === true,
         hasViewPin: s.hasViewPin === true, locked: s.locked === true,
         viewPin: typeof s.viewPin === 'string' ? s.viewPin : '',
+        /* 동·호수 — 고객·시공자 응답은 viewPin 대신 unit 으로 내려온다. */
+        unit: typeof s.unit === 'string' ? s.unit : '',
         address: typeof s.address === 'string' ? s.address : '',
         lobbyPin: typeof s.lobbyPin === 'string' ? s.lobbyPin : '',
         doorPin: typeof s.doorPin === 'string' ? s.doorPin : '',
@@ -2694,6 +2784,8 @@
   function render(){
     syncBrandTitle();
     if (PARTNER_MODE) document.body.classList.add('partner-mode');
+    /* 전체일정 탭에서는 인쇄·PDF 때 달력만 남긴다. */
+    document.body.classList.toggle('print-agenda', state.tab === 'agenda' && !PARTNER_MODE);
     ensureSiteOrder();
     renderTools();
     renderSidebar();
@@ -2705,6 +2797,7 @@
     renderView();
     renderSync();
     syncPartnerPanel();
+    syncPhotoPanel();
     renderNotice();
     decorateThumbAnnots();
     var bar = document.getElementById('bottombar');
@@ -3193,6 +3286,7 @@
     if (state.canEdit && state.editingTask === t.id) return editorHTML(t, order, total);
 
     var stt = taskStatus(t);
+    var pcount = Array.isArray(t.photos) ? t.photos.length : 0;
     var meta = fmtShort(t.start) + ' – ' + fmtShort(t.end) + ' · ' + durDays(t.start, t.end) + '일';
     if (t.assignee) meta += ' · <b>' + esc(t.assignee) + '</b>';
     var worker = '';
@@ -3217,20 +3311,21 @@
       +   trackHTML(site, t)
       + '</div>'
       + (state.canEdit ? '<div class="task-acts">'
-        + '<button type="button" class="tq edit" data-act="edit" data-id="' + esc(t.id) + '" aria-label="공정 수정" title="공정 수정">' + ICON_PENCIL + '<span>수정</span></button>'
-        + '<button type="button" class="tq del' + (state.quickDel === t.id ? ' on' : '') + '" data-act="task-del" data-id="' + esc(t.id) + '" aria-label="공정 삭제" title="공정 삭제">' + (state.quickDel === t.id ? '정말 삭제?' : '삭제') + '</button>'
-        + '<button type="button" class="tq partner' + (partnerInfoExists(t) ? ' on' : '') + '" data-act="partner" data-id="' + esc(t.id) + '" aria-label="파트너 정보" title="파트너 · 업체명·직책·연락처·작업지시서">파트너</button>'
+        + '<button type="button" class="tq edit" data-act="edit" data-id="' + esc(t.id) + '" aria-label="공정수정" title="공정수정 · 공정명·시작일·종료일">' + ICON_PENCIL + '<span>공정수정</span></button>'
+        + '<button type="button" class="tq partner' + (partnerInfoExists(t) ? ' on' : '') + '" data-act="partner" data-id="' + esc(t.id) + '" aria-label="시공담당자정보" title="시공담당자정보 · 업체명·직책·연락처·작업지시서">시공담당자정보</button>'
+        + '<button type="button" class="tq photos' + (pcount ? ' has' : '') + '" data-act="photos" data-id="' + esc(t.id) + '" aria-label="마감사진" title="마감사진 · 첨부·삭제">마감사진' + (pcount ? ' (' + pcount + ')' : '') + '</button>'
         + '<button type="button" class="tq add" data-act="task-insert" data-id="' + esc(t.id) + '" aria-label="아래에 공정 추가" title="아래에 공정 추가">＋ 아래에 공정 추가</button>'
         + '<span class="tq-move">'
         +   '<span class="tq-lbl">공정 위치</span>'
         +   '<button type="button" class="tq ar" data-act="task-up" data-id="' + esc(t.id) + '" aria-label="공정 위치 위로 이동" title="공정 위치 위로 이동"' + (order === 0 ? ' disabled' : '') + '>↑</button>'
         +   '<button type="button" class="tq ar" data-act="task-down" data-id="' + esc(t.id) + '" aria-label="공정 위치 아래로 이동" title="공정 위치 아래로 이동"' + (order === total - 1 ? ' disabled' : '') + '>↓</button>'
         + '</span>'
+        + '<button type="button" class="tq del' + (state.quickDel === t.id ? ' on' : '') + '" data-act="task-del" data-id="' + esc(t.id) + '" aria-label="공정 삭제" title="공정 삭제">' + (state.quickDel === t.id ? '정말 삭제?' : '삭제') + '</button>'
         + '</div>' : '')
       + '</article>';
   }
 
-  /* 파트너 정보(업체명·직책·연락처·작업지시서)가 채워진 공정은 파트너 버튼을 진하게 보여 준다. */
+  /* 시공담당자정보(업체명·직책·연락처·작업지시서)가 채워진 공정은 버튼을 진하게 보여 준다. */
   function partnerInfoExists(t){
     if (!t) return false;
     return !!(String(t.workerName || '').trim() || String(t.workerTitle || '').trim()
@@ -3290,7 +3385,7 @@
   }
 
   function editorHTML(t, order, total){
-    var head = '<div class="ed-head"><span class="order">' + pad2(order + 1) + '</span><b>공정 수정</b></div>';
+    var head = '<div class="ed-head"><span class="order">' + pad2(order + 1) + '</span><b>공정수정</b></div>';
 
     if (state.confirmDeleteTask === t.id){
       return '<div class="editor" data-id="' + esc(t.id) + '">' + head
@@ -3310,7 +3405,6 @@
       +     '<label class="field"><span>시작일</span><input type="date" name="start" value="' + esc(t.start || '') + '"></label>'
       +     '<label class="field"><span>종료일</span><input type="date" name="end" value="' + esc(t.end || '') + '"></label>'
       +   '</div>'
-      +   editorPhotosHTML(t)
       +   '<div class="ed-actions">'
       +     '<button type="submit" class="btn primary sm">저장</button>'
       +     '<button type="button" class="btn ghost sm" data-act="cancel-edit">취소</button>'
@@ -3330,10 +3424,6 @@
 
   function managerNameOf(site){
     return String((site && site.managerName) || '').trim();
-  }
-
-  function addrMapUrl(addr){
-    return 'https://map.naver.com/p/search/' + encodeURIComponent(addr);
   }
 
   function siteInfoHTML(site){
@@ -3365,6 +3455,18 @@
         + '<span class="si-v' + (v ? ' pin' : ' si-empty') + '">' + (v ? esc(v) : '미입력') + '</span>'
         + '<span class="si-acts">' + editBtn(field) + '</span></div>';
     };
+    /* 담당자 — 이름·직책·연락처를 한 번에 고친다. */
+    var managerEditForm = function(){
+      return '<form class="si-form si-form-mgr" data-form="site-field" data-field="manager" novalidate>'
+        + '<div class="two">'
+        +   '<div class="si-in"><input name="managerName" maxlength="20" value="' + esc(site.managerName || '') + '" placeholder="이름 · 예: 김강민" autocomplete="off"></div>'
+        +   '<div class="si-in"><input name="managerTitle" maxlength="20" value="' + esc(site.managerTitle || '') + '" placeholder="직책 · 예: 대표" autocomplete="off"></div>'
+        + '</div>'
+        + '<div class="si-in"><input name="managerPhone" type="tel" inputmode="tel" maxlength="30" value="' + esc(site.managerPhone || '') + '" placeholder="연락처 · 010-1212-3434" autocomplete="off"></div>'
+        + '<div class="si-acts"><button type="submit" class="si-save">저장</button>'
+        +   '<button type="button" class="si-cancel" data-act="inline-cancel">취소</button></div>'
+        + '</form>';
+    };
 
     /* 동·호수 — 현장 위치를 한눈에. 공동·세대 비번과 같은 강조로 보여 준다. */
     var unitText = site.unit || site.viewPin || '';
@@ -3377,10 +3479,7 @@
     } else if (site.address){
       rows.push('<div class="si-row addr"><span class="si-k">현장 주소</span>'
         + '<span class="si-v addr-v">' + esc(site.address) + '</span>'
-        + '<span class="si-acts">'
-        +   '<a class="si-map" href="' + esc(addrMapUrl(site.address)) + '" target="_blank" rel="noopener" aria-label="현장 주소 지도에서 보기">지도</a>'
-        +   editBtn('address')
-        + '</span></div>');
+        + '<span class="si-acts">' + editBtn('address') + '</span></div>');
     } else if (admin){
       rows.push('<div class="si-row addr"><span class="si-k">현장 주소</span>'
         + '<span class="si-v si-empty">미입력</span>'
@@ -3388,15 +3487,20 @@
     }
     if (site.lobbyPin || admin) rows.push(pinRow('공동현관 비밀번호', 'lobbyPin', site.lobbyPin));
     if (site.doorPin || admin) rows.push(pinRow('세대현관 비밀번호', 'doorPin', site.doorPin));
-    if (site.managerPhone || site.managerName || site.managerTitle){
+    if (site.managerPhone || site.managerName || site.managerTitle || admin){
       var who = [managerNameOf(site), site.managerTitle].filter(Boolean).join(' ');
-      rows.push('<div class="si-row tel"><span class="si-k">담당자</span>'
-        + '<span class="si-v tel-v">'
-        +   (who ? '<b class="si-who">' + esc(who) + '</b>' : '')
-        +   (who && site.managerPhone ? '<span class="si-dot">·</span>' : '')
-        +   (site.managerPhone ? '<a class="si-tel" href="' + esc(telHref(site.managerPhone)) + '">' + esc(site.managerPhone) + '</a>' : '')
-        + '</span>'
-        + '</div>');
+      if (editing === 'manager'){
+        rows.push('<div class="si-row tel si-edit"><span class="si-k">담당자</span>' + managerEditForm() + '</div>');
+      } else {
+        rows.push('<div class="si-row tel"><span class="si-k">담당자</span>'
+          + '<span class="si-v tel-v">'
+          +   (who ? '<b class="si-who">' + esc(who) + '</b>' : '')
+          +   (who && site.managerPhone ? '<span class="si-dot">·</span>' : '')
+          +   (site.managerPhone ? '<a class="si-tel" href="' + esc(telHref(site.managerPhone)) + '">' + esc(site.managerPhone) + '</a>' : '<span class="si-empty">미입력</span>')
+          + '</span>'
+          + '<span class="si-acts">' + editBtn('manager') + '</span>'
+          + '</div>');
+      }
     }
     if (!rows.length) return '';
     /* 현장 공통정보는 한 번에 복사한다 — 주소·동호수·비밀번호를 카톡으로 바로 전달할 수 있게. */
@@ -3662,9 +3766,110 @@
     document.body.classList.remove('modal-open');
   }
 
-  /* 인쇄 / PDF — 지금 보고 있는 화면을 그대로 인쇄한다(@media print). */
+  /* 인쇄 / PDF — 지금 보고 있는 화면을 그대로 인쇄한다(@media print).
+     전체일정은 가로 A4로 넓게 편다. */
   function printScreen(){
+    var st = document.getElementById('printPageStyle');
+    if (!st){ st = document.createElement('style'); st.id = 'printPageStyle'; document.head.appendChild(st); }
+    st.textContent = state.tab === 'agenda'
+      ? '@page{size:A4 landscape;margin:8mm}'
+      : '@page{size:A4 portrait;margin:10mm}';
     setTimeout(function(){ try { window.print(); } catch(e){} }, 80);
+  }
+
+  /* ================= PDF 저장 =================
+     화면을 그림으로 떠서 A4 여러 장으로 나눠 PDF 한 파일로 바로 내려받는다.
+     필요한 도구(html2canvas · jsPDF)는 처음 누를 때만 CDN에서 불러오고,
+     오프라인·차단으로 못 불러오면 자동으로 인쇄 창으로 넘긴다. */
+  var PDF_LIB = {
+    html2canvas: 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+    jspdf: 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+  };
+  var pdfLibLoading = {};
+  function loadPdfScript(key){
+    if (key === 'html2canvas' && window.html2canvas) return Promise.resolve();
+    if (key === 'jspdf' && window.jspdf && window.jspdf.jsPDF) return Promise.resolve();
+    if (pdfLibLoading[key]) return pdfLibLoading[key];
+    pdfLibLoading[key] = new Promise(function(resolve, reject){
+      var s = document.createElement('script');
+      var timer = setTimeout(function(){ reject(apiError('PDF 도구를 불러오는 데 시간이 너무 오래 걸려요')); }, 9000);
+      s.src = PDF_LIB[key];
+      s.async = true;
+      s.onload = function(){ clearTimeout(timer); resolve(); };
+      s.onerror = function(){ clearTimeout(timer); reject(apiError('PDF 도구를 불러오지 못했어요')); };
+      document.head.appendChild(s);
+    }).catch(function(err){ delete pdfLibLoading[key]; throw err; });
+    return pdfLibLoading[key];
+  }
+
+  function pdfFileName(){
+    var site = currentSite();
+    var base = site ? String(site.name || '현장') : '하우즈';
+    var mode = state.tab === 'agenda' ? '전체일정' : (state.tab === 'finance' ? '손익정산' : '공정표');
+    var safe = base.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || '현장';
+    return safe + '-' + mode + '-' + todayStr() + '.pdf';
+  }
+
+  async function savePagePdf(){
+    if (state.pdfBusy) return;
+    state.pdfBusy = true;
+    var fileName = pdfFileName();
+    var cleanup = function(){ document.body.classList.remove('pdf-export'); };
+    try {
+      toast('PDF로 저장하는 중…', null, 20000);
+      await Promise.all([loadPdfScript('html2canvas'), loadPdfScript('jspdf')]);
+      if (!window.html2canvas || !(window.jspdf && window.jspdf.jsPDF)) throw apiError('PDF 도구를 불러오지 못했어요');
+
+      var target = document.querySelector('.main .content') || document.getElementById('view');
+      if (!target) throw apiError('저장할 화면을 찾지 못했어요');
+      document.body.classList.add('pdf-export');
+      window.scrollTo(0, 0);
+      await new Promise(function(r){ setTimeout(r, 120); });
+
+      /* 전체일정은 가로 A4에 달력이 넓게 들어가도록 1200px 폭으로 한 번 펴서 찍는다. */
+      var landscape = state.tab === 'agenda';
+      var canvas = await window.html2canvas(target, {
+        backgroundColor: '#ffffff', scale: Math.min(2, window.devicePixelRatio >= 2 ? 1.6 : 2),
+        useCORS: true, logging: false, scrollX: 0, scrollY: 0,
+        windowWidth: landscape ? 1200 : Math.max(target.scrollWidth, document.documentElement.clientWidth),
+        windowHeight: landscape ? 1800 : Math.max(target.scrollHeight, document.documentElement.clientHeight)
+      });
+      cleanup();
+
+      /* A4 — 위아래 여백 8mm, 세로로 꽉 차게 잘라 여러 장으로 나눈다(전체일정은 가로). */
+      var JsPDF = window.jspdf.jsPDF;
+      var pdf = new JsPDF({ orientation: landscape ? 'landscape' : 'portrait', unit: 'mm', format: 'a4', compress: true });
+      var margin = 8;
+      var pageW = landscape ? 297 : 210;
+      var pageH = landscape ? 210 : 297;
+      var imgW = pageW - margin * 2;
+      var sliceH = Math.max(1, Math.floor(canvas.width * ((pageH - margin * 2) / imgW)));
+      var y = 0, first = true, pages = 0;
+      while (y < canvas.height){
+        var h = Math.min(sliceH, canvas.height - y);
+        var part = document.createElement('canvas');
+        part.width = canvas.width;
+        part.height = h;
+        var ctx = part.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, part.width, part.height);
+        ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+        if (!first) pdf.addPage();
+        pdf.addImage(part.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, imgW, h * imgW / canvas.width);
+        first = false;
+        pages++;
+        y += h;
+      }
+      window.__pdfInfo = { canvasW: canvas.width, canvasH: canvas.height, pages: pages, landscape: landscape };
+      pdf.save(fileName);
+      toast('PDF로 저장했어요 · ' + fileName, null, 4200);
+    } catch(err){
+      cleanup();
+      toast((err && err.message ? err.message : 'PDF 저장을 못 했어요') + ' · 인쇄 창으로 열게요', null, 4200);
+      setTimeout(function(){ try { window.print(); } catch(e){} }, 500);
+    } finally {
+      state.pdfBusy = false;
+    }
   }
 
   /* ================= 날짜·시각 표기 ================= */
@@ -4040,10 +4245,9 @@
     return [d, a.wantTime].filter(Boolean).join(' ');
   }
 
-  /* 위치·공정·입주 여부·희망일정·연락처를 한 줄 칩으로 */
+  /* 위치·입주 여부·희망일정·연락처를 한 줄 칩으로 (공정은 카드 상단 asProcHTML 로 따로) */
   function asMetaHTML(a, admin){
     var out = '';
-    if (a.process) out += '<span class="as-tag proc">' + esc(a.process) + '</span>';
     if (a.moveIn === 'before') out += '<span class="as-tag">입주 전</span>';
     else if (a.moveIn === 'living') out += '<span class="as-tag live">입주 완료 · 거주 중</span>';
     var wish = asWantText(a);
@@ -4057,6 +4261,12 @@
 
   function asNoteHTML(a){
     return a && a.note ? '<p class="as-note"><b>특이사항</b> ' + esc(a.note) + '</p>' : '';
+  }
+
+  /* 하자 카드 상단의 공정 배지 — 고객·시공자·관리자 모두 같은 자리에 보여 준다. */
+  function asProcHTML(a){
+    if (!a || !a.process) return '';
+    return '<span class="as-proc" title="하자 공정">공정 · ' + esc(a.process) + '</span>';
   }
 
   function asOf(site){
@@ -4085,6 +4295,7 @@
   function asItemClientHTML(a){
     return '<div class="asitem' + (a.status === 'done' ? ' done' : '') + '">'
       + '<div class="asitem-top">' + asStatusHTML(a)
+      +   asProcHTML(a)
       +   (a.location ? '<span class="as-loc">' + esc(a.location) + '</span>' : '')
       +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
       + asMetaHTML(a)
@@ -4131,7 +4342,7 @@
       +   '<div class="as-thumbs" id="asThumbs">' + asThumbHTML() + '</div></div>'
       + '<label class="field"><span>위치 <em>필수</em></span>'
       +   '<input name="location" maxlength="80" autocomplete="off" placeholder="예: 안방 / 거실 베란다 / 주방 싱크대"></label>'
-      + '<label class="field"><span>공정 <em>선택</em></span>'
+      + '<label class="field"><span>공정 <em>어느 공정의 하자인지 선택</em></span>'
       +   '<select name="process"><option value="">공정 선택</option>' + procOpts + '</select></label>'
       + '<label class="field"><span>세부내용 <em>필수</em></span>'
       +   '<textarea name="symptom" rows="3" maxlength="1000" placeholder="예: 도어가 덜컥거리고 경첩이 헐거워졌어요"></textarea></label>'
@@ -4183,6 +4394,7 @@
     });
     return '<div class="asitem' + (a.status === 'done' ? ' done' : '') + '">'
       + '<div class="asitem-top">' + asStatusHTML(a)
+      +   asProcHTML(a)
       +   (a.location ? '<span class="as-loc">' + esc(a.location) + '</span>' : '')
       +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
       + asMetaHTML(a, true)
@@ -4236,6 +4448,7 @@
       var a = list[i];
       html += '<div class="asitem' + (a.status === 'done' ? ' done' : '') + '">'
         + '<div class="asitem-top">' + asStatusHTML(a)
+        +   asProcHTML(a)
         +   (a.location ? '<span class="as-loc">' + esc(a.location) + '</span>' : '')
         +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
         + asMetaHTML(a)
@@ -4757,10 +4970,17 @@
     }).join('');
     if (state.orderManual) filters += '<button type="button" class="sfbtn sortbtn" data-act="sort-deadline"'
       + ' title="마감이 임박한 현장부터 다시 정렬합니다">마감순 정렬</button>';
-    var opts = '<option value="all"' + (state.calSite === 'all' ? ' selected' : '') + '>현장 전체</option>'
+    /* 현장 선택 — 전체 + 현장별 칩. 한 곳만 골라 그 현장 달력만 깔끔히 볼 수 있다. */
+    var siteChips = '<button type="button" class="ag-sitechip' + (state.calSite === 'all' ? ' on' : '') + '"'
+      + ' data-act="agenda-site-chip" data-site="all" aria-pressed="' + (state.calSite === 'all' ? 'true' : 'false') + '">전체 현장<span class="n">' + state.sites.length + '</span></button>'
       + state.sites.map(function(s){
-          return '<option value="' + esc(s.id) + '"' + (state.calSite === s.id ? ' selected' : '') + '>' + esc(s.name) + '</option>';
+          var n = (loadTasks(s.id) || []).length;
+          return '<button type="button" class="ag-sitechip' + (state.calSite === s.id ? ' on' : '') + '"'
+            + ' data-act="agenda-site-chip" data-site="' + esc(s.id) + '" aria-pressed="' + (state.calSite === s.id ? 'true' : 'false') + '"'
+            + ' title="' + esc(s.name) + '">' + esc(s.name) + '<span class="n">' + n + '</span></button>';
         }).join('');
+    var oneSite = null;
+    for (var si = 0; si < state.sites.length; si++) if (state.sites[si].id === state.calSite) oneSite = state.sites[si];
 
     var month = calMonthStats(anchor);
     var title;
@@ -4790,7 +5010,7 @@
     view.innerHTML = '<section class="agenda' + (zoom ? ' zoomed' : '') + '">'
       + '<div class="ag-head"><div><h2>전체일정</h2><p>'
       +   (state.sites.length
-          ? '현장 ' + calSites().length + '곳 · ' + (anchor.getMonth() + 1) + '월 공정 ' + month.n + '개 · ' + scopeText
+          ? (oneSite ? esc(oneSite.name) + ' · ' : '') + '현장 ' + calSites().length + '곳 · ' + (anchor.getMonth() + 1) + '월 공정 ' + month.n + '개 · ' + scopeText
           : '아직 등록된 현장이 없어요')
       + '</p></div></div>'
       + '<div class="az-bar"><b>확대 보기</b>'
@@ -4800,10 +5020,10 @@
       +   '</div>'
       +   '<button type="button" class="az-close" data-act="cal-zoom">축소</button>'
       + '</div>'
-      + '<div class="ag-filters">' + filters
-      +   (state.sites.length ? '<select class="ag-sitesel" data-act="agenda-site" aria-label="현장 선택">' + opts + '</select>' : '')
-      + '</div>'
+      + '<div class="ag-filters">' + filters + '</div>'
+      + (state.sites.length ? '<div class="ag-sitechips" role="group" aria-label="현장 선택">' + siteChips + '</div>' : '')
       + '<div class="ag-brief">' + briefHTML('오늘', '오늘은', today) + briefHTML('내일', '내일은', addDays(today, 1)) + '</div>'
+      + '<div class="ag-print-head"><b>' + (oneSite ? esc(oneSite.name) : '전체 현장') + '</b><span>' + esc(title) + ' · 공정 달력</span></div>'
       + '<div class="cal">'
       +   '<div class="cal-head">'
       +     '<button type="button" class="cal-nav" data-act="cal-nav" data-dir="-1" aria-label="' + (isWeek ? '이전 주' : '이전 달') + '">‹</button>'
@@ -4826,7 +5046,13 @@
       +   '</span><span class="cnt">날짜를 누르면 그 날 공정이 여기 펼쳐져요</span></div>'
       +   listHTML
       + '</div>'
-      + '</section>';
+      + '</section>'
+      + '<div class="foot-tools">'
+      +   '<button type="button" class="linkbtn util" data-act="print">인쇄</button>'
+      +   '<button type="button" class="linkbtn util" data-act="pdf-save">PDF 저장</button>'
+      +   '<button type="button" class="linkbtn util set" data-act="settings-open" aria-label="설정 열기">'
+      +     '<span class="gear" aria-hidden="true">⚙</span>설정</button>'
+      + '</div>';
   }
 
   /* 확대 보기에서 날짜를 누르면 화면을 다시 그리지 않고 선택 표시만 옮긴다(스크롤 위치 유지). */
@@ -5072,6 +5298,7 @@
     /* 현장 하단 보조 도구 — 백업·복구와 화면 보기·인쇄를 한 줄에 모은다. */
     html += '<div class="foot-tools">'
       + '<button type="button" class="linkbtn util" data-act="print">인쇄</button>'
+      + '<button type="button" class="linkbtn util" data-act="pdf-save">PDF 저장</button>'
       + '<button type="button" class="linkbtn util set" data-act="settings-open" aria-label="설정 열기">'
       +   '<span class="gear" aria-hidden="true">⚙</span>설정</button>'
       + '</div>';
@@ -5145,21 +5372,6 @@
       + (wos.length ? '<span class="wos-head">📋 작업지시서</span>' + chips : '')
       + memoHtml
       + '</div>';
-  }
-
-  function editorPhotosHTML(t){
-    var photos = Array.isArray(t.photos) ? t.photos : [];
-    var cells = photos.map(function(pid, i){
-      return '<span class="photo">'
-        + '<img src="' + photoUrl(pid) + '" alt="마감사진 ' + (i + 1) + '">'
-        + '<button type="button" class="photo-del" data-act="photo-remove" data-id="' + esc(t.id) + '" data-photo="' + esc(pid) + '" aria-label="사진 삭제">×</button>'
-        + '</span>';
-    }).join('');
-    if (photos.length < 20){
-      cells += '<button type="button" class="photo add" data-act="photo-add" data-id="' + esc(t.id) + '">+ 마감사진<br>첨부</button>';
-    }
-    return '<div class="photos-label">마감사진 <em>' + photos.length + '/20</em></div>'
-      + '<div class="photos">' + cells + '</div>';
   }
 
   function compressImage(file, maxSize, quality){
@@ -5257,8 +5469,8 @@
         var merged = (tasks[j].photos || []).concat(added).slice(0, 20);
         tasks[j] = Object.assign({}, tasks[j], { photos: merged });
         await mutate({ action: 'save-tasks', siteId: fresh.id, tasks: tasks }, null);
-        state.editingTask = taskId;
-        render();
+        if (state.photoTask === taskId){ renderPhotoBody(); render(); }
+        else { state.editingTask = taskId; render(); }
         toast(added.length + '장 첨부했어요' + (failed ? ' · ' + failed + '장 실패' : ''));
         return;
       }
@@ -5278,8 +5490,8 @@
     var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks }, null);
     if (!body) return;
     try { await apiDelete('/api/photo?id=' + encodeURIComponent(photoId)); } catch(e){}
-    state.editingTask = taskId;
-    render();
+    if (state.photoTask === taskId){ renderPhotoBody(); render(); }
+    else { state.editingTask = taskId; render(); }
     toast('사진을 삭제했어요');
   }
 
@@ -5321,7 +5533,7 @@
     return html;
   }
 
-  /* 작업지시서를 바꾼 뒤 — 파트너 패널이 열려 있으면 그 안만 다시 그리고, 아니면 공정 편집기를 다시 연다. */
+  /* 작업지시서를 바꾼 뒤 — 시공담당자정보 패널이 열려 있으면 그 안만 다시 그리고, 아니면 공정 편집기를 다시 연다. */
   function refreshWorkOrderView(taskId){
     if (state.partnerTask && state.partnerTask === taskId){
       renderPartnerBody();
@@ -5543,9 +5755,9 @@
     if (q) saveWorkOrderMemo(q.taskId, q.text, q.el);
   }
 
-  /* ================= 파트너 패널 (관리자 전용) =================
-     공정 수정은 일정만 다루고, 업체명·직책·연락처·작업지시서(파일·메모)는
-     공정 행의 `파트너` 버튼으로 연 이 패널에서 한 번에 관리한다.
+  /* ================= 시공담당자정보 패널 (관리자 전용) =================
+     공정수정은 공정명·일정만 다루고, 업체명·직책·연락처·작업지시서(파일·메모)는
+     공정 행의 `시공담당자정보` 버튼으로 연 이 패널에서 한 번에 관리한다.
      저장은 save-tasks 로 나머지 공정 필드(사진·메모·담당·완료 여부)를 그대로 살려 보낸다. */
   function partnerContext(){
     var site = currentSite();
@@ -5602,6 +5814,9 @@
     cancelMemoSave();
     state.editingTask = null;
     state.confirmDeleteTask = null;
+    state.photoTask = null;
+    var photoOv = document.getElementById('photoOverlay');
+    if (photoOv) photoOv.hidden = true;
     state.partnerTask = taskId;
     renderPartnerBody();
     ov.hidden = false;
@@ -5637,8 +5852,88 @@
     }
   }
 
-  async function savePartnerForm(form){
+  /* ================= 마감사진 패널 (관리자 전용) =================
+     공정수정은 공정명·일정만 다루고, 마감사진 첨부·삭제는 공정 행의 `마감사진` 버튼으로 연
+     이 패널에서 한다. 저장은 save-tasks 로 나머지 필드(일정·메모·시공담당자·작업지시서)를 살려 보낸다. */
+  function photoPanelContext(){
     var site = currentSite();
+    if (!site || !state.photoTask) return null;
+    var tasks = loadTasks(site.id);
+    var idx = findTask(tasks, state.photoTask);
+    if (idx < 0) return null;
+    return { site: site, tasks: tasks, idx: idx, task: tasks[idx] };
+  }
+
+  function photoPanelHTML(t){
+    var photos = Array.isArray(t.photos) ? t.photos : [];
+    var cells = photos.map(function(pid, i){
+      return '<span class="photo">'
+        + '<img src="' + photoUrl(pid) + '" alt="마감사진 ' + (i + 1) + '" loading="lazy" decoding="async">'
+        + '<button type="button" class="photo-del" data-act="photo-remove" data-id="' + esc(t.id) + '" data-photo="' + esc(pid) + '" aria-label="마감사진 ' + (i + 1) + ' 삭제">×</button>'
+        + '</span>';
+    }).join('');
+    if (photos.length < 20){
+      cells += '<button type="button" class="photo add" data-act="photo-add" data-id="' + esc(t.id) + '">+ 마감사진<br>첨부</button>';
+    }
+    return '<div class="photos-label">마감사진 <em>' + photos.length + '/20</em></div>'
+      + '<div class="photos">' + cells + '</div>'
+      + (photos.length ? '' : '<p class="wos-empty">아직 첨부된 마감사진이 없어요. 공정이 끝난 곳의 사진을 올려 두면 고객·시공자가 바로 확인할 수 있어요.</p>')
+      + '<div class="sheet-actions">'
+      +   '<button type="button" class="btn ghost" data-act="close-photos">닫기</button>'
+      + '</div>';
+  }
+
+  function renderPhotoBody(){
+    var info = photoPanelContext();
+    var body = document.getElementById('photoBody');
+    if (!body) return;
+    if (!info){ body.innerHTML = ''; return; }
+    body.innerHTML = photoPanelHTML(info.task);
+    var nameEl = document.getElementById('photoTaskName');
+    if (nameEl) nameEl.textContent = info.task.name || '';
+  }
+
+  function openPhotos(taskId){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+    var site = currentSite();
+    if (!site || !taskId) return;
+    if (findTask(loadTasks(site.id), taskId) < 0) return;
+    var ov = document.getElementById('photoOverlay');
+    if (!ov) return;
+    /* 한 번에 하나만 열린다 — 공정수정 편집기와 시공담당자정보 패널은 닫는다. */
+    state.editingTask = null;
+    state.confirmDeleteTask = null;
+    state.partnerTask = null;
+    var pov = document.getElementById('partnerOverlay');
+    if (pov) pov.hidden = true;
+    state.photoTask = taskId;
+    renderPhotoBody();
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+    renderView();
+  }
+
+  function closePhotos(){
+    var ov = document.getElementById('photoOverlay');
+    state.photoTask = null;
+    if (ov) ov.hidden = true;
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+    if (state.pendingRefresh){ state.pendingRefresh = false; refreshNow(false); }
+    else renderView();
+  }
+
+  /* render() 가 불릴 때 패널이 사라진 공정을 가리키고 있으면 닫는다. */
+  function syncPhotoPanel(){
+    var ov = document.getElementById('photoOverlay');
+    if (!ov || ov.hidden) return;
+    if (!photoPanelContext()){
+      state.photoTask = null;
+      ov.hidden = true;
+      if (isModalClosed()) document.body.classList.remove('modal-open');
+    }
+  }
+
+  async function savePartnerForm(form){    var site = currentSite();
     if (!site || !state.canEdit) return;
     var taskId = form.getAttribute('data-id');
     var tasks = loadTasks(site.id).slice();
@@ -5661,7 +5956,7 @@
     var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: next }, null);
     if (!body) return;
     closePartner();
-    toast('파트너 정보를 저장했어요');
+    toast('시공담당자정보를 저장했어요');
   }
 
   async function openFileDoc(kind, id, meta){
@@ -8421,7 +8716,7 @@
     var name = form.elements.name.value.trim();
     var start = form.elements.start.value || todayStr();
     var end = form.elements.end.value || start;
-    /* 메모·담당·파트너 정보는 이 폼에서 다루지 않는다 — 저장할 때 기존 값을 그대로 살린다. */
+    /* 메모·담당·시공담당자정보는 이 폼에서 다루지 않는다 — 저장할 때 기존 값을 그대로 살린다. */
     var assignee = String(list[idx].assignee || '');
     var workerName = String(list[idx].workerName || '');
     var workerTitle = String(list[idx].workerTitle || '');
@@ -8775,9 +9070,10 @@
     var g = document.getElementById('delOverlay');
     var h = document.getElementById('signOverlay');
     var p = document.getElementById('partnerOverlay');
+    var ph = document.getElementById('photoOverlay');
     return (!a || a.hidden) && (!b || b.hidden) && (!c || c.hidden)
       && (!d || d.hidden) && (!e || e.hidden) && (!f || f.hidden) && (!g || g.hidden) && (!h || h.hidden)
-      && (!p || p.hidden) && isDocClosed();
+      && (!p || p.hidden) && (!ph || ph.hidden) && isDocClosed();
   }
 
   function isDocClosed(){
@@ -8912,10 +9208,7 @@
     var site = currentSite();
     if (!site) return;
     var field = form.getAttribute('data-field');
-    if (['address', 'lobbyPin', 'doorPin', 'viewPin'].indexOf(field) < 0) return;
-    var input = form.elements.value;
-    var value = input ? String(input.value || '').trim() : '';
-    value = value.slice(0, field === 'address' ? 120 : 24);
+    if (['address', 'lobbyPin', 'doorPin', 'viewPin', 'manager'].indexOf(field) < 0) return;
     /* update-site 는 이름·기간을 함께 받으므로, 지금 값 그대로 실어 보내고 한 칸만 바꾸다. */
     var patch = {
       id: site.id, name: site.name, pyeong: site.pyeong || '',
@@ -8923,8 +9216,26 @@
       address: site.address || '', lobbyPin: site.lobbyPin || '', doorPin: site.doorPin || '', viewPin: site.viewPin || '',
       managerPhone: site.managerPhone || '', managerName: site.managerName || '', managerTitle: site.managerTitle || ''
     };
-    patch[field] = value;
-    var label = field === 'address' ? '주소' : (field === 'lobbyPin' ? '공동현관 비밀번호' : (field === 'viewPin' ? '동·호수' : '세대현관 비밀번호'));
+    var label;
+    if (field === 'manager'){
+      patch.managerName = String(form.elements.managerName ? form.elements.managerName.value : '').trim().slice(0, 20);
+      patch.managerTitle = String(form.elements.managerTitle ? form.elements.managerTitle.value : '').trim().slice(0, 20);
+      patch.managerPhone = String(form.elements.managerPhone ? form.elements.managerPhone.value : '').replace(/[^0-9+\-() ]/g, '').trim().slice(0, 30);
+      label = '담당자 정보';
+    } else {
+      var input = form.elements.value;
+      var value = input ? String(input.value || '').trim() : '';
+      value = value.slice(0, field === 'address' ? 120 : 24);
+      /* 동·호수는 비우는 저장을 받지 않는다(열람 잠금 해제는 현장 수정에서). */
+      if (field === 'viewPin' && !value){
+        state.inlineField = null;
+        renderView();
+        toast('동·호수를 바꾸려면 값을 넣어 주세요 · 잠금을 풀려면 현장 수정에서 해제');
+        return;
+      }
+      patch[field] = value;
+      label = field === 'address' ? '주소' : (field === 'lobbyPin' ? '공동현관 비밀번호' : (field === 'viewPin' ? '동·호수' : '세대현관 비밀번호'));
+    }
     state.inlineField = null;
     var body = await mutate({ action: 'update-site', site: patch }, label + '를 저장했어요');
     if (!body){
@@ -9919,6 +10230,13 @@
         renderView();
         break;
       }
+      case 'agenda-site-chip': {
+        var pick = el.getAttribute('data-site') || 'all';
+        state.calSite = (pick === 'all' || state.sites.some(function(x){ return x.id === pick; })) ? pick : 'all';
+        state.calSel = null;
+        renderView();
+        break;
+      }
       case 'agenda-filter': {
         var agFilter = el.getAttribute('data-filter');
         state.siteFilter = (agFilter === 'active' || agFilter === 'done') ? agFilter : 'all';
@@ -9931,10 +10249,10 @@
       case 'inline-edit': {
         if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) break;
         var fld = el.getAttribute('data-field');
-        if (['address', 'lobbyPin', 'doorPin'].indexOf(fld) < 0) break;
+        if (['address', 'lobbyPin', 'doorPin', 'viewPin', 'manager'].indexOf(fld) < 0) break;
         state.inlineField = fld;
         renderView();
-        var fInput = document.querySelector('#view form[data-form="site-field"] input[name="value"]');
+        var fInput = document.querySelector('#view form[data-form="site-field"] input[name="value"], #view form[data-form="site-field"] input[name="managerName"]');
         if (fInput){
           try { fInput.focus(); fInput.setSelectionRange(fInput.value.length, fInput.value.length); } catch(e){}
         }
@@ -9965,6 +10283,9 @@
         break;
       case 'print':
         printScreen();
+        break;
+      case 'pdf-save':
+        savePagePdf();
         break;
       case 'subtab':
         if (!state.canEdit || PARTNER_MODE) break;
@@ -10175,6 +10496,8 @@
         break;
       case 'partner': openPartner(id); break;
       case 'close-partner': closePartner(); break;
+      case 'photos': openPhotos(id); break;
+      case 'close-photos': closePhotos(); break;
       case 'cancel-edit': closeEditor(); break;
       case 'ask-del-task':
         state.confirmDeleteTask = id;
