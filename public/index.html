@@ -503,7 +503,6 @@
   .lb-form[hidden]{display:none}
   .lb-form input{min-width:0;height:36px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.10);color:#fff;font-size:16px;outline:none}
   .lb-form input::placeholder{color:rgba(255,255,255,.48)}
-  .lb-form .lb-by{flex:0 0 84px;font-size:16px}
   .lb-form .lb-text{flex:1 1 auto}
   .lb-form .btn{flex:0 0 auto;height:36px;background:rgba(255,255,255,.92);border-color:transparent;color:#171410}
   .lb-form .btn[disabled]{opacity:.5}
@@ -695,7 +694,6 @@
     <div class="lb-taglist" id="lbTags"></div>
     <div class="lb-presets" id="lbPresets"></div>
     <form class="lb-form" id="lbTagForm" data-form="tag" novalidate>
-      <input class="lb-by" name="by" id="lbTagBy" placeholder="이름(선택)" autocomplete="off" maxlength="20" aria-label="태그 작성자 이름">
       <input class="lb-text" name="text" id="lbTagText" placeholder="태그 입력 · 예: 수정 요청" autocomplete="off" maxlength="40" aria-label="태그 내용" enterkeyhint="done">
       <button type="submit" class="btn sm" id="lbTagSubmit">추가</button>
     </form>
@@ -753,7 +751,6 @@
   var MAX_WORK_ORDER_BYTES = 4 * 1024 * 1024;
   var MAX_TAGS = 30;
   var TAG_PRESETS = ['확인 완료', '수정 요청', '재시공 문의', '색감/마감 좋음', '자재 확인', '일정 조정'];
-  var TAG_NAME_KEY = 'hhauz:tag-name';
 
   var state = {
     sites: [], tasks: {},
@@ -2238,10 +2235,6 @@
     }
     var form = document.getElementById('lbTagForm');
     if (form) form.hidden = full;
-    var byInput = document.getElementById('lbTagBy');
-    if (byInput && !byInput.value){
-      try { byInput.value = localStorage.getItem(TAG_NAME_KEY) || ''; } catch(e){}
-    }
   }
 
   function stepLightbox(dir){
@@ -2263,7 +2256,7 @@
     if (isModalClosed()) document.body.classList.remove('modal-open');
   }
 
-  async function addTag(text, by){
+  async function addTag(text){
     if (state.tagBusy) return;
     var ctx = lbContext();
     var site = currentSite();
@@ -2283,7 +2276,7 @@
     try {
       var payload = {
         action: 'add-photo-tag', siteId: site.id, taskId: ctx.lb.taskId, fileId: ctx.fileId,
-        text: clean, by: String(by || '').replace(/\s+/g, ' ').trim().slice(0, 20)
+        text: clean
       };
       if (state.token) payload.token = state.token;
       var body = await apiPost(payload);
@@ -2292,7 +2285,6 @@
       showLightbox();
       var input = document.getElementById('lbTagText');
       if (input) input.value = '';
-      try { if (payload.by) localStorage.setItem(TAG_NAME_KEY, payload.by); } catch(e){}
       toast('태그를 남겼어요');
     } catch(err){
       toast(err.message || '태그를 남기지 못했어요', null, 3800);
@@ -3299,7 +3291,7 @@
       case 'wo-open': openWorkOrderViewer(id, el.getAttribute('data-file')); break;
       case 'wo-add': pickWorkOrder(id); break;
       case 'wo-remove': removeWorkOrder(id, el.getAttribute('data-file')); break;
-      case 'tag-preset': addTag(el.getAttribute('data-text'), (document.getElementById('lbTagBy') || {}).value); break;
+      case 'tag-preset': addTag(el.getAttribute('data-text')); break;
       case 'tag-del': deleteTag(el.getAttribute('data-tag')); break;
       case 'lb-close': closeLightbox(); break;
       case 'lb-prev': stepLightbox(-1); break;
@@ -3377,8 +3369,7 @@
     if (form.getAttribute('data-form') === 'tag'){
       e.preventDefault();
       var textEl = form.elements.text;
-      var byEl = form.elements.by;
-      addTag(textEl ? textEl.value : '', byEl ? byEl.value : '');
+      addTag(textEl ? textEl.value : '');
     }
   }
 
