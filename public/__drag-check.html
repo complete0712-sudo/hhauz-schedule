@@ -123,13 +123,17 @@
   }
   function boot(){
     if (booted) return;
+    var d = null;
+    try { d = frame.contentDocument; } catch(e){}
+    if (!d || !d.URL || d.URL.indexOf('/admin') < 0){
+      setTimeout(boot, 200);
+      return;
+    }
     booted = true;
     run().catch(function(e){ log('ERR ' + e.message); document.title = 'ERR ' + e.message; });
   }
   frame.addEventListener('load', boot);
-  if (frame.contentDocument && frame.contentDocument.readyState === 'complete'){
-    setTimeout(boot, 400);
-  }
+  setTimeout(boot, 300);
 })();
 </script>
 </body>
