@@ -2080,9 +2080,10 @@
     var idx = findTask(tasks, taskId);
     if (idx < 0) return;
     var next = (Array.isArray(tasks[idx].workOrders) ? tasks[idx].workOrders : []).filter(function(w){ return w.id !== fileId; });
-    /* 목록에서 빠지면 서버가 Blob 파일까지 정리한다. */
     var body = await mutate({ action: 'save-workorders', siteId: site.id, taskId: taskId, workOrders: next }, null);
     if (!body) return;
+    /* 목록 저장이 늦게 보이는 경우에도 파일은 바로 지운다(서버 정리와 별개로). */
+    try { await apiDelete('/api/photo?kind=workorder&id=' + encodeURIComponent(fileId)); } catch(e){}
     state.editingTask = taskId;
     render();
     toast('작업지시서를 삭제했어요');
