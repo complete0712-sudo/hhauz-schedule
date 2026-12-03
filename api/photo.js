@@ -1,11 +1,11 @@
 // 하우즈 현장공정표 — 마감사진 · 계약서 · 작업지시서 파일 API (Vercel Serverless Function + Vercel Blob, v4)
-// POST   /api/photo            : 사진 업로드 (팀장 토큰 필요)
-// POST   /api/photo?kind=contract : 계약서(PDF·사진) 업로드 (팀장 토큰 필요)
-// POST   /api/photo?kind=workorder : 작업지시서(PDF·사진) 업로드 (팀장 토큰 필요)
+// POST   /api/photo            : 사진 업로드 (관리자 토큰 필요)
+// POST   /api/photo?kind=contract : 계약서(PDF·사진) 업로드 (관리자 토큰 필요)
+// POST   /api/photo?kind=workorder : 작업지시서(PDF·사진) 업로드 (관리자 토큰 필요)
 // GET    /api/photo?id=...     : 사진 바이너리 반환 (공개)
-// GET    /api/photo?id=...&kind=contract : 계약서 바이너리 반환 (팀장 토큰 필요)
+// GET    /api/photo?id=...&kind=contract : 계약서 바이너리 반환 (관리자 토큰 필요)
 // GET    /api/photo?id=...&kind=workorder : 작업지시서 바이너리 반환 (공개 · 고객 열람용)
-// DELETE /api/photo?id=...     : 사진/계약서/작업지시서 삭제 (팀장 토큰 필요)
+// DELETE /api/photo?id=...     : 사진/계약서/작업지시서 삭제 (관리자 토큰 필요)
 
 import { randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
 import { put, list, del } from '@vercel/blob';
@@ -144,7 +144,7 @@ export default async function handler(req, res) {
     const id = cleanPhotoId(queryValue(req, 'id'));
     if (!id) return sendJson(res, 400, { ok: false, error: '잘못된 파일 ID입니다.' });
 
-    /* 계약서는 관리자 전용 — 팀장 토큰 없이는 파일 자체를 내려주지 않는다. */
+    /* 계약서는 관리자 전용 — 관리자 토큰 없이는 파일 자체를 내려주지 않는다. */
     if (kind === 'contract' && !verifyToken(bearer(req) || authToken(req, null))) {
       return sendJson(res, 401, { ok: false, error: '편집 권한이 없습니다.' });
     }

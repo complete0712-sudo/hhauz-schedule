@@ -615,6 +615,7 @@
   .ld-te-actions button.primary{background:#F5F5F7;border-color:transparent;color:#111113;font-weight:600}
   /* 글자 수정 팝오버 — 색·크기 */
   .ld-te-opts{display:grid;gap:7px;padding:1px 1px 2px}
+  .ld-te-opts[hidden]{display:none}
   .ld-te-row{display:flex;align-items:center;gap:8px}
   .ld-te-colors{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .ld-te-colors .ld-sw{width:22px;height:22px}
@@ -644,9 +645,9 @@
   .ld-tool.danger{background:rgba(255,107,96,.10);border-color:rgba(255,107,96,.32);color:#FF7A70}
   .ld-tool.danger:active:not(:disabled){background:rgba(255,107,96,.18)}
   .ld-lbl{font-size:10.5px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.4)}
-  .ld-colors{display:flex;align-items:center;gap:7px;margin-left:auto}
+  .ld-colors{display:flex;align-items:center;gap:7px;width:100%;flex-wrap:wrap}
   @media (max-width:560px){
-    .ld-colors{width:100%;margin-left:0;gap:9px}
+    .ld-colors{gap:9px}
   }
   .ld-sw{width:26px;height:26px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.22);
     background:var(--c,#FF3B30);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);transition:box-shadow .16s ease}
@@ -3920,6 +3921,10 @@
       var won = wds[j].getAttribute('data-width') === d.width;
       wds[j].classList.toggle('on', won);
       wds[j].setAttribute('aria-pressed', won ? 'true' : 'false');
+      var wk = wds[j].getAttribute('data-width');
+      wds[j].setAttribute('aria-label', d.mode === 'text'
+        ? ({ thin: '작게', normal: '보통', thick: '크게' }[wk] || '보통')
+        : ({ thin: '얇게', normal: '보통', thick: '굵게' }[wk] || '보통'));
     }
     var wlbl = drawEl('ldWidthLbl');
     if (wlbl) wlbl.textContent = d.mode === 'text' ? '크기' : '굵기';

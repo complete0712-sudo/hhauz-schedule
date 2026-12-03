@@ -1,11 +1,11 @@
 // 하우즈 현장공정표 — Vercel Serverless Function + Vercel Blob (v5)
-// GET  /api/schedule  : 전체 현장·공정 조회 (누구나, 읽기 전용 — 정산 금액/계약서는 팀장에게만)
+// GET  /api/schedule  : 전체 현장·공정 조회 (누구나, 읽기 전용 — 정산 금액/계약서는 관리자에게만)
 // POST /api/schedule  : action=login | session | unlock-site | add-photo-tag |
 //                       create-site | update-site | delete-site | save-tasks | toggle-task |
 //                       save-payments | save-contracts | save-workorders | replace-file |
 //                       delete-photo-tag
 // replace-file 은 낙서(주석)를 합성해 새로 올린 파일 id로 기존 항목을 갈아끼우고, 그 이미지의 태그를 옮긴다.
-// add-photo-tag 는 팀장 토큰이 없어도 해당 현장의 동·호수 열람 토큰이 있으면 허용한다(고객 태그).
+// add-photo-tag 는 관리자 토큰이 없어도 해당 현장의 동·호수 열람 토큰이 있으면 허용한다(고객 태그).
 
 import { createHmac, timingSafeEqual, randomBytes } from 'node:crypto';
 import { put, list, del } from '@vercel/blob';
@@ -1008,7 +1008,7 @@ function sanitizeSiteForClient(site, isEditor, siteTokens) {
     tasks: isEditor ? site.tasks : tasksForClient(site.tasks)
   };
   if (isEditor) {
-    /* 동·호수, 정산 전체(금액·날짜·입금여부·메모), 계약서 목록, 시공자 링크 키는 팀장에게만. */
+    /* 동·호수, 정산 전체(금액·날짜·입금여부·메모), 계약서 목록, 시공자 링크 키는 관리자에게만. */
     out.viewPin = site.viewPin || '';
     out.partnerKey = site.partnerKey || '';
     out.payments = site.payments || cleanPayments(null);
@@ -1188,12 +1188,12 @@ export default async function handler(req, res) {
   }
 
   /*
-   * 고객 태그 — 팀장 토큰이 없어도 그 현장의 동·호수 열람 토큰(X-Site-Tokens)이 있으면 허용한다.
+   * 고객 태그 — 관리자 토큰이 없어도 그 현장의 동·호수 열람 토큰(X-Site-Tokens)이 있으면 허용한다.
    * 태그는 그 현장에 실제로 있는 이미지(마감사진·공개된 작업지시서 이미지)에만, 개수·길이 제한 안에서.
    */
   if (action === 'add-photo-tag') {
     const auth = readAuthHeaders(req);
-    /* 팀장 토큰은 헤더(Authorization)뿐 아니라 본문 token 으로도 받는다 — 다른 액션과 같은 규칙. */
+    /* 관리자 토큰은 헤더(Authorization)뿐 아니라 본문 token 으로도 받는다 — 다른 액션과 같은 규칙. */
     const isEditor = auth.isEditor || verifyToken(body.token);
     const siteTokens = auth.siteTokens;
     const doc0 = await readDoc();

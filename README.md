@@ -1,6 +1,6 @@
 # 하우즈 현장공정표 (hhauz-schedule)
 
-단지별 인테리어 공정표를 **팀장은 실시간으로 수정**하고, **고객·협력업체는 링크로 보기만** 하는 웹앱입니다.
+단지별 인테리어 공정표를 **관리자은 실시간으로 수정**하고, **고객·협력업체는 링크로 보기만** 하는 웹앱입니다.
 피클 앱 없이 `https://hhauz-schedule.vercel.app` 주소로 열립니다.
 
 - 프런트: `public/index.html` (단일 HTML · 사진 글자용 Pretendard만 CDN, 없으면 기기 폰트로 폴백) · `public/admin.html`·`public/partner.html` 은 같은 코드에서 파생
@@ -17,7 +17,7 @@
 | 모드 | 들어가는 방법 | 할 수 있는 일 |
 |---|---|---|
 | 보기 전용 (기본) | 주소 그대로 접속 (`/`) | 현장·공정·진행률 조회, 20초 자동 새로고침, 수동 새로고침, 관리자가 켠 경우 입금 예정일 확인 |
-| 팀장 편집 | `/admin` 또는 `?edit=1` → 4자리 PIN | 현장 추가·수정·삭제, 공정 완료 체크, 일정·순서·담당·메모 수정, 마감사진 첨부, **작업지시서 첨부·공개 설정**, **정산(선금·중도금·잔금) 관리, 계약서 첨부**, 이미지 태그 삭제 |
+| 관리자 편집 | `/admin` 또는 `?edit=1` → 4자리 PIN | 현장 추가·수정·삭제, 공정 완료 체크, 일정·순서·담당·메모 수정, 마감사진 첨부, **작업지시서 첨부·공개 설정**, **정산(선금·중도금·잔금) 관리, 계약서 첨부**, 이미지 태그 삭제 |
 | 고객 태그·표시 | 아파트명 + 동·호수로 연 현장 | 마감사진·작업지시서를 크게 보고 이미지마다 태그 남기기, **✏️ 그리기·T 텍스트로 그림·글자 남기기** |
 | 시공자용 (협력업체) | 관리자가 보낸 `/partner?site=<현장 id>&k=<키>` 링크 | **그 현장 하나만** 일정·작업지시서·현장사진 열람. 로그인·동호수 입력 없음, 수정·태그·그리기 없음 |
 
@@ -51,13 +51,13 @@
 
 ## 정산 · 계약서 (관리자 전용)
 
-`💰 정산 · 계약서 (관리자 전용)` 카드는 팀장으로 로그인했을 때만 현장 카드 아래에 나타납니다.
+`💰 정산 · 계약서 (관리자 전용)` 카드는 관리자으로 로그인했을 때만 현장 카드 아래에 나타납니다.
 
 - 선금 / 중도금 / 잔금 각각 **금액·입금 예정일·입금 완료·메모**를 입력하면 자동 저장되고, 합계·입금·미수금이 바로 계산됩니다.
 - `고객 화면에 입금 예정일 표시` 스위치를 켜면 고객 화면에 **날짜와 입금 여부만** 보입니다.
   금액(`amount`)과 메모(`memo`)는 서버가 고객 응답에서 아예 제거하므로 화면을 넘어설 수 없습니다.
 - **계약서 첨부**: PDF·사진을 최대 10개(파일당 4MB)까지 올리고 보기·내려받기·삭제할 수 있습니다.
-  계약서 목록과 파일 열람은 모두 팀장 토큰이 있어야 하며, 고객 응답에는 포함되지 않습니다.
+  계약서 목록과 파일 열람은 모두 관리자 토큰이 있어야 하며, 고객 응답에는 포함되지 않습니다.
 
 ## 작업지시서 · 이미지별 태그
 
@@ -68,7 +68,7 @@
   썸네일에는 `🏷 N` 배지로 태그 개수가 표시되고, 좌우 스와이프로 넘기면 이미지마다 태그가 함께 바뀝니다.
 - 고객은 PIN 없이 `아파트명 + 동·호수`로 연 현장에 한해 태그를 남길 수 있습니다.
   서버는 `X-Site-Tokens` 헤더의 그 현장 토큰을 검증하고, 그 현장에 실제로 있는 이미지 ID에만,
-  이미지당 30개·40자 이내로 제한합니다(IP당 10분에 40회). 작성자는 서버가 자동으로 기록하며(팀장은 `관리자`, 고객은 `고객`), 라이트박스 입력칸은 태그 내용만 받습니다.
+  이미지당 30개·40자 이내로 제한합니다(IP당 10분에 40회). 작성자는 서버가 자동으로 기록하며(관리자은 `관리자`, 고객은 `고객`), 라이트박스 입력칸은 태그 내용만 받습니다.
 - 관리자는 라이트박스에서 태그마다 `×` 로 삭제할 수 있습니다.
 - **작업지시서 메모**: 공정 편집의 `📋 작업지시서` 칸에서 최대 1,500자 메모를 여러 줄로 적을 수 있습니다.
   입력이 0.7초 멈추면 자동 저장되고(포커스는 그대로), 공정 카드에는 작업지시서 칩 아래 `📝 작업지시 메모` 로 보입니다(길면 `더보기`).
@@ -99,7 +99,7 @@
 | 이름 | 필수 | 설명 |
 |---|---|---|
 | `BLOB_READ_WRITE_TOKEN` | 필수 | Vercel Blob 스토어 연결 시 자동 주입됩니다. |
-| `EDIT_PIN` | 권장 | 팀장 편집 PIN. **설정하지 않으면 기본값 `0000`** 이고, 앱 로그인 창에 "초기 PIN 0000" 안내가 표시됩니다. |
+| `EDIT_PIN` | 권장 | 관리자 편집 PIN. **설정하지 않으면 기본값 `0000`** 이고, 앱 로그인 창에 "초기 PIN 0000" 안내가 표시됩니다. |
 | `EDIT_SECRET` | 선택 | 토큰 서명 비밀값. 비워 두면 `EDIT_PIN`에서 파생됩니다. |
 
 `EDIT_PIN`을 바꾸면 이전에 발급된 편집 토큰은 모두 무효가 됩니다.
@@ -107,9 +107,9 @@
 ## API
 
 - `GET /api/schedule` → `{ ok, rev, updatedAt, pinIsDefault, sites:[...] }`
-  - 팀장 토큰(Authorization: Bearer)이 있으면 `payments` 전체와 `contracts` 까지,
+  - 관리자 토큰(Authorization: Bearer)이 있으면 `payments` 전체와 `contracts` 까지,
     고객에게는 `payments.showDatesToClient` 가 켜진 경우 `{ deposit:{date,paid}, ... }` 만 내려갑니다(금액·메모 없음).
-  - 팀장 응답의 현장에는 `partnerKey` 가 함께 오고, 열람이 풀린 현장에는 `lobbyPin`·`doorPin`·`managerPhone` 이 옵니다.
+  - 관리자 응답의 현장에는 `partnerKey` 가 함께 오고, 열람이 풀린 현장에는 `lobbyPin`·`doorPin`·`managerPhone` 이 옵니다.
 - `GET /api/schedule?partner=1&site=<id>&k=<partnerKey>` → 시공자용 `{ ok, partner:true, rev, sites:[그 현장 하나] }`
   - 키가 틀리거나 현장이 없으면 403. 계약서·정산·동호수·고객 태그/주석은 응답에 없습니다.
 - `POST /api/schedule`
@@ -130,23 +130,23 @@
   - `{"action":"replace-file","token":"...","siteId":"site_...","taskId":"t_...","kind":"photo|workorder","oldId":"...","newId":"...","file":{name,type,size,uploadedAt}}`
     — (예전 방식) 낙서를 합성한 새 파일 id로 기존 항목을 교체합니다. **현재 앱은 쓰지 않습니다** — 표시는 원본을 건드리지 않는 `add-photo-annotations` 벡터로만 저장됩니다.
   - `{"action":"add-photo-tag","siteId":"site_...","taskId":"t_...","fileId":"<사진·작업지시서 id>","text":"수정 요청","by":"고객"}`
-    — 팀장 토큰 또는 그 현장의 동·호수 열람 토큰(`X-Site-Tokens`) 필요. 응답에 `fileId`, `tags` 와 최신 상태를 돌려줍니다.
-  - `{"action":"delete-photo-tag","token":"...","siteId":"site_...","taskId":"t_...","fileId":"...","tagId":"tag_..."}` — 팀장 전용
+    — 관리자 토큰 또는 그 현장의 동·호수 열람 토큰(`X-Site-Tokens`) 필요. 응답에 `fileId`, `tags` 와 최신 상태를 돌려줍니다.
+  - `{"action":"delete-photo-tag","token":"...","siteId":"site_...","taskId":"t_...","fileId":"...","tagId":"tag_..."}` — 관리자 전용
   - `{"action":"add-photo-annotations","siteId":"site_...","taskId":"t_...","fileId":"...","annotations":[{type:\"stroke\",pts:[x,y,...],color,w},{type:\"text\",x,y,text,color,fs}]}`
-    — 팀장 토큰 또는 그 현장의 동·호수 열람 토큰(`X-Site-Tokens`) 필요. 작성자(`by`)는 서버가 `관리자`/`고객`으로 기록합니다.
-  - `{"action":"delete-photo-annotation","token":"...","siteId":"site_...","taskId":"t_...","fileId":"...","annotationId":"ann-..."}` — 팀장 전용, 표시 하나 삭제
-  - `{"action":"clear-customer-annotations","token":"...","siteId":"site_...","taskId":"t_...","fileId":"..."}` — 팀장 전용, 그 이미지의 고객 표시만 모두 삭제(`removed` 반환)
-  - `{"action":"move-photo-annotation","token":"...","siteId":"site_...","taskId":"t_...","fileId":"...","annotationId":"ann-...","x":0.32,"y":0.18}` — 팀장 전용, 글자 표시 하나의 정규화 좌표만 이동
-  - `{"action":"update-photo-annotation","token":"...","siteId":"site_...","taskId":"t_...","fileId":"...","annotationId":"ann-...","text":"수정한 글자","color":"#AF52DE","fs":0.045}` — 팀장 전용, 글자 표시의 내용·색·크기만 변경(위치 유지)
+    — 관리자 토큰 또는 그 현장의 동·호수 열람 토큰(`X-Site-Tokens`) 필요. 작성자(`by`)는 서버가 `관리자`/`고객`으로 기록합니다.
+  - `{"action":"delete-photo-annotation","token":"...","siteId":"site_...","taskId":"t_...","fileId":"...","annotationId":"ann-..."}` — 관리자 전용, 표시 하나 삭제
+  - `{"action":"clear-customer-annotations","token":"...","siteId":"site_...","taskId":"t_...","fileId":"..."}` — 관리자 전용, 그 이미지의 고객 표시만 모두 삭제(`removed` 반환)
+  - `{"action":"move-photo-annotation","token":"...","siteId":"site_...","taskId":"t_...","fileId":"...","annotationId":"ann-...","x":0.32,"y":0.18}` — 관리자 전용, 글자 표시 하나의 정규화 좌표만 이동
+  - `{"action":"update-photo-annotation","token":"...","siteId":"site_...","taskId":"t_...","fileId":"...","annotationId":"ann-...","text":"수정한 글자","color":"#AF52DE","fs":0.045}` — 관리자 전용, 글자 표시의 내용·색·크기만 변경(위치 유지)
   - 쓰기 응답은 항상 최신 전체 상태를 돌려줍니다.
 - 파일 API
   - `POST /api/photo` — `{"action":"upload","token":"...","data":"data:image/jpeg;base64,..."}` → `{ ok, id }`
   - `POST /api/photo?kind=contract` — `{"action":"upload","kind":"contract","name":"계약서.pdf","data":"data:application/pdf;base64,..."}`
-  - `POST /api/photo?kind=workorder` — `{"action":"upload","kind":"workorder","name":"도면.pdf","data":"..."}` (팀장 토큰 필요)
+  - `POST /api/photo?kind=workorder` — `{"action":"upload","kind":"workorder","name":"도면.pdf","data":"..."}` (관리자 토큰 필요)
   - `GET /api/photo?id=...` — 이미지 바이너리 (장기 캐시, id는 추측 불가한 UUID)
   - `GET /api/photo?id=...&kind=workorder` — 작업지시서 바이너리 (공개 · 고객 열람용)
   - `GET /api/photo?id=...&kind=contract` — **`Authorization: Bearer <token>` 필수**
-  - `DELETE /api/photo?id=...&kind=contract` — 팀장 토큰 필요
+  - `DELETE /api/photo?id=...&kind=contract` — 관리자 토큰 필요
   - 공정 하나에 사진 최대 20장, 현장 하나에 계약서 최대 10개. 문서에서 떼어내면 Blob에서도 정리됩니다.
   - 마감사진은 업로드 전 브라우저에서 **긴 변 1000px · JPEG 0.78** 로, 계약서 사진은 **1600px · 0.85** 로 압축합니다.
 
