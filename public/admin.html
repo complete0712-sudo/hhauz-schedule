@@ -43,6 +43,7 @@
     --bronze:#8C6D46; --bronze-soft:#F1E8DA; --bronze-ink:#6E5434;
     --sage:#5E7350; --sage-soft:#EAF0E3;
     --danger:#A2452F; --danger-soft:#F8E8E2;
+    --sun:#DC2626; --sat:#2563EB;
     --on-strong:#FFFDFA;
     --glass:rgba(250,248,245,.88);
     --toast-bg:#1A1816; --toast-ink:#FAF8F5; --toast-accent:#CBA57A;
@@ -58,6 +59,7 @@
       --bronze:#C9A57B; --bronze-soft:#2B251C; --bronze-ink:#E2C69F;
       --sage:#9BAF8C; --sage-soft:#232B1E;
       --danger:#E0907A; --danger-soft:#33221D;
+      --sun:#F0705F; --sat:#7BA3F5;
       --on-strong:#171410;
       --glass:rgba(20,18,15,.90);
       --toast-bg:#F2EDE5; --toast-ink:#171410; --toast-accent:#6E5434;
@@ -154,7 +156,7 @@
   .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px}
   .tag{font-size:11.5px;font-weight:750;padding:3px 8px;border-radius:7px;background:var(--bronze-soft);color:var(--bronze-ink)}
   .tag.sample{background:var(--bg-2);color:var(--faint)}
-  .head h1{font-size:20px;line-height:1.28;font-weight:800;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+  .head h1{font-size:22px;line-height:1.26;font-weight:850;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
   .period{margin-top:5px;font-size:12.5px;color:var(--sub)}
   .head-actions{display:flex;gap:6px;flex:0 0 auto}
   .statgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
@@ -175,6 +177,13 @@
   .siteinfo .si-row + .si-row{border-top:1px solid var(--line)}
   .siteinfo .si-k{font-size:11.5px;font-weight:750;color:var(--faint);flex:0 0 auto;white-space:nowrap}
   .siteinfo .si-v{font-size:13.5px;font-weight:800;letter-spacing:.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* 공동현관·세대현관 비밀번호 — 현장에서 바로 읽히도록 크고 뚜렷하게. */
+  .siteinfo .si-row.pin{align-items:center}
+  .siteinfo .si-v.pin{font-size:19px;font-weight:850;letter-spacing:.03em;font-variant-numeric:tabular-nums;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Malgun Gothic",monospace;
+    background:var(--bronze-soft);color:var(--ink);border:1px solid rgba(140,109,70,.30);
+    border-radius:9px;padding:3px 10px;line-height:1.25;max-width:100%}
+  .siteinfo .si-row.pin .si-copy{height:32px;padding:0 13px;font-size:12px;font-weight:800;color:var(--bronze-ink);border-color:var(--bronze)}
   .siteinfo .si-tel{font-size:13.5px;font-weight:800;color:var(--bronze-ink);text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .siteinfo .si-copy{margin-left:auto;flex:0 0 auto;height:28px;padding:0 11px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);font-size:11.5px;font-weight:750;color:var(--sub)}
   .siteinfo .si-copy:active{transform:scale(.96)}
@@ -185,9 +194,21 @@
   /* 현장 주소 — 길어도 두 줄까지 자연스럽게 보이고, 복사·지도 버튼이 붙는다. */
   .siteinfo .si-row.addr{align-items:flex-start;flex-wrap:wrap;row-gap:3px}
   .siteinfo .si-row.addr .si-k{padding-top:2px}
-  .siteinfo .si-row.addr .si-v{order:3;flex:1 1 100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.5;font-size:13.5px}
+  .siteinfo .si-row.addr .si-v{order:3;flex:1 1 100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.5;font-size:15.5px;font-weight:800;color:var(--ink)}
   .siteinfo .si-acts{margin-left:auto;display:flex;gap:6px;flex:0 0 auto;padding-top:1px}
   .siteinfo .si-map{height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);font-size:11.5px;font-weight:750;color:var(--bronze-ink);text-decoration:none;display:inline-flex;align-items:center}
+  /* 공통정보 항목별 바로 수정 — 주소·공동비번·세대비번만 그 자리에서 고친다. */
+  .siteinfo .si-row.si-edit{align-items:flex-start;flex-wrap:wrap;row-gap:6px}
+  .siteinfo .si-row.si-edit > .si-k{padding-top:9px}
+  .siteinfo .si-form{order:5;flex:1 1 100%;display:grid;gap:6px;min-width:0}
+  .siteinfo .si-in{display:flex;gap:6px;min-width:0}
+  .siteinfo .si-in input{flex:1 1 auto;min-width:0;height:38px;padding:0 10px;border-radius:9px;border:1px solid var(--line-strong);background:var(--card);font-size:15px;font-weight:650;outline:none}
+  .siteinfo .si-in input:focus{border-color:var(--bronze)}
+  .siteinfo .si-in .si-mini{flex:0 0 auto;height:38px;padding:0 10px;border-radius:9px;border:1px solid var(--line-strong);background:var(--bg);color:var(--bronze-ink);font-size:11.5px;font-weight:800;white-space:nowrap}
+  .siteinfo .si-form .si-acts{margin-left:0;gap:6px}
+  .siteinfo .si-save{height:32px;padding:0 13px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-size:11.5px;font-weight:800}
+  .siteinfo .si-cancel{height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);color:var(--sub);font-size:11.5px;font-weight:750}
+  .siteinfo .si-v.empty{color:var(--faint);font-weight:650}
 
   /* ---------- 추가공사·변경 ---------- */
   .changes,.ascard{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;box-shadow:var(--shadow)}
@@ -371,6 +392,73 @@
   .field textarea{height:auto;min-height:58px;padding:10px 12px;resize:vertical;font-weight:500;line-height:1.45}
   .field input:focus,.field textarea:focus{border-color:var(--bronze);background:var(--card)}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  /* 고객 진입 화면 — 아파트명·동·호수 입력이 한눈에 읽히게. */
+  .lookupform .field > span{font-size:13.5px;font-weight:800;color:var(--ink)}
+  .lookupform .field > span em{font-size:11.5px;font-weight:700}
+  .lookupform input{height:50px;font-size:17px;font-weight:750;background:var(--card);border-color:var(--line-strong)}
+  /* 주소 검색 — 현장 추가/수잘 모달과 공통정보 바로 수정에 같이 쓴다. */
+  .addrrow{display:flex;align-items:center;gap:6px;min-width:0}
+  .addrrow input{flex:1 1 auto;min-width:0}
+  .addrbtn{flex:0 0 auto;height:42px;padding:0 12px;border-radius:11px;border:1px solid var(--line-strong);background:var(--bg);color:var(--bronze-ink);font-size:12px;font-weight:800;white-space:nowrap}
+  .addrbtn:hover{border-color:var(--bronze)}
+  .addr-sheet{max-width:560px;height:86vh;height:86dvh;max-height:86dvh;display:flex;flex-direction:column;padding:8px 12px 12px}
+  .addr-head{display:flex;align-items:center;gap:8px;margin:2px 4px 8px}
+  .addr-head h2{font-size:16px;font-weight:800;letter-spacing:-.02em}
+  .addr-close{margin-left:auto;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:800;color:var(--sub)}
+  .addr-body{flex:1 1 auto;min-height:0;position:relative;border-radius:12px;overflow:hidden;background:var(--card)}
+  .addr-body iframe{display:block;width:100%;height:100%;border:0}
+  .addr-msg{display:grid;place-items:center;height:100%;padding:24px 18px;text-align:center;font-size:13px;line-height:1.6;color:var(--sub);background:var(--card)}
+  /* 설정 시트 — 화면 보기 모드·새로고침·나가기 */
+  .set-sheet{max-width:460px}
+  .set-group{padding:0 0 12px;border-bottom:1px solid var(--line);margin-bottom:10px}
+  .set-k{display:block;font-size:12px;font-weight:800;color:var(--sub);margin-bottom:7px}
+  .set-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg-2);padding:3px;border-radius:11px}
+  .set-seg button{height:38px;border:0;border-radius:9px;background:transparent;font-size:13px;font-weight:750;color:var(--sub)}
+  .set-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.10)}
+  .set-desc{margin-top:8px;font-size:11.5px;line-height:1.55;color:var(--faint)}
+  .set-list{display:grid;gap:6px}
+  .set-row{display:grid;gap:1px;width:100%;text-align:left;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg)}
+  .set-row b{font-size:13px;font-weight:750}
+  .set-row em{font-style:normal;font-size:11px;color:var(--faint)}
+  .set-row:active{background:var(--bg-2)}
+  .set-row[hidden]{display:none}
+  /* PC 보기 — 모바일에서도 1120px 데스크톱 폭으로 펴서 다단 레이아웃을 쓴다. */
+  html[data-view="pc"] .content{max-width:1120px}
+  /* 모바일 보기 — PC에서도 폰 폭 한 줄짜리 레이아웃으로 돌린다. */
+  html[data-view="mobile"] .app{display:block;max-width:460px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--bg);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  html[data-view="mobile"] .sidebar{display:none!important}
+  html[data-view="mobile"] .topbar{display:flex!important}
+  html[data-view="mobile"] .chips-wrap:not([hidden]){display:block!important}
+  html[data-view="mobile"] .bottombar:not([hidden]){display:block!important}
+  html[data-view="mobile"] .content{max-width:460px;padding:16px 14px 64px}
+  html[data-view="mobile"] .tasks{grid-template-columns:1fr}
+  html[data-view="mobile"] .statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-view="mobile"] .ag-brief{grid-template-columns:1fr}
+  html[data-view="mobile"] .head h1{font-size:22px}
+
+  /* ---------- 인쇄 / PDF ----------
+     지금 보고 있는 화면(공정표·공통정보·전체일정·손익정산)만 A4로 깔끔하게 남긴다. */
+  @media print{
+    @page{size:A4 portrait;margin:12mm}
+    html,body{background:#fff!important;color:#111!important}
+    body{overflow:visible!important}
+    .topbar,.chips-wrap,.bottombar,.sidebar,.sitefilter,.modetabs,.syncbar,.notice,.foot,.foot-tools,
+    .head-actions,.share-row,.sharebtn,.siteinfo .si-copy,.siteinfo .si-acts,.siteinfo .si-form,
+    .cal-nav,.cal-today,.cal-seg,.cal-zoom,.az-bar,.ag-filters,.dl-head .cnt,.toast,.overlay,
+    .addcard,.icon-btn,.btn,.linkbtn,.jump,.stat .icon{display:none!important}
+    .app{display:block!important;min-height:0!important}
+    .main,.content{display:block!important;max-width:none!important;padding:0!important;margin:0!important}
+    .agenda.zoomed{position:static!important;overflow:visible!important;max-width:none!important;width:auto!important;padding:0!important;background:#fff!important}
+    .agenda.zoomed .ag-brief,.agenda.zoomed .daylist{display:none!important}
+    .agenda.zoomed .cal-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important}
+    .cal{box-shadow:none!important;border-color:#ddd!important;overflow:visible!important;break-inside:avoid}
+    .cal-d,.cal-d.zc{min-height:0!important;max-height:none!important;overflow:visible!important;background:#fff!important;border:1px solid #e3e3e3!important;break-inside:avoid}
+    .head,.siteinfo,.daylist,.fincard,.bc,.task,.revbox,.dl-row,.stat{box-shadow:none!important;break-inside:avoid;background:#fff!important}
+    .tasks{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    .agenda.zoomed .cal-d.zc{font-size:9px}
+    a{color:#111!important;text-decoration:none}
+    .badge{border:1px solid #ddd!important;background:#fff!important;color:#333!important}
+  }
   .ed-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
   .grow{flex:1 1 auto}
   .err{margin-top:8px;font-size:12.5px;font-weight:650;color:var(--danger)}
@@ -560,6 +648,16 @@
   .sharebtn{
     height:36px;padding:0 13px;font-size:12.7px;border-radius:10px;
     background:var(--bronze-soft);border-color:rgba(140,109,70,.30);color:var(--bronze-ink);
+  }
+  /* 고객 공유(네이비) / 시공자 공유(딥 틸) — 같은 크기·높이로 나란히 구분된다. */
+  .share-row.sharetools .btn{height:42px;border:0;border-radius:11px;font-size:13px;font-weight:800;color:#fff;box-shadow:0 1px 2px rgba(20,18,15,.10)}
+  .share-row.sharetools .btn.share-client{background:#2A4A6B}
+  .share-row.sharetools .btn.share-partner{background:#1F5F55}
+  .share-row.sharetools .btn.share-client:hover{background:#32577C}
+  .share-row.sharetools .btn.share-partner:hover{background:#267064}
+  @media (prefers-color-scheme:dark){
+    .share-row.sharetools .btn.share-client{background:#3F6790}
+    .share-row.sharetools .btn.share-partner{background:#2C7A6B}
   }
   @media (max-width:430px){
     .head-actions .btn .lbl-long{display:none}
@@ -997,13 +1095,23 @@
   .cal-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.10)}
   .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
   .cal-w{text-align:center;font-size:10px;font-weight:800;color:var(--faint);padding:1px 0 4px;letter-spacing:.02em}
-  .cal-w.sun{color:var(--danger)}
-  .cal-w.sat{color:var(--bronze-ink)}
+  .cal-w.sun{color:var(--sun)}
+  .cal-w.sat{color:var(--sat)}
   .cal-d{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;min-height:47px;padding:4px 3px 3px;border-radius:8px;border:1px solid transparent;background:var(--bg);text-align:left;overflow:hidden;align-items:flex-start}
   .cal-d.out{visibility:hidden;border:0;background:transparent}
   .cal-d .dn{font-size:11px;font-weight:800;line-height:1;color:var(--ink)}
-  .cal-d.sun .dn{color:var(--danger)}
-  .cal-d.sat .dn{color:var(--bronze-ink)}
+  .cal-d.sun .dn{color:var(--sun)}
+  .cal-d.sat .dn{color:var(--sat)}
+  .cal-d.hol .dn{color:var(--sun)}
+  .cal-hol{display:none;font-size:8.5px;font-weight:800;line-height:1.1;color:var(--sun);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cal-d.hol .cal-hol{display:block}
+  .cal-memo{display:none;flex:1 1 100%;min-width:0;padding-left:9px;font-size:9.5px;font-weight:600;line-height:1.3;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (min-width:1100px){
+    .cal-d:not(.out){min-height:112px}
+    .cal-memo{display:block}
+  }
+  html[data-view="pc"] .cal-d:not(.out){min-height:112px}
+  html[data-view="pc"] .cal-memo{display:block}
   .cal-d.today{box-shadow:inset 0 0 0 1.5px var(--bronze)}
   .cal-d.sel{background:var(--bronze-soft);border-color:var(--bronze);box-shadow:none}
   .cal-d.sel .dn{color:var(--bronze-ink)}
@@ -1013,24 +1121,34 @@
   .cal-bars i{display:block;height:3px;border-radius:2px;background:var(--sc,var(--bronze))}
   .cal-labs{display:none}
   .wk-list{display:grid;gap:2px}
-  .wk-row{display:grid;grid-template-columns:34px minmax(0,1fr);gap:7px;align-items:start;width:100%;text-align:left;padding:6px 5px;border-radius:9px;border:1px solid transparent;background:transparent;min-width:0}
+  .wk-row{display:grid;grid-template-columns:38px minmax(0,1fr);gap:8px;align-items:start;width:100%;text-align:left;padding:7px 5px;border-radius:9px;border:1px solid transparent;background:transparent;min-width:0;cursor:pointer}
   .wk-row.sel{background:var(--bronze-soft);border-color:rgba(140,109,70,.28)}
-  .wk-d{display:grid;justify-items:center;gap:0}
+  .wk-d{display:grid;justify-items:center;gap:0;min-width:0}
   .wk-d b{font-size:13.5px;font-weight:800;line-height:1.15}
   .wk-d i{font-style:normal;font-size:9.5px;font-weight:750;color:var(--faint)}
+  .wk-d.sun b{color:var(--sun)}
+  .wk-d.sat b{color:var(--sat)}
+  .wk-d.hol b{color:var(--sun)}
+  .wk-hol{margin-top:2px;font-style:normal;font-size:8.5px;font-weight:800;line-height:1.15;color:var(--sun);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wk-row.today .wk-d b{text-decoration:underline;text-underline-offset:2px}
   .wk-row.today .wk-d b{color:var(--bronze-ink)}
-  .wk-d.sun b{color:var(--danger)}
-  .wk-evs{display:flex;flex-wrap:wrap;gap:3px;min-width:0}
+  .wk-evs{display:grid;gap:4px;min-width:0}
   .wk-none{font-size:11px;color:var(--faint);padding:3px 0 0}
-  .evchip{display:inline-flex;align-items:center;gap:4px;height:21px;max-width:100%;padding:0 6px;border-radius:6px;background:var(--bg-2);color:var(--sub);font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .evchip::before{content:'';width:5px;height:5px;min-width:5px;border-radius:50%;background:var(--sc,var(--bronze))}
-  .evchip.more{color:var(--faint)}
-  .evchip.more::before{display:none}
+  .wk-ev{display:grid;gap:2px;min-width:0;padding:5px 7px;border-radius:8px;background:var(--bg-2);border-left:3px solid var(--sc,var(--bronze))}
+  .wk-ev-h{display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap}
+  .wk-ev-h b{font-size:11.5px;font-weight:750;color:var(--sub);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46%}
+  .wk-ev-h .wk-tk{font-size:12.5px;font-weight:750;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wk-ev-h .badge{margin-left:auto}
+  .wk-memo{font-size:11.5px;line-height:1.45;color:var(--sub);white-space:pre-wrap;overflow-wrap:anywhere}
+  .wk-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.5px;color:var(--faint);min-width:0}
+  .wk-meta a{color:var(--bronze-ink);font-weight:750;text-decoration:none;white-space:nowrap}
+  .wk-meta .who{font-weight:700;color:var(--sub)}
   .daylist{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 13px}
   .dl-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:2px}
   .dl-head b{font-size:14.5px;font-weight:800;letter-spacing:-.02em}
   .dl-head .d{font-size:11.5px;font-weight:750;color:var(--bronze-ink)}
   .dl-head .cnt{margin-left:auto;font-size:11px;color:var(--faint)}
+  .dl-hol{font-size:11px;font-weight:800;color:var(--sun);background:var(--danger-soft);border-radius:999px;padding:1px 8px}
   .dl-empty{padding:14px 4px;text-align:center;font-size:12px;color:var(--faint);border:1px dashed var(--line-strong);border-radius:10px;margin-top:8px}
   .dl-row{display:grid;gap:3px;width:100%;text-align:left;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;min-width:0}
   .dl-row:hover{border-color:var(--line-strong)}
@@ -1040,6 +1158,7 @@
   .dl-info{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--sub);padding-left:12px;min-width:0}
   .dl-info a{color:var(--bronze-ink);font-weight:750;text-decoration:none}
   .dl-info .who{font-weight:700;color:var(--sub)}
+  .dl-memo{margin-top:1px;padding-left:12px;font-size:11.5px;line-height:1.5;color:var(--sub);white-space:pre-wrap;overflow-wrap:anywhere}
   .sc0{--sc:#A5764A}.sc1{--sc:#6F8F79}.sc2{--sc:#6D7FA6}.sc3{--sc:#A2708A}.sc4{--sc:#8E8B4F}.sc5{--sc:#B07A62}
   @media (prefers-color-scheme:dark){
     .sc0{--sc:#C79A6C}.sc1{--sc:#8FB29A}.sc2{--sc:#8FA3C9}.sc3{--sc:#C192AB}.sc4{--sc:#B2AF72}.sc5{--sc:#CE9A82}
@@ -1049,9 +1168,10 @@
     .cal-d{min-height:76px;padding:6px 6px 5px;gap:3px}
     .cal-bars{display:none}
     .cal-labs{display:grid;gap:2px;width:100%;margin-top:3px}
-    .cal-lab{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:650;color:var(--sub);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .cal-lab{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:650;color:var(--sub);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex-wrap:wrap}
     .cal-lab i{width:5px;height:5px;min-width:5px;border-radius:50%;background:var(--sc,var(--bronze))}
     .cal-lab .cal-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .cal-lab .cal-tk{display:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--faint);font-weight:600}
     .cal-lab.more{color:var(--faint);padding-left:9px}
     .cal-lab.more i{display:none}
     .cal-cn{font-size:9.5px;top:6px;right:6px}
@@ -1064,6 +1184,55 @@
     .ag-head h2{font-size:21px}
     .cal-d{min-height:86px}
     .daylist{padding:16px 18px}
+  }
+  @media (min-width:760px){
+    .cal-lab .cal-tk{display:inline}
+  }
+
+  /* ---------- 전체일정 확대 보기 ----------
+     확대를 켜면 달력이 화면을 가득 채우고, 날짜 칸마다 현장명·공정명·공정 내용·
+     상태·담당자까지 들어간다. 칸이 넘치면 그 칸 안에서만 스크롤한다. */
+  body.cal-zoomed{overflow:hidden}
+  .agenda.zoomed{position:fixed;top:0;right:0;bottom:0;left:0;z-index:80;display:block;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);padding:10px 10px calc(16px + env(safe-area-inset-bottom, 0px));max-width:none}
+  .agenda.zoomed .ag-head{padding:2px 2px 0}
+  .agenda.zoomed .ag-head h2{font-size:17px}
+  .agenda.zoomed .ag-brief,.agenda.zoomed .daylist{display:none}
+  .agenda.zoomed .az-bar{display:flex}
+  .agenda.zoomed .cal{margin-top:8px;min-height:0}
+  .agenda.zoomed .cal-d.zc{align-items:stretch;min-height:146px;max-height:none;padding:5px;gap:2px;overflow:auto;background:var(--bg);border-color:var(--line)}
+  .agenda.zoomed .cal-d.zc.today{box-shadow:inset 0 0 0 1.5px var(--bronze)}
+  .agenda.zoomed .cal-d.zc.sel{background:var(--bronze-soft);border-color:var(--bronze);box-shadow:none}
+  .agenda.zoomed .cal-d.zc .dn{font-size:12.5px}
+  .az-bar{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 11px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .az-bar b{font-size:12.5px;font-weight:800}
+  .az-legend{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:10.5px;color:var(--faint);font-weight:650}
+  .az-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px}
+  .az-legend .i-sun{background:var(--sun)}
+  .az-legend .i-sat{background:var(--sat)}
+  .az-legend .i-hol{background:var(--sun);box-shadow:0 0 0 1.5px var(--card),0 0 0 2.5px var(--sun)}
+  .az-close{margin-left:auto;height:30px;padding:0 11px;border-radius:9px;border:1px solid var(--line-strong);background:var(--bg);font-size:12px;font-weight:750}
+  .cz-evs{display:grid;gap:4px;width:100%;min-width:0;margin-top:3px}
+  .cz-none{font-size:9.5px;color:var(--faint)}
+  .zc-ev{display:grid;gap:1px;min-width:0;padding:4px 5px 5px;border-radius:7px;background:var(--bg-2);border-left:2.5px solid var(--sc,var(--bronze))}
+  .zc-ev-h{display:flex;align-items:center;gap:4px;min-width:0}
+  .zc-site{font-size:9.5px;font-weight:750;color:var(--sub);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .zc-ev-h .badge{margin-left:auto;font-size:8.5px;padding:1px 4px;border-radius:4px;flex:0 0 auto}
+  .zc-task{font-size:11.5px;font-weight:800;letter-spacing:-.02em;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+  .zc-memo{font-size:10px;line-height:1.4;color:var(--sub);white-space:pre-wrap;overflow-wrap:anywhere}
+  .zc-meta{font-size:9px;line-height:1.35;color:var(--faint);display:flex;gap:4px;flex-wrap:wrap;min-width:0}
+  .zc-meta a{color:var(--bronze-ink);font-weight:750;text-decoration:none;white-space:nowrap}
+  @media (min-width:640px){
+    .agenda.zoomed{padding:14px 16px 22px}
+    .agenda.zoomed .cal-d.zc{min-height:186px;padding:6px}
+    .zc-task{font-size:12.5px}
+    .zc-memo{font-size:10.5px}
+  }
+  @media (min-width:900px){
+    .agenda.zoomed{max-width:1500px;margin:0 auto}
+    .agenda.zoomed .cal-d.zc{min-height:214px}
+    .zc-task{font-size:13px}
+    .zc-memo{font-size:11px}
+    .zc-site{font-size:10.5px}
   }
 
   /* ---------- wide ---------- */
@@ -1172,9 +1341,12 @@
       <label class="field"><span>아파트명</span>
         <input name="name" placeholder="예: 미사강변 센트럴자이" autocomplete="off" enterkeyhint="done">
       </label>
-      <label class="field"><span>현장 주소 <em>선택</em></span>
-        <input name="address" placeholder="예: 경기도 하남시 망월동 123-4 하남대로 123" autocomplete="off">
-      </label>
+      <div class="field addrfield"><span>현장 주소 <em>선택</em></span>
+        <div class="addrrow">
+          <input name="address" placeholder="예: 경기도 하남시 망월동 123-4 하남대로 123" autocomplete="off">
+          <button type="button" class="addrbtn" data-act="addr-search">주소 검색</button>
+        </div>
+      </div>
       <label class="field"><span>평형 · 범위 <em>선택</em></span>
         <input name="pyeong" placeholder="예: 34평 / 전체 리모델링" autocomplete="off">
       </label>
@@ -1215,6 +1387,39 @@
         <button type="button" class="btn primary" id="siteSubmit" data-act="submit-site">현장 만들기</button>
       </div>
     </form>
+  </div>
+</div>
+
+<div class="overlay" id="addrOverlay" hidden>
+  <div class="sheet addr-sheet" role="dialog" aria-modal="true" aria-labelledby="addrTitle">
+    <div class="grab"></div>
+    <div class="addr-head"><h2 id="addrTitle">주소 검색</h2>
+      <button type="button" class="addr-close" data-act="addr-close" aria-label="주소 검색 닫기">✕</button>
+    </div>
+    <div class="addr-body" id="addrBody"></div>
+  </div>
+</div>
+
+<div class="overlay" id="setOverlay" hidden>
+  <div class="sheet set-sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="grab"></div>
+    <h2 id="setTitle">설정</h2>
+    <div class="set-group">
+      <span class="set-k">화면 보기 모드</span>
+      <div class="set-seg" role="group" aria-label="화면 보기 모드">
+        <button type="button" data-act="view-mode" data-mode="mobile" aria-pressed="false">모바일 보기</button>
+        <button type="button" data-act="view-mode" data-mode="pc" aria-pressed="false">PC 보기</button>
+      </div>
+      <p class="set-desc">PC 보기는 달력·공정표·공통정보를 넓게 펴서 한눈에 보여 줍니다. 선택한 모드는 이 기기에 저장됩니다.</p>
+    </div>
+    <div class="set-list">
+      <button type="button" class="set-row" data-act="hard-refresh"><b>화면 새로고침</b><em>최신 버전으로 다시 불러옵니다</em></button>
+      <button type="button" class="set-row" data-act="print"><b>인쇄 / PDF 출력</b><em>지금 보고 있는 화면을 A4로 인쇄하거나 PDF로 저장</em></button>
+      <button type="button" class="set-row" id="setLogout" data-act="logout" hidden><b>관리자 나가기</b><em>편집 모드를 끝냅니다</em></button>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="btn ghost" data-act="settings-close">닫기</button>
+    </div>
   </div>
 </div>
 
@@ -1519,7 +1724,7 @@
     loaded: false, failed: false, failMessage: '',
     token: null, canEdit: false, pinIsDefault: false, pinConfigured: true,
     saving: 0, updatedAt: null,
-    loginOpen: false, loginError: '', loginBusy: false,
+    loginOpen: false, loginError: '', loginBusy: false, addrTarget: null, pcView: null,
     wantLogin: false, photoTaskId: null, photoBusy: false,
     payEditing: false, paySaving: false, payQueued: false,
     tab: 'schedule', subTab: 'tasks', finEdit: null, finFocus: false, confirmDelExpense: null,
@@ -1528,7 +1733,8 @@
     zipBusy: false, zipResult: null, zipFromDelete: false,
     changeEdit: null, confirmDelChange: null,
     orderBusy: false, orderDirty: false, orderManual: false, siteFilter: 'all',
-    calMonth: null, calSel: null, calView: 'month', calSite: 'all',
+    calMonth: null, calSel: null, calView: 'month', calSite: 'all', calZoom: false,
+    inlineField: null,
     sign: null,
     asForm: false, asFiles: [], asBusy: false, asDoneTarget: null, asDoneBusy: false, confirmDelAs: null,
     draw: null
@@ -1594,6 +1800,76 @@
     var d = new Date(iso);
     if (isNaN(d.getTime())) return '';
     return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+
+  /* ================= 한국 법정 공휴일 (2025~2028) =================
+     「관공서의 공휴일에 관한 규정」 기준. 양력 고정 공휴일 + 음력 명절(설날·
+     부처님오신날·추석) + 대체공휴일 + 선거일을 날짜 그대로 표에 담았다.
+     2027·2028년은 한국천문연구원 달력자료(잠정) 기준이라 월력요항 확정 시 바뀔 수 있다.
+     외부 API 없이 표에서 바로 찾으므로 달력이 느려지지 않는다. */
+  var KR_HOLIDAYS = {
+    /* 2025 */
+    '2025-01-01': '신정',
+    '2025-01-28': '설날 연휴', '2025-01-29': '설날', '2025-01-30': '설날 연휴',
+    '2025-03-01': '삼일절', '2025-03-03': '삼일절 대체',
+    '2025-05-05': '어린이날·부처님오신날', '2025-05-06': '부처님오신날 대체',
+    '2025-06-06': '현충일',
+    '2025-08-15': '광복절',
+    '2025-10-03': '개천절',
+    '2025-10-05': '추석 연휴', '2025-10-06': '추석', '2025-10-07': '추석 연휴', '2025-10-08': '추석 대체',
+    '2025-10-09': '한글날',
+    '2025-12-25': '성탄절',
+    /* 2026 — 노동절(5/1)·제헌절(7/17)이 관공서 공휴일로 새로 들어왔다. */
+    '2026-01-01': '신정',
+    '2026-02-16': '설날 연휴', '2026-02-17': '설날', '2026-02-18': '설날 연휴',
+    '2026-03-01': '삼일절', '2026-03-02': '삼일절 대체',
+    '2026-05-01': '노동절',
+    '2026-05-05': '어린이날',
+    '2026-05-24': '부처님오신날', '2026-05-25': '부처님오신날 대체',
+    '2026-06-03': '지방선거일',
+    '2026-06-06': '현충일',
+    '2026-07-17': '제헌절',
+    '2026-08-15': '광복절', '2026-08-17': '광복절 대체',
+    '2026-09-24': '추석 연휴', '2026-09-25': '추석', '2026-09-26': '추석 연휴',
+    '2026-10-03': '개천절', '2026-10-05': '개천절 대체',
+    '2026-10-09': '한글날',
+    '2026-12-25': '성탄절',
+    /* 2027 (잠정) */
+    '2027-01-01': '신정',
+    '2027-02-06': '설날 연휴', '2027-02-07': '설날', '2027-02-08': '설날 연휴', '2027-02-09': '설날 대체',
+    '2027-03-01': '삼일절',
+    '2027-05-01': '노동절', '2027-05-03': '노동절 대체',
+    '2027-05-05': '어린이날',
+    '2027-05-13': '부처님오신날',
+    '2027-06-06': '현충일',
+    '2027-07-17': '제헌절', '2027-07-19': '제헌절 대체',
+    '2027-08-15': '광복절', '2027-08-16': '광복절 대체',
+    '2027-09-14': '추석 연휴', '2027-09-15': '추석', '2027-09-16': '추석 연휴',
+    '2027-10-03': '개천절', '2027-10-04': '개천절 대체',
+    '2027-10-09': '한글날', '2027-10-11': '한글날 대체',
+    '2027-12-25': '성탄절', '2027-12-27': '성탄절 대체',
+    /* 2028 (잠정) */
+    '2028-01-01': '신정',
+    '2028-01-26': '설날 연휴', '2028-01-27': '설날', '2028-01-28': '설날 연휴',
+    '2028-03-01': '삼일절',
+    '2028-04-12': '국회의원선거일',
+    '2028-05-01': '노동절',
+    '2028-05-02': '부처님오신날',
+    '2028-05-05': '어린이날',
+    '2028-06-06': '현충일',
+    '2028-07-17': '제헌절',
+    '2028-08-15': '광복절',
+    '2028-10-02': '추석 연휴', '2028-10-03': '추석·개천절', '2028-10-04': '추석 연휴', '2028-10-05': '추석 대체',
+    '2028-10-09': '한글날',
+    '2028-12-25': '성탄절'
+  };
+
+  function holidayName(dateStr){ return KR_HOLIDAYS[String(dateStr == null ? '' : dateStr)] || ''; }
+  function isHoliday(dateStr){ return holidayName(dateStr) !== ''; }
+  function isRedDay(dateStr){
+    if (isHoliday(dateStr)) return true;
+    var d = toDate(dateStr);
+    return !!d && d.getDay() === 0;
   }
 
   /* ================= api ================= */
@@ -2356,7 +2632,7 @@
       html += '<span class="pill live" title="시공자용 링크로 열린 화면입니다">'
         + '<span class="dot"></span>시공자용 · 보기 전용</span>';
       html += '<button type="button" class="icon-btn" data-act="refresh" aria-label="새로고칠">' + ICON_REFRESH + '</button>';
-      return html;
+      return html + '<button type="button" class="btn sm" data-act="settings" title="화면 설정">설정</button>';
     }
     if (state.canEdit){
       html += '<button type="button" class="pill live" data-act="logout" title="편집 모드를 끝냅니다">'
@@ -2367,7 +2643,7 @@
       /* 고객 전용 링크(?c=)는 그 집 화면만 — 관리자 로그인 버튼도 두지 않는다. */
       if (!CLIENT_MODE) html += '<button type="button" class="btn sm" data-act="login">관리자 로그인</button>';
     }
-    return html;
+    return html + '<button type="button" class="btn sm" data-act="settings" title="화면 설정">설정</button>';
   }
 
   function renderTools(){
@@ -2922,23 +3198,56 @@
 
   function siteInfoHTML(site){
     if (!site) return '';
+    /* 관리자만 주소·공동현관·세대현관을 항목별로 바로 고칠 수 있다(고객·시공자 화면은 보기 전용 그대로). */
+    var admin = !!state.canEdit && !PARTNER_MODE && !CLIENT_MODE;
+    var editing = admin ? state.inlineField : null;
     var rows = [];
-    var pinRow = function(label, value){
-      return '<div class="si-row"><span class="si-k">' + esc(label) + '</span>'
-        + '<span class="si-v">' + esc(value) + '</span>'
-        + '<button type="button" class="si-copy" data-act="copy-info" data-label="' + esc(label) + '" data-text="' + esc(value) + '" aria-label="' + esc(label) + ' 복사">복사</button>'
-        + '</div>';
+
+    var editForm = function(field, value, placeholder, search){
+      return '<form class="si-form" data-form="site-field" data-field="' + field + '" novalidate>'
+        + '<div class="si-in"><input name="value" maxlength="' + (field === 'address' ? 120 : 24) + '" value="' + esc(value) + '"'
+        +   ' placeholder="' + esc(placeholder) + '" autocomplete="off">'
+        +   (search ? '<button type="button" class="si-mini" data-act="addr-search">주소 검색</button>' : '')
+        + '</div>'
+        + '<div class="si-acts"><button type="submit" class="si-save">저장</button>'
+        +   '<button type="button" class="si-cancel" data-act="inline-cancel">취소</button></div>'
+        + '</form>';
     };
-    if (site.address){
+    var editBtn = function(field){
+      return admin ? '<button type="button" class="si-copy" data-act="inline-edit" data-field="' + field + '">수정</button>' : '';
+    };
+    var pinRow = function(label, field, value){
+      var v = String(value || '');
+      if (editing === field){
+        return '<div class="si-row si-edit"><span class="si-k">' + esc(label) + '</span>' + editForm(field, v, '예: #1234*', false) + '</div>';
+      }
+      return '<div class="si-row pin"><span class="si-k">' + esc(label) + '</span>'
+        + '<span class="si-v' + (v ? ' pin' : ' empty') + '">' + (v ? esc(v) : '미입력') + '</span>'
+        + '<span class="si-acts">'
+        +   (v ? '<button type="button" class="si-copy" data-act="copy-info" data-label="' + esc(label) + '" data-text="' + esc(v) + '" aria-label="' + esc(label) + ' 복사">복사</button>' : '')
+        +   editBtn(field)
+        + '</span></div>';
+    };
+
+    /* 현장 주소 — 바로 수정할 때도 다음 우편번호 검색을 그 자리에서 연다. */
+    if (editing === 'address'){
+      rows.push('<div class="si-row addr si-edit"><span class="si-k">현장 주소</span>'
+        + editForm('address', site.address || '', '예: 하남대로 123 (센트럴자이)', true) + '</div>');
+    } else if (site.address){
       rows.push('<div class="si-row addr"><span class="si-k">현장 주소</span>'
-        + '<span class="si-v">' + esc(site.address) + '</span>'
+        + '<span class="si-v addr-v">' + esc(site.address) + '</span>'
         + '<span class="si-acts">'
         +   '<a class="si-map" href="' + esc(addrMapUrl(site.address)) + '" target="_blank" rel="noopener" aria-label="현장 주소 지도에서 보기">지도</a>'
         +   '<button type="button" class="si-copy" data-act="copy-info" data-label="현장 주소" data-text="' + esc(site.address) + '" aria-label="현장 주소 복사">복사</button>'
+        +   editBtn('address')
         + '</span></div>');
+    } else if (admin){
+      rows.push('<div class="si-row addr"><span class="si-k">현장 주소</span>'
+        + '<span class="si-v empty">미입력</span>'
+        + '<span class="si-acts">' + editBtn('address') + '</span></div>');
     }
-    if (site.lobbyPin) rows.push(pinRow('공동현관 비밀번호', site.lobbyPin));
-    if (site.doorPin) rows.push(pinRow('세대현관 비밀번호', site.doorPin));
+    if (site.lobbyPin || admin) rows.push(pinRow('공동현관 비밀번호', 'lobbyPin', site.lobbyPin));
+    if (site.doorPin || admin) rows.push(pinRow('세대현관 비밀번호', 'doorPin', site.doorPin));
     if (site.managerPhone || site.managerName || site.managerTitle){
       var who = [managerNameOf(site), site.managerTitle].filter(Boolean).join(' ');
       var plain = (who ? who + ' ' : '') + (site.managerPhone || '');
@@ -2961,6 +3270,192 @@
     if (!text) return;
     var ok = await copyText(text);
     toast(ok ? label + '를 복사했어요' : '복사가 안 되면 값을 길게 눌러 복사해 주세요');
+  }
+
+  /* ================= 주소 검색 (다음 우편번호 · 무료) =================
+     스크립트는 처음 한 번만 불러오고, 오프라인·차단이면 직접 입력으로 자연스럽게 넘긴다.
+     주소는 로드 즉시 바로 반영하고, 동·호수는 입력란 끝에서 바로 덧붙일 수 있게 커서를 둔다. */
+  var DAUM_POSTCODE_SRC = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+
+  function loadPostcode(){
+    return new Promise(function(resolve, reject){
+      if (window.daum && window.daum.Postcode) return resolve(window.daum.Postcode);
+      var s = document.getElementById('daumPostcodeScript');
+      if (s){
+        s.addEventListener('load', function(){ resolve((window.daum && window.daum.Postcode) || null); });
+        s.addEventListener('error', function(){ reject(new Error('postcode-load')); });
+        return;
+      }
+      s = document.createElement('script');
+      s.id = 'daumPostcodeScript';
+      s.src = DAUM_POSTCODE_SRC;
+      s.async = true;
+      s.onload = function(){ resolve((window.daum && window.daum.Postcode) || null); };
+      s.onerror = function(){ reject(new Error('postcode-load')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function openAddrSearch(el){
+    var form = (el && el.closest) ? el.closest('form') : null;
+    if (!form) form = document.getElementById('siteForm');
+    if (!form) return;
+    var ov = document.getElementById('addrOverlay');
+    var body = document.getElementById('addrBody');
+    if (!ov || !body) return;
+    state.addrTarget = form;
+    var site = currentSite();
+    var q = '';
+    if (form.elements.name) q = String(form.elements.name.value || '').trim();
+    if (!q && site) q = String(site.name || '').trim();
+    if (!q && form.elements.address) q = String(form.elements.address.value || '').trim();
+    if (!q && form.elements.value) q = String(form.elements.value.value || '').trim();
+
+    body.innerHTML = '<div class="addr-msg">주소 검색을 불러오는 중…</div>';
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+
+    var settled = false;
+    var fail = function(msg){
+      if (settled) return;
+      settled = true;
+      body.innerHTML = '<div class="addr-msg">' + msg + '</div>';
+    };
+    Promise.race([
+      loadPostcode(),
+      new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('postcode-timeout')); }, 9000); })
+    ]).then(function(Postcode){
+      if (settled) return;
+      if (!Postcode){ fail('주소 검색을 불러오지 못했어요.<br>주소를 직접 입력해 주세요.'); return; }
+      settled = true;
+      body.innerHTML = '';
+      try {
+        new Postcode({
+          q: q,
+          width: '100%',
+          height: '100%',
+          oncomplete: function(data){ applyPostcode(data); }
+        }).embed(body);
+      } catch(e){
+        body.innerHTML = '<div class="addr-msg">주소 검색을 열지 못했어요.<br>주소를 직접 입력해 주세요.</div>';
+      }
+    }).catch(function(){
+      fail('주소 검색을 불러오지 못했어요.<br>인터넷 연결을 확인하거나 주소를 직접 입력해 주세요.');
+    });
+  }
+
+  function closeAddrSearch(){
+    var ov = document.getElementById('addrOverlay');
+    var body = document.getElementById('addrBody');
+    if (ov) ov.hidden = true;
+    if (body) body.innerHTML = '';
+    state.addrTarget = null;
+    var sheet = document.getElementById('overlay');
+    if (!sheet || sheet.hidden) document.body.classList.remove('modal-open');
+  }
+
+  /* 선택한 주소를 입력란에 넣고 커서를 끝으로 — 동·호수를 바로 덧붙일 수 있게. */
+  function applyPostcode(data){
+    var form = state.addrTarget;
+    var input = null;
+    if (form && form.elements) input = form.elements.address || form.elements.value || null;
+    if (!input) input = document.getElementById('siteForm') ? document.getElementById('siteForm').elements.address : null;
+    var base = String((data && (data.roadAddress || data.jibunAddress)) || '').trim();
+    var bname = String((data && data.buildingName) || '').trim();
+    var addr = base;
+    if (bname && base.indexOf(bname) < 0) addr = base + ' (' + bname + ')';
+    closeAddrSearch();
+    if (!input || !addr) return;
+    input.value = addr.slice(0, 120);
+    try { input.focus(); input.setSelectionRange(input.value.length, input.value.length); } catch(e){}
+    toast('주소를 넣었어요. 필요하면 동·호수를 덧붙여 주세요');
+  }
+
+  /* ================= 화면 설정 (모바일 보기 / PC 보기) =================
+     선택은 이 기기에 저장한다. PC 보기는 뷰포트를 1120px로 펴서
+     모바일에서도 달력·공정표·공통정보를 넓게 본다. */
+  var VIEW_KEY = 'hhauz:view-mode';
+
+  function applyViewMode(){
+    var html = document.documentElement;
+    var meta = document.querySelector('meta[name="viewport"]');
+    var mode = state.pcView;
+    if (mode === true){
+      html.setAttribute('data-view', 'pc');
+      if (meta) meta.setAttribute('content', 'width=1120, initial-scale=1, viewport-fit=cover');
+    } else if (mode === false){
+      html.setAttribute('data-view', 'mobile');
+      if (meta) meta.setAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover');
+    } else {
+      html.removeAttribute('data-view');
+      if (meta) meta.setAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover');
+    }
+    renderSettings();
+  }
+
+  function viewModeIsPc(){
+    if (state.pcView === true) return true;
+    if (state.pcView === false) return false;
+    return (window.innerWidth || 0) >= 900;
+  }
+
+  function setViewMode(mode){
+    state.pcView = mode === 'pc' ? true : (mode === 'mobile' ? false : null);
+    try {
+      if (state.pcView === null) localStorage.removeItem(VIEW_KEY);
+      else localStorage.setItem(VIEW_KEY, mode);
+    } catch(e){}
+    applyViewMode();
+    toast(mode === 'pc' ? 'PC 보기로 넓게 봅니다' : (mode === 'mobile' ? '모바일 보기로 돌아왔어요' : '기본 화면으로 돌아왔어요'));
+  }
+
+  function renderSettings(){
+    var ov = document.getElementById('setOverlay');
+    if (!ov) return;
+    var pc = viewModeIsPc();
+    var mbBtn = ov.querySelector('[data-act="view-mode"][data-mode="mobile"]');
+    var pcBtn = ov.querySelector('[data-act="view-mode"][data-mode="pc"]');
+    if (mbBtn){ mbBtn.classList.toggle('on', !pc); mbBtn.setAttribute('aria-pressed', String(!pc)); }
+    if (pcBtn){ pcBtn.classList.toggle('on', pc); pcBtn.setAttribute('aria-pressed', String(pc)); }
+    var lo = document.getElementById('setLogout');
+    if (lo) lo.hidden = !(state.canEdit && !PARTNER_MODE);
+  }
+
+  function openSettings(){
+    renderSettings();
+    var ov = document.getElementById('setOverlay');
+    if (ov){ ov.hidden = false; document.body.classList.add('modal-open'); }
+  }
+
+  function closeSettings(){
+    var ov = document.getElementById('setOverlay');
+    if (ov) ov.hidden = true;
+    var other = document.getElementById('overlay');
+    if ((!other || other.hidden) && (!$('#addrOverlay') || $('#addrOverlay').hidden)) document.body.classList.remove('modal-open');
+  }
+
+  /* 최신 버전 적용 — 서비스워커·캐시를 비우고 새로 열어, 폰에 저장된 옛 화면을 지운다. */
+  async function hardRefresh(){
+    closeSettings();
+    try {
+      if (window.caches && caches.keys){
+        var keys = await caches.keys();
+        await Promise.all(keys.map(function(k){ return caches.delete(k); }));
+      }
+    } catch(e){}
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
+        var regs = await navigator.serviceWorker.getRegistrations();
+        for (var i = 0; i < regs.length; i++){ try { await regs[i].update(); } catch(e){} }
+      }
+    } catch(e){}
+    try { location.reload(); } catch(e){}
+  }
+
+  /* 인쇄 / PDF — 설정 시트를 닫고 현재 화면을 그대로 인쇄한다(@media print). */
+  function printScreen(){
+    closeSettings();
+    setTimeout(function(){ try { window.print(); } catch(e){} }, 80);
   }
 
   /* ================= 날짜·시각 표기 ================= */
@@ -3695,8 +4190,8 @@
         + '</button>';
     }).join('');
     return '<div class="share-row sharetools">'
-        + '<button type="button" class="btn sharebtn" data-act="share-site">고객 공유</button>'
-        + '<button type="button" class="btn partner" data-act="copy-partner-link">시공자 링크</button>'
+        + '<button type="button" class="btn sharebtn share-client" data-act="share-site">고객 공유</button>'
+        + '<button type="button" class="btn sharebtn share-partner" data-act="copy-partner-link">시공자 공유</button>'
       + '</div>'
       + '<div class="share-row viewtabs" role="tablist" aria-label="현장 화면 전환">' + tabs + '</div>';
   }
@@ -3778,7 +4273,31 @@
     return { n: n, sites: Object.keys(ids).length };
   }
 
-  function calDayHTML(dateStr){
+  /* 공정 기간 — '12.3 – 12.5 · 3일' (하루면 '12.3 · 1일') */
+  function calPeriod(t){
+    var a = t.start || t.end, b = t.end || t.start;
+    if (!a || !b) return '';
+    var text = fmtShort(a) + (a !== b ? ' – ' + fmtShort(b) : '');
+    return text + ' · ' + durDays(a, b) + '일';
+  }
+
+  /* 확대 보기 한 날짜 안의 공정 한 줄 — 현장·공정·내용·상태·담당자까지. */
+  function calZoomEvHTML(r){
+    var t = r.task, w = calWorker(t);
+    var memo = String(t.memo || '').trim();
+    var period = calPeriod(t);
+    return '<div class="zc-ev ' + calColorClass(r.site) + '">'
+      + '<div class="zc-ev-h"><span class="zc-site">' + esc(r.site.name) + '</span>'
+      +   '<span class="badge ' + r.stt.key + '">' + r.stt.label + '</span></div>'
+      + '<b class="zc-task">' + esc(t.name) + '</b>'
+      + (memo ? '<p class="zc-memo">' + esc(memo) + '</p>' : '')
+      + '<div class="zc-meta"><span>' + esc(period) + '</span>'
+      +   (w.name ? '<span class="who">' + esc(w.name) + '</span>' : '')
+      +   (w.phone ? '<a href="' + esc(telHref(w.phone)) + '">' + esc(w.phone) + '</a>' : '') + '</div>'
+      + '</div>';
+  }
+
+  function calDayHTML(dateStr, zoom){
     var d = toDate(dateStr);
     if (!d) return '';
     var rows = calRows(dateStr);
@@ -3787,64 +4306,103 @@
       var sid = rows[i].site.id;
       if (!seen[sid]){ seen[sid] = 1; sites.push(rows[i].site); }
     }
-    var wd = d.getDay();
-    var cls = 'cal-d' + (wd === 0 ? ' sun' : (wd === 6 ? ' sat' : ''))
-      + (dateStr === todayStr() ? ' today' : '') + (dateStr === calSelDate() ? ' sel' : '');
-    var bars = '';
-    for (var bi = 0; bi < Math.min(4, sites.length); bi++){
-      bars += '<i class="' + calColorClass(sites[bi]) + '"></i>';
+    var wd = d.getDay(), hol = holidayName(dateStr);
+    var cls = 'cal-d' + (wd === 0 ? ' sun' : (wd === 6 ? ' sat' : '')) + (hol ? ' hol' : '')
+      + (dateStr === todayStr() ? ' today' : '') + (dateStr === calSelDate() ? ' sel' : '')
+      + (zoom ? ' zc' : '');
+    var label = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + CAL_WD[wd] + '요일'
+      + (hol ? ' ' + hol : '') + ', 공정 ' + rows.length + '건';
+
+    var body = '';
+    if (zoom){
+      var evs = '';
+      for (var zi = 0; zi < rows.length; zi++) evs += calZoomEvHTML(rows[zi]);
+      body = '<span class="cz-evs">' + (rows.length ? evs : '<span class="cz-none">일정 없음</span>') + '</span>';
+    } else {
+      var bars = '';
+      for (var bi = 0; bi < Math.min(4, sites.length); bi++){
+        bars += '<i class="' + calColorClass(sites[bi]) + '"></i>';
+      }
+      var labs = '';
+      for (var li = 0; li < Math.min(2, rows.length); li++){
+        var liMemo = String(rows[li].task.memo || '').trim();
+        labs += '<span class="cal-lab ' + calColorClass(rows[li].site) + '"><i></i>'
+          + '<span class="cal-nm">' + esc(rows[li].site.name) + '</span>'
+          + '<span class="cal-tk"> · ' + esc(rows[li].task.name) + '</span>'
+          + (liMemo ? '<span class="cal-memo">' + esc(liMemo) + '</span>' : '') + '</span>';
+      }
+      if (rows.length > 2) labs += '<span class="cal-lab more">+' + (rows.length - 2) + '건</span>';
+      body = '<span class="cal-bars">' + bars + '</span><span class="cal-labs">' + labs + '</span>';
     }
-    var labs = '';
-    for (var li = 0; li < Math.min(2, sites.length); li++){
-      labs += '<span class="cal-lab ' + calColorClass(sites[li]) + '"><i></i><span class="cal-nm">' + esc(sites[li].name) + '</span></span>';
-    }
-    if (sites.length > 2) labs += '<span class="cal-lab more">+' + (sites.length - 2) + '곳</span>';
-    return '<button type="button" class="' + cls + '" data-act="cal-day" data-date="' + dateStr + '"'
-      + ' aria-label="' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + CAL_WD[wd] + '요일, 공정 ' + rows.length + '건">'
-      + '<span class="dn">' + d.getDate() + '</span>'
+
+    var inner = '<span class="dn">' + d.getDate() + '</span>'
+      + (hol ? '<span class="cal-hol">' + esc(hol) + '</span>' : '')
       + (rows.length > 1 ? '<span class="cal-cn">' + rows.length + '</span>' : '')
-      + '<span class="cal-bars">' + bars + '</span>'
-      + '<span class="cal-labs">' + labs + '</span>'
-      + '</button>';
+      + body;
+
+    /* 확대 칸은 담당자 전화 링크를 품으므로 버튼이 아닌 역할 버튼으로 그린다. */
+    if (zoom){
+      return '<div class="' + cls + '" role="button" tabindex="0" data-act="cal-day" data-date="' + dateStr + '"'
+        + ' title="' + esc(label) + '" aria-label="' + esc(label) + '">' + inner + '</div>';
+    }
+    return '<button type="button" class="' + cls + '" data-act="cal-day" data-date="' + dateStr + '"'
+      + ' title="' + esc(label) + '" aria-label="' + esc(label) + '">' + inner + '</button>';
   }
 
-  function calMonthHTML(anchor){
+  function calMonthHTML(anchor, zoom){
     var y = anchor.getFullYear(), m = anchor.getMonth();
     var first = new Date(y, m, 1);
     var days = new Date(y, m + 1, 0).getDate();
     var lead = first.getDay();
     var total = Math.ceil((lead + days) / 7) * 7;
-    var html = '<div class="cal-grid">';
+    var html = '<div class="cal-grid' + (zoom ? ' zoom' : '') + '">';
     for (var w = 0; w < 7; w++){
       html += '<span class="cal-w' + (w === 0 ? ' sun' : (w === 6 ? ' sat' : '')) + '">' + CAL_WD[w] + '</span>';
     }
     for (var i = 0; i < total; i++){
       var n = i - lead + 1;
       html += (n >= 1 && n <= days)
-        ? calDayHTML(fmtDate(new Date(y, m, n)))
+        ? calDayHTML(fmtDate(new Date(y, m, n)), zoom)
         : '<span class="cal-d out" aria-hidden="true"></span>';
     }
     return html + '</div>';
   }
 
-  function calWeekHTML(selDate){
+  /* 주간 보기 한 공정 — 현장·공정·상태·내용·담당자(이름 직책)·기간 */
+  function calWeekEvHTML(r){
+    var t = r.task, w = calWorker(t);
+    var memo = String(t.memo || '').trim();
+    return '<div class="wk-ev ' + calColorClass(r.site) + '">'
+      + '<div class="wk-ev-h"><b>' + esc(r.site.name) + '</b><span class="wk-tk">' + esc(t.name) + '</span>'
+      +   '<span class="badge ' + r.stt.key + '">' + r.stt.label + '</span></div>'
+      + (memo ? '<div class="wk-memo">' + esc(memo) + '</div>' : '')
+      + '<div class="wk-meta"><span>' + esc(calPeriod(t)) + '</span>'
+      +   (w.name ? '<span class="who">' + esc(w.name) + '</span>' : '')
+      +   (w.phone ? '<a href="' + esc(telHref(w.phone)) + '">' + esc(w.phone) + '</a>' : '') + '</div>'
+      + '</div>';
+  }
+
+  function calWeekHTML(selDate, zoom){
     var sel = toDate(selDate) || new Date();
     var start = addDays(selDate, -sel.getDay());
-    var html = '<div class="wk-list">';
+    var html = '<div class="wk-list' + (zoom ? ' zoom' : '') + '">';
     for (var i = 0; i < 7; i++){
-      var ds = addDays(start, i), d = toDate(ds), rows = calRows(ds);
-      var chips = '';
-      for (var j = 0; j < Math.min(4, rows.length); j++){
-        chips += '<span class="evchip ' + calColorClass(rows[j].site) + '">'
-          + esc(rows[j].site.name) + ' · ' + esc(rows[j].task.name) + '</span>';
-      }
-      if (rows.length > 4) chips += '<span class="evchip more">+' + (rows.length - 4) + '</span>';
-      if (!rows.length) chips = '<span class="wk-none">일정 없음</span>';
-      var cls = 'wk-row' + (ds === todayStr() ? ' today' : '') + (ds === selDate ? ' sel' : '');
-      html += '<button type="button" class="' + cls + '" data-act="cal-day" data-date="' + ds + '">'
-        + '<span class="wk-d' + (d.getDay() === 0 ? ' sun' : '') + '"><b>' + d.getDate() + '</b><i>' + CAL_WD[d.getDay()] + '</i></span>'
-        + '<span class="wk-evs">' + chips + '</span>'
-        + '</button>';
+      var ds = addDays(start, i), d = toDate(ds), rows = calRows(ds), hol = holidayName(ds);
+      var wd = d.getDay();
+      var evs = '';
+      for (var j = 0; j < rows.length; j++) evs += calWeekEvHTML(rows[j]);
+      if (!rows.length) evs = '<span class="wk-none">일정 없음</span>';
+      var cls = 'wk-row' + (wd === 0 ? ' sun' : '') + (wd === 6 ? ' sat' : '') + (hol ? ' hol' : '')
+        + (ds === todayStr() ? ' today' : '') + (ds === selDate ? ' sel' : '');
+      var label = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + CAL_WD[wd] + '요일'
+        + (hol ? ' ' + hol : '') + ', 공정 ' + rows.length + '건';
+      html += '<div class="' + cls + '" role="button" tabindex="0" data-act="cal-day" data-date="' + ds + '"'
+        + ' title="' + esc(label) + '" aria-label="' + esc(label) + '">'
+        + '<span class="wk-d' + (wd === 0 ? ' sun' : '') + (wd === 6 ? ' sat' : '') + (hol ? ' hol' : '') + '">'
+        +   '<b>' + d.getDate() + '</b><i>' + CAL_WD[wd] + '</i>'
+        +   (hol ? '<em class="wk-hol">' + esc(hol) + '</em>' : '') + '</span>'
+        + '<span class="wk-evs">' + evs + '</span>'
+        + '</div>';
     }
     return html + '</div>';
   }
@@ -3879,17 +4437,19 @@
 
   function dayRowHTML(r){
     var t = r.task, w = calWorker(t);
-    var period = fmtShort(t.start) + ' – ' + fmtShort(t.end);
-    if (t.start && t.end) period += ' · ' + durDays(t.start, t.end) + '일';
+    var period = calPeriod(t);
+    var memo = String(t.memo || '').trim();
     return '<div class="dl-row" role="button" tabindex="0" data-act="agenda-go"'
       + ' data-site="' + esc(r.site.id) + '" data-id="' + esc(t.id) + '">'
       + '<div class="dl-l1"><span class="dl-site"><i class="ag-dot ' + calColorClass(r.site) + '"></i>' + esc(r.site.name) + '</span>'
       +   '<b class="dl-task">' + esc(t.name) + '</b>'
       +   '<span class="badge ' + r.stt.key + '">' + r.stt.label + '</span></div>'
-      + '<div class="dl-info"><span>' + period + '</span>'
+      + '<div class="dl-info">' + (period ? '<span>' + esc(period) + '</span>' : '<span>기간 미정</span>')
       +   (w.name ? '<span class="who">' + esc(w.name) + '</span>' : '')
       +   (w.phone ? '<a href="' + esc(telHref(w.phone)) + '">' + esc(w.phone) + '</a>' : '')
-      + '</div></div>';
+      + '</div>'
+      + (memo ? '<div class="dl-memo">' + esc(memo) + '</div>' : '')
+      + '</div>';
   }
 
   function renderAgendaView(view){
@@ -3934,20 +4494,29 @@
     var daySites = {};
     for (var i = 0; i < rows.length; i++) daySites[rows[i].site.id] = 1;
     var sd = toDate(sel);
+    var selHol = holidayName(sel);
     var dayLabel = (sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 (' + CAL_WD[sd.getDay()] + ')';
     var scopeText = state.siteFilter === 'done' ? '완료한 현장만'
       : (state.siteFilter === 'active' ? '진행 중인 현장만' : '전체 현장');
+    var zoom = !!state.calZoom;
 
     var listHTML = rows.length
       ? rows.map(dayRowHTML).join('')
       : '<p class="dl-empty">이 날은 잡힌 공정이 없어요</p>';
 
-    view.innerHTML = '<section class="agenda">'
+    view.innerHTML = '<section class="agenda' + (zoom ? ' zoomed' : '') + '">'
       + '<div class="ag-head"><div><h2>전체일정</h2><p>'
       +   (state.sites.length
           ? '현장 ' + calSites().length + '곳 · ' + (anchor.getMonth() + 1) + '월 공정 ' + month.n + '개 · ' + scopeText
           : '아직 등록된 현장이 없어요')
       + '</p></div></div>'
+      + '<div class="az-bar"><b>확대 보기</b>'
+      +   '<div class="az-legend">'
+      +     '<span><i class="i-sun"></i>일·공휴일</span>'
+      +     '<span><i class="i-sat"></i>토요일</span>'
+      +   '</div>'
+      +   '<button type="button" class="az-close" data-act="cal-zoom">축소</button>'
+      + '</div>'
       + '<div class="ag-filters">' + filters
       +   (state.sites.length ? '<select class="ag-sitesel" data-act="agenda-site" aria-label="현장 선택">' + opts + '</select>' : '')
       + '</div>'
@@ -3962,16 +4531,30 @@
       +       '<button type="button" data-act="cal-view" data-view="month" class="' + (isWeek ? '' : 'on') + '" aria-pressed="' + (isWeek ? 'false' : 'true') + '">월간</button>'
       +       '<button type="button" data-act="cal-view" data-view="week" class="' + (isWeek ? 'on' : '') + '" aria-pressed="' + (isWeek ? 'true' : 'false') + '">주간</button>'
       +     '</div>'
+      +     '<button type="button" class="cal-zoom' + (zoom ? ' on' : '') + '" data-act="cal-zoom" aria-pressed="' + (zoom ? 'true' : 'false') + '"'
+      +       ' title="' + (zoom ? '원래 크기로 보기' : '달력을 화면 가득 크게 보기') + '">' + (zoom ? '축소' : '확대') + '</button>'
       +   '</div>'
-      +   (isWeek ? calWeekHTML(sel) : calMonthHTML(anchor))
+      +   (isWeek ? calWeekHTML(sel, zoom) : calMonthHTML(anchor, zoom))
       + '</div>'
       + '<div class="daylist">'
-      +   '<div class="dl-head"><b>' + dayLabel + '</b><span class="d">'
+      +   '<div class="dl-head' + (selHol ? ' hol' : '') + '"><b>' + dayLabel + '</b>'
+      +     (selHol ? '<span class="dl-hol">' + esc(selHol) + '</span>' : '') + '<span class="d">'
       +     (rows.length ? '현장 ' + Object.keys(daySites).length + '곳 · 공정 ' + rows.length + '개' : '공정 없음')
       +   '</span><span class="cnt">날짜를 누르면 그 날 공정이 여기 펼쳐져요</span></div>'
       +   listHTML
       + '</div>'
       + '</section>';
+  }
+
+  /* 확대 보기에서 날짜를 누르면 화면을 다시 그리지 않고 선택 표시만 옮긴다(스크롤 위치 유지). */
+  function syncCalDaySel(dateStr){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) return;
+    var view = document.getElementById('view');
+    if (!view) return;
+    var on = view.querySelectorAll('.cal-d.sel, .wk-row.sel');
+    for (var i = 0; i < on.length; i++) on[i].classList.remove('sel');
+    var next = view.querySelectorAll('.cal-d[data-date="' + dateStr + '"], .wk-row[data-date="' + dateStr + '"]');
+    for (var j = 0; j < next.length; j++) next[j].classList.add('sel');
   }
 
   function calNav(dir){
@@ -4014,6 +4597,10 @@
     /* 화면을 다시 그리면 정산 입력 폼도 새로 만들어지므로 입력 중 상태를 풀어 준다. */
     state.payEditing = false;
 
+    /* 확대 보기는 관리자 전체일정 탭에서만 유지된다. */
+    if (state.tab !== 'agenda' || PARTNER_MODE || CLIENT_MODE || !state.canEdit) state.calZoom = false;
+    document.body.classList.toggle('cal-zoomed', !!state.calZoom);
+
     if (!state.loaded && state.failed){
       view.innerHTML = '<div class="empty">'
         + '<div class="empty-emoji">' + (PARTNER_MODE ? '🔗' : '📶') + '</div>'
@@ -4054,12 +4641,12 @@
       if (!state.canEdit){
         view.innerHTML = '<section class="head" style="max-width:420px;margin:24px auto;text-align:center;padding:28px 20px">'
           + '<div style="font-size:28px;margin-bottom:8px">🏠</div>'
-          + '<h2 style="font-size:18px;font-weight:800;margin-bottom:6px">내 현장 공정표 보기</h2>'
-          + '<p style="font-size:13px;color:var(--sub);margin-bottom:18px">안내받으신 <b>아파트명</b>과 <b>동·호수</b>를 입력하면<br>해당 현장의 실시간 공정표와 마감사진을 볼 수 있어요.</p>'
-          + '<form data-form="lookup-site" style="display:grid;gap:10px;text-align:left" onsubmit="return false;">'
+          + '<h2 style="font-size:20px;font-weight:800;margin-bottom:8px">내 현장 공정표 보기</h2>'
+          + '<p style="font-size:14px;line-height:1.6;color:var(--sub);margin-bottom:18px">안내받으신 <b>아파트명</b>과 <b>동·호수</b>를 입력하면<br>해당 현장의 실시간 공정표와 마감사진을 볼 수 있어요.</p>'
+          + '<form class="lookupform" data-form="lookup-site" style="display:grid;gap:11px;text-align:left" onsubmit="return false;">'
           +   '<label class="field"><span>아파트명</span><input name="siteName" autocomplete="off" placeholder="예: 미사강변 센트럴자이" required></label>'
           +   '<label class="field"><span>동·호수 <em>설정된 경우</em></span><input name="pin" autocomplete="off" placeholder="예: 101동 1204호"></label>'
-          +   '<button type="submit" class="btn primary" style="height:44px;margin-top:4px">내 현장 보기</button>'
+          +   '<button type="submit" class="btn primary" style="height:50px;margin-top:4px;font-size:15px">내 현장 보기</button>'
           + '</form>'
           + '</section>';
         return;
@@ -7455,6 +8042,7 @@
     if (!state.sites.some(function(s){ return s.id === id; })) return;
     state.currentId = id;
     state.subTab = 'tasks';
+    state.inlineField = null;
     state.editingTask = null;
     state.confirmDeleteTask = null;
     state.confirmDeleteSite = false;
@@ -7623,6 +8211,34 @@
     }
   }
 
+  /* ================= 현장 공통정보 — 항목별 바로 저장 =================
+     주소·공동현관·세대현관은 전체 수정 모달을 거치지 않고 그 자리에서 한 번에 고친다. */
+  async function saveSiteFieldForm(form){
+    if (!state.canEdit || !form) return;
+    var site = currentSite();
+    if (!site) return;
+    var field = form.getAttribute('data-field');
+    if (['address', 'lobbyPin', 'doorPin'].indexOf(field) < 0) return;
+    var input = form.elements.value;
+    var value = input ? String(input.value || '').trim() : '';
+    value = value.slice(0, field === 'address' ? 120 : 24);
+    /* update-site 는 이름·기간을 함께 받으므로, 지금 값 그대로 실어 보내고 한 칸만 바꾸다. */
+    var patch = {
+      id: site.id, name: site.name, pyeong: site.pyeong || '',
+      start: site.start || '', end: site.end || '',
+      address: site.address || '', lobbyPin: site.lobbyPin || '', doorPin: site.doorPin || '',
+      managerPhone: site.managerPhone || '', managerName: site.managerName || '', managerTitle: site.managerTitle || ''
+    };
+    patch[field] = value;
+    var label = field === 'address' ? '주소' : (field === 'lobbyPin' ? '공동현관 비밀번호' : '세대현관 비밀번호');
+    state.inlineField = null;
+    var body = await mutate({ action: 'update-site', site: patch }, label + '를 저장했어요');
+    if (!body){
+      state.inlineField = field;
+      renderView();
+    }
+  }
+
   /* ================= login ================= */
   function openLogin(){
     if (state.canEdit) return;
@@ -7710,9 +8326,12 @@
     state.payEditing = false;
     state.tab = 'schedule';
     state.subTab = 'tasks';
+    state.calZoom = false;
+    state.inlineField = null;
     state.finEdit = null;
     state.confirmDelExpense = null;
     closeDocModal();
+    closeSettings();
     render();
     toast('보기 전용으로 돌아왔어요');
   }
@@ -8593,10 +9212,15 @@
         state.calView = el.getAttribute('data-view') === 'week' ? 'week' : 'month';
         renderView();
         break;
+      case 'cal-zoom':
+        state.calZoom = !state.calZoom;
+        renderView();
+        break;
       case 'cal-day': {
         var pickedDate = el.getAttribute('data-date');
         if (!pickedDate) break;
         state.calSel = pickedDate;
+        if (state.calZoom){ syncCalDaySel(pickedDate); break; }
         renderView();
         break;
       }
@@ -8608,6 +9232,44 @@
       }
       case 'agenda-go':
         openAgendaTarget(el.getAttribute('data-site'), el.getAttribute('data-id'));
+        break;
+      case 'inline-edit': {
+        if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) break;
+        var fld = el.getAttribute('data-field');
+        if (['address', 'lobbyPin', 'doorPin'].indexOf(fld) < 0) break;
+        state.inlineField = fld;
+        renderView();
+        var fInput = document.querySelector('#view form[data-form="site-field"] input[name="value"]');
+        if (fInput){
+          try { fInput.focus(); fInput.setSelectionRange(fInput.value.length, fInput.value.length); } catch(e){}
+        }
+        break;
+      }
+      case 'inline-cancel':
+        if (!state.inlineField) break;
+        state.inlineField = null;
+        renderView();
+        break;
+      case 'addr-search':
+        openAddrSearch(el);
+        break;
+      case 'addr-close':
+        closeAddrSearch();
+        break;
+      case 'settings':
+        openSettings();
+        break;
+      case 'settings-close':
+        closeSettings();
+        break;
+      case 'view-mode':
+        setViewMode(el.getAttribute('data-mode') === 'pc' ? 'pc' : 'mobile');
+        break;
+      case 'hard-refresh':
+        hardRefresh();
+        break;
+      case 'print':
+        printScreen();
         break;
       case 'subtab':
         if (!state.canEdit || PARTNER_MODE) break;
@@ -8878,6 +9540,11 @@
       submitLogin(form);
       return;
     }
+    if (form.getAttribute('data-form') === 'site-field'){
+      e.preventDefault();
+      saveSiteFieldForm(form);
+      return;
+    }
     if (form.getAttribute('data-form') === 'payments'){
       e.preventDefault();
       clearTimeout(payTimer);
@@ -8990,6 +9657,13 @@
       if (params.get('edit') === '1' || location.pathname.indexOf('/admin') === 0) state.wantLogin = true;
     } catch(e){}
 
+    /* 화면 보기 모드 — 이 기기에 저장된 선택을 먼저 적용한다. */
+    try {
+      var vm = localStorage.getItem(VIEW_KEY);
+      state.pcView = vm === 'pc' ? true : (vm === 'mobile' ? false : null);
+    } catch(e){}
+    applyViewMode();
+
     document.addEventListener('click', handleClick);
     document.addEventListener('submit', handleSubmit);
 
@@ -9028,6 +9702,10 @@
     if (installOverlay) installOverlay.addEventListener('click', function(e){ if (e.target === installOverlay) closeInstallHelp(); });
     var shareOverlay = document.getElementById('shareOverlay');
     if (shareOverlay) shareOverlay.addEventListener('click', function(e){ if (e.target === shareOverlay) closeShareSheet(); });
+    var addrOverlay = document.getElementById('addrOverlay');
+    if (addrOverlay) addrOverlay.addEventListener('click', function(e){ if (e.target === addrOverlay) closeAddrSearch(); });
+    var setOverlay = document.getElementById('setOverlay');
+    if (setOverlay) setOverlay.addEventListener('click', function(e){ if (e.target === setOverlay) closeSettings(); });
     var docOverlay = document.getElementById('docOverlay');
     if (docOverlay) docOverlay.addEventListener('click', function(e){ if (e.target === docOverlay) closeDocModal(); });
 
@@ -9102,6 +9780,16 @@
     });
 
     document.addEventListener('keydown', function(e){
+      /* 달력 칸·공정 줄처럼 역할 버튼으로 그린 요소도 키보드로 열 수 있게. */
+      if ((e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar')
+        && !state.draw && !(lightbox && !lightbox.hidden)){
+        var rb = e.target;
+        if (rb && rb.getAttribute && rb.getAttribute('role') === 'button' && rb.getAttribute('data-act')){
+          e.preventDefault();
+          rb.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+          return;
+        }
+      }
       if (state.draw){
         if (state.draw.editing){
           if (e.key === 'Escape'){ e.preventDefault(); cancelText(); return; }
@@ -9119,6 +9807,10 @@
       }
       if (e.key !== 'Escape') return;
       if (!isDocClosed()){ closeDocModal(); return; }
+      var setOv = document.getElementById('setOverlay');
+      if (setOv && !setOv.hidden){ closeSettings(); return; }
+      var ao = document.getElementById('addrOverlay');
+      if (ao && !ao.hidden){ closeAddrSearch(); return; }
       var io = document.getElementById('installOverlay');
       if (io && !io.hidden){ closeInstallHelp(); return; }
       var so = document.getElementById('shareOverlay');
@@ -9127,6 +9819,7 @@
       var signOv = document.getElementById('signOverlay');
       if (signOv && !signOv.hidden){ closeSign(); return; }
       if (overlay && !overlay.hidden){ closeModal(); return; }
+      if (state.calZoom){ state.calZoom = false; renderView(); return; }
       if (state.editingTask){ closeEditor(); }
     });
 
