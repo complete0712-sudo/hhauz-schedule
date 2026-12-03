@@ -481,6 +481,19 @@
   }
   .head-actions .btn{height:34px;padding:0 11px;font-size:12.5px;border-radius:9px}
   .share-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .share-row .btn.secjump{height:auto;padding:9px 12px;border:1px solid var(--line-strong);font-size:12.5px;gap:5px}
+  .share-row .btn.secjump .jump-n{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bronze-soft);color:var(--bronze-ink);font-size:11px;font-weight:850}
+  @media (max-width:430px){
+    .share-row .btn.secjump{flex:1 1 calc(50% - 8px);max-width:calc(50% - 4px);padding:9px 8px;font-size:12px}
+  }
+  /* 헤더 바로가기로 이동한 섹션을 잠깐 강조 */
+  #sec-as,#sec-changes,#sec-payment,#sec-contract{scroll-margin-top:12px}
+  @keyframes secflash{
+    0%{box-shadow:0 0 0 2px var(--bronze),0 0 0 7px rgba(140,109,70,.20)}
+    65%{box-shadow:0 0 0 2px var(--bronze),0 0 0 7px rgba(140,109,70,.10)}
+    100%{box-shadow:0 0 0 2px transparent,0 0 0 7px transparent}
+  }
+  .sec-flash{animation:secflash 1.6s ease-out 1}
   .sharebtn{
     height:36px;padding:0 13px;font-size:12.7px;border-radius:10px;
     background:var(--bronze-soft);border-color:rgba(140,109,70,.30);color:var(--bronze-ink);
@@ -1062,7 +1075,7 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="signTitle">
     <div class="grab"></div>
     <h2 id="signTitle">✍️ 추가공사 확인 및 서명</h2>
-    <p class="login-desc">아래 내용과 금액을 확인하시고 이름과 서명을 남겨 주세요.</p>
+    <p class="login-desc" id="signDesc">아래 내용과 금액을 확인하시고 이름과 서명을 남겨 주세요.</p>
     <div class="sign-summary" id="signSummary"></div>
     <label class="field"><span>고객 이름</span>
       <input id="signName" maxlength="20" autocomplete="off" placeholder="예: 김강민" enterkeyhint="done">
@@ -2346,7 +2359,7 @@
   function changesAdminHTML(site){
     var list = changesOf(site);
     var total = changeTotalOf(site);
-    var html = '<section class="changes">'
+    var html = '<section class="changes" id="sec-changes">'
       + '<div class="chg-head"><b>➕ 추가공사·변경</b><span class="tag">관리자 전용</span>'
       +   '<span class="ac-note">합의 ' + changeApprovedCount(site) + '/' + list.length + '건 · 합의 금액 <b>' + moneyText(total) + '원</b></span></div>';
 
@@ -2373,11 +2386,12 @@
           + changeSigHTML(c)
           + '<div class="chg-acts">'
           +   (c.approved
-              ? '<span class="hint" style="margin:0;padding:5px 9px">고객 서명으로 잠긴 항목입니다 · 수정·삭제 불가</span>'
+              ? '<span class="hint" style="margin:0;padding:5px 9px">서명으로 확정된 항목입니다 · 수정·삭제 불가</span>'
               : (confirming
                 ? '<button type="button" class="btn danger sm" data-act="chg-del-confirm" data-id="' + esc(c.id) + '">삭제</button>'
                   + '<button type="button" class="btn ghost sm" data-act="chg-del-cancel">취소</button>'
-                : '<button type="button" class="btn sm" data-act="chg-edit" data-id="' + esc(c.id) + '">수정</button>'
+                : '<button type="button" class="btn primary sm" data-act="sign-open" data-id="' + esc(c.id) + '">✍️ 확인 및 서명</button>'
+                  + '<button type="button" class="btn sm" data-act="chg-edit" data-id="' + esc(c.id) + '">수정</button>'
                   + '<button type="button" class="btn ghost sm" data-act="chg-del-ask" data-id="' + esc(c.id) + '">삭제</button>'))
           + '</div></div>';
       }
@@ -2450,7 +2464,13 @@
     var list = changesOf(site), change = null;
     for (var i = 0; i < list.length; i++) if (list[i].id === changeId) change = list[i];
     if (!change || change.approved){ toast('이미 합의 완료된 항목입니다'); return; }
-    state.sign = { changeId: changeId, drawing: false, hasInk: false, last: null, ctx: null, cv: null, w: 0, h: 0 };
+    state.sign = { changeId: changeId, drawing: false, hasInk: false, last: null, ctx: null, cv: null, w: 0, h: 0, byAdmin: !!state.canEdit };
+    var desc = document.getElementById('signDesc');
+    if (desc){
+      desc.textContent = state.canEdit
+        ? '관리자 화면입니다. 고객에게 확인받은 내용·금액과 이름으로 서명·확정해 주세요. 저장하면 합의 완료로 잠깁니다.'
+        : '아래 내용과 금액을 확인하시고 이름과 서명을 남겨 주세요.';
+    }
     var sum = document.getElementById('signSummary');
     if (sum){
       sum.innerHTML = '<b>' + esc(change.title) + '</b>'
@@ -2748,7 +2768,7 @@
     var list = asOf(site);
     var open = 0, done = 0;
     for (var i = 0; i < list.length; i++){ if (list[i].status === 'done') done++; else open++; }
-    var html = '<section class="ascard"><div class="as-head"><b>🔧 AS·하자 관리</b><span class="tag">관리자 전용</span>'
+    var html = '<section class="ascard" id="sec-as"><div class="as-head"><b>🔧 AS·하자 관리</b><span class="tag">관리자 전용</span>'
       + '<span class="ac-note">' + (list.length ? '진행 ' + open + '건 · 완료 ' + done + '건' : '접수된 AS가 없어요') + '</span></div>';
     if (state.asForm){
       html += asFormHTML(site, true);
@@ -3039,6 +3059,11 @@
     var tasks = loadTasks(site.id);
     var st = stats(site, tasks);
 
+    var asList = asOf(site), asOpen = 0;
+    for (var ai = 0; ai < asList.length; ai++) if (asList[ai].status !== 'done') asOpen++;
+    var chgList0 = changesOf(site), chgWait = 0;
+    for (var ci = 0; ci < chgList0.length; ci++) if (!chgList0[ci].approved) chgWait++;
+
     var html = '<section class="head">'
       + '<div class="head-top">'
       +   '<div style="min-width:0">'
@@ -3065,6 +3090,10 @@
             + '<button type="button" class="btn sharebtn" data-act="share-site">📤 고객에게 앱 공유하기</button>'
             + '<button type="button" class="btn partner" data-act="copy-partner-link" style="height:auto;padding:9px 12px;border:1px solid var(--line-strong)">👷 시공자용 링크 복사</button>'
             + '<button type="button" class="btn" data-act="zip-backup" style="height:auto;padding:9px 12px;border:1px solid var(--line-strong)">📦 현장 백업(ZIP)</button>'
+            + '<button type="button" class="btn secjump" data-act="jump-sec" data-target="sec-as">🔧 하자접수' + (asOpen ? '<span class="jump-n">' + asOpen + '</span>' : '') + '</button>'
+            + '<button type="button" class="btn secjump" data-act="jump-sec" data-target="sec-changes">➕ 추가견적' + (chgWait ? '<span class="jump-n">' + chgWait + '</span>' : '') + '</button>'
+            + '<button type="button" class="btn secjump" data-act="jump-sec" data-target="sec-payment">💳 계약·중도·잔금</button>'
+            + '<button type="button" class="btn secjump" data-act="jump-sec" data-target="sec-contract">📄 계약서</button>'
             + '</div>'
           : '')
       + '<div class="statgrid">'
@@ -5182,7 +5211,7 @@
 
   function paymentsCardHTML(site){
     var p = sitePayments(site);
-    var html = '<section class="admincard" data-site="' + esc(site.id) + '">'
+    var html = '<section class="admincard" id="sec-payment" data-site="' + esc(site.id) + '">'
       + '<div class="ac-head"><b>💰 정산 · 계약서</b><span class="tag">관리자 전용</span>'
       +   '<span class="ac-status" id="payStatus"></span></div>'
       + '<form data-form="payments" data-site-id="' + esc(site.id) + '" novalidate>';
@@ -5219,7 +5248,7 @@
 
   function docsHTML(site){
     var docs = Array.isArray(site.contracts) ? site.contracts : [];
-    var html = '<div class="docs"><div class="docs-head"><b>📄 계약서 첨부</b>'
+    var html = '<div class="docs" id="sec-contract"><div class="docs-head"><b>📄 계약서 첨부</b>'
       + '<span>PDF · 사진 · ' + docs.length + '/' + MAX_CONTRACTS + ' · 파일당 4MB</span></div>';
 
     if (docs.length){
@@ -7296,6 +7325,20 @@
     if (isModalClosed()) document.body.classList.remove('modal-open');
   }
 
+  /* 헤더 바로가기 — 해당 섹션으로 부드럽게 이동하고 잠깐 강조한다. */
+  var secFlashTimer = null;
+  function jumpToSection(target){
+    var el = target ? document.getElementById(target) : null;
+    if (!el){ toast('해당 항목을 찾지 못했어요', 'err'); return; }
+    if (secFlashTimer){ clearTimeout(secFlashTimer); secFlashTimer = null; }
+    var prev = document.querySelector('.sec-flash');
+    if (prev) prev.classList.remove('sec-flash');
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    void el.offsetWidth;
+    el.classList.add('sec-flash');
+    secFlashTimer = setTimeout(function(){ el.classList.remove('sec-flash'); secFlashTimer = null; }, 1700);
+  }
+
   /* ================= events ================= */
   function handleClick(e){
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
@@ -7364,6 +7407,7 @@
         closeDelSite();
         backupSiteZip();
         break;
+      case 'jump-sec': jumpToSection(el.getAttribute('data-target')); break;
       case 'backup-all': backupAllZip(); break;
       case 'restore-backup':
         var rf = document.getElementById('restoreFile');
