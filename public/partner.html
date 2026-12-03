@@ -37,25 +37,26 @@
 <style>
   :root{
     color-scheme: light;
-    --bg:#FAF8F5; --bg-2:#F2EDE5; --card:#FFFDFA;
-    --ink:#1A1816; --sub:#6F6760; --faint:#9A9188;
-    --line:rgba(26,24,22,.10); --line-strong:rgba(26,24,22,.20);
-    --bronze:#8C6D46; --bronze-soft:#F1E8DA; --bronze-ink:#6E5434;
-    --sage:#5E7350; --sage-soft:#EAF0E3;
-    --danger:#A2452F; --danger-soft:#F8E8E2;
-    --sun:#DC2626; --sat:#2563EB;
+    --bg:#FAF8F4; --bg-2:#F3EEE6; --card:#FFFFFF;
+    --ink:#181613; --sub:#69625A; --faint:#9B9287;
+    --line:rgba(24,22,19,.075); --line-strong:rgba(24,22,19,.15);
+    --bronze:#8A6A45; --bronze-soft:#F4ECE0; --bronze-ink:#6B5232;
+    --sage:#5C7150; --sage-soft:#EDF1E7;
+    --danger:#A2452F; --danger-soft:#F9EBE6;
+    --sun:#D2402C; --sat:#3A6FA8;
     --on-strong:#FFFDFA;
-    --glass:rgba(250,248,245,.88);
-    --toast-bg:#1A1816; --toast-ink:#FAF8F5; --toast-accent:#CBA57A;
-    --shadow:0 1px 2px rgba(26,24,22,.04), 0 10px 30px rgba(26,24,22,.06);
-    --r:18px;
+    --glass:rgba(250,248,244,.86);
+    --toast-bg:#181613; --toast-ink:#FAF8F4; --toast-accent:#D2AE85;
+    --shadow:0 1px 2px rgba(24,22,19,.025), 0 10px 28px -14px rgba(24,22,19,.16);
+    --shadow-lift:0 18px 44px -20px rgba(24,22,19,.26), 0 2px 6px rgba(24,22,19,.05);
+    --r:20px; --r-sm:14px;
   }
   @media (prefers-color-scheme: dark){
     :root{
       color-scheme: dark;
-      --bg:#14120F; --bg-2:#1C1915; --card:#1F1C17;
-      --ink:#F2EDE5; --sub:#A89E92; --faint:#7E756B;
-      --line:rgba(242,237,229,.12); --line-strong:rgba(242,237,229,.22);
+      --bg:#14120E; --bg-2:#1D1A15; --card:#211E18;
+      --ink:#F3EEE6; --sub:#A99F93; --faint:#7F766B;
+      --line:rgba(243,238,230,.10); --line-strong:rgba(243,238,230,.20);
       --bronze:#C9A57B; --bronze-soft:#2B251C; --bronze-ink:#E2C69F;
       --sage:#9BAF8C; --sage-soft:#232B1E;
       --danger:#E0907A; --danger-soft:#33221D;
@@ -63,7 +64,8 @@
       --on-strong:#171410;
       --glass:rgba(20,18,15,.90);
       --toast-bg:#F2EDE5; --toast-ink:#171410; --toast-accent:#6E5434;
-      --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 30px rgba(0,0,0,.35);
+      --shadow:0 1px 2px rgba(0,0,0,.28), 0 12px 30px -14px rgba(0,0,0,.5);
+      --shadow-lift:0 18px 44px -18px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.3);
     }
   }
   *,*::before,*::after{box-sizing:border-box}
@@ -71,7 +73,8 @@
   body{
     background:var(--bg); color:var(--ink);
     font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif;
-    font-size:15px; line-height:1.45; letter-spacing:-.012em;
+    font-size:15px; line-height:1.5; letter-spacing:-.014em;
+    font-feature-settings:"tnum" 1, "ss01" 1; -webkit-text-size-adjust:100%;
     -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
   }
   h1,h2,h3,p{margin:0}
@@ -85,17 +88,17 @@
   .topbar{
     position:sticky;top:0;z-index:30;
     display:flex;align-items:center;justify-content:space-between;gap:10px;
-    padding:10px 16px;
-    padding-top:calc(10px + env(safe-area-inset-top, 0px));
+    padding:11px 18px;
+    padding-top:calc(11px + env(safe-area-inset-top, 0px));
     background:var(--glass);
-    -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(18px) saturate(1.4); backdrop-filter:blur(18px) saturate(1.4);
     border-bottom:1px solid var(--line);
   }
-  .brandline{display:flex;flex-direction:column;gap:1px;min-width:0}
-  .brandline .mark{font-size:10.5px;letter-spacing:.18em;font-weight:800;color:var(--bronze)}
-  .brandline .title{font-size:16.5px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+  .brandline{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .brandline .mark{font-size:9.5px;letter-spacing:.30em;font-weight:800;color:var(--bronze);text-transform:uppercase}
+  .brandline .title{font-size:16px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}
   .tb-tools{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-  .chips-wrap{padding:10px 16px 2px}
+  .chips-wrap{padding:12px 18px 2px}
   .chips-wrap[hidden]{display:none}
   .sitefilter{display:flex;gap:6px;margin-bottom:7px;flex-wrap:nowrap}
   .sitefilter[hidden]{display:none}
@@ -114,7 +117,8 @@
   .chips-empty{font-size:12.5px;color:var(--faint);padding:9px 2px}
   .sitefilter.sidefilter{margin:2px 0 8px}
   .sitebar{display:flex;align-items:center;gap:8px}
-  .chips{flex:1 1 auto;min-width:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .chips{flex:1 1 auto;min-width:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent)}
   .chips::-webkit-scrollbar{display:none}
   .sitebar-acts{flex:0 0 auto;display:flex;align-items:center;gap:6px}
   .siteact{
@@ -124,6 +128,7 @@
   }
   .siteact.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
   .side-newrow{display:flex;gap:7px}
+  .side-newrow[hidden]{display:none!important}
   .side-newrow .btn{height:42px;border-radius:11px;font-size:13px;font-weight:750}
   .side-newrow .btn.primary{flex:1 1 auto}
   .side-newrow .btn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -138,8 +143,8 @@
   .site-chip b{font-size:11.5px;font-weight:800;color:var(--bronze-ink)}
   .site-chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
   .site-chip.on b{color:var(--bronze)}
-  .content{padding:12px 16px 110px;
-    padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
+  .content{padding:16px 18px 120px;
+    padding-bottom:calc(120px + env(safe-area-inset-bottom, 0px))}
 
   /* ---------- sync line ---------- */
   .syncbar{display:flex;align-items:center;gap:6px;margin:2px 2px 10px;font-size:11.5px;color:var(--faint);flex-wrap:wrap;min-height:18px}
@@ -151,32 +156,34 @@
   .syncbar .spin{width:12px;height:12px;border-radius:50%;border:2px solid var(--line-strong);border-top-color:var(--bronze);animation:spin .7s linear infinite}
 
   /* ---------- site head ---------- */
-  .head{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+  .head{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 18px 16px;box-shadow:var(--shadow)}
   .head-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px}
-  .tag{font-size:11.5px;font-weight:750;padding:3px 8px;border-radius:7px;background:var(--bronze-soft);color:var(--bronze-ink)}
+  .tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+  .tag{font-size:10.5px;font-weight:750;letter-spacing:.005em;padding:3px 9px;border-radius:999px;background:var(--bronze-soft);color:var(--bronze-ink)}
   .tag.sample{background:var(--bg-2);color:var(--faint)}
-  .tag.unit{font-weight:900;letter-spacing:-.01em;padding:4px 9px;box-shadow:inset 0 0 0 1px rgba(140,109,70,.28)}
-  .head h1{font-size:22px;line-height:1.26;font-weight:850;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
-  .period{margin-top:5px;font-size:12.5px;color:var(--sub)}
+  .tag.unit{font-weight:800;letter-spacing:0;padding:3px 10px;background:var(--card);color:var(--bronze-ink);box-shadow:inset 0 0 0 1px rgba(138,106,69,.34)}
+  .head h1{font-size:22px;line-height:1.28;font-weight:800;letter-spacing:-.042em;word-break:keep-all;overflow-wrap:anywhere}
+  .period{margin-top:6px;font-size:12.5px;color:var(--sub);letter-spacing:-.005em}
   .head-actions{display:flex;gap:6px;flex:0 0 auto}
-  .statgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
-  .stat{background:var(--bg);border-radius:12px;padding:9px 10px 8px;display:flex;flex-direction:column;gap:1px;min-width:0}
-  .stat span{font-size:11px;font-weight:650;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .stat b{font-size:17px;font-weight:800;letter-spacing:-.035em;line-height:1.25}
-  .stat b i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--sub);margin-left:1px}
-  .bar{margin-top:12px;height:7px;border-radius:99px;background:var(--bg-2);overflow:hidden}
+  .statgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:18px;padding:2px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .stat{background:transparent;border-radius:0;padding:11px 10px 11px;display:flex;flex-direction:column;gap:3px;min-width:0}
+  .stat + .stat{border-left:1px solid var(--line)}
+  .stat:first-child{padding-left:0}
+  .stat span{font-size:10.5px;font-weight:700;letter-spacing:.01em;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat b{font-size:20px;font-weight:800;letter-spacing:-.045em;line-height:1.15;font-variant-numeric:tabular-nums}
+  .stat b i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--sub);margin-left:1px;letter-spacing:0}
+  .bar{margin-top:14px;height:5px;border-radius:99px;background:var(--bg-2);overflow:hidden}
   .bar span{display:block;height:100%;border-radius:99px;background:var(--sage);transition:width .35s ease}
-  .warn{margin-top:10px;font-size:12.5px;font-weight:600;color:var(--danger);background:var(--danger-soft);padding:8px 10px;border-radius:10px}
-  .hint{margin-top:10px;font-size:12.5px;color:var(--sub);background:var(--bronze-soft);padding:9px 11px;border-radius:10px;line-height:1.5}
+  .warn{margin-top:12px;font-size:12px;font-weight:650;color:var(--danger);background:var(--danger-soft);padding:9px 12px;border-radius:var(--r-sm);line-height:1.5}
+  .hint{margin-top:12px;font-size:12px;font-weight:600;color:var(--sub);background:var(--bronze-soft);padding:10px 12px;border-radius:var(--r-sm);line-height:1.55}
   /* .field 의 display:flex 가 hidden 속성을 덮어쓰지 않게 */
   .field[hidden]{display:none}
 
   /* ---------- 현장 공통정보 (공동현관·세대현관 비번, 담당자 연락처) ---------- */
-  .siteinfo{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:2px 0;display:block}
-  .siteinfo .si-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 9px;padding:7px 11px;min-width:0}
+  .siteinfo{margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:2px 0;display:block}
+  .siteinfo .si-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 9px;padding:9px 12px;min-width:0}
   .siteinfo .si-row + .si-row{border-top:1px solid var(--line)}
-  .siteinfo .si-k{font-size:11.5px;font-weight:750;color:var(--faint);white-space:nowrap}
+  .siteinfo .si-k{font-size:11px;font-weight:750;letter-spacing:.01em;color:var(--faint);white-space:nowrap}
   .siteinfo .si-v{font-size:13.5px;font-weight:800;letter-spacing:.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   /* 공동현관·세대현관 비밀번호 — 한눈에 읽히되 박스는 작게. */
   .siteinfo .si-row.pin{align-items:center}
@@ -194,8 +201,16 @@
   /* 현장 주소 — 라벨·버튼은 첫 줄, 주소는 둘째 줄에 선명하게. */
   .siteinfo .si-row.addr .si-k{grid-column:1;grid-row:1}
   .siteinfo .si-row.addr .si-acts{grid-column:3;grid-row:1;justify-self:end;margin:0;display:flex;gap:6px}
-  .siteinfo .si-row.addr .si-v{grid-column:1/-1;grid-row:2;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.45;font-size:14px;font-weight:800;color:var(--ink)}
+  .siteinfo .si-row.addr .si-v{grid-column:1/-1;grid-row:2;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.45;color:var(--ink)}
   .siteinfo .si-row.addr .si-v.si-empty{grid-column:2;grid-row:1;align-self:center;font-size:12.5px;font-weight:650;color:var(--faint)}
+  /* 값 글꼴 통일 — 현장 주소도 동·호수와 같은 글꼴·크기·굵기로 또렷하게 읽힌다(박스는 비번·동호수만). */
+  .siteinfo .si-v.pin,
+  .siteinfo .si-row.addr .si-v.addr-v{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Malgun Gothic",monospace;
+    font-size:16px;font-weight:850;letter-spacing:.005em;color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+  .siteinfo .si-row.addr .si-v.addr-v{padding:1px 0;line-height:1.42}
   .siteinfo .si-acts{justify-self:end;display:flex;gap:6px}
   .siteinfo .si-form-mgr .si-in + .si-in{margin-top:6px}
   /* 공통정보 항목별 바로 수정 — 주소·공동비번·세대비번만 그 자리에서 고친다. */
@@ -317,26 +332,27 @@
   }
 
   /* ---------- toolbar ---------- */
-  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 2px 10px}
-  .tb-left{font-size:12.5px;color:var(--sub)}
-  .tb-left b{color:var(--ink);font-weight:800}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:22px 2px 10px}
+  .tb-left{font-size:12px;font-weight:600;color:var(--sub);letter-spacing:-.005em}
+  .tb-left b{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
   .tb-right{display:flex;align-items:center;gap:8px;margin-left:auto}
   .linkbtn{background:none;border:0;padding:6px 4px;font-size:12.5px;font-weight:700;color:var(--bronze-ink);border-radius:8px}
-  .seg{display:inline-flex;gap:2px;background:var(--bg-2);border-radius:10px;padding:3px}
-  .seg button{border:0;background:transparent;height:28px;padding:0 10px;border-radius:8px;font-size:12px;font-weight:750;color:var(--sub)}
-  .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.10)}
+  .seg{display:inline-flex;gap:2px;background:var(--bg-2);border-radius:12px;padding:3px}
+  .seg button{border:0;background:transparent;height:28px;padding:0 11px;border-radius:9px;font-size:11.5px;font-weight:750;color:var(--sub);letter-spacing:-.01em}
+  .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(24,22,19,.09)}
 
   /* ---------- tasks ---------- */
-  .tasks{display:grid;gap:9px}
+  .tasks{display:grid;gap:10px}
   .task{
-    display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:10px;
-    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
-    transition:background .18s,border-color .18s;
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;
+    transition:background .18s,border-color .18s,box-shadow .18s;
   }
+  .task:hover{border-color:var(--line-strong)}
   .task.done{background:var(--sage-soft);border-color:transparent}
   .check{
-    width:42px;height:42px;min-width:42px;margin-top:1px;padding:0;
-    border-radius:50%;border:1.5px solid var(--line-strong);background:var(--card);
+    width:38px;height:38px;min-width:38px;margin-top:1px;padding:0;
+    border-radius:50%;border:1.5px solid var(--line-strong);background:transparent;
     display:grid;place-items:center;transition:transform .12s,background .18s,border-color .18s;
   }
   .check:active{transform:scale(.9)}
@@ -353,21 +369,19 @@
   .tq.add{color:var(--bronze-ink);border-color:rgba(140,109,70,.32)}
   .tq.del{color:var(--danger);border-color:rgba(162,69,47,.34)}
   .tq.del.on{background:var(--danger);color:#fff;border-color:transparent}
-  /* 공정 행 편집 버튼 줄 — 공정수정·시공담당자정보·마감사진·아래에 공정 추가·위치 이동·삭제(맨 오른쪽) */
-  .task-acts{grid-column:1/-1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
+  /* 공정 행 버튼 줄 — 윗줄 공정수정·시공담당자정보·마감사진, 아랫줄 아래에 공정 추가·삭제(맨 오른쪽).
+     순서 이동은 카드를 길게 눌러 끌면 된다(화살표 버튼은 v27에서 뺐다). */
+  .task-acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin-top:8px}
   .task-acts .grow{flex:1 1 8px;min-width:0}
-  .task-acts .tq{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--sub);font-size:11.5px;font-weight:750;white-space:nowrap;letter-spacing:-.01em;line-height:1}
+  .task-acts .tq{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:31px;width:100%;min-width:0;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);font-size:11.5px;font-weight:750;white-space:nowrap;letter-spacing:-.01em;line-height:1;overflow:hidden;text-overflow:ellipsis}
   .task-acts .tq svg{width:12.5px;height:12.5px;flex:none}
   .task-acts .tq:disabled{opacity:.3}
-  .task-acts .tq.edit{background:var(--card);color:var(--ink);border-color:var(--line-strong)}
-  .task-acts .tq.add,.task-acts .tq.partner,.task-acts .tq.photos{color:var(--bronze-ink);border-color:rgba(140,109,70,.30);background:var(--card)}
+  .task-acts .tq.edit{color:var(--ink);border-color:var(--line-strong)}
+  .task-acts .tq.add,.task-acts .tq.partner,.task-acts .tq.photos{color:var(--bronze-ink);border-color:rgba(138,106,69,.26)}
   .task-acts .tq.photos.has{background:var(--bronze-soft);border-color:transparent}
-  .task-acts .tq.del{color:var(--danger);border-color:rgba(162,69,47,.28);background:var(--card);margin-left:auto}
+  .task-acts .tq.add{grid-column:1/3}
+  .task-acts .tq.del{grid-column:3;justify-self:end;width:auto;min-width:70px;padding:0 12px;color:var(--danger);border-color:rgba(162,69,47,.22);margin-left:0}
   .task-acts .tq.del.on{background:var(--danger);color:#fff;border-color:transparent}
-  .task-acts .tq-move{display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 3px 0 10px;border-radius:999px;background:var(--bg-2)}
-  .task-acts .tq-lbl{font-size:10.5px;font-weight:800;color:var(--faint);white-space:nowrap;letter-spacing:-.01em;padding-right:1px}
-  .task-acts .tq.ar{width:24px;height:24px;min-width:24px;padding:0;font-size:12px;font-weight:800;color:var(--sub);background:var(--card);border-color:transparent}
-  .task-acts .tq.ar:active{background:var(--line)}
   /* 시공담당자정보 · 마감사진 패널(관리자 전용) */
   .pv-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
   .pv-head h2{font-size:18px;font-weight:800;letter-spacing:-.03em;margin:0;flex:none}
@@ -385,25 +399,20 @@
   #photoBody .sheet-actions{margin-top:16px}
   .task.drag-on{opacity:.6;border-color:var(--bronze);box-shadow:0 10px 24px rgba(20,18,15,.18);transform:scale(1.01)}
   .task.drop-on{border-color:var(--bronze);box-shadow:inset 0 0 0 2px var(--bronze)}
-  /* 폰 폭 — 3칸 격자로 정갈하게: 윗줄 공정수정·시공담당자정보·마감사진,
-     아랫줄 공정 추가·공정 위치 ↑↓·삭제(맨 오른쪽). */
+  /* 폰 폭 — 글자를 줄여 3칸에 맞춘다(레이아웃은 위 격자 그대로). */
   @media (max-width:520px){
     .task-quick{padding-left:0}
-    .task-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:center}
-    .task-acts .tq{width:100%;min-width:0;padding:0 4px;font-size:10px;letter-spacing:-.02em}
-    .task-acts .tq.edit,.task-acts .tq.partner,.task-acts .tq.photos{overflow:hidden;text-overflow:ellipsis}
-    .task-acts .tq.add{grid-column:1;justify-self:stretch}
-    .task-acts .tq-move{grid-column:2;justify-self:stretch;display:flex;justify-content:center;height:30px;padding:0 2px;margin:0}
-    .task-acts .tq-lbl{display:none}
-    .task-acts .tq.ar{width:24px;min-width:24px;height:24px;font-size:11px}
-    .task-acts .tq.del{grid-column:3;justify-self:end;width:auto;min-width:46px;padding:0 10px;margin-left:0}
+    .task-acts{gap:6px}
+    .task-acts .tq{padding:0 4px;font-size:10.5px;letter-spacing:-.02em}
+    .task-acts .tq.add{padding:0 8px}
+    .task-acts .tq.del{min-width:62px;padding:0 12px}
   }
   .task-body.static{cursor:default}
-  .task-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-  .order{font-size:11px;font-weight:800;color:var(--bronze);letter-spacing:.06em}
-  .task-line h3{font-size:15.5px;font-weight:750;letter-spacing:-.022em;word-break:keep-all;overflow-wrap:anywhere}
+  .task-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .order{font-size:10.5px;font-weight:800;color:var(--bronze);letter-spacing:.10em;font-variant-numeric:tabular-nums}
+  .task-line h3{font-size:15.5px;font-weight:780;letter-spacing:-.028em;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35}
   .task.done .task-line h3{color:var(--sage);text-decoration:line-through;text-decoration-thickness:1px}
-  .badge{font-size:10.5px;font-weight:800;padding:2.5px 7px;border-radius:6px;letter-spacing:.01em;white-space:nowrap}
+  .badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.005em;white-space:nowrap}
   .badge.done{background:var(--card);color:var(--sage)}
   .badge.now{background:var(--bronze-soft);color:var(--bronze-ink)}
   .badge.late{background:var(--danger-soft);color:var(--danger)}
@@ -416,10 +425,10 @@
   .task-worker b{font-weight:750;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .task-worker .wk-dot{color:var(--line-strong)}
   .task-worker a{color:var(--bronze-ink);font-weight:750;text-decoration:none;white-space:nowrap}
-  .task-meta{margin-top:3px;font-size:12.5px;color:var(--sub)}
+  .task-meta{margin-top:5px;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}
   .task-meta b{color:var(--ink);font-weight:750}
-  .task-memo{margin-top:6px;padding-left:8px;border-left:2px solid var(--line-strong);font-size:12.5px;color:var(--sub);white-space:pre-wrap;overflow-wrap:anywhere}
-  .track{position:relative;height:4px;margin-top:9px;border-radius:99px;background:var(--bg-2);overflow:hidden}
+  .task-memo{margin-top:8px;padding-left:10px;border-left:1.5px solid var(--line-strong);font-size:12.5px;line-height:1.55;color:var(--sub);white-space:pre-wrap;overflow-wrap:anywhere}
+  .track{position:relative;height:3px;margin-top:10px;border-radius:99px;background:var(--bg-2);overflow:hidden}
   .task.done .track{background:rgba(94,115,80,.16)}
   .track .seg-fill{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--bronze);opacity:.8}
   .task.done .track .seg-fill{background:var(--sage);opacity:1}
@@ -428,21 +437,23 @@
   /* ---------- buttons ---------- */
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:6px;
-    height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);
-    background:var(--card);font-weight:750;font-size:14px;white-space:nowrap;
-    transition:transform .1s,background .15s;
+    height:42px;padding:0 17px;border-radius:999px;border:1px solid var(--line-strong);
+    background:var(--card);font-weight:750;font-size:13.5px;white-space:nowrap;
+    letter-spacing:-.012em;
+    transition:transform .1s,background .15s,border-color .15s;
   }
   .btn:active{transform:scale(.98)}
   .btn.primary{background:var(--bronze);border-color:transparent;color:var(--on-strong)}
-  .btn.ghost{background:transparent;color:var(--sub)}
-  .btn.danger{background:transparent;border-color:var(--danger);color:var(--danger)}
+  .btn.primary.ink{background:var(--ink);color:var(--bg)}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--sub)}
+  .btn.danger{background:transparent;border-color:rgba(162,69,47,.35);color:var(--danger)}
   .btn.sm{height:34px;padding:0 12px;font-size:12.5px;border-radius:999px}
   .btn.wide{width:100%}
   .btn:disabled{opacity:.35;pointer-events:none}
   .icon-btn{
     width:36px;height:36px;min-width:36px;padding:0;
-    display:grid;place-items:center;border-radius:10px;
-    border:1px solid var(--line);background:var(--card);color:var(--sub);
+    display:grid;place-items:center;border-radius:11px;
+    border:1px solid var(--line);background:transparent;color:var(--sub);
   }
   .icon-btn svg{width:17px;height:17px}
   .icon-btn:active{background:var(--bg-2)}
@@ -458,7 +469,7 @@
   button.pill{cursor:pointer}
 
   /* ---------- editor ---------- */
-  .editor{grid-column:1/-1;background:var(--card);border:1.5px solid var(--bronze);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+  .editor{grid-column:1/-1;background:var(--card);border:1.5px solid var(--bronze);border-radius:16px;padding:16px;box-shadow:var(--shadow-lift)}
   .ed-head{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:11px}
   .ed-head b{font-weight:800}
   .field{display:block;margin-bottom:10px}
@@ -500,8 +511,8 @@
   html[data-view="mobile"] .sidebar{display:none!important}
   html[data-view="mobile"] .topbar{display:flex!important}
   html[data-view="mobile"] .chips-wrap:not([hidden]){display:block!important}
-  html[data-view="mobile"] .bottombar:not([hidden]){display:block!important}
-  html[data-view="mobile"] .bottombar{left:50%;right:auto;transform:translateX(-50%);width:460px;max-width:100vw}
+  html[data-view="mobile"] .optfab{right:calc(50% - 230px + 14px)}
+  html[data-view="mobile"] .optfab-menu{min-width:190px}
   html[data-view="mobile"] .content{max-width:460px;padding:16px 14px 64px}
   html[data-view="mobile"] .tasks{grid-template-columns:1fr}
   html[data-view="mobile"] .statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -514,7 +525,7 @@
     @page{size:A4 portrait;margin:10mm}
     html,body{background:#fff!important;color:#111!important}
     body{overflow:visible!important}
-    .topbar,.chips-wrap,.bottombar,.sidebar,.sitefilter,.modetabs,.syncbar,.notice,.foot,.foot-tools,
+    .topbar,.chips-wrap,.optfab,.optfab-scrim,.sidebar,.sitefilter,.modetabs,.syncbar,.notice,.foot,.foot-tools,
     .head-actions,.share-row,.sharebtn,.siteinfo .si-copy,.siteinfo .si-copyall,.siteinfo .si-acts,.siteinfo .si-form,.task-acts,
     .cal-nav,.cal-today,.cal-seg,.cal-zoom,.az-bar,.ag-filters,.dl-head .cnt,.toast,.overlay,
     .addcard,.icon-btn,.btn,.linkbtn,.jump,.stat .icon{display:none!important}
@@ -574,6 +585,13 @@
     .siteinfo .si-k{font-size:8pt!important;color:#555!important}
     .siteinfo .si-v{font-size:9.5pt!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
     .siteinfo .si-v.pin{font-size:11pt!important;background:#fff!important;border:1px solid #bbb!important}
+    .siteinfo .si-row.addr .si-v.addr-v{font-size:11pt!important;line-height:1.4!important}
+    /* 인쇄 미리보기의 시트 하나만 출력한다(A4 1장, 여백 0 — 시트가 여백을 직접 잡는다). */
+    body.pv-printing{background:#fff!important}
+    body.pv-printing > *{display:none!important}
+    body.pv-printing #pvPrintRoot{display:block!important}
+    body.pv-printing #pvPrintRoot .pv-sheet{position:static!important;transform:none!important;box-shadow:none!important;margin:0!important}
+    body.pv-printing #pvPrintRoot .pv-sheet-flow{min-height:0!important;height:auto!important;overflow:visible!important}
     a{color:#111!important;text-decoration:none}
   }
   .ed-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
@@ -612,16 +630,16 @@
   .sheet-actions.wrap .btn{flex:1 1 auto}
 
   .addcard{
-    width:100%;height:50px;margin-top:9px;
+    width:100%;height:48px;margin-top:10px;
     display:flex;align-items:center;justify-content:center;gap:6px;
     border-radius:16px;border:1px dashed var(--line-strong);background:transparent;
-    color:var(--sub);font-size:13.5px;font-weight:750;
+    color:var(--sub);font-size:13px;font-weight:700;letter-spacing:-.01em;
   }
   .addcard:active{background:var(--card)}
-  .foot{margin:22px 4px 0;font-size:11.5px;line-height:1.7;color:var(--faint);text-align:center}
+  .foot{margin:26px 4px 0;font-size:11px;line-height:1.75;color:var(--faint);text-align:center;letter-spacing:.005em}
   .foot .linkbtn{font-size:11.5px}
   /* 현장 하단 보조 도구 — 백업·복구는 상단 공유 줄에서 빼서 여기에 작게 둔다. */
-  .foot-tools{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px auto 0;padding-top:12px;border-top:1px solid var(--line);max-width:680px}
+  .foot-tools{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px auto 0;padding-top:14px;border-top:1px solid var(--line);max-width:680px}
   .foot-tools .linkbtn{font-size:11.5px;font-weight:700;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--sub)}
   .foot-tools .linkbtn:hover{border-color:var(--line-strong);color:var(--ink)}
   .foot-tools .linkbtn.set{font-weight:850;color:var(--bronze-ink)}
@@ -681,16 +699,47 @@
   .spinner{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--line-strong);border-top-color:var(--bronze);animation:spin .7s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
 
-  /* ---------- bottom bar ---------- */
-  .bottombar{
-    position:fixed;left:0;right:0;bottom:0;z-index:25;
-    padding:10px 16px;
-    padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px));
-    background:var(--glass);
-    -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
-    border-top:1px solid var(--line);
+  /* ---------- 추가옵션 플로팅 버튼 (관리자) ----------
+     화면 우측 하단에 버튼 하나만 따라다니고, 누르면 위로 메뉴가 펼쳐진다. */
+  .optfab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom, 0px));z-index:46;display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+  .optfab[hidden]{display:none}
+  .optfab-btn{
+    display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 14px;
+    border-radius:999px;border:1px solid rgba(255,255,255,.10);
+    background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:800;letter-spacing:-.02em;
+    box-shadow:var(--shadow-lift);transition:transform .12s ease,background .16s;
   }
-  .bottombar[hidden]{display:none}
+  .optfab-btn:active{transform:scale(.97)}
+  .optfab-btn .oi{font-size:15px;line-height:1;font-weight:700;display:inline-block;transition:transform .18s ease;opacity:.9}
+  .optfab.open .optfab-btn{background:var(--bronze)}
+  .optfab.open .optfab-btn .oi{transform:rotate(45deg)}
+  .optfab-menu{
+    display:grid;gap:2px;min-width:206px;padding:7px;border-radius:20px;
+    background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-lift);
+    animation:optin .17s cubic-bezier(.2,.8,.3,1);transform-origin:bottom right;
+  }
+  .optfab-menu[hidden]{display:none}
+  .optfab-menu button{
+    display:flex;align-items:center;gap:10px;height:43px;padding:0 11px;border-radius:13px;
+    border:0;background:transparent;color:var(--ink);font-size:13px;font-weight:750;
+    letter-spacing:-.015em;text-align:left;white-space:nowrap;
+  }
+  .optfab-menu button:active{background:var(--bg-2)}
+  .optfab-menu button .ic{
+    width:24px;height:24px;min-width:24px;border-radius:8px;display:grid;place-items:center;
+    background:var(--bronze-soft);color:var(--bronze-ink);font-size:12px;font-weight:800;line-height:1;
+  }
+  .optfab-menu button .ic svg{width:13px;height:13px}
+  .optfab-menu button .kbd{margin-left:auto;font-size:10.5px;font-weight:750;color:var(--faint);letter-spacing:0}
+  .optfab-menu button.danger{color:var(--danger)}
+  .optfab-menu button.danger .ic{background:var(--danger-soft);color:var(--danger)}
+  .optfab-menu .sep{height:1px;margin:4px 8px;background:var(--line)}
+  @keyframes optin{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+  .optfab-scrim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:45;background:transparent}
+  .optfab-scrim[hidden]{display:none}
+  @media (min-width:900px){
+    .optfab{right:24px;bottom:24px}
+  }
 
   /* ---------- sheet ---------- */
   .overlay{
@@ -717,6 +766,118 @@
   .login-hint{font-size:11.5px;color:var(--faint);line-height:1.6;margin-top:12px}
   .login-hint b{color:var(--sub);font-weight:700}
   .pin-input{letter-spacing:.42em;text-align:center;font-size:22px!important;font-weight:800!important;height:52px!important;text-indent:.42em}
+
+  /* ---------- 인쇄 미리보기 (A4 시트 · 확대/축소) ---------- */
+  .pv-overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:400;display:flex;align-items:stretch;justify-content:center;background:rgba(20,18,15,.55);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);animation:fade .14s ease}
+  .pv-overlay[hidden]{display:none}
+  .pv-modal{display:flex;flex-direction:column;width:100%;max-width:1180px;min-height:0;background:var(--bg-2)}
+  .pv-top{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--glass);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .pv-title{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}
+  .pv-title b{font-size:14.5px;font-weight:800;letter-spacing:-.03em}
+  .pv-title span{font-size:11px;font-weight:700;color:var(--faint);font-variant-numeric:tabular-nums}
+  .pv-seg{display:none;gap:2px;background:var(--bg-2);border-radius:11px;padding:3px;flex:0 0 auto}
+  .pv-seg.on{display:inline-flex}
+  .pv-seg button{border:0;background:transparent;height:26px;padding:0 11px;border-radius:8px;font-size:11.5px;font-weight:800;color:var(--sub)}
+  .pv-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(24,22,19,.10)}
+  .pv-x{flex:0 0 auto;width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--sub);font-size:13px;font-weight:800;display:grid;place-items:center}
+  .pv-viewport{flex:1 1 auto;min-height:0;overflow:auto;padding:18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;cursor:grab;
+    background:radial-gradient(circle at 50% 0%, rgba(138,106,69,.10), transparent 60%), var(--bg-2)}
+  .pv-viewport.panning{cursor:grabbing}
+  .pv-frame{position:relative;margin:0 auto}
+  .pv-stage{display:block}
+  .pv-bottom{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px calc(10px + env(safe-area-inset-bottom, 0px));background:var(--glass);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .pv-zoom{display:inline-flex;align-items:center;gap:2px;height:38px;padding:2px;border-radius:999px;background:var(--bg-2)}
+  .pv-zoom button{border:0;background:transparent;height:34px;min-width:34px;padding:0 10px;border-radius:999px;font-size:15px;font-weight:800;color:var(--ink)}
+  .pv-zoom button:active{background:var(--card)}
+  .pv-zoom .pv-pct{font-size:11.5px;font-weight:800;min-width:56px;font-variant-numeric:tabular-nums;color:var(--bronze-ink);background:var(--card);box-shadow:0 1px 2px rgba(24,22,19,.08)}
+  .pv-zoom .pv-fit{font-size:11px;font-weight:750;color:var(--sub);padding:0 8px}
+  .pv-acts{display:flex;align-items:center;gap:7px;margin-left:auto}
+  .pv-btn{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);font-size:13px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+  .pv-btn.primary{background:var(--bronze);border-color:transparent;color:var(--on-strong)}
+  .pv-btn:active{transform:scale(.98)}
+  @media (min-width:820px){
+    .pv-overlay{align-items:center;padding:26px}
+    .pv-modal{height:min(92vh,1000px);border-radius:22px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(0,0,0,.5)}
+    .pv-viewport{padding:26px}
+  }
+
+  /* A4 시트 — 화면에서도 출력과 같은 비율로 그린다(297×210mm · 210×297mm). */
+  .pv-sheet{
+    position:absolute;top:0;left:0;transform-origin:top left;
+    background:#fff;color:#181410;box-sizing:border-box;
+    box-shadow:0 14px 44px -14px rgba(24,22,19,.38);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+  }
+  .pv-sheet *{box-sizing:border-box}
+  .pv-sheet-cal{width:297mm;height:210mm;padding:8mm 9mm 6mm;display:flex;flex-direction:column}
+  .pv-sheet-sch{width:210mm;height:297mm;padding:14mm 13mm 12mm;display:flex;flex-direction:column}
+  .pv-sheet-flow{position:relative;width:210mm;min-height:20mm;padding:12mm;display:block;overflow:hidden}
+  .pv-sheet-head{flex:0 0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:8mm;padding-bottom:2.6mm;border-bottom:.45mm solid #1b1814}
+  .pv-brand .mk{display:block;font-size:6.6pt;letter-spacing:.34em;color:#8A6A45;font-weight:800;text-transform:uppercase}
+  .pv-brand b{display:block;margin-top:1.2mm;font-size:14.5pt;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+  .pv-brand i{display:block;margin-top:.8mm;font-style:normal;font-size:7.4pt;font-weight:700;color:#6b6357;letter-spacing:-.01em}
+  .pv-range{font-size:8.2pt;font-weight:750;color:#4d473f;white-space:nowrap;text-align:right;letter-spacing:-.01em}
+  .pv-months{flex:1 1 auto;display:grid;min-height:0;gap:7mm;margin-top:3mm}
+  .pv-legend{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:1.4mm 4mm;margin-top:2.4mm;font-size:6.6pt;font-weight:750;color:#4d473f;letter-spacing:-.01em}
+  .pv-legend span{display:inline-flex;align-items:center;gap:1mm;white-space:nowrap}
+  .pv-legend i{width:1.5mm;height:1.5mm;border-radius:50%;background:var(--sc,#8A6A45);display:inline-block}
+  .pv-months.two{grid-template-columns:1fr 1fr}
+  .pv-months.one{grid-template-columns:1fr}
+  .pv-month{display:flex;flex-direction:column;min-height:0;min-width:0}
+  /* 한 달만 인쇄 — 칸이 지나치게 커지지 않게 달력 높이를 잡고 세로 가운데에 둔다. */
+  .pv-months.one .pv-month{justify-content:center}
+  .pv-months.one .pv-grid{flex:0 0 auto;grid-auto-rows:25mm}
+  .pv-mtitle{flex:0 0 auto;display:flex;align-items:baseline;gap:2mm;margin-bottom:1.6mm}
+  .pv-mtitle b{font-size:10.5pt;font-weight:800;letter-spacing:-.02em}
+  .pv-mtitle span{font-size:6.8pt;font-weight:700;color:#968c7e}
+  .pv-mtitle em{margin-left:auto;font-style:normal;font-size:6.6pt;font-weight:700;color:#968c7e}
+  .pv-grid{flex:1 1 auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:1fr;gap:.7mm;min-height:0}
+  .pv-w{text-align:center;font-size:6.4pt;font-weight:800;color:#968c7e;letter-spacing:.02em}
+  .pv-w.sun{color:#BE3F2C}
+  .pv-w.sat{color:#3A6690}
+  .pv-d{position:relative;display:flex;flex-direction:column;gap:.4mm;min-width:0;min-height:0;overflow:hidden;
+    border:.18mm solid #E7E1D6;border-radius:1.1mm;padding:.9mm .9mm .7mm;background:#fff}
+  .pv-d.out{border-color:transparent;background:transparent}
+  .pv-d .dn{font-size:7.2pt;font-weight:800;line-height:1;color:#181410;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .pv-d.sun .dn{color:#BE3F2C}
+  .pv-d.sat .dn{color:#3A6690}
+  .pv-d.hol .dn{color:#BE3F2C}
+  .pv-hol{font-size:5.4pt;font-weight:800;color:#BE3F2C;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv-labs{display:flex;flex-direction:column;gap:.55mm;margin-top:.4mm;min-width:0;overflow:hidden}
+  .pv-lab{display:flex;align-items:flex-start;gap:.9mm;font-size:5.8pt;line-height:1.16;color:#3a352e;min-width:0}
+  .pv-lab i{width:1.05mm;height:1.05mm;min-width:1.05mm;border-radius:50%;background:var(--sc,#8A6A45);margin-top:.72mm}
+  .pv-lab b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .pv-lab em{font-style:normal;font-weight:600;color:#8d8478;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;max-width:46%}
+  .pv-lab.more{color:#968c7e;font-weight:800;padding-left:.2mm}
+  .pv-lab.more i{display:none}
+  .pv-sheet-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:6mm;margin-top:2.4mm;padding-top:1.4mm;border-top:.2mm solid #E7E1D6;font-size:6.2pt;font-weight:700;color:#9a9184;letter-spacing:.01em}
+  /* 공정표 시트 (세로 A4) */
+  .pv-sch-stats{display:flex;gap:6mm;margin-top:5mm;padding:3mm 0;border-top:.2mm solid #E7E1D6;border-bottom:.2mm solid #E7E1D6}
+  .pv-sch-stats div{display:flex;flex-direction:column;gap:.6mm}
+  .pv-sch-stats span{font-size:6.6pt;font-weight:700;color:#968c7e;letter-spacing:.02em}
+  .pv-sch-stats b{font-size:12pt;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .pv-sch-table{width:100%;border-collapse:collapse;margin-top:5mm;table-layout:fixed}
+  .pv-sch-table th{font-size:6.8pt;font-weight:800;color:#968c7e;text-align:left;padding:0 0 1.6mm;border-bottom:.3mm solid #1b1814;letter-spacing:.02em}
+  .pv-sch-table td{font-size:8pt;padding:2.4mm 0;border-bottom:.2mm solid #E7E1D6;vertical-align:top;line-height:1.35}
+  .pv-sch-table td.n{width:9mm;font-weight:800;color:#8A6A45;font-variant-numeric:tabular-nums}
+  .pv-sch-table td.nm{font-weight:750;letter-spacing:-.02em}
+  .pv-sch-table td.per{width:46mm;color:#4d473f;font-variant-numeric:tabular-nums}
+  .pv-sch-table td.st{width:18mm}
+  .pv-sch-table td.wk{width:34mm;color:#4d473f}
+  .pv-sch-table .stb{display:inline-block;font-size:6.8pt;font-weight:800;padding:.6mm 1.8mm;border-radius:99px;background:#F4ECE0;color:#6B5232}
+  .pv-sch-table .stb.done{background:#EAF0E3;color:#4C6142}
+  .pv-sch-table .stb.late{background:#F9EBE6;color:#A2452F}
+  .pv-sch-table .stb.ready{background:#F2EDE5;color:#8b8378}
+  .pv-sch-memo{display:block;margin-top:1mm;font-size:6.6pt;color:#7d7468}
+  .pv-sch-empty{margin-top:8mm;font-size:9pt;color:#8b8378;text-align:center}
+  /* 화면 인쇄(그 외 탭) — 지금 화면을 A4 폭으로 옮겨 담는다 */
+  .pv-sheet-flow .head,.pv-sheet-flow .task,.pv-sheet-flow .bc,.pv-sheet-flow .fincard,.pv-sheet-flow .daylist,.pv-sheet-flow .revbox,.pv-sheet-flow .siteinfo{border-color:#E7E1D6!important;box-shadow:none!important;background:#fff!important}
+  .pv-sheet-flow .addcard,.pv-sheet-flow .foot-tools,.pv-sheet-flow .task-acts,.pv-sheet-flow .icon-btn,.pv-sheet-flow .cal-nav,.pv-sheet-flow .cal-today,.pv-sheet-flow .cal-seg,.pv-sheet-flow .cal-zoom,.pv-sheet-flow .az-bar,.pv-sheet-flow .ag-filters,.pv-sheet-flow .share-row,.pv-sheet-flow .btn{display:none!important}
+  .pv-sheet-flow .content,.pv-sheet-flow .app,.pv-sheet-flow .main{padding:0!important;margin:0!important;max-width:none!important}
+  .pv-flow-v{font-weight:700;color:#181410}
+
+  /* 화면 인쇄 결과를 그대로 담아 둔다 — 인쇄는 이 시트 하나만 나간다. */
+  #pvPrintRoot{display:none}
 
   /* ---------- toast ---------- */
   .toast{
@@ -1375,6 +1536,9 @@
   @media (min-width:760px){
     .cal-lab .cal-tk{display:inline}
   }
+  /* 한 현장만 고른 달력 — 현장명이 빠지는 대신 공정명이 바로 보이게. */
+  .agenda.one-site .cal-lab .cal-tk{display:inline;color:var(--sub);font-weight:700}
+  .agenda.one-site .cal-lab.more{padding-left:0}
 
   /* ---------- 전체일정 확대 보기 ----------
      확대를 켜면 달력이 화면을 가득 채우고, 날짜 칸마다 현장명·공정명·공정 내용·
@@ -1431,7 +1595,7 @@
       background:var(--bg-2);border-right:1px solid var(--line);
       overflow:hidden;
     }
-    .topbar,.chips-wrap,.bottombar{display:none!important}
+    .topbar,.chips-wrap{display:none!important}
     .main{min-width:0}
     .content{max-width:1120px;margin:0 auto;padding:26px 36px 64px}
     .tasks{grid-template-columns:repeat(auto-fill,minmax(334px,1fr));gap:12px}
@@ -1517,8 +1681,12 @@
     </div>
   </main>
 
-  <div class="bottombar" id="bottombar" hidden>
-    <button class="btn primary wide" data-act="add-task">+ 공정 추가</button>
+  <div class="optfab-scrim" id="optScrim" hidden data-act="opt-close" aria-hidden="true"></div>
+  <div class="optfab" id="optFab" hidden>
+    <div class="optfab-menu" id="optMenu" role="menu" aria-label="추가옵션" hidden></div>
+    <button type="button" class="optfab-btn" id="optBtn" data-act="opt-toggle" aria-expanded="false" aria-haspopup="menu" aria-label="추가옵션 열기">
+      <span class="oi" aria-hidden="true">+</span><span>추가옵션</span>
+    </button>
   </div>
 </div>
 
@@ -1866,6 +2034,36 @@
   <button type="button" class="toast-action" hidden></button>
 </div>
 
+<!-- 인쇄 미리보기 — 실제 A4 배치를 보고 확대·축소한 뒤 인쇄/PDF로 넘어간다. -->
+<div class="pv-overlay" id="pvOverlay" hidden>
+  <div class="pv-modal" role="dialog" aria-modal="true" aria-label="인쇄 미리보기">
+    <div class="pv-top">
+      <div class="pv-title"><b>인쇄 미리보기</b><span id="pvSub">A4 가로 · 1장</span></div>
+      <div class="pv-seg" id="pvSeg" role="group" aria-label="인쇄 범위">
+        <button type="button" data-act="pv-months" data-months="1">1달</button>
+        <button type="button" data-act="pv-months" data-months="2">2달</button>
+      </div>
+      <button type="button" class="pv-x" data-act="pv-close" aria-label="미리보기 닫기">✕</button>
+    </div>
+    <div class="pv-viewport" id="pvViewport">
+      <div class="pv-frame" id="pvFrame"><div class="pv-stage" id="pvStage"></div></div>
+    </div>
+    <div class="pv-bottom">
+      <div class="pv-zoom" role="group" aria-label="확대·축소">
+        <button type="button" data-act="pv-zoom" data-step="-1" aria-label="축소">−</button>
+        <button type="button" class="pv-pct" id="pvPct" data-act="pv-zoom" data-step="0" aria-label="100% 크기로 보기">100%</button>
+        <button type="button" data-act="pv-zoom" data-step="1" aria-label="확대">+</button>
+        <button type="button" class="pv-fit" data-act="pv-zoom" data-step="fit">화면 맞춤</button>
+      </div>
+      <div class="pv-acts">
+        <button type="button" class="pv-btn ghost" data-act="pv-pdf">PDF 저장</button>
+        <button type="button" class="pv-btn primary" data-act="pv-print">인쇄하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="pvPrintRoot" aria-hidden="true" hidden></div>
+
 <noscript><p style="padding:24px">이 화면은 자바스크립트가 필요해요.</p></noscript>
 
 <script>
@@ -1934,6 +2132,7 @@
     orderBusy: false, orderDirty: false, orderManual: false, siteFilter: 'all',
     quickDel: null, partnerTask: null, photoTask: null, taskDrag: null, suppressTaskClick: false, pdfBusy: false,
     calMonth: null, calSel: null, calView: 'month', calSite: 'all', calZoom: false,
+    optOpen: false, pv: null,
     inlineField: null, inlineDraft: null,
     sign: null,
     asForm: false, asFiles: [], asBusy: false, asDoneTarget: null, asDoneBusy: false, confirmDelAs: null,
@@ -2841,10 +3040,7 @@
     syncPhotoPanel();
     renderNotice();
     decorateThumbAnnots();
-    var bar = document.getElementById('bottombar');
-    if (bar) bar.hidden = PARTNER_MODE || state.tab !== 'schedule'
-      || (state.canEdit && normSubTab(state.subTab) !== 'tasks')
-      || !(state.canEdit && state.loaded && currentSite());
+    renderOptFab();
     var sideNew = document.getElementById('sideNew');
     if (sideNew) sideNew.hidden = PARTNER_MODE || !state.canEdit;
     var sideNote = document.getElementById('sideNote');
@@ -2855,6 +3051,87 @@
         : '공유 링크는 보기 전용입니다. 사진 위에는 그림·글자를 남길 수 있어요.');
     asFocusRestore();
   }
+
+  /* ================= 추가옵션 플로팅 버튼 (관리자) =================
+     화면 우측 하단에 버튼 '하나만' 스크롤을 따라다니고, 누르면 위로 빠른 실행 메뉴가 펼쳐진다.
+     메뉴는 지금 보는 화면에 맞는 항목만 담는다(공정표·전체일정·기타). */
+  var OPT_ICON = {
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6"/><path d="M12 16V3M8 7l4-4 4 4"/></svg>',
+    worker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20V9l7-5 7 5v11"/><path d="M9.5 20v-5.5h5V20"/></svg>',
+    pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 20h14"/></svg>',
+    print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 8V4h9v4"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7.5 14h9v6h-9z"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'
+  };
+
+  function optItems(){
+    if (PARTNER_MODE || CLIENT_MODE || !state.canEdit || !state.loaded) return [];
+    var site = currentSite();
+    var onSchedule = state.tab === 'schedule';
+    var onTasks = onSchedule && normSubTab(state.subTab) === 'tasks';
+    var items = [];
+    if (onTasks && site){
+      items.push({ act: 'add-task', label: '공정 추가', icon: 'plus' });
+      items.push({ act: 'share-site', label: '고객 공유', icon: 'share' });
+      items.push({ act: 'copy-partner-link', label: '시공자 공유', icon: 'worker' });
+      items.push({ sep: true });
+      items.push({ act: 'pdf-save', label: 'PDF 저장', icon: 'pdf' });
+      items.push({ act: 'print', label: '인쇄', icon: 'print', key: '미리보기' });
+    } else if (onSchedule && site){
+      items.push({ act: 'share-site', label: '고객 공유', icon: 'share' });
+      items.push({ act: 'copy-partner-link', label: '시공자 공유', icon: 'worker' });
+      items.push({ sep: true });
+      items.push({ act: 'pdf-save', label: 'PDF 저장', icon: 'pdf' });
+      items.push({ act: 'print', label: '인쇄', icon: 'print', key: '미리보기' });
+    } else if (state.tab === 'agenda'){
+      items.push({ act: 'print', label: '달력 인쇄', icon: 'cal', key: '미리보기' });
+      items.push({ act: 'print-2m', label: '2달 묶어 인쇄', icon: 'print', key: 'A4 1장' });
+      items.push({ act: 'pdf-save', label: 'PDF 저장', icon: 'pdf' });
+    } else {
+      items.push({ act: 'pdf-save', label: 'PDF 저장', icon: 'pdf' });
+      items.push({ act: 'print', label: '인쇄', icon: 'print', key: '미리보기' });
+    }
+    return items;
+  }
+
+  function renderOptFab(){
+    var fab = document.getElementById('optFab');
+    var menu = document.getElementById('optMenu');
+    if (!fab || !menu) return;
+    var items = optItems();
+    if (!items.length){
+      fab.hidden = true;
+      state.optOpen = false;
+      syncOptFab();
+      return;
+    }
+    fab.hidden = false;
+    menu.innerHTML = items.map(function(it){
+      if (it.sep) return '<span class="sep" role="separator"></span>';
+      return '<button type="button" role="menuitem" data-act="' + it.act + '">'
+        + '<span class="ic" aria-hidden="true">' + (OPT_ICON[it.icon] || '') + '</span>'
+        + '<span>' + esc(it.label) + '</span>'
+        + (it.key ? '<span class="kbd">' + esc(it.key) + '</span>' : '') + '</button>';
+    }).join('');
+    syncOptFab();
+  }
+
+  function syncOptFab(){
+    var fab = document.getElementById('optFab');
+    var menu = document.getElementById('optMenu');
+    var btn = document.getElementById('optBtn');
+    var scrim = document.getElementById('optScrim');
+    if (!fab || !menu || !btn) return;
+    var open = !!state.optOpen && !fab.hidden;
+    fab.classList.toggle('open', open);
+    menu.hidden = !open;
+    if (scrim) scrim.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.setAttribute('aria-label', open ? '추가옵션 닫기' : '추가옵션 열기');
+  }
+
+  function toggleOptFab(){ state.optOpen = !state.optOpen; syncOptFab(); }
+  function closeOptFab(){ if (!state.optOpen) return; state.optOpen = false; syncOptFab(); }
 
   function toolsHTML(){
     var html = '';
@@ -3357,11 +3634,6 @@
         + '<button type="button" class="tq partner" data-act="partner" data-id="' + esc(t.id) + '" aria-label="시공담당자정보" title="시공담당자정보 · 업체명·성함·연락처·작업지시서">시공담당자정보</button>'
         + '<button type="button" class="tq photos' + (pcount ? ' has' : '') + '" data-act="photos" data-id="' + esc(t.id) + '" aria-label="마감사진" title="마감사진 · 첨부·삭제">마감사진' + (pcount ? ' (' + pcount + ')' : '') + '</button>'
         + '<button type="button" class="tq add" data-act="task-insert" data-id="' + esc(t.id) + '" aria-label="아래에 공정 추가" title="아래에 공정 추가">＋ 아래에 공정 추가</button>'
-        + '<span class="tq-move">'
-        +   '<span class="tq-lbl">공정 위치</span>'
-        +   '<button type="button" class="tq ar" data-act="task-up" data-id="' + esc(t.id) + '" aria-label="공정 위치 위로 이동" title="공정 위치 위로 이동"' + (order === 0 ? ' disabled' : '') + '>↑</button>'
-        +   '<button type="button" class="tq ar" data-act="task-down" data-id="' + esc(t.id) + '" aria-label="공정 위치 아래로 이동" title="공정 위치 아래로 이동"' + (order === total - 1 ? ' disabled' : '') + '>↓</button>'
-        + '</span>'
         + '<button type="button" class="tq del' + (state.quickDel === t.id ? ' on' : '') + '" data-act="task-del" data-id="' + esc(t.id) + '" aria-label="공정 삭제" title="공정 삭제">' + (state.quickDel === t.id ? '정말 삭제?' : '삭제') + '</button>'
         + '</div>' : '')
       + '</article>';
@@ -3989,6 +4261,374 @@
     } finally {
       state.pdfBusy = false;
     }
+  }
+
+  /* ================= 인쇄 미리보기 =================
+     인쇄를 누르면 OS 인쇄 창 전에 실제 A4 배치를 보여 준다.
+     전체일정은 현재 월 + 다음 월(2달)을 A4 가로 한 장에 담고, 확대·축소하며 확인한 뒤
+     인쇄하거나 PDF로 저장한다. 시트는 mm 단위로 A4에 딱 맞춰 그리므로 페이지가 나뉘지 않는다. */
+  var PV_STEP = 0.15, PV_MIN = 0.25, PV_MAX = 2.5;
+
+  function pvSiteForAgenda(){
+    if (!state.calSite || state.calSite === 'all') return null;
+    for (var i = 0; i < state.sites.length; i++) if (state.sites[i].id === state.calSite) return state.sites[i];
+    return null;
+  }
+  function pvMonthTitle(d){ return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월'; }
+  function pvRangeText(months, anchor){
+    var a = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+    if (months < 2) return pvMonthTitle(a);
+    var b = new Date(a.getFullYear(), a.getMonth() + 1, 1);
+    return pvMonthTitle(a) + ' – ' + pvMonthTitle(b);
+  }
+  function pvStampLabel(){
+    var d = new Date();
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
+  }
+  /* 인쇄 칸은 좁다 — 긴 현장명은 첫 낱말(단지명)만 짧게 줄인다. */
+  function pvShortName(name){
+    var s = String(name || '').trim();
+    if (!s) return '';
+    if (s.length <= 9) return s;
+    var head = s.split(/\s+/)[0];
+    if (head.length >= 2 && head.length <= 9) return head;
+    return s.slice(0, 8) + '…';
+  }
+
+  /* 한 달치 달력 — 칸마다 공정 라벨(단일 현장이면 현장명 없이 공정명만). */
+  function pvMonthGridHTML(anchor, opts){
+    var y = anchor.getFullYear(), m = anchor.getMonth();
+    var first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate(), lead = first.getDay();
+    var weekRows = Math.ceil((lead + days) / 7);
+    /* 2달을 나란히 놓을 때는 두 달의 줄 수를 맞춰야 칸 경계가 가지런하다. */
+    var total = (opts.rows || weekRows) * 7;
+    var max = opts.compact ? 3 : 4;
+    /* 2달짜리는 칸이 좁아 현장명을 넣으면 둘 다 잘린다 — 현장 구분은 위 범례가 맡는다. */
+    var withSite = !!opts.showSite && !opts.compact;
+    var html = '<div class="pv-grid">';
+    for (var w = 0; w < 7; w++){
+      html += '<span class="pv-w' + (w === 0 ? ' sun' : (w === 6 ? ' sat' : '')) + '">' + CAL_WD[w] + '</span>';
+    }
+    for (var i = 0; i < total; i++){
+      var n = i - lead + 1;
+      if (n < 1 || n > days){ html += '<span class="pv-d out"></span>'; continue; }
+      var d = new Date(y, m, n), ds = fmtDate(d), wd = d.getDay(), hol = holidayName(ds), rows = calRows(ds);
+      var labs = '';
+      for (var li = 0; li < Math.min(max, rows.length); li++){
+        var r = rows[li];
+        labs += '<span class="pv-lab ' + calColorClass(r.site) + '"><i></i>'
+          + (withSite ? '<em>' + esc(pvShortName(r.site.name)) + '</em>' : '')
+          + '<b>' + esc(r.task.name) + '</b></span>';
+      }
+      if (rows.length > max) labs += '<span class="pv-lab more">+' + (rows.length - max) + '건</span>';
+      html += '<span class="pv-d' + (wd === 0 ? ' sun' : (wd === 6 ? ' sat' : '')) + (hol ? ' hol' : '') + '">'
+        + '<span class="dn">' + n + '</span>'
+        + (hol ? '<span class="pv-hol">' + esc(hol) + '</span>' : '')
+        + (labs ? '<span class="pv-labs">' + labs + '</span>' : '')
+        + '</span>';
+    }
+    return html + '</div>';
+  }
+
+  function pvCalendarHTML(months){
+    var anchor = calAnchor();
+    var oneSite = pvSiteForAgenda();
+    var showSite = !oneSite;
+    var weekRows = 0;
+    for (var ri = 0; ri < months; ri++){
+      var rd = new Date(anchor.getFullYear(), anchor.getMonth() + ri, 1);
+      var rn = Math.ceil((rd.getDay() + new Date(rd.getFullYear(), rd.getMonth() + 1, 0).getDate()) / 7);
+      if (rn > weekRows) weekRows = rn;
+    }
+    var inner = '';
+    for (var i = 0; i < months; i++){
+      var d = new Date(anchor.getFullYear(), anchor.getMonth() + i, 1);
+      var st = calMonthStats(d);
+      inner += '<div class="pv-month">'
+        + '<div class="pv-mtitle"><b>' + (d.getMonth() + 1) + '월</b><span>' + d.getFullYear() + '</span>'
+        +   '<em>공정 ' + st.n + '개 · 현장 ' + st.sites + '곳</em></div>'
+        + pvMonthGridHTML(d, { compact: months > 1, showSite: showSite, rows: weekRows })
+        + '</div>';
+    }
+    return '<div class="pv-sheet pv-sheet-cal">'
+      + '<div class="pv-sheet-head">'
+      +   '<div class="pv-brand"><span class="mk">HHAUZ</span><b>' + esc(oneSite ? oneSite.name : '전체 현장') + '</b>'
+      +     (oneSite ? '<i>' + esc([oneSite.pyeong, oneSite.unit || oneSite.viewPin].filter(Boolean).join(' · ')) + '</i>' : '')
+      +   '</div>'
+      +   '<div class="pv-range">' + esc(pvRangeText(months, anchor)) + ' · 공정 달력</div>'
+      + '</div>'
+      + (showSite ? pvLegendHTML() : '')
+      + '<div class="pv-months ' + (months > 1 ? 'two' : 'one') + '">' + inner + '</div>'
+      + '<div class="pv-sheet-foot"><span>하우즈 · hhauz-schedule.vercel.app</span><span>' + pvStampLabel() + ' 기준</span></div>'
+      + '</div>';
+  }
+
+  /* 전체 현장 인쇄 — 어느 색이 어느 현장인지 시트 위에 범례로 적는다. */
+  function pvLegendHTML(){
+    var sites = calSites();
+    if (sites.length < 2) return '';
+    var items = sites.slice(0, 8).map(function(s){
+      return '<span><i class="' + calColorClass(s) + '"></i>' + esc(pvShortName(s.name)) + '</span>';
+    }).join('');
+    return '<div class="pv-legend">' + items + '</div>';
+  }
+
+  /* 현장 공정표 — 세로 A4 한 장(공정·기간·상태·담당). */
+  function pvScheduleHTML(){
+    var site = currentSite();
+    if (!site) return '<div class="pv-sheet pv-sheet-sch"><div class="pv-sch-empty">인쇄할 현장을 먼저 골라 주세요.</div></div>';
+    var tasks = loadTasks(site.id) || [];
+    var st = stats(site, tasks);
+    var rows = tasks.map(function(t, i){
+      var s = taskStatus(t), who = calWorker(t);
+      var per = (t.start || t.end) ? (fmtShort(t.start) + ' – ' + fmtShort(t.end) + ' · ' + durDays(t.start, t.end) + '일') : '기간 미정';
+      var memo = String(t.memo || '').trim();
+      return '<tr>'
+        + '<td class="n">' + pad2(i + 1) + '</td>'
+        + '<td class="nm">' + esc(t.name) + (memo ? '<span class="pv-sch-memo">' + esc(memo.length > 90 ? memo.slice(0, 90) + '…' : memo) + '</span>' : '') + '</td>'
+        + '<td class="per">' + esc(per) + '</td>'
+        + '<td class="st"><span class="stb ' + s.key + '">' + s.label + '</span></td>'
+        + '<td class="wk">' + esc([who.name, who.phone].filter(Boolean).join(' · ')) + '</td>'
+        + '</tr>';
+    }).join('');
+    return '<div class="pv-sheet pv-sheet-sch">'
+      + '<div class="pv-sheet-head">'
+      +   '<div class="pv-brand"><span class="mk">HHAUZ</span><b>' + esc(site.name) + '</b>'
+      +     '<i>' + esc([site.pyeong, site.unit || site.viewPin].filter(Boolean).join(' · ')) + '</i></div>'
+      +   '<div class="pv-range">' + esc(periodText(site)) + '</div>'
+      + '</div>'
+      + '<div class="pv-sch-stats">'
+      +   '<div><span>진행률</span><b>' + st.pct + '%</b></div>'
+      +   '<div><span>완료</span><b>' + st.done + ' / ' + st.total + '</b></div>'
+      +   '<div><span>' + esc(st.dd.label) + '</span><b>' + esc(st.dd.value) + '</b></div>'
+      +   '<div><span>오늘 공정</span><b>' + st.todayCount + '</b></div>'
+      + '</div>'
+      + (tasks.length
+          ? '<table class="pv-sch-table"><thead><tr><th>#</th><th>공정</th><th>기간</th><th>상태</th><th>담당</th></tr></thead><tbody>' + rows + '</tbody></table>'
+          : '<p class="pv-sch-empty">등록된 공정이 없어요.</p>')
+      + '<div class="pv-sheet-foot" style="margin-top:auto"><span>하우즈 · hhauz-schedule.vercel.app</span><span>' + pvStampLabel() + ' 기준</span></div>'
+      + '</div>';
+  }
+
+  /* 그 외 탭(하자·정산·계약서 등) — 지금 화면을 A4 폭으로 옮겨 담는다. */
+  function pvFlowHTML(){
+    var content = document.querySelector('.main .content');
+    if (!content) return '<div class="pv-sheet pv-sheet-flow">인쇄할 화면이 없어요.</div>';
+    var clone = content.cloneNode(true);
+    var kill = '.addcard,.foot-tools,.icon-btn,.task-acts,.cal-nav,.cal-today,.cal-seg,.cal-zoom,.az-bar,.ag-filters,.modetabs,.syncbar,.notice,.share-row,.btn,.linkbtn,.jump,.si-copy,.si-copyall,.si-acts,.si-form';
+    Array.prototype.forEach.call(clone.querySelectorAll(kill), function(n){ if (n.parentNode) n.parentNode.removeChild(n); });
+    Array.prototype.forEach.call(clone.querySelectorAll('[id]'), function(n){ n.removeAttribute('id'); });
+    Array.prototype.forEach.call(clone.querySelectorAll('input,textarea,select'), function(n){
+      var v = (n.tagName === 'SELECT')
+        ? (n.options && n.options[n.selectedIndex] ? n.options[n.selectedIndex].text : '')
+        : (n.value || n.getAttribute('placeholder') || '');
+      var sp = document.createElement('span');
+      sp.className = 'pv-flow-v';
+      sp.textContent = v;
+      if (n.parentNode) n.parentNode.replaceChild(sp, n);
+    });
+    return '<div class="pv-sheet pv-sheet-flow">' + clone.innerHTML + '</div>';
+  }
+
+  function pvModeForTab(){
+    if (state.tab === 'agenda') return 'cal';
+    if (state.tab === 'schedule' && normSubTab(state.subTab) === 'tasks' && currentSite()) return 'sch';
+    return 'flow';
+  }
+
+  function openPrintPreview(opts){
+    opts = opts || {};
+    var mode = opts.mode || pvModeForTab();
+    var months = mode === 'cal' ? (opts.months === 1 ? 1 : 2) : 1;
+    state.pv = { mode: mode, months: months, zoom: 1, fit: true, portrait: mode !== 'cal' };
+    var ov = document.getElementById('pvOverlay');
+    if (!ov) return;
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+    pvRender();
+    var vpEl = document.getElementById('pvViewport');
+    if (vpEl) vpEl.scrollTop = 0, vpEl.scrollLeft = 0;
+  }
+
+  function closePrintPreview(){
+    var ov = document.getElementById('pvOverlay');
+    if (!ov || ov.hidden) return;
+    ov.hidden = true;
+    state.pv = null;
+    var stage = document.getElementById('pvStage');
+    if (stage) stage.innerHTML = '';
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+    pvEndPrint();
+  }
+
+  function pvRender(){
+    var stage = document.getElementById('pvStage');
+    var pv = state.pv;
+    if (!stage || !pv) return;
+    stage.innerHTML = pv.mode === 'cal' ? pvCalendarHTML(pv.months)
+      : (pv.mode === 'sch' ? pvScheduleHTML() : pvFlowHTML());
+    var seg = document.getElementById('pvSeg');
+    if (seg){
+      seg.classList.toggle('on', pv.mode === 'cal');
+      var bs = seg.querySelectorAll('button');
+      for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', Number(bs[i].getAttribute('data-months')) === pv.months);
+    }
+    var sub = document.getElementById('pvSub');
+    if (sub) sub.textContent = pv.mode === 'cal'
+      ? 'A4 가로 · 1장 · ' + pvRangeText(pv.months, calAnchor())
+      : (pv.mode === 'sch' ? 'A4 세로 · 공정표 1장' : 'A4 세로 · 화면 인쇄');
+    pvApplyZoom(true);
+  }
+
+  /* 확대·축소 — 시트는 mm로 그린 실제 크기, 화면에는 scale로만 키운다. */
+  function pvApplyZoom(refit){
+    var pv = state.pv;
+    if (!pv) return;
+    var sheet = document.querySelector('#pvStage .pv-sheet');
+    var frame = document.getElementById('pvFrame');
+    var vpEl = document.getElementById('pvViewport');
+    if (!sheet || !frame || !vpEl) return;
+    sheet.style.transform = 'none';
+    var w = sheet.offsetWidth || (pv.portrait ? 794 : 1123);
+    var h = sheet.offsetHeight || w;
+    if (pv.mode === 'flow') h = sheet.scrollHeight || h;
+    if (refit && pv.fit){
+      var cs = getComputedStyle(vpEl) || {};
+      var padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      pv.zoom = clamp((Math.max(200, vpEl.clientWidth - padX - 8)) / w, 0.2, 1);
+    }
+    var z = clamp(pv.zoom, PV_MIN, PV_MAX);
+    pv.zoom = z;
+    sheet.style.transform = 'scale(' + z + ')';
+    frame.style.width = Math.round(w * z) + 'px';
+    frame.style.height = Math.round(h * z) + 'px';
+    /* 화면보다 작으면 세로 가운데에 (넘치면 0 — 스크롤로 다 볼 수 있게). */
+    frame.style.marginTop = Math.max(0, Math.round((vpEl.clientHeight - h * z) / 2)) + 'px';
+    var pct = document.getElementById('pvPct');
+    if (pct) pct.textContent = Math.round(z * 100) + '%';
+  }
+
+  function pvZoomStep(step){
+    var pv = state.pv;
+    if (!pv) return;
+    if (step === 'fit'){ pv.fit = true; pvApplyZoom(true); return; }
+    var n = Number(step);
+    pv.fit = false;
+    pv.zoom = n ? clamp(Math.round((pv.zoom + n * PV_STEP) * 100) / 100, PV_MIN, PV_MAX) : 1;
+    pvApplyZoom(false);
+  }
+
+  function pvSetMonths(n){
+    var pv = state.pv;
+    if (!pv || pv.mode !== 'cal') return;
+    pv.months = n === 1 ? 1 : 2;
+    pv.fit = true;
+    pvRender();
+    var vpEl = document.getElementById('pvViewport');
+    if (vpEl) vpEl.scrollTop = 0;
+  }
+
+  /* 인쇄 — 시트를 인쇄 전용 루트로 옮겨 하나만, A4 여백 0으로 내보낸다. */
+  function pvPreparePrint(){
+    var stage = document.getElementById('pvStage');
+    var root = document.getElementById('pvPrintRoot');
+    if (!stage || !root) return false;
+    var sheet = stage.querySelector('.pv-sheet');
+    if (!sheet) return false;
+    var clone = sheet.cloneNode(true);
+    clone.style.transform = '';
+    root.innerHTML = '';
+    root.appendChild(clone);
+    root.hidden = false;
+    var st = document.getElementById('printPageStyle');
+    if (!st){ st = document.createElement('style'); st.id = 'printPageStyle'; document.head.appendChild(st); }
+    var pv = state.pv || {};
+    st.textContent = pv.portrait ? '@page{size:A4 portrait;margin:0}' : '@page{size:A4 landscape;margin:0}';
+    document.body.classList.add('pv-printing');
+    window.__pvInfo = { mode: pv.mode, months: pv.months, portrait: !!pv.portrait, pages: 1 };
+    var done = false;
+    var finish = function(){
+      if (done) return;
+      done = true;
+      window.removeEventListener('afterprint', finish);
+      pvEndPrint();
+    };
+    window.addEventListener('afterprint', finish);
+    setTimeout(finish, 60000);
+    return true;
+  }
+  function pvEndPrint(){
+    document.body.classList.remove('pv-printing');
+    var root = document.getElementById('pvPrintRoot');
+    if (root){ root.hidden = true; root.innerHTML = ''; }
+    var st = document.getElementById('printPageStyle');
+    if (st) st.textContent = '';
+  }
+  function pvDoPrint(){
+    if (!pvPreparePrint()) return;
+    setTimeout(function(){ try { window.print(); } catch(e){} }, 60);
+  }
+  window.__pvPreparePrint = pvPreparePrint;
+
+  /* 미리보기 PDF — 시트를 그대로 한 장으로 담는다. */
+  async function pvSavePdf(){
+    if (state.pdfBusy) return;
+    var sheet = document.querySelector('#pvStage .pv-sheet');
+    if (!sheet) return;
+    var pv = state.pv || {};
+    state.pdfBusy = true;
+    var prevTransform = sheet.style.transform;
+    try {
+      toast('PDF로 저장하는 중…', null, 20000);
+      await Promise.all([loadPdfScript('html2canvas'), loadPdfScript('jspdf')]);
+      if (!window.html2canvas || !(window.jspdf && window.jspdf.jsPDF)) throw apiError('PDF 도구를 불러오지 못했어요');
+      sheet.style.transform = 'none';
+      var canvas = await window.html2canvas(sheet, {
+        backgroundColor: '#ffffff', scale: 2, useCORS: true, logging: false,
+        scrollX: 0, scrollY: 0,
+        windowWidth: Math.max(1280, document.documentElement.clientWidth || 0),
+        windowHeight: Math.max(1400, document.documentElement.clientHeight || 0)
+      });
+      sheet.style.transform = prevTransform;
+      var landscape = !pv.portrait;
+      var JsPDF = window.jspdf.jsPDF;
+      var pdf = new JsPDF({ orientation: landscape ? 'landscape' : 'portrait', unit: 'mm', format: 'a4', compress: true });
+      var pageW = landscape ? 297 : 210, pageH = landscape ? 210 : 297;
+      var k = Math.min(pageW / canvas.width, pageH / canvas.height);
+      var w = canvas.width * k, h = canvas.height * k;
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (pageW - w) / 2, (pageH - h) / 2, w, h);
+      window.__pdfInfo = { canvasW: canvas.width, canvasH: canvas.height, pages: 1, landscape: landscape, preview: true };
+      pdf.save(pdfFileName());
+      toast('PDF로 저장했어요 · ' + pdfFileName(), null, 4200);
+    } catch(err){
+      sheet.style.transform = prevTransform;
+      toast((err && err.message ? err.message : 'PDF 저장을 못 했어요') + ' · 인쇄 창으로 열게요', null, 4200);
+      setTimeout(function(){ try { window.print(); } catch(e){} }, 500);
+    } finally {
+      state.pdfBusy = false;
+    }
+  }
+
+  /* 미리보기 안 드래그로 화면 옮기기(확대했을 때 세밀 확인). */
+  function pvBindPan(){
+    var vpEl = document.getElementById('pvViewport');
+    if (!vpEl || vpEl.getAttribute('data-pan') === '1') return;
+    vpEl.setAttribute('data-pan', '1');
+    var drag = null;
+    vpEl.addEventListener('pointerdown', function(e){
+      if (e.button && e.button !== 0) return;
+      drag = { x: e.clientX, y: e.clientY, l: vpEl.scrollLeft, t: vpEl.scrollTop };
+      vpEl.classList.add('panning');
+    });
+    vpEl.addEventListener('pointermove', function(e){
+      if (!drag) return;
+      vpEl.scrollLeft = drag.l - (e.clientX - drag.x);
+      vpEl.scrollTop = drag.t - (e.clientY - drag.y);
+    });
+    var end = function(){ drag = null; vpEl.classList.remove('panning'); };
+    vpEl.addEventListener('pointerup', end);
+    vpEl.addEventListener('pointercancel', end);
+    vpEl.addEventListener('pointerleave', end);
   }
 
   /* ================= 날짜·시각 표기 ================= */
@@ -5117,6 +5757,9 @@
     return { n: n, sites: Object.keys(ids).length };
   }
 
+  /* 단일 현장 보기 — 달력 제목에 이미 현장명이 있으니 칸 라벨에서는 현장명을 뺀다. */
+  function calOneSite(){ return !!(state.calSite && state.calSite !== 'all'); }
+
   /* 공정 기간 — '12.3 – 12.5 · 3일' (하루면 '12.3 · 1일') */
   function calPeriod(t){
     var a = t.start || t.end, b = t.end || t.start;
@@ -5131,7 +5774,7 @@
     var memo = String(t.memo || '').trim();
     var period = calPeriod(t);
     return '<div class="zc-ev ' + calColorClass(r.site) + '">'
-      + '<div class="zc-ev-h"><span class="zc-site">' + esc(r.site.name) + '</span>'
+      + '<div class="zc-ev-h">' + (calOneSite() ? '' : '<span class="zc-site">' + esc(r.site.name) + '</span>')
       +   '<span class="badge ' + r.stt.key + '">' + r.stt.label + '</span></div>'
       + '<b class="zc-task">' + esc(t.name) + '</b>'
       + (memo ? '<p class="zc-memo">' + esc(memo) + '</p>' : '')
@@ -5168,11 +5811,12 @@
         bars += '<i class="' + calColorClass(sites[bi]) + '"></i>';
       }
       var labs = '';
+      var oneSite = calOneSite();
       for (var li = 0; li < Math.min(2, rows.length); li++){
         var liMemo = String(rows[li].task.memo || '').trim();
         labs += '<span class="cal-lab ' + calColorClass(rows[li].site) + '"><i></i>'
-          + '<span class="cal-nm">' + esc(rows[li].site.name) + '</span>'
-          + '<span class="cal-tk"> · ' + esc(rows[li].task.name) + '</span>'
+          + (oneSite ? '' : '<span class="cal-nm">' + esc(rows[li].site.name) + '</span>')
+          + '<span class="cal-tk">' + (oneSite ? '' : ' · ') + esc(rows[li].task.name) + '</span>'
           + (liMemo ? '<span class="cal-memo">' + esc(liMemo) + '</span>' : '') + '</span>';
       }
       if (rows.length > 2) labs += '<span class="cal-lab more">+' + (rows.length - 2) + '건</span>';
@@ -5217,7 +5861,7 @@
     var t = r.task, w = calWorker(t);
     var memo = String(t.memo || '').trim();
     return '<div class="wk-ev ' + calColorClass(r.site) + '">'
-      + '<div class="wk-ev-h"><b>' + esc(r.site.name) + '</b><span class="wk-tk">' + esc(t.name) + '</span>'
+      + '<div class="wk-ev-h">' + (calOneSite() ? '' : '<b>' + esc(r.site.name) + '</b>') + '<span class="wk-tk">' + esc(t.name) + '</span>'
       +   '<span class="badge ' + r.stt.key + '">' + r.stt.label + '</span></div>'
       + (memo ? '<div class="wk-memo">' + esc(memo) + '</div>' : '')
       + '<div class="wk-meta"><span>' + esc(calPeriod(t)) + '</span>'
@@ -5261,7 +5905,7 @@
       + ' data-site="' + esc(r.site.id) + '" data-id="' + esc(t.id) + '">'
       + '<i class="ag-dot ' + calColorClass(r.site) + '"></i>'
       + '<div class="ag-main">'
-      +   '<div class="ag-l1"><b>' + esc(r.site.name) + '</b><i>' + esc(t.name) + '</i></div>'
+      +   '<div class="ag-l1">' + (calOneSite() ? '' : '<b>' + esc(r.site.name) + '</b>') + '<i>' + esc(t.name) + '</i></div>'
       +   '<div class="ag-l2">' + sub + '</div>'
       + '</div>'
       + '<span class="badge ' + r.stt.key + '">' + r.stt.label + '</span>'
@@ -5285,7 +5929,7 @@
     var memo = String(t.memo || '').trim();
     return '<div class="dl-row" role="button" tabindex="0" data-act="agenda-go"'
       + ' data-site="' + esc(r.site.id) + '" data-id="' + esc(t.id) + '">'
-      + '<div class="dl-l1"><span class="dl-site"><i class="ag-dot ' + calColorClass(r.site) + '"></i>' + esc(r.site.name) + '</span>'
+      + '<div class="dl-l1"><span class="dl-site"><i class="ag-dot ' + calColorClass(r.site) + '"></i>' + (calOneSite() ? '' : esc(r.site.name)) + '</span>'
       +   '<b class="dl-task">' + esc(t.name) + '</b>'
       +   '<span class="badge ' + r.stt.key + '">' + r.stt.label + '</span></div>'
       + '<div class="dl-info">' + (period ? '<span>' + esc(period) + '</span>' : '<span>기간 미정</span>')
@@ -5355,7 +5999,7 @@
       ? rows.map(dayRowHTML).join('')
       : '<p class="dl-empty">이 날은 잡힌 공정이 없어요</p>';
 
-    view.innerHTML = '<section class="agenda' + (zoom ? ' zoomed' : '') + '">'
+    view.innerHTML = '<section class="agenda' + (zoom ? ' zoomed' : '') + (calOneSite() ? ' one-site' : '') + '">'
       + '<div class="ag-head"><div><h2>전체일정</h2><p>'
       +   (state.sites.length
           ? (oneSite ? esc(oneSite.name) + ' · ' : '') + '현장 ' + calSites().length + '곳 · ' + (anchor.getMonth() + 1) + '월 공정 ' + month.n + '개 · ' + scopeText
@@ -9421,9 +10065,10 @@
     var p = document.getElementById('partnerOverlay');
     var ph = document.getElementById('photoOverlay');
     var ad = document.getElementById('addrOverlay');
+    var pv = document.getElementById('pvOverlay');
     return (!a || a.hidden) && (!b || b.hidden) && (!c || c.hidden)
       && (!d || d.hidden) && (!e || e.hidden) && (!f || f.hidden) && (!g || g.hidden) && (!h || h.hidden)
-      && (!p || p.hidden) && (!ph || ph.hidden) && (!ad || ad.hidden) && isDocClosed();
+      && (!p || p.hidden) && (!ph || ph.hidden) && (!ad || ad.hidden) && (!pv || pv.hidden) && isDocClosed();
   }
 
   function isDocClosed(){
@@ -10544,6 +11189,9 @@
     var act = el.getAttribute('data-act');
     var id = el.getAttribute('data-id');
 
+    /* 추가옵션 메뉴에서 하나를 고르면 메뉴는 바로 접힌다. */
+    if (state.optOpen && act !== 'opt-toggle' && act !== 'opt-close' && el.closest && el.closest('.optfab-menu')) closeOptFab();
+
     switch (act){
       case 'refresh': refreshNow(true); break;
       case 'pick-worker': {
@@ -10660,10 +11308,38 @@
         closeSettings();
         break;
       case 'print':
-        printScreen();
+        closeOptFab();
+        openPrintPreview();
+        break;
+      case 'print-2m':
+        closeOptFab();
+        openPrintPreview({ months: 2 });
         break;
       case 'pdf-save':
-        savePagePdf();
+        closeOptFab();
+        if (state.tab === 'agenda') openPrintPreview({ months: state.pv && state.pv.months === 1 ? 1 : 2 });
+        else savePagePdf();
+        break;
+      case 'opt-toggle':
+        toggleOptFab();
+        break;
+      case 'opt-close':
+        closeOptFab();
+        break;
+      case 'pv-close':
+        closePrintPreview();
+        break;
+      case 'pv-months':
+        pvSetMonths(Number(el.getAttribute('data-months')));
+        break;
+      case 'pv-zoom':
+        pvZoomStep(el.getAttribute('data-step'));
+        break;
+      case 'pv-pdf':
+        pvSavePdf();
+        break;
+      case 'pv-print':
+        pvDoPrint();
         break;
       case 'subtab':
         if (!state.canEdit || PARTNER_MODE) break;
@@ -11207,6 +11883,9 @@
     if (shareOverlay) shareOverlay.addEventListener('click', function(e){ if (e.target === shareOverlay) closeShareSheet(); });
     var addrOverlay = document.getElementById('addrOverlay');
     if (addrOverlay) addrOverlay.addEventListener('click', function(e){ if (e.target === addrOverlay) closeAddrSearch(); });
+    var pvOverlayEl = document.getElementById('pvOverlay');
+    if (pvOverlayEl) pvOverlayEl.addEventListener('click', function(e){ if (e.target === pvOverlayEl) closePrintPreview(); });
+    pvBindPan();
     var partnerOverlay = document.getElementById('partnerOverlay');
     if (partnerOverlay) partnerOverlay.addEventListener('click', function(e){ if (e.target === partnerOverlay) closePartner(); });
     var docOverlay = document.getElementById('docOverlay');
@@ -11309,6 +11988,9 @@
         if (e.key === 'ArrowRight'){ stepLightbox(1); return; }
       }
       if (e.key !== 'Escape') return;
+      var pvOv = document.getElementById('pvOverlay');
+      if (pvOv && !pvOv.hidden){ closePrintPreview(); return; }
+      if (state.optOpen){ closeOptFab(); return; }
       if (!isDocClosed()){ closeDocModal(); return; }
       var so2 = document.getElementById('settingsOverlay');
       if (so2 && !so2.hidden){ closeSettings(); return; }
