@@ -2,7 +2,9 @@
 // GET  /api/schedule  : 전체 현장·공정 조회 (누구나, 읽기 전용 — 정산 금액/계약서는 팀장에게만)
 // POST /api/schedule  : action=login | session | unlock-site | add-photo-tag |
 //                       create-site | update-site | delete-site | save-tasks | toggle-task |
-//                       save-payments | save-contracts | save-workorders | delete-photo-tag
+//                       save-payments | save-contracts | save-workorders | replace-file |
+//                       delete-photo-tag
+// replace-file 은 낙서(주석)를 합성해 새로 올린 파일 id로 기존 항목을 갈아끼우고, 그 이미지의 태그를 옮긴다.
 // add-photo-tag 는 팀장 토큰이 없어도 해당 현장의 동·호수 열람 토큰이 있으면 허용한다(고객 태그).
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
@@ -24,6 +26,7 @@ const LIMITS = {
   photos: 20,
   contracts: 10,
   workOrders: 20,
+  workOrderMemo: 1500,
   tagsPerFile: 30,
   tagText: 40,
   tagBy: 20,
@@ -392,6 +395,7 @@ function buildTasks(start, end) {
       photos: [],
       workOrders: [],
       woPublic: true,
+      workOrderMemo: '',
       tags: {},
       done: false,
       doneAt: null
@@ -419,6 +423,8 @@ function cleanTask(raw, index) {
     workOrders,
     /* 작업지시서를 고객 화면에 보여줄지 — 기본은 공개, 관리자가 끌 수 있다. */
     woPublic: raw.woPublic !== false,
+    /* 작업지시서 메모 — 작업지시서 섹션에 붙는 여러 줄 글. */
+    workOrderMemo: cleanText(raw.workOrderMemo, LIMITS.workOrderMemo),
     tags: cleanTagMap(raw.tags, tagKeysFor({ photos, workOrders })),
     done: raw.done === true,
     doneAt: raw.done === true
@@ -621,7 +627,7 @@ function verifySiteToken(token, siteId) {
   return Number.isFinite(exp) && exp > Date.now();
 }
 
-/* 고객 화면에 작업지시서를 공개하지 않은 공정은 목록·태그까지 통째로 가린다. */
+/* 고객 화면에 작업지시서를 공개하지 않은 공정은 목록·태그·메모까지 통째로 가린다. */
 function tasksForClient(tasks) {
   return (tasks || []).map((t) => {
     if (t.woPublic !== false) return t;
@@ -631,7 +637,7 @@ function tasksForClient(tasks) {
     for (const k of Object.keys(t.tags || {})) {
       if (!woIds.has(k)) tags[k] = t.tags[k];
     }
-    return Object.assign({}, t, { workOrders: [], tags });
+    return Object.assign({}, t, { workOrders: [], workOrderMemo: '', tags });
   });
 }
 
@@ -926,6 +932,8 @@ export default async function handler(req, res) {
     if (!task) return send(res, 404, { ok: false, error: '공정을 찾지 못했습니다.' });
     task.workOrders = cleanWorkOrderList(body.workOrders);
     if (typeof body.woPublic === 'boolean') task.woPublic = body.woPublic;
+    /* 작업지시서 메모 — 보내온 경우에만 덮어쓴다(파일 추가·삭제·공개 토글 때는 그대로 유지). */
+    if (typeof body.workOrderMemo === 'string') task.workOrderMemo = cleanText(body.workOrderMemo, LIMITS.workOrderMemo);
     /* 사진·작업지시서에서 빠진 파일의 태그는 함께 정리한다. */
     const allowed = tagKeysFor(task);
     const tags = {};
@@ -938,6 +946,64 @@ export default async function handler(req, res) {
     await writeDoc(doc);
     await pruneFiles(beforeFiles, doc);
     return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  /*
+   * 낙서(주석) 저장 — 원본을 덮어쓰지 않고, 합성한 새 파일 id로 그 항목만 갈아끼운다.
+   * 사진 id는 photos 배열의 같은 자리에서 바뀌고, 작업지시서는 이름·형식만 새 파일 기준으로 갱신한다.
+   * 그 이미지에 달린 태그는 새 id로 옮겨 하나도 잃지 않으며, 빠진 옛 파일은 Blob에서 정리한다.
+   */
+  if (action === 'replace-file') {
+    const site = findSite(doc, cleanId(body.siteId));
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    const task = (site.tasks || []).find((t) => t.id === cleanId(body.taskId)) || null;
+    if (!task) return send(res, 404, { ok: false, error: '공정을 찾지 못했습니다.' });
+    const kind = body.kind === 'workorder' ? 'workorder' : 'photo';
+    const oldId = cleanPhotoId(body.oldId);
+    const newId0 = cleanPhotoId(body.newId);
+    if (!oldId || !newId0 || oldId === newId0) {
+      return send(res, 400, { ok: false, error: '바꿀 파일 정보가 올바르지 않습니다.' });
+    }
+
+    if (kind === 'photo') {
+      const at = (task.photos || []).indexOf(oldId);
+      if (at < 0) return send(res, 404, { ok: false, error: '사진을 찾지 못했습니다.' });
+      task.photos[at] = newId0;
+    } else {
+      const cur = (task.workOrders || []).find((w) => w.id === oldId) || null;
+      if (!cur) return send(res, 404, { ok: false, error: '작업지시서를 찾지 못했습니다.' });
+      const file = (body.file && typeof body.file === 'object') ? body.file : {};
+      const next = cleanWorkOrder({
+        id: newId0,
+        name: typeof file.name === 'string' && file.name ? file.name : cur.name,
+        type: typeof file.type === 'string' && file.type ? file.type : cur.type,
+        size: Number(file.size) || cur.size,
+        uploadedAt: typeof file.uploadedAt === 'string' ? file.uploadedAt : nowIso()
+      });
+      if (!next) return send(res, 400, { ok: false, error: '바꿀 파일 정보가 올바르지 않습니다.' });
+      task.workOrders = (task.workOrders || []).map((w) => (w.id === oldId ? next : w));
+    }
+
+    /* 태그를 새 id로 옮긴다 — 같은 이미지에 달린 태그가 사라지지 않게. */
+    const tags = (task.tags && typeof task.tags === 'object' && !Array.isArray(task.tags)) ? task.tags : {};
+    const moving = Array.isArray(tags[oldId]) ? tags[oldId] : [];
+    if (moving.length) {
+      const keep = Array.isArray(tags[newId0]) ? tags[newId0] : [];
+      delete tags[oldId];
+      tags[newId0] = keep.concat(moving).slice(0, LIMITS.tagsPerFile);
+    } else {
+      delete tags[oldId];
+    }
+    task.tags = cleanTagMap(tags, tagKeysFor(task));
+
+    site.sample = false;
+    site.updatedAt = nowIso();
+    await writeDoc(doc);
+    await pruneFiles(beforeFiles, doc);
+    const out = publicDoc(doc, pin, true, null);
+    out.fileId = newId0;
+    out.oldFileId = oldId;
+    return send(res, 200, out);
   }
 
   if (action === 'delete-photo-tag') {

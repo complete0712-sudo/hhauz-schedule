@@ -301,7 +301,7 @@
 
   /* ---------- toast ---------- */
   .toast{
-    position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom, 0px));z-index:120;
+    position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom, 0px));z-index:300;
     transform:translate(-50%,10px);
     display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);
     padding:11px 14px;border-radius:12px;
@@ -475,6 +475,18 @@
   .wochip .cnt{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--bronze-ink)}
   .wos-empty{font-size:12px;color:var(--faint)}
 
+  /* ---------- 작업지시서 메모 ---------- */
+  .womemo{flex:0 0 100%;width:100%;padding:9px 11px;border-radius:11px;background:var(--bg);border:1px solid var(--line)}
+  .womemo-k{display:block;font-size:10.5px;font-weight:800;letter-spacing:.02em;color:var(--bronze-ink)}
+  .womemo-text{margin-top:3px;font-size:12.5px;line-height:1.55;color:var(--ink);white-space:pre-wrap;word-break:break-word;
+    display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .womemo-text.open{display:block;overflow:visible;-webkit-line-clamp:unset}
+  .womemo-more{margin-top:4px;padding:0;border:0;background:none;font-size:11.5px;font-weight:800;color:var(--bronze-ink)}
+  .womemo-field{position:relative;margin-top:10px}
+  .womemo-field .wos-tip{display:block;margin-top:5px;font-size:11px;font-weight:650;color:var(--faint)}
+  .womemo-state{font-size:11px;font-weight:800;color:var(--sage)}
+  .womemo-state.err{color:var(--danger)}
+
   /* ---------- photo tag badge ---------- */
   .photo .tagcount{position:absolute;left:4px;bottom:4px;display:inline-flex;align-items:center;gap:3px;height:21px;padding:0 7px;border-radius:7px;background:rgba(20,18,15,.78);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.01em;pointer-events:none}
 
@@ -511,6 +523,50 @@
   .lb-nav[hidden]{display:none}
   .lb-prev{left:10px}
   .lb-next{right:10px}
+
+  /* ---------- lightbox · 낙서(그림판) ---------- */
+  .lb-drawbtn{position:fixed;top:calc(12px + env(safe-area-inset-top, 0px));left:14px;z-index:2;
+    display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 13px;border-radius:999px;border:0;
+    background:rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:800;letter-spacing:-.01em}
+  .lb-drawbtn[hidden]{display:none}
+  .lb-drawbtn:active{background:rgba(255,255,255,.32)}
+  .lb-draw{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;background:#0b0a08;color:#fff;
+    display:flex;flex-direction:column;--ld-accent:#CBA57A;
+    padding:calc(10px + env(safe-area-inset-top, 0px)) 0 calc(10px + env(safe-area-inset-bottom, 0px))}
+  .lb-draw[hidden]{display:none}
+  .ld-top{flex:0 0 auto;display:flex;align-items:baseline;gap:8px;min-width:0;padding:0 16px 8px}
+  .ld-top .k{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.1em;color:var(--ld-accent)}
+  .ld-top b{font-size:13px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ld-top em{margin-left:auto;flex:0 0 auto;font-style:normal;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.62);white-space:nowrap}
+  .ld-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;overflow:hidden}
+  .ld-box{position:relative;flex:0 0 auto}
+  .ld-box img{display:block;width:100%;height:100%;object-fit:contain;border-radius:4px;
+    user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
+  .ld-inks{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:4px;
+    touch-action:none;cursor:crosshair;touch-action:none}
+  .ld-bar{flex:0 0 auto;width:100%;max-width:620px;margin:0 auto;padding:10px 16px 0;display:grid;gap:9px}
+  .ld-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ld-colors{display:flex;align-items:center;gap:8px;margin-right:auto}
+  .ld-sw{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.28);
+    background:var(--c,#FF3B30);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+  .ld-sw.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.42)}
+  .ld-tool{height:32px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,.24);
+    background:rgba(255,255,255,.08);color:#fff;font-size:12.5px;font-weight:750;white-space:nowrap}
+  .ld-tool.on{background:var(--ld-accent);border-color:transparent;color:#171410}
+  .ld-tool:disabled{opacity:.36}
+  .ld-tool:active:not(:disabled){background:rgba(255,255,255,.2)}
+  .ld-widths{display:flex;align-items:center;gap:6px;margin-right:auto}
+  .ld-wd{width:40px;height:32px;padding:0;border-radius:9px;border:1px solid rgba(255,255,255,.24);
+    background:rgba(255,255,255,.08);display:grid;place-items:center}
+  .ld-wd i{display:block;width:20px;border-radius:99px;background:#fff}
+  .ld-wd.on{background:rgba(255,255,255,.92);border-color:transparent}
+  .ld-wd.on i{background:#171410}
+  .ld-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:2px}
+  .ld-btn{height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.1);
+    color:#fff;font-size:14px;font-weight:800}
+  .ld-btn.primary{background:var(--ld-accent);border-color:transparent;color:#171410}
+  .ld-btn:disabled{opacity:.45}
+  .ld-btn:active:not(:disabled){transform:scale(.99)}
   @media (min-width:900px){
     .lb-panel{padding-bottom:6px}
     .wos .wochip b{max-width:200px}
@@ -698,6 +754,47 @@
       <button type="submit" class="btn sm" id="lbTagSubmit">추가</button>
     </form>
   </div>
+
+  <!-- 관리자 전용: 사진 위에 낙서(표시)하고 저장 -->
+  <button type="button" class="lb-drawbtn" id="lbDrawBtn" data-act="lb-draw" aria-label="사진 위에 그리기" hidden>✏️ 그리기</button>
+  <div class="lb-draw" id="lbDraw" hidden role="dialog" aria-modal="true" aria-label="사진 위에 그리기">
+    <div class="ld-top">
+      <span class="k" id="ldKind">마감사진</span>
+      <b id="ldTitle"></b>
+      <em id="ldCount">손가락으로 표시</em>
+    </div>
+    <div class="ld-stage" id="ldStage">
+      <div class="ld-box" id="ldBox">
+        <img id="ldImg" alt="낙서할 사진">
+        <canvas class="ld-inks" id="ldInk"></canvas>
+      </div>
+    </div>
+    <div class="ld-bar">
+      <div class="ld-row">
+        <div class="ld-colors" id="ldColors">
+          <button type="button" class="ld-sw on" data-act="draw-color" data-color="#FF3B30" style="--c:#FF3B30" aria-label="빨강" aria-pressed="true"></button>
+          <button type="button" class="ld-sw" data-act="draw-color" data-color="#FFD60A" style="--c:#FFD60A" aria-label="노랑" aria-pressed="false"></button>
+          <button type="button" class="ld-sw" data-act="draw-color" data-color="#0A84FF" style="--c:#0A84FF" aria-label="파랑" aria-pressed="false"></button>
+          <button type="button" class="ld-sw" data-act="draw-color" data-color="#111111" style="--c:#111111" aria-label="검정" aria-pressed="false"></button>
+          <button type="button" class="ld-sw" data-act="draw-color" data-color="#FFFFFF" style="--c:#FFFFFF" aria-label="흰색" aria-pressed="false"></button>
+        </div>
+        <button type="button" class="ld-tool" id="ldEraser" data-act="draw-eraser" aria-pressed="false">🧽 지우개</button>
+      </div>
+      <div class="ld-row">
+        <div class="ld-widths" id="ldWidths">
+          <button type="button" class="ld-wd" data-act="draw-width" data-width="thin" aria-label="얇게" aria-pressed="false"><i style="height:2px"></i></button>
+          <button type="button" class="ld-wd on" data-act="draw-width" data-width="normal" aria-label="보통" aria-pressed="true"><i style="height:4px"></i></button>
+          <button type="button" class="ld-wd" data-act="draw-width" data-width="thick" aria-label="굵게" aria-pressed="false"><i style="height:8px"></i></button>
+        </div>
+        <button type="button" class="ld-tool" id="ldUndo" data-act="draw-undo" disabled>↶ 되돌리기</button>
+        <button type="button" class="ld-tool" id="ldClear" data-act="draw-clear" disabled>전체 지우기</button>
+      </div>
+      <div class="ld-row ld-actions">
+        <button type="button" class="ld-btn" data-act="draw-cancel">취소</button>
+        <button type="button" class="ld-btn primary" id="ldSave" data-act="draw-save" disabled>저장</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="overlay docview" id="docOverlay" hidden>
@@ -764,7 +861,8 @@
     wantLogin: false, photoTaskId: null, photoBusy: false,
     payEditing: false, paySaving: false, payQueued: false,
     contractBusy: false, confirmDeleteDoc: null, docUrls: null,
-    lightbox: null, woTaskId: null, woBusy: false, tagBusy: false, lbSwipe: null, lbSwipeAt: 0
+    lightbox: null, woTaskId: null, woBusy: false, tagBusy: false, lbSwipe: null, lbSwipeAt: 0,
+    draw: null
   };
   var refreshTimer = null;
   var autoTimer = null;
@@ -1802,7 +1900,8 @@
   /* 작업지시서가 붙은 공정 — 카드에서 바로 이름을 눌러 연다. */
   function workOrdersHTML(t){
     var wos = Array.isArray(t.workOrders) ? t.workOrders : [];
-    if (!wos.length) return '';
+    var memo = typeof t.workOrderMemo === 'string' ? t.workOrderMemo.trim() : '';
+    if (!wos.length && !memo) return '';
     var chips = wos.map(function(w, i){
       var isPdf = w.type === 'application/pdf';
       var n = tagsOf(t, w.id).length;
@@ -1813,7 +1912,16 @@
         + (n ? '<span class="cnt">🏷 ' + n + '</span>' : '')
         + '</button>';
     }).join('');
-    return '<div class="wos"><span class="wos-head">📋 작업지시서</span>' + chips + '</div>';
+    var memoHtml = memo
+      ? '<div class="womemo"><span class="womemo-k">📝 작업지시 메모</span>'
+        + '<div class="womemo-text">' + esc(memo) + '</div>'
+        + (memo.length > 140 ? '<button type="button" class="womemo-more" data-act="wo-memo-more">더보기</button>' : '')
+        + '</div>'
+      : '';
+    return '<div class="wos">'
+      + (wos.length ? '<span class="wos-head">📋 작업지시서</span>' + chips : '')
+      + memoHtml
+      + '</div>';
   }
 
   function editorPhotosHTML(t){
@@ -1974,6 +2082,14 @@
     if (wos.length < MAX_WORK_ORDERS){
       html += '<button type="button" class="addcard" data-act="wo-add" data-id="' + esc(t.id) + '">+ 작업지시서 올리기 (사진 · PDF · 4MB 이하)</button>';
     }
+    /* 작업지시서 메모 — 여러 줄로 자유롭게 적으면 멈추면 자동 저장된다. */
+    html += '<div class="womemo-field">'
+      +   '<label class="field" style="margin:0"><span>작업지시서 메모 <em>고객 화면에도 함께 보여요</em></span>'
+      +     '<textarea name="woMemo" data-act="wo-memo" data-id="' + esc(t.id) + '" rows="3" maxlength="1500"'
+      +     ' placeholder="현장에서 참고할 내용 · 예: 상부장 높이 2,400 / 콘센트 위치 조정 / 자재 입고일">' + esc(t.workOrderMemo || '') + '</textarea>'
+      +   '</label>'
+      +   '<span class="wos-tip">입력 후 잠시 기다리면 자동 저장돼요 · 최대 1,500자(줄바꿈 그대로 반영)</span>'
+      + '</div>'
     html += '<label class="switchrow" style="margin-top:10px">'
       +   '<span class="sw' + (pub ? ' on' : '') + '"><input type="checkbox" data-act="wo-public" data-id="' + esc(t.id) + '"' + (pub ? ' checked' : '') + '><i></i></span>'
       +   '<span class="swtext"><b>고객 화면에 작업지시서 공개</b><em>'
@@ -2054,7 +2170,8 @@
       var list1 = fresh ? loadTasks(fresh.id).slice() : [];
       var j = findTask(list1, taskId);
       var cur = (j >= 0 && Array.isArray(list1[j].workOrders)) ? list1[j].workOrders.slice() : [];
-      var body = await mutate({ action: 'save-workorders', siteId: (fresh || site).id, taskId: taskId, workOrders: cur.concat(added).slice(0, MAX_WORK_ORDERS) }, null);
+      cancelMemoSave();
+      var body = await mutate({ action: 'save-workorders', siteId: (fresh || site).id, taskId: taskId, workOrders: cur.concat(added).slice(0, MAX_WORK_ORDERS), workOrderMemo: woMemoValue(j >= 0 ? list1[j] : null) }, null);
       if (body){
         state.editingTask = taskId;
         render();
@@ -2077,7 +2194,8 @@
     var idx = findTask(tasks, taskId);
     if (idx < 0) return;
     var next = (Array.isArray(tasks[idx].workOrders) ? tasks[idx].workOrders : []).filter(function(w){ return w.id !== fileId; });
-    var body = await mutate({ action: 'save-workorders', siteId: site.id, taskId: taskId, workOrders: next }, null);
+    cancelMemoSave();
+    var body = await mutate({ action: 'save-workorders', siteId: site.id, taskId: taskId, workOrders: next, workOrderMemo: woMemoValue(tasks[idx]) }, null);
     if (!body) return;
     /* 목록 저장이 늦게 보이는 경우에도 파일은 바로 지운다(서버 정리와 별개로). */
     try { await apiDelete('/api/photo?kind=workorder&id=' + encodeURIComponent(fileId)); } catch(e){}
@@ -2093,11 +2211,105 @@
     var idx = findTask(tasks, taskId);
     if (idx < 0) return;
     var wos = Array.isArray(tasks[idx].workOrders) ? tasks[idx].workOrders : [];
-    var body = await mutate({ action: 'save-workorders', siteId: site.id, taskId: taskId, workOrders: wos, woPublic: !!on }, null);
+    cancelMemoSave();
+    var body = await mutate({ action: 'save-workorders', siteId: site.id, taskId: taskId, workOrders: wos, woPublic: !!on, workOrderMemo: woMemoValue(tasks[idx]) }, null);
     if (!body) return;
     state.editingTask = taskId;
     render();
     toast(on ? '고객 화면에 작업지시서를 공개했어요' : '고객 화면에서 작업지시서를 숨겼어요');
+  }
+
+  /* --- 작업지시서 메모 (자동 저장) --- */
+  var WO_MEMO_MAX = 1500;
+  var woMemoTimer = null;
+  var woMemoPending = null;
+  var woMemoBusy = false;
+  var woMemoQueued = null;
+
+  function memoInputEl(taskId){
+    if (!taskId) return null;
+    return document.querySelector('[data-act="wo-memo"][data-id="' + String(taskId) + '"]');
+  }
+
+  /* 화면에 열린 메모 입력칸이 있으면 그 글자를, 없으면 저장된 값을 쓴다. */
+  function woMemoValue(t){
+    var el = t ? memoInputEl(t.id) : null;
+    if (el) return String(el.value || '').slice(0, WO_MEMO_MAX);
+    return (t && typeof t.workOrderMemo === 'string') ? t.workOrderMemo : '';
+  }
+
+  function cancelMemoSave(){
+    if (woMemoTimer){ clearTimeout(woMemoTimer); woMemoTimer = null; }
+    woMemoPending = null;
+  }
+
+  function memoStateEl(el, text, bad){
+    var box = (el && el.closest) ? el.closest('.womemo-field') : null;
+    if (!box) return;
+    var tip = box.querySelector('.wos-tip');
+    if (!tip) return;
+    var st = tip.querySelector('.womemo-state');
+    if (!st){
+      st = document.createElement('span');
+      st.className = 'womemo-state';
+      tip.appendChild(st);
+    }
+    st.textContent = text ? ' · ' + text : '';
+    st.className = 'womemo-state' + (bad ? ' err' : '');
+  }
+
+  function scheduleMemoSave(el){
+    if (!el || !state.canEdit) return;
+    var taskId = el.getAttribute('data-id');
+    if (!taskId) return;
+    if (woMemoTimer){ clearTimeout(woMemoTimer); woMemoTimer = null; }
+    woMemoPending = { taskId: taskId, el: el };
+    memoStateEl(el, '…');
+    woMemoTimer = setTimeout(function(){
+      var p = woMemoPending;
+      woMemoTimer = null;
+      woMemoPending = null;
+      if (p) saveWorkOrderMemo(p.taskId, p.el.value, p.el);
+    }, 700);
+  }
+
+  async function saveWorkOrderMemo(taskId, text, el){
+    var site = currentSite();
+    if (!site || !state.canEdit || !taskId) return;
+    if (woMemoBusy){
+      woMemoQueued = { taskId: taskId, text: text, el: el };
+      return;
+    }
+    var tasks = loadTasks(site.id);
+    var idx = findTask(tasks, taskId);
+    if (idx < 0) return;
+    var clean = String(text == null ? '' : text).slice(0, WO_MEMO_MAX);
+    if ((tasks[idx].workOrderMemo || '') === clean){
+      memoStateEl(el, '저장됨');
+      return;
+    }
+    woMemoBusy = true;
+    state.saving++;
+    renderSync();
+    try {
+      var body = await apiPost(withToken({
+        action: 'save-workorders', siteId: site.id, taskId: taskId,
+        workOrders: Array.isArray(tasks[idx].workOrders) ? tasks[idx].workOrders : [],
+        workOrderMemo: clean
+      }));
+      /* 편집 중 포커스와 커서를 지키기 위해 화면은 다시 그리지 않고 상태만 맞춘다. */
+      applyServerState(body);
+      memoStateEl(el, '저장됨');
+    } catch(err){
+      memoStateEl(el, '저장 실패', true);
+      toast(err && err.message ? err.message : '메모를 저장하지 못했어요', 'err', 3800);
+    }
+    woMemoBusy = false;
+    state.saving--;
+    renderSync();
+    var q = woMemoQueued;
+    woMemoQueued = null;
+    if (q) saveWorkOrderMemo(q.taskId, q.text, q.el);
   }
 
   async function openFileDoc(kind, id, meta){
@@ -2122,7 +2334,7 @@
     var photos = (Array.isArray(list[idx].photos) ? list[idx].photos : []).slice();
     if (!photos.length) return;
     var at = Number(index) || 0;
-    state.lightbox = { taskId: taskId, kind: 'photo', ids: photos, index: Math.max(0, Math.min(at, photos.length - 1)) };
+    state.lightbox = { siteId: site.id, taskId: taskId, kind: 'photo', ids: photos, index: Math.max(0, Math.min(at, photos.length - 1)) };
     showLightbox();
   }
 
@@ -2141,14 +2353,14 @@
     for (var k = 0; k < wos.length; k++) if (wos[k].type !== 'application/pdf') ids.push(wos[k].id);
     if (!ids.length) ids = [wo.id];
     var at = ids.indexOf(fileId);
-    state.lightbox = { taskId: taskId, kind: 'workorder', ids: ids, index: at < 0 ? 0 : at };
+    state.lightbox = { siteId: site.id, taskId: taskId, kind: 'workorder', ids: ids, index: at < 0 ? 0 : at };
     showLightbox();
   }
 
   function lbContext(){
     var lb = state.lightbox;
     if (!lb) return null;
-    var site = currentSite();
+    var site = siteById(lb.siteId) || currentSite();
     var tasks = site ? loadTasks(site.id) : [];
     var idx = findTask(tasks, lb.taskId);
     var task = idx >= 0 ? tasks[idx] : null;
@@ -2187,6 +2399,8 @@
         : ((ctx.task && ctx.task.name) || '');
     }
     renderLbTags();
+    var drawEntry = document.getElementById('lbDrawBtn');
+    if (drawEntry) drawEntry.hidden = !(state.canEdit && !state.draw);
     el.hidden = false;
     document.body.classList.add('modal-open');
   }
@@ -2247,6 +2461,7 @@
   function closeLightbox(){
     var el = document.getElementById('lightbox');
     if (!el || el.hidden) return;
+    if (state.draw) closeDraw();
     el.hidden = true;
     state.lightbox = null;
     var img = document.getElementById('lbImg');
@@ -2254,6 +2469,350 @@
     var input = document.getElementById('lbTagText');
     if (input) input.value = '';
     if (isModalClosed()) document.body.classList.remove('modal-open');
+  }
+
+  /* ================= lightbox · 낙서(그림판) =================
+     원본 사진은 그대로 두고, 그 위 투명 캔버스에만 획을 그린다.
+     - 지우개는 이 낙서 캔버스에만 destination-out 으로 적용된다(원본 훼손 없음).
+     - 되돌리기는 획 목록을 다시 그려 정확히 한 획씩 취소한다.
+     - 저장은 원본 + 낙서를 고해상도 JPEG 로 합성해 새 파일로 올리고,
+       서버(replace-file)가 그 항목의 id 만 바꾸며 태그를 새 id로 옮긴다. */
+  var DRAW_COLORS = ['#FF3B30', '#FFD60A', '#0A84FF', '#111111', '#FFFFFF'];
+  var DRAW_WIDTHS = { thin: 0.004, normal: 0.009, thick: 0.018 };
+  var DRAW_ERASE_SCALE = 3.2;
+  var DRAW_MAX_BASE = 2000;
+  var DRAW_MAX_BYTES = 3.6 * 1024 * 1024;
+
+  function drawEl(id){ return document.getElementById(id); }
+
+  function openDraw(){
+    if (!state.canEdit){ toast('그리기는 관리자 로그인 후에 쓸 수 있어요'); return; }
+    var ctx = lbContext();
+    if (!ctx){ return; }
+    var img = drawEl('ldImg');
+    if (!img) return;
+    var d = {
+      siteId: ctx.lb.siteId, taskId: ctx.lb.taskId, kind: ctx.lb.kind, fileId: ctx.fileId,
+      strokes: [], color: DRAW_COLORS[0], width: 'normal', erase: false, busy: false, pointer: null
+    };
+    state.draw = d;
+    var kindEl = drawEl('ldKind');
+    if (kindEl) kindEl.textContent = d.kind === 'workorder' ? '작업지시서' : '마감사진';
+    var titleEl = drawEl('ldTitle');
+    if (titleEl){
+      titleEl.textContent = d.kind === 'workorder'
+        ? ((ctx.wo && ctx.wo.name) || '작업지시서')
+        : ((ctx.task && ctx.task.name) || '');
+    }
+    syncDrawUI();
+    img.onload = function(){ layoutDraw(); };
+    img.onerror = function(){ toast('이미지를 불러오지 못했어요', 'err', 3600); };
+    img.src = fileUrl(d.kind, d.fileId);
+    if (img.complete && img.naturalWidth) setTimeout(layoutDraw, 0);
+  }
+
+  function closeDraw(){
+    var el = drawEl('lbDraw');
+    if (el) el.hidden = true;
+    state.draw = null;
+    var img = drawEl('ldImg');
+    if (img){ img.onload = null; img.onerror = null; img.removeAttribute('src'); }
+    var cv = drawEl('ldInk');
+    if (cv){ cv.width = 1; cv.height = 1; }
+    syncDrawUI();
+  }
+
+  function inkCanvas(){ return drawEl('ldInk'); }
+
+  function layoutDraw(){
+    var d = state.draw;
+    var img = drawEl('ldImg'), box = drawEl('ldBox'), stage = drawEl('ldStage'), cv = inkCanvas();
+    if (!d || !img || !box || !stage || !cv) return;
+    var nw = img.naturalWidth || 0, nh = img.naturalHeight || 0;
+    if (!nw || !nh) return;
+    var availW = stage.clientWidth - 16;
+    var availH = stage.clientHeight - 16;
+    if (availW <= 0 || availH <= 0){
+      /* 아직 레이아웃 전 — 다음 프레임에 한 번 더 */
+      setTimeout(function(){ if (state.draw === d) layoutDraw(); }, 30);
+      return;
+    }
+    var s = Math.min(availW / nw, availH / nh, 1);
+    var w = Math.max(1, Math.round(nw * s));
+    var h = Math.max(1, Math.round(nh * s));
+    box.style.width = w + 'px';
+    box.style.height = h + 'px';
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    var bw = Math.max(1, Math.round(w * dpr));
+    var bh = Math.max(1, Math.round(h * dpr));
+    if (cv.width !== bw || cv.height !== bh){ cv.width = bw; cv.height = bh; }
+    redrawInk();
+  }
+
+  function paintSeg(g, cv, s, a, b){
+    var W = cv.width, H = cv.height;
+    g.save();
+    g.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
+    g.strokeStyle = s.color;
+    g.fillStyle = s.color;
+    g.lineWidth = Math.max(1, s.w * W);
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    if (a.x === b.x && a.y === b.y){
+      g.beginPath();
+      g.arc(a.x * W, a.y * H, Math.max(0.6, g.lineWidth / 2), 0, Math.PI * 2);
+      g.fill();
+    } else {
+      g.beginPath();
+      g.moveTo(a.x * W, a.y * H);
+      g.lineTo(b.x * W, b.y * H);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function redrawInk(){
+    var d = state.draw, cv = inkCanvas();
+    if (!d || !cv) return;
+    var g = cv.getContext('2d');
+    g.clearRect(0, 0, cv.width, cv.height);
+    for (var i = 0; i < d.strokes.length; i++){
+      var st = d.strokes[i];
+      for (var k = 1; k < st.pts.length; k++) paintSeg(g, cv, st, st.pts[k - 1], st.pts[k]);
+      if (st.pts.length === 1) paintSeg(g, cv, st, st.pts[0], st.pts[0]);
+    }
+  }
+
+  function pointerId(e){ return (e && e.pointerId != null) ? e.pointerId : 1; }
+
+  function drawPoint(e, cv){
+    var r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    return {
+      x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
+      y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))
+    };
+  }
+
+  function drawStart(e){
+    var d = state.draw, cv = inkCanvas();
+    if (!d || d.busy || !cv) return;
+    if (d.pointer != null) return;
+    if (e.pointerType === 'mouse' && e.button != null && e.button !== 0) return;
+    if (e.preventDefault) e.preventDefault();
+    d.pointer = pointerId(e);
+    try { if (cv.setPointerCapture && e.pointerId != null) cv.setPointerCapture(e.pointerId); } catch(err){}
+    var p = drawPoint(e, cv);
+    if (!p) return;
+    var base = DRAW_WIDTHS[d.width] || DRAW_WIDTHS.normal;
+    var st = {
+      color: d.erase ? 'rgba(0,0,0,1)' : d.color,
+      w: d.erase ? base * DRAW_ERASE_SCALE : base,
+      erase: !!d.erase,
+      pts: [p]
+    };
+    d.strokes.push(st);
+    paintSeg(cv.getContext('2d'), cv, st, p, p);
+    syncDrawUI();
+  }
+
+  function drawMove(e){
+    var d = state.draw, cv = inkCanvas();
+    if (!d || !cv || d.pointer == null) return;
+    if (pointerId(e) !== d.pointer) return;
+    if (e.preventDefault) e.preventDefault();
+    var st = d.strokes[d.strokes.length - 1];
+    if (!st) return;
+    var p = drawPoint(e, cv);
+    if (!p) return;
+    var last = st.pts[st.pts.length - 1];
+    if (Math.abs(p.x - last.x) * cv.width < 0.7 && Math.abs(p.y - last.y) * cv.height < 0.7) return;
+    st.pts.push(p);
+    paintSeg(cv.getContext('2d'), cv, st, last, p);
+  }
+
+  function drawEnd(e){
+    var d = state.draw;
+    if (!d) return;
+    if (e && e.pointerId != null && d.pointer != null && e.pointerId !== d.pointer) return;
+    d.pointer = null;
+    syncDrawUI();
+  }
+
+  function setDrawColor(color){
+    var d = state.draw;
+    if (!d || DRAW_COLORS.indexOf(color) < 0) return;
+    d.color = color;
+    d.erase = false;
+    syncDrawUI();
+  }
+
+  function setDrawWidth(w){
+    var d = state.draw;
+    if (!d || !DRAW_WIDTHS[w]) return;
+    d.width = w;
+    syncDrawUI();
+  }
+
+  function toggleEraser(){
+    var d = state.draw;
+    if (!d) return;
+    d.erase = !d.erase;
+    syncDrawUI();
+  }
+
+  function syncDrawUI(){
+    var d = state.draw;
+    var el = drawEl('lbDraw');
+    if (!el) return;
+    el.hidden = !d;
+    var entry = drawEl('lbDrawBtn');
+    if (entry) entry.hidden = !(state.canEdit && state.lightbox && !d);
+    if (!d) return;
+    var sws = el.querySelectorAll('[data-act="draw-color"]');
+    for (var i = 0; i < sws.length; i++){
+      var on = sws[i].getAttribute('data-color') === d.color;
+      sws[i].classList.toggle('on', on);
+      sws[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var wds = el.querySelectorAll('[data-act="draw-width"]');
+    for (var j = 0; j < wds.length; j++){
+      var won = wds[j].getAttribute('data-width') === d.width;
+      wds[j].classList.toggle('on', won);
+      wds[j].setAttribute('aria-pressed', won ? 'true' : 'false');
+    }
+    var er = drawEl('ldEraser');
+    if (er){ er.classList.toggle('on', !!d.erase); er.setAttribute('aria-pressed', d.erase ? 'true' : 'false'); }
+    var any = d.strokes.length > 0;
+    var undo = drawEl('ldUndo');
+    if (undo) undo.disabled = d.busy || !any;
+    var clr = drawEl('ldClear');
+    if (clr) clr.disabled = d.busy || !any;
+    var save = drawEl('ldSave');
+    if (save){ save.disabled = d.busy || !any; save.textContent = d.busy ? '저장 중…' : '저장'; }
+    var cnt = drawEl('ldCount');
+    if (cnt) cnt.textContent = any ? d.strokes.length + '획 · ' + (d.erase ? '지우개' : '펜') : '손가락으로 표시';
+  }
+
+  function undoStroke(){
+    var d = state.draw;
+    if (!d || d.busy || !d.strokes.length) return;
+    d.strokes.pop();
+    redrawInk();
+    syncDrawUI();
+  }
+
+  function clearStrokes(){
+    var d = state.draw;
+    if (!d || d.busy || !d.strokes.length) return;
+    var snap = d.strokes.slice();
+    d.strokes = [];
+    redrawInk();
+    syncDrawUI();
+    toast('낙서를 모두 지웠어요', {
+      label: '되돌리기',
+      fn: function(){
+        var cur = state.draw;
+        if (!cur) return;
+        cur.strokes = snap;
+        redrawInk();
+        syncDrawUI();
+      }
+    });
+  }
+
+  function dataUrlBytes(url){
+    var i = String(url || '').indexOf(',');
+    var b64 = i >= 0 ? url.slice(i + 1) : String(url || '');
+    return Math.floor(b64.length * 3 / 4);
+  }
+
+  /* 원본 사진 + 낙서 캔버스를 한 장으로 합성 (4MB 제한 안으로 들어오게 조절) */
+  function compositeDrawing(img, ink){
+    var nw = img.naturalWidth || 0, nh = img.naturalHeight || 0;
+    if (!nw || !nh) return '';
+    var base = Math.min(1, DRAW_MAX_BASE / Math.max(nw, nh));
+    var scales = [1, 0.82, 0.66];
+    var qualities = [0.92, 0.85, 0.76, 0.64];
+    var last = '';
+    for (var s = 0; s < scales.length; s++){
+      var w = Math.max(1, Math.round(nw * base * scales[s]));
+      var h = Math.max(1, Math.round(nh * base * scales[s]));
+      var cv = document.createElement('canvas');
+      cv.width = w;
+      cv.height = h;
+      var g = cv.getContext('2d');
+      g.fillStyle = '#FFFFFF';
+      g.fillRect(0, 0, w, h);
+      g.drawImage(img, 0, 0, w, h);
+      if (ink && ink.width > 1 && ink.height > 1) g.drawImage(ink, 0, 0, w, h);
+      for (var q = 0; q < qualities.length; q++){
+        last = cv.toDataURL('image/jpeg', qualities[q]);
+        if (dataUrlBytes(last) <= DRAW_MAX_BYTES) return last;
+      }
+    }
+    return '';
+  }
+
+  async function saveDrawing(){
+    var d = state.draw;
+    if (!d || d.busy) return;
+    if (!state.canEdit){ toast('그림 저장은 관리자만 할 수 있어요'); return; }
+    if (!d.strokes.length){ toast('먼저 표시할 부분을 그려 주세요'); return; }
+    var img = drawEl('ldImg');
+    if (!img || !img.naturalWidth){ toast('사진을 아직 불러오지 못했어요', 'err', 3600); return; }
+    var dataUrl = '';
+    try { dataUrl = compositeDrawing(img, inkCanvas()); }
+    catch(err){ dataUrl = ''; }
+    if (!dataUrl){ toast('그림을 이미지로 합성하지 못했어요', 'err', 4000); return; }
+
+    var fkind = d.kind === 'workorder' ? 'workorder' : 'photo';
+    var name = fkind === 'workorder' ? ((drawEl('ldTitle') || {}).textContent || '작업지시서') : '마감사진';
+    d.busy = true;
+    state.saving++;
+    renderSync();
+    syncDrawUI();
+    toast('그림 저장 중…', null, 20000);
+    var newId = '';
+    try {
+      var up = await apiPost({ action: 'upload', kind: fkind, name: name, data: dataUrl }, '/api/photo');
+      newId = (up && up.id) ? up.id : '';
+      if (!newId) throw apiError('그림을 서버에 올리지 못했어요');
+      var body = await apiPost(withToken({
+        action: 'replace-file', siteId: d.siteId, taskId: d.taskId, kind: fkind,
+        oldId: d.fileId, newId: newId,
+        file: { name: name, type: 'image/jpeg', size: (up && up.size) || 0, uploadedAt: (up && up.uploadedAt) || nowIso() }
+      }));
+      applyServerState(body);
+      if (state.lightbox){
+        for (var i = 0; i < state.lightbox.ids.length; i++){
+          if (state.lightbox.ids[i] === d.fileId){ state.lightbox.ids[i] = newId; break; }
+        }
+      }
+      state.saving--;
+      closeDraw();
+      render();
+      showLightbox();
+      toast('그림을 저장했어요');
+    } catch(err){
+      state.saving--;
+      if (newId){
+        try { await apiDelete('/api/photo?kind=' + encodeURIComponent(fkind) + '&id=' + encodeURIComponent(newId)); } catch(e){}
+      }
+      d.busy = false;
+      renderSync();
+      syncDrawUI();
+      if (err && err.code === 'unauthorized'){
+        state.loginError = '편집 권한이 만료됐어요. 비밀번호를 다시 넣어 주세요.';
+        clearToken();
+        state.canEdit = false;
+        closeDraw();
+        render();
+        openLogin();
+        return;
+      }
+      toast((err && err.message) || '그림을 저장하지 못했어요', 'err', 4200);
+    }
   }
 
   async function addTag(text){
@@ -2849,6 +3408,7 @@
   async function saveTaskFromForm(form){
     var site = currentSite();
     if (!site || !state.canEdit) return;
+    cancelMemoSave();
     var id = form.getAttribute('data-id');
     var list = loadTasks(site.id);
     var idx = findTask(list, id);
@@ -2877,6 +3437,7 @@
       photos: Array.isArray(next[idx].photos) ? next[idx].photos.slice() : [],
       workOrders: Array.isArray(next[idx].workOrders) ? next[idx].workOrders.slice() : [],
       woPublic: next[idx].woPublic !== false,
+      workOrderMemo: (form.elements.woMemo ? String(form.elements.woMemo.value || '') : (next[idx].workOrderMemo || '')).slice(0, 1500),
       tags: (next[idx].tags && typeof next[idx].tags === 'object') ? next[idx].tags : {},
       done: !!next[idx].done, doneAt: next[idx].doneAt || null
     };
@@ -3290,12 +3851,27 @@
       case 'photo-remove': removePhoto(id, el.getAttribute('data-photo')); break;
       case 'wo-open': openWorkOrderViewer(id, el.getAttribute('data-file')); break;
       case 'wo-add': pickWorkOrder(id); break;
+      case 'wo-memo-more':
+        var memoBox = el.parentNode ? el.parentNode.querySelector('.womemo-text') : null;
+        if (memoBox){
+          memoBox.classList.toggle('open');
+          el.textContent = memoBox.classList.contains('open') ? '접기' : '더보기';
+        }
+        break;
       case 'wo-remove': removeWorkOrder(id, el.getAttribute('data-file')); break;
       case 'tag-preset': addTag(el.getAttribute('data-text')); break;
       case 'tag-del': deleteTag(el.getAttribute('data-tag')); break;
       case 'lb-close': closeLightbox(); break;
       case 'lb-prev': stepLightbox(-1); break;
       case 'lb-next': stepLightbox(1); break;
+      case 'lb-draw': openDraw(); break;
+      case 'draw-color': setDrawColor(el.getAttribute('data-color')); break;
+      case 'draw-width': setDrawWidth(el.getAttribute('data-width')); break;
+      case 'draw-eraser': toggleEraser(); break;
+      case 'draw-undo': undoStroke(); break;
+      case 'draw-clear': clearStrokes(); break;
+      case 'draw-cancel': closeDraw(); break;
+      case 'draw-save': saveDrawing(); break;
       case 'reset-customer-view':
         try { localStorage.removeItem(SITE_TOKENS_KEY); } catch(e){}
         state.currentId = null;
@@ -3431,6 +4007,20 @@
     document.addEventListener('click', handleClick);
     document.addEventListener('submit', handleSubmit);
 
+    /* 작업지시서 메모 — 입력이 멈추면 자동 저장 */
+    document.addEventListener('input', function(e){
+      var el = e.target;
+      if (el && el.getAttribute && el.getAttribute('data-act') === 'wo-memo') scheduleMemoSave(el);
+    });
+    document.addEventListener('focusout', function(e){
+      var el = e.target;
+      if (!el || !el.getAttribute || el.getAttribute('data-act') !== 'wo-memo') return;
+      if (!woMemoTimer || !woMemoPending) return;
+      var p = woMemoPending;
+      cancelMemoSave();
+      saveWorkOrderMemo(p.taskId, el.value, el);
+    });
+
     var overlay = document.getElementById('overlay');
     if (overlay) overlay.addEventListener('click', function(e){ if (e.target === overlay) closeModal(); });
     var loginOverlay = document.getElementById('loginOverlay');
@@ -3481,7 +4071,35 @@
       }, { passive: true });
     }
 
+    /* 낙서 캔버스 — 포인터(모바일 터치·PC 마우스) 공통, PointerEvent 없는 환경은 터치·마우스로 대체 */
+    var ink = document.getElementById('ldInk');
+    if (ink){
+      if (window.PointerEvent){
+        ink.addEventListener('pointerdown', drawStart);
+        ink.addEventListener('pointermove', drawMove);
+        ink.addEventListener('pointerup', drawEnd);
+        ink.addEventListener('pointercancel', drawEnd);
+      } else {
+        var touchLike = function(e, t){ return { clientX: t.clientX, clientY: t.clientY, pointerId: 1, pointerType: 'touch', button: 0, preventDefault: function(){ e.preventDefault(); } }; };
+        ink.addEventListener('touchstart', function(e){ var t = e.touches && e.touches[0]; if (t) drawStart(touchLike(e, t)); }, { passive: false });
+        ink.addEventListener('touchmove', function(e){ var t = e.touches && e.touches[0]; if (t) drawMove(touchLike(e, t)); }, { passive: false });
+        ink.addEventListener('touchend', function(){ drawEnd({ pointerId: 1 }); }, { passive: false });
+        ink.addEventListener('touchcancel', function(){ drawEnd({ pointerId: 1 }); });
+        ink.addEventListener('mousedown', function(e){ drawStart(e); });
+        ink.addEventListener('mousemove', function(e){ if (e.buttons) drawMove(e); });
+        window.addEventListener('mouseup', function(e){ drawEnd(e); });
+      }
+    }
+
+    window.addEventListener('resize', function(){ if (state.draw) layoutDraw(); });
+    window.addEventListener('orientationchange', function(){ if (state.draw) setTimeout(layoutDraw, 250); });
+
     document.addEventListener('keydown', function(e){
+      if (state.draw){
+        if (e.key === 'Escape'){ e.preventDefault(); closeDraw(); return; }
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')){ e.preventDefault(); undoStroke(); return; }
+        return;
+      }
       if (lightbox && !lightbox.hidden){
         if (e.key === 'Escape'){ closeLightbox(); return; }
         if (e.key === 'ArrowLeft'){ stepLightbox(-1); return; }

@@ -45,6 +45,19 @@
   서버는 `X-Site-Tokens` 헤더의 그 현장 토큰을 검증하고, 그 현장에 실제로 있는 이미지 ID에만,
   이미지당 30개·40자 이내로 제한합니다(IP당 10분에 40회). 작성자는 서버가 자동으로 기록하며(팀장은 `관리자`, 고객은 `고객`), 라이트박스 입력칸은 태그 내용만 받습니다.
 - 관리자는 라이트박스에서 태그마다 `×` 로 삭제할 수 있습니다.
+- **작업지시서 메모**: 공정 편집의 `📋 작업지시서` 칸에서 최대 1,500자 메모를 여러 줄로 적을 수 있습니다.
+  입력이 0.7초 멈추면 자동 저장되고(포커스는 그대로), 공정 카드에는 작업지시서 칩 아래 `📝 작업지시 메모` 로 보입니다(길면 `더보기`).
+  `고객 화면에 작업지시서 공개` 가 꺼져 있으면 서버가 고객 응답에서 `workOrders`·태그와 함께 `workOrderMemo` 도 빼고 내려보냅니다.
+
+## 사진 낙서 (그림판 · 관리자 전용)
+
+- 마감사진·작업지시서 이미지를 크게 본 라이트박스에서 `✏️ 그리기` 를 누르면 그 위에 바로 표시(낙서)할 수 있습니다.
+- 펜 색 5가지(빨강·노랑·파랑·검정·흰색), 굵기 3단계(얇게·보통·굵게), 지우개, 되돌리기(획 단위), 전체 지우기, 취소·저장.
+- 원본 사진과 낙서 레이어를 분리해 그리므로 **지우개나 전체 지우기는 낙서만** 지웁니다(원본 훼손 없음).
+- 저장하면 원본 + 낙서를 고화질 JPEG(긴 변 최대 2,000px, 4MB 이하로 자동 조절)로 합성해 `/api/photo` 에 새 파일로 올리고,
+  `replace-file` 이 그 항목의 id 만 새 id로 바꿉니다. 그 이미지에 달린 태그는 새 id로 그대로 옮겨지고 옛 Blob은 정리됩니다.
+  (사진은 같은 자리에서 id만 교체, 작업지시서는 이름·형식·용량만 새 파일 기준으로 갱신)
+- 고객이 원본 시공사진·지시서를 임의로 덮어쓰지 못하도록 `✏️ 그리기` 는 관리자 로그인 상태에서만 보이고, 저장 API도 팀장 토큰을 요구합니다.
 
 ## 환경변수 (Vercel → Settings → Environment Variables)
 
@@ -72,7 +85,10 @@
   - `{"action":"toggle-task","token":"...","siteId":"site_...","taskId":"t_...","done":true}`
   - `{"action":"save-payments","token":"...","siteId":"site_...","payments":{deposit,interim,balance,showDatesToClient}}`
   - `{"action":"save-contracts","token":"...","siteId":"site_...","contracts":[{id,name,type,size,uploadedAt}]}`
-  - `{"action":"save-workorders","token":"...","siteId":"site_...","taskId":"t_...","workOrders":[{id,name,type,size,uploadedAt}],"woPublic":true}`
+  - `{"action":"save-workorders","token":"...","siteId":"site_...","taskId":"t_...","workOrders":[{id,name,type,size,uploadedAt}],"woPublic":true,"workOrderMemo":"여러 줄 메모"}`
+    — `workOrderMemo`(최대 1,500자)는 보낸 경우에만 갱신되므로 파일 추가·삭제·공개 토글 때는 빠져도 유지됩니다.
+  - `{"action":"replace-file","token":"...","siteId":"site_...","taskId":"t_...","kind":"photo|workorder","oldId":"...","newId":"...","file":{name,type,size,uploadedAt}}`
+    — 낙서를 합성해 새로 올린 파일 id로 기존 항목을 교체합니다. 그 이미지의 태그는 새 id로 옮겨지고 옛 Blob은 정리됩니다.
   - `{"action":"add-photo-tag","siteId":"site_...","taskId":"t_...","fileId":"<사진·작업지시서 id>","text":"수정 요청","by":"고객"}`
     — 팀장 토큰 또는 그 현장의 동·호수 열람 토큰(`X-Site-Tokens`) 필요. 응답에 `fileId`, `tags` 와 최신 상태를 돌려줍니다.
   - `{"action":"delete-photo-tag","token":"...","siteId":"site_...","taskId":"t_...","fileId":"...","tagId":"tag_..."}` — 팀장 전용
