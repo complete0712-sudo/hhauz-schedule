@@ -172,42 +172,42 @@
   .field[hidden]{display:none}
 
   /* ---------- 현장 공통정보 (공동현관·세대현관 비번, 담당자 연락처) ---------- */
-  .siteinfo{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:2px 0;display:grid}
-  .siteinfo .si-row{display:flex;align-items:center;gap:9px;padding:8px 11px;min-width:0}
+  .siteinfo{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:2px 0;display:block}
+  .siteinfo .si-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 9px;padding:7px 11px;min-width:0}
   .siteinfo .si-row + .si-row{border-top:1px solid var(--line)}
-  .siteinfo .si-k{font-size:11.5px;font-weight:750;color:var(--faint);flex:0 0 auto;white-space:nowrap}
+  .siteinfo .si-k{font-size:11.5px;font-weight:750;color:var(--faint);white-space:nowrap}
   .siteinfo .si-v{font-size:13.5px;font-weight:800;letter-spacing:.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  /* 공동현관·세대현관 비밀번호 — 현장에서 바로 읽히도록 크고 뚜렷하게. */
+  /* 공동현관·세대현관 비밀번호 — 한눈에 읽히되 박스는 작게. */
   .siteinfo .si-row.pin{align-items:center}
-  .siteinfo .si-v.pin{font-size:19px;font-weight:850;letter-spacing:.03em;font-variant-numeric:tabular-nums;
+  .siteinfo .si-v.pin{font-size:16px;font-weight:850;letter-spacing:.02em;font-variant-numeric:tabular-nums;
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Malgun Gothic",monospace;
-    background:var(--bronze-soft);color:var(--ink);border:1px solid rgba(140,109,70,.30);
-    border-radius:9px;padding:3px 10px;line-height:1.25;max-width:100%}
-  .siteinfo .si-row.pin .si-copy{height:32px;padding:0 13px;font-size:12px;font-weight:800;color:var(--bronze-ink);border-color:var(--bronze)}
+    background:var(--bronze-soft);color:var(--ink);border:1px solid rgba(140,109,70,.26);
+    border-radius:7px;padding:1px 8px;line-height:1.35;justify-self:start;max-width:100%}
+  .siteinfo .si-row.pin .si-copy{height:28px;padding:0 11px;font-size:11.5px;font-weight:800;color:var(--bronze-ink)}
   .siteinfo .si-tel{font-size:13.5px;font-weight:800;color:var(--bronze-ink);text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .siteinfo .si-copy{margin-left:auto;flex:0 0 auto;height:28px;padding:0 11px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);font-size:11.5px;font-weight:750;color:var(--sub)}
+  .siteinfo .si-copy{justify-self:end;height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);font-size:11.5px;font-weight:750;color:var(--sub)}
   .siteinfo .si-copy:active{transform:scale(.96)}
-  .siteinfo .si-row.tel .si-copy{margin-left:auto}
   .siteinfo .si-row.tel .si-v.tel-v{display:flex;align-items:baseline;gap:5px;min-width:0}
   .siteinfo .si-who{font-size:13px;font-weight:750;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .siteinfo .si-dot{color:var(--line-strong);flex:0 0 auto}
-  /* 현장 주소 — 길어도 두 줄까지 자연스럽게 보이고, 복사·지도 버튼이 붙는다. */
-  .siteinfo .si-row.addr{align-items:flex-start;flex-wrap:wrap;row-gap:3px}
-  .siteinfo .si-row.addr .si-k{padding-top:2px}
-  .siteinfo .si-row.addr .si-v{order:3;flex:1 1 100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.5;font-size:15.5px;font-weight:800;color:var(--ink)}
-  .siteinfo .si-acts{margin-left:auto;display:flex;gap:6px;flex:0 0 auto;padding-top:1px}
-  .siteinfo .si-map{height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);font-size:11.5px;font-weight:750;color:var(--bronze-ink);text-decoration:none;display:inline-flex;align-items:center}
+  /* 현장 주소 — 라벨·버튼은 첫 줄, 주소는 둘째 줄에 선명하게. */
+  .siteinfo .si-row.addr .si-k{grid-column:1;grid-row:1}
+  .siteinfo .si-row.addr .si-acts{grid-column:3;grid-row:1;justify-self:end;margin:0;display:flex;gap:6px}
+  .siteinfo .si-row.addr .si-v{grid-column:1/-1;grid-row:2;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.45;font-size:14px;font-weight:800;color:var(--ink)}
+  .siteinfo .si-row.addr .si-v.empty{grid-column:2;grid-row:1;align-self:center;font-size:12.5px;font-weight:650;color:var(--faint)}
+  .siteinfo .si-acts{justify-self:end;display:flex;gap:6px}
+  .siteinfo .si-map{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);font-size:11.5px;font-weight:750;color:var(--bronze-ink);text-decoration:none;display:inline-flex;align-items:center}
   /* 공통정보 항목별 바로 수정 — 주소·공동비번·세대비번만 그 자리에서 고친다. */
-  .siteinfo .si-row.si-edit{align-items:flex-start;flex-wrap:wrap;row-gap:6px}
-  .siteinfo .si-row.si-edit > .si-k{padding-top:9px}
-  .siteinfo .si-form{order:5;flex:1 1 100%;display:grid;gap:6px;min-width:0}
+  .siteinfo .si-row.si-edit{align-items:start;row-gap:6px}
+  .siteinfo .si-row.si-edit > .si-k{grid-column:1;grid-row:1;padding-top:8px}
+  .siteinfo .si-form{grid-column:1/-1;grid-row:2;display:grid;gap:6px;min-width:0}
   .siteinfo .si-in{display:flex;gap:6px;min-width:0}
-  .siteinfo .si-in input{flex:1 1 auto;min-width:0;height:38px;padding:0 10px;border-radius:9px;border:1px solid var(--line-strong);background:var(--card);font-size:15px;font-weight:650;outline:none}
+  .siteinfo .si-in input{flex:1 1 auto;min-width:0;height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line-strong);background:var(--card);font-size:14px;font-weight:650;outline:none}
   .siteinfo .si-in input:focus{border-color:var(--bronze)}
-  .siteinfo .si-in .si-mini{flex:0 0 auto;height:38px;padding:0 10px;border-radius:9px;border:1px solid var(--line-strong);background:var(--bg);color:var(--bronze-ink);font-size:11.5px;font-weight:800;white-space:nowrap}
-  .siteinfo .si-form .si-acts{margin-left:0;gap:6px}
-  .siteinfo .si-save{height:32px;padding:0 13px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-size:11.5px;font-weight:800}
-  .siteinfo .si-cancel{height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);color:var(--sub);font-size:11.5px;font-weight:750}
+  .siteinfo .si-in .si-mini{flex:0 0 auto;height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--line-strong);background:var(--bg);color:var(--bronze-ink);font-size:11.5px;font-weight:800;white-space:nowrap}
+  .siteinfo .si-form .si-acts{margin:0;gap:6px}
+  .siteinfo .si-save{height:30px;padding:0 12px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:11.5px;font-weight:800}
+  .siteinfo .si-cancel{height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);color:var(--sub);font-size:11.5px;font-weight:750}
   .siteinfo .si-v.empty{color:var(--faint);font-weight:650}
 
   /* ---------- 추가공사·변경 ---------- */
