@@ -156,6 +156,7 @@
   .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px}
   .tag{font-size:11.5px;font-weight:750;padding:3px 8px;border-radius:7px;background:var(--bronze-soft);color:var(--bronze-ink)}
   .tag.sample{background:var(--bg-2);color:var(--faint)}
+  .tag.unit{font-weight:900;letter-spacing:-.01em;padding:4px 9px;box-shadow:inset 0 0 0 1px rgba(140,109,70,.28)}
   .head h1{font-size:22px;line-height:1.26;font-weight:850;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
   .period{margin-top:5px;font-size:12.5px;color:var(--sub)}
   .head-actions{display:flex;gap:6px;flex:0 0 auto}
@@ -426,11 +427,11 @@
   .addrrow input{flex:1 1 auto;min-width:0}
   .addrbtn{flex:0 0 auto;height:42px;padding:0 12px;border-radius:11px;border:1px solid var(--line-strong);background:var(--bg);color:var(--bronze-ink);font-size:12px;font-weight:800;white-space:nowrap}
   .addrbtn:hover{border-color:var(--bronze)}
-  .addr-sheet{max-width:560px;height:86vh;height:86dvh;max-height:86dvh;display:flex;flex-direction:column;padding:8px 12px 12px}
+  .addr-sheet{width:100%;max-width:560px;height:86vh;height:86dvh;max-height:86dvh;display:flex;flex-direction:column;padding:8px 12px 12px}
   .addr-head{display:flex;align-items:center;gap:8px;margin:2px 4px 8px}
   .addr-head h2{font-size:16px;font-weight:800;letter-spacing:-.02em}
   .addr-close{margin-left:auto;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:800;color:var(--sub)}
-  .addr-body{flex:1 1 auto;min-height:0;position:relative;border-radius:12px;overflow:hidden;background:var(--card)}
+  .addr-body{flex:1 1 auto;min-height:260px;position:relative;border-radius:12px;overflow:hidden;background:var(--card)}
   .addr-body iframe{display:block;width:100%;height:100%;border:0}
   .addr-msg{display:grid;place-items:center;height:100%;padding:24px 18px;text-align:center;font-size:13px;line-height:1.6;color:var(--sub);background:var(--card)}
   /* 상단 보조 줄 — 화면 보기 모드 · 인쇄 (알약형 버튼) */
@@ -541,6 +542,24 @@
   .foot-tools{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px auto 0;padding-top:12px;border-top:1px solid var(--line);max-width:680px}
   .foot-tools .linkbtn{font-size:11.5px;font-weight:700;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--sub)}
   .foot-tools .linkbtn:hover{border-color:var(--line-strong);color:var(--ink)}
+  .foot-tools .linkbtn.set{font-weight:850;color:var(--bronze-ink)}
+  .foot-tools .gear{font-size:12px;margin-right:3px}
+  /* 설정 시트 — 보기 방식 · 백업을 한 곳에 */
+  .set-sheet{width:100%;max-width:430px;padding:16px 16px 18px;border-radius:20px 20px 0 0}
+  @media (min-width:700px){.set-sheet{border-radius:18px}}
+  .set-head{display:flex;align-items:center;margin-bottom:10px}
+  .set-head h2{font-size:17px;font-weight:850;letter-spacing:-.02em}
+  .set-head .addr-close{margin-left:auto}
+  .set-sec{padding:12px 0;border-top:1px solid var(--line)}
+  .set-sec:first-of-type{border-top:0;padding-top:2px}
+  .set-sec b{display:block;font-size:13px;font-weight:850;margin-bottom:3px}
+  .set-sec p{font-size:11.5px;color:var(--faint);line-height:1.5;margin-bottom:8px}
+  .set-row{display:flex;gap:6px;flex-wrap:wrap}
+  .set-row .btn{flex:1 1 0;min-width:120px;justify-content:center}
+  .set-list{display:grid;gap:6px}
+  .set-list button{height:42px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:750;text-align:left;display:flex;align-items:center}
+  .set-list button:active{background:var(--bg-2)}
+  .set-list button.restore{color:var(--danger);border-color:rgba(162,69,47,.3)}
 
   /* ---------- empty / loading ---------- */
   .empty{text-align:center;padding:52px 20px}
@@ -776,6 +795,14 @@
   .expform{margin-top:8px;padding:11px;border-radius:13px;background:var(--bg);border:1px solid var(--line-strong);display:grid;gap:8px}
   .expform .etitle{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800}
   .expform .etitle .tag{background:var(--bronze-soft);color:var(--bronze-ink)}
+  /* 지출 추가 3버튼 · 영수증 썸네일 */
+  .expadds{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .pf-fixed{display:flex;align-items:center;height:42px}
+  .pf-fixed .pf{font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--bronze-soft);color:var(--bronze-ink)}
+  .ex-receipts{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+  .ex-receipt{width:42px;height:42px;padding:0;border-radius:7px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+  .ex-receipt img{width:100%;height:100%;object-fit:cover;display:block}
+  .as-thumb .rthumb{width:100%;height:100%;padding:0;border:0;background:transparent;display:block}
   .finsel{width:100%;height:42px;padding:0 10px;border-radius:11px;background:var(--card);border:1px solid var(--line);
     font:inherit;font-size:13px;font-weight:700;color:inherit;outline:none}
   .finsel:focus{border-color:var(--bronze)}
@@ -1340,11 +1367,9 @@
     <nav class="site-list" id="siteList" aria-label="현장 목록"></nav>
     <div class="side-foot">
       <div class="side-tools" id="sideTools"></div>
-      <button class="linkbtn" id="sideExport" data-act="export" style="text-align:left;padding:0">현장 전체 백업 (JSON)</button>
-      <button class="linkbtn" id="sideBackupAll" data-act="backup-all" style="text-align:left;padding:0" hidden>전체 백업 (ZIP · 복구용)</button>
       <div class="utilrow">
-        <button type="button" class="utilbtn" data-act="view-toggle" aria-pressed="false">PC 보기</button>
-        <button type="button" class="utilbtn" data-act="print">인쇄 / PDF</button>
+        <button type="button" class="utilbtn" data-act="print">인쇄</button>
+        <button type="button" class="utilbtn" data-act="settings-open" aria-label="설정 열기">⚙ 설정</button>
       </div>
       <p id="sideNote">공유 링크는 보기 전용입니다. 사진 위에는 그림·글자를 남길 수 있어요.</p>
     </div>
@@ -1435,6 +1460,8 @@
     </form>
   </div>
 </div>
+
+<div class="overlay" id="settingsOverlay" hidden></div>
 
 <div class="overlay" id="addrOverlay" hidden>
   <div class="sheet addr-sheet" role="dialog" aria-modal="true" aria-labelledby="addrTitle">
@@ -1681,6 +1708,7 @@
 </div>
 
 <input type="file" id="photoInput" accept="image/*" multiple hidden>
+<input type="file" id="expReceiptInput" accept="image/*" multiple hidden>
 <input type="file" id="contractInput" accept="image/*,application/pdf" multiple hidden>
 <input type="file" id="workOrderInput" accept="image/*,application/pdf" multiple hidden>
 <input type="file" id="asPhotoInput" accept="image/*" multiple hidden>
@@ -1751,6 +1779,7 @@
     wantLogin: false, photoTaskId: null, photoBusy: false,
     payEditing: false, paySaving: false, payQueued: false,
     tab: 'schedule', subTab: 'tasks', finEdit: null, finFocus: false, confirmDelExpense: null,
+    finProof: null, expFiles: [], expReceipts: [],
     contractBusy: false, confirmDeleteDoc: null, docUrls: null,
     lightbox: null, woTaskId: null, woBusy: false, tagBusy: false, lbSwipe: null, lbSwipeAt: 0,
     zipBusy: false, zipResult: null, zipFromDelete: false,
@@ -2077,6 +2106,7 @@
         try {
           await apiPost({ action: 'session', token: state.token });
           state.canEdit = true;
+          preloadPostcode();
         } catch(err){
           if (err.code === 'unauthorized') { clearToken(); state.canEdit = false; }
           else state.canEdit = true;
@@ -2637,10 +2667,6 @@
       || !(state.canEdit && state.loaded && currentSite());
     var sideNew = document.getElementById('sideNew');
     if (sideNew) sideNew.hidden = PARTNER_MODE || !state.canEdit;
-    var sideExport = document.getElementById('sideExport');
-    if (sideExport) sideExport.hidden = PARTNER_MODE || !state.canEdit;
-    var sideBackupAll = document.getElementById('sideBackupAll');
-    if (sideBackupAll) sideBackupAll.hidden = PARTNER_MODE || !state.canEdit;
     var sideNote = document.getElementById('sideNote');
     if (sideNote) sideNote.textContent = PARTNER_MODE
       ? '시공자용 보기 화면입니다. 일정·작업지시서·사진을 확인하실 수 있어요.'
@@ -3282,10 +3308,10 @@
     var editBtn = function(field){
       return admin ? '<button type="button" class="si-copy" data-act="inline-edit" data-field="' + field + '">수정</button>' : '';
     };
-    var pinRow = function(label, field, value){
+    var pinRow = function(label, field, value, ph){
       var v = String(value || '');
       if (editing === field){
-        return '<div class="si-row si-edit"><span class="si-k">' + esc(label) + '</span>' + editForm(field, v, '예: #1234*', false) + '</div>';
+        return '<div class="si-row si-edit"><span class="si-k">' + esc(label) + '</span>' + editForm(field, v, ph || '예: #1234*', false) + '</div>';
       }
       return '<div class="si-row pin"><span class="si-k">' + esc(label) + '</span>'
         + '<span class="si-v' + (v ? ' pin' : ' si-empty') + '">' + (v ? esc(v) : '미입력') + '</span>'
@@ -3294,6 +3320,10 @@
         +   editBtn(field)
         + '</span></div>';
     };
+
+    /* 동·호수 — 현장 위치를 한눈에. 공동·세대 비번과 같은 강조로 보여 준다. */
+    var unitText = site.unit || site.viewPin || '';
+    if (unitText || admin) rows.push(pinRow('동·호수', 'viewPin', unitText, '예: 101동 1204호'));
 
     /* 현장 주소 — 바로 수정할 때도 다음 우편번호 검색을 그 자리에서 연다. */
     if (editing === 'address'){
@@ -3370,6 +3400,13 @@
     });
   }
 
+  var pcPreloaded = false;
+  function preloadPostcode(){
+    if (pcPreloaded) return;
+    pcPreloaded = true;
+    setTimeout(function(){ loadPostcode().catch(function(){}); }, 700);
+  }
+
   function openAddrSearch(el){
     var form = (el && el.closest) ? el.closest('form') : null;
     if (!form) form = document.getElementById('siteForm');
@@ -3397,19 +3434,31 @@
     };
     Promise.race([
       loadPostcode(),
-      new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('postcode-timeout')); }, 9000); })
+      new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('postcode-timeout')); }, 20000); })
     ]).then(function(Postcode){
       if (settled) return;
       if (!Postcode){ fail('주소 검색을 불러오지 못했어요.<br>주소를 직접 입력해 주세요.'); return; }
       settled = true;
       body.innerHTML = '';
       try {
+        /* 모바일에서 flex 높이가 0 으로 계산되는 경우가 있어 실제 높이를 px 로 넘긴다. */
+        var boxH = Math.max(320, Math.round(body.clientHeight || window.innerHeight * 0.6));
         new Postcode({
           q: q,
           width: '100%',
-          height: '100%',
+          height: boxH + 'px',
           oncomplete: function(data){ applyPostcode(data); }
         }).embed(body);
+        /* 카카오가 심은 iframe 이 컨테이너를 꽉 채우도록 한 번 더 보정 */
+        setTimeout(function(){
+          var f = body.querySelector('iframe');
+          if (f){
+            f.style.width = '100%';
+            f.style.height = (body.clientHeight || boxH) + 'px';
+            f.style.border = '0';
+            f.setAttribute('title', '우편번호 검색');
+          }
+        }, 60);
       } catch(e){
         body.innerHTML = '<div class="addr-msg">주소 검색을 열지 못했어요.<br>주소를 직접 입력해 주세요.</div>';
       }
@@ -3486,7 +3535,49 @@
       else localStorage.setItem(VIEW_KEY, mode);
     } catch(e){}
     applyViewMode();
+    var ov = document.getElementById('settingsOverlay');
+    if (ov && !ov.hidden) ov.innerHTML = settingsSheetHTML();
     toast(mode === 'pc' ? 'PC 보기로 넓게 봅니다' : '모바일 보기로 돌아왔어요');
+  }
+
+  /* ================= 설정 시트 ================= */
+  function settingsSheetHTML(){
+    var pc = viewModeIsPc();
+    var html = '<div class="sheet set-sheet" role="dialog" aria-label="설정">'
+      + '<div class="set-head"><h2>설정</h2>'
+      +   '<button type="button" class="addr-close" data-act="settings-close" aria-label="설정 닫기">✕</button></div>'
+      + '<div class="set-sec"><b>보기 방식</b><p>휴대폰 화면에 맞추거나, PC처럼 넓게 봅니다.</p>'
+      +   '<div class="set-row">'
+      +     '<button type="button" class="btn sm' + (pc ? '' : ' primary') + '" data-act="set-view" data-view="mobile" aria-pressed="' + (!pc ? 'true' : 'false') + '">모바일 보기</button>'
+      +     '<button type="button" class="btn sm' + (pc ? ' primary' : '') + '" data-act="set-view" data-view="pc" aria-pressed="' + (pc ? 'true' : 'false') + '">PC 보기</button>'
+      +   '</div></div>';
+    if (state.canEdit && !PARTNER_MODE && !CLIENT_MODE){
+      html += '<div class="set-sec"><b>백업</b><p>현장·전체 자료를 파일로 내려받거나 되돌립니다.</p>'
+        + '<div class="set-list">'
+        +   '<button type="button" data-act="zip-backup">현장 백업 (ZIP)</button>'
+        +   '<button type="button" data-act="export">JSON 백업</button>'
+        +   '<button type="button" data-act="backup-all">전체 백업 (ZIP · 복구용)</button>'
+        +   '<button type="button" class="restore" data-act="restore-backup">백업으로 복구</button>'
+        + '</div></div>';
+    }
+    html += '<div class="set-sec"><b>앱 정보</b><p>하우즈 현장공정표 · 실시간 공유<br>자료는 누르는 즉시 저장됩니다.</p></div>';
+    return html + '</div>';
+  }
+
+  function openSettings(){
+    var ov = document.getElementById('settingsOverlay');
+    if (!ov) return;
+    ov.innerHTML = settingsSheetHTML();
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+
+  function closeSettings(){
+    var ov = document.getElementById('settingsOverlay');
+    if (!ov) return;
+    ov.hidden = true;
+    ov.innerHTML = '';
+    document.body.classList.remove('modal-open');
   }
 
   /* 인쇄 / PDF — 지금 보고 있는 화면을 그대로 인쇄한다(@media print). */
@@ -4793,7 +4884,7 @@
       +       (site.pyeong ? '<span class="tag">' + esc(site.pyeong) + '</span>' : '')
       +       (site.sample ? '<span class="tag sample">예시</span>' : '')
       +       (PARTNER_MODE ? '<span class="tag">👷 시공자용</span>' : '')
-      +       (!PARTNER_MODE && site.hasViewPin ? '<span class="tag">🔒 동·호수 확인</span>' : '')
+      +       (site.locked ? '<span class="tag">🔒 동·호수 확인</span>' : ((site.unit || site.viewPin) ? '<span class="tag unit">' + esc(site.unit || site.viewPin) + '</span>' : ''))
       +       (!PARTNER_MODE && !state.canEdit ? '<span class="tag sample">보기 전용</span>' : '')
       +     '</div>'
       +     '<h1>' + esc(site.name) + '</h1>'
@@ -4897,16 +4988,10 @@
           : '이 화면은 보기 전용입니다. 사진을 크게 열면 그림·글자를 남길 수 있어요.')) + '</p>';
 
     /* 현장 하단 보조 도구 — 백업·복구와 화면 보기·인쇄를 한 줄에 모은다. */
-    html += '<div class="foot-tools">';
-    if (!PARTNER_MODE && state.canEdit){
-      html += '<button type="button" class="linkbtn" data-act="zip-backup">현장 백업(ZIP)</button>'
-        + '<button type="button" class="linkbtn" data-act="export">JSON 백업</button>'
-        + '<button type="button" class="linkbtn" data-act="backup-all">전체 백업(ZIP)</button>'
-        + '<button type="button" class="linkbtn" data-act="restore-backup">백업으로 복구</button>';
-    }
-    var pcOn = viewModeIsPc();
-    html += '<button type="button" class="linkbtn util" data-act="view-toggle" aria-pressed="' + (pcOn ? 'true' : 'false') + '" title="' + (pcOn ? '모바일 보기로 전환' : 'PC처럼 넓게 보기') + '">' + (pcOn ? '모바일 보기' : 'PC 보기') + '</button>'
-      + '<button type="button" class="linkbtn util" data-act="print">인쇄 / PDF</button>'
+    html += '<div class="foot-tools">'
+      + '<button type="button" class="linkbtn util" data-act="print">인쇄</button>'
+      + '<button type="button" class="linkbtn util set" data-act="settings-open" aria-label="설정 열기">'
+      +   '<span class="gear" aria-hidden="true">⚙</span>설정</button>'
       + '</div>';
 
     view.innerHTML = html;
@@ -7583,7 +7668,8 @@
 
   function expenseFormHTML(site, exp){
     var e = exp || {};
-    var pt = PROOF_ORDER.indexOf(e.proofType) >= 0 ? e.proofType : 'tax';
+    var pt = PROOF_ORDER.indexOf(e.proofType) >= 0 ? e.proofType : (state.finProof || 'tax');
+    if (PROOF_ORDER.indexOf(pt) < 0) pt = 'tax';
     var vat = pt === 'tax' && e.vatIncluded === true;
     var amtLabel = pt === 'withholding' ? '총 인건비 (세전)' : (pt === 'tax' ? (vat ? '총액 (부가세 포함)' : '공급가액 (세전)') : '금액');
     var opts = '';
@@ -7592,11 +7678,13 @@
       opts += '<option value="' + k + '"' + (k === pt ? ' selected' : '') + '>' + esc(PROOF_LABEL[k]) + '</option>';
     }
     var amount = Number(e.amountInput) || 0;
-    return '<form class="expform" data-form="expense" data-site-id="' + esc(site.id) + '" data-id="' + esc(e.id || '') + '" novalidate>'
-      + '<div class="etitle">' + (exp ? '지출 수정' : '지출 추가') + '<span class="tag">관리자 전용</span></div>'
+    return '<form class="expform" data-form="expense" data-site-id="' + esc(site.id) + '" data-id="' + esc(e.id || '') + '" data-proof="' + esc(pt) + '" novalidate>'
+      + '<div class="etitle">' + (exp ? '지출 수정' : (esc(PROOF_LABEL[pt]) + ' 지출 추가')) + '<span class="tag">관리자 전용</span></div>'
       + '<div class="two">'
       +   '<label class="field"><span>날짜</span><input type="date" name="date" value="' + esc(e.date || todayStr()) + '"></label>'
-      +   '<label class="field"><span>증빙구분</span><select class="finsel" name="proofType">' + opts + '</select></label>'
+      +   (exp
+            ? '<label class="field"><span>증빙구분</span><select class="finsel" name="proofType">' + opts + '</select></label>'
+            : '<div class="field"><span>증빙구분</span><div class="pf-fixed"><span class="pf ' + pt + '">' + esc(PROOF_LABEL[pt]) + '</span></div></div>')
       + '</div>'
       + '<div class="two">'
       +   '<label class="field"><span>공종 · 항목</span><input name="category" maxlength="40" autocomplete="off" placeholder="예: 목공" value="' + esc(e.category || '') + '"></label>'
@@ -7610,6 +7698,7 @@
       + '</label>'
       + '<div class="exp-preview">' + expensePreviewHTML(pt, amount, vat) + '</div>'
       + '<label class="field"><span>메모 <em>선택</em></span><input name="memo" maxlength="200" autocomplete="off" placeholder="예: 3차 목공 잔금" value="' + esc(e.memo || '') + '"></label>'
+      + expReceiptsHTML()
       + '<div class="ed-actions">'
       +   '<button type="submit" class="btn primary sm">' + (exp ? '수정 저장' : '지출 기록') + '</button>'
       +   '<button type="button" class="btn ghost sm" data-act="exp-cancel">취소</button>'
@@ -7617,9 +7706,53 @@
       + '</form>';
   }
 
+  /* 지출 영수증 — 선택 사항. 기존 사진과 새로 고른 사진을 함께 보여 준다. */
+  function expReceiptCellsHTML(){
+    var cells = '';
+    var old = state.expReceipts || [], fresh = state.expFiles || [];
+    for (var i = 0; i < old.length; i++){
+      cells += '<span class="as-thumb"><button type="button" class="rthumb" data-act="exp-receipt-view" data-photo="' + esc(old[i]) + '" data-name="영수증 ' + (i + 1) + '" aria-label="영수증 ' + (i + 1) + ' 보기">'
+        + '<img src="' + photoUrl(old[i]) + '" alt="영수증 ' + (i + 1) + '"></button>'
+        + '<button type="button" data-act="exp-receipt-del" data-i="' + i + '" aria-label="영수증 빼기">×</button></span>';
+    }
+    for (var j = 0; j < fresh.length; j++){
+      cells += '<span class="as-thumb"><img src="' + fresh[j].url + '" alt="새 영수증 ' + (j + 1) + '">'
+        + '<button type="button" data-act="exp-file-del" data-i="' + j + '" aria-label="사진 빼기">×</button></span>';
+    }
+    return cells;
+  }
+
+  function expReceiptTotal(){ return (state.expReceipts || []).length + (state.expFiles || []).length; }
+
+  function expReceiptsHTML(){
+    var total = expReceiptTotal();
+    return '<div class="field" style="gap:6px"><span>영수증 사진 <em>선택 · 최대 5장</em></span>'
+      + '<div class="chg-acts" style="margin-top:0"><button type="button" class="btn sm" data-act="exp-receipt-pick"' + (total >= 5 ? ' disabled' : '') + '>📷 영수증 첨부</button>'
+      +   '<span class="as-tip exp-receipt-count">' + (total ? total + '장 첨부됨' : '없어도 저장할 수 있어요') + '</span></div>'
+      + '<div class="as-thumbs exp-receipts">' + expReceiptCellsHTML() + '</div></div>';
+  }
+
+  function refreshExpReceipts(){
+    var form = document.querySelector('#view form[data-form="expense"]');
+    if (!form) return;
+    var box = form.querySelector('.exp-receipts');
+    if (box) box.innerHTML = expReceiptCellsHTML();
+    var cnt = form.querySelector('.exp-receipt-count');
+    if (cnt) cnt.textContent = expReceiptTotal() ? expReceiptTotal() + '장 첨부됨' : '없어도 저장할 수 있어요';
+    var btn = form.querySelector('[data-act="exp-receipt-pick"]');
+    if (btn) btn.disabled = expReceiptTotal() >= 5;
+  }
+
+  function clearExpFiles(){
+    for (var i = 0; i < (state.expFiles || []).length; i++){
+      try { URL.revokeObjectURL(state.expFiles[i].url); } catch(e){}
+    }
+    state.expFiles = [];
+  }
+
   function refreshExpenseForm(form){
     if (!form || !form.elements) return;
-    var pt = form.elements.proofType ? form.elements.proofType.value : 'tax';
+    var pt = form.elements.proofType ? form.elements.proofType.value : (form.getAttribute('data-proof') || state.finProof || 'tax');
     if (PROOF_ORDER.indexOf(pt) < 0) pt = 'simple';
     var vatOn = !!(form.elements.vatIncluded && form.elements.vatIncluded.checked);
     var useVat = pt === 'tax' && vatOn;
@@ -7633,7 +7766,7 @@
   }
 
   function readExpenseForm(form){
-    var pt = form.elements.proofType ? form.elements.proofType.value : 'tax';
+    var pt = form.elements.proofType ? form.elements.proofType.value : (form.getAttribute('data-proof') || state.finProof || 'tax');
     if (PROOF_ORDER.indexOf(pt) < 0) pt = 'simple';
     var vat = pt === 'tax' && !!(form.elements.vatIncluded && form.elements.vatIncluded.checked);
     var amount = form.elements.amountInput ? moneyValue(form.elements.amountInput.value) : 0;
@@ -7663,6 +7796,7 @@
       + '<div class="ex-meta"><span class="pf ' + esc(e.proofType) + '">' + esc(PROOF_LABEL[e.proofType] || e.proofType) + '</span>'
       +   '<span>' + esc(fmtFull(e.date)) + '</span><span class="em">' + esc(detail) + '</span></div>'
       + (e.memo ? '<div class="ex-meta"><span class="em">📝 ' + esc(e.memo) + '</span></div>' : '')
+      + expRowReceiptsHTML(e)
       + '<div class="ex-acts">'
       +   (confirming
           ? '<button type="button" class="btn danger sm" data-act="exp-del-confirm" data-id="' + esc(e.id) + '">삭제</button>'
@@ -7670,6 +7804,17 @@
           : '<button type="button" class="btn sm" data-act="exp-edit" data-id="' + esc(e.id) + '">수정</button>'
             + '<button type="button" class="icon-btn sm" data-act="exp-del-ask" data-id="' + esc(e.id) + '" aria-label="지출 삭제">' + ICON_TRASH + '</button>')
       + '</div></div>';
+  }
+
+  function expRowReceiptsHTML(e){
+    var list = Array.isArray(e.receipts) ? e.receipts : [];
+    if (!list.length) return '';
+    var cells = '';
+    for (var i = 0; i < list.length; i++){
+      cells += '<button type="button" class="ex-receipt" data-act="exp-receipt-view" data-photo="' + esc(list[i]) + '" data-name="' + esc((e.category || '지출') + ' 영수증 ' + (i + 1)) + '" aria-label="영수증 ' + (i + 1) + ' 크게 보기">'
+        + '<img src="' + photoUrl(list[i]) + '" alt="영수증 ' + (i + 1) + '" loading="lazy" decoding="async"></button>';
+    }
+    return '<div class="ex-receipts">' + cells + '</div>';
   }
 
   function renderFinanceView(view){
@@ -7773,7 +7918,11 @@
       html += '<div class="fin-tbl">'
         + '<span class="fin-total">합계 <b>' + moneyText(fin.spend) + '원</b> (세전) · 실지출 <b>' + moneyText(fin.netPaid) + '원</b></span>'
         + '<span class="grow" style="flex:1 1 auto"></span>'
-        + (state.finEdit ? '' : '<button type="button" class="btn primary sm" data-act="exp-add">+ 지출 추가</button>')
+        + (state.finEdit ? '' : '<div class="expadds">'
+        +   '<button type="button" class="btn primary sm" data-act="exp-add" data-proof="tax">+ 계산서</button>'
+        +   '<button type="button" class="btn sm" data-act="exp-add" data-proof="withholding">+ 원천징수</button>'
+        +   '<button type="button" class="btn sm" data-act="exp-add" data-proof="simple">+ 간이영수증</button>'
+        + '</div>')
         + '</div>'
         + '</section>';
     }
@@ -7801,11 +7950,29 @@
     if (!expense.id) expense.id = uid('exp');
     var btn = form.querySelector('button[type="submit"]');
     if (btn){ btn.disabled = true; btn.textContent = '저장 중…'; }
+    /* 영수증은 선택 — 고른 사진만 먼저 올리고 id 를 지출에 붙인다. */
+    var receipts = (state.expReceipts || []).slice(0, 5);
+    try {
+      for (var fi = 0; fi < (state.expFiles || []).length && receipts.length < 5; fi++){
+        toast('영수증 올리는 중… ' + (fi + 1) + '/' + state.expFiles.length, null, 20000);
+        var dataUrl = await compressImage(state.expFiles[fi].file, 1280, 0.78);
+        var up = await apiPost({ action: 'upload-as-photo', siteId: site.id, data: dataUrl });
+        if (up && up.id) receipts.push(up.id);
+      }
+    } catch(err){
+      if (btn){ btn.disabled = false; btn.textContent = editing ? '수정 저장' : '지출 기록'; }
+      toast(err.message || '영수증 사진을 올리지 못했어요', 'err', 4200);
+      return;
+    }
+    expense.receipts = receipts;
     var body = await mutate({ action: editing ? 'update-expense' : 'add-expense', siteId: site.id, expense: expense });
     if (btn){ btn.disabled = false; btn.textContent = editing ? '수정 저장' : '지출 기록'; }
     if (body){
       state.finEdit = null;
+      state.finProof = null;
       state.confirmDelExpense = null;
+      clearExpFiles();
+      state.expReceipts = [];
       render();
       toast(editing ? '지출 내역을 수정했어요' : '지출을 기록했어요');
     }
@@ -8531,7 +8698,7 @@
     var site = currentSite();
     if (!site) return;
     var field = form.getAttribute('data-field');
-    if (['address', 'lobbyPin', 'doorPin'].indexOf(field) < 0) return;
+    if (['address', 'lobbyPin', 'doorPin', 'viewPin'].indexOf(field) < 0) return;
     var input = form.elements.value;
     var value = input ? String(input.value || '').trim() : '';
     value = value.slice(0, field === 'address' ? 120 : 24);
@@ -8539,11 +8706,11 @@
     var patch = {
       id: site.id, name: site.name, pyeong: site.pyeong || '',
       start: site.start || '', end: site.end || '',
-      address: site.address || '', lobbyPin: site.lobbyPin || '', doorPin: site.doorPin || '',
+      address: site.address || '', lobbyPin: site.lobbyPin || '', doorPin: site.doorPin || '', viewPin: site.viewPin || '',
       managerPhone: site.managerPhone || '', managerName: site.managerName || '', managerTitle: site.managerTitle || ''
     };
     patch[field] = value;
-    var label = field === 'address' ? '주소' : (field === 'lobbyPin' ? '공동현관 비밀번호' : '세대현관 비밀번호');
+    var label = field === 'address' ? '주소' : (field === 'lobbyPin' ? '공동현관 비밀번호' : (field === 'viewPin' ? '동·호수' : '세대현관 비밀번호'));
     state.inlineField = null;
     var body = await mutate({ action: 'update-site', site: patch }, label + '를 저장했어요');
     if (!body){
@@ -8614,6 +8781,7 @@
       writeToken(body.token);
       state.canEdit = true;
       state.loginBusy = false;
+      preloadPostcode();
       if (btn){ btn.disabled = false; btn.textContent = '편집 시작'; }
       closeLogin();
       await refreshNow(false);
@@ -9468,6 +9636,7 @@
   function handleClick(e){
     /* 전화 걸기 링크는 그대로 전화 앱으로 보낸다(감싸고 있는 카드 동작보다 우선). */
     if (e.target.closest && e.target.closest('a[href^="tel:"]')) return;
+    if (e.target && e.target.id === 'settingsOverlay'){ closeSettings(); return; }
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!el) return;
 
@@ -9571,6 +9740,15 @@
       case 'view-toggle':
         setViewMode(viewModeIsPc() ? 'mobile' : 'pc');
         break;
+      case 'set-view':
+        setViewMode(el.getAttribute('data-view'));
+        break;
+      case 'settings-open':
+        openSettings();
+        break;
+      case 'settings-close':
+        closeSettings();
+        break;
       case 'print':
         printScreen();
         break;
@@ -9620,6 +9798,9 @@
       case 'exp-add':
         if (!state.canEdit) break;
         state.finEdit = 'new';
+        state.finProof = PROOF_ORDER.indexOf(el.getAttribute('data-proof')) >= 0 ? el.getAttribute('data-proof') : 'tax';
+        clearExpFiles();
+        state.expReceipts = [];
         state.confirmDelExpense = null;
         state.finFocus = true;
         render();
@@ -9627,13 +9808,46 @@
       case 'exp-edit':
         if (!state.canEdit || !id) break;
         state.finEdit = id;
+        state.finProof = null;
+        clearExpFiles();
+        var expEditSite = currentSite();
+        var expEditList = (expEditSite && expEditSite.finance && expEditSite.finance.expenses) || [];
+        var expEdited = null;
+        for (var ee = 0; ee < expEditList.length; ee++) if (expEditList[ee].id === id){ expEdited = expEditList[ee]; break; }
+        state.expReceipts = expEdited && Array.isArray(expEdited.receipts) ? expEdited.receipts.slice(0, 5) : [];
         state.confirmDelExpense = null;
         state.finFocus = true;
         render();
         break;
       case 'exp-cancel':
         state.finEdit = null;
+        state.finProof = null;
+        clearExpFiles();
+        state.expReceipts = [];
         render();
+        break;
+      case 'exp-receipt-pick': {
+        var erIn = document.getElementById('expReceiptInput');
+        if (erIn){ erIn.value = ''; erIn.click(); }
+        break;
+      }
+      case 'exp-receipt-del': {
+        var erIdx = Number(el.getAttribute('data-i'));
+        if (isFinite(erIdx) && erIdx >= 0) state.expReceipts.splice(erIdx, 1);
+        refreshExpReceipts();
+        break;
+      }
+      case 'exp-file-del': {
+        var efIdx = Number(el.getAttribute('data-i'));
+        if (isFinite(efIdx) && efIdx >= 0 && state.expFiles[efIdx]){
+          try { URL.revokeObjectURL(state.expFiles[efIdx].url); } catch(e){}
+          state.expFiles.splice(efIdx, 1);
+        }
+        refreshExpReceipts();
+        break;
+      }
+      case 'exp-receipt-view':
+        openAsPhoto(el.getAttribute('data-photo'), el.getAttribute('data-name') || '영수증');
         break;
       case 'exp-del-ask':
         state.confirmDelExpense = id;
@@ -10136,6 +10350,8 @@
       }
       if (e.key !== 'Escape') return;
       if (!isDocClosed()){ closeDocModal(); return; }
+      var so2 = document.getElementById('settingsOverlay');
+      if (so2 && !so2.hidden){ closeSettings(); return; }
       var ao = document.getElementById('addrOverlay');
       if (ao && !ao.hidden){ closeAddrSearch(); return; }
       var io = document.getElementById('installOverlay');
@@ -10167,6 +10383,19 @@
     var photoInput = document.getElementById('photoInput');
     if (photoInput){
       photoInput.addEventListener('change', function(){ onPhotoPicked(photoInput); });
+    }
+
+    var expReceiptInput = document.getElementById('expReceiptInput');
+    if (expReceiptInput){
+      expReceiptInput.addEventListener('change', function(){
+        var picked = expReceiptInput.files || [];
+        for (var i = 0; i < picked.length && expReceiptTotal() < 5; i++){
+          if (!isImageFile(picked[i])) continue;
+          try { state.expFiles.push({ file: picked[i], url: URL.createObjectURL(picked[i]) }); } catch(e){}
+        }
+        expReceiptInput.value = '';
+        refreshExpReceipts();
+      });
     }
 
     var contractInput = document.getElementById('contractInput');

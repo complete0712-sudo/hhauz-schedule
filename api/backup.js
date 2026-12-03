@@ -113,6 +113,10 @@ function fileList(state) {
       for (const id of a.donePhotos || []) add('photo', id);
     }
     for (const c of s.changes || []) if (c.sig) add('signature', c.sig, { type: 'image/png' });
+    /* 지출 영수증 사진 — 백업 ZIP 에도 함께 담는다. */
+    for (const e of (s.finance && s.finance.expenses) || []) {
+      for (const id of e.receipts || []) add('photo', id);
+    }
   }
   return out;
 }

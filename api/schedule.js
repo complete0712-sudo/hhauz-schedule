@@ -37,10 +37,10 @@ const LIMITS = {
   managerPhone: 30,
   managerName: 40,
   managerTitle: 20,
-  expenses: 300,
-  expenseCategory: 40,
+  expenses: 300,  expenseCategory: 40,
   expenseVendor: 40,
   expenseMemo: 200,
+  expenseReceipts: 5,
   tagsPerFile: 30,
   tagText: 40,
   tagBy: 20,
@@ -304,6 +304,8 @@ function cleanExpense(raw) {
     taxAmount: calc.taxAmount,
     netPaid: calc.netPaid,
     memo: cleanText(raw.memo, LIMITS.expenseMemo),
+    /* 영수증·계산서 사진 — 선택(없어도 저장). */
+    receipts: cleanPhotoListLimit(raw.receipts, LIMITS.expenseReceipts || 5),
     createdAt: typeof raw.createdAt === 'string' ? raw.createdAt.slice(0, 40) : nowIso(),
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt.slice(0, 40) : nowIso()
   };
@@ -1414,6 +1416,10 @@ function fileIds(doc) {
       for (const id of a.photos || []) photos.add(id);
       for (const id of a.donePhotos || []) photos.add(id);
     }
+    /* 지출 영수증 사진. */
+    for (const e of (s.finance && s.finance.expenses) || []) {
+      for (const id of e.receipts || []) photos.add(id);
+    }
     /* 고객 손가락 서명 이미지. */
     for (const c of s.changes || []) if (c.sig) signatures.add(c.sig);
   }
@@ -1585,6 +1591,8 @@ function sanitizeSiteForPartner(site) {
     address: site.address || '',
     start: site.start,
     end: site.end,
+    /* 동·호수 — 시공자도 작업 방문에 필요하다. */
+    unit: site.viewPin || '',
     lobbyPin: site.lobbyPin || '',
     doorPin: site.doorPin || '',
     managerPhone: site.managerPhone || '',
@@ -1628,6 +1636,7 @@ function sanitizeSiteForClient(site, isEditor, siteTokens) {
     hasViewPin: hasPin,
     locked: false,
     /* 현장 공통정보 — 열람이 풀린 화면(고객·관리자·시공자)에서만 보인다. */
+    unit: site.viewPin || '',
     lobbyPin: site.lobbyPin || '',
     doorPin: site.doorPin || '',
     managerPhone: site.managerPhone || '',
