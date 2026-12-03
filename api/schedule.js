@@ -324,6 +324,46 @@ function tagHitAllowed(key) {
   return true;
 }
 
+function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+/*
+ * Blob list()는 방금 쓴 파일을 잠깐 늦게 보여준다. 상태를 통째로 다시 쓰는 구조라
+ * 여러 사람이 거의 동시에 태그를 남기면 먼저 쓴 태그가 통째로 지워질 수 있다.
+ * 그래서 쓴 뒤 다시 읽어 확인하고, 안 보이면 최신 상태에 다시 적용한다(같은 글이면 중복
+ * 추가하지 않고 성공으로 본다).
+ */
+const TAG_WRITE_TRIES = 3;
+
+async function addTagToState(siteId, taskId, fileId, text, by, isEditor) {
+  let last = null;
+  for (let attempt = 0; attempt < TAG_WRITE_TRIES; attempt++) {
+    const doc = await readDoc();
+    const site = findSite(doc, siteId);
+    if (!site) return { status: 404, error: '현장을 찾지 못했습니다.' };
+    const task = (site.tasks || []).find((t) => t.id === taskId) || null;
+    if (!task) return { status: 404, error: '공정을 찾지 못했습니다.' };
+    const tags = (task.tags && typeof task.tags === 'object' && !Array.isArray(task.tags)) ? task.tags : {};
+    const cur = Array.isArray(tags[fileId]) ? tags[fileId] : [];
+    const dup = cur.find((t) => t.text === text) || null;
+    if (dup) return { status: 200, doc, tags: cur };
+    if (cur.length >= LIMITS.tagsPerFile) {
+      return { status: 400, error: '이 사진에는 태그를 ' + LIMITS.tagsPerFile + '개까지 남길 수 있습니다.' };
+    }
+    const tag = { id: newId('tag'), text, by: by || (isEditor ? '관리자' : '고객'), at: nowIso() };
+    tags[fileId] = cur.concat([tag]);
+    task.tags = tags;
+    site.updatedAt = nowIso();
+    await writeDoc(doc);
+    await sleep(150);
+    const check = await readDoc();
+    const ct = ((findSite(check, siteId) || {}).tasks || []).find((t) => t.id === taskId) || null;
+    const now = (ct && ct.tags && Array.isArray(ct.tags[fileId])) ? ct.tags[fileId] : [];
+    last = { status: 200, doc: check, tags: now };
+    if (now.some((t) => t.id === tag.id || t.text === text)) return last;
+  }
+  return last;
+}
+
 function buildTasks(start, end) {
   const span = (start && end) ? Math.max(0, daysBetween(start, end)) : 0;
   const days = span + 1;
@@ -802,28 +842,13 @@ export default async function handler(req, res) {
     }
     const text = cleanText(typeof body.text === 'string' ? body.text : '', LIMITS.tagText);
     if (!text) return send(res, 400, { ok: false, error: '태그 내용을 입력해 주세요.' });
+    const by = cleanText(typeof body.by === 'string' ? body.by : '', LIMITS.tagBy);
 
-    const tags = (task.tags && typeof task.tags === 'object' && !Array.isArray(task.tags)) ? task.tags : {};
-    const cur = Array.isArray(tags[fileId]) ? tags[fileId] : [];
-    if (cur.length >= LIMITS.tagsPerFile) {
-      return send(res, 400, { ok: false, error: '이 사진에는 태그를 ' + LIMITS.tagsPerFile + '개까지 남길 수 있습니다.' });
-    }
-    const dup = cur.find((t) => t.text === text) || null;
-    const tag = dup || {
-      id: newId('tag'),
-      text,
-      by: cleanText(typeof body.by === 'string' ? body.by : '', LIMITS.tagBy) || (isEditor ? '관리자' : '고객'),
-      at: nowIso()
-    };
-    if (!dup) {
-      tags[fileId] = cur.concat([tag]);
-      task.tags = tags;
-      site.updatedAt = nowIso();
-      await writeDoc(doc0);
-    }
-    const out = publicDoc(doc0, pin, isEditor, siteTokens);
+    const result = await addTagToState(siteId, taskId, fileId, text, by, isEditor);
+    if (result.status !== 200) return send(res, result.status, { ok: false, error: result.error });
+    const out = publicDoc(result.doc, pin, isEditor, siteTokens);
     out.fileId = fileId;
-    out.tags = tags[fileId] || [];
+    out.tags = result.tags || [];
     return send(res, 200, out);
   }
 
@@ -916,23 +941,37 @@ export default async function handler(req, res) {
   }
 
   if (action === 'delete-photo-tag') {
-    const site = findSite(doc, cleanId(body.siteId));
-    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
-    const task = (site.tasks || []).find((t) => t.id === cleanId(body.taskId)) || null;
-    if (!task) return send(res, 404, { ok: false, error: '공정을 찾지 못했습니다.' });
-    const fileId = cleanPhotoId(body.fileId);
+    const fileId0 = cleanPhotoId(body.fileId);
     const tagId = cleanId(body.tagId);
-    const cur = (task.tags && Array.isArray(task.tags[fileId])) ? task.tags[fileId] : [];
-    const next = cur.filter((t) => t.id !== tagId);
-    if (next.length === cur.length) return send(res, 404, { ok: false, error: '태그를 찾지 못했습니다.' });
-    if (next.length) task.tags[fileId] = next;
-    else delete task.tags[fileId];
-    site.updatedAt = nowIso();
-    await writeDoc(doc);
-    const out = publicDoc(doc, pin, true, null);
-    out.fileId = fileId;
-    out.tags = next;
-    return send(res, 200, out);
+    let out = null;
+    let removedAny = false;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const docNow = await readDoc();
+      const site = findSite(docNow, cleanId(body.siteId));
+      if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+      const task = (site.tasks || []).find((t) => t.id === cleanId(body.taskId)) || null;
+      if (!task) return send(res, 404, { ok: false, error: '공정을 찾지 못했습니다.' });
+      const cur = (task.tags && Array.isArray(task.tags[fileId0])) ? task.tags[fileId0] : [];
+      const next = cur.filter((t) => t.id !== tagId);
+      if (next.length !== cur.length) {
+        removedAny = true;
+        if (next.length) task.tags[fileId0] = next;
+        else delete task.tags[fileId0];
+        site.updatedAt = nowIso();
+        await writeDoc(docNow);
+        await sleep(150);
+      }
+      const check = await readDoc();
+      const ct = ((findSite(check, cleanId(body.siteId)) || {}).tasks || []).find((t) => t.id === cleanId(body.taskId)) || null;
+      const now = (ct && ct.tags && Array.isArray(ct.tags[fileId0])) ? ct.tags[fileId0] : [];
+      out = { doc: check, tags: now, gone: !now.some((t) => t.id === tagId) };
+      if (out.gone) break;
+    }
+    if (!out || !removedAny || !out.gone) return send(res, 404, { ok: false, error: '태그를 찾지 못했습니다.' });
+    const body2 = publicDoc(out.doc, pin, true, null);
+    body2.fileId = fileId0;
+    body2.tags = out.tags;
+    return send(res, 200, body2);
   }
 
   if (action === 'delete-site') {
