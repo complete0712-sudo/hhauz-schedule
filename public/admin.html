@@ -2894,9 +2894,12 @@
     var g = cv.getContext('2d');
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, cv.width, cv.height);
+    var dr = (d.drag && d.drag.ann) ? d.drag : null;
+    /* 끌고 있는 글자: 판·가이드선 → 글자 → 테두리 순서로 그려 "들린 채 옮기는 중"으로 보이게. */
+    if (dr) paintDragLift(g, cv.width, cv.height, dr);
     paintAnnList(g, cv.width, cv.height, d.base);
     paintAnnList(g, cv.width, cv.height, d.items);
-    if (d.drag && d.drag.ann) paintTextFocus(g, cv.width, cv.height, d.drag.ann);
+    if (dr) paintDragFrame(g, cv.width, cv.height, dr);
   }
 
   /* ---------- 입력 ---------- */
@@ -2951,7 +2954,8 @@
   function annTextHit(list, p, W, H, g){
     if (!list || !list.length) return null;
     var px = p.x * W, py = p.y * H;
-    var pad = Math.max(7, W * 0.012);
+    /* 손가락으로도 한 번에 잡히도록 화면 기준 16px 여유를 둔다. */
+    var pad = Math.max(7, W * 0.012, 16 * dragScale(W));
     for (var i = list.length - 1; i >= 0; i--){
       var a = list[i];
       if (!a || a.type !== 'text') continue;
@@ -2963,31 +2967,106 @@
     return null;
   }
 
-  /* 글자 주변의 얇은 점선 포커스 박스 + 모서리 점. */
-  function paintTextFocus(g, W, H, a){
-    var box = annTextBox(g, W, H, a);
-    if (!box.lines.length) return;
+  /* 드래그 프리뷰용 배율 — 캔버스 px / 화면(CSS) px. 선·여백을 화면 기준으로 맞춘다. */
+  function dragScale(W){
     var cv = inkCanvas();
-    var dpr = (cv && cv.clientWidth) ? (cv.width / cv.clientWidth) : 1;
-    var pad = Math.max(6, W * 0.009);
-    var x = box.x - pad, y = box.y - pad;
-    var w = box.w + pad * 2, h = box.lines.length * box.lh + pad * 2;
+    return (cv && cv.clientWidth) ? (W / cv.clientWidth) : 1;
+  }
+
+  /* 드래그 중 글자 상자(테두리 여백 포함)를 캔버스 좌표로 돌려준다. 드롭 후 그려지는 자리와 같은 계산. */
+  function dragRect(g, W, H, a){
+    var box = annTextBox(g, W, H, a);
+    var k = dragScale(W);
+    var pad = Math.max(6 * k, W * 0.009);
+    return {
+      box: box, k: k, pad: pad,
+      x: box.x - pad, y: box.y - pad,
+      w: box.w + pad * 2, h: box.lines.length * box.lh + pad * 2
+    };
+  }
+
+  function annRoundRectPath(g, x, y, w, h, r){
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y);
+    g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r);
+    g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h);
+    g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r);
+    g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+
+  /* 끌고 있는 글자 아래 — 은은한 판과 그림자로 살짝 들린 느낌, 사진 전체로 뻗는 십자 가이드선. */
+  function paintDragLift(g, W, H, dr){
+    var r = dragRect(g, W, H, dr.ann);
+    var k = r.k;
+    var box = r.box;
+    var cx = box.x + box.w / 2;
+    var cy = box.y + box.lines.length * box.lh / 2;
+
     g.save();
-    g.lineWidth = Math.max(1, 1 * dpr);
-    g.setLineDash([4 * dpr, 3 * dpr]);
-    g.strokeStyle = 'rgba(255,255,255,.88)';
-    g.shadowColor = 'rgba(0,0,0,.5)';
-    g.shadowBlur = 3 * dpr;
-    g.strokeRect(x, y, w, h);
-    g.setLineDash([]);
+    annRoundRectPath(g, r.x, r.y, r.w, r.h, 5 * k);
+    g.fillStyle = 'rgba(10,10,12,.18)';
+    g.shadowColor = 'rgba(0,0,0,.55)';
+    g.shadowBlur = 16 * k;
+    g.shadowOffsetY = 6 * k;
+    g.fill();
+    g.restore();
+
+    /* 가로·세로 정렬 보조선 — 사진 끝까지. 중앙에 붙으면 밝고 길게 강조. */
+    g.save();
+    g.setLineDash([5 * k, 4 * k]);
+    g.lineWidth = Math.max(1, 1 * k);
+    g.strokeStyle = 'rgba(255,255,255,.45)';
+    if (dr.snapX){
+      g.setLineDash([9 * k, 3 * k]);
+      g.lineWidth = Math.max(1, 1.6 * k);
+      g.strokeStyle = 'rgba(255,255,255,.86)';
+      g.shadowColor = 'rgba(255,255,255,.5)';
+      g.shadowBlur = 6 * k;
+    }
+    g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, H); g.stroke();
+    g.setLineDash([5 * k, 4 * k]);
+    g.lineWidth = Math.max(1, 1 * k);
+    g.strokeStyle = 'rgba(255,255,255,.45)';
+    g.shadowColor = 'transparent';
     g.shadowBlur = 0;
-    g.fillStyle = 'rgba(255,255,255,.96)';
-    var r = 1.9 * dpr;
-    var pts = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]];
-    for (var i = 0; i < pts.length; i++){
-      g.beginPath();
-      g.arc(pts[i][0], pts[i][1], r, 0, Math.PI * 2);
-      g.fill();
+    if (dr.snapY){
+      g.setLineDash([9 * k, 3 * k]);
+      g.lineWidth = Math.max(1, 1.6 * k);
+      g.strokeStyle = 'rgba(255,255,255,.86)';
+      g.shadowColor = 'rgba(255,255,255,.5)';
+      g.shadowBlur = 6 * k;
+    }
+    g.beginPath(); g.moveTo(0, cy); g.lineTo(W, cy); g.stroke();
+    g.restore();
+  }
+
+  /* 놓일 자리의 1.5px 실선 테두리 + 네 모서리 핸들. */
+  function paintDragFrame(g, W, H, dr){
+    var r = dragRect(g, W, H, dr.ann);
+    var k = r.k;
+    g.save();
+    g.lineWidth = Math.max(1, 1.5 * k);
+    g.strokeStyle = 'rgba(255,255,255,.96)';
+    g.shadowColor = 'rgba(0,0,0,.6)';
+    g.shadowBlur = 4 * k;
+    g.strokeRect(r.x, r.y, r.w, r.h);
+    g.shadowBlur = 0;
+    g.shadowColor = 'transparent';
+    var s = Math.max(4, 7 * k);
+    g.fillStyle = 'rgba(255,255,255,.98)';
+    g.strokeStyle = 'rgba(0,0,0,.38)';
+    g.lineWidth = Math.max(1, 1 * k);
+    var cs = [[r.x, r.y], [r.x + r.w, r.y], [r.x, r.y + r.h], [r.x + r.w, r.y + r.h]];
+    for (var i = 0; i < 4; i++){
+      var hx = cs[i][0] - s / 2, hy = cs[i][1] - s / 2;
+      g.fillRect(hx, hy, s, s);
+      g.strokeRect(hx, hy, s, s);
     }
     g.restore();
   }
@@ -3010,7 +3089,8 @@
       ann: a, base: !!isBase, moved: false,
       sx: p.x * W, sy: p.y * H,
       ax: a.x, ay: a.y, ox: a.x, oy: a.y,
-      bw: Math.max(1, box.w), bh: Math.max(1, box.lines.length * box.lh)
+      bw: Math.max(1, box.w), bh: Math.max(1, box.lines.length * box.lh),
+      snapX: false, snapY: false
     };
     try { if (cv.setPointerCapture && e.pointerId != null) cv.setPointerCapture(e.pointerId); } catch(err){}
     var boxEl = drawEl('ldBox');
@@ -3031,6 +3111,19 @@
     var maxY = Math.max(my, H - dr.bh - my);
     var nx = Math.max(mx / W, Math.min(dr.ax + dx / W, maxX / W));
     var ny = Math.max(my / H, Math.min(dr.ay + dy / H, maxY / H));
+    /* 사진 한가운데 50% 근처로 오면 살짝 붙는다 — 손끝이 가려도 놓일 자리가 바로 보인다. */
+    var k = dragScale(W);
+    var tol = 10 * k;
+    dr.snapX = false;
+    dr.snapY = false;
+    if (Math.abs(nx * W + dr.bw / 2 - W / 2) <= tol){
+      nx = Math.max(mx / W, Math.min((W / 2 - dr.bw / 2) / W, maxX / W));
+      dr.snapX = true;
+    }
+    if (Math.abs(ny * H + dr.bh / 2 - H / 2) <= tol){
+      ny = Math.max(my / H, Math.min((H / 2 - dr.bh / 2) / H, maxY / H));
+      dr.snapY = true;
+    }
     dr.ann.x = annRound(nx, 4);
     dr.ann.y = annRound(ny, 4);
     if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dr.moved = true;
