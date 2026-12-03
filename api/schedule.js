@@ -1,8 +1,9 @@
-// 하우즈 현장공정표 — Vercel Serverless Function + Vercel Blob (v4)
+// 하우즈 현장공정표 — Vercel Serverless Function + Vercel Blob (v5)
 // GET  /api/schedule  : 전체 현장·공정 조회 (누구나, 읽기 전용 — 정산 금액/계약서는 팀장에게만)
-// POST /api/schedule  : action=login | session | create-site | update-site |
-//                       delete-site | save-tasks | toggle-task |
-//                       save-payments | save-contracts
+// POST /api/schedule  : action=login | session | unlock-site | add-photo-tag |
+//                       create-site | update-site | delete-site | save-tasks | toggle-task |
+//                       save-payments | save-contracts | save-workorders | delete-photo-tag
+// add-photo-tag 는 팀장 토큰이 없어도 해당 현장의 동·호수 열람 토큰이 있으면 허용한다(고객 태그).
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { put, list, del } from '@vercel/blob';
@@ -22,12 +23,17 @@ const LIMITS = {
   tasks: 60,
   photos: 20,
   contracts: 10,
+  workOrders: 20,
+  tagsPerFile: 30,
+  tagText: 40,
+  tagBy: 20,
   body: 300 * 1024
 };
 
 const PAY_KEYS = ['deposit', 'interim', 'balance'];
 const MAX_AMOUNT = 999999999999;
 const CONTRACT_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+const WORK_ORDER_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 
 const STANDARD = [
   ['철거', 2], ['설비·방수', 3], ['창호', 1], ['목공', 5], ['전기·조명', 2],
@@ -149,6 +155,71 @@ function cleanContractList(raw) {
   return out;
 }
 
+function cleanWorkOrder(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const id = cleanPhotoId(raw.id);
+  if (!id) return null;
+  let name = cleanText(typeof raw.name === 'string' ? raw.name.replace(/[\\/]/g, ' ').split(/\s+/).join(' ') : '', 90);
+  if (!name) name = '작업지시서';
+  const type = WORK_ORDER_TYPES.indexOf(raw.type) >= 0 ? raw.type : '';
+  const sizeNum = Number(raw.size);
+  return {
+    id,
+    name,
+    type,
+    size: Number.isFinite(sizeNum) && sizeNum > 0 ? Math.round(Math.min(sizeNum, 8 * 1024 * 1024)) : 0,
+    uploadedAt: typeof raw.uploadedAt === 'string' ? raw.uploadedAt.slice(0, 40) : nowIso()
+  };
+}
+
+function cleanWorkOrderList(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const seen = new Set();
+  for (let i = 0; i < raw.length && out.length < LIMITS.workOrders; i++) {
+    const w = cleanWorkOrder(raw[i]);
+    if (w && !seen.has(w.id)) { seen.add(w.id); out.push(w); }
+  }
+  return out;
+}
+
+/* 이미지(마감사진·작업지시서)별 고객 태그 — { <파일 id>: [{id, text, by, at}] } */
+function cleanTag(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const text = cleanText(raw.text, LIMITS.tagText);
+  if (!text) return null;
+  return {
+    id: cleanId(raw.id) || newId('tag'),
+    text,
+    by: cleanText(raw.by, LIMITS.tagBy),
+    at: typeof raw.at === 'string' ? raw.at.slice(0, 40) : nowIso()
+  };
+}
+
+function cleanTagMap(raw, allowedIds) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const key of Object.keys(raw)) {
+    if (!allowedIds.has(key)) continue;
+    const arr = Array.isArray(raw[key]) ? raw[key] : [];
+    const list = [];
+    const seen = new Set();
+    for (let i = 0; i < arr.length && list.length < LIMITS.tagsPerFile; i++) {
+      const t = cleanTag(arr[i]);
+      if (t && !seen.has(t.id)) { seen.add(t.id); list.push(t); }
+    }
+    if (list.length) out[key] = list;
+  }
+  return out;
+}
+
+function tagKeysFor(task) {
+  const ids = new Set();
+  for (const id of task.photos || []) ids.add(id);
+  for (const w of task.workOrders || []) ids.add(w.id);
+  return ids;
+}
+
 /* 고객 응답용 정산 정보 — 금액·메모는 절대 내보내지 않고, 날짜/입금여부만. */
 function paymentsForClient(p) {
   if (!p || p.showDatesToClient !== true) return null;
@@ -236,6 +307,23 @@ function noteFailure(key) {
 
 function clearFailures(key) { attempts.delete(key); }
 
+/* 고객 태그는 비밀번호 없이 들어오므로 IP당 시간당 횟수만 느슨하게 제한한다. */
+const tagHits = new Map();
+const TAG_WINDOW_MS = 10 * 60 * 1000;
+const TAG_MAX = 40;
+
+function tagHitAllowed(key) {
+  const now = Date.now();
+  const row = tagHits.get(key);
+  if (!row || row.resetAt < now) {
+    tagHits.set(key, { count: 1, resetAt: now + TAG_WINDOW_MS });
+    return true;
+  }
+  if (row.count >= TAG_MAX) return false;
+  row.count += 1;
+  return true;
+}
+
 function buildTasks(start, end) {
   const span = (start && end) ? Math.max(0, daysBetween(start, end)) : 0;
   const days = span + 1;
@@ -262,6 +350,9 @@ function buildTasks(start, end) {
       assignee: '',
       memo: '',
       photos: [],
+      workOrders: [],
+      woPublic: true,
+      tags: {},
       done: false,
       doneAt: null
     };
@@ -275,6 +366,8 @@ function cleanTask(raw, index) {
   let start = cleanDate(raw.start);
   let end = cleanDate(raw.end);
   if (start && end && end < start) end = start;
+  const photos = cleanPhotoList(raw.photos);
+  const workOrders = cleanWorkOrderList(raw.workOrders);
   return {
     id: cleanId(raw.id) || newId('t') + index,
     name,
@@ -282,7 +375,11 @@ function cleanTask(raw, index) {
     end,
     assignee: cleanText(raw.assignee, LIMITS.assignee),
     memo: cleanText(raw.memo, LIMITS.memo),
-    photos: cleanPhotoList(raw.photos),
+    photos,
+    workOrders,
+    /* 작업지시서를 고객 화면에 보여줄지 — 기본은 공개, 관리자가 끌 수 있다. */
+    woPublic: raw.woPublic !== false,
+    tags: cleanTagMap(raw.tags, tagKeysFor({ photos, workOrders })),
     done: raw.done === true,
     doneAt: raw.done === true
       ? (typeof raw.doneAt === 'string' ? raw.doneAt.slice(0, 40) : nowIso())
@@ -433,13 +530,15 @@ async function writeDoc(doc, keepRev) {
 function fileIds(doc) {
   const photos = new Set();
   const docs = new Set();
+  const workOrders = new Set();
   for (const s of doc.sites || []) {
     for (const t of s.tasks || []) {
       for (const id of t.photos || []) photos.add(id);
+      for (const w of t.workOrders || []) workOrders.add(w.id);
     }
     for (const c of s.contracts || []) docs.add(c.id);
   }
-  return { photos, docs };
+  return { photos, docs, workOrders };
 }
 
 async function deleteBlobPrefix(prefix) {
@@ -457,6 +556,9 @@ async function pruneFiles(before, doc) {
   }
   for (const id of before.docs) {
     if (!after.docs.has(id)) await deleteBlobPrefix('docs/' + id);
+  }
+  for (const id of before.workOrders) {
+    if (!after.workOrders.has(id)) await deleteBlobPrefix('workorders/' + id);
   }
 }
 
@@ -477,6 +579,20 @@ function verifySiteToken(token, siteId) {
   if (!safeEqual(signPayload(payload), parts[3])) return false;
   const exp = Number(parts[2]);
   return Number.isFinite(exp) && exp > Date.now();
+}
+
+/* 고객 화면에 작업지시서를 공개하지 않은 공정은 목록·태그까지 통째로 가린다. */
+function tasksForClient(tasks) {
+  return (tasks || []).map((t) => {
+    if (t.woPublic !== false) return t;
+    const woIds = new Set();
+    for (const w of t.workOrders || []) woIds.add(w.id);
+    const tags = {};
+    for (const k of Object.keys(t.tags || {})) {
+      if (!woIds.has(k)) tags[k] = t.tags[k];
+    }
+    return Object.assign({}, t, { workOrders: [], tags });
+  });
 }
 
 function sanitizeSiteForClient(site, isEditor, siteTokens) {
@@ -509,7 +625,7 @@ function sanitizeSiteForClient(site, isEditor, siteTokens) {
     sample: site.sample,
     createdAt: site.createdAt,
     updatedAt: site.updatedAt,
-    tasks: site.tasks
+    tasks: isEditor ? site.tasks : tasksForClient(site.tasks)
   };
   if (isEditor) {
     /* 동·호수, 정산 전체(금액·날짜·입금여부·메모), 계약서 목록은 팀장에게만. */
@@ -654,6 +770,60 @@ export default async function handler(req, res) {
     return send(res, 200, { ok: true, siteToken: st, site: sanitizeSiteForClient(site, false, { [site.id]: st }) });
   }
 
+  /*
+   * 고객 태그 — 팀장 토큰이 없어도 그 현장의 동·호수 열람 토큰(X-Site-Tokens)이 있으면 허용한다.
+   * 태그는 그 현장에 실제로 있는 이미지(마감사진·공개된 작업지시서 이미지)에만, 개수·길이 제한 안에서.
+   */
+  if (action === 'add-photo-tag') {
+    const { isEditor, siteTokens } = readAuthHeaders(req);
+    const doc0 = await readDoc();
+    const siteId = cleanId(body.siteId);
+    const site = findSite(doc0, siteId);
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    if (!isEditor && !verifySiteToken(siteTokens[siteId], siteId)) {
+      return send(res, 401, { ok: false, error: '현장 열람 권한이 없습니다. 아파트명과 동·호수를 다시 확인해 주세요.' });
+    }
+    const key = attemptKey(req) + ':tag';
+    if (!tagHitAllowed(key)) {
+      return send(res, 429, { ok: false, error: '태그를 너무 많이 남겼습니다. 잠시 뒤 다시 시도해 주세요.' });
+    }
+    const taskId = cleanId(body.taskId);
+    const task = (site.tasks || []).find((t) => t.id === taskId) || null;
+    if (!task) return send(res, 404, { ok: false, error: '공정을 찾지 못했습니다.' });
+    const fileId = cleanPhotoId(body.fileId);
+    const isPhoto = (task.photos || []).indexOf(fileId) >= 0;
+    const wo = (task.workOrders || []).find((w) => w.id === fileId) || null;
+    if (!isPhoto && !wo) return send(res, 400, { ok: false, error: '이 현장의 이미지가 아닙니다.' });
+    if (wo && (wo.type === 'application/pdf' || (task.woPublic === false && !isEditor))) {
+      return send(res, 400, { ok: false, error: '이 파일에는 태그를 남길 수 없습니다.' });
+    }
+    const text = cleanText(typeof body.text === 'string' ? body.text : '', LIMITS.tagText);
+    if (!text) return send(res, 400, { ok: false, error: '태그 내용을 입력해 주세요.' });
+
+    const tags = (task.tags && typeof task.tags === 'object' && !Array.isArray(task.tags)) ? task.tags : {};
+    const cur = Array.isArray(tags[fileId]) ? tags[fileId] : [];
+    if (cur.length >= LIMITS.tagsPerFile) {
+      return send(res, 400, { ok: false, error: '이 사진에는 태그를 ' + LIMITS.tagsPerFile + '개까지 남길 수 있습니다.' });
+    }
+    const dup = cur.find((t) => t.text === text) || null;
+    const tag = dup || {
+      id: newId('tag'),
+      text,
+      by: cleanText(typeof body.by === 'string' ? body.by : '', LIMITS.tagBy) || (isEditor ? '관리자' : '고객'),
+      at: nowIso()
+    };
+    if (!dup) {
+      tags[fileId] = cur.concat([tag]);
+      task.tags = tags;
+      site.updatedAt = nowIso();
+      await writeDoc(doc0);
+    }
+    const out = publicDoc(doc0, pin, isEditor, siteTokens);
+    out.fileId = fileId;
+    out.tags = tags[fileId] || [];
+    return send(res, 200, out);
+  }
+
   if (!verifyToken(body.token)) {
     return send(res, 401, { ok: false, error: '편집 권한이 없습니다. 팀장 로그인 후 다시 시도해 주세요.' });
   }
@@ -719,6 +889,47 @@ export default async function handler(req, res) {
     await writeDoc(doc);
     await pruneFiles(beforeFiles, doc);
     return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  if (action === 'save-workorders') {
+    const site = findSite(doc, cleanId(body.siteId));
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    const task = (site.tasks || []).find((t) => t.id === cleanId(body.taskId)) || null;
+    if (!task) return send(res, 404, { ok: false, error: '공정을 찾지 못했습니다.' });
+    task.workOrders = cleanWorkOrderList(body.workOrders);
+    if (typeof body.woPublic === 'boolean') task.woPublic = body.woPublic;
+    /* 사진·작업지시서에서 빠진 파일의 태그는 함께 정리한다. */
+    const allowed = tagKeysFor(task);
+    const tags = {};
+    for (const k of Object.keys(task.tags || {})) {
+      if (allowed.has(k)) tags[k] = task.tags[k];
+    }
+    task.tags = tags;
+    site.sample = false;
+    site.updatedAt = nowIso();
+    await writeDoc(doc);
+    await pruneFiles(beforeFiles, doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  if (action === 'delete-photo-tag') {
+    const site = findSite(doc, cleanId(body.siteId));
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    const task = (site.tasks || []).find((t) => t.id === cleanId(body.taskId)) || null;
+    if (!task) return send(res, 404, { ok: false, error: '공정을 찾지 못했습니다.' });
+    const fileId = cleanPhotoId(body.fileId);
+    const tagId = cleanId(body.tagId);
+    const cur = (task.tags && Array.isArray(task.tags[fileId])) ? task.tags[fileId] : [];
+    const next = cur.filter((t) => t.id !== tagId);
+    if (next.length === cur.length) return send(res, 404, { ok: false, error: '태그를 찾지 못했습니다.' });
+    if (next.length) task.tags[fileId] = next;
+    else delete task.tags[fileId];
+    site.updatedAt = nowIso();
+    await writeDoc(doc);
+    const out = publicDoc(doc, pin, true, null);
+    out.fileId = fileId;
+    out.tags = next;
+    return send(res, 200, out);
   }
 
   if (action === 'delete-site') {

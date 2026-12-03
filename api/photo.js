@@ -1,9 +1,11 @@
-// 하우즈 현장공정표 — 마감사진 · 계약서 파일 API (Vercel Serverless Function + Vercel Blob, v3)
+// 하우즈 현장공정표 — 마감사진 · 계약서 · 작업지시서 파일 API (Vercel Serverless Function + Vercel Blob, v4)
 // POST   /api/photo            : 사진 업로드 (팀장 토큰 필요)
 // POST   /api/photo?kind=contract : 계약서(PDF·사진) 업로드 (팀장 토큰 필요)
+// POST   /api/photo?kind=workorder : 작업지시서(PDF·사진) 업로드 (팀장 토큰 필요)
 // GET    /api/photo?id=...     : 사진 바이너리 반환 (공개)
 // GET    /api/photo?id=...&kind=contract : 계약서 바이너리 반환 (팀장 토큰 필요)
-// DELETE /api/photo?id=...     : 사진/계약서 삭제 (팀장 토큰 필요)
+// GET    /api/photo?id=...&kind=workorder : 작업지시서 바이너리 반환 (공개 · 고객 열람용)
+// DELETE /api/photo?id=...     : 사진/계약서/작업지시서 삭제 (팀장 토큰 필요)
 
 import { randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
 import { put, list, del } from '@vercel/blob';
@@ -13,7 +15,8 @@ const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_BODY = 6 * 1024 * 1024;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const CONTRACT_TYPES = IMAGE_TYPES.concat(['application/pdf']);
-const KINDS = ['photo', 'contract'];
+const WORK_ORDER_TYPES = IMAGE_TYPES.concat(['application/pdf']);
+const KINDS = ['photo', 'contract', 'workorder'];
 
 function sendJson(res, status, body) {
   res.statusCode = status;
@@ -93,7 +96,15 @@ function cleanFileName(v) {
 }
 
 function prefixOf(kind) {
-  return kind === 'contract' ? 'docs/' : 'photos/';
+  if (kind === 'contract') return 'docs/';
+  if (kind === 'workorder') return 'workorders/';
+  return 'photos/';
+}
+
+function defaultName(kind) {
+  if (kind === 'contract') return '계약서';
+  if (kind === 'workorder') return '작업지시서';
+  return '마감사진';
 }
 
 function bearer(req) {
@@ -146,7 +157,7 @@ export default async function handler(req, res) {
     if (!upstream.ok) return sendJson(res, 404, { ok: false, error: '파일을 불러오지 못했습니다.' });
     const buf = Buffer.from(await upstream.arrayBuffer());
     res.statusCode = 200;
-    res.setHeader('Content-Type', upstream.headers.get('content-type') || (kind === 'contract' ? 'application/pdf' : 'image/jpeg'));
+    res.setHeader('Content-Type', upstream.headers.get('content-type') || (kind === 'photo' ? 'image/jpeg' : 'application/pdf'));
     res.setHeader('Cache-Control', kind === 'contract' ? 'private, no-store, max-age=0' : 'public, max-age=31536000, immutable');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
     res.end(buf);
@@ -171,13 +182,13 @@ export default async function handler(req, res) {
     const kind = cleanKind(body.kind) || 'photo';
     const dataUrl = typeof body.data === 'string' ? body.data : '';
     const m = dataUrl.match(/^data:(image\/(?:jpeg|png|webp)|application\/pdf);base64,([A-Za-z0-9+/=]+)$/);
-    const allowed = kind === 'contract' ? CONTRACT_TYPES : IMAGE_TYPES;
+    const allowed = kind === 'photo' ? IMAGE_TYPES : (kind === 'contract' ? CONTRACT_TYPES : WORK_ORDER_TYPES);
     if (!m || allowed.indexOf(m[1]) < 0) {
       return sendJson(res, 400, {
         ok: false,
-        error: kind === 'contract'
-          ? '지원하는 파일 형식(PDF/JPEG/PNG/WEBP)이 아닙니다.'
-          : '지원하는 이미지 형식(JPEG/PNG/WEBP)이 아닙니다.'
+        error: kind === 'photo'
+          ? '지원하는 이미지 형식(JPEG/PNG/WEBP)이 아닙니다.'
+          : '지원하는 파일 형식(PDF/JPEG/PNG/WEBP)이 아닙니다.'
       });
     }
     const buf = Buffer.from(m[2], 'base64');
@@ -186,7 +197,7 @@ export default async function handler(req, res) {
     }
 
     const id = randomUUID();
-    const name = cleanFileName(body.name) || (kind === 'contract' ? '계약서' : '마감사진');
+    const name = cleanFileName(body.name) || defaultName(kind);
     await put(prefixOf(kind) + id, buf, {
       access: 'public',
       contentType: m[1],

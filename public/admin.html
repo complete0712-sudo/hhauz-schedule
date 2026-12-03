@@ -464,15 +464,57 @@
     .paysum b{font-size:13.5px}
   }
 
+  /* ---------- work orders (작업지시서) ---------- */
+  .wos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px}
+  .wos-head{font-size:11px;font-weight:800;color:var(--sub);white-space:nowrap}
+  .wochip{display:inline-flex;align-items:center;gap:5px;max-width:100%;height:30px;padding:0 9px;border-radius:9px;border:1px solid var(--line);background:var(--bg);font-size:11.5px;font-weight:700;color:var(--sub)}
+  .wochip b{font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:38vw}
+  .wochip .k{flex:0 0 auto;font-size:9px;font-weight:800;letter-spacing:.03em;padding:1px 4px;border-radius:4px;background:var(--bronze-soft);color:var(--bronze-ink)}
+  .wochip.pdf .k{background:var(--danger-soft);color:var(--danger)}
+  .wochip .cnt{flex:0 0 auto;font-size:9.5px;font-weight:800;color:var(--bronze-ink)}
+  .wos-empty{font-size:12px;color:var(--faint)}
+
+  /* ---------- photo tag badge ---------- */
+  .photo .tagcount{position:absolute;left:3px;bottom:3px;display:inline-flex;align-items:center;gap:2px;height:17px;padding:0 5px;border-radius:6px;background:rgba(20,18,15,.74);color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.01em;pointer-events:none}
+
   /* ---------- lightbox ---------- */
-  .lightbox{z-index:200;background:rgba(12,11,9,.94);align-items:center;justify-content:center;cursor:zoom-out}
-  .lb-img{max-width:96vw;max-height:82vh;max-height:82dvh;object-fit:contain;border-radius:4px;display:block;cursor:default}
+  .lightbox{z-index:200;background:rgba(12,11,9,.94);flex-direction:column;align-items:stretch;justify-content:flex-start;cursor:default;
+    padding:calc(52px + env(safe-area-inset-top, 0px)) 0 calc(8px + env(safe-area-inset-bottom, 0px));gap:4px}
+  .lb-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8px;cursor:zoom-out}
+  .lb-img{max-width:96vw;max-height:100%;object-fit:contain;border-radius:4px;display:block;cursor:default}
+  .lb-panel{flex:0 0 auto;width:100%;max-width:600px;margin:0 auto;padding:2px 14px 0;color:#fff;display:grid;gap:7px}
+  .lb-phead{display:flex;align-items:baseline;gap:7px;min-width:0}
+  .lb-kind{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.1em;color:#CBA57A}
+  .lb-phead b{font-size:12.5px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lb-count-inline{margin-left:auto;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.72);white-space:nowrap;flex:0 0 auto}
+  .lb-taglist{display:flex;flex-wrap:wrap;gap:6px;max-height:23vh;overflow:auto}
+  .lb-taglist:empty{display:none}
+  .lb-empty{font-size:11.5px;color:rgba(255,255,255,.62)}
+  .lb-tag{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.14);font-size:11.5px;font-weight:700;max-width:100%}
+  .lb-tag i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52vw}
+  .lb-tag em{font-style:normal;font-weight:600;color:rgba(255,255,255,.58);font-size:9.5px;white-space:nowrap}
+  .lb-tag .x{flex:0 0 auto;border:0;background:transparent;color:rgba(255,255,255,.8);font-size:15px;line-height:1;padding:0}
+  .lb-presets{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+  .lb-presets::-webkit-scrollbar{display:none}
+  .lb-presets button{flex:0 0 auto;height:28px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);color:#fff;font-size:11.5px;font-weight:750}
+  .lb-presets button:active{background:rgba(255,255,255,.22)}
+  .lb-form{display:flex;gap:6px;align-items:center;padding-bottom:2px}
+  .lb-form[hidden]{display:none}
+  .lb-form input{min-width:0;height:36px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.10);color:#fff;font-size:14px;outline:none}
+  .lb-form input::placeholder{color:rgba(255,255,255,.48)}
+  .lb-form .lb-by{flex:0 0 72px;font-size:12px}
+  .lb-form .lb-text{flex:1 1 auto}
+  .lb-form .btn{flex:0 0 auto;height:36px;background:rgba(255,255,255,.92);border-color:transparent;color:#171410}
+  .lb-form .btn[disabled]{opacity:.5}
   .lb-close{position:fixed;top:calc(12px + env(safe-area-inset-top, 0px));right:14px;z-index:2;width:38px;height:38px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center}
   .lb-nav{position:fixed;top:50%;z-index:2;transform:translateY(-50%);width:42px;height:42px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center}
   .lb-nav[hidden]{display:none}
   .lb-prev{left:10px}
   .lb-next{right:10px}
-  .lb-count{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom, 0px));text-align:center;color:rgba(255,255,255,.82);font-size:12px;font-weight:650}
+  @media (min-width:900px){
+    .lb-panel{padding-bottom:6px}
+    .wos .wochip b{max-width:200px}
+  }
 
   /* ---------- wide ---------- */
   @media (min-width:900px){
@@ -642,8 +684,21 @@
   <button type="button" class="lb-close" data-act="lb-close" aria-label="닫기">×</button>
   <button type="button" class="lb-nav lb-prev" id="lbPrev" data-act="lb-prev" aria-label="이전 사진">‹</button>
   <button type="button" class="lb-nav lb-next" id="lbNext" data-act="lb-next" aria-label="다음 사진">›</button>
-  <img class="lb-img" id="lbImg" alt="마감사진">
-  <div class="lb-count" id="lbCount"></div>
+  <div class="lb-stage" id="lbStage"><img class="lb-img" id="lbImg" alt="현장 사진"></div>
+  <div class="lb-panel" id="lbPanel">
+    <div class="lb-phead">
+      <span class="lb-kind" id="lbKind">마감사진</span>
+      <b id="lbTitle"></b>
+      <span class="lb-count-inline" id="lbCount"></span>
+    </div>
+    <div class="lb-taglist" id="lbTags"></div>
+    <div class="lb-presets" id="lbPresets"></div>
+    <form class="lb-form" id="lbTagForm" data-form="tag" novalidate>
+      <input class="lb-by" name="by" id="lbTagBy" placeholder="이름(선택)" autocomplete="off" maxlength="20" aria-label="태그 작성자 이름">
+      <input class="lb-text" name="text" id="lbTagText" placeholder="태그 입력 · 예: 수정 요청" autocomplete="off" maxlength="40" aria-label="태그 내용" enterkeyhint="done">
+      <button type="submit" class="btn sm" id="lbTagSubmit">추가</button>
+    </form>
+  </div>
 </div>
 
 <div class="overlay docview" id="docOverlay" hidden>
@@ -662,6 +717,7 @@
 
 <input type="file" id="photoInput" accept="image/*" multiple hidden>
 <input type="file" id="contractInput" accept="image/*,application/pdf" multiple hidden>
+<input type="file" id="workOrderInput" accept="image/*,application/pdf" multiple hidden>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden>
   <span class="toast-msg"></span>
@@ -692,6 +748,11 @@
   var PAY_LABEL = { deposit: '선금', interim: '중도금', balance: '잔금' };
   var MAX_CONTRACTS = 10;
   var MAX_CONTRACT_BYTES = 4 * 1024 * 1024;
+  var MAX_WORK_ORDERS = 20;
+  var MAX_WORK_ORDER_BYTES = 4 * 1024 * 1024;
+  var MAX_TAGS = 30;
+  var TAG_PRESETS = ['확인 완료', '수정 요청', '재시공 문의', '색감/마감 좋음', '자재 확인', '일정 조정'];
+  var TAG_NAME_KEY = 'hhauz:tag-name';
 
   var state = {
     sites: [], tasks: {},
@@ -705,7 +766,7 @@
     wantLogin: false, photoTaskId: null, photoBusy: false,
     payEditing: false, paySaving: false, payQueued: false,
     contractBusy: false, confirmDeleteDoc: null, docUrls: null,
-    lightbox: null
+    lightbox: null, woTaskId: null, woBusy: false, tagBusy: false, lbSwipe: null, lbSwipeAt: 0
   };
   var refreshTimer = null;
   var autoTimer = null;
@@ -797,6 +858,8 @@
     var res;
     var headers = { 'Content-Type': 'application/json' };
     if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+    var st = readSiteTokens();
+    if (st && Object.keys(st).length) headers['X-Site-Tokens'] = JSON.stringify(st);
     try {
       res = await fetch(url || API, {
         method: 'POST',
@@ -1505,6 +1568,7 @@
       +   '<p class="task-meta">' + meta + '</p>'
       +   (t.memo ? '<p class="task-memo">' + esc(t.memo) + '</p>' : '')
       +   photosHTML(t)
+      +   workOrdersHTML(t)
       +   trackHTML(site, t)
       + '</div>'
       + (state.canEdit ? '<button type="button" class="icon-btn sm" data-act="edit" data-id="' + esc(t.id) + '" aria-label="공정 수정">' + ICON_PENCIL + '</button>' : '<span></span>')
@@ -1535,6 +1599,7 @@
       +   '<label class="field"><span>담당</span><input name="assignee" value="' + esc(t.assignee || '') + '" placeholder="예: 김소장" autocomplete="off"></label>'
       +   '<label class="field"><span>메모</span><textarea name="memo" rows="2" placeholder="자재 입고, 인력, 특이사항">' + esc(t.memo || '') + '</textarea></label>'
       +   editorPhotosHTML(t)
+      +   editorWorkOrdersHTML(t)
       +   '<div class="ed-actions">'
       +     '<button type="submit" class="btn primary sm">저장</button>'
       +     '<button type="button" class="btn ghost sm" data-act="cancel-edit">취소</button>'
@@ -1709,15 +1774,43 @@
   /* ================= photos ================= */
   function photoUrl(id){ return '/api/photo?id=' + encodeURIComponent(id); }
 
+  function tagsOf(t, fileId){
+    var map = (t && t.tags) || {};
+    var list = map[fileId];
+    return Array.isArray(list) ? list : [];
+  }
+  function tagCountHTML(t, fileId){
+    var n = tagsOf(t, fileId).length;
+    return n ? '<span class="tagcount">🏷 ' + n + '</span>' : '';
+  }
+
   function photosHTML(t){
     var photos = Array.isArray(t.photos) ? t.photos : [];
     if (!photos.length) return '';
     var cells = photos.map(function(pid, i){
       return '<button type="button" class="photo" data-act="photo" data-id="' + esc(t.id) + '" data-index="' + i + '" aria-label="마감사진 ' + (i + 1) + ' 크게 보기">'
         + '<img src="' + photoUrl(pid) + '" alt="' + esc(t.name) + ' 마감사진 ' + (i + 1) + '" loading="lazy" decoding="async">'
+        + tagCountHTML(t, pid)
         + '</button>';
     }).join('');
     return '<div class="photos">' + cells + '</div>';
+  }
+
+  /* 작업지시서가 붙은 공정 — 카드에서 바로 이름을 눌러 연다. */
+  function workOrdersHTML(t){
+    var wos = Array.isArray(t.workOrders) ? t.workOrders : [];
+    if (!wos.length) return '';
+    var chips = wos.map(function(w, i){
+      var isPdf = w.type === 'application/pdf';
+      var n = tagsOf(t, w.id).length;
+      return '<button type="button" class="wochip' + (isPdf ? ' pdf' : '') + '" data-act="wo-open" data-id="' + esc(t.id) + '" data-file="' + esc(w.id) + '"'
+        + ' aria-label="작업지시서 ' + esc(w.name || (i + 1)) + ' 열기">'
+        + '<span class="k">' + (isPdf ? 'PDF' : 'IMG') + '</span>'
+        + '<b>' + esc(w.name || ('작업지시서 ' + (i + 1))) + '</b>'
+        + (n ? '<span class="cnt">🏷 ' + n + '</span>' : '')
+        + '</button>';
+    }).join('');
+    return '<div class="wos"><span class="wos-head">📋 작업지시서</span>' + chips + '</div>';
   }
 
   function editorPhotosHTML(t){
@@ -1856,40 +1949,296 @@
     toast('사진을 삭제했어요');
   }
 
+  function editorWorkOrdersHTML(t){
+    var wos = Array.isArray(t.workOrders) ? t.workOrders : [];
+    var pub = t.woPublic !== false;
+    var html = '<div class="photos-label" style="margin-top:14px">📋 작업지시서 <em>' + wos.length + '/' + MAX_WORK_ORDERS + ' · 사진·PDF</em></div>';
+    if (wos.length){
+      html += '<div class="doclist">' + wos.map(function(w){
+        var isPdf = w.type === 'application/pdf';
+        var n = tagsOf(t, w.id).length;
+        return '<div class="docrow">'
+          + '<span class="docico' + (isPdf ? ' pdf' : '') + '">' + (isPdf ? 'PDF' : 'IMG') + '</span>'
+          + '<div class="docmeta"><b>' + esc(w.name || '작업지시서') + '</b>'
+          +   '<span>' + fmtBytes(w.size) + ' · ' + fmtFull(String(w.uploadedAt || '').slice(0, 10)) + (n ? ' · 태그 ' + n : '') + '</span></div>'
+          + '<button type="button" class="btn sm" data-act="wo-open" data-id="' + esc(t.id) + '" data-file="' + esc(w.id) + '">보기</button>'
+          + '<button type="button" class="icon-btn sm" data-act="wo-remove" data-id="' + esc(t.id) + '" data-file="' + esc(w.id) + '" aria-label="작업지시서 삭제">×</button>'
+          + '</div>';
+      }).join('') + '</div>';
+    } else {
+      html += '<p class="wos-empty">아직 첨부된 작업지시서가 없어요. 인테리어 도면·지시서 사진이나 PDF를 올려 두면 고객이 바로 확인할 수 있어요.</p>';
+    }
+    if (wos.length < MAX_WORK_ORDERS){
+      html += '<button type="button" class="addcard" data-act="wo-add" data-id="' + esc(t.id) + '">+ 작업지시서 올리기 (사진 · PDF · 4MB 이하)</button>';
+    }
+    html += '<label class="switchrow" style="margin-top:10px">'
+      +   '<span class="sw' + (pub ? ' on' : '') + '"><input type="checkbox" data-act="wo-public" data-id="' + esc(t.id) + '"' + (pub ? ' checked' : '') + '><i></i></span>'
+      +   '<span class="swtext"><b>고객 화면에 작업지시서 공개</b><em>'
+      +     (pub ? '고객이 작업지시서를 열어 보고, 이미지마다 태그를 남길 수 있어요.' : '고객 화면에는 마감사진만 보입니다.') + '</em></span>'
+      + '</label>';
+    return html;
+  }
+
+  /* --- 작업지시서 파일 --- */
+  function pickWorkOrder(taskId){
+    if (!state.canEdit || state.woBusy) return;
+    var input = document.getElementById('workOrderInput');
+    if (!input) return;
+    state.woTaskId = taskId;
+    input.value = '';
+    input.click();
+  }
+
+  async function onWorkOrderPicked(input){
+    if (!state.canEdit || state.woBusy) return;
+    var site = currentSite();
+    var taskId = state.woTaskId;
+    if (!site || !taskId) return;
+
+    var files = [];
+    var picked = input.files || [];
+    for (var i = 0; i < picked.length; i++) files.push(picked[i]);
+    input.value = '';
+    if (!files.length) return;
+
+    var tasks0 = loadTasks(site.id).slice();
+    var idx0 = findTask(tasks0, taskId);
+    if (idx0 < 0) return;
+    var have = Array.isArray(tasks0[idx0].workOrders) ? tasks0[idx0].workOrders.length : 0;
+    var room = MAX_WORK_ORDERS - have;
+    if (room <= 0){ toast('작업지시서는 공정당 ' + MAX_WORK_ORDERS + '개까지예요'); return; }
+    var list = files.slice(0, room);
+    if (files.length > room) toast('작업지시서는 ' + MAX_WORK_ORDERS + '개까지라 앞의 ' + room + '개만 올렸어요');
+
+    state.woBusy = true;
+    state.saving++;
+    renderSync();
+    var added = [];
+    var failed = 0;
+    try {
+      for (var k = 0; k < list.length; k++){
+        var file = list[k];
+        toast('작업지시서 올리는 중… ' + (k + 1) + '/' + list.length, null, 30000);
+        var dataUrl = '';
+        if (isPdfFile(file)){
+          if (file.size > MAX_WORK_ORDER_BYTES) throw apiError((file.name || 'PDF') + ' · PDF는 4MB까지 올릴 수 있어요');
+          dataUrl = await readAsDataUrl(file);
+        } else if (isImageFile(file)){
+          dataUrl = await compressImage(file, 1600, 0.85);
+        } else {
+          throw apiError((file.name || '파일') + ' · 사진(JPG·PNG)이나 PDF만 올릴 수 있어요');
+        }
+        var res = await apiPost({ action: 'upload', kind: 'workorder', name: file.name || '작업지시서', data: dataUrl }, '/api/photo');
+        if (res && res.id){
+          added.push({
+            id: res.id,
+            name: res.name || file.name || '작업지시서',
+            type: res.type || (isPdfFile(file) ? 'application/pdf' : 'image/jpeg'),
+            size: res.size || file.size || 0,
+            uploadedAt: res.uploadedAt || nowIso()
+          });
+        }
+      }
+    } catch(err){
+      failed = list.length - added.length;
+      toast(err.message || '작업지시서를 올리지 못했어요', null, 4600);
+    }
+    state.saving--;
+    state.woBusy = false;
+
+    if (added.length){
+      var fresh = currentSite();
+      var list1 = fresh ? loadTasks(fresh.id).slice() : [];
+      var j = findTask(list1, taskId);
+      var cur = (j >= 0 && Array.isArray(list1[j].workOrders)) ? list1[j].workOrders.slice() : [];
+      var body = await mutate({ action: 'save-workorders', siteId: (fresh || site).id, taskId: taskId, workOrders: cur.concat(added).slice(0, MAX_WORK_ORDERS) }, null);
+      if (body){
+        state.editingTask = taskId;
+        render();
+        toast(added.length + '개 작업지시서를 첨부했어요' + (failed ? ' · ' + failed + '개 실패' : ''));
+      } else {
+        /* 목록 저장이 실패하면 올라간 파일만 남으므로 지운다. */
+        for (var d = 0; d < added.length; d++){
+          try { await apiDelete('/api/photo?kind=workorder&id=' + encodeURIComponent(added[d].id)); } catch(e){}
+        }
+      }
+      return;
+    }
+    render();
+  }
+
+  async function removeWorkOrder(taskId, fileId){
+    var site = currentSite();
+    if (!site || !state.canEdit || !fileId) return;
+    var tasks = loadTasks(site.id).slice();
+    var idx = findTask(tasks, taskId);
+    if (idx < 0) return;
+    var next = (Array.isArray(tasks[idx].workOrders) ? tasks[idx].workOrders : []).filter(function(w){ return w.id !== fileId; });
+    /* 목록에서 빠지면 서버가 Blob 파일까지 정리한다. */
+    var body = await mutate({ action: 'save-workorders', siteId: site.id, taskId: taskId, workOrders: next }, null);
+    if (!body) return;
+    state.editingTask = taskId;
+    render();
+    toast('작업지시서를 삭제했어요');
+  }
+
+  async function setWorkOrderPublic(taskId, on){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var tasks = loadTasks(site.id).slice();
+    var idx = findTask(tasks, taskId);
+    if (idx < 0) return;
+    var wos = Array.isArray(tasks[idx].workOrders) ? tasks[idx].workOrders : [];
+    var body = await mutate({ action: 'save-workorders', siteId: site.id, taskId: taskId, workOrders: wos, woPublic: !!on }, null);
+    if (!body) return;
+    state.editingTask = taskId;
+    render();
+    toast(on ? '고객 화면에 작업지시서를 공개했어요' : '고객 화면에서 작업지시서를 숨겼어요');
+  }
+
+  async function openFileDoc(kind, id, meta){
+    var headers = state.token ? { 'Authorization': 'Bearer ' + state.token } : {};
+    try {
+      toast(((meta && meta.name) || '파일') + ' 불러오는 중…', null, 8000);
+      var res = await fetch('/api/photo?kind=' + encodeURIComponent(kind) + '&id=' + encodeURIComponent(id), { headers: headers, cache: 'no-store' });
+      if (!res.ok) throw apiError(res.status === 401 ? '로그인이 만료됐어요. 다시 로그인해 주세요.' : '파일을 열지 못했어요');
+      showDocModal(Object.assign({ name: '파일' }, meta || {}), await res.blob());
+    } catch(err){
+      toast(err.message || '파일을 열지 못했어요');
+    }
+  }
+
+  /* ================= lightbox · 이미지별 태그 ================= */
   function openLightbox(taskId, index){
     var site = currentSite();
     if (!site) return;
     var list = loadTasks(site.id);
     var idx = findTask(list, taskId);
     if (idx < 0) return;
-    var photos = list[idx].photos || [];
+    var photos = (Array.isArray(list[idx].photos) ? list[idx].photos : []).slice();
     if (!photos.length) return;
     var at = Number(index) || 0;
-    state.lightbox = { photos: photos.slice(), index: Math.max(0, Math.min(at, photos.length - 1)) };
+    state.lightbox = { taskId: taskId, kind: 'photo', ids: photos, index: Math.max(0, Math.min(at, photos.length - 1)) };
     showLightbox();
   }
 
-  function showLightbox(){
+  function openWorkOrderViewer(taskId, fileId){
+    var site = currentSite();
+    if (!site) return;
+    var list = loadTasks(site.id);
+    var idx = findTask(list, taskId);
+    if (idx < 0) return;
+    var wos = Array.isArray(list[idx].workOrders) ? list[idx].workOrders : [];
+    var wo = null;
+    for (var i = 0; i < wos.length; i++) if (wos[i].id === fileId) wo = wos[i];
+    if (!wo) return;
+    if (wo.type === 'application/pdf'){ openFileDoc('workorder', wo.id, wo); return; }
+    var ids = [];
+    for (var k = 0; k < wos.length; k++) if (wos[k].type !== 'application/pdf') ids.push(wos[k].id);
+    if (!ids.length) ids = [wo.id];
+    var at = ids.indexOf(fileId);
+    state.lightbox = { taskId: taskId, kind: 'workorder', ids: ids, index: at < 0 ? 0 : at };
+    showLightbox();
+  }
+
+  function lbContext(){
     var lb = state.lightbox;
-    if (!lb) return;
+    if (!lb) return null;
+    var site = currentSite();
+    var tasks = site ? loadTasks(site.id) : [];
+    var idx = findTask(tasks, lb.taskId);
+    var task = idx >= 0 ? tasks[idx] : null;
+    var fileId = lb.ids[lb.index] || '';
+    var wo = null;
+    if (task && lb.kind === 'workorder'){
+      var wos = Array.isArray(task.workOrders) ? task.workOrders : [];
+      for (var i = 0; i < wos.length; i++) if (wos[i].id === fileId) wo = wos[i];
+    }
+    return { lb: lb, task: task, fileId: fileId, wo: wo };
+  }
+
+  function showLightbox(){
+    var ctx = lbContext();
+    if (!ctx) return;
+    var lb = ctx.lb;
     var el = document.getElementById('lightbox');
     var img = document.getElementById('lbImg');
+    if (!el || !img) return;
     var count = document.getElementById('lbCount');
     var prev = document.getElementById('lbPrev');
     var next = document.getElementById('lbNext');
-    if (!el || !img) return;
-    img.src = photoUrl(lb.photos[lb.index]);
-    if (count) count.textContent = (lb.index + 1) + ' / ' + lb.photos.length;
-    if (prev) prev.hidden = lb.photos.length < 2;
-    if (next) next.hidden = lb.photos.length < 2;
+    img.src = photoUrl(ctx.fileId);
+    img.alt = ((ctx.task && ctx.task.name) || '현장') + ' 사진';
+    if (count) count.textContent = (lb.index + 1) + ' / ' + lb.ids.length;
+    if (prev) prev.hidden = lb.ids.length < 2;
+    if (next) next.hidden = lb.ids.length < 2;
+    var kindEl = document.getElementById('lbKind');
+    if (kindEl) kindEl.textContent = lb.kind === 'workorder' ? '작업지시서' : '마감사진';
+    var titleEl = document.getElementById('lbTitle');
+    if (titleEl){
+      titleEl.textContent = lb.kind === 'workorder'
+        ? ((ctx.wo && ctx.wo.name) || '작업지시서')
+        : ((ctx.task && ctx.task.name) || '');
+    }
+    renderLbTags();
     el.hidden = false;
     document.body.classList.add('modal-open');
   }
 
+  function fmtTagTime(iso){
+    var d = new Date(iso || '');
+    if (isNaN(d.getTime())) return '';
+    var now = new Date();
+    var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    if (sameDay) return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    return pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
+  }
+
+  function renderLbTags(){
+    var ctx = lbContext();
+    if (!ctx) return;
+    var list = ctx.task ? tagsOf(ctx.task, ctx.fileId) : [];
+
+    var box = document.getElementById('lbTags');
+    if (box){
+      if (!list.length){
+        box.innerHTML = '<span class="lb-empty">' + (state.canEdit
+          ? '아직 태그가 없어요.'
+          : '아직 남긴 태그가 없어요. 확인한 느낌을 아래 버튼으로 남겨 주세요.') + '</span>';
+      } else {
+        box.innerHTML = list.map(function(tg){
+          var at = fmtTagTime(tg.at);
+          return '<span class="lb-tag"><i>' + esc(tg.text) + '</i><em>'
+            + esc(tg.by || '고객') + (at ? ' · ' + esc(at) : '') + '</em>'
+            + (state.canEdit
+                ? '<button type="button" class="x" data-act="tag-del" data-tag="' + esc(tg.id) + '" aria-label="태그 삭제">×</button>'
+                : '')
+            + '</span>';
+        }).join('');
+      }
+    }
+
+    var full = list.length >= MAX_TAGS;
+    var presets = document.getElementById('lbPresets');
+    if (presets){
+      presets.innerHTML = full ? '' : TAG_PRESETS.filter(function(p){
+        return !list.some(function(tg){ return tg.text === p; });
+      }).map(function(p){
+        return '<button type="button" data-act="tag-preset" data-text="' + esc(p) + '">+ ' + esc(p) + '</button>';
+      }).join('');
+    }
+    var form = document.getElementById('lbTagForm');
+    if (form) form.hidden = full;
+    var byInput = document.getElementById('lbTagBy');
+    if (byInput && !byInput.value){
+      try { byInput.value = localStorage.getItem(TAG_NAME_KEY) || ''; } catch(e){}
+    }
+  }
+
   function stepLightbox(dir){
     var lb = state.lightbox;
-    if (!lb || lb.photos.length < 2) return;
-    lb.index = (lb.index + dir + lb.photos.length) % lb.photos.length;
+    if (!lb || lb.ids.length < 2) return;
+    lb.index = (lb.index + dir + lb.ids.length) % lb.ids.length;
     showLightbox();
   }
 
@@ -1900,7 +2249,73 @@
     state.lightbox = null;
     var img = document.getElementById('lbImg');
     if (img) img.removeAttribute('src');
+    var input = document.getElementById('lbTagText');
+    if (input) input.value = '';
     if (isModalClosed()) document.body.classList.remove('modal-open');
+  }
+
+  async function addTag(text, by){
+    if (state.tagBusy) return;
+    var ctx = lbContext();
+    var site = currentSite();
+    if (!ctx || !site || !ctx.fileId) return;
+    var clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!clean){
+      var input0 = document.getElementById('lbTagText');
+      if (input0) input0.focus();
+      return;
+    }
+
+    state.tagBusy = true;
+    state.saving++;
+    renderSync();
+    var btn = document.getElementById('lbTagSubmit');
+    if (btn) btn.disabled = true;
+    try {
+      var payload = {
+        action: 'add-photo-tag', siteId: site.id, taskId: ctx.lb.taskId, fileId: ctx.fileId,
+        text: clean, by: String(by || '').replace(/\s+/g, ' ').trim().slice(0, 20)
+      };
+      if (state.token) payload.token = state.token;
+      var body = await apiPost(payload);
+      applyServerState(body);
+      render();
+      showLightbox();
+      var input = document.getElementById('lbTagText');
+      if (input) input.value = '';
+      try { if (payload.by) localStorage.setItem(TAG_NAME_KEY, payload.by); } catch(e){}
+      toast('태그를 남겼어요');
+    } catch(err){
+      toast(err.message || '태그를 남기지 못했어요', null, 3800);
+    }
+    state.tagBusy = false;
+    state.saving--;
+    var b2 = document.getElementById('lbTagSubmit');
+    if (b2) b2.disabled = false;
+    renderSync();
+  }
+
+  async function deleteTag(tagId){
+    if (!state.canEdit || state.tagBusy || !tagId) return;
+    var ctx = lbContext();
+    var site = currentSite();
+    if (!ctx || !site) return;
+    state.tagBusy = true;
+    state.saving++;
+    renderSync();
+    try {
+      var payload = { action: 'delete-photo-tag', siteId: site.id, taskId: ctx.lb.taskId, fileId: ctx.fileId, tagId: tagId };
+      var body = await apiPost(withToken(payload));
+      applyServerState(body);
+      render();
+      showLightbox();
+      toast('태그를 삭제했어요');
+    } catch(err){
+      toast(err.message || '태그를 삭제하지 못했어요');
+    }
+    state.tagBusy = false;
+    state.saving--;
+    renderSync();
   }
 
   /* ================= payments · contracts (관리자 전용) ================= */
@@ -2285,6 +2700,8 @@
     }
     var nameEl = document.getElementById('docName');
     if (nameEl) nameEl.textContent = doc.name || '계약서';
+    if (frame) frame.title = (doc.name || '파일') + ' 미리보기';
+    img.alt = (doc.name || '파일') + ' 미리보기';
     var open = document.getElementById('docOpen');
     if (open){ open.href = state.docUrls.main; open.hidden = isImg; }
     var save = document.getElementById('docSave');
@@ -2408,7 +2825,8 @@
 
     var task = {
       id: uid('t'), name: '새 공정', start: base, end: end,
-      assignee: '', memo: '', done: false, doneAt: null
+      assignee: '', memo: '', photos: [], workOrders: [], woPublic: true, tags: {},
+      done: false, doneAt: null
     };
     var next = loadTasks(site.id).slice();
     next.push(task);
@@ -2455,6 +2873,9 @@
       id: next[idx].id, name: name, start: start, end: end,
       assignee: assignee, memo: memo,
       photos: Array.isArray(next[idx].photos) ? next[idx].photos.slice() : [],
+      workOrders: Array.isArray(next[idx].workOrders) ? next[idx].workOrders.slice() : [],
+      woPublic: next[idx].woPublic !== false,
+      tags: (next[idx].tags && typeof next[idx].tags === 'object') ? next[idx].tags : {},
       done: !!next[idx].done, doneAt: next[idx].doneAt || null
     };
 
@@ -2865,6 +3286,11 @@
       case 'photo': openLightbox(id, el.getAttribute('data-index')); break;
       case 'photo-add': pickPhoto(id); break;
       case 'photo-remove': removePhoto(id, el.getAttribute('data-photo')); break;
+      case 'wo-open': openWorkOrderViewer(id, el.getAttribute('data-file')); break;
+      case 'wo-add': pickWorkOrder(id); break;
+      case 'wo-remove': removeWorkOrder(id, el.getAttribute('data-file')); break;
+      case 'tag-preset': addTag(el.getAttribute('data-text'), (document.getElementById('lbTagBy') || {}).value); break;
+      case 'tag-del': deleteTag(el.getAttribute('data-tag')); break;
       case 'lb-close': closeLightbox(); break;
       case 'lb-prev': stepLightbox(-1); break;
       case 'lb-next': stepLightbox(1); break;
@@ -2936,6 +3362,13 @@
     if (form.getAttribute('data-form') === 'lookup-site'){
       e.preventDefault();
       lookupSite(form);
+      return;
+    }
+    if (form.getAttribute('data-form') === 'tag'){
+      e.preventDefault();
+      var textEl = form.elements.text;
+      var byEl = form.elements.by;
+      addTag(textEl ? textEl.value : '', byEl ? byEl.value : '');
     }
   }
 
@@ -3013,6 +3446,40 @@
       if (e.target === lightbox) closeLightbox();
     });
 
+    /* 라이트박스: 탭하면 닫기, 좌우로 밀면 이전·다음 (사진마다 태그가 함께 바뀐다) */
+    var lbStage = document.getElementById('lbStage');
+    if (lbStage){
+      lbStage.addEventListener('click', function(){
+        if (Date.now() - (state.lbSwipeAt || 0) < 500) return;
+        closeLightbox();
+      });
+      lbStage.addEventListener('touchstart', function(e){
+        var t = e.touches && e.touches[0];
+        state.lbSwipe = t ? { x: t.clientX, y: t.clientY, moved: false } : null;
+      }, { passive: true });
+      lbStage.addEventListener('touchmove', function(e){
+        var s = state.lbSwipe;
+        var t = e.touches && e.touches[0];
+        if (!s || !t) return;
+        if (Math.abs(t.clientX - s.x) > 12) s.moved = true;
+      }, { passive: true });
+      lbStage.addEventListener('touchend', function(e){
+        var s = state.lbSwipe;
+        state.lbSwipe = null;
+        if (!s) return;
+        var t = (e.changedTouches && e.changedTouches[0]) || null;
+        if (!t) return;
+        var dx = t.clientX - s.x;
+        var dy = t.clientY - s.y;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3){
+          state.lbSwipeAt = Date.now();
+          stepLightbox(dx < 0 ? 1 : -1);
+          return;
+        }
+        if (!s.moved && Math.abs(dx) < 12 && Math.abs(dy) < 12) closeLightbox();
+      }, { passive: true });
+    }
+
     document.addEventListener('keydown', function(e){
       if (lightbox && !lightbox.hidden){
         if (e.key === 'Escape'){ closeLightbox(); return; }
@@ -3053,6 +3520,21 @@
     if (contractInput){
       contractInput.addEventListener('change', function(){ onContractPicked(contractInput); });
     }
+
+    var workOrderInput = document.getElementById('workOrderInput');
+    if (workOrderInput){
+      workOrderInput.addEventListener('change', function(){ onWorkOrderPicked(workOrderInput); });
+    }
+
+    /* 작업지시서 공개 토글 */
+    document.addEventListener('change', function(e){
+      var t = e.target;
+      if (!t || !t.getAttribute || t.getAttribute('data-act') !== 'wo-public') return;
+      var row = t.closest ? t.closest('.switchrow') : null;
+      var knob = row ? row.querySelector('.sw') : null;
+      if (knob) knob.className = 'sw' + (t.checked ? ' on' : '');
+      setWorkOrderPublic(t.getAttribute('data-id'), t.checked);
+    });
 
     /* ---- 정산 · 계약서 ---- */
     document.addEventListener('input', function(e){
