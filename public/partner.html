@@ -1051,6 +1051,7 @@
     .cal-labs{display:grid;gap:2px;width:100%;margin-top:3px}
     .cal-lab{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:650;color:var(--sub);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
     .cal-lab i{width:5px;height:5px;min-width:5px;border-radius:50%;background:var(--sc,var(--bronze))}
+    .cal-lab .cal-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .cal-lab.more{color:var(--faint);padding-left:9px}
     .cal-lab.more i{display:none}
     .cal-cn{font-size:9.5px;top:6px;right:6px}
@@ -3795,7 +3796,7 @@
     }
     var labs = '';
     for (var li = 0; li < Math.min(2, sites.length); li++){
-      labs += '<span class="cal-lab ' + calColorClass(sites[li]) + '"><i></i>' + esc(sites[li].name) + '</span>';
+      labs += '<span class="cal-lab ' + calColorClass(sites[li]) + '"><i></i><span class="cal-nm">' + esc(sites[li].name) + '</span></span>';
     }
     if (sites.length > 2) labs += '<span class="cal-lab more">+' + (sites.length - 2) + '곳</span>';
     return '<button type="button" class="' + cls + '" data-act="cal-day" data-date="' + dateStr + '"'
@@ -6978,7 +6979,7 @@
       + '<div class="fin-head"><b>💰 사업 전체 손익</b><span class="tag">관리자 전용</span>'
       +   '<span class="ac-status">' + state.sites.length + '개 현장 · 지출 ' + t.count + '건</span></div>'
       + '<div class="fin-grid">'
-      +   fstatHTML('rev', '총 계약매출', moneyText(t.revenue) + '<i>원</i>')
+      +   fstatHTML('rev', '총 매출', moneyText(t.revenue) + '<i>원</i>')
       +   fstatHTML('', '총 지출 (세전)', moneyText(t.spend) + '<i>원</i>')
       +   fstatHTML(t.profit >= 0 ? 'profit' : 'loss', '총 순이익', moneyText(t.profit) + '<i>원</i>')
       +   fstatHTML(t.margin >= 0 ? 'profit' : 'loss', '평균 마진율', pctText(t.margin))
