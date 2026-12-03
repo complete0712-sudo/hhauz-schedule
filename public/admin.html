@@ -31,6 +31,9 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/icon-192.png">
+<!-- 사진 위 글자용 Pretendard (없으면 시스템 산세리프로 자연 폴백) -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin>
 <style>
   :root{
     color-scheme: light;
@@ -527,81 +530,102 @@
   /* ---------- lightbox · 표시(그림·글자) ---------- */
   .lb-annot{position:fixed;z-index:1;display:none;pointer-events:none;border-radius:4px}
   .ann-sq{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:9px}
+  /* 라이트박스 위 버튼 — 애플 마크업 느낌의 다크 글래스 필 */
   .lb-drawcta{position:fixed;top:calc(12px + env(safe-area-inset-top, 0px));left:14px;z-index:3;
-    display:inline-flex;align-items:stretch;height:42px;padding:0;border-radius:999px;overflow:hidden;
-    border:2px solid #fff;background:linear-gradient(180deg,#FFC53D 0%,#FF9E1B 100%);
-    box-shadow:0 6px 18px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.55);
+    display:inline-flex;align-items:center;height:40px;padding:0 3px;border-radius:12px;
+    border:1px solid rgba(255,255,255,.18);background:rgba(20,20,22,.82);
+    -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+    box-shadow:0 6px 22px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07);
     -webkit-tap-highlight-color:transparent}
   .lb-drawcta[hidden]{display:none}
-  .lb-drawbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:100%;
-    padding:0 14px;border:0;background:transparent;color:#1A1203;
-    font-size:15px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;
-    -webkit-tap-highlight-color:transparent}
-  .lb-drawbtn b{font-size:16px;font-weight:900;letter-spacing:0}
-  .lb-drawbtn:active{background:rgba(0,0,0,.13)}
-  .lb-drawbtn-text{background:rgba(255,255,255,.36);padding:0 15px}
-  .lb-drawbtn-text:active{background:rgba(0,0,0,.15)}
-  .lb-drawcta-sep{width:1px;margin:8px 0;background:rgba(26,18,3,.3)}
+  .lb-drawbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;
+    padding:0 12px;border:0;border-radius:9px;background:transparent;color:#fff;
+    font-size:13.5px;font-weight:600;letter-spacing:-.01em;line-height:1;white-space:nowrap;
+    transition:background .16s ease;-webkit-tap-highlight-color:transparent}
+  .lb-drawbtn svg{width:15px;height:15px;flex:0 0 auto;opacity:.94}
+  .lb-drawbtn:active{background:rgba(255,255,255,.14)}
+  .lb-drawcta-sep{width:1px;height:18px;margin:0 1px;background:rgba(255,255,255,.16)}
   @media (max-width:360px){
-    .lb-drawcta{height:40px}
-    .lb-drawbtn{font-size:14px;padding:0 11px}
-    .lb-drawbtn-text{padding:0 12px}
+    .lb-drawcta{height:38px}
+    .lb-drawbtn{font-size:12.5px;gap:6px;padding:0 10px}
   }
-  .lb-draw{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;background:#0b0a08;color:#fff;
-    display:flex;flex-direction:column;--ld-accent:#CBA57A;
-    padding:calc(10px + env(safe-area-inset-top, 0px)) 0 calc(10px + env(safe-area-inset-bottom, 0px))}
+
+  .lb-draw{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;background:#08080a;color:#fff;
+    background-image:radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.055),transparent 60%);
+    display:flex;flex-direction:column;
+    padding:calc(12px + env(safe-area-inset-top, 0px)) 0 calc(6px + env(safe-area-inset-bottom, 0px))}
   .lb-draw[hidden]{display:none}
-  .ld-top{flex:0 0 auto;display:flex;align-items:baseline;gap:8px;min-width:0;padding:0 16px 8px}
-  .ld-top .k{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.1em;color:var(--ld-accent)}
-  .ld-top b{font-size:13px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .ld-top em{margin-left:auto;flex:0 0 auto;font-style:normal;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.62);white-space:nowrap}
+  .ld-top{flex:0 0 auto;display:flex;align-items:baseline;gap:8px;min-width:0;padding:0 18px 10px}
+  .ld-top .k{flex:0 0 auto;font-size:9.5px;font-weight:650;letter-spacing:.14em;color:rgba(255,255,255,.42)}
+  .ld-top b{font-size:13px;font-weight:600;letter-spacing:-.01em;color:rgba(255,255,255,.94);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ld-top em{margin-left:auto;flex:0 0 auto;font-style:normal;font-size:11px;font-weight:500;letter-spacing:-.01em;color:rgba(255,255,255,.42);white-space:nowrap}
   .ld-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;overflow:hidden}
   .ld-box{position:relative;flex:0 0 auto}
-  .ld-box img{display:block;width:100%;height:100%;object-fit:contain;border-radius:4px;
-    user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
-  .ld-inks{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:4px;
-    touch-action:none;cursor:crosshair;touch-action:none}
-  .ld-box.mode-text .ld-inks{cursor:text}
-  .ld-textedit{position:fixed;z-index:9;width:min(300px,calc(100vw - 24px));padding:8px;border-radius:14px;
-    background:#fff;color:#171410;display:grid;gap:7px;
-    box-shadow:0 12px 34px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35)}
+  .ld-box img{display:block;width:100%;height:100%;object-fit:contain;border-radius:6px;
+    user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none;
+    box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  .ld-inks{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:6px;
+    touch-action:none;cursor:crosshair;
+    -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  .ld-box.mode-text .ld-inks{cursor:default}
+  .ld-box.is-dragging .ld-inks{cursor:grabbing}
+
+  /* 글자 입력 — 같은 결의 다크 글래스 팝오버 */
+  .ld-textedit{position:fixed;z-index:9;width:min(320px,calc(100vw - 24px));padding:10px;border-radius:16px;
+    background:rgba(20,20,22,.92);color:#fff;display:grid;gap:8px;
+    border:1px solid rgba(255,255,255,.16);
+    -webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);
+    box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.07)}
   .ld-textedit[hidden]{display:none}
-  .ld-textedit input{width:100%;height:40px;padding:0 11px;border-radius:9px;border:1.5px solid #d8d2c8;background:#faf8f5;
-    color:#171410;font-size:16px;font-weight:750;outline:none;-webkit-appearance:none}
-  .ld-textedit input:focus{border-color:#E08A00;box-shadow:0 0 0 3px rgba(255,158,27,.28)}
+  .ld-textedit input{width:100%;height:42px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.07);color:#fff;font-size:16px;font-weight:500;letter-spacing:-.01em;outline:none;-webkit-appearance:none}
+  .ld-textedit input::placeholder{color:rgba(255,255,255,.38)}
+  .ld-textedit input:focus{border-color:rgba(255,255,255,.5);box-shadow:0 0 0 3px rgba(255,255,255,.1)}
   .ld-te-actions{display:flex;gap:6px;justify-content:flex-end}
-  .ld-te-actions button{height:34px;padding:0 14px;border-radius:9px;border:1px solid #ddd6ca;background:#f4f1ec;
-    color:#4a443c;font-size:13.5px;font-weight:800}
-  .ld-te-actions button.primary{background:#FF9E1B;border-color:transparent;color:#1A1203}
-  .ld-bar{flex:0 0 auto;width:100%;max-width:620px;margin:0 auto;padding:10px 16px 0;display:grid;gap:9px}
+  .ld-te-actions button{height:34px;padding:0 14px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:transparent;
+    color:rgba(255,255,255,.78);font-size:13px;font-weight:500;letter-spacing:-.01em}
+  .ld-te-actions button:active{background:rgba(255,255,255,.1)}
+  .ld-te-actions button.primary{background:#F5F5F7;border-color:transparent;color:#111113;font-weight:600}
+
+  /* 그림판 하단 독 */
+  .ld-bar{flex:0 0 auto;width:calc(100% - 20px);max-width:600px;margin:0 auto;padding:11px 11px 11px;display:grid;gap:9px;
+    border-radius:20px;border:1px solid rgba(255,255,255,.10);background:rgba(20,20,22,.86);
+    -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+    box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
   .ld-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .ld-modes{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-  .ld-modes .ld-tool{height:34px;padding:0 11px;font-size:13px}
-  .ld-modes .ld-tool b{font-size:13.5px;font-weight:900}
-  .ld-tool.danger{background:#E8453C;border-color:transparent;color:#fff;font-weight:800}
-  .ld-tool.danger:active:not(:disabled){background:#C93830}
-  .ld-lbl{font-size:11px;font-weight:800;color:rgba(255,255,255,.6)}
-  .ld-colors{display:flex;align-items:center;gap:8px}
-  .ld-sw{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.28);
-    background:var(--c,#FF3B30);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
-  .ld-sw.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.42)}
-  .ld-tool{height:32px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,.24);
-    background:rgba(255,255,255,.08);color:#fff;font-size:12.5px;font-weight:750;white-space:nowrap}
-  .ld-tool.on{background:var(--ld-accent);border-color:transparent;color:#171410}
-  .ld-tool:disabled{opacity:.36}
-  .ld-tool:active:not(:disabled){background:rgba(255,255,255,.2)}
-  .ld-widths{display:flex;align-items:center;gap:6px}
-  .ld-wd{width:40px;height:32px;padding:0;border-radius:9px;border:1px solid rgba(255,255,255,.24);
-    background:rgba(255,255,255,.08);display:grid;place-items:center}
-  .ld-wd i{display:block;width:20px;border-radius:99px;background:#fff}
-  .ld-wd.on{background:rgba(255,255,255,.92);border-color:transparent}
-  .ld-wd.on i{background:#171410}
-  .ld-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:2px}
-  .ld-btn{height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.1);
-    color:#fff;font-size:14px;font-weight:800}
-  .ld-btn.primary{background:var(--ld-accent);border-color:transparent;color:#171410}
-  .ld-btn:disabled{opacity:.45}
-  .ld-btn:active:not(:disabled){transform:scale(.99)}
+  .ld-modes{display:flex;align-items:center;gap:2px;flex:0 0 auto;padding:2px;border-radius:11px;
+    background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07)}
+  .ld-modes .ld-tool{height:30px;padding:0 10px;font-size:12.5px;border:0;background:transparent;border-radius:8px;
+    color:rgba(255,255,255,.7);gap:6px}
+  .ld-modes .ld-tool svg{width:14px;height:14px}
+  .ld-modes .ld-tool.on{background:#F2F2F4;color:#131316;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .ld-tool{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 10px;border-radius:8px;
+    border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.86);
+    font-size:12.5px;font-weight:500;letter-spacing:-.01em;white-space:nowrap}
+  .ld-tool svg{width:14px;height:14px;flex:0 0 auto;opacity:.9}
+  .ld-tool.on{background:#F2F2F4;border-color:transparent;color:#131316}
+  .ld-tool:disabled{opacity:.32}
+  .ld-tool:active:not(:disabled){background:rgba(255,255,255,.14)}
+  .ld-tool.danger{background:rgba(255,107,96,.10);border-color:rgba(255,107,96,.32);color:#FF7A70}
+  .ld-tool.danger:active:not(:disabled){background:rgba(255,107,96,.18)}
+  .ld-lbl{font-size:10.5px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.4)}
+  .ld-colors{display:flex;align-items:center;gap:7px;margin-left:auto}
+  .ld-sw{width:26px;height:26px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+    background:var(--c,#FF3B30);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);transition:box-shadow .16s ease}
+  .ld-sw.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.92),0 0 0 4px rgba(0,0,0,.28),inset 0 0 0 1px rgba(0,0,0,.2)}
+  .ld-widths{display:flex;align-items:center;gap:5px}
+  .ld-wd{width:38px;height:30px;padding:0;border-radius:8px;border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.05);display:grid;place-items:center}
+  .ld-wd i{display:block;width:18px;border-radius:99px;background:rgba(255,255,255,.9)}
+  .ld-wd.on{background:#F2F2F4;border-color:transparent}
+  .ld-wd.on i{background:#131316}
+  .ld-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:1px}
+  .ld-btn{height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);
+    color:#fff;font-size:14px;font-weight:500;letter-spacing:-.01em}
+  .ld-btn.primary{background:#F5F5F7;border-color:transparent;color:#111113;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .ld-btn.primary:active:not(:disabled){background:#E6E6E9}
+  .ld-btn:disabled{opacity:.4}
+  .ld-btn:active:not(:disabled){transform:scale(.995)}
   @media (min-width:900px){
     .lb-panel{padding-bottom:6px}
     .wos .wochip b{max-width:200px}
@@ -793,9 +817,13 @@
 
   <!-- 사진 위에 표시(그림·글자) 남기기 — 관리자와 현장 링크를 가진 고객 모두 -->
   <div class="lb-drawcta" id="lbDrawCta" hidden>
-    <button type="button" class="lb-drawbtn" id="lbDrawBtn" data-act="lb-draw" aria-label="사진 위에 그리기"><span aria-hidden="true">✏️</span> 그리기</button>
+    <button type="button" class="lb-drawbtn" id="lbDrawBtn" data-act="lb-draw" aria-label="사진 위에 그리기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.6 4.4a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L9 19l-4.6 1.1L5.5 15.5Z"/><path d="M13.8 6.2 17.8 10.2"/></svg>
+      그리기</button>
     <span class="lb-drawcta-sep" aria-hidden="true"></span>
-    <button type="button" class="lb-drawbtn lb-drawbtn-text" id="lbDrawTextBtn" data-act="lb-draw-text" aria-label="사진 위에 글자 넣기"><b aria-hidden="true">T</b> 텍스트</button>
+    <button type="button" class="lb-drawbtn" id="lbDrawTextBtn" data-act="lb-draw-text" aria-label="사진 위에 글자 넣기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 6.5V5h14v1.5"/><path d="M12 5v14"/><path d="M9 19h6"/></svg>
+      텍스트</button>
   </div>
   <div class="lb-draw" id="lbDraw" hidden role="dialog" aria-modal="true" aria-label="사진 위에 그리기">
     <div class="ld-top">
@@ -812,9 +840,15 @@
     <div class="ld-bar">
       <div class="ld-row">
         <div class="ld-modes" id="ldModes">
-          <button type="button" class="ld-tool on" id="ldPen" data-act="draw-pen" aria-pressed="true">✏️ 펜</button>
-          <button type="button" class="ld-tool" id="ldText" data-act="draw-text" aria-pressed="false"><b>T</b> 텍스트</button>
-          <button type="button" class="ld-tool" id="ldEraser" data-act="draw-eraser" aria-pressed="false">🧽 지우개</button>
+          <button type="button" class="ld-tool on" id="ldPen" data-act="draw-pen" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.6 4.4a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L9 19l-4.6 1.1L5.5 15.5Z"/><path d="M13.8 6.2 17.8 10.2"/></svg>
+            펜</button>
+          <button type="button" class="ld-tool" id="ldText" data-act="draw-text" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 6.5V5h14v1.5"/><path d="M12 5v14"/><path d="M9 19h6"/></svg>
+            텍스트</button>
+          <button type="button" class="ld-tool" id="ldEraser" data-act="draw-eraser" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 15.2 13.6 6.4a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8l-6.2 6.2H7.6Z"/><path d="m9.2 8.8 5.9 5.9"/><path d="M8.5 19.5H20"/></svg>
+            지우개</button>
         </div>
         <div class="ld-colors" id="ldColors">
           <button type="button" class="ld-sw on" data-act="draw-color" data-color="#FF3B30" style="--c:#FF3B30" aria-label="빨강" aria-pressed="true"></button>
@@ -831,9 +865,17 @@
           <button type="button" class="ld-wd on" data-act="draw-width" data-width="normal" aria-label="보통" aria-pressed="true"><i style="height:4px"></i></button>
           <button type="button" class="ld-wd" data-act="draw-width" data-width="thick" aria-label="굵게" aria-pressed="false"><i style="height:8px"></i></button>
         </div>
-        <button type="button" class="ld-tool" id="ldUndo" data-act="draw-undo" disabled>↶ 되돌리기</button>
-        <button type="button" class="ld-tool" id="ldClear" data-act="draw-clear" disabled>모두 지우기</button>
-        <button type="button" class="ld-tool danger" id="ldClearCustomer" data-act="draw-clear-customer" hidden>🗑 고객 표시 지우기</button>
+        <button type="button" class="ld-tool" id="ldUndo" data-act="draw-undo" aria-label="되돌리기" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h9.5a5 5 0 0 1 0 10H8"/><path d="m8 5-4 4 4 4"/></svg>
+        </button>
+        <button type="button" class="ld-tool" id="ldClear" data-act="draw-clear" aria-label="모두 지우기" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V5h5v2"/><path d="m6.5 7 1 12h9l1-12"/></svg>
+          <span>모두</span>
+        </button>
+        <button type="button" class="ld-tool danger" id="ldClearCustomer" data-act="draw-clear-customer" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V5h5v2"/><path d="m6.5 7 1 12h9l1-12"/></svg>
+          <span id="ldClearCustomerLbl">고객 표시</span>
+        </button>
       </div>
       <div class="ld-row ld-actions">
         <button type="button" class="ld-btn" data-act="draw-cancel">취소</button>
@@ -2539,7 +2581,10 @@
   var ANN_COLORS = ['#FF3B30', '#FFD60A', '#0A84FF', '#111111', '#FFFFFF'];
   var DRAW_WIDTHS = { thin: 0.004, normal: 0.009, thick: 0.018 };
   var TEXT_SIZES = { thin: 0.045, normal: 0.062, thick: 0.085 };
-  var ANN_FONT = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif';
+  /* 인테리어 스튜디오 마킹 느낌 — Pretendard(있으면) → 기기 산세리프 순으로 폴백. */
+  var ANN_FONT = '"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif';
+  var ANN_WEIGHT = 600;
+  var ANN_TRACK = -0.02;
   var ANN_MAX_ITEMS = 60;
   var ANN_MAX_POINTS = 400;
 
@@ -2713,6 +2758,13 @@
 
   function annFontPx(a, W){ return Math.max(7, (a.fs || TEXT_SIZES.normal) * W); }
 
+  function annFontSpec(fs){ return ANN_WEIGHT + ' ' + fs + 'px ' + ANN_FONT; }
+
+  /* 캔버스 자간 — 지원되는 브라우저에서만 조용히 적용(미지원이면 기본 자간). */
+  function annTrack(g, fs){
+    try { if ('letterSpacing' in g) g.letterSpacing = (fs * ANN_TRACK).toFixed(2) + 'px'; } catch(err){}
+  }
+
   function wrapAnnText(g, text, maxW){
     var lines = [];
     var paras = String(text || '').split(/\n/).slice(0, 4);
@@ -2745,7 +2797,8 @@
   function annTextBox(g, W, H, a){
     var fs = annFontPx(a, W);
     g.save();
-    g.font = '900 ' + fs + 'px ' + ANN_FONT;
+    g.font = annFontSpec(fs);
+    annTrack(g, fs);
     g.textBaseline = 'top';
     g.textAlign = 'left';
     var lines = wrapAnnText(g, a.text, W * 0.92);
@@ -2766,28 +2819,49 @@
     return (0.299 * r + 0.587 * g2 + 0.114 * b) > 150;
   }
 
+  /* 글자 — 두꺼운 검정 테두리 대신 부드러운 다층 그림자와 0.8px 안쪽 윤곽만.
+     흰·노랑 글자는 검은 그림자, 검정 글자는 흰 그림자로 어떤 사진 위에서도 읽힌다. */
+  function annTextShadow(color){
+    var c = String(color || '').toUpperCase();
+    if (c === '#111111' || c === '#000000') return 'rgba(255,255,255,.55)';
+    return 'rgba(0,0,0,.52)';
+  }
+
   function paintAnnText(g, W, H, a){
     var box = annTextBox(g, W, H, a);
     if (!box.lines.length) return;
     var light = isLightColor(a.color);
+    var halo = annTextShadow(a.color);
+    var i, ly;
     g.save();
-    g.font = '900 ' + box.fs + 'px ' + ANN_FONT;
+    g.font = annFontSpec(box.fs);
+    annTrack(g, box.fs);
     g.textBaseline = 'top';
     g.textAlign = 'left';
     g.lineJoin = 'round';
-    g.miterLimit = 2;
-    g.strokeStyle = light ? 'rgba(0,0,0,.72)' : 'rgba(255,255,255,.92)';
-    g.lineWidth = Math.max(2, box.fs * 0.17);
     g.fillStyle = a.color || '#FF3B30';
-    g.shadowColor = 'rgba(0,0,0,.5)';
-    g.shadowBlur = box.fs * 0.22;
-    g.shadowOffsetY = box.fs * 0.05;
-    for (var i = 0; i < box.lines.length; i++){
-      var ly = box.y + i * box.lh;
-      g.strokeText(box.lines[i], box.x, ly);
-      g.shadowColor = 'transparent';
-      g.shadowBlur = 0;
-      g.fillText(box.lines[i], box.x, ly);
+    /* 1) 넓고 옅은 그림자 */
+    g.shadowColor = halo;
+    g.shadowBlur = box.fs * 0.95;
+    g.shadowOffsetY = box.fs * 0.06;
+    for (i = 0; i < box.lines.length; i++) g.fillText(box.lines[i], box.x, box.y + i * box.lh);
+    /* 2) 가깝고 진한 그림자 */
+    g.shadowBlur = box.fs * 0.32;
+    g.shadowOffsetY = box.fs * 0.02;
+    for (i = 0; i < box.lines.length; i++) g.fillText(box.lines[i], box.x, box.y + i * box.lh);
+    /* 3) 선명한 글자 본체 */
+    g.shadowColor = 'transparent';
+    g.shadowBlur = 0;
+    g.shadowOffsetY = 0;
+    for (i = 0; i < box.lines.length; i++) g.fillText(box.lines[i], box.x, box.y + i * box.lh);
+    /* 4) 0.8px 남짓의 절제된 윤곽 — 밝은 글자에만 */
+    if (light){
+      g.lineWidth = Math.max(0.8, box.fs * 0.013);
+      g.strokeStyle = 'rgba(0,0,0,.20)';
+      for (i = 0; i < box.lines.length; i++){
+        ly = box.y + i * box.lh;
+        g.strokeText(box.lines[i], box.x, ly);
+      }
     }
     g.restore();
   }
@@ -2810,6 +2884,7 @@
     g.clearRect(0, 0, cv.width, cv.height);
     paintAnnList(g, cv.width, cv.height, d.base);
     paintAnnList(g, cv.width, cv.height, d.items);
+    if (d.drag && d.drag.ann) paintTextFocus(g, cv.width, cv.height, d.drag.ann);
   }
 
   /* ---------- 입력 ---------- */
@@ -2860,6 +2935,141 @@
     return null;
   }
 
+  /* 글자만 골라 내는 히트 — 글자 모드에서 글자를 잡아 끌면 옮겨진다. */
+  function annTextHit(list, p, W, H, g){
+    if (!list || !list.length) return null;
+    var px = p.x * W, py = p.y * H;
+    var pad = Math.max(7, W * 0.012);
+    for (var i = list.length - 1; i >= 0; i--){
+      var a = list[i];
+      if (!a || a.type !== 'text') continue;
+      var box = annTextBox(g, W, H, a);
+      if (!box.lines.length) continue;
+      var hgt = box.lines.length * box.lh;
+      if (px >= box.x - pad && px <= box.x + box.w + pad && py >= box.y - pad && py <= box.y + hgt + pad) return a;
+    }
+    return null;
+  }
+
+  /* 글자 주변의 얇은 점선 포커스 박스 + 모서리 점. */
+  function paintTextFocus(g, W, H, a){
+    var box = annTextBox(g, W, H, a);
+    if (!box.lines.length) return;
+    var cv = inkCanvas();
+    var dpr = (cv && cv.clientWidth) ? (cv.width / cv.clientWidth) : 1;
+    var pad = Math.max(6, W * 0.009);
+    var x = box.x - pad, y = box.y - pad;
+    var w = box.w + pad * 2, h = box.lines.length * box.lh + pad * 2;
+    g.save();
+    g.lineWidth = Math.max(1, 1 * dpr);
+    g.setLineDash([4 * dpr, 3 * dpr]);
+    g.strokeStyle = 'rgba(255,255,255,.88)';
+    g.shadowColor = 'rgba(0,0,0,.5)';
+    g.shadowBlur = 3 * dpr;
+    g.strokeRect(x, y, w, h);
+    g.setLineDash([]);
+    g.shadowBlur = 0;
+    g.fillStyle = 'rgba(255,255,255,.96)';
+    var r = 1.9 * dpr;
+    var pts = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]];
+    for (var i = 0; i < pts.length; i++){
+      g.beginPath();
+      g.arc(pts[i][0], pts[i][1], r, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+  }
+
+  function startTextDrag(a, isBase, p, e, cv){
+    var d = state.draw;
+    if (!d) return;
+    if (isBase && !state.canEdit){
+      toast('이미 저장된 글자는 관리자만 옮길 수 있어요');
+      return;
+    }
+    var g = cv.getContext('2d');
+    var W = cv.width, H = cv.height;
+    var box = annTextBox(g, W, H, a);
+    /* 화면에 보이던(경계 안으로 보정된) 자리에서 그대로 잡히게 기준을 맞춘다. */
+    a.x = annRound(box.x / W, 4);
+    a.y = annRound(box.y / H, 4);
+    d.pointer = pointerId(e);
+    d.drag = {
+      ann: a, base: !!isBase, moved: false,
+      sx: p.x * W, sy: p.y * H,
+      ax: a.x, ay: a.y, ox: a.x, oy: a.y,
+      bw: Math.max(1, box.w), bh: Math.max(1, box.lines.length * box.lh)
+    };
+    try { if (cv.setPointerCapture && e.pointerId != null) cv.setPointerCapture(e.pointerId); } catch(err){}
+    var boxEl = drawEl('ldBox');
+    if (boxEl) boxEl.classList.add('is-dragging');
+    redrawInk();
+    syncDrawUI();
+  }
+
+  function dragText(p, cv){
+    var d = state.draw;
+    var dr = d && d.drag;
+    if (!dr || !cv) return false;
+    var W = cv.width, H = cv.height;
+    var dx = p.x * W - dr.sx, dy = p.y * H - dr.sy;
+    var maxX = Math.max(0, (W - dr.bw) / W);
+    var maxY = Math.max(0, (H - dr.bh) / H);
+    var nx = Math.max(0, Math.min(dr.ax + dx / W, maxX));
+    var ny = Math.max(0, Math.min(dr.ay + dy / H, maxY));
+    dr.ann.x = annRound(nx, 4);
+    dr.ann.y = annRound(ny, 4);
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dr.moved = true;
+    redrawInk();
+    return true;
+  }
+
+  async function endTextDrag(){
+    var d = state.draw;
+    var dr = d && d.drag;
+    if (!dr) return false;
+    d.drag = null;
+    d.pointer = null;
+    var boxEl = drawEl('ldBox');
+    if (boxEl) boxEl.classList.remove('is-dragging');
+    redrawInk();
+    syncDrawUI();
+    if (dr.base && dr.moved) await persistMovedText(dr.ann, dr.ox, dr.oy);
+    return true;
+  }
+
+  /* 관리자가 저장된 글자를 옮겼을 때 — 새 좌표만 서버에 남긴다. */
+  async function persistMovedText(ann, ox, oy){
+    var d = state.draw;
+    if (!d || !state.canEdit) return;
+    d.busy = true;
+    state.saving++;
+    renderSync();
+    syncDrawUI();
+    try {
+      var body = await apiPost(withToken({
+        action: 'move-photo-annotation',
+        siteId: d.siteId, taskId: d.taskId, fileId: d.fileId,
+        annotationId: ann.id, x: ann.x, y: ann.y
+      }));
+      applyServerState(body);
+      var list = loadTasks(d.siteId);
+      var idx = findTask(list, d.taskId);
+      d.base = idx >= 0 ? annotationsOf(list[idx], d.fileId).slice() : [];
+      redrawInk();
+      toast('글자 위치를 저장했어요');
+    } catch(err){
+      ann.x = ox;
+      ann.y = oy;
+      redrawInk();
+      toast((err && err.message) || '글자 위치를 저장하지 못했어요', 'err', 4200);
+    }
+    d.busy = false;
+    state.saving--;
+    renderSync();
+    syncDrawUI();
+  }
+
   function drawStart(e){
     var d = state.draw, cv = inkCanvas();
     if (!d || d.busy || !cv || d.editing) return;
@@ -2869,7 +3079,15 @@
     var p = drawPoint(e, cv);
     if (!p) return;
 
-    if (d.mode === 'text'){ openTextEditor(p, e); return; }
+    if (d.mode === 'text'){
+      var hitG = cv.getContext('2d');
+      var own = annTextHit(d.items, p, cv.width, cv.height, hitG);
+      if (own){ startTextDrag(own, false, p, e, cv); return; }
+      var saved = annTextHit(d.base, p, cv.width, cv.height, hitG);
+      if (saved){ startTextDrag(saved, true, p, e, cv); return; }
+      openTextEditor(p, e);
+      return;
+    }
     if (d.mode === 'erase'){ eraseAt(p, cv); return; }
 
     d.pointer = pointerId(e);
@@ -2891,6 +3109,11 @@
     if (!d || !cv || d.pointer == null || d.editing) return;
     if (pointerId(e) !== d.pointer) return;
     if (e.preventDefault) e.preventDefault();
+    if (d.drag){
+      var dp = drawPoint(e, cv);
+      if (dp) dragText(dp, cv);
+      return;
+    }
     var item = d.items[d.items.length - 1];
     if (!item || item.type !== 'stroke') return;
     var n = item.pts.length / 2;
@@ -2907,6 +3130,7 @@
     var d = state.draw;
     if (!d) return;
     if (e && e.pointerId != null && d.pointer != null && e.pointerId !== d.pointer) return;
+    if (d.drag){ endTextDrag(); return; }
     if (d.pointer == null) return;
     d.pointer = null;
     redrawInk();
@@ -2931,6 +3155,7 @@
   function setDrawMode(mode){
     var d = state.draw;
     if (!d) return;
+    if (d.drag) return;
     if (d.editing) cancelText();
     d.mode = (mode === 'text' || mode === 'erase') ? mode : 'pen';
     syncDrawUI();
@@ -3002,7 +3227,7 @@
       toast('이 사진에는 표시를 ' + ANN_MAX_ITEMS + '개까지 남길 수 있어요', 'err', 3600);
       return;
     }
-    d.items.push({
+    var item = {
       id: annNewId(),
       type: 'text',
       text: text,
@@ -3010,9 +3235,23 @@
       y: annRound(at.y, 4),
       color: d.color,
       fs: TEXT_SIZES[d.width] || TEXT_SIZES.normal
-    });
+    };
+    d.items.push(item);
+    clampTextToBounds(item);
     redrawInk();
     syncDrawUI();
+    toast('글자를 끌어서 원하는 위치로 옮길 수 있어요');
+  }
+
+  /* 글자가 사진 밖으로 나가지 않게 정규화 좌표를 경계 안으로 보정. */
+  function clampTextToBounds(a){
+    var cv = inkCanvas();
+    if (!a || !cv || !cv.width) return;
+    var g = cv.getContext('2d');
+    var box = annTextBox(g, cv.width, cv.height, a);
+    if (!box.lines.length) return;
+    a.x = annRound(box.x / cv.width, 4);
+    a.y = annRound(box.y / cv.height, 4);
   }
 
   /* ---------- 지우개(획·글자 단위) ---------- */
@@ -3208,12 +3447,15 @@
       var cn = 0;
       for (var k = 0; k < d.base.length; k++) if (d.base[k].by === '고객') cn++;
       del.hidden = !(state.canEdit && cn > 0 && !d.busy);
-      del.textContent = '🗑 고객 표시 ' + cn + '개 지우기';
+      var delLbl = drawEl('ldClearCustomerLbl');
+      if (delLbl) delLbl.textContent = '고객 표시 ' + cn + '개';
+      del.setAttribute('aria-label', '고객이 남긴 표시 ' + cn + '개 지우기');
     }
     var cnt = drawEl('ldCount');
     if (cnt){
-      if (any) cnt.textContent = d.items.length + '개 · ' + (d.mode === 'text' ? '글자' : (d.mode === 'erase' ? '지우개' : '펜'));
-      else if (d.mode === 'text') cnt.textContent = '사진을 탭해 글자 넣기';
+      if (d.drag) cnt.textContent = '옮기는 중 · ' + Math.round(d.drag.ann.x * 100) + '%, ' + Math.round(d.drag.ann.y * 100) + '%';
+      else if (any) cnt.textContent = d.items.length + '개 · ' + (d.mode === 'text' ? '글자' : (d.mode === 'erase' ? '지우개' : '펜'));
+      else if (d.mode === 'text') cnt.textContent = '빈 곳은 새 글자 · 글자를 끌면 이동';
       else if (d.mode === 'erase') cnt.textContent = '지울 표시를 탭하세요';
       else cnt.textContent = d.base.length ? ('저장된 표시 ' + d.base.length + '개') : '손가락으로 표시';
     }
@@ -4726,6 +4968,19 @@
       var mq = window.matchMedia('(display-mode: standalone)');
       if (mq && mq.addEventListener) mq.addEventListener('change', function(){ renderNotice(); });
     } catch(e){}
+
+    /* 사진 위 글자 폰트(Pretendard)가 늦게 도착해도 벡터 표시를 다시 그려 준다. */
+    if (document.fonts){
+      var repaintAnn = function(){
+        if (state.draw) redrawInk();
+        if (state.lightbox) layoutLightboxAnnot();
+        decorateThumbAnnots();
+      };
+      if (document.fonts.load){
+        document.fonts.load(ANN_WEIGHT + ' 20px "Pretendard Variable", Pretendard', '가나다라마바사아 ABC 123').then(repaintAnn).catch(function(){});
+      }
+      if (document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(repaintAnn).catch(function(){});
+    }
 
     render();
     loadInitial();

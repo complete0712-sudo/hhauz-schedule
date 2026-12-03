@@ -542,6 +542,45 @@ async function deleteAnnotationsFromState(siteId, taskId, fileId, annotationId, 
   return last;
 }
 
+/*
+ * 글자 표시 하나의 위치만 옮긴다 — 관리자가 사진에서 글자를 끌어 재배치한 경우.
+ * 획·다른 글자는 그대로 두고 x·y만 갱신하며, 쓴 뒤 다시 읽어 좌표가 남았는지 확인한다.
+ */
+async function moveAnnotationInState(siteId, taskId, fileId, annotationId, x, y) {
+  let last = null;
+  for (let attempt = 0; attempt < ANN_WRITE_TRIES; attempt++) {
+    const doc = await readDoc();
+    const site = findSite(doc, siteId);
+    if (!site) return { status: 404, error: '현장을 찾지 못했습니다.' };
+    const task = (site.tasks || []).find((t) => t.id === taskId) || null;
+    if (!task) return { status: 404, error: '공정을 찾지 못했습니다.' };
+    const cur = annotationsForTask(task, fileId);
+    const idx = cur.findIndex((a) => a.id === annotationId);
+    if (idx < 0) return { status: 404, error: '옮길 글자를 찾지 못했습니다.' };
+    if (cur[idx].type !== 'text') return { status: 400, error: '글자만 위치를 옮길 수 있습니다.' };
+    const nx = annNum(x, 0, 1);
+    const ny = annNum(y, 0, 1);
+    if (nx === null || ny === null) return { status: 400, error: '위치 정보가 올바르지 않습니다.' };
+    const rx = annRound(nx, 4);
+    const ry = annRound(ny, 4);
+    const next = cur.slice();
+    next[idx] = Object.assign({}, cur[idx], { x: rx, y: ry });
+    const map = (task.annotations && typeof task.annotations === 'object' && !Array.isArray(task.annotations)) ? task.annotations : {};
+    map[fileId] = next;
+    task.annotations = map;
+    site.updatedAt = nowIso();
+    await writeDoc(doc);
+    await sleep(150);
+    const check = await readDoc();
+    const ct = ((findSite(check, siteId) || {}).tasks || []).find((t) => t.id === taskId) || null;
+    const now = annotationsForTask(ct, fileId);
+    last = { status: 200, doc: check, list: now, moved: 1 };
+    const got = now.find((a) => a.id === annotationId);
+    if (got && got.x === rx && got.y === ry) return last;
+  }
+  return last;
+}
+
 function buildTasks(start, end) {
   const span = (start && end) ? Math.max(0, daysBetween(start, end)) : 0;
   const days = span + 1;
@@ -1111,6 +1150,28 @@ export default async function handler(req, res) {
     out.fileId = fileId;
     out.annotations = result.list || [];
     out.removed = result.removed;
+    return send(res, 200, out);
+  }
+
+  /* 관리자만: 저장된 글자 표시의 위치를 옮긴다(사진에서 끌어 재배치). */
+  if (action === 'move-photo-annotation') {
+    const siteId = cleanId(body.siteId);
+    const site = findSite(doc, siteId);
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    const taskId = cleanId(body.taskId);
+    const task = (site.tasks || []).find((t) => t.id === taskId) || null;
+    if (!task) return send(res, 404, { ok: false, error: '공정을 찾지 못했습니다.' });
+    const fileId = cleanPhotoId(body.fileId);
+    const known = (task.photos || []).indexOf(fileId) >= 0 || (task.workOrders || []).some((w) => w.id === fileId);
+    if (!known) return send(res, 400, { ok: false, error: '이 현장의 이미지가 아닙니다.' });
+    const annotationId = cleanId(body.annotationId);
+    if (!annotationId) return send(res, 400, { ok: false, error: '옮길 표시 정보가 올바르지 않습니다.' });
+    const result = await moveAnnotationInState(siteId, taskId, fileId, annotationId, body.x, body.y);
+    if (result.status !== 200) return send(res, result.status, { ok: false, error: result.error });
+    const out = publicDoc(result.doc, pin, true, null);
+    out.fileId = fileId;
+    out.annotations = result.list || [];
+    out.moved = result.moved || 0;
     return send(res, 200, out);
   }
 
