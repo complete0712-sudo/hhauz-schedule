@@ -1106,7 +1106,9 @@
   }
 
   function fetchState(){
-    return PARTNER_MODE ? apiGetPartner() : apiGet();
+    if (!PARTNER_MODE) return apiGet();
+    if (!PARTNER) return Promise.reject(apiError('링크에 현장 정보가 없습니다. 담당자에게 시공자용 링크를 다시 받아 주세요.', 'forbidden'));
+    return apiGetPartner();
   }
 
   async function apiPost(payload, url){
@@ -1383,7 +1385,9 @@
     } catch(e){}
     return null;
   })();
-  var PARTNER_MODE = !!PARTNER;
+  /* /partner 로 왔는데 링크 파라미터가 빠진 경우도 시공자용 화면으로 보고 안내한다. */
+  var PARTNER_PATH = location.pathname.replace(/\/+$/, '') === '/partner';
+  var PARTNER_MODE = !!PARTNER || PARTNER_PATH;
   var INSTALL_DISMISS_KEY = 'hhauz:install-hint-off';
   var EXT_TRIED_KEY = 'hhauz:ext-tried';
   var deferredPrompt = null;
@@ -5047,7 +5051,7 @@
     state.filter = ['all', 'left', 'done'].indexOf(savedFilter) >= 0 ? savedFilter : 'all';
 
     if (PARTNER_MODE){
-      state.currentId = PARTNER.site;
+      state.currentId = PARTNER ? PARTNER.site : null;
       state.canEdit = false;
       document.body.classList.add('partner-mode');
       var ttl = document.querySelector('.brandline .title');
