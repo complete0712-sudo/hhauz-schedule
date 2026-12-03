@@ -282,6 +282,10 @@
   .as-thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .as-thumb button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(20,18,15,.72);color:#fff;font-size:12px;line-height:1;display:grid;place-items:center;padding:0}
   .as-prog{font-size:11.5px;color:var(--faint);margin-top:6px}
+  /* 접수된 하자 재수정 — 카드 안에서 바로 고친다 */
+  .as-acts-row{display:flex;justify-content:flex-end;margin-top:8px}
+  .asitem.as-edit{border:1.5px solid var(--bronze);background:var(--card)}
+  .as-edit-title{font-size:13px;font-weight:850;color:var(--bronze-ink);letter-spacing:-.01em}
   /* 하자 카드 머리 — 위치·공정·입주·희망일정·연락처 칩 */
   .as-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:6px}
   .as-tag{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px;border-radius:999px;background:var(--bg-2);color:var(--sub);font-size:11px;font-weight:750;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -588,6 +592,13 @@
   .storage b{color:var(--sub);font-weight:800}
   .storage .sep{opacity:.4}
   .storage .cnt{font-variant-numeric:tabular-nums}
+  /* 무료 저장소(250MB) 사용량 */
+  .storage .usage{font-variant-numeric:tabular-nums;font-weight:800;color:var(--sub)}
+  .storage .usage.warn{color:#B26A00}
+  .storage .usage.hot{color:#C2372B}
+  .usage-warn{margin-top:6px;padding:7px 10px;border-radius:9px;font-size:11.5px;font-weight:750;line-height:1.45;
+    background:#FFF4E0;color:#7A4A00;border:1px solid #F0C77A}
+  .usage-warn.hot{background:#FDECEA;color:#8C2318;border-color:#E9A79F}
   .zipbar{height:8px;border-radius:99px;background:var(--bg-2);overflow:hidden;margin:13px 0 9px}
   .zipbar span{display:block;height:100%;border-radius:99px;background:var(--bronze);transition:width .25s ease}
   .zipnote{font-size:12px;line-height:1.6;color:var(--sub)}
@@ -1923,9 +1934,11 @@
     orderBusy: false, orderDirty: false, orderManual: false, siteFilter: 'all',
     quickDel: null, partnerTask: null, photoTask: null, taskDrag: null, suppressTaskClick: false, pdfBusy: false,
     calMonth: null, calSel: null, calView: 'month', calSite: 'all', calZoom: false,
-    inlineField: null,
+    inlineField: null, inlineDraft: null,
     sign: null,
     asForm: false, asFiles: [], asBusy: false, asDoneTarget: null, asDoneBusy: false, confirmDelAs: null,
+    asEdit: null, asEditDraft: {}, asEditPhotos: [],
+    storage: null,
     asDraft: {}, asFocus: null,
     draw: null
   };
@@ -2225,6 +2238,14 @@
     state.sites = sites;
     state.tasks = map;
     state.updatedAt = body.updatedAt || nowIso();
+    /* 관리자 응답에 실려 오는 저장소 사용량(250MB 무료 한도) */
+    if (body.storage && typeof body.storage === 'object' && body.storage.limit > 0){
+      state.storage = {
+        bytes: Math.max(0, Number(body.storage.bytes) || 0),
+        limit: Number(body.storage.limit) || 0,
+        percent: Math.max(0, Number(body.storage.percent) || 0)
+      };
+    }
     if (typeof body.pinIsDefault === 'boolean') state.pinIsDefault = body.pinIsDefault;
     if (typeof body.pinConfigured === 'boolean') state.pinConfigured = body.pinConfigured;
     if (!state.currentId || !map.hasOwnProperty(state.currentId)) {
@@ -2269,6 +2290,17 @@
 
   function refreshNow(manual){
     if (state.saving > 0) return Promise.resolve(false);
+    /* 공통정보를 항목별로 고치는 중에는 새로고침으로 화면을 다시 그리지 않는다.
+       (주소 검색에서 고른 값이 서버의 옛 값으로 되돌아가던 원인) */
+    if (state.inlineField){
+      if (manual) toast('공통정보를 수정하는 중이라 새로고침을 잠시 미뤘어요');
+      return Promise.resolve(false);
+    }
+    /* 하자 접수를 수정하는 중에도 화면을 다시 그리지 않는다. */
+    if (state.asEdit){
+      if (manual) toast('하자 접수를 수정하는 중이라 새로고침을 잠시 미뤘어요');
+      return Promise.resolve(false);
+    }
     if (state.payEditing) {
       if (manual) toast('정산 입력 중이라 새로고침을 잠시 미뤘어요');
       return Promise.resolve(false);
@@ -2311,6 +2343,8 @@
       if (state.finEdit) return;
       if (state.editingTask || state.loginOpen || !isModalClosed()) return;
       if (state.asForm && asDraftDirty()) return;
+      if (state.inlineField) return;
+      if (state.asEdit) return;
       refreshNow(false);
     }, AUTO_REFRESH_MS);
   }
@@ -3423,6 +3457,37 @@
     return String((site && site.managerName) || '').trim();
   }
 
+  /* ===== 공통정보 항목별 수정 폼 — 입력값을 state.inlineDraft 에 살려 둔다 =====
+     주소 검색(카카오 우편번호)으로 넣은 값이나 직접 고치던 값이, 폴링·포커스로 화면이 다시 그려져도
+     서버의 옛 값으로 되돌아가지 않게 입력할 때마다 초안에 적어 두고 그릴 때 초안으로 채운다. */
+  function inlineDraftSet(el){
+    if (!el || !el.closest) return;
+    var f = el.closest('form[data-form="site-field"]');
+    if (!f) return;
+    var field = f.getAttribute('data-field');
+    if (!field) return;
+    var site = currentSite();
+    var d = { field: field, siteId: site ? site.id : '' };
+    if (field === 'manager'){
+      d.managerName = f.elements.managerName ? String(f.elements.managerName.value == null ? '' : f.elements.managerName.value) : '';
+      d.managerTitle = f.elements.managerTitle ? String(f.elements.managerTitle.value == null ? '' : f.elements.managerTitle.value) : '';
+      d.managerPhone = f.elements.managerPhone ? String(f.elements.managerPhone.value == null ? '' : f.elements.managerPhone.value) : '';
+    } else if (f.elements.value){
+      d.value = String(f.elements.value.value == null ? '' : f.elements.value.value);
+    } else {
+      return;
+    }
+    state.inlineDraft = d;
+  }
+  function inlineDraftClear(){ state.inlineDraft = null; }
+  /* 지금 열려 있는 폼의 초안 — 다른 현장·다른 항목의 초안은 쓰지 않는다. */
+  function inlineDraftFor(field, site){
+    var d = state.inlineDraft;
+    if (!d || !d.field || d.field !== field) return null;
+    if (d.siteId && site && d.siteId !== site.id) return null;
+    return d;
+  }
+
   function siteInfoHTML(site){
     if (!site) return '';
     /* 관리자만 주소·공동현관·세대현관을 항목별로 바로 고칠 수 있다(고객·시공자 화면은 보기 전용 그대로). */
@@ -3431,8 +3496,10 @@
     var rows = [];
 
     var editForm = function(field, value, placeholder, search){
+      var d = inlineDraftFor(field, site);
+      var shown = (d && d.value != null) ? String(d.value) : value;
       return '<form class="si-form" data-form="site-field" data-field="' + field + '" novalidate>'
-        + '<div class="si-in"><input name="value" maxlength="' + (field === 'address' ? 120 : 24) + '" value="' + esc(value) + '"'
+        + '<div class="si-in"><input name="value" maxlength="' + (field === 'address' ? 120 : 24) + '" value="' + esc(shown) + '"'
         +   ' placeholder="' + esc(placeholder) + '" autocomplete="off">'
         +   (search ? '<button type="button" class="si-mini" data-act="addr-search">주소 검색</button>' : '')
         + '</div>'
@@ -3454,12 +3521,16 @@
     };
     /* 담당자 — 이름·직책·연락처를 한 번에 고친다. */
     var managerEditForm = function(){
+      var dm = inlineDraftFor('manager', site) || {};
+      var mName = dm.managerName != null ? dm.managerName : (site.managerName || '');
+      var mTitle = dm.managerTitle != null ? dm.managerTitle : (site.managerTitle || '');
+      var mPhone = dm.managerPhone != null ? dm.managerPhone : (site.managerPhone || '');
       return '<form class="si-form si-form-mgr" data-form="site-field" data-field="manager" novalidate>'
         + '<div class="two">'
-        +   '<div class="si-in"><input name="managerName" maxlength="20" value="' + esc(site.managerName || '') + '" placeholder="이름 · 예: 김강민" autocomplete="off"></div>'
-        +   '<div class="si-in"><input name="managerTitle" maxlength="20" value="' + esc(site.managerTitle || '') + '" placeholder="직책 · 예: 대표" autocomplete="off"></div>'
+        +   '<div class="si-in"><input name="managerName" maxlength="20" value="' + esc(mName) + '" placeholder="이름 · 예: 김강민" autocomplete="off"></div>'
+        +   '<div class="si-in"><input name="managerTitle" maxlength="20" value="' + esc(mTitle) + '" placeholder="직책 · 예: 대표" autocomplete="off"></div>'
         + '</div>'
-        + '<div class="si-in"><input name="managerPhone" type="tel" inputmode="tel" maxlength="30" value="' + esc(site.managerPhone || '') + '" placeholder="연락처 · 010-1212-3434" autocomplete="off"></div>'
+        + '<div class="si-in"><input name="managerPhone" type="tel" inputmode="tel" maxlength="30" value="' + esc(mPhone) + '" placeholder="연락처 · 010-1212-3434" autocomplete="off"></div>'
         + '<div class="si-acts"><button type="submit" class="si-save">저장</button>'
         +   '<button type="button" class="si-cancel" data-act="inline-cancel">취소</button></div>'
         + '</form>';
@@ -3685,6 +3756,7 @@
     var input = addrInputFor(target);
     if (!input){ toast('주소를 넣을 칸을 찾지 못했어요. 다시 시도해 주세요', 'err'); return; }
     input.value = addr.slice(0, 120);
+    inlineDraftSet(input);
     try { input.dispatchEvent(new Event('input', { bubbles: true })); } catch(e){}
     try { input.focus(); input.setSelectionRange(input.value.length, input.value.length); } catch(e){}
     toast('주소를 넣었어요. 저장을 누르면 반영돼요 · 동·호수는 덧붙여 주세요');
@@ -4497,7 +4569,93 @@
     return html + '</section>';
   }
 
+  /* ===== 접수된 하자·AS 재수정 (관리자) =====
+     이미 접수된 건의 위치·공정·세부내용·입주여부·희망일정·특이사항·연락처·사진을 그 자리에서 고친다.
+     고치는 동안 화면이 다시 그려져도 입력값이 날아가지 않게 state.asEditDraft 에 적어 둔다. */
+  function asEditOf(site){
+    if (!state.asEdit) return null;
+    var list = asOf(site);
+    for (var i = 0; i < list.length; i++){ if (list[i].id === state.asEdit) return list[i]; }
+    return null;
+  }
+  function asEditDraftSet(el){
+    if (!el || !el.name) return;
+    var d = state.asEditDraft && typeof state.asEditDraft === 'object' ? state.asEditDraft : {};
+    d[el.name] = (el.type === 'checkbox') ? (el.checked ? '1' : '') : String(el.value == null ? '' : el.value);
+    state.asEditDraft = d;
+  }
+  function asEditVal(a, name){
+    var d = state.asEditDraft || {};
+    if (Object.prototype.hasOwnProperty.call(d, name)) return d[name] == null ? '' : String(d[name]);
+    if (name === 'sharePhone') return a.sharePhoneWithWorker ? '1' : '';
+    var v = a[name];
+    return v == null ? '' : String(v);
+  }
+  function resetAsEdit(){
+    state.asEdit = null;
+    state.asEditDraft = {};
+    state.asEditPhotos = [];
+    clearAsFiles();
+  }
+  function asEditPhotosHTML(){
+    var ids = state.asEditPhotos || [];
+    if (!ids.length) return '';
+    return ids.map(function(id, i){
+      return '<span class="as-thumb"><img src="' + photoUrl(id) + '" alt="접수 사진 ' + (i + 1) + '">'
+        + '<button type="button" data-act="as-edit-photo-del" data-photo="' + esc(id) + '" aria-label="사진 빼기">×</button></span>';
+    }).join('');
+  }
+  function refreshAsEditPhotos(){
+    var box = document.getElementById('asEditPhotos');
+    if (box) box.innerHTML = asEditPhotosHTML();
+    var cnt = document.getElementById('asEditFileCount');
+    if (cnt){
+      var n = (state.asEditPhotos || []).length + (state.asFiles || []).length;
+      cnt.textContent = n ? n + '/5장' : '증상을 보여 주는 사진이 있으면 함께 올려 주세요';
+    }
+  }
+  function asEditFormHTML(site, a){
+    var procOpts = asProcessOptions(site).map(function(n){
+      return '<option value="' + esc(n) + '"' + asSelected(asEditVal(a, 'process'), n) + '>' + esc(n) + '</option>';
+    }).join('');
+    var total = (state.asEditPhotos || []).length + (state.asFiles || []).length;
+    return '<div class="asitem as-edit" data-id="' + esc(a.id) + '">'
+      + '<div class="asitem-top"><b class="as-edit-title">✎ 하자 접수 수정</b>'
+      +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
+      + '<form class="as-form" data-form="as-edit" data-id="' + esc(a.id) + '" novalidate>'
+      + '<div class="field" style="gap:6px"><span>사진 <em>최대 5장</em></span>'
+      +   '<div class="as-thumbs" id="asEditPhotos">' + asEditPhotosHTML() + '</div>'
+      +   '<div class="chg-acts" style="margin-top:0"><button type="button" class="btn sm" data-act="as-pick"' + (total >= 5 ? ' disabled' : '') + '>📷 사진 추가</button>'
+      +   '<span class="as-tip" id="asEditFileCount">' + (total ? total + '/5장' : '증상을 보여 주는 사진이 있으면 함께 올려 주세요') + '</span></div>'
+      +   '<div class="as-thumbs" id="asThumbs">' + asThumbHTML() + '</div></div>'
+      + '<label class="field"><span>위치 <em>필수</em></span>'
+      +   '<input name="location" maxlength="80" autocomplete="off" value="' + esc(asEditVal(a, 'location')) + '" placeholder="예: 안방 / 거실 베란다 / 주방 싱크대"></label>'
+      + '<label class="field"><span>공정 <em>어느 공정의 하자인지 선택</em></span>'
+      +   '<select name="process"><option value=""' + asSelected(asEditVal(a, 'process'), '') + '>공정 선택</option>' + procOpts + '</select></label>'
+      + '<label class="field"><span>세부내용 <em>필수</em></span>'
+      +   '<textarea name="symptom" rows="3" maxlength="1000" placeholder="예: 도어가 덜컥거리고 경첩이 헐거워졌어요">' + esc(asEditVal(a, 'symptom')) + '</textarea></label>'
+      + '<label class="field"><span>고객 입주 여부</span>'
+      +   '<select name="moveIn"><option value=""' + asSelected(asEditVal(a, 'moveIn'), '') + '>선택 안 함</option>'
+      +     '<option value="before"' + asSelected(asEditVal(a, 'moveIn'), 'before') + '>입주 전</option>'
+      +     '<option value="living"' + asSelected(asEditVal(a, 'moveIn'), 'living') + '>입주 완료(거주 중)</option></select></label>'
+      + '<div class="two">'
+      +   '<label class="field"><span>희망 날짜</span><input type="date" name="wantDate" value="' + esc(asEditVal(a, 'wantDate')) + '"></label>'
+      +   '<label class="field"><span>희망 시간</span><input type="time" name="wantTime" value="' + esc(asEditVal(a, 'wantTime')) + '"></label>'
+      + '</div>'
+      + '<label class="field"><span>특이사항</span>'
+      +   '<textarea name="note" rows="2" maxlength="300" placeholder="예: 입주 완료 — 현관 비번이 바뀌었어요">' + esc(asEditVal(a, 'note')) + '</textarea></label>'
+      + '<label class="field"><span>고객님 연락처</span>'
+      +   '<input name="customerPhone" type="tel" inputmode="tel" maxlength="30" autocomplete="off" value="' + esc(asEditVal(a, 'customerPhone')) + '" placeholder="예: 010-1234-5678"></label>'
+      + '<label class="switchrow as-share"><span class="sw"><input type="checkbox" name="sharePhone"' + (asEditVal(a, 'sharePhone') ? ' checked' : '') + '><i></i></span>'
+      +   '<span class="swtext"><b>작업자에게 연락처 공개</b><em>켜면 시공자 화면에도 고객님 연락처가 보입니다.</em></span></label>'
+      + '<div class="ed-actions">'
+      +   '<button type="submit" class="btn primary sm">저장</button>'
+      +   '<button type="button" class="btn ghost sm" data-act="as-edit-cancel">취소</button>'
+      + '</div></form></div>';
+  }
+
   function asAdminItemHTML(site, a){
+    if (state.asEdit === a.id) return asEditFormHTML(site, a);
     var confirming = state.confirmDelAs === a.id;
     var seg = '';
     ['received', 'assigned', 'done'].forEach(function(k){
@@ -4527,6 +4685,7 @@
             + '<button type="button" class="btn ghost sm" data-act="as-del-cancel">취소</button></span>'
           : '<button type="button" class="icon-btn sm" data-act="as-del-ask" data-id="' + esc(a.id) + '" aria-label="AS 접수 삭제" style="margin-left:auto">' + ICON_TRASH + '</button>')
       + '</div>'
+      + '<div class="as-acts-row"><button type="button" class="btn ghost sm" data-act="as-edit" data-id="' + esc(a.id) + '">✎ 수정</button></div>'
       + '<label class="field" style="margin-top:9px"><span>관리자 메모 <em>시공자에게 보이지 않아요</em></span>'
       +   '<textarea class="as-memo" data-act="as-memo" data-id="' + esc(a.id) + '" rows="2" maxlength="600" placeholder="예: 12/5 오전 방문 예정">' + esc(a.memo || '') + '</textarea></label>'
       + '<div class="as-done-wrap"><div class="as-done-lbl">📷 처리 완료 사진' + (a.donePhotos && a.donePhotos.length ? ' · ' + a.donePhotos.length + '장' : '') + (a.doneAt ? ' <span class="as-done-at">' + esc(fmtStamp(a.doneAt)) + '</span>' : '') + '</div>'
@@ -4652,6 +4811,65 @@
     } finally {
       state.asBusy = false;
       if (btn){ btn.disabled = false; btn.textContent = state.canEdit ? '하자 등록하기' : 'AS 접수하기'; }
+    }
+  }
+
+  /* 접수된 하자·AS 재수정 저장 — 입력값과 사진(기존 유지·삭제·새 추가)을 그대로 반영한다. */
+  async function saveAsEditForm(form){
+    var site = currentSite();
+    if (!site || !state.canEdit || !state.asEdit || state.asBusy) return;
+    var a = asEditOf(site);
+    if (!a){ resetAsEdit(); render(); return; }
+    var val = function(name){ return form.elements[name] ? String(form.elements[name].value || '') : ''; };
+    var location = val('location').trim().slice(0, 80);
+    var symptom = val('symptom').trim().slice(0, 1000);
+    if (!location){
+      toast('위치를 입력해 주세요', 'err');
+      if (form.elements.location) form.elements.location.focus();
+      return;
+    }
+    if (!symptom){
+      toast('세부내용을 적어 주세요', 'err');
+      if (form.elements.symptom) form.elements.symptom.focus();
+      return;
+    }
+    var process = val('process').trim().slice(0, 40);
+    var moveIn = val('moveIn');
+    if (moveIn !== 'before' && moveIn !== 'living') moveIn = '';
+    var wantDate = val('wantDate');
+    var wantTime = val('wantTime');
+    var note = val('note').trim().slice(0, 300);
+    var customerPhone = val('customerPhone').trim().slice(0, 30);
+    var sharePhone = !!(form.elements.sharePhone && form.elements.sharePhone.checked);
+    var kept = (state.asEditPhotos || []).slice(0, 5);
+    var files = (state.asFiles || []).slice(0, Math.max(0, 5 - kept.length));
+    var btn = form.querySelector('button[type="submit"]');
+    var prevLabel = btn ? btn.textContent : '';
+    state.asBusy = true;
+    if (btn){ btn.disabled = true; btn.textContent = '저장 중…'; }
+    try {
+      var ids = [];
+      for (var i = 0; i < files.length; i++){
+        toast('사진 올리는 중… ' + (i + 1) + '/' + files.length, null, 20000);
+        var dataUrl = await compressImage(files[i].file, 1280, 0.75);
+        var up = await apiPost({ action: 'upload-as-photo', siteId: site.id, data: dataUrl });
+        if (up && up.id) ids.push(up.id);
+      }
+      var photos = kept.concat(ids).slice(0, 5);
+      var body = await apiPost({ action: 'update-as-request', siteId: site.id, requestId: state.asEdit,
+        location: location, process: process, symptom: symptom, moveIn: moveIn,
+        wantDate: wantDate, wantTime: wantTime, note: note, customerPhone: customerPhone,
+        sharePhoneWithWorker: sharePhone, photos: photos });
+      if (!body || body.ok === false) throw new Error((body && body.error) || '수정하지 못했어요');
+      applyServerState(body);
+      resetAsEdit();
+      render();
+      toast('하자 접수 내용을 수정했어요 · 고객·시공자 화면에도 반영됩니다');
+    } catch(err){
+      toast(err.message || '하자 접수 내용을 수정하지 못했어요', 'err', 4200);
+    } finally {
+      state.asBusy = false;
+      if (btn && btn.isConnected){ btn.disabled = false; btn.textContent = prevLabel || '저장'; }
     }
   }
 
@@ -9170,6 +9388,7 @@
     state.confirmDelChange = null;
     state.confirmDelAs = null;
     state.asForm = false;
+    resetAsEdit();
     clearAsFiles();
     state.filter = 'all';
     try {
@@ -9360,6 +9579,7 @@
       /* 동·호수는 비우는 저장을 받지 않는다(열람 잠금 해제는 현장 수정에서). */
       if (field === 'viewPin' && !value){
         state.inlineField = null;
+        inlineDraftClear();
         renderView();
         toast('동·호수를 바꾸려면 값을 넣어 주세요 · 잠금을 풀려면 현장 수정에서 해제');
         return;
@@ -9369,7 +9589,9 @@
     }
     state.inlineField = null;
     var body = await mutate({ action: 'update-site', site: patch }, label + '를 저장했어요');
-    if (!body){
+    if (body){
+      inlineDraftClear();
+    } else {
       state.inlineField = field;
       renderView();
     }
@@ -9465,6 +9687,8 @@
     state.subTab = 'tasks';
     state.calZoom = false;
     state.inlineField = null;
+    inlineDraftClear();
+    resetAsEdit();
     state.finEdit = null;
     state.confirmDelExpense = null;
     closeDocModal();
@@ -9653,6 +9877,25 @@
   }
 
   /* 현장 하나의 저장소 현황 + 전체 등록 파일 수 — 현장 헤더 아래 작게 */
+  function storageUsageHTML(){
+    var st = state.storage;
+    if (!st || !(st.limit > 0)) return '';
+    var mb = st.bytes / (1024 * 1024);
+    var pct = Math.max(0, Math.round((st.bytes / st.limit) * 1000) / 10);
+    var cls = pct >= 90 ? ' hot' : (pct >= 75 ? ' warn' : '');
+    var mark = pct >= 90 ? '🔴 ' : (pct >= 75 ? '🟠 ' : '');
+    return '<span class="sep">|</span>'
+      + '<span class="usage' + cls + '">' + mark + '약 ' + mb.toFixed(1) + ' MB / 250 MB · ' + pct + '%</span>';
+  }
+  function storageWarnHTML(){
+    var st = state.storage;
+    if (!st || !(st.limit > 0)) return '';
+    var pct = Math.round((st.bytes / st.limit) * 1000) / 10;
+    if (pct < 75) return '';
+    return '<div class="usage-warn' + (pct >= 90 ? ' hot' : '') + '">'
+      + (pct >= 90 ? '🔴' : '🟠') + ' 저장 공간이 ' + pct + '% 찼어요 — 완료된 현장은 <b>ZIP 백업 후 삭제</b>를 권장합니다.'
+      + '</div>';
+  }
   function storageHTML(site){
     var n = fileCountOf(site);
     var all = { total: 0 };
@@ -9667,7 +9910,9 @@
       + '<span>서명 <b class="cnt">' + n.signatures + '</b></span>'
       + '<span class="sep">|</span>'
       + '<span>저장소 전체 <b class="cnt">' + all.total + '</b>건</span>'
-      + '</div>';
+      + storageUsageHTML()
+      + '</div>'
+      + storageWarnHTML();
   }
 
   /* 00_현장요약_공정일정.txt */
@@ -10382,6 +10627,7 @@
         var fld = el.getAttribute('data-field');
         if (['address', 'lobbyPin', 'doorPin', 'viewPin', 'manager'].indexOf(fld) < 0) break;
         state.inlineField = fld;
+        inlineDraftClear();
         renderView();
         var fInput = document.querySelector('#view form[data-form="site-field"] input[name="value"], #view form[data-form="site-field"] input[name="managerName"]');
         if (fInput){
@@ -10392,6 +10638,7 @@
       case 'inline-cancel':
         if (!state.inlineField) break;
         state.inlineField = null;
+        inlineDraftClear();
         renderView();
         break;
       case 'addr-search':
@@ -10597,6 +10844,34 @@
         asDraftClear();
         render();
         break;
+      case 'as-edit': {
+        var editId = el.getAttribute('data-id');
+        var editReq = null;
+        var elist = asOf(currentSite());
+        for (var ei = 0; ei < elist.length; ei++){ if (elist[ei].id === editId) editReq = elist[ei]; }
+        if (!editReq || !state.canEdit) break;
+        state.asForm = false;
+        state.confirmDelAs = null;
+        asDraftClear();
+        clearAsFiles();
+        state.asEdit = editId;
+        state.asEditDraft = {};
+        state.asEditPhotos = (editReq.photos || []).slice(0, 5);
+        render();
+        break;
+      }
+      case 'as-edit-cancel':
+        if (!state.asEdit) break;
+        resetAsEdit();
+        render();
+        break;
+      case 'as-edit-photo-del': {
+        var delPhoto = el.getAttribute('data-photo');
+        state.asEditPhotos = (state.asEditPhotos || []).filter(function(x){ return x !== delPhoto; });
+        refreshAsEditPhotos();
+        render();
+        break;
+      }
       case 'as-pick':
         var asInput = document.getElementById('asPhotoInput');
         if (asInput){ asInput.value = ''; asInput.click(); }
@@ -10779,6 +11054,11 @@
     if (form.getAttribute('data-form') === 'as'){
       e.preventDefault();
       submitAsRequest(form);
+      return;
+    }
+    if (form.getAttribute('data-form') === 'as-edit'){
+      e.preventDefault();
+      saveAsEditForm(form);
       return;
     }
     if (form.getAttribute('data-form') === 'unlock-site'){
@@ -11096,17 +11376,20 @@
       asPhotoInput.addEventListener('change', function(){
         var picked = asPhotoInput.files || [];
         var added = 0;
-        for (var i = 0; i < picked.length && state.asFiles.length < 5; i++){
+        var room = 5 - ((state.asEdit ? (state.asEditPhotos || []).length : 0) + state.asFiles.length);
+        for (var i = 0; i < picked.length && state.asFiles.length < 5 && room > 0; i++){
           if (!isImageFile(picked[i])) continue;
           try {
             state.asFiles.push({ file: picked[i], url: URL.createObjectURL(picked[i]) });
             added++;
+            room--;
           } catch(e){}
         }
         asPhotoInput.value = '';
         refreshAsThumbs();
+        refreshAsEditPhotos();
         if (!added && picked.length) toast('사진(JPG·PNG)만 첨부할 수 있어요');
-        else if (state.asFiles.length >= 5) toast('사진은 5장까지 첨부할 수 있어요');
+        else if (room <= 0) toast('사진은 5장까지 첨부할 수 있어요');
       });
     }
 
@@ -11283,19 +11566,34 @@
     var asDraftListen = function(e){
       var el = e.target;
       if (!el || !el.closest) return;
-      if (!el.closest('form[data-form="as"]')) return;
-      asDraftSet(el);
+      if (el.closest('form[data-form="as"]')){ asDraftSet(el); return; }
+      if (el.closest('form[data-form="as-edit"]')) asEditDraftSet(el);
     };
     document.addEventListener('input', asDraftListen);
     document.addEventListener('change', asDraftListen);
 
+    /* 공통정보 항목별 수정 폼 — 입력·주소 선택할 때마다 state.inlineDraft 에 적어 둔다. */
+    var inlineDraftListen = function(e){
+      var el = e.target;
+      if (!el || !el.closest) return;
+      if (!state.inlineField) return;
+      if (!el.closest('form[data-form="site-field"]')) return;
+      inlineDraftSet(el);
+    };
+    document.addEventListener('input', inlineDraftListen);
+    document.addEventListener('change', inlineDraftListen);
+
     document.addEventListener('visibilitychange', function(){
       /* 작성 중인 하자 내용이 있으면 갤러리·카메라에서 돌아와도 화면을 새로 그리지 않는다. */
       if (state.asForm && asDraftDirty()) return;
+      if (state.inlineField) return;
+      if (state.asEdit) return;
       if (!document.hidden && state.loaded) refreshNow(false);
     });
     window.addEventListener('focus', function(){
       if (state.asForm && asDraftDirty()) return;
+      if (state.inlineField) return;
+      if (state.asEdit) return;
       if (state.loaded) refreshNow(false);
     });
     window.addEventListener('online', function(){ refreshNow(false); });

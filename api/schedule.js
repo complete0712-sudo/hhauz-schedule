@@ -12,8 +12,12 @@ import { createHmac, createHash, timingSafeEqual, randomBytes, randomUUID } from
 import {
   readStateSnapshot, writeState,
   deleteFile as deleteStoredFile, deleteFiles as deleteStoredFiles, writeFile as writeStoredFile,
+  storageUsage, measureStoredBytes, fileKey,
   incrCounter, getCounter, resetCounter
 } from '../lib/store.js';
+
+/* 무료 플랜 저장소 한도 — 관리자 화면에 사용량·퍼센트를 보여 준다. */
+const STORAGE_LIMIT = 250 * 1024 * 1024;
 
 /* 상태는 저장소의 고정 키 하나(hhauz:state)에 통째로 쓴다. */
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 90;
@@ -1400,6 +1404,44 @@ async function writeDoc(doc, keepRev) {
   throw conflictError();
 }
 
+/* 관리자 화면용 저장소 사용량 — 2분에 한 번만 실제로 잰다. */
+let usageCache = { at: 0, bytes: 0 };
+async function storageBytesFor(doc) {
+  if (usageCache.at && Date.now() - usageCache.at < 120000) return usageCache.bytes;
+  let bytes = null;
+  try {
+    const u = await storageUsage();
+    if (u && Number.isFinite(u.bytes) && u.bytes >= 0) bytes = u.bytes;
+  } catch (e) {}
+  if (bytes == null) {
+    /* INFO 를 지원하지 않는 저장소 — 저장된 본문과 파일 바이트를 직접 합산한다. */
+    try {
+      const snap = await readStateSnapshot();
+      let sum = Buffer.byteLength(String(snap.text || ''), 'utf8');
+      const ids = fileIds(doc);
+      const keys = [];
+      for (const id of ids.photos) keys.push(fileKey('photo', id));
+      for (const id of ids.docs) keys.push(fileKey('contract', id));
+      for (const id of ids.workOrders) keys.push(fileKey('workorder', id));
+      for (const id of ids.signatures) keys.push(fileKey('signature', id));
+      const files = await measureStoredBytes(keys);
+      sum += files == null ? 0 : files;
+      bytes = sum;
+    } catch (e) { bytes = null; }
+  }
+  if (bytes != null) usageCache = { at: Date.now(), bytes };
+  return usageCache.bytes;
+}
+
+function storageReport(bytes) {
+  const n = Math.max(0, Number(bytes) || 0);
+  return {
+    bytes: n,
+    limit: STORAGE_LIMIT,
+    percent: Math.round((n / STORAGE_LIMIT) * 1000) / 10
+  };
+}
+
 function fileIds(doc) {
   const photos = new Set();
   const docs = new Set();
@@ -1786,7 +1828,12 @@ async function handle(req, res) {
       if (isEditor && ensurePartnerKeys(doc)) {
         try { await writeDoc(doc); } catch (e) {}
       }
-      return send(res, 200, publicDoc(doc, pin, isEditor, siteTokens));
+      const out = publicDoc(doc, pin, isEditor, siteTokens);
+      if (isEditor){
+        /* 관리자 화면에만 — 무료 저장소(250MB) 대비 사용량 */
+        try { out.storage = storageReport(await storageBytesFor(doc)); } catch (e) {}
+      }
+      return send(res, 200, out);
     } catch (e) {
       return send(res, 500, { ok: false, error: '저장소를 불러오지 못했습니다: ' + (e && e.message ? e.message : 'unknown') });
     }
@@ -2386,6 +2433,26 @@ async function handle(req, res) {
     const hasProcess = typeof body.process === 'string';
     const hasDone = Array.isArray(body.donePhotos);
     const nextDone = hasDone ? cleanPhotoListLimit(body.donePhotos, LIMITS.asPhotos) : null;
+    /* 접수 내용 재수정 — 관리자가 위치·세부내용·입주여부·희망일정·특이사항·연락처·사진을 고칠 수 있다. */
+    const hasLocation = typeof body.location === 'string';
+    const hasSymptom = typeof body.symptom === 'string';
+    const hasMoveIn = typeof body.moveIn === 'string';
+    const hasWantDate = typeof body.wantDate === 'string';
+    const hasWantTime = typeof body.wantTime === 'string';
+    const hasNote = typeof body.note === 'string';
+    const hasPhone = typeof body.customerPhone === 'string';
+    const hasShare = typeof body.sharePhoneWithWorker === 'boolean';
+    const hasPhotos = Array.isArray(body.photos);
+    const nextLocation = hasLocation ? cleanText(body.location, LIMITS.asLocation) : '';
+    if (hasLocation && !nextLocation) return send(res, 400, { ok: false, error: '위치를 입력해 주세요.' });
+    const nextSymptom = hasSymptom ? cleanText(body.symptom, LIMITS.asSymptom) : '';
+    if (hasSymptom && !nextSymptom) return send(res, 400, { ok: false, error: '세부내용을 적어 주세요.' });
+    const nextMoveIn = hasMoveIn ? (body.moveIn === 'before' || body.moveIn === 'living' ? body.moveIn : '') : '';
+    const nextWantDate = hasWantDate ? cleanDay(body.wantDate) : '';
+    const nextWantTime = hasWantTime ? (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(body.wantTime || '')) ? String(body.wantTime) : '') : '';
+    const nextNote = hasNote ? cleanText(body.note, LIMITS.asNote) : '';
+    const nextPhone = hasPhone ? cleanText(body.customerPhone, LIMITS.asPhone) : '';
+    const nextPhotos = hasPhotos ? cleanPhotoListLimit(body.photos, LIMITS.asPhotos) : null;
     let last = null;
     for (let attempt = 0; attempt < 3; attempt++) {
       const d = await readDoc();
@@ -2403,6 +2470,15 @@ async function handle(req, res) {
       /* 하자 공정 — 관리자가 나중에라도 어느 공정인지 표시할 수 있다. */
       if (hasProcess) req.process = cleanText(body.process, LIMITS.asProcess);
       if (hasDone) req.donePhotos = nextDone;
+      if (hasLocation) req.location = nextLocation;
+      if (hasSymptom) req.symptom = nextSymptom;
+      if (hasMoveIn) req.moveIn = nextMoveIn;
+      if (hasWantDate) req.wantDate = nextWantDate;
+      if (hasWantTime) req.wantTime = nextWantTime;
+      if (hasNote) req.note = nextNote;
+      if (hasPhone) req.customerPhone = nextPhone;
+      if (hasShare) req.sharePhoneWithWorker = body.sharePhoneWithWorker === true;
+      if (hasPhotos) req.photos = nextPhotos;
       req.updatedAt = nowIso();
       s.sample = false;
       s.updatedAt = nowIso();
@@ -2417,7 +2493,16 @@ async function handle(req, res) {
       const memoOk = !hasMemo || got.memo === cleanText(body.memo, LIMITS.asMemo);
       const visOk = !hasVisible || got.partnerVisible === (body.partnerVisible === true);
       const doneOk = !hasDone || (got.donePhotos || []).length === nextDone.length;
-      if (statusOk && memoOk && visOk && doneOk) break;
+      const locOk = !hasLocation || got.location === nextLocation;
+      const symOk = !hasSymptom || got.symptom === nextSymptom;
+      const moveOk = !hasMoveIn || got.moveIn === nextMoveIn;
+      const dateOk = !hasWantDate || got.wantDate === nextWantDate;
+      const timeOk = !hasWantTime || got.wantTime === nextWantTime;
+      const noteOk = !hasNote || got.note === nextNote;
+      const phoneOk = !hasPhone || got.customerPhone === nextPhone;
+      const shareOk = !hasShare || got.sharePhoneWithWorker === (body.sharePhoneWithWorker === true);
+      const photosOk = !hasPhotos || (got.photos || []).length === nextPhotos.length;
+      if (statusOk && memoOk && visOk && doneOk && locOk && symOk && moveOk && dateOk && timeOk && noteOk && phoneOk && shareOk && photosOk) break;
     }
     const purge = await pruneFiles(beforeFiles, last || doc);
     const out = publicDoc(last || doc, pin, true, null);
