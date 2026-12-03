@@ -425,6 +425,7 @@
   .fin-head .ac-note{margin-left:auto}
   .fin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   @media (min-width:700px){.fin-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .fin-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fstat{background:var(--bg);border-radius:12px;padding:9px 10px;min-width:0}
   .fstat span{display:block;font-size:10.5px;font-weight:750;color:var(--faint)}
   .fstat b{display:block;margin-top:1px;font-size:16px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -477,6 +478,7 @@
   .exp-preview .pl b{margin-left:auto;font-size:12.5px;font-weight:800;white-space:nowrap}
   .exp-preview .pt{border-top:1px solid var(--line);padding-top:3px;margin-top:1px}
   .exp-preview .pt b{font-size:13.5px}
+  .exp-preview .pnote{margin-top:2px;font-size:10px;color:var(--faint)}
   .exp-vat[hidden]{display:none}
   .fin-empty{padding:6px 2px 2px;font-size:12px;color:var(--faint)}
   .fin-tbl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
@@ -4744,8 +4746,8 @@
     if (pt === 'tax'){
       return '<div class="pl"><span>공급가</span><b>' + moneyText(c.supplyAmount) + '원</b></div>'
         + '<div class="pl"><span>부가세 10%</span><b>' + moneyText(c.taxAmount) + '원</b></div>'
-        + '<div class="pl"><span style="font-size:10px;color:var(--faint)">' + (vat ? '총액에서 역산' : '공급가 기준 10%') + '</span><b></b></div>'
-        + '<div class="pl pt"><span>합계 · 실지출</span><b>' + moneyText(c.netPaid) + '원</b></div>';
+        + '<div class="pl pt"><span>합계 · 실지출</span><b>' + moneyText(c.netPaid) + '원</b></div>'
+        + '<div class="pnote">' + (vat ? '총액에서 공급가·부가세를 역산' : '공급가 기준 10%') + '</div>';
     }
     if (pt === 'withholding'){
       return '<div class="pl"><span>총 인건비 (세전)</span><b>' + moneyText(c.supplyAmount) + '원</b></div>'
@@ -4887,7 +4889,7 @@
         + '<form data-form="contract" data-site-id="' + esc(site.id) + '" novalidate>'
         +   '<label class="field"><span>총 계약금액 <em>입력하면 이 금액을 매출로 씀</em></span>'
         +     '<span class="moneywrap"><input name="contractTotal" inputmode="numeric" autocomplete="off" value="'
-        +       (fin.contractTotal ? esc(moneyText(fin.contractTotal)) : '') + '" placeholder="' + esc(moneyText(fin.payTotal)) + '"><em>원</em></span></label>'
+        +       (fin.contractTotal ? esc(moneyText(fin.contractTotal)) : '') + '" placeholder="비우면 자동"><em>원</em></span></label>'
         +   '<div class="ed-actions"><button type="submit" class="btn primary sm">저장</button>'
         +     (fin.contractTotal ? '<button type="button" class="btn ghost sm" data-act="contract-reset">자동으로 되돌리기</button>' : '')
         +   '</div>'
@@ -4906,7 +4908,7 @@
         +   fstatHTML('', '원천세 납부', moneyText(fin.withholdingTax) + '<i>원</i>')
         + '</div>'
         + '<div class="proofgrid">' + proofCardsHTML(fin) + '</div>'
-        + '<div class="fin-grid" style="margin-top:8px">'
+        + '<div class="fin-grid two" style="margin-top:8px">'
         +   fstatHTML(fin.profit >= 0 ? 'profit' : 'loss', '순이익', moneyText(fin.profit) + '<i>원</i>')
         +   fstatHTML(fin.margin >= 0 ? 'profit' : 'loss', '마진율', pctText(fin.margin), '매출 ' + moneyText(fin.revenue) + '원 기준')
         + '</div>'
