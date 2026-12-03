@@ -9,10 +9,9 @@
 // add-photo-tag 는 관리자 토큰이 없어도 해당 현장의 동·호수 열람 토큰이 있으면 허용한다(고객 태그).
 
 import { createHmac, timingSafeEqual, randomBytes } from 'node:crypto';
-import { put, list, del } from '@vercel/blob';
+import { readState, writeState, deleteFile as deleteStoredFile } from '../lib/store.js';
 
-/* 예전 단일 파일(schedule/state.json)도 같은 prefix로 읽혀 자동으로 이어진다. */
-const STATE_PREFIX = 'schedule/state';
+/* 상태는 저장소의 고정 키 하나(hhauz:state)에 통째로 쓴다. */
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 90;
 const DEFAULT_PIN = '0000';
 
@@ -549,7 +548,6 @@ async function editFinance(siteId, mutateFn, verifyFn) {
 }
 
 /*
- * Blob list()는 방금 쓴 파일을 잠깐 늦게 보여준다. 상태를 통째로 다시 쓰는 구조라
  * 여러 사람이 거의 동시에 태그를 남기면 먼저 쓴 태그가 통째로 지워질 수 있다.
  * 그래서 쓴 뒤 다시 읽어 확인하고, 안 보이면 최신 상태에 다시 적용한다(같은 글이면 중복
  * 추가하지 않고 성공으로 본다).
@@ -898,44 +896,17 @@ function normalizeDoc(raw) {
   };
 }
 
-/* 같은 pathname에 여러 버전이 남아 list()에 함께 나올 수 있다 — 가장 최근 업로드본을 고른다. */
-/* list()의 uploadedAt은 Date 또는 문자열 — 숫자 시각으로 비교한다. */
-function blobTime(b) {
-  const v = b && b.uploadedAt;
-  if (v instanceof Date) return v.getTime();
-  if (typeof v === 'number') return v;
-  const t = Date.parse(String(v || ''));
-  return Number.isFinite(t) ? t : 0;
-}
-
-function sortNewest(blobs) {
-  return (blobs || []).slice().sort((a, b) => blobTime(b) - blobTime(a));
-}
-
-function latestBlob(blobs, pathname) {
-  const matches = (blobs || []).filter((b) => b && b.pathname === pathname);
-  if (!matches.length) return null;
-  return sortNewest(matches)[0];
-}
-
 /*
- * 상태는 저장마다 새 pathname(state-<rev>-<ts>.json)에 쓴다.
- * Blob CDN이 pathname 기준으로 캐시해 덮어쓴 직후 읽으면 이전 내용이 돌아오기 때문이다.
- * 읽기는 목록에서 가장 최근 것부터 시도하고, 오래된 버전은 몇 개만 남기고 정리한다.
+ * 상태는 저장소의 고정 키 하나에 통째로 쓴다 — 목록 조회(list)도, 여러 버전 파일도 없다.
+ * 읽기는 GET 한 번이라 페이지 조회가 아무리 많아도 저장소 한도에 부담이 없다.
  */
 async function readDoc() {
-  const found = await list({ prefix: STATE_PREFIX, limit: 50 });
-  const candidates = sortNewest(found.blobs);
-  for (const b of candidates.slice(0, 5)) {
-    try {
-      const res = await fetch(b.url + '?t=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) continue;
-      const parsed = normalizeDoc(await res.json());
-      if (parsed) return parsed;
-    } catch (e) {}
-  }
-  if (candidates.length) {
-    /* 파일은 있는데 읽지 못한 상황 — 빈 상태로 새로 쓰지 않고 오류로 알린다. */
+  const text = await readState();
+  if (text != null && text !== '') {
+    let parsed = null;
+    try { parsed = normalizeDoc(JSON.parse(text)); } catch (e) { parsed = null; }
+    if (parsed) return parsed;
+    /* 저장된 값이 깨졌을 때 — 빈 상태로 덮어쓰지 않고 오류로 알린다. */
     throw new Error('저장된 공정표를 읽지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
   }
   const seeded = seedDoc();
@@ -943,28 +914,10 @@ async function readDoc() {
   return seeded;
 }
 
-async function pruneStates(keep) {
-  try {
-    const found = await list({ prefix: STATE_PREFIX, limit: 50 });
-    const all = sortNewest(found.blobs);
-    /* 시각을 알 수 없는 항목이 섞여 있으면 가장 최근 것을 지울 수 있으니 정리하지 않는다. */
-    if (all.some((b) => !blobTime(b))) return;
-    for (const b of all.slice(keep || 4)) await del(b.url);
-  } catch (e) {}
-}
-
 async function writeDoc(doc, keepRev) {
   if (!keepRev) doc.rev = (doc.rev || 0) + 1;
   doc.updatedAt = nowIso();
-  const path = STATE_PREFIX + '-' + String(doc.rev).padStart(6, '0') + '-' + Date.now().toString(36) + '.json';
-  await put(path, JSON.stringify(doc), {
-    access: 'public',
-    contentType: 'application/json; charset=utf-8',
-    addRandomSuffix: false,
-    allowOverwrite: true,
-    cacheControlMaxAge: 0
-  });
-  await pruneStates(4);
+  await writeState(JSON.stringify(doc));
 }
 
 function fileIds(doc) {
@@ -981,24 +934,17 @@ function fileIds(doc) {
   return { photos, docs, workOrders };
 }
 
-async function deleteBlobPrefix(prefix) {
-  try {
-    const found = await list({ prefix, limit: 10 });
-    for (const b of found.blobs || []) await del(b.url);
-  } catch (e) {}
-}
-
-/* 사진·계약서 파일이 문서에서 빠지면 Blob에서도 정리한다. */
+/* 사진·계약서 파일이 문서에서 빠지면 저장소에서도 정리한다(키를 바로 알므로 목록 조회 없음). */
 async function pruneFiles(before, doc) {
   const after = fileIds(doc);
   for (const id of before.photos) {
-    if (!after.photos.has(id)) await deleteBlobPrefix('photos/' + id);
+    if (!after.photos.has(id)) await deleteStoredFile('photo', id);
   }
   for (const id of before.docs) {
-    if (!after.docs.has(id)) await deleteBlobPrefix('docs/' + id);
+    if (!after.docs.has(id)) await deleteStoredFile('contract', id);
   }
   for (const id of before.workOrders) {
-    if (!after.workOrders.has(id)) await deleteBlobPrefix('workorders/' + id);
+    if (!after.workOrders.has(id)) await deleteStoredFile('workorder', id);
   }
 }
 

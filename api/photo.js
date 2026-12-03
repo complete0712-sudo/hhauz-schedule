@@ -1,4 +1,4 @@
-// 하우즈 현장공정표 — 마감사진 · 계약서 · 작업지시서 파일 API (Vercel Serverless Function + Vercel Blob, v4)
+// 하우즈 현장공정표 — 마감사진 · 계약서 · 작업지시서 파일 API (Vercel Serverless Function + Upstash Redis)
 // POST   /api/photo            : 사진 업로드 (관리자 토큰 필요)
 // POST   /api/photo?kind=contract : 계약서(PDF·사진) 업로드 (관리자 토큰 필요)
 // POST   /api/photo?kind=workorder : 작업지시서(PDF·사진) 업로드 (관리자 토큰 필요)
@@ -6,9 +6,13 @@
 // GET    /api/photo?id=...&kind=contract : 계약서 바이너리 반환 (관리자 토큰 필요)
 // GET    /api/photo?id=...&kind=workorder : 작업지시서 바이너리 반환 (공개 · 고객 열람용)
 // DELETE /api/photo?id=...     : 사진/계약서/작업지시서 삭제 (관리자 토큰 필요)
+//
+// 파일 본문은 저장소(Upstash Redis)에 base64로 들어간다. 목록 조회(list) 없이 키를 바로 만든다.
+// 예전 Vercel Blob 스토어(무료 한도 초과로 차단됨)에 남아 있는 파일은
+// BLOB_ARCHIVE_BASE 로 폴백해서 읽는다 — 차단이 풀리면 같은 주소에서 자동으로 다시 보인다.
 
 import { randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
-import { put, list, del } from '@vercel/blob';
+import { readFile, writeFile, deleteFile } from '../lib/store.js';
 
 const DEFAULT_PIN = '0000';
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -63,21 +67,6 @@ function verifyToken(token) {
   if (!safeEqual(signPayload(payload), parts[2])) return false;
   const exp = Number(parts[1]);
   return Number.isFinite(exp) && exp > Date.now();
-}
-
-function blobTime(b) {
-  const v = b && b.uploadedAt;
-  if (v instanceof Date) return v.getTime();
-  if (typeof v === 'number') return v;
-  const t = Date.parse(String(v || ''));
-  return Number.isFinite(t) ? t : 0;
-}
-
-function latestBlob(blobs, pathname) {
-  const matches = (blobs || []).filter((b) => b && b.pathname === pathname);
-  if (!matches.length) return null;
-  matches.sort((a, b) => blobTime(b) - blobTime(a));
-  return matches[0];
 }
 
 function cleanPhotoId(v) {
@@ -150,18 +139,31 @@ export default async function handler(req, res) {
     }
 
     const path = prefixOf(kind) + id;
-    const found = await list({ prefix: path, limit: 10 });
-    const blob = latestBlob(found.blobs, path);
-    if (!blob) return sendJson(res, 404, { ok: false, error: '파일을 찾지 못했습니다.' });
-    const upstream = await fetch(blob.url);
-    if (!upstream.ok) return sendJson(res, 404, { ok: false, error: '파일을 불러오지 못했습니다.' });
-    const buf = Buffer.from(await upstream.arrayBuffer());
-    res.statusCode = 200;
-    res.setHeader('Content-Type', upstream.headers.get('content-type') || (kind === 'photo' ? 'image/jpeg' : 'application/pdf'));
-    res.setHeader('Cache-Control', kind === 'contract' ? 'private, no-store, max-age=0' : 'public, max-age=31536000, immutable');
-    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
-    res.end(buf);
-    return;
+    const stored = await readFile(kind, id);
+    if (stored && stored.base64) {
+      const buf = Buffer.from(stored.base64, 'base64');
+      res.statusCode = 200;
+      res.setHeader('Content-Type', stored.type || (kind === 'photo' ? 'image/jpeg' : 'application/pdf'));
+      res.setHeader('Cache-Control', kind === 'contract' ? 'private, no-store, max-age=0' : 'public, max-age=31536000, immutable');
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+      res.end(buf);
+      return;
+    }
+    /* 옛 Vercel Blob 스토어(현재 무료 한도 초과로 차단)에만 있는 파일 — 차단이 풀리면 그대로 보인다. */
+    const archive = String(process.env.BLOB_ARCHIVE_BASE || 'https://za9w7skbdmnal4j3.public.blob.vercel-storage.com').replace(/\/+$/, '');
+    try {
+      const upstream = await fetch(archive + '/' + path, { cache: 'no-store' });
+      if (upstream.ok) {
+        const buf = Buffer.from(await upstream.arrayBuffer());
+        res.statusCode = 200;
+        res.setHeader('Content-Type', upstream.headers.get('content-type') || (kind === 'photo' ? 'image/jpeg' : 'application/pdf'));
+        res.setHeader('Cache-Control', kind === 'contract' ? 'private, no-store, max-age=0' : 'public, max-age=31536000, immutable');
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+        res.end(buf);
+        return;
+      }
+    } catch (e) {}
+    return sendJson(res, 404, { ok: false, error: '파일을 찾지 못했습니다.' });
   }
 
   if (req.method === 'POST') {
@@ -198,12 +200,7 @@ export default async function handler(req, res) {
 
     const id = randomUUID();
     const name = cleanFileName(body.name) || defaultName(kind);
-    await put(prefixOf(kind) + id, buf, {
-      access: 'public',
-      contentType: m[1],
-      addRandomSuffix: false,
-      allowOverwrite: true
-    });
+    await writeFile(kind, id, buf.toString('base64'), m[1]);
     return sendJson(res, 200, {
       ok: true,
       id,
@@ -222,13 +219,8 @@ export default async function handler(req, res) {
     const kind = cleanKind(queryValue(req, 'kind')) || 'photo';
     const id = cleanPhotoId(queryValue(req, 'id'));
     if (!id) return sendJson(res, 400, { ok: false, error: '잘못된 파일 ID입니다.' });
-    const path = prefixOf(kind) + id;
-    const found = await list({ prefix: path, limit: 10 });
-    for (const b of found.blobs || []) {
-      if (b.pathname === path) await del(b.url);
-    }
+    await deleteFile(kind, id);
     return sendJson(res, 200, { ok: true });
   }
-
   return sendJson(res, 405, { ok: false, error: 'Method Not Allowed' });
 }
