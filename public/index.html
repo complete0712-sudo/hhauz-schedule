@@ -613,6 +613,12 @@
     color:rgba(255,255,255,.78);font-size:13px;font-weight:500;letter-spacing:-.01em}
   .ld-te-actions button:active{background:rgba(255,255,255,.1)}
   .ld-te-actions button.primary{background:#F5F5F7;border-color:transparent;color:#111113;font-weight:600}
+  /* 글자 수정 팝오버 — 색·크기 */
+  .ld-te-opts{display:grid;gap:7px;padding:1px 1px 2px}
+  .ld-te-row{display:flex;align-items:center;gap:8px}
+  .ld-te-colors{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ld-te-colors .ld-sw{width:22px;height:22px}
+  .ld-te-opts .ld-widths .ld-wd{width:34px;height:26px}
 
   /* 그림판 하단 독 */
   .ld-bar{flex:0 0 auto;width:calc(100% - 20px);max-width:600px;margin:0 auto;padding:11px 11px 11px;display:grid;gap:9px;
@@ -897,11 +903,14 @@
         </div>
         <div class="ld-colors" id="ldColors">
           <span class="ld-lbl">색</span>
-          <button type="button" class="ld-sw on" data-act="draw-color" data-color="#FF3B30" style="--c:#FF3B30" aria-label="빨강" aria-pressed="true"></button>
-          <button type="button" class="ld-sw" data-act="draw-color" data-color="#FFD60A" style="--c:#FFD60A" aria-label="노랑" aria-pressed="false"></button>
-          <button type="button" class="ld-sw" data-act="draw-color" data-color="#0A84FF" style="--c:#0A84FF" aria-label="파랑" aria-pressed="false"></button>
-          <button type="button" class="ld-sw" data-act="draw-color" data-color="#111111" style="--c:#111111" aria-label="검정" aria-pressed="false"></button>
+          <button type="button" class="ld-sw on" data-act="draw-color" data-color="#FF3B30" style="--c:#FF3B30" aria-label="코럴 레드" aria-pressed="true"></button>
+          <button type="button" class="ld-sw" data-act="draw-color" data-color="#FF9500" style="--c:#FF9500" aria-label="오렌지" aria-pressed="false"></button>
+          <button type="button" class="ld-sw" data-act="draw-color" data-color="#FFD60A" style="--c:#FFD60A" aria-label="웜 옐로우" aria-pressed="false"></button>
+          <button type="button" class="ld-sw" data-act="draw-color" data-color="#34C759" style="--c:#34C759" aria-label="에메랄드 그린" aria-pressed="false"></button>
+          <button type="button" class="ld-sw" data-act="draw-color" data-color="#0A84FF" style="--c:#0A84FF" aria-label="스카이 블루" aria-pressed="false"></button>
+          <button type="button" class="ld-sw" data-act="draw-color" data-color="#AF52DE" style="--c:#AF52DE" aria-label="퍼플" aria-pressed="false"></button>
           <button type="button" class="ld-sw" data-act="draw-color" data-color="#FFFFFF" style="--c:#FFFFFF" aria-label="흰색" aria-pressed="false"></button>
+          <button type="button" class="ld-sw" data-act="draw-color" data-color="#111111" style="--c:#111111" aria-label="차콜 블랙" aria-pressed="false"></button>
         </div>
       </div>
       <div class="ld-row">
@@ -930,9 +939,23 @@
     </div>
     <div class="ld-textedit" id="ldTextEdit" hidden>
       <input id="ldTextInput" type="text" maxlength="120" autocomplete="off" placeholder="넣을 글자" aria-label="사진에 넣을 글자" enterkeyhint="done">
+      <div class="ld-te-opts" id="ldTextOpts" hidden>
+        <div class="ld-te-row">
+          <span class="ld-lbl">색</span>
+          <div class="ld-te-colors" id="ldTextColors"></div>
+        </div>
+        <div class="ld-te-row">
+          <span class="ld-lbl">크기</span>
+          <div class="ld-widths" id="ldTextSizes">
+            <button type="button" class="ld-wd" data-act="draw-text-size" data-size="thin" aria-label="작게"><i style="height:2px"></i></button>
+            <button type="button" class="ld-wd on" data-act="draw-text-size" data-size="normal" aria-label="보통"><i style="height:4px"></i></button>
+            <button type="button" class="ld-wd" data-act="draw-text-size" data-size="thick" aria-label="크게"><i style="height:7px"></i></button>
+          </div>
+        </div>
+      </div>
       <div class="ld-te-actions">
         <button type="button" data-act="draw-text-cancel">취소</button>
-        <button type="button" class="primary" data-act="draw-text-add">넣기</button>
+        <button type="button" class="primary" id="ldTextSubmit" data-act="draw-text-add">넣기</button>
       </div>
     </div>
   </div>
@@ -2766,9 +2789,10 @@
      - 고객: 자기 현장 사진에 획·글자를 남길 수 있다(현장 열람 토큰).
      - 관리자: 남길 수도 있고, 고객이 남긴 표시를 하나씩/한 번에 지울 수도 있다.
      - 지우개는 픽셀이 아니라 획·글자 단위로 지운다(원본 훼손 없음). */
-  var ANN_COLORS = ['#FF3B30', '#FFD60A', '#0A84FF', '#111111', '#FFFFFF'];
+  var ANN_COLORS = ['#FF3B30', '#FF9500', '#FFD60A', '#34C759', '#0A84FF', '#AF52DE', '#FFFFFF', '#111111'];
   var DRAW_WIDTHS = { thin: 0.004, normal: 0.009, thick: 0.018 };
-  var TEXT_SIZES = { thin: 0.045, normal: 0.062, thick: 0.085 };
+  /* 사진 위 글자는 현장 메모·치수에 어울리는 크기로 — 펜 굵기와 별도 스케일. */
+  var TEXT_SIZES = { thin: 0.032, normal: 0.045, thick: 0.062 };
   /* 인테리어 스튜디오 마킹 느낌 — Pretendard(있으면) → 기기 산세리프 순으로 폴백. */
   var ANN_FONT = '"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif';
   var ANN_WEIGHT = 600;
@@ -3255,7 +3279,7 @@
     var d = state.draw;
     if (!d) return;
     if (isBase && !state.canEdit){
-      toast('이미 저장된 글자는 관리자만 옮길 수 있어요');
+      toast('저장된 글자는 관리자만 수정·이동할 수 있어요');
       return;
     }
     var g = cv.getContext('2d');
@@ -3269,6 +3293,8 @@
       ann: a, base: !!isBase, moved: false,
       sx: p.x * W, sy: p.y * H,
       ax: a.x, ay: a.y, ox: a.x, oy: a.y,
+      cx: (e && e.clientX != null) ? e.clientX : null,
+      cy: (e && e.clientY != null) ? e.clientY : null,
       bw: Math.max(1, box.w), bh: Math.max(1, box.lines.length * box.lh),
       snapX: false, snapY: false
     };
@@ -3329,6 +3355,11 @@
     if (boxEl) boxEl.classList.remove('is-dragging');
     redrawInk();
     syncDrawUI();
+    if (!dr.moved){
+      /* 드래그 없이 탭 — 그 글자를 바로 고칠 수 있게 편집창을 연다. */
+      if (!dr.base || state.canEdit) openTextEdit(dr.ann, dr.base, { clientX: dr.cx, clientY: dr.cy });
+      return true;
+    }
     if (dr.base && dr.moved) await persistMovedText(dr.ann, dr.ox, dr.oy);
     return true;
   }
@@ -3490,24 +3521,125 @@
     d.editing = { x: p.x, y: p.y };
     input.value = '';
     box.hidden = false;
+    var opts = drawEl('ldTextOpts');
+    if (opts) opts.hidden = true;
+    var submit = drawEl('ldTextSubmit');
+    if (submit) submit.textContent = '넣기';
+    input.placeholder = '넣을 글자';
     var cx = (e && e.clientX != null) ? e.clientX : window.innerWidth / 2;
     var cy = (e && e.clientY != null) ? e.clientY : window.innerHeight / 2;
     box.__cx = cx; box.__cy = cy;
     placeTextEditor(cx, cy);
+    bindTextEditorViewport(d);
+    setTimeout(function(){ try { input.focus(); } catch(err){} }, 40);
+  }
+
+  function bindTextEditorViewport(d){
     if (window.visualViewport && !d.vvBound){
       d.vvBound = true;
       window.visualViewport.addEventListener('resize', onTextEditorViewport);
       window.visualViewport.addEventListener('scroll', onTextEditorViewport);
     }
-    setTimeout(function(){ try { input.focus(); } catch(err){} }, 40);
+  }
+
+  /* 저장된 글자를 탭해 열면 내용·색·크기를 고칠 수 있다. */
+  function textSizeKey(fs){
+    var best = 'normal', bd = 1e9;
+    for (var k in TEXT_SIZES){
+      var dd = Math.abs(TEXT_SIZES[k] - (fs || TEXT_SIZES.normal));
+      if (dd < bd){ bd = dd; best = k; }
+    }
+    return best;
+  }
+
+  function ensureTextColorSwatches(){
+    var wrap = drawEl('ldTextColors');
+    if (!wrap || wrap.childNodes.length) return;
+    wrap.innerHTML = ANN_COLORS.map(function(c){
+      return '<button type="button" class="ld-sw" data-act="draw-text-color" data-color="' + c + '" style="--c:' + c + '" aria-label="글자 색 ' + c + '" aria-pressed="false"></button>';
+    }).join('');
+  }
+
+  function syncTextOpts(){
+    var d = state.draw, box = drawEl('ldTextOpts');
+    var ed = d && d.editing;
+    if (!box || box.hidden || !ed || !ed.ann) return;
+    var sws = box.querySelectorAll('[data-act="draw-text-color"]');
+    for (var i = 0; i < sws.length; i++){
+      var on = sws[i].getAttribute('data-color') === ed.color;
+      sws[i].classList.toggle('on', on);
+      sws[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var szs = box.querySelectorAll('[data-act="draw-text-size"]');
+    for (var j = 0; j < szs.length; j++){
+      var won = szs[j].getAttribute('data-size') === ed.size;
+      szs[j].classList.toggle('on', won);
+      szs[j].setAttribute('aria-pressed', won ? 'true' : 'false');
+    }
+  }
+
+  function openTextEdit(ann, isBase, e){
+    var d = state.draw;
+    if (!d || d.editing || !ann) return;
+    var box = drawEl('ldTextEdit'), input = drawEl('ldTextInput');
+    if (!box || !input) return;
+    ensureTextColorSwatches();
+    d.editing = {
+      x: ann.x, y: ann.y, ann: ann, base: !!isBase,
+      color: ann.color || '#FF3B30',
+      size: textSizeKey(ann.fs),
+      orig: { text: ann.text || '', color: ann.color || '#FF3B30', fs: ann.fs || TEXT_SIZES.normal }
+    };
+    input.value = ann.text || '';
+    input.placeholder = '글자 수정';
+    box.hidden = false;
+    var opts = drawEl('ldTextOpts');
+    if (opts) opts.hidden = false;
+    var submit = drawEl('ldTextSubmit');
+    if (submit) submit.textContent = '저장';
+    syncTextOpts();
+    var cx = (e && e.clientX != null) ? e.clientX : window.innerWidth / 2;
+    var cy = (e && e.clientY != null) ? e.clientY : window.innerHeight / 2;
+    box.__cx = cx; box.__cy = cy;
+    placeTextEditor(cx, cy);
+    bindTextEditorViewport(d);
+    setTimeout(function(){ try { input.focus(); input.select(); } catch(err){} }, 40);
+  }
+
+  function setTextColor(color){
+    var d = state.draw, ed = d && d.editing;
+    if (!ed || !ed.ann || ANN_COLORS.indexOf(color) < 0) return;
+    ed.color = color;
+    ed.ann.color = color;
+    redrawInk();
+    syncTextOpts();
+  }
+
+  function setTextSize(key){
+    var d = state.draw, ed = d && d.editing;
+    if (!ed || !ed.ann || !TEXT_SIZES[key]) return;
+    ed.size = key;
+    ed.ann.fs = TEXT_SIZES[key];
+    redrawInk();
+    syncTextOpts();
   }
 
   function cancelText(){
     var d = state.draw;
-    var box = drawEl('ldTextEdit'), input = drawEl('ldTextInput');
+    var box = drawEl('ldTextEdit'), input = drawEl('ldTextInput'), opts = drawEl('ldTextOpts');
+    /* 수정 중이던 글자는 보던 값으로 돌려 놓는다(취소·모드 전환). */
+    if (d && d.editing && d.editing.ann && d.editing.orig){
+      d.editing.ann.text = d.editing.orig.text;
+      d.editing.ann.color = d.editing.orig.color;
+      d.editing.ann.fs = d.editing.orig.fs;
+    }
     if (box) box.hidden = true;
-    if (input) input.value = '';
+    if (opts) opts.hidden = true;
+    if (input){ input.value = ''; input.placeholder = '넣을 글자'; }
+    var submit = drawEl('ldTextSubmit');
+    if (submit) submit.textContent = '넣기';
     if (d) d.editing = null;
+    if (d) redrawInk();
   }
 
   function commitText(){
@@ -3515,7 +3647,36 @@
     if (!d || !d.editing) return;
     var input = drawEl('ldTextInput');
     var text = input ? String(input.value || '').replace(/\s+/g, ' ').trim().slice(0, 120) : '';
-    var at = { x: d.editing.x, y: d.editing.y };
+    var ed = d.editing;
+
+    /* 이미 있는 글자를 고치는 경우 */
+    if (ed.ann){
+      if (!text){ cancelText(); return; }
+      var ann = ed.ann;
+      var vals = { text: text, color: ed.color, fs: TEXT_SIZES[ed.size] || TEXT_SIZES.normal };
+      var wasBase = !!ed.base;
+      var orig = ed.orig;
+      if (input) input.value = '';
+      if (drawEl('ldTextEdit')) drawEl('ldTextEdit').hidden = true;
+      if (drawEl('ldTextOpts')) drawEl('ldTextOpts').hidden = true;
+      var sub = drawEl('ldTextSubmit'); if (sub) sub.textContent = '넣기';
+      d.editing = null;
+      if (!wasBase){
+        ann.text = vals.text; ann.color = vals.color; ann.fs = vals.fs;
+        clampTextToBounds(ann);
+        redrawInk();
+        syncDrawUI();
+        return;
+      }
+      ann.text = vals.text; ann.color = vals.color; ann.fs = vals.fs;
+      clampTextToBounds(ann);
+      redrawInk();
+      persistEditedText(ann, vals, orig);
+      return;
+    }
+
+    /* 새 글자 넣기 */
+    var at = { x: ed.x, y: ed.y };
     cancelText();
     if (!text) return;
     if (d.items.length + d.base.length >= ANN_MAX_ITEMS){
@@ -3534,6 +3695,39 @@
     d.items.push(item);
     clampTextToBounds(item);
     redrawInk();
+    syncDrawUI();
+  }
+
+  /* 관리자가 저장된 글자의 내용·색·크기를 고친 뒤 — 서버에도 반영한다(위치는 그대로). */
+  async function persistEditedText(ann, vals, orig){
+    var d = state.draw;
+    if (!d || !state.canEdit) return;
+    d.busy = true;
+    state.saving++;
+    renderSync();
+    syncDrawUI();
+    try {
+      var body = await apiPost(withToken({
+        action: 'update-photo-annotation',
+        siteId: d.siteId, taskId: d.taskId, fileId: d.fileId,
+        annotationId: ann.id, text: vals.text, color: vals.color, fs: vals.fs
+      }));
+      applyServerState(body);
+      var list = loadTasks(d.siteId);
+      var idx = findTask(list, d.taskId);
+      d.base = idx >= 0 ? annotationsOf(list[idx], d.fileId).slice() : [];
+      redrawInk();
+      toast('글자를 수정했어요');
+    } catch(err){
+      ann.text = orig.text;
+      ann.color = orig.color;
+      ann.fs = orig.fs;
+      redrawInk();
+      toast((err && err.message) || '글자를 수정하지 못했어요', 'err', 4200);
+    }
+    d.busy = false;
+    state.saving--;
+    renderSync();
     syncDrawUI();
   }
 
@@ -3747,7 +3941,8 @@
     }
     var cnt = drawEl('ldCount');
     if (cnt){
-      if (d.drag) cnt.textContent = '옮기는 중 · ' + Math.round(d.drag.ann.x * 100) + '%, ' + Math.round(d.drag.ann.y * 100) + '%';
+      if (d.editing && d.editing.ann) cnt.textContent = '글자 수정 중 · 저장하면 반영';
+      else if (d.drag) cnt.textContent = '옮기는 중 · ' + Math.round(d.drag.ann.x * 100) + '%, ' + Math.round(d.drag.ann.y * 100) + '%';
       else if (any) cnt.textContent = d.items.length + '개 · ' + (d.mode === 'text' ? '글자 · 끌어서 이동' : (d.mode === 'erase' ? '지우개' : '펜'));
       else if (d.mode === 'text') cnt.textContent = '빈 곳은 새 글자 · 글자를 끌면 이동';
       else if (d.mode === 'erase') cnt.textContent = '지울 표시를 탭하세요';
@@ -4910,6 +5105,8 @@
       case 'lb-draw': openDraw('pen'); break;
       case 'lb-draw-text': openDraw('text'); break;
       case 'draw-color': setDrawColor(el.getAttribute('data-color')); break;
+      case 'draw-text-color': setTextColor(el.getAttribute('data-color')); break;
+      case 'draw-text-size': setTextSize(el.getAttribute('data-size')); break;
       case 'draw-width': setDrawWidth(el.getAttribute('data-width')); break;
       case 'draw-pen': setDrawMode('pen'); break;
       case 'draw-text': setDrawMode('text'); break;

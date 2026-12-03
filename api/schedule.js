@@ -607,6 +607,40 @@ async function moveAnnotationInState(siteId, taskId, fileId, annotationId, x, y)
   return last;
 }
 
+/*
+ * 글자 표시 하나의 내용·색·크기를 바꾼다 — 사진 위 글자를 탭해 수정한 경우.
+ * 위치(x·y)와 다른 표시는 그대로 두고, 쓴 뒤 다시 읽어 반영됐는지 확인한다.
+ */
+async function updateAnnotationInState(siteId, taskId, fileId, annotationId, fields) {
+  let last = null;
+  for (let attempt = 0; attempt < ANN_WRITE_TRIES; attempt++) {
+    const doc = await readDoc();
+    const site = findSite(doc, siteId);
+    if (!site) return { status: 404, error: '현장을 찾지 못했습니다.' };
+    const task = (site.tasks || []).find((t) => t.id === taskId) || null;
+    if (!task) return { status: 404, error: '공정을 찾지 못했습니다.' };
+    const cur = annotationsForTask(task, fileId);
+    const idx = cur.findIndex((a) => a.id === annotationId);
+    if (idx < 0) return { status: 404, error: '수정할 글자를 찾지 못했습니다.' };
+    if (cur[idx].type !== 'text') return { status: 400, error: '글자만 수정할 수 있습니다.' };
+    const next = cur.slice();
+    next[idx] = Object.assign({}, cur[idx], fields);
+    const map = (task.annotations && typeof task.annotations === 'object' && !Array.isArray(task.annotations)) ? task.annotations : {};
+    map[fileId] = next;
+    task.annotations = map;
+    site.updatedAt = nowIso();
+    await writeDoc(doc);
+    await sleep(150);
+    const check = await readDoc();
+    const ct = ((findSite(check, siteId) || {}).tasks || []).find((t) => t.id === taskId) || null;
+    const now = annotationsForTask(ct, fileId);
+    const got = now.find((a) => a.id === annotationId) || null;
+    last = { status: 200, doc: check, list: now, updated: got };
+    if (got && got.text === fields.text && got.color === fields.color && got.fs === fields.fs) break;
+  }
+  return last;
+}
+
 function buildTasks(start, end) {
   const span = (start && end) ? Math.max(0, daysBetween(start, end)) : 0;
   const days = span + 1;
@@ -1294,6 +1328,33 @@ export default async function handler(req, res) {
     out.fileId = fileId;
     out.annotations = result.list || [];
     out.moved = result.moved || 0;
+    return send(res, 200, out);
+  }
+
+  /* 관리자만: 저장된 글자 표시의 글자·색·크기를 바꾼다(사진 위 글자를 탭해 수정). */
+  if (action === 'update-photo-annotation') {
+    const siteId = cleanId(body.siteId);
+    const site = findSite(doc, siteId);
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    const taskId = cleanId(body.taskId);
+    const task = (site.tasks || []).find((t) => t.id === taskId) || null;
+    if (!task) return send(res, 404, { ok: false, error: '공정을 찾지 못했습니다.' });
+    const fileId = cleanPhotoId(body.fileId);
+    const known = (task.photos || []).indexOf(fileId) >= 0 || (task.workOrders || []).some((w) => w.id === fileId);
+    if (!known) return send(res, 400, { ok: false, error: '이 현장의 이미지가 아닙니다.' });
+    const annotationId = cleanId(body.annotationId);
+    if (!annotationId) return send(res, 400, { ok: false, error: '수정할 글자 정보가 올바르지 않습니다.' });
+    const text = cleanText(typeof body.text === 'string' ? body.text : '', LIMITS.annotationText);
+    if (!text) return send(res, 400, { ok: false, error: '글자 내용을 입력해 주세요.' });
+    const color = ANN_COLOR_RE.test(String(body.color || '')) ? String(body.color).toUpperCase() : '#FF3B30';
+    const fsRaw = annNum(body.fs, 0.01, 0.3);
+    const fs = annRound(fsRaw === null ? 0.045 : fsRaw, 4);
+    const result = await updateAnnotationInState(siteId, taskId, fileId, annotationId, { text, color, fs });
+    if (result.status !== 200) return send(res, result.status, { ok: false, error: result.error });
+    const out = publicDoc(result.doc, pin, true, null);
+    out.fileId = fileId;
+    out.annotations = result.list || [];
+    out.updated = result.updated || null;
     return send(res, 200, out);
   }
 
