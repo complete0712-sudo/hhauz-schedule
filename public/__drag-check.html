@@ -16,9 +16,11 @@
 <script>
 (function(){
   var q = new URLSearchParams(location.search);
-  if (q.get('dragtest') !== '1') return;
+  window.__log = [];
+  function log(m){ window.__log.push(m); }
+  if (q.get('dragtest') === null) return;
   var frame = document.getElementById('app');
-  var win, doc;
+  var win, doc, booted = false;
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
   function waitFor(fn, ms, label){
     var t0 = Date.now();
@@ -26,8 +28,8 @@
       (function loop(){
         var v = null;
         try { v = fn(); } catch(e){}
-        if (v) return res(v);
-        if (Date.now() - t0 > ms) return rej(new Error('timeout: ' + label));
+        if (v) { log('ok ' + label); return res(v); }
+        if (Date.now() - t0 > ms) { log('timeout ' + label); return rej(new Error('timeout: ' + label)); }
         setTimeout(loop, 100);
       })();
     });
@@ -55,22 +57,26 @@
     return {minX: minX, minY: minY, maxX: maxX, maxY: maxY};
   }
   async function run(){
+    log('start');
     win = frame.contentWindow;
     doc = frame.contentDocument;
     var thumb = await waitFor(function(){ return doc.querySelector('button.photo'); }, 15000, 'photo thumb');
-    thumb.click();
+    thumb.click(); log('thumb clicked');
     var textBtn = await waitFor(function(){
       var b = doc.getElementById('lbDrawTextBtn');
       return (b && !b.hidden) ? b : null;
     }, 8000, 'text button');
-    await sleep(600);
-    textBtn.click();
+    await sleep(700);
+    textBtn.click(); log('text btn clicked');
     var cv = await waitFor(function(){
       var c = doc.getElementById('ldInk');
-      return (c && c.clientWidth > 30) ? c : null;
+      if (!c) return null;
+      var dr = doc.getElementById('lbDraw');
+      return (dr && !dr.hidden && c.clientWidth > 30 && c.width > 30) ? c : null;
     }, 8000, 'canvas');
-    await sleep(500);
+    await sleep(700);
     var W = cv.clientWidth, H = cv.clientHeight;
+    log('canvas ' + W + 'x' + H + ' px ' + cv.width + 'x' + cv.height);
     var sx = Math.round(W * 0.14), sy = Math.round(H * 0.60);
     pe(cv, 'pointerdown', sx, sy, 1);
     pe(cv, 'pointerup', sx, sy, 0);
@@ -82,8 +88,10 @@
     input.dispatchEvent(new win.Event('input', {bubbles: true}));
     await sleep(200);
     doc.querySelector('[data-act="draw-text-add"]').click();
-    await sleep(400);
+    log('text added');
+    await sleep(500);
     var box = redBox(cv);
+    log('ink ' + JSON.stringify(box));
     var kx = cv.clientWidth / cv.width, ky = cv.clientHeight / cv.height;
     var grabX = Math.round((box.minX + box.maxX) / 2 * kx);
     var grabY = Math.round((box.minY + box.maxY) / 2 * ky);
@@ -97,23 +105,30 @@
     }
     // 중앙에서 2px 벗어난 자리 — 스냅이면 정확히 중앙에 붙는다
     pe(cv, 'pointermove', grabX + dx + 2, grabY + dy, 1);
+    log('drag held, label=' + doc.getElementById('ldCount').textContent);
     window.__box = box;
     if (q.get('dragtest') === '2'){
       await sleep(9000);
       var before = redBox(cv);
       var label = doc.getElementById('ldCount').textContent;
       pe(cv, 'pointerup', grabX + dx + 2, grabY + dy, 0);
-      await sleep(400);
+      await sleep(500);
       var after = redBox(cv);
       window.__measure = {before: before, after: after, label: label,
         dropped: doc.getElementById('ldCount').textContent};
+      log('measure ' + JSON.stringify(window.__measure));
     }
     window.__ready = true;
+    log('done');
   }
-  function boot(){ run().catch(function(e){ document.title = 'ERR ' + e.message; }); }
+  function boot(){
+    if (booted) return;
+    booted = true;
+    run().catch(function(e){ log('ERR ' + e.message); document.title = 'ERR ' + e.message; });
+  }
   frame.addEventListener('load', boot);
   if (frame.contentDocument && frame.contentDocument.readyState === 'complete'){
-    setTimeout(boot, 300);
+    setTimeout(boot, 400);
   }
 })();
 </script>
