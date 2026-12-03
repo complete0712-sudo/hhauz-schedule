@@ -151,6 +151,79 @@
   .siteinfo .si-copy{margin-left:auto;flex:0 0 auto;height:28px;padding:0 11px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);font-size:11.5px;font-weight:750;color:var(--sub)}
   .siteinfo .si-copy:active{transform:scale(.96)}
   .siteinfo .si-row.tel .si-copy{margin-left:auto}
+  /* 현장 주소 — 길어도 두 줄까지 자연스럽게 보이고, 복사·지도 버튼이 붙는다. */
+  .siteinfo .si-row.addr{align-items:flex-start;flex-wrap:wrap;row-gap:3px}
+  .siteinfo .si-row.addr .si-k{padding-top:2px}
+  .siteinfo .si-row.addr .si-v{order:3;flex:1 1 100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.5;font-size:13.5px}
+  .siteinfo .si-acts{margin-left:auto;display:flex;gap:6px;flex:0 0 auto;padding-top:1px}
+  .siteinfo .si-map{height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);font-size:11.5px;font-weight:750;color:var(--bronze-ink);text-decoration:none;display:inline-flex;align-items:center}
+
+  /* ---------- 추가공사·변경 ---------- */
+  .changes,.ascard{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;box-shadow:var(--shadow)}
+  .chg-head,.as-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chg-head b,.as-head b{font-size:14.5px;font-weight:800;letter-spacing:-.02em}
+  .ac-note{margin-left:auto;font-size:11.5px;color:var(--faint);text-align:right}
+  .chg-list,.as-list{margin-top:11px;display:grid;gap:9px}
+  .chg{border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:var(--bg)}
+  .chg.approved{border-color:rgba(30,138,68,.45);border-left:4px solid #1E8A44;background:linear-gradient(180deg,rgba(30,138,68,.10),rgba(30,138,68,.025))}
+  .chg-top,.asitem-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .chg-title,.as-loc{font-size:14px;font-weight:800;letter-spacing:-.02em;min-width:0;overflow-wrap:anywhere}
+  .chg-amt{margin-left:auto;font-size:14px;font-weight:850;white-space:nowrap}
+  .chg-detail{margin-top:4px;font-size:12.5px;color:var(--sub);white-space:pre-wrap;line-height:1.55}
+  .chg-meta{margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--faint);align-items:center}
+  .chg-acts{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .chg-sig{margin-top:9px;display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid rgba(30,138,68,.3);border-radius:10px;padding:8px 10px}
+  .chg-sig img{height:46px;max-width:170px;object-fit:contain;background:#fff;border-radius:6px}
+  .chg-sig .cs-t{font-size:11.5px;color:var(--sub);line-height:1.5;min-width:0}
+  .chg-sig .cs-t b{color:var(--ink);font-weight:800}
+  .chg-form{margin-top:11px}
+  .donebadge{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;background:#1E8A44;color:#fff;font-size:11.5px;font-weight:850;letter-spacing:-.01em;box-shadow:0 2px 7px rgba(30,138,68,.30);white-space:nowrap}
+  .waitbadge{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:999px;background:var(--bronze-soft);color:var(--bronze-ink);font-size:11.5px;font-weight:800;white-space:nowrap}
+  .pendbadge{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:999px;background:var(--bg-2);color:var(--faint);font-size:11.5px;font-weight:800;white-space:nowrap}
+
+  /* ---------- 손가락 서명 ---------- */
+  .sign-summary{margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:12.5px;line-height:1.6;color:var(--sub)}
+  .sign-summary b{display:block;font-size:14px;color:var(--ink);font-weight:800;margin-bottom:3px}
+  .sign-summary .sign-amt{display:block;margin-top:5px;font-size:17px;font-weight:850;color:var(--ink);letter-spacing:-.03em}
+  .sigpad{position:relative;margin-top:10px;border:1.5px dashed var(--line-strong);border-radius:14px;background:#fff;overflow:hidden;touch-action:none;min-height:190px}
+  .sigpad canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+  .sigpad .sigph{position:absolute;inset:0;display:grid;place-items:center;font-size:12.5px;color:#b3aca2;pointer-events:none}
+  .sigpad .sigph[hidden]{display:none}
+  .sigrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .sig-state{font-size:11.5px;color:var(--faint);font-weight:700}
+  .sig-state.on{color:#1E8A44}
+
+  /* ---------- AS·하자 수집 ---------- */
+  .asitem{border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:var(--bg)}
+  .asitem.done{border-color:rgba(30,138,68,.5);border-left:4px solid #1E8A44;background:linear-gradient(180deg,rgba(30,138,68,.10),rgba(30,138,68,.02));box-shadow:0 2px 10px rgba(30,138,68,.08)}
+  .as-badge{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}
+  .as-badge.received{background:#EDF1F7;color:#3E5A80}
+  .as-badge.assigned{background:#FFF0DC;color:#8A5A12}
+  .as-date{margin-left:auto;font-size:11.5px;color:var(--faint);white-space:nowrap}
+  .as-sym{margin-top:5px;font-size:12.5px;color:var(--sub);white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}
+  .as-photos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .as-ph{width:66px;height:66px;border-radius:9px;overflow:hidden;border:1px solid var(--line);padding:0;background:var(--bg-2);flex:0 0 auto}
+  .as-ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .as-done-wrap{margin-top:9px;padding-top:9px;border-top:1px dashed rgba(30,138,68,.35)}
+  .as-done-lbl{font-size:11.5px;font-weight:850;color:#1E8A44;display:flex;align-items:center;gap:5px;margin-bottom:2px}
+  .as-done-at{font-size:11.5px;color:#2C6B41;font-weight:700}
+  .as-tools{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .as-status{display:inline-flex;gap:2px;background:var(--bg-2);border-radius:10px;padding:3px}
+  .as-status button{border:0;background:transparent;height:28px;padding:0 9px;border-radius:8px;font-size:11.5px;font-weight:750;color:var(--sub)}
+  .as-status button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.10)}
+  .as-status button.on.done{background:#1E8A44;color:#fff;box-shadow:0 2px 6px rgba(30,138,68,.3)}
+  .asvis{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--sub);padding:0 2px}
+  .asvis input{width:16px;height:16px}
+  .as-memo{width:100%;margin-top:2px;border-radius:10px;border:1px solid var(--line-strong);background:var(--bg);padding:8px 10px;font-size:12.5px;resize:vertical;min-height:38px}
+  .as-empty{margin-top:9px;font-size:12.5px;color:var(--faint)}
+  .as-form{margin-top:11px;border-top:1px solid var(--line);padding-top:11px}
+  .as-tip{font-size:11.5px;color:var(--faint)}
+  .as-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .as-thumb{position:relative;width:66px;height:66px;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+  .as-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .as-thumb button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(20,18,15,.72);color:#fff;font-size:12px;line-height:1;display:grid;place-items:center;padding:0}
+  .as-prog{font-size:11.5px;color:var(--faint);margin-top:6px}
+
   .share-row .btn.partner{border-color:var(--ink);color:var(--ink);background:var(--card)}
 
   /* 시공자용 화면 — 현장 하나만 보이는 전용 화면 */
@@ -858,6 +931,9 @@
       <label class="field"><span>아파트명</span>
         <input name="name" placeholder="예: 미사강변 센트럴자이" autocomplete="off" enterkeyhint="done">
       </label>
+      <label class="field"><span>현장 주소 <em>선택</em></span>
+        <input name="address" placeholder="예: 경기도 하남시 망월동 123-4 하남대로 123" autocomplete="off">
+      </label>
       <label class="field"><span>평형 · 범위 <em>선택</em></span>
         <input name="pyeong" placeholder="예: 34평 / 전체 리모델링" autocomplete="off">
       </label>
@@ -965,6 +1041,32 @@
       <button type="button" class="btn ghost" data-act="cancel-del-site">취소</button>
       <button type="button" class="btn" data-act="zip-backup">📦 먼저 백업 받기</button>
       <button type="button" class="btn danger" data-act="confirm-del-site">🗑 저장소까지 완전 삭제</button>
+    </div>
+  </div>
+</div>
+
+<!-- 추가공사·변경 고객 확인 서명 — 이름 + 손가락 서명 -->
+<div class="overlay" id="signOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="signTitle">
+    <div class="grab"></div>
+    <h2 id="signTitle">✍️ 추가공사 확인 및 서명</h2>
+    <p class="login-desc">아래 내용과 금액을 확인하시고 이름과 서명을 남겨 주세요.</p>
+    <div class="sign-summary" id="signSummary"></div>
+    <label class="field"><span>고객 이름</span>
+      <input id="signName" maxlength="20" autocomplete="off" placeholder="예: 김강민" enterkeyhint="done">
+    </label>
+    <div class="sigpad" id="sigPadWrap">
+      <canvas id="sigPad" aria-label="손가락 서명 패드"></canvas>
+      <span class="sigph" id="sigPh">손가락으로 서명해 주세요</span>
+    </div>
+    <div class="sigrow">
+      <button type="button" class="btn ghost sm" data-act="sig-clear">지우기</button>
+      <span class="sig-state" id="sigState">서명 전</span>
+    </div>
+    <p class="hint" style="margin-top:10px">서명을 마치면 내용과 금액에 합의하신 것으로 기록되며, 이후에는 수정할 수 없습니다.</p>
+    <div class="sheet-actions">
+      <button type="button" class="btn ghost" data-act="sig-cancel">취소</button>
+      <button type="button" class="btn primary" id="sigSubmit" data-act="sig-submit">합의 서명 완료</button>
     </div>
   </div>
 </div>
@@ -1101,6 +1203,8 @@
 <input type="file" id="photoInput" accept="image/*" multiple hidden>
 <input type="file" id="contractInput" accept="image/*,application/pdf" multiple hidden>
 <input type="file" id="workOrderInput" accept="image/*,application/pdf" multiple hidden>
+<input type="file" id="asPhotoInput" accept="image/*" multiple hidden>
+<input type="file" id="asDoneInput" accept="image/*" multiple hidden>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden>
   <span class="toast-msg"></span>
@@ -1155,6 +1259,9 @@
     contractBusy: false, confirmDeleteDoc: null, docUrls: null,
     lightbox: null, woTaskId: null, woBusy: false, tagBusy: false, lbSwipe: null, lbSwipeAt: 0,
     zipBusy: false, zipResult: null, zipFromDelete: false,
+    changeEdit: null, confirmDelChange: null,
+    sign: null,
+    asForm: false, asFiles: [], asBusy: false, asDoneTarget: null, asDoneBusy: false, confirmDelAs: null,
     draw: null
   };
   var refreshTimer = null;
@@ -1338,12 +1445,15 @@
         start: s.start || '', end: s.end || '', sample: s.sample === true,
         hasViewPin: s.hasViewPin === true, locked: s.locked === true,
         viewPin: typeof s.viewPin === 'string' ? s.viewPin : '',
+        address: typeof s.address === 'string' ? s.address : '',
         lobbyPin: typeof s.lobbyPin === 'string' ? s.lobbyPin : '',
         doorPin: typeof s.doorPin === 'string' ? s.doorPin : '',
         managerPhone: typeof s.managerPhone === 'string' ? s.managerPhone : '',
         partnerKey: typeof s.partnerKey === 'string' ? s.partnerKey : '',
         createdAt: s.createdAt || '', updatedAt: s.updatedAt || '',
         payments: (s.payments && typeof s.payments === 'object') ? s.payments : null,
+        changes: Array.isArray(s.changes) ? s.changes : [],
+        asRequests: Array.isArray(s.asRequests) ? s.asRequests : [],
         finance: (s.finance && typeof s.finance === 'object') ? s.finance : { contractTotal: 0, expenses: [] },
         contracts: Array.isArray(s.contracts) ? s.contracts : []
       });
@@ -2086,6 +2196,10 @@
     return 'tel:' + String(phone || '').replace(/[^0-9+]/g, '');
   }
 
+  function addrMapUrl(addr){
+    return 'https://map.naver.com/p/search/' + encodeURIComponent(addr);
+  }
+
   function siteInfoHTML(site){
     if (!site) return '';
     var rows = [];
@@ -2095,6 +2209,14 @@
         + '<button type="button" class="si-copy" data-act="copy-info" data-label="' + esc(label) + '" data-text="' + esc(value) + '" aria-label="' + esc(label) + ' 복사">복사</button>'
         + '</div>';
     };
+    if (site.address){
+      rows.push('<div class="si-row addr"><span class="si-k">현장 주소</span>'
+        + '<span class="si-v">' + esc(site.address) + '</span>'
+        + '<span class="si-acts">'
+        +   '<a class="si-map" href="' + esc(addrMapUrl(site.address)) + '" target="_blank" rel="noopener" aria-label="현장 주소 지도에서 보기">지도</a>'
+        +   '<button type="button" class="si-copy" data-act="copy-info" data-label="현장 주소" data-text="' + esc(site.address) + '" aria-label="현장 주소 복사">복사</button>'
+        + '</span></div>');
+    }
     if (site.lobbyPin) rows.push(pinRow('공동현관 비밀번호', site.lobbyPin));
     if (site.doorPin) rows.push(pinRow('세대현관 비밀번호', site.doorPin));
     if (site.managerPhone){
@@ -2114,6 +2236,656 @@
     var ok = await copyText(text);
     toast(ok ? label + '를 복사했어요' : '복사가 안 되면 값을 길게 눌러 복사해 주세요');
   }
+
+  /* ================= 날짜·시각 표기 ================= */
+  function fmtStamp(iso){
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate())
+      + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  /* ================= 추가공사·변경 (고객 손가락 서명) ================= */
+  function changesOf(site){
+    return (site && Array.isArray(site.changes)) ? site.changes : [];
+  }
+  function changeTotalOf(site){
+    var list = changesOf(site), t = 0;
+    for (var i = 0; i < list.length; i++) if (list[i].approved) t += Number(list[i].amount) || 0;
+    return t;
+  }
+  function changeApprovedCount(site){
+    var list = changesOf(site), n = 0;
+    for (var i = 0; i < list.length; i++) if (list[i].approved) n++;
+    return n;
+  }
+  function changeBadgeHTML(c){
+    if (c.approved) return '<span class="donebadge">✅ 합의 완료</span>';
+    return '<span class="waitbadge">⏳ 고객 확인 대기</span>';
+  }
+  function changeMetaHTML(c){
+    var html = '<div class="chg-meta"><span>등록 ' + fmtFull(c.date) + '</span>'
+      + '<span>' + (c.vatIncluded !== false ? '부가세 포함' : '부가세 별도') + '</span>';
+    if (c.approved) html += '<span>' + esc(c.approvedBy || '고객') + ' 서명 · ' + esc(fmtStamp(c.approvedAt)) + '</span>';
+    html += '</div>';
+    return html;
+  }
+  function changeSigHTML(c){
+    if (!c.approved || !c.sig) return '';
+    return '<div class="chg-sig"><img src="/api/photo?kind=signature&id=' + encodeURIComponent(c.sig) + '" alt="고객 서명 이미지">'
+      + '<div class="cs-t"><b>' + esc(c.approvedBy || '고객') + '</b> 고객 서명<br>'
+      + esc(fmtStamp(c.approvedAt)) + '<br>합의 완료 · 수정 잠금</div></div>';
+  }
+
+  function changeFormHTML(site, ch){
+    var c = ch || {};
+    var vat = c.vatIncluded !== false;
+    return '<form class="chg-form expform" data-form="change" data-site-id="' + esc(site.id) + '" data-id="' + esc(c.id || '') + '" novalidate>'
+      + '<div class="etitle">' + (ch ? '추가공사 수정' : '추가공사·변경 등록') + '<span class="tag">관리자 전용</span></div>'
+      + '<label class="field"><span>항목명</span><input name="title" maxlength="60" autocomplete="off" placeholder="예: 주방 상부장 추가" value="' + esc(c.title || '') + '"></label>'
+      + '<label class="field"><span>상세 내용 <em>선택</em></span><textarea name="detail" rows="3" maxlength="600" placeholder="변경 범위·자재·사유 등">' + esc(c.detail || '') + '</textarea></label>'
+      + '<div class="two">'
+      +   '<label class="field"><span>추가 금액</span><span class="moneywrap"><input class="chg-amount" name="amount" inputmode="numeric" autocomplete="off" placeholder="0" value="' + (c.amount ? esc(moneyText(c.amount)) : '') + '"><em>원</em></span></label>'
+      +   '<label class="field"><span>등록일</span><input type="date" name="date" value="' + esc(c.date || todayStr()) + '"></label>'
+      + '</div>'
+      + '<label class="switchrow"><span class="sw' + (vat ? ' on' : '') + '"><input type="checkbox" name="vatIncluded"' + (vat ? ' checked' : '') + '><i></i></span>'
+      +   '<span class="swtext"><b>부가세 포함 금액</b><em>끄면 부가세 별도 금액으로 표시됩니다.</em></span></label>'
+      + '<div class="ed-actions">'
+      +   '<button type="submit" class="btn primary sm">' + (ch ? '수정 저장' : '등록') + '</button>'
+      +   '<button type="button" class="btn ghost sm" data-act="chg-cancel">취소</button>'
+      + '</div>'
+      + '</form>';
+  }
+
+  function changesAdminHTML(site){
+    var list = changesOf(site);
+    var total = changeTotalOf(site);
+    var html = '<section class="changes">'
+      + '<div class="chg-head"><b>➕ 추가공사·변경</b><span class="tag">관리자 전용</span>'
+      +   '<span class="ac-note">합의 ' + changeApprovedCount(site) + '/' + list.length + '건 · 합의 금액 <b>' + moneyText(total) + '원</b></span></div>';
+
+    if (state.changeEdit === 'new'){
+      html += changeFormHTML(site, null);
+    } else if (!state.changeEdit){
+      html += '<div class="chg-acts" style="margin-top:10px"><button type="button" class="btn primary sm" data-act="chg-add">+ 추가공사 등록</button>'
+        + '<span class="as-tip">등록한 항목은 고객 화면에 보이고, 고객이 서명하면 잠깁니다.</span></div>';
+    }
+
+    if (!list.length){
+      html += '<p class="as-empty">아직 추가공사·변경 내역이 없어요.</p>';
+    } else {
+      html += '<div class="chg-list">';
+      for (var i = 0; i < list.length; i++){
+        var c = list[i];
+        if (state.changeEdit === c.id){ html += changeFormHTML(site, c); continue; }
+        var confirming = state.confirmDelChange === c.id;
+        html += '<div class="chg' + (c.approved ? ' approved' : '') + '">'
+          + '<div class="chg-top"><span class="chg-title">' + esc(c.title) + '</span>' + changeBadgeHTML(c)
+          +   '<span class="chg-amt">' + moneyText(c.amount) + '원</span></div>'
+          + (c.detail ? '<div class="chg-detail">' + esc(c.detail) + '</div>' : '')
+          + changeMetaHTML(c)
+          + changeSigHTML(c)
+          + '<div class="chg-acts">'
+          +   (c.approved
+              ? '<span class="hint" style="margin:0;padding:5px 9px">고객 서명으로 잠긴 항목입니다 · 수정·삭제 불가</span>'
+              : (confirming
+                ? '<button type="button" class="btn danger sm" data-act="chg-del-confirm" data-id="' + esc(c.id) + '">삭제</button>'
+                  + '<button type="button" class="btn ghost sm" data-act="chg-del-cancel">취소</button>'
+                : '<button type="button" class="btn sm" data-act="chg-edit" data-id="' + esc(c.id) + '">수정</button>'
+                  + '<button type="button" class="btn ghost sm" data-act="chg-del-ask" data-id="' + esc(c.id) + '">삭제</button>'))
+          + '</div></div>';
+      }
+      html += '</div>';
+    }
+    return html + '</section>';
+  }
+
+  function changesCardHTML(site){
+    var list = changesOf(site);
+    if (!list.length) return '';
+    var html = '<section class="changes">'
+      + '<div class="chg-head"><b>➕ 추가공사·변경 내역</b>'
+      +   '<span class="ac-note">합의 금액 <b>' + moneyText(changeTotalOf(site)) + '원</b></span></div>'
+      + '<div class="chg-list">';
+    for (var i = 0; i < list.length; i++){
+      var c = list[i];
+      html += '<div class="chg' + (c.approved ? ' approved' : '') + '">'
+        + '<div class="chg-top"><span class="chg-title">' + esc(c.title) + '</span>' + changeBadgeHTML(c)
+        +   '<span class="chg-amt">' + moneyText(c.amount) + '원</span></div>'
+        + (c.detail ? '<div class="chg-detail">' + esc(c.detail) + '</div>' : '')
+        + changeMetaHTML(c)
+        + changeSigHTML(c)
+        + (c.approved ? ''
+          : '<div class="chg-acts"><button type="button" class="btn primary sm" data-act="sign-open" data-id="' + esc(c.id) + '">✍️ 확인 및 서명하기</button></div>')
+        + '</div>';
+    }
+    html += '</div><p class="fin-note" style="margin-top:9px">서명하시면 표시된 내용과 금액에 합의하신 것으로 기록됩니다. 합의 후에는 수정할 수 없습니다.</p></section>';
+    return html;
+  }
+
+  async function saveChangeForm(form){
+    if (!state.canEdit || !form) return;
+    var site = currentSite();
+    if (!site) return;
+    var title = form.elements.title ? String(form.elements.title.value || '').trim().slice(0, 60) : '';
+    if (!title){
+      toast('항목명을 입력해 주세요', 'err');
+      if (form.elements.title) form.elements.title.focus();
+      return;
+    }
+    var change = {
+      id: form.getAttribute('data-id') || '',
+      title: title,
+      detail: form.elements.detail ? String(form.elements.detail.value || '').trim().slice(0, 600) : '',
+      amount: form.elements.amount ? moneyValue(form.elements.amount.value) : 0,
+      vatIncluded: !!(form.elements.vatIncluded && form.elements.vatIncluded.checked),
+      date: form.elements.date ? (form.elements.date.value || todayStr()) : todayStr()
+    };
+    var body = await mutate({ action: 'save-change', siteId: site.id, change: change }, '추가공사를 저장했어요');
+    if (!body) return;
+    state.changeEdit = null;
+    state.confirmDelChange = null;
+    render();
+  }
+
+  async function deleteChange(id){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var body = await mutate({ action: 'delete-change', siteId: site.id, changeId: id }, '추가공사를 삭제했어요');
+    if (!body) return;
+    state.confirmDelChange = null;
+    render();
+  }
+
+  /* --- 고객 손가락 서명 --- */
+  function openSign(changeId){
+    var site = currentSite();
+    if (!site) return;
+    var list = changesOf(site), change = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === changeId) change = list[i];
+    if (!change || change.approved){ toast('이미 합의 완료된 항목입니다'); return; }
+    state.sign = { changeId: changeId, drawing: false, hasInk: false, last: null, ctx: null, cv: null, w: 0, h: 0 };
+    var sum = document.getElementById('signSummary');
+    if (sum){
+      sum.innerHTML = '<b>' + esc(change.title) + '</b>'
+        + (change.detail ? esc(change.detail) + '<br>' : '')
+        + '<span class="sign-amt">' + moneyText(change.amount) + '원 <em style="font-style:normal;font-size:11.5px;font-weight:700;color:var(--faint)">'
+        + (change.vatIncluded !== false ? '부가세 포함' : '부가세 별도') + '</em></span>';
+    }
+    var nameEl = document.getElementById('signName');
+    if (nameEl){
+      var saved = '';
+      try { saved = localStorage.getItem('hhauz:sign-name') || ''; } catch(e){}
+      nameEl.value = saved;
+    }
+    var btn = document.getElementById('sigSubmit');
+    if (btn){ btn.disabled = false; btn.textContent = '합의 서명 완료'; }
+    var ov = document.getElementById('signOverlay');
+    if (ov){ ov.hidden = false; document.body.classList.add('modal-open'); }
+    updateSignState();
+    setTimeout(function(){ layoutSignPad(); if (nameEl && !nameEl.value) nameEl.focus(); }, 80);
+  }
+
+  function closeSign(){
+    var ov = document.getElementById('signOverlay');
+    if (ov) ov.hidden = true;
+    state.sign = null;
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+  }
+
+  function layoutSignPad(){
+    var s = state.sign;
+    var cv = document.getElementById('sigPad');
+    var wrapEl = document.getElementById('sigPadWrap');
+    if (!s || !cv || !wrapEl) return;
+    var rect = wrapEl.getBoundingClientRect();
+    var w = Math.max(220, Math.round(rect.width || 320));
+    var h = 190;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var prev = null;
+    if (s.hasInk && s.cv && s.cv.width > 0){
+      try { prev = s.cv.toDataURL('image/png'); } catch(e){ prev = null; }
+    }
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    cv.style.width = w + 'px';
+    cv.style.height = h + 'px';
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#1A1816';
+    ctx.lineWidth = 2.6;
+    s.ctx = ctx; s.cv = cv; s.w = w; s.h = h; s.dpr = dpr;
+    if (prev){
+      /* 화면 폭이 바뀌어도 그린 서명을 그대로 다시 그린다. */
+      var img = new Image();
+      img.onload = function(){
+        try { ctx.drawImage(img, 0, 0, w, h); } catch(e){}
+      };
+      img.src = prev;
+    }
+  }
+
+  function updateSignState(){
+    var s = state.sign;
+    var el = document.getElementById('sigState');
+    var ph = document.getElementById('sigPh');
+    var has = !!(s && s.hasInk);
+    if (el){
+      el.textContent = has ? '서명됨 · 합의 서명 완료를 누르세요' : '서명 전';
+      el.className = 'sig-state' + (has ? ' on' : '');
+    }
+    if (ph) ph.hidden = has;
+  }
+
+  function clearSignPad(){
+    var s = state.sign;
+    if (!s || !s.ctx) return;
+    s.ctx.clearRect(0, 0, s.w, s.h);
+    s.hasInk = false;
+    s.last = null;
+    updateSignState();
+  }
+
+  function sigPoint(ev){
+    var s = state.sign;
+    if (!s || !s.cv) return null;
+    var r = s.cv.getBoundingClientRect();
+    return { x: clamp(ev.clientX - r.left, 0, s.w), y: clamp(ev.clientY - r.top, 0, s.h) };
+  }
+
+  function sigDown(ev){
+    var s = state.sign;
+    if (!s || !s.ctx) return;
+    ev.preventDefault();
+    try { if (ev.pointerId !== undefined && s.cv.setPointerCapture) s.cv.setPointerCapture(ev.pointerId); } catch(e){}
+    var p = sigPoint(ev);
+    if (!p) return;
+    s.drawing = true;
+    s.last = p;
+    s.ctx.beginPath();
+    s.ctx.moveTo(p.x, p.y);
+    s.ctx.lineTo(p.x + 0.1, p.y + 0.1);
+    s.ctx.stroke();
+    s.hasInk = true;
+    updateSignState();
+  }
+
+  function sigMove(ev){
+    var s = state.sign;
+    if (!s || !s.drawing || !s.ctx) return;
+    ev.preventDefault();
+    var p = sigPoint(ev);
+    if (!p || !s.last) return;
+    s.ctx.beginPath();
+    s.ctx.moveTo(s.last.x, s.last.y);
+    s.ctx.lineTo(p.x, p.y);
+    s.ctx.stroke();
+    s.last = p;
+  }
+
+  function sigUp(){
+    var s = state.sign;
+    if (!s) return;
+    s.drawing = false;
+    s.last = null;
+  }
+
+  async function submitSign(){
+    var s = state.sign;
+    var site = currentSite();
+    if (!s || !site || !s.cv) return;
+    var nameEl = document.getElementById('signName');
+    var name = nameEl ? String(nameEl.value || '').trim().slice(0, 20) : '';
+    if (!name){
+      toast('고객 이름을 적어 주세요', 'err');
+      if (nameEl) nameEl.focus();
+      return;
+    }
+    if (!s.hasInk){
+      toast('서명을 손가락으로 그려 주세요', 'err');
+      return;
+    }
+    var data = '';
+    try { data = s.cv.toDataURL('image/png'); } catch(e){ data = ''; }
+    if (!data || data.length < 200){ toast('서명을 다시 그려 주세요', 'err'); return; }
+    var btn = document.getElementById('sigSubmit');
+    if (btn){ btn.disabled = true; btn.textContent = '저장 중…'; }
+    try {
+      var body = await apiPost({
+        action: 'approve-change-order', siteId: site.id, changeId: s.changeId, name: name, sig: data
+      });
+      try { localStorage.setItem('hhauz:sign-name', name); } catch(e){}
+      applyServerState(body);
+      closeSign();
+      render();
+      toast('서명이 저장됐어요 · 합의 완료');
+    } catch(err){
+      if (btn){ btn.disabled = false; btn.textContent = '합의 서명 완료'; }
+      toast(err.message || '서명을 저장하지 못했어요', 'err');
+    }
+  }
+
+  /* ================= AS·하자 접수 ================= */
+  var AS_STATUS_LABEL = { received: '접수됨', assigned: '시공자 전달', done: '처리 완료' };
+
+  function asOf(site){
+    return (site && Array.isArray(site.asRequests)) ? site.asRequests : [];
+  }
+  function asStatusHTML(a){
+    if (a.status === 'done') return '<span class="donebadge">✅ 처리 완료</span>';
+    if (a.status === 'assigned') return '<span class="as-badge assigned">👷 시공자 전달</span>';
+    return '<span class="as-badge received">📩 접수됨</span>';
+  }
+  function asPhotosHTML(ids, labelPrefix){
+    if (!ids || !ids.length) return '';
+    var cells = ids.map(function(id, i){
+      return '<button type="button" class="as-ph" data-act="as-photo" data-photo="' + esc(id) + '" data-name="' + esc((labelPrefix || 'AS 사진') + ' ' + (i + 1)) + '" aria-label="AS 사진 ' + (i + 1) + ' 크게 보기">'
+        + '<img src="' + photoUrl(id) + '" alt="AS 사진 ' + (i + 1) + '" loading="lazy" decoding="async"></button>';
+    }).join('');
+    return '<div class="as-photos">' + cells + '</div>';
+  }
+  function asDoneBlockHTML(a){
+    if (a.status !== 'done') return '';
+    return '<div class="as-done-wrap">'
+      + '<div class="as-done-lbl">✅ 처리 완료' + (a.doneAt ? ' <span class="as-done-at">' + esc(fmtStamp(a.doneAt)) + '</span>' : '') + '</div>'
+      + (a.donePhotos && a.donePhotos.length ? asPhotosHTML(a.donePhotos, '완료 사진') : '<p class="as-prog" style="color:#2C6B41">처리 완료로 기록됐습니다.</p>')
+      + '</div>';
+  }
+  function asItemClientHTML(a){
+    return '<div class="asitem' + (a.status === 'done' ? ' done' : '') + '">'
+      + '<div class="asitem-top">' + asStatusHTML(a)
+      +   (a.location ? '<span class="as-loc">' + esc(a.location) + '</span>' : '')
+      +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
+      + (a.symptom ? '<p class="as-sym">' + esc(a.symptom) + '</p>' : '')
+      + asPhotosHTML(a.photos, '접수 사진')
+      + asDoneBlockHTML(a)
+      + (a.status === 'received' ? '<p class="as-prog">접수됐어요. 확인 후 시공자를 배정하면 상태가 바뀝니다.</p>' : '')
+      + (a.status === 'assigned' ? '<p class="as-prog">시공자에게 전달됐어요. 방문 일정은 따로 연락드립니다.</p>' : '')
+      + '</div>';
+  }
+
+  function asThumbHTML(){
+    if (!state.asFiles.length) return '';
+    return state.asFiles.map(function(item, i){
+      return '<span class="as-thumb"><img src="' + item.url + '" alt="첨부 사진 ' + (i + 1) + '">'
+        + '<button type="button" data-act="as-thumb-remove" data-i="' + i + '" aria-label="사진 빼기">×</button></span>';
+    }).join('');
+  }
+  function refreshAsThumbs(){
+    var box = document.getElementById('asThumbs');
+    if (box) box.innerHTML = asThumbHTML();
+    var cnt = document.getElementById('asFileCount');
+    if (cnt) cnt.textContent = state.asFiles.length
+      ? state.asFiles.length + '장 선택됨'
+      : '증상을 보여 주는 사진이 있으면 함께 올려 주세요';
+  }
+  function clearAsFiles(){
+    for (var i = 0; i < state.asFiles.length; i++){
+      try { URL.revokeObjectURL(state.asFiles[i].url); } catch(e){}
+    }
+    state.asFiles = [];
+  }
+
+  function asFormHTML(site){
+    var tasks = loadTasks(site.id);
+    var opts = tasks.map(function(t){ return '<option value="' + esc(t.name) + '"></option>'; }).join('');
+    return '<form class="as-form" data-form="as" data-site-id="' + esc(site.id) + '" novalidate>'
+      + '<label class="field"><span>위치 · 공정 <em>선택</em></span>'
+      +   '<input name="location" list="asLocList" maxlength="80" autocomplete="off" placeholder="예: 주방 싱크대 하부 / 타일">'
+      +   '<datalist id="asLocList">' + opts + '</datalist></label>'
+      + '<label class="field"><span>증상 · 요청 내용</span>'
+      +   '<textarea name="symptom" rows="3" maxlength="1000" placeholder="예: 도어가 덜컥거리고 경첩이 헐거워졌어요"></textarea></label>'
+      + '<div class="field" style="gap:6px"><span>사진 <em>선택 · 최대 5장</em></span>'
+      +   '<div class="chg-acts" style="margin-top:0"><button type="button" class="btn sm" data-act="as-pick">📷 사진 첨부</button>'
+      +   '<span class="as-tip" id="asFileCount">' + (state.asFiles.length ? state.asFiles.length + '장 선택됨' : '증상을 보여 주는 사진이 있으면 함께 올려 주세요') + '</span></div>'
+      +   '<div class="as-thumbs" id="asThumbs">' + asThumbHTML() + '</div></div>'
+      + '<div class="ed-actions">'
+      +   '<button type="submit" class="btn primary sm" id="asSubmit">AS 접수하기</button>'
+      +   '<button type="button" class="btn ghost sm" data-act="as-cancel">취소</button>'
+      + '</div></form>';
+  }
+
+  function asCardHTML(site){
+    var list = asOf(site);
+    var html = '<section class="ascard"><div class="as-head"><b>🔧 AS·하자 접수</b>'
+      + '<span class="ac-note">' + (list.length ? list.length + '건 · 진행 상태는 실시간으로 보여요' : '공사 중이거나 끝난 뒤에도 접수할 수 있어요') + '</span></div>';
+    if (state.asForm){
+      html += asFormHTML(site);
+    } else {
+      html += '<div class="as-tools" style="margin-top:10px"><button type="button" class="btn primary sm" data-act="as-open">+ AS 접수하기</button>'
+        + '<span class="as-tip">증상과 사진을 남겨 주시면 확인 후 연락드려요.</span></div>';
+    }
+    if (list.length){
+      html += '<div class="as-list">';
+      for (var i = 0; i < list.length; i++) html += asItemClientHTML(list[i]);
+      html += '</div>';
+    } else if (!state.asForm){
+      html += '<p class="as-empty">아직 접수된 AS가 없어요.</p>';
+    }
+    return html + '</section>';
+  }
+
+  function asAdminItemHTML(site, a){
+    var confirming = state.confirmDelAs === a.id;
+    var seg = '';
+    ['received', 'assigned', 'done'].forEach(function(k){
+      seg += '<button type="button" class="' + (a.status === k ? 'on' : '') + (k === 'done' ? ' done' : '') + '"'
+        + ' data-act="as-status" data-id="' + esc(a.id) + '" data-status="' + k + '"'
+        + ' aria-pressed="' + (a.status === k ? 'true' : 'false') + '">' + AS_STATUS_LABEL[k] + '</button>';
+    });
+    return '<div class="asitem' + (a.status === 'done' ? ' done' : '') + '">'
+      + '<div class="asitem-top">' + asStatusHTML(a)
+      +   (a.location ? '<span class="as-loc">' + esc(a.location) + '</span>' : '')
+      +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
+      + (a.symptom ? '<p class="as-sym">' + esc(a.symptom) + '</p>' : '')
+      + asPhotosHTML(a.photos, '접수 사진')
+      + '<div class="as-tools"><div class="as-status" role="group" aria-label="AS 진행 상태">' + seg + '</div>'
+      +   '<label class="asvis"><input type="checkbox" data-act="as-visible" data-id="' + esc(a.id) + '"' + (a.partnerVisible ? ' checked' : '') + '><span>시공자 화면 노출</span></label>'
+      +   (confirming
+          ? '<span class="docconfirm" style="margin-left:auto"><button type="button" class="btn danger sm" data-act="as-del-confirm" data-id="' + esc(a.id) + '">삭제</button>'
+            + '<button type="button" class="btn ghost sm" data-act="as-del-cancel">취소</button></span>'
+          : '<button type="button" class="icon-btn sm" data-act="as-del-ask" data-id="' + esc(a.id) + '" aria-label="AS 접수 삭제" style="margin-left:auto">' + ICON_TRASH + '</button>')
+      + '</div>'
+      + '<label class="field" style="margin-top:9px"><span>관리자 메모 <em>시공자에게 보이지 않아요</em></span>'
+      +   '<textarea class="as-memo" data-act="as-memo" data-id="' + esc(a.id) + '" rows="2" maxlength="600" placeholder="예: 12/5 오전 방문 예정">' + esc(a.memo || '') + '</textarea></label>'
+      + '<div class="as-done-wrap"><div class="as-done-lbl">📷 처리 완료 사진' + (a.donePhotos && a.donePhotos.length ? ' · ' + a.donePhotos.length + '장' : '') + (a.doneAt ? ' <span class="as-done-at">' + esc(fmtStamp(a.doneAt)) + '</span>' : '') + '</div>'
+      +   (a.donePhotos && a.donePhotos.length ? asPhotosHTML(a.donePhotos, '완료 사진') : '<p class="as-prog">처리 완료 사진을 올려 두면 고객·시공자 화면에 함께 보입니다.</p>')
+      +   (a.donePhotos && a.donePhotos.length >= 5 ? '' : '<div class="chg-acts" style="margin-top:6px"><button type="button" class="btn sm" data-act="as-done-add" data-id="' + esc(a.id) + '">+ 완료 사진 첨부</button></div>')
+      + '</div></div>';
+  }
+
+  function asAdminHTML(site){
+    var list = asOf(site);
+    var open = 0, done = 0;
+    for (var i = 0; i < list.length; i++){ if (list[i].status === 'done') done++; else open++; }
+    var html = '<section class="ascard"><div class="as-head"><b>🔧 AS·하자 관리</b><span class="tag">관리자 전용</span>'
+      + '<span class="ac-note">' + (list.length ? '진행 ' + open + '건 · 완료 ' + done + '건' : '접수된 AS가 없어요') + '</span></div>';
+    if (!list.length){
+      html += '<p class="as-empty">고객이 AS를 접수하면 여기에서 상태 변경·메모·완료 사진을 관리할 수 있어요.</p>';
+    } else {
+      html += '<div class="as-list">';
+      for (var j = 0; j < list.length; j++) html += asAdminItemHTML(site, list[j]);
+      html += '</div>';
+    }
+    return html + '</section>';
+  }
+
+  function asPartnerHTML(site){
+    var list = asOf(site);
+    if (!list.length) return '';
+    var html = '<section class="ascard"><div class="as-head"><b>🔧 AS·하자 접수</b><span class="tag">시공자용</span>'
+      + '<span class="ac-note">' + list.length + '건 · 담당자에게 전달된 건</span></div>'
+      + '<div class="as-list">';
+    for (var i = 0; i < list.length; i++){
+      var a = list[i];
+      html += '<div class="asitem' + (a.status === 'done' ? ' done' : '') + '">'
+        + '<div class="asitem-top">' + asStatusHTML(a)
+        +   (a.location ? '<span class="as-loc">' + esc(a.location) + '</span>' : '')
+        +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
+        + (a.symptom ? '<p class="as-sym">' + esc(a.symptom) + '</p>' : '')
+        + asPhotosHTML(a.photos, '접수 사진')
+        + asDoneBlockHTML(a)
+        + '</div>';
+    }
+    return html + '</div></section>';
+  }
+
+  async function openAsPhoto(id, name){
+    if (!id) return;
+    try {
+      toast('사진 불러오는 중…', null, 8000);
+      var res = await fetch(photoUrl(id), { cache: 'no-store' });
+      if (!res.ok) throw apiError('사진을 열지 못했어요');
+      var blob = await res.blob();
+      showDocModal({ name: name || 'AS 사진', type: blob.type || 'image/jpeg' }, blob);
+    } catch(err){
+      toast(err.message || '사진을 열지 못했어요');
+    }
+  }
+
+  async function submitAsRequest(form){
+    var site = currentSite();
+    if (!site || state.asBusy) return;
+    var symptom = form.elements.symptom ? String(form.elements.symptom.value || '').trim().slice(0, 1000) : '';
+    if (!symptom){
+      toast('증상이나 요청 내용을 적어 주세요', 'err');
+      if (form.elements.symptom) form.elements.symptom.focus();
+      return;
+    }
+    var location = form.elements.location ? String(form.elements.location.value || '').trim().slice(0, 80) : '';
+    var files = state.asFiles.slice(0, 5);
+    var btn = document.getElementById('asSubmit');
+    state.asBusy = true;
+    if (btn){ btn.disabled = true; btn.textContent = '접수 중…'; }
+    var ids = [];
+    try {
+      for (var i = 0; i < files.length; i++){
+        toast('사진 올리는 중… ' + (i + 1) + '/' + files.length, null, 20000);
+        var dataUrl = await compressImage(files[i].file, 1280, 0.75);
+        var up = await apiPost({ action: 'upload-as-photo', siteId: site.id, data: dataUrl });
+        if (up && up.id) ids.push(up.id);
+      }
+      var body = await apiPost({ action: 'create-as-request', siteId: site.id, location: location, symptom: symptom, photos: ids });
+      applyServerState(body);
+      clearAsFiles();
+      state.asForm = false;
+      render();
+      toast('AS 접수됐어요 · 처리 상태는 여기에서 확인하실 수 있어요');
+    } catch(err){
+      toast(err.message || 'AS를 접수하지 못했어요', 'err', 4200);
+    } finally {
+      state.asBusy = false;
+      if (btn){ btn.disabled = false; btn.textContent = 'AS 접수하기'; }
+    }
+  }
+
+  async function setAsStatus(id, status){
+    var site = currentSite();
+    if (!site || !state.canEdit || !id || !status) return;
+    var body = await mutate({ action: 'update-as-request', siteId: site.id, requestId: id, status: status }, null);
+    if (!body) return;
+    toast(status === 'done' ? '처리 완료로 바꿨어요 · 고객·시공자 화면에도 표시됩니다'
+      : (status === 'assigned' ? '시공자에게 전달했어요 · 시공자 화면에 보입니다' : '접수됨으로 되돌렸어요'));
+  }
+
+  async function setAsVisible(id, on){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var body = await mutate({ action: 'update-as-request', siteId: site.id, requestId: id, partnerVisible: on === true }, null);
+    if (!body) return;
+    toast(on ? '시공자 화면에 노출했어요' : '시공자 화면에서 숨겼어요');
+  }
+
+  async function saveAsMemo(id, value){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    await mutate({ action: 'update-as-request', siteId: site.id, requestId: id, memo: String(value || '').slice(0, 600) }, null);
+  }
+
+  async function deleteAsRequest(id){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var body = await mutate({ action: 'delete-as-request', siteId: site.id, requestId: id }, 'AS 접수를 삭제했어요');
+    if (!body) return;
+    state.confirmDelAs = null;
+    render();
+  }
+
+  /* 관리자 — 처리 완료 사진 첨부 (고객 AS 사진과 같은 photo 저장) */
+  function pickAsDonePhotos(id){
+    if (!state.canEdit || state.asDoneBusy) return;
+    var input = document.getElementById('asDoneInput');
+    if (!input) return;
+    state.asDoneTarget = id;
+    input.value = '';
+    input.click();
+  }
+
+  async function onAsDonePicked(input){
+    var site = currentSite();
+    var id = state.asDoneTarget;
+    if (!site || !state.canEdit || !id || state.asDoneBusy) return;
+    var files = [];
+    var picked = input.files || [];
+    for (var i = 0; i < picked.length; i++) files.push(picked[i]);
+    input.value = '';
+    if (!files.length) return;
+    var list = asOf(site);
+    var req = null;
+    for (var j = 0; j < list.length; j++) if (list[j].id === id) req = list[j];
+    if (!req) return;
+    var have = (req.donePhotos || []).length;
+    var room = 5 - have;
+    if (room <= 0){ toast('완료 사진은 5장까지 올릴 수 있어요'); return; }
+    var use = files.slice(0, room);
+    state.asDoneBusy = true;
+    state.saving++;
+    renderSync();
+    var ids = [];
+    try {
+      for (var k = 0; k < use.length; k++){
+        toast('완료 사진 올리는 중… ' + (k + 1) + '/' + use.length, null, 20000);
+        var dataUrl = await compressImage(use[k], 1280, 0.78);
+        var up = await apiPost({ action: 'upload', data: dataUrl }, '/api/photo');
+        if (up && up.id) ids.push(up.id);
+      }
+    } catch(err){
+      toast(err.message || '사진을 올리지 못했어요', null, 4200);
+    }
+    state.saving--;
+    state.asDoneBusy = false;
+    if (!ids.length){ render(); return; }
+    var fresh = currentSite();
+    var cur = [];
+    var fl = fresh ? asOf(fresh) : [];
+    for (var q = 0; q < fl.length; q++) if (fl[q].id === id) cur = (fl[q].donePhotos || []).slice();
+    var body = await mutate({ action: 'update-as-request', siteId: (fresh || site).id, requestId: id, donePhotos: cur.concat(ids).slice(0, 5) }, ids.length + '장 완료 사진을 첨부했어요');
+    if (!body){
+      for (var d = 0; d < ids.length; d++){
+        try { await apiDelete('/api/photo?id=' + encodeURIComponent(ids[d])); } catch(e){}
+      }
+    }
+    render();
+  }
+
+  async function removeAsDonePhoto(id, photoId){
+    var site = currentSite();
+    if (!site || !state.canEdit || !photoId) return;
+    var list = asOf(site);
+    var req = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) req = list[i];
+    if (!req) return;
+    var next = (req.donePhotos || []).filter(function(p){ return p !== photoId; });
+    var body = await mutate({ action: 'update-as-request', siteId: site.id, requestId: id, donePhotos: next }, null);
+    if (!body) return;
+    try { await apiDelete('/api/photo?id=' + encodeURIComponent(photoId)); } catch(e){}
+    render();
+  }
+
 
   /* 관리자 → 시공자용 링크(카톡 전달 문구) 복사 */
   function partnerShareText(site, key){
@@ -2267,6 +3039,16 @@
         + '</section>';
       view.innerHTML = html;
       return;
+    }
+
+    if (PARTNER_MODE){
+      html += asPartnerHTML(site);
+    } else if (state.canEdit){
+      html += changesAdminHTML(site);
+      html += asAdminHTML(site);
+    } else {
+      html += changesCardHTML(site);
+      html += asCardHTML(site);
     }
 
     if (state.canEdit) html += paymentsCardHTML(site);
@@ -4709,7 +5491,11 @@
     var pay = sitePayments(site);
     var payTotal = 0;
     for (var i = 0; i < PAY_KEYS.length; i++) payTotal += Number(pay[PAY_KEYS[i]].amount) || 0;
-    var revenue = contractTotal > 0 ? contractTotal : payTotal;
+    /* 매출 = 기본 계약(직접 입력 또는 선금+중도금+잔금) + 고객이 서명한 추가공사 합계 */
+    var baseRevenue = contractTotal > 0 ? contractTotal : payTotal;
+    var changeTotal = changeTotalOf(site);
+    var changeCount = changeApprovedCount(site);
+    var revenue = baseRevenue + changeTotal;
     var by = {};
     for (var p = 0; p < PROOF_ORDER.length; p++){
       by[PROOF_ORDER[p]] = { count: 0, supply: 0, tax: 0, net: 0 };
@@ -4735,6 +5521,9 @@
       contractTotal: contractTotal,
       revenueAuto: !(contractTotal > 0),
       payTotal: payTotal,
+      baseRevenue: baseRevenue,
+      changeTotal: changeTotal,
+      changeCount: changeCount,
       revenue: revenue,
       spend: spend,
       netPaid: netPaid,
@@ -4747,7 +5536,7 @@
   }
 
   function financeTotals(){
-    var t = { revenue: 0, spend: 0, netPaid: 0, vat: 0, withholdingTax: 0, profit: 0, margin: 0, count: 0 };
+    var t = { revenue: 0, spend: 0, netPaid: 0, vat: 0, withholdingTax: 0, profit: 0, margin: 0, count: 0, changeTotal: 0 };
     for (var i = 0; i < state.sites.length; i++){
       var f = financeOf(state.sites[i]);
       t.revenue += f.revenue;
@@ -4755,6 +5544,7 @@
       t.netPaid += f.netPaid;
       t.vat += f.vat;
       t.withholdingTax += f.withholdingTax;
+      t.changeTotal += f.changeTotal;
       t.count += f.expenses.length;
     }
     t.profit = t.revenue - t.spend;
@@ -4904,8 +5694,8 @@
       +   fstatHTML(t.profit >= 0 ? 'profit' : 'loss', '총 순이익', moneyText(t.profit) + '<i>원</i>')
       +   fstatHTML(t.margin >= 0 ? 'profit' : 'loss', '평균 마진율', pctText(t.margin))
       + '</div>'
-      + '<p class="fin-note">매출 = <b>계약 총액</b>(비우면 선금+중도금+잔금) · 지출 = <b>세전 공급가·총 인건비</b> 기준'
-      +   '<br>부가세 매입 <b>' + moneyText(t.vat) + '원</b> · 원천세 납부 <b>' + moneyText(t.withholdingTax) + '원</b>'
+      + '<p class="fin-note">매출 = <b>기본 계약(계약 총액 또는 선금+중도금+잔금) + 고객 서명 추가공사</b> · 지출 = <b>세전 공급가·총 인건비</b> 기준'
+      +   '<br>합의된 추가공사 <b>' + moneyText(t.changeTotal) + '원</b> 포함 · 부가세 매입 <b>' + moneyText(t.vat) + '원</b> · 원천세 납부 <b>' + moneyText(t.withholdingTax) + '원</b>'
       +   ' · 부가세 포함 실지출 <b>' + moneyText(t.netPaid) + '원</b></p>'
       + '</section>';
 
@@ -4919,7 +5709,8 @@
         var f = financeOf(s);
         html += '<button type="button" class="siterow' + (site && site.id === s.id ? ' on' : '') + '" data-act="open-site" data-id="' + esc(s.id) + '">'
           + '<span class="sr-n"><b>' + esc(s.name) + '</b><span>'
-          +   (f.revenueAuto ? '매출 자동(선금+중도금+잔금)' : '계약 총액 직접 입력') + ' · 지출 ' + f.expenses.length + '건</span></span>'
+          +   (f.revenueAuto ? '매출 자동(선금+중도금+잔금)' : '계약 총액 직접 입력') + ' · 지출 ' + f.expenses.length + '건'
+          +   (f.changeTotal ? ' · 추가공사 ' + moneyText(f.changeTotal) + '원' : '') + '</span></span>'
           + '<span class="sr-v"><b>' + moneyText(f.profit) + '원</b><span>마진 ' + pctText(f.margin) + '</span></span>'
           + '</button>';
       }
@@ -4939,7 +5730,9 @@
         +   '</div>'
         + '</form>'
         + '<p class="fin-note">지금 매출 기준: <b>' + (fin.revenueAuto ? '선금+중도금+잔금 자동' : '총 계약금액 직접 입력') + ' · '
-        +   moneyText(fin.revenue) + '원</b>'
+        +   moneyText(fin.baseRevenue) + '원</b>'
+        +   (fin.changeTotal ? ' + 추가공사 합의 <b>' + moneyText(fin.changeTotal) + '원</b>(' + fin.changeCount + '건)' : '')
+        +   ' = 매출 <b>' + moneyText(fin.revenue) + '원</b>'
         +   '<br>선금·중도금·잔금 합계 <b>' + moneyText(fin.payTotal) + '원</b>은 공정표 탭의 <b>정산 · 계약서</b> 카드에서 입력합니다.</p>'
         + '</section>';
 
@@ -5082,7 +5875,20 @@
     rows.push('');
     rows.push(['합계', '', '', '', String(tot.input), '', String(tot.supply), String(tot.vat), String(tot.wh), String(tot.net), ''].map(csvCell).join(','));
     rows.push('');
-    rows.push(['계약매출', String(fin.revenue), fin.revenueAuto ? '선금+중도금+잔금 자동' : '총 계약금액 직접 입력'].map(csvCell).join(','));
+    rows.push(['추가공사·변경', '등록일', '항목', '상세', '금액', '부가세', '상태', '서명자', '합의일시'].map(csvCell).join(','));
+    var chgs = changesOf(site);
+    for (var c = 0; c < chgs.length; c++){
+      var ch = chgs[c];
+      rows.push([
+        '추가공사', ch.date || '', ch.title || '', ch.detail || '', String(Number(ch.amount) || 0),
+        (ch.vatIncluded !== false ? '포함' : '별도'),
+        (ch.approved ? '합의 완료' : '고객 확인 대기'), ch.approvedBy || '', ch.approvedAt || ''
+      ].map(csvCell).join(','));
+    }
+    rows.push(['추가공사 합계(합의)', String(fin.changeTotal), fin.changeCount + '건'].map(csvCell).join(','));
+    rows.push('');
+    rows.push(['계약매출', String(fin.revenue), fin.revenueAuto ? '선금+중도금+잔금 자동 + 추가공사' : '총 계약금액 직접 입력 + 추가공사'].map(csvCell).join(','));
+    rows.push(['기본 계약매출', String(fin.baseRevenue), '추가공사 합의', String(fin.changeTotal)].map(csvCell).join(','));
     rows.push(['지출(세전)', String(fin.spend), '순이익', String(fin.profit), '마진율', pctText(fin.margin)].map(csvCell).join(','));
     return '\ufeff' + rows.join('\r\n') + '\r\n';
   }
@@ -5339,6 +6145,11 @@
     state.confirmDeleteDoc = null;
     state.finEdit = null;
     state.confirmDelExpense = null;
+    state.changeEdit = null;
+    state.confirmDelChange = null;
+    state.confirmDelAs = null;
+    state.asForm = false;
+    clearAsFiles();
     state.filter = 'all';
     try {
       sessionStorage.setItem(SS_SITE, id);
@@ -5366,8 +6177,9 @@
     var e = document.getElementById('shareOverlay');
     var f = document.getElementById('zipOverlay');
     var g = document.getElementById('delOverlay');
+    var h = document.getElementById('signOverlay');
     return (!a || a.hidden) && (!b || b.hidden) && (!c || c.hidden)
-      && (!d || d.hidden) && (!e || e.hidden) && (!f || f.hidden) && (!g || g.hidden) && isDocClosed();
+      && (!d || d.hidden) && (!e || e.hidden) && (!f || f.hidden) && (!g || g.hidden) && (!h || h.hidden) && isDocClosed();
   }
 
   function isDocClosed(){
@@ -5391,6 +6203,7 @@
     if (site){
       form.elements.name.value = site.name || '';
       form.elements.pyeong.value = site.pyeong || '';
+      if (form.elements.address) form.elements.address.value = site.address || '';
       form.elements.start.value = site.start || todayStr();
       form.elements.end.value = site.end || addDays(todayStr(), 30);
       form.elements.viewPin.value = '';
@@ -5404,6 +6217,7 @@
     } else {
       form.elements.name.value = '';
       form.elements.pyeong.value = '';
+      if (form.elements.address) form.elements.address.value = '';
       form.elements.start.value = todayStr();
       form.elements.end.value = addDays(todayStr(), 30);
       form.elements.viewPin.value = '';
@@ -5433,6 +6247,7 @@
     var errEl = document.getElementById('siteErr');
     var name = form.elements.name.value.trim();
     var pyeong = form.elements.pyeong.value.trim();
+    var address = form.elements.address ? form.elements.address.value.trim().slice(0, 120) : '';
     var start = form.elements.start.value;
     var end = form.elements.end.value;
     var viewPin = form.elements.viewPin ? form.elements.viewPin.value.trim() : '';
@@ -5460,7 +6275,7 @@
     try {
       var id = form.elements.id.value;
       if (id){
-        var body = await mutate({ action: 'update-site', site: { id: id, name: name, pyeong: pyeong, start: start, end: end, viewPin: viewPin, clearViewPin: clearViewPin, lobbyPin: lobbyPin, doorPin: doorPin, managerPhone: managerPhone } },
+        var body = await mutate({ action: 'update-site', site: { id: id, name: name, pyeong: pyeong, address: address, start: start, end: end, viewPin: viewPin, clearViewPin: clearViewPin, lobbyPin: lobbyPin, doorPin: doorPin, managerPhone: managerPhone } },
           fixed ? '종료일을 시작일에 맞춰 저장했어요' : '현장 정보를 저장했어요');
         if (!body) return;
         if (clearViewPin) rememberSitePin(id, '');
@@ -5470,7 +6285,7 @@
       } else {
         var newId = uid('site');
         var tasks = buildTasks(start, end);
-        var made = await mutate({ action: 'create-site', site: { id: newId, name: name, pyeong: pyeong, start: start, end: end, viewPin: viewPin, lobbyPin: lobbyPin, doorPin: doorPin, managerPhone: managerPhone }, tasks: tasks },
+        var made = await mutate({ action: 'create-site', site: { id: newId, name: name, pyeong: pyeong, address: address, start: start, end: end, viewPin: viewPin, lobbyPin: lobbyPin, doorPin: doorPin, managerPhone: managerPhone }, tasks: tasks },
           '현장을 만들었어요 · 표준 11공정 자동 생성');
         if (!made) return;
         if (viewPin) rememberSitePin(newId, viewPin);
@@ -5735,7 +6550,7 @@
   }
 
   function fileCountOf(site){
-    var n = { photos: 0, contracts: 0, workOrders: 0, bytes: 0, total: 0 };
+    var n = { photos: 0, contracts: 0, workOrders: 0, as: 0, signatures: 0, bytes: 0, total: 0 };
     var tasks = loadTasks(site.id);
     for (var i = 0; i < tasks.length; i++){
       n.photos += (tasks[i].photos || []).length;
@@ -5746,7 +6561,12 @@
     var cs = site.contracts || [];
     n.contracts = cs.length;
     for (var c = 0; c < cs.length; c++) n.bytes += Number(cs[c].size) || 0;
-    n.total = n.photos + n.contracts + n.workOrders;
+    var asList = asOf(site);
+    for (var a = 0; a < asList.length; a++){
+      n.as += (asList[a].photos || []).length + (asList[a].donePhotos || []).length;
+    }
+    n.signatures = changeApprovedCount(site);
+    n.total = n.photos + n.contracts + n.workOrders + n.as + n.signatures;
     return n;
   }
 
@@ -5761,6 +6581,8 @@
       + '<span>사진 <b class="cnt">' + n.photos + '</b></span>'
       + '<span>계약서 <b class="cnt">' + n.contracts + '</b></span>'
       + '<span>지시서 <b class="cnt">' + n.workOrders + '</b></span>'
+      + '<span>AS <b class="cnt">' + n.as + '</b></span>'
+      + '<span>서명 <b class="cnt">' + n.signatures + '</b></span>'
       + '<span class="sep">|</span>'
       + '<span>저장소 전체 <b class="cnt">' + all.total + '</b>건</span>'
       + '</div>';
@@ -5780,6 +6602,7 @@
     L.push('[현장 정보]');
     L.push('현장명: ' + (site.name || ''));
     if (site.pyeong) L.push('평형: ' + site.pyeong);
+    if (site.address) L.push('현장 주소: ' + site.address);
     L.push('공사 기간: ' + (site.start ? fmtFull(site.start) : '미정') + ' ~ ' + (site.end ? fmtFull(site.end) : '미정'));
     if (site.viewPin) L.push('동·호수: ' + site.viewPin);
     if (site.lobbyPin) L.push('공동현관 비밀번호: ' + site.lobbyPin);
@@ -5798,10 +6621,37 @@
       L.push(line);
     }
     L.push('합계(선금+중도금+잔금): ' + money(fin.payTotal));
-    L.push('계약 총액(손익 기준): ' + money(fin.revenue) + (fin.revenueAuto ? ' (선금+중도금+잔금 자동)' : ' (직접 입력)'));
+    L.push('기본 계약매출: ' + money(fin.baseRevenue) + (fin.revenueAuto ? ' (선금+중도금+잔금 자동)' : ' (직접 입력)'));
+    L.push('추가공사 합의: ' + money(fin.changeTotal) + ' (' + fin.changeCount + '건)');
+    L.push('계약 총액(손익 기준): ' + money(fin.revenue));
     L.push('지출(세전): ' + money(fin.spend) + ' · 부가세 ' + money(fin.vat) + ' · 원천세 ' + money(fin.withholdingTax) + ' · 실지출 ' + money(fin.netPaid));
     L.push('순이익: ' + money(fin.profit) + ' · 마진율: ' + pctText(fin.margin));
     L.push('지출 건수: ' + fin.expenses.length + '건 (상세는 01_손익정산.csv)');
+    L.push('');
+
+    L.push('[추가공사·변경] ' + changesOf(site).length + '건 — 서명 이미지는 06_추가공사 폴더');
+    var chgList = changesOf(site);
+    if (!chgList.length) L.push('등록된 추가공사·변경이 없습니다.');
+    for (var c = 0; c < chgList.length; c++){
+      var ch = chgList[c];
+      L.push((c + 1) + '. ' + ch.title + '  ' + money(ch.amount)
+        + (ch.vatIncluded !== false ? ' (부가세 포함)' : ' (부가세 별도)') + '  ' + (ch.date || '')
+        + (ch.approved ? '  [합의 완료 · ' + (ch.approvedBy || '고객') + ' · ' + fmtStamp(ch.approvedAt) + ']' : '  [고객 확인 대기]'));
+      if (ch.detail) L.push('   내용: ' + String(ch.detail).replace(/\r?\n/g, ' / '));
+    }
+    L.push('추가공사 합계(합의 완료): ' + money(fin.changeTotal));
+    L.push('');
+
+    L.push('[AS·하자 접수] ' + asOf(site).length + '건 — 사진은 05_AS접수 폴더');
+    var asList = asOf(site);
+    if (!asList.length) L.push('접수된 AS·하자가 없습니다.');
+    for (var a = 0; a < asList.length; a++){
+      var ar = asList[a];
+      L.push((a + 1) + '. [' + (AS_STATUS_LABEL[ar.status] || ar.status) + '] ' + (ar.location || '위치 미기재')
+        + '  접수 ' + fmtStamp(ar.createdAt) + (ar.doneAt ? '  완료 ' + fmtStamp(ar.doneAt) : ''));
+      if (ar.symptom) L.push('   증상: ' + String(ar.symptom).replace(/\r?\n/g, ' / '));
+      L.push('   사진: 접수 ' + (ar.photos || []).length + '장 · 완료 ' + (ar.donePhotos || []).length + '장');
+    }
     L.push('');
 
     L.push('[공정 일정]');
@@ -5823,6 +6673,49 @@
     return L.join('\r\n') + '\r\n';
   }
 
+  /* 05_AS접수/AS접수요약.txt */
+  function asSummaryText(site){
+    var L = [];
+    L.push('하우즈 현장공정표 — AS·하자 접수');
+    L.push('현장: ' + (site.name || ''));
+    if (site.address) L.push('주소: ' + site.address);
+    L.push('내보낸 시각: ' + fmtStamp(nowIso()));
+    L.push('');
+    var list = asOf(site);
+    if (!list.length) L.push('접수된 AS·하자가 없습니다.');
+    for (var i = 0; i < list.length; i++){
+      var a = list[i];
+      L.push((i + 1) + '. [' + (AS_STATUS_LABEL[a.status] || a.status) + '] ' + (a.location || '위치 미기재'));
+      L.push('   접수: ' + fmtStamp(a.createdAt) + (a.doneAt ? ' · 완료: ' + fmtStamp(a.doneAt) : ''));
+      if (a.symptom) L.push('   증상: ' + String(a.symptom).replace(/\r?\n/g, ' / '));
+      L.push('   사진: 접수 ' + (a.photos || []).length + '장 · 완료 ' + (a.donePhotos || []).length + '장 (05_AS접수 폴더)');
+    }
+    return L.join('\r\n') + '\r\n';
+  }
+
+  /* 06_추가공사/추가공사_내역.txt */
+  function changeSummaryText(site){
+    var L = [];
+    L.push('하우즈 현장공정표 — 추가공사·변경 내역 (고객 확인 서명)');
+    L.push('현장: ' + (site.name || ''));
+    if (site.address) L.push('주소: ' + site.address);
+    L.push('내보낸 시각: ' + fmtStamp(nowIso()));
+    L.push('');
+    var list = changesOf(site);
+    if (!list.length) L.push('등록된 추가공사·변경이 없습니다.');
+    for (var i = 0; i < list.length; i++){
+      var c = list[i];
+      L.push((i + 1) + '. ' + c.title + '  ' + moneyText(c.amount) + '원'
+        + (c.vatIncluded !== false ? ' (부가세 포함)' : ' (부가세 별도)') + '  등록 ' + (c.date || ''));
+      if (c.detail) L.push('   내용: ' + String(c.detail).replace(/\r?\n/g, ' / '));
+      if (c.approved) L.push('   합의 완료: ' + (c.approvedBy || '고객') + ' · ' + fmtStamp(c.approvedAt) + ' (서명 이미지 06_추가공사 폴더)');
+      else L.push('   고객 확인 대기');
+    }
+    L.push('');
+    L.push('추가공사 합계(합의 완료): ' + moneyText(changeTotalOf(site)) + '원 / ' + changeApprovedCount(site) + '건');
+    return L.join('\r\n') + '\r\n';
+  }
+
   function zipSetNote(text, cls){
     var el = document.getElementById('zipNote');
     if (!el) return;
@@ -5839,7 +6732,7 @@
     if (!ov) return;
     var desc = document.getElementById('zipDesc');
     var close = document.getElementById('zipClose');
-    if (desc) desc.textContent = '사진·계약서·작업지시서를 모아 ZIP 파일 하나로 묶는 중이에요. 잠시만 기다려 주세요.';
+    if (desc) desc.textContent = '사진·계약서·작업지시서·AS 접수·추가공사 서명을 모아 ZIP 파일 하나로 묶는 중이에요. 잠시만 기다려 주세요.';
     if (close) close.disabled = true;
     zipSetBar(0);
     zipSetNote('');
@@ -5906,6 +6799,26 @@
           });
         });
       });
+      /* AS·하자 접수 사진 + 추가공사 서명 이미지 */
+      asOf(site).forEach(function(a, ai){
+        var label = 'AS' + (ai + 1);
+        (a.photos || []).forEach(function(pid, i){
+          plan.push({ folder: '05_AS접수/', name: label + '_접수_' + pad2(i + 1) + '.jpg', url: '/api/photo?id=' + encodeURIComponent(pid), kind: 'photo' });
+        });
+        (a.donePhotos || []).forEach(function(pid, i){
+          plan.push({ folder: '05_AS접수/', name: label + '_완료_' + pad2(i + 1) + '.jpg', url: '/api/photo?id=' + encodeURIComponent(pid), kind: 'photo' });
+        });
+      });
+      changesOf(site).forEach(function(c){
+        if (c.approved && c.sig){
+          plan.push({
+            folder: '06_추가공사/',
+            name: '서명_' + zipSafeName(c.title, '추가공사') + '.png',
+            url: '/api/photo?kind=signature&id=' + encodeURIComponent(c.sig),
+            kind: 'signature'
+          });
+        }
+      });
 
       var total = plan.length;
       zipSetNote(total ? ('파일 ' + total + '개를 받는 중…') : '담을 파일이 없어 요약·손익 자료만 묶어요');
@@ -5959,7 +6872,9 @@
       });
       var headEntries = [
         { name: '00_현장요약_공정일정.txt', data: zipBytes(siteSummaryText(site, tasks)) },
-        { name: '01_손익정산.csv', data: zipBytes(financeCsvText(site)) }
+        { name: '01_손익정산.csv', data: zipBytes(financeCsvText(site)) },
+        { name: '05_AS접수/AS접수요약.txt', data: zipBytes(asSummaryText(site)) },
+        { name: '06_추가공사/추가공사_내역.txt', data: zipBytes(changeSummaryText(site)) }
       ];
       var dirEntries = Object.keys(dirs).sort().map(function(d){
         return { name: d, data: new Uint8Array(0), dir: true };
@@ -6016,7 +6931,7 @@
     if (box){
       box.innerHTML = n.total
         ? '함께 지워지는 파일 <b class="n">' + n.total + '건</b>'
-          + ' <span style="color:var(--faint)">(사진 <span class="n">' + n.photos + '</span> · 계약서 <span class="n">' + n.contracts + '</span> · 지시서 <span class="n">' + n.workOrders + '</span>)</span>'
+          + ' <span style="color:var(--faint)">(사진 <span class="n">' + n.photos + '</span> · 계약서 <span class="n">' + n.contracts + '</span> · 지시서 <span class="n">' + n.workOrders + '</span> · AS <span class="n">' + n.as + '</span> · 서명 <span class="n">' + n.signatures + '</span>)</span>'
           + '<br>저장소에서도 함께 지워져 용량이 비워져요.'
         : '이 현장에는 붙은 파일이 없어요. 일정과 손익 기록만 지워져요.';
     }
@@ -6098,6 +7013,64 @@
         closeDelSite();
         backupSiteZip();
         break;
+      case 'chg-add':
+        if (!state.canEdit) break;
+        state.changeEdit = 'new';
+        state.confirmDelChange = null;
+        render();
+        break;
+      case 'chg-edit':
+        if (!state.canEdit || !id) break;
+        state.changeEdit = id;
+        state.confirmDelChange = null;
+        render();
+        break;
+      case 'chg-cancel':
+        state.changeEdit = null;
+        render();
+        break;
+      case 'chg-del-ask':
+        state.confirmDelChange = id;
+        render();
+        break;
+      case 'chg-del-cancel':
+        state.confirmDelChange = null;
+        render();
+        break;
+      case 'chg-del-confirm': deleteChange(id); break;
+      case 'sign-open': openSign(id); break;
+      case 'sig-cancel': closeSign(); break;
+      case 'sig-clear': clearSignPad(); break;
+      case 'sig-submit': submitSign(); break;
+      case 'as-open':
+        state.asForm = true;
+        state.asFiles = [];
+        render();
+        break;
+      case 'as-cancel':
+        state.asForm = false;
+        clearAsFiles();
+        render();
+        break;
+      case 'as-pick':
+        var asInput = document.getElementById('asPhotoInput');
+        if (asInput){ asInput.value = ''; asInput.click(); }
+        break;
+      case 'as-thumb-remove':
+        var ti = Number(el.getAttribute('data-i'));
+        if (state.asFiles[ti]){
+          try { URL.revokeObjectURL(state.asFiles[ti].url); } catch(e){}
+          state.asFiles.splice(ti, 1);
+          refreshAsThumbs();
+        }
+        break;
+      case 'as-photo': openAsPhoto(el.getAttribute('data-photo'), el.getAttribute('data-name')); break;
+      case 'as-status': setAsStatus(id, el.getAttribute('data-status')); break;
+      case 'as-del-ask': state.confirmDelAs = id; render(); break;
+      case 'as-del-cancel': state.confirmDelAs = null; render(); break;
+      case 'as-del-confirm': deleteAsRequest(id); break;
+      case 'as-done-add': pickAsDonePhotos(id); break;
+      case 'as-done-remove': removeAsDonePhoto(id, el.getAttribute('data-photo')); break;
       case 'close-zip': zipClose(); break;
       case 'toggle': toggleTask(id); break;
       case 'edit':
@@ -6227,6 +7200,16 @@
     if (form.getAttribute('data-form') === 'task'){
       e.preventDefault();
       saveTaskFromForm(form);
+      return;
+    }
+    if (form.getAttribute('data-form') === 'change'){
+      e.preventDefault();
+      saveChangeForm(form);
+      return;
+    }
+    if (form.getAttribute('data-form') === 'as'){
+      e.preventDefault();
+      submitAsRequest(form);
       return;
     }
     if (form.getAttribute('data-form') === 'unlock-site'){
@@ -6398,6 +7381,7 @@
 
     window.addEventListener('resize', function(){
       if (state.draw) layoutDraw();
+      if (state.sign) layoutSignPad();
       if (state.lightbox) layoutLightboxAnnot();
       decorateThumbAnnots();
     });
@@ -6429,6 +7413,8 @@
       var so = document.getElementById('shareOverlay');
       if (so && !so.hidden){ closeShareSheet(); return; }
       if (loginOverlay && !loginOverlay.hidden){ closeLogin(); return; }
+      var signOv = document.getElementById('signOverlay');
+      if (signOv && !signOv.hidden){ closeSign(); return; }
       if (overlay && !overlay.hidden){ closeModal(); return; }
       if (state.editingTask){ closeEditor(); }
     });
@@ -6462,6 +7448,63 @@
       workOrderInput.addEventListener('change', function(){ onWorkOrderPicked(workOrderInput); });
     }
 
+    /* AS 접수 사진(고객) — 최대 5장, 바로 미리보기 */
+    var asPhotoInput = document.getElementById('asPhotoInput');
+    if (asPhotoInput){
+      asPhotoInput.addEventListener('change', function(){
+        var picked = asPhotoInput.files || [];
+        var added = 0;
+        for (var i = 0; i < picked.length && state.asFiles.length < 5; i++){
+          if (!isImageFile(picked[i])) continue;
+          try {
+            state.asFiles.push({ file: picked[i], url: URL.createObjectURL(picked[i]) });
+            added++;
+          } catch(e){}
+        }
+        asPhotoInput.value = '';
+        refreshAsThumbs();
+        if (!added && picked.length) toast('사진(JPG·PNG)만 첨부할 수 있어요');
+        else if (state.asFiles.length >= 5) toast('사진은 5장까지 첨부할 수 있어요');
+      });
+    }
+
+    /* AS 처리 완료 사진(관리자) */
+    var asDoneInput = document.getElementById('asDoneInput');
+    if (asDoneInput){
+      asDoneInput.addEventListener('change', function(){ onAsDonePicked(asDoneInput); });
+    }
+
+    /* AS 노출 토글·메모 저장 */
+    document.addEventListener('change', function(e){
+      var t = e.target;
+      if (!t || !t.getAttribute) return;
+      var act = t.getAttribute('data-act');
+      if (act === 'as-visible') setAsVisible(t.getAttribute('data-id'), t.checked);
+      else if (act === 'as-memo') saveAsMemo(t.getAttribute('data-id'), t.value);
+    });
+
+    /* 고객 손가락 서명 캔버스 */
+    var sigCv = document.getElementById('sigPad');
+    if (sigCv){
+      if (window.PointerEvent){
+        sigCv.addEventListener('pointerdown', sigDown);
+        sigCv.addEventListener('pointermove', sigMove);
+        sigCv.addEventListener('pointerup', sigUp);
+        sigCv.addEventListener('pointercancel', sigUp);
+      } else {
+        var sigLike = function(e, t){ return { clientX: t.clientX, clientY: t.clientY, preventDefault: function(){ e.preventDefault(); } }; };
+        sigCv.addEventListener('touchstart', function(e){ var t = e.touches && e.touches[0]; if (t) sigDown(sigLike(e, t)); }, { passive: false });
+        sigCv.addEventListener('touchmove', function(e){ var t = e.touches && e.touches[0]; if (t) sigMove(sigLike(e, t)); }, { passive: false });
+        sigCv.addEventListener('touchend', function(){ sigUp(); });
+        sigCv.addEventListener('touchcancel', function(){ sigUp(); });
+        sigCv.addEventListener('mousedown', function(e){ sigDown(e); });
+        sigCv.addEventListener('mousemove', function(e){ if (e.buttons) sigMove(e); });
+        window.addEventListener('mouseup', sigUp);
+      }
+    }
+    var signOverlay = document.getElementById('signOverlay');
+    if (signOverlay) signOverlay.addEventListener('click', function(e){ if (e.target === signOverlay) closeSign(); });
+
     /* 작업지시서 공개 토글 */
     document.addEventListener('change', function(e){
       var t = e.target;
@@ -6490,6 +7533,11 @@
       if (form){
         if (t.name === 'amountInput') formatMoneyField(t);
         refreshExpenseForm(form);
+        return;
+      }
+      var chgForm = t.closest ? t.closest('form[data-form="change"]') : null;
+      if (chgForm){
+        if (t.name === 'amount') formatMoneyField(t);
         return;
       }
       var cf = t.closest ? t.closest('form[data-form="contract"]') : null;

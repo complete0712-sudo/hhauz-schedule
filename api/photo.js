@@ -20,7 +20,8 @@ const MAX_BODY = 6 * 1024 * 1024;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const CONTRACT_TYPES = IMAGE_TYPES.concat(['application/pdf']);
 const WORK_ORDER_TYPES = IMAGE_TYPES.concat(['application/pdf']);
-const KINDS = ['photo', 'contract', 'workorder'];
+const KINDS = ['photo', 'contract', 'workorder', 'signature'];
+const SIGNATURE_TYPES = ['image/png'];
 
 function sendJson(res, status, body) {
   res.statusCode = status;
@@ -87,12 +88,14 @@ function cleanFileName(v) {
 function prefixOf(kind) {
   if (kind === 'contract') return 'docs/';
   if (kind === 'workorder') return 'workorders/';
+  if (kind === 'signature') return 'signatures/';
   return 'photos/';
 }
 
 function defaultName(kind) {
   if (kind === 'contract') return '계약서';
   if (kind === 'workorder') return '작업지시서';
+  if (kind === 'signature') return '서명';
   return '마감사진';
 }
 
@@ -143,7 +146,7 @@ export default async function handler(req, res) {
     if (stored && stored.base64) {
       const buf = Buffer.from(stored.base64, 'base64');
       res.statusCode = 200;
-      res.setHeader('Content-Type', stored.type || (kind === 'photo' ? 'image/jpeg' : 'application/pdf'));
+      res.setHeader('Content-Type', stored.type || (kind === 'photo' ? 'image/jpeg' : (kind === 'signature' ? 'image/png' : 'application/pdf')));
       res.setHeader('Cache-Control', kind === 'contract' ? 'private, no-store, max-age=0' : 'public, max-age=31536000, immutable');
       res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
       res.end(buf);
@@ -156,7 +159,7 @@ export default async function handler(req, res) {
       if (upstream.ok) {
         const buf = Buffer.from(await upstream.arrayBuffer());
         res.statusCode = 200;
-        res.setHeader('Content-Type', upstream.headers.get('content-type') || (kind === 'photo' ? 'image/jpeg' : 'application/pdf'));
+        res.setHeader('Content-Type', upstream.headers.get('content-type') || (kind === 'photo' ? 'image/jpeg' : (kind === 'signature' ? 'image/png' : 'application/pdf')));
         res.setHeader('Cache-Control', kind === 'contract' ? 'private, no-store, max-age=0' : 'public, max-age=31536000, immutable');
         res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
         res.end(buf);
@@ -184,11 +187,13 @@ export default async function handler(req, res) {
     const kind = cleanKind(body.kind) || 'photo';
     const dataUrl = typeof body.data === 'string' ? body.data : '';
     const m = dataUrl.match(/^data:(image\/(?:jpeg|png|webp)|application\/pdf);base64,([A-Za-z0-9+/=]+)$/);
-    const allowed = kind === 'photo' ? IMAGE_TYPES : (kind === 'contract' ? CONTRACT_TYPES : WORK_ORDER_TYPES);
+    const allowed = kind === 'photo' ? IMAGE_TYPES
+      : (kind === 'signature' ? SIGNATURE_TYPES
+        : (kind === 'contract' ? CONTRACT_TYPES : WORK_ORDER_TYPES));
     if (!m || allowed.indexOf(m[1]) < 0) {
       return sendJson(res, 400, {
         ok: false,
-        error: kind === 'photo'
+        error: kind === 'photo' || kind === 'signature'
           ? '지원하는 이미지 형식(JPEG/PNG/WEBP)이 아닙니다.'
           : '지원하는 파일 형식(PDF/JPEG/PNG/WEBP)이 아닙니다.'
       });

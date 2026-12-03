@@ -8,8 +8,8 @@
 // replace-file 은 낙서(주석)를 합성해 새로 올린 파일 id로 기존 항목을 갈아끼우고, 그 이미지의 태그를 옮긴다.
 // add-photo-tag 는 관리자 토큰이 없어도 해당 현장의 동·호수 열람 토큰이 있으면 허용한다(고객 태그).
 
-import { createHmac, timingSafeEqual, randomBytes } from 'node:crypto';
-import { readState, writeState, deleteFile as deleteStoredFile, deleteFiles as deleteStoredFiles } from '../lib/store.js';
+import { createHmac, timingSafeEqual, randomBytes, randomUUID } from 'node:crypto';
+import { readState, writeState, deleteFile as deleteStoredFile, deleteFiles as deleteStoredFiles, writeFile as writeStoredFile } from '../lib/store.js';
 
 /* 상태는 저장소의 고정 키 하나(hhauz:state)에 통째로 쓴다. */
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 90;
@@ -41,10 +41,28 @@ const LIMITS = {
   annotationPoints: 400,
   annotationText: 120,
   annotationColor: 7,
+  /* 현장 주소 */
+  address: 120,
+  /* 추가공사·변경 (고객 손가락 서명) */
+  changes: 40,
+  changeTitle: 60,
+  changeDetail: 600,
+  changeBy: 20,
+  /* AS·하자 접수 */
+  asRequests: 60,
+  asLocation: 80,
+  asSymptom: 1000,
+  asMemo: 600,
+  asPhotos: 5,
   body: 512 * 1024
 };
 
 const PAY_KEYS = ['deposit', 'interim', 'balance'];
+/* AS·하자 접수 진행 상태 — 접수됨 / 시공자 전달 / 처리 완료 */
+const AS_STATUS = ['received', 'assigned', 'done'];
+/* 고객 서명 PNG dataURL — 캔버스 서명 한 장(보통 20~80KB)을 담는다. */
+const SIGNATURE_RE = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/;
+const MAX_SIGNATURE_CHARS = 400 * 1024;
 const MAX_AMOUNT = 999999999999;
 /* 증빙구분 — tax: 세금계산서(부가세 10%) · withholding: 원천징수 3.3% · simple: 간이영수증·현금 · card: 카드·기타 */
 const PROOF_TYPES = ['tax', 'withholding', 'simple', 'card'];
@@ -237,6 +255,101 @@ function cleanFinance(raw) {
     if (c && !seen.has(c.id)) { seen.add(c.id); expenses.push(c); }
   }
   return { contractTotal: cleanExpenseAmount(o.contractTotal), expenses };
+}
+
+function isoText(value, fallback) {
+  return typeof value === 'string' && value ? value.slice(0, 40) : (fallback || nowIso());
+}
+
+function cleanPhotoListLimit(raw, max) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (let i = 0; i < raw.length && out.length < max; i++) {
+    const id = cleanPhotoId(raw[i]);
+    if (id && out.indexOf(id) < 0) out.push(id);
+  }
+  return out;
+}
+
+/*
+ * 추가공사·변경 — 항목명·상세·추가 금액(원)·등록일과, 고객 서명(이름·일시·서명 이미지 id).
+ * 서명이 들어오면 approved=true 로 잠기고, 이후에는 수정·삭제를 받지 않는다.
+ */
+function cleanChange(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const title = cleanText(raw.title, LIMITS.changeTitle);
+  if (!title) return null;
+  const sig = raw.approved === true ? cleanPhotoId(raw.sig) : '';
+  const approved = raw.approved === true && !!sig;
+  return {
+    id: cleanId(raw.id) || newId('chg'),
+    title,
+    detail: cleanText(raw.detail, LIMITS.changeDetail),
+    amount: cleanAmount(raw.amount),
+    /* true: 부가세 포함(총액) · false: 부가세 별도 */
+    vatIncluded: raw.vatIncluded !== false,
+    date: cleanDate(raw.date) || kstToday(),
+    createdAt: isoText(raw.createdAt),
+    updatedAt: isoText(raw.updatedAt),
+    approved,
+    approvedBy: approved ? cleanText(raw.approvedBy, LIMITS.changeBy) : '',
+    approvedAt: approved ? isoText(raw.approvedAt, null) : null,
+    sig: approved ? sig : ''
+  };
+}
+
+function cleanChangeList(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const seen = new Set();
+  for (let i = 0; i < raw.length && out.length < LIMITS.changes; i++) {
+    const c = cleanChange(raw[i]);
+    if (c && !seen.has(c.id)) { seen.add(c.id); out.push(c); }
+  }
+  return out;
+}
+
+function approvedChangeTotal(site) {
+  let sum = 0;
+  for (const c of (site && site.changes) || []) if (c.approved) sum += Number(c.amount) || 0;
+  return sum;
+}
+
+/*
+ * AS·하자 접수 — 위치·증상·사진 몇 장과 진행 상태. 관리자 메모·시공자 노출 여부는
+ * 관리자에게만 내려보낸다(고객·시공자 응답에서는 뺀다).
+ * status 가 done 이 되면 doneAt 에 완료 일시가 남는다.
+ */
+function cleanAsRequest(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const symptom = cleanText(raw.symptom, LIMITS.asSymptom);
+  const location = cleanText(raw.location, LIMITS.asLocation);
+  if (!symptom && !location) return null;
+  const status = AS_STATUS.indexOf(raw.status) >= 0 ? raw.status : 'received';
+  return {
+    id: cleanId(raw.id) || newId('as'),
+    location,
+    symptom,
+    photos: cleanPhotoListLimit(raw.photos, LIMITS.asPhotos),
+    donePhotos: cleanPhotoListLimit(raw.donePhotos, LIMITS.asPhotos),
+    status,
+    memo: cleanText(raw.memo, LIMITS.asMemo),
+    partnerVisible: raw.partnerVisible === true,
+    createdAt: isoText(raw.createdAt),
+    updatedAt: isoText(raw.updatedAt),
+    doneAt: status === 'done' ? isoText(raw.doneAt, null) : null
+  };
+}
+
+function cleanAsList(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const seen = new Set();
+  for (let i = 0; i < raw.length && out.length < LIMITS.asRequests; i++) {
+    const a = cleanAsRequest(raw[i]);
+    if (a && !seen.has(a.id)) { seen.add(a.id); out.push(a); }
+  }
+  return out;
 }
 
 function cleanContract(raw) {
@@ -588,6 +701,22 @@ async function addTagToState(siteId, taskId, fileId, text, by, isEditor) {
 const annHits = new Map();
 const ANN_MAX = 120;
 
+/* 고객 AS 접수(사진·접수·서명)도 열람 토큰만으로 들어오므로 IP당 횟수를 느슨하게 제한한다. */
+const asHits = new Map();
+const AS_MAX = 60;
+
+function asHitAllowed(key) {
+  const now = Date.now();
+  const row = asHits.get(key);
+  if (!row || row.resetAt < now) {
+    asHits.set(key, { count: 1, resetAt: now + TAG_WINDOW_MS });
+    return true;
+  }
+  if (row.count >= AS_MAX) return false;
+  row.count += 1;
+  return true;
+}
+
 function annHitAllowed(key) {
   const now = Date.now();
   const row = annHits.get(key);
@@ -834,6 +963,8 @@ function cleanSite(raw) {
     id: cleanId(raw.id) || newId('site'),
     name,
     pyeong: cleanText(raw.pyeong, LIMITS.pyeong),
+    /* 현장 전체 주소 — 관리자·고객·시공자 화면 공통정보에 함께 보인다. */
+    address: cleanText(raw.address, LIMITS.address),
     start,
     end,
     viewPin: typeof raw.viewPin === 'string' ? cleanText(raw.viewPin, 20) : '',
@@ -850,6 +981,9 @@ function cleanSite(raw) {
     contracts: cleanContractList(raw.contracts),
     /* 손익정산 — 관리자 응답에만 실린다(고객·시공자 sanitize 에는 포함하지 않는다). */
     finance: cleanFinance(raw.finance),
+    /* 추가공사·변경(고객 서명 포함) · AS·하자 접수 — 현장에 종속된 기록. */
+    changes: cleanChangeList(raw.changes),
+    asRequests: cleanAsList(raw.asRequests),
     tasks
   };
 }
@@ -924,14 +1058,22 @@ function fileIds(doc) {
   const photos = new Set();
   const docs = new Set();
   const workOrders = new Set();
+  const signatures = new Set();
   for (const s of doc.sites || []) {
     for (const t of s.tasks || []) {
       for (const id of t.photos || []) photos.add(id);
       for (const w of t.workOrders || []) workOrders.add(w.id);
     }
     for (const c of s.contracts || []) docs.add(c.id);
+    /* AS 접수사진·처리 완료사진은 일반 마감사진과 같은 photo 종류로 저장된다. */
+    for (const a of s.asRequests || []) {
+      for (const id of a.photos || []) photos.add(id);
+      for (const id of a.donePhotos || []) photos.add(id);
+    }
+    /* 고객 손가락 서명 이미지. */
+    for (const c of s.changes || []) if (c.sig) signatures.add(c.sig);
   }
-  return { photos, docs, workOrders };
+  return { photos, docs, workOrders, signatures };
 }
 
 /*
@@ -946,8 +1088,10 @@ async function pruneFiles(before, doc) {
   for (const id of before.docs) if (!after.docs.has(id)) docs.push(id);
   const workOrders = [];
   for (const id of before.workOrders) if (!after.workOrders.has(id)) workOrders.push(id);
+  const signatures = [];
+  for (const id of before.signatures) if (!after.signatures.has(id)) signatures.push(id);
 
-  const out = { photos: 0, contracts: 0, workOrders: 0, remaining: 0 };
+  const out = { photos: 0, contracts: 0, workOrders: 0, signatures: 0, remaining: 0 };
   if (photos.length) {
     const r = await deleteStoredFiles('photo', photos);
     out.photos = r.deleted;
@@ -963,7 +1107,12 @@ async function pruneFiles(before, doc) {
     out.workOrders = r.deleted;
     out.remaining += r.remaining;
   }
-  out.total = out.photos + out.contracts + out.workOrders;
+  if (signatures.length) {
+    const r = await deleteStoredFiles('signature', signatures);
+    out.signatures = r.deleted;
+    out.remaining += r.remaining;
+  }
+  out.total = out.photos + out.contracts + out.workOrders + out.signatures;
   return out;
 }
 
@@ -1017,6 +1166,37 @@ function onlyAdminEntries(map) {
   return out;
 }
 
+/* 고객 화면용 추가공사 — 금액·내용과 서명 결과만. 관리자 내부 값은 없다. */
+function changeForClient(c) {
+  return {
+    id: c.id,
+    title: c.title,
+    detail: c.detail,
+    amount: c.amount,
+    vatIncluded: c.vatIncluded !== false,
+    date: c.date,
+    approved: c.approved === true,
+    approvedBy: c.approvedBy || '',
+    approvedAt: c.approvedAt || null,
+    sig: c.sig || ''
+  };
+}
+
+/* AS 접수 — 고객·시공자에게는 위치·증상·사진·진행 상태만(관리자 메모·노출설정은 빠진다). */
+function asForClient(a) {
+  return {
+    id: a.id,
+    location: a.location,
+    symptom: a.symptom,
+    photos: Array.isArray(a.photos) ? a.photos : [],
+    donePhotos: Array.isArray(a.donePhotos) ? a.donePhotos : [],
+    status: a.status,
+    createdAt: a.createdAt,
+    updatedAt: a.updatedAt,
+    doneAt: a.doneAt || null
+  };
+}
+
 function sanitizeSiteForPartner(site) {
   const tasks = (site.tasks || []).map((t) => ({
     id: t.id,
@@ -1037,11 +1217,14 @@ function sanitizeSiteForPartner(site) {
     id: site.id,
     name: site.name,
     pyeong: site.pyeong,
+    address: site.address || '',
     start: site.start,
     end: site.end,
     lobbyPin: site.lobbyPin || '',
     doorPin: site.doorPin || '',
     managerPhone: site.managerPhone || '',
+    /* 관리자가 시공자에게 넘긴(노출 ON) AS 건만 — 고객 이름·금액은 담지 않는다. */
+    asRequests: (site.asRequests || []).filter((a) => a.partnerVisible === true).map(asForClient),
     sample: site.sample,
     createdAt: site.createdAt,
     updatedAt: site.updatedAt,
@@ -1072,6 +1255,7 @@ function sanitizeSiteForClient(site, isEditor, siteTokens) {
     id: site.id,
     name: site.name,
     pyeong: site.pyeong,
+    address: site.address || '',
     start: site.start,
     end: site.end,
     hasViewPin: hasPin,
@@ -1080,6 +1264,10 @@ function sanitizeSiteForClient(site, isEditor, siteTokens) {
     lobbyPin: site.lobbyPin || '',
     doorPin: site.doorPin || '',
     managerPhone: site.managerPhone || '',
+    /* 추가공사·변경 — 고객에게는 서명 결과까지, 관리자에게는 그대로. */
+    changes: isEditor ? (site.changes || []) : (site.changes || []).map(changeForClient),
+    /* AS·하자 접수 — 고객에게는 메모·노출설정을 뺀 기록만 보인다. */
+    asRequests: isEditor ? (site.asRequests || []) : (site.asRequests || []).map(asForClient),
     sample: site.sample,
     createdAt: site.createdAt,
     updatedAt: site.updatedAt,
@@ -1356,6 +1544,169 @@ export default async function handler(req, res) {
     return send(res, 200, out);
   }
 
+  /*
+   * 고객 AS 접수 사진 한 장 — 관리자 토큰이 없어도 그 현장의 열람 토큰이 있으면 올릴 수 있다.
+   * 본문 크기 제한(512KB) 때문에 사진 한 장이 요청 한 번이다. 서버가 사진을 저장하고 id만 돌려준다.
+   */
+  if (action === 'upload-as-photo') {
+    const auth = readAuthHeaders(req);
+    const isEditor = auth.isEditor || verifyToken(body.token);
+    const siteId = cleanId(body.siteId);
+    const doc0 = await readDoc();
+    const site = findSite(doc0, siteId);
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    if (!isEditor && !verifySiteToken(auth.siteTokens[siteId], siteId)) {
+      return send(res, 401, { ok: false, error: '현장 열람 권한이 없습니다. 아파트명과 동·호수를 다시 확인해 주세요.' });
+    }
+    if (!asHitAllowed(attemptKey(req) + ':asphoto')) {
+      return send(res, 429, { ok: false, error: '사진을 너무 많이 올렸습니다. 잠시 뒤 다시 시도해 주세요.' });
+    }
+    const m = String(body.data || '').match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+    if (!m) return send(res, 400, { ok: false, error: '사진 형식이 올바르지 않습니다.' });
+    const buf = Buffer.from(m[2], 'base64');
+    if (!buf.length || buf.length > 1500000) {
+      return send(res, 400, { ok: false, error: '사진 한 장은 1.5MB 이하로 올려 주세요.' });
+    }
+    const id = randomUUID();
+    await writeStoredFile('photo', id, buf.toString('base64'), m[1]);
+    return send(res, 200, { ok: true, id, type: m[1], size: buf.length });
+  }
+
+  /*
+   * AS·하자 접수 — 고객(열람 토큰) 또는 관리자. 사진은 upload-as-photo 로 먼저 올린 id 들.
+   * 같은 id로 다시 오면 성공 처리해 재시도에 안전하다.
+   */
+  if (action === 'create-as-request') {
+    const auth = readAuthHeaders(req);
+    const isEditor = auth.isEditor || verifyToken(body.token);
+    const siteId = cleanId(body.siteId);
+    const doc0 = await readDoc();
+    const site = findSite(doc0, siteId);
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    if (!isEditor && !verifySiteToken(auth.siteTokens[siteId], siteId)) {
+      return send(res, 401, { ok: false, error: '현장 열람 권한이 없습니다. 아파트명과 동·호수를 다시 확인해 주세요.' });
+    }
+    if (!asHitAllowed(attemptKey(req) + ':asreq')) {
+      return send(res, 429, { ok: false, error: '접수가 너무 많습니다. 잠시 뒤 다시 시도해 주세요.' });
+    }
+    const symptom = cleanText(body.symptom, LIMITS.asSymptom);
+    const location = cleanText(body.location, LIMITS.asLocation);
+    if (!symptom) return send(res, 400, { ok: false, error: '증상이나 요청 내용을 적어 주세요.' });
+    const photos = cleanPhotoListLimit(body.photos, LIMITS.asPhotos);
+    const request = {
+      id: (cleanId(body.requestId) || newId('as')),
+      location,
+      symptom,
+      photos,
+      donePhotos: [],
+      status: 'received',
+      memo: '',
+      partnerVisible: false,
+      createdAt: nowIso(),
+      updatedAt: nowIso(),
+      doneAt: null
+    };
+    let last = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const d = await readDoc();
+      const s = findSite(d, siteId);
+      if (!s) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+      s.asRequests = s.asRequests || [];
+      const exists = s.asRequests.find((x) => x.id === request.id);
+      if (!exists) {
+        if (s.asRequests.length >= LIMITS.asRequests) {
+          return send(res, 400, { ok: false, error: 'AS 접수는 현장당 ' + LIMITS.asRequests + '건까지 기록할 수 있습니다.' });
+        }
+        s.asRequests.push(request);
+        s.sample = false;
+        s.updatedAt = nowIso();
+        await writeDoc(d);
+        await sleep(150);
+      }
+      const check = await readDoc();
+      const cs = findSite(check, siteId);
+      const got = (cs && (cs.asRequests || []).find((x) => x.id === request.id)) || request;
+      last = { doc: check, request: got };
+      if (cs && (cs.asRequests || []).some((x) => x.id === request.id)) break;
+    }
+    const out = publicDoc(last.doc, pin, isEditor, auth.siteTokens);
+    out.asRequest = last.request;
+    return send(res, 200, out);
+  }
+
+  /*
+   * 추가공사·변경 고객 확인 서명 — 이름·손가락 서명(PNG dataURL)을 받아 서명 파일로 저장하고
+   * 그 항목을 합의 완료로 잠근다. 이미 서명된 항목이면 그대로 성공(멱등).
+   */
+  if (action === 'approve-change-order') {
+    const auth = readAuthHeaders(req);
+    const isEditor = auth.isEditor || verifyToken(body.token);
+    const siteId = cleanId(body.siteId);
+    const doc0 = await readDoc();
+    const site0 = findSite(doc0, siteId);
+    if (!site0) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    if (!isEditor && !verifySiteToken(auth.siteTokens[siteId], siteId)) {
+      return send(res, 401, { ok: false, error: '현장 열람 권한이 없습니다. 아파트명과 동·호수를 다시 확인해 주세요.' });
+    }
+    const changeId = cleanId(body.changeId);
+    const found = (site0.changes || []).find((c) => c.id === changeId) || null;
+    if (!found) return send(res, 404, { ok: false, error: '추가공사 항목을 찾지 못했습니다.' });
+    if (found.approved) {
+      const out = publicDoc(doc0, pin, isEditor, auth.siteTokens);
+      out.change = found;
+      out.changeId = changeId;
+      return send(res, 200, out);
+    }
+    if (!asHitAllowed(attemptKey(req) + ':sign')) {
+      return send(res, 429, { ok: false, error: '서명 요청이 너무 많습니다. 잠시 뒤 다시 시도해 주세요.' });
+    }
+    const name = cleanText(body.name, LIMITS.changeBy);
+    if (!name) return send(res, 400, { ok: false, error: '고객 이름을 적어 주세요.' });
+    const m = String(body.sig || '').match(SIGNATURE_RE);
+    if (!m) return send(res, 400, { ok: false, error: '서명을 손가락으로 그려 주세요.' });
+    if (m[1].length > MAX_SIGNATURE_CHARS) {
+      return send(res, 400, { ok: false, error: '서명 이미지가 너무 큽니다. 지우고 다시 서명해 주세요.' });
+    }
+    const buf = Buffer.from(m[1], 'base64');
+    if (!buf.length || buf.length < 20) {
+      return send(res, 400, { ok: false, error: '서명이 비어 있습니다. 손가락으로 다시 서명해 주세요.' });
+    }
+    const sigId = randomUUID();
+    await writeStoredFile('signature', sigId, buf.toString('base64'), 'image/png');
+
+    let last = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const d = await readDoc();
+      const s = findSite(d, siteId);
+      const c = (s && (s.changes || []).find((x) => x.id === changeId)) || null;
+      if (!c) break;
+      if (!c.approved) {
+        c.approved = true;
+        c.approvedBy = name;
+        c.approvedAt = nowIso();
+        c.sig = sigId;
+        c.updatedAt = nowIso();
+        s.sample = false;
+        s.updatedAt = nowIso();
+        await writeDoc(d);
+        await sleep(150);
+      }
+      const check = await readDoc();
+      const cs = findSite(check, siteId);
+      const got = (cs && (cs.changes || []).find((x) => x.id === changeId)) || null;
+      last = { doc: check, change: got };
+      if (got && got.approved) break;
+    }
+    if (!last || !last.change || !last.change.approved) {
+      try { await deleteStoredFile('signature', sigId); } catch (e) {}
+      return send(res, 500, { ok: false, error: '서명을 저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.' });
+    }
+    const out = publicDoc(last.doc, pin, isEditor, auth.siteTokens);
+    out.change = last.change;
+    out.changeId = changeId;
+    return send(res, 200, out);
+  }
+
   if (!verifyToken(body.token)) {
     return send(res, 401, { ok: false, error: '편집 권한이 없습니다. 관리자 로그인 후 다시 시도해 주세요.' });
   }
@@ -1464,6 +1815,8 @@ export default async function handler(req, res) {
     if (start && end && end < start) end = start;
     site.name = name;
     site.pyeong = cleanText(incoming.pyeong, LIMITS.pyeong);
+    /* 현장 주소 — 보낸 경우에만 갱신한다. */
+    if (typeof incoming.address === 'string') site.address = cleanText(incoming.address, LIMITS.address);
     site.start = start;
     site.end = end;
     if (incoming.clearViewPin === true) {
@@ -1503,6 +1856,155 @@ export default async function handler(req, res) {
     site.updatedAt = nowIso();
     await writeDoc(doc);
     return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  /* ================= 추가공사·변경 (관리자) ================= */
+
+  /* 항목 등록·수정 — 고객이 서명한 항목은 잠겨 있어 수정하지 않는다. */
+  if (action === 'save-change') {
+    const siteId = cleanId(body.siteId);
+    const incoming = (body.change && typeof body.change === 'object') ? body.change : {};
+    const title = cleanText(incoming.title, LIMITS.changeTitle);
+    if (!title) return send(res, 400, { ok: false, error: '항목명을 입력해 주세요.' });
+    const targetId = cleanId(incoming.id) || newId('chg');
+    const fields = {
+      title,
+      detail: cleanText(incoming.detail, LIMITS.changeDetail),
+      amount: cleanAmount(incoming.amount),
+      vatIncluded: incoming.vatIncluded !== false,
+      date: cleanDate(incoming.date) || kstToday(),
+      updatedAt: nowIso()
+    };
+    let last = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const d = await readDoc();
+      const s = findSite(d, siteId);
+      if (!s) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+      s.changes = s.changes || [];
+      const cur = s.changes.find((x) => x.id === targetId) || null;
+      if (cur && cur.approved) {
+        return send(res, 400, { ok: false, error: '고객이 서명한 항목은 수정할 수 없습니다. 새 항목으로 등록해 주세요.' });
+      }
+      if (cur) {
+        Object.assign(cur, fields);
+      } else {
+        if (s.changes.length >= LIMITS.changes) {
+          return send(res, 400, { ok: false, error: '추가공사 항목은 현장당 ' + LIMITS.changes + '개까지 등록할 수 있습니다.' });
+        }
+        s.changes.push(Object.assign({
+          id: targetId,
+          createdAt: nowIso(),
+          approved: false,
+          approvedBy: '',
+          approvedAt: null,
+          sig: ''
+        }, fields));
+      }
+      s.sample = false;
+      s.updatedAt = nowIso();
+      await writeDoc(d);
+      await sleep(150);
+      const check = await readDoc();
+      last = check;
+      const cs = findSite(check, siteId);
+      const got = (cs && (cs.changes || []).find((x) => x.id === targetId)) || null;
+      if (got && got.title === title && got.amount === fields.amount && got.detail === fields.detail) break;
+    }
+    const out = publicDoc(last || doc, pin, true, null);
+    out.changeId = targetId;
+    return send(res, 200, out);
+  }
+
+  /* 항목 삭제 — 서명된 항목은 지우지 않는다(합의 기록 보존). */
+  if (action === 'delete-change') {
+    const siteId = cleanId(body.siteId);
+    const changeId = cleanId(body.changeId || body.id);
+    const s0 = findSite(doc, siteId);
+    if (!s0) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    const target = (s0.changes || []).find((c) => c.id === changeId) || null;
+    if (!target) return send(res, 404, { ok: false, error: '추가공사 항목을 찾지 못했습니다.' });
+    if (target.approved) {
+      return send(res, 400, { ok: false, error: '고객이 서명한 항목은 삭제할 수 없습니다.' });
+    }
+    s0.changes = (s0.changes || []).filter((c) => c.id !== changeId);
+    s0.sample = false;
+    s0.updatedAt = nowIso();
+    await writeDoc(doc);
+    await pruneFiles(beforeFiles, doc);
+    const out = publicDoc(doc, pin, true, null);
+    out.changeId = changeId;
+    return send(res, 200, out);
+  }
+
+  /* ================= AS·하자 (관리자) ================= */
+
+  /*
+   * AS 진행 상태·메모·시공자 노출·처리 완료 사진 변경.
+   * `시공자 전달`로 바꾸면 시공자 화면에 바로 보이게 partnerVisible 을 켠다.
+   */
+  if (action === 'update-as-request') {
+    const siteId = cleanId(body.siteId);
+    const requestId = cleanId(body.requestId || body.id);
+    if (!requestId) return send(res, 400, { ok: false, error: 'AS 접수 정보가 올바르지 않습니다.' });
+    const wantsStatus = body.status === undefined ? null : (AS_STATUS.indexOf(body.status) >= 0 ? body.status : '');
+    if (wantsStatus === '') return send(res, 400, { ok: false, error: '진행 상태가 올바르지 않습니다.' });
+    const hasVisible = typeof body.partnerVisible === 'boolean';
+    const hasMemo = typeof body.memo === 'string';
+    const hasDone = Array.isArray(body.donePhotos);
+    const nextDone = hasDone ? cleanPhotoListLimit(body.donePhotos, LIMITS.asPhotos) : null;
+    let last = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const d = await readDoc();
+      const s = findSite(d, siteId);
+      if (!s) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+      const req = (s.asRequests || []).find((x) => x.id === requestId) || null;
+      if (!req) return send(res, 404, { ok: false, error: 'AS 접수를 찾지 못했습니다.' });
+      if (wantsStatus) {
+        req.status = wantsStatus;
+        req.doneAt = wantsStatus === 'done' ? (req.doneAt || nowIso()) : null;
+        if (wantsStatus === 'assigned') req.partnerVisible = true;
+      }
+      if (hasVisible) req.partnerVisible = body.partnerVisible === true;
+      if (hasMemo) req.memo = cleanText(body.memo, LIMITS.asMemo);
+      if (hasDone) req.donePhotos = nextDone;
+      req.updatedAt = nowIso();
+      s.sample = false;
+      s.updatedAt = nowIso();
+      await writeDoc(d);
+      await sleep(120);
+      const check = await readDoc();
+      last = check;
+      const cs = findSite(check, siteId);
+      const got = (cs && (cs.asRequests || []).find((x) => x.id === requestId)) || null;
+      if (!got) break;
+      const statusOk = !wantsStatus || got.status === wantsStatus;
+      const memoOk = !hasMemo || got.memo === cleanText(body.memo, LIMITS.asMemo);
+      const visOk = !hasVisible || got.partnerVisible === (body.partnerVisible === true);
+      const doneOk = !hasDone || (got.donePhotos || []).length === nextDone.length;
+      if (statusOk && memoOk && visOk && doneOk) break;
+    }
+    const purge = await pruneFiles(beforeFiles, last || doc);
+    const out = publicDoc(last || doc, pin, true, null);
+    out.purge = purge;
+    out.asRequest = ((findSite(last || doc, siteId) || {}).asRequests || []).find((x) => x.id === requestId) || null;
+    return send(res, 200, out);
+  }
+
+  if (action === 'delete-as-request') {
+    const siteId = cleanId(body.siteId);
+    const requestId = cleanId(body.requestId || body.id);
+    const s0 = findSite(doc, siteId);
+    if (!s0) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    const before = (s0.asRequests || []).length;
+    s0.asRequests = (s0.asRequests || []).filter((a) => a.id !== requestId);
+    if (s0.asRequests.length === before) return send(res, 404, { ok: false, error: 'AS 접수를 찾지 못했습니다.' });
+    s0.sample = false;
+    s0.updatedAt = nowIso();
+    await writeDoc(doc);
+    const purge = await pruneFiles(beforeFiles, doc);
+    const out = publicDoc(doc, pin, true, null);
+    out.purge = purge;
+    return send(res, 200, out);
   }
 
   /* ================= 손익정산 (관리자 전용) ================= */
