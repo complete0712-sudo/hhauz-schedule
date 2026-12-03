@@ -348,7 +348,7 @@
   /* ---------- buttons ---------- */
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:6px;
-    height:42px;padding:0 16px;border-radius:11px;border:1px solid var(--line);
+    height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);
     background:var(--card);font-weight:750;font-size:14px;white-space:nowrap;
     transition:transform .1s,background .15s;
   }
@@ -356,7 +356,7 @@
   .btn.primary{background:var(--bronze);border-color:transparent;color:var(--on-strong)}
   .btn.ghost{background:transparent;color:var(--sub)}
   .btn.danger{background:transparent;border-color:var(--danger);color:var(--danger)}
-  .btn.sm{height:34px;padding:0 12px;font-size:12.5px;border-radius:9px}
+  .btn.sm{height:34px;padding:0 12px;font-size:12.5px;border-radius:999px}
   .btn.wide{width:100%}
   .btn:disabled{opacity:.35;pointer-events:none}
   .icon-btn{
@@ -408,20 +408,11 @@
   .addr-body{flex:1 1 auto;min-height:0;position:relative;border-radius:12px;overflow:hidden;background:var(--card)}
   .addr-body iframe{display:block;width:100%;height:100%;border:0}
   .addr-msg{display:grid;place-items:center;height:100%;padding:24px 18px;text-align:center;font-size:13px;line-height:1.6;color:var(--sub);background:var(--card)}
-  /* 설정 시트 — 화면 보기 모드·새로고침·나가기 */
-  .set-sheet{max-width:460px}
-  .set-group{padding:0 0 12px;border-bottom:1px solid var(--line);margin-bottom:10px}
-  .set-k{display:block;font-size:12px;font-weight:800;color:var(--sub);margin-bottom:7px}
-  .set-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg-2);padding:3px;border-radius:11px}
-  .set-seg button{height:38px;border:0;border-radius:9px;background:transparent;font-size:13px;font-weight:750;color:var(--sub)}
-  .set-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.10)}
-  .set-desc{margin-top:8px;font-size:11.5px;line-height:1.55;color:var(--faint)}
-  .set-list{display:grid;gap:6px}
-  .set-row{display:grid;gap:1px;width:100%;text-align:left;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg)}
-  .set-row b{font-size:13px;font-weight:750}
-  .set-row em{font-style:normal;font-size:11px;color:var(--faint)}
-  .set-row:active{background:var(--bg-2)}
-  .set-row[hidden]{display:none}
+  /* 상단 보조 줄 — 화면 보기 모드 · 인쇄 (알약형 버튼) */
+  .foot-tools .linkbtn.util{color:var(--bronze-ink);border-color:rgba(140,109,70,.32);font-weight:800}
+  .foot-tools .linkbtn{border-radius:999px}
+  .side-foot .utilbtn{height:31px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);color:var(--sub);font-size:11.5px;font-weight:800}
+  .side-foot .utilrow{display:flex;gap:6px;flex-wrap:wrap}
   /* PC 보기 — 모바일에서도 1120px 데스크톱 폭으로 펴서 다단 레이아웃을 쓴다. */
   html[data-view="pc"] .content{max-width:1120px}
   /* 모바일 보기 — PC에서도 폰 폭 한 줄짜리 레이아웃으로 돌린다. */
@@ -498,7 +489,7 @@
   .foot .linkbtn{font-size:11.5px}
   /* 현장 하단 보조 도구 — 백업·복구는 상단 공유 줄에서 빼서 여기에 작게 둔다. */
   .foot-tools{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px auto 0;padding-top:12px;border-top:1px solid var(--line);max-width:680px}
-  .foot-tools .linkbtn{font-size:11.5px;font-weight:700;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--sub)}
+  .foot-tools .linkbtn{font-size:11.5px;font-weight:700;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--sub)}
   .foot-tools .linkbtn:hover{border-color:var(--line-strong);color:var(--ink)}
 
   /* ---------- empty / loading ---------- */
@@ -613,7 +604,7 @@
   .head-actions .btn{height:34px;padding:0 11px;font-size:12.5px;border-radius:9px}
   .share-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
   .share-row .btn{
-    height:40px;padding:0 8px;border-radius:11px;font-size:12.5px;font-weight:750;
+    height:40px;padding:0 8px;border-radius:999px;font-size:12.5px;font-weight:750;
     display:inline-flex;align-items:center;justify-content:center;gap:5px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
@@ -646,11 +637,11 @@
   }
   .sec-flash{animation:secflash 1.6s ease-out 1}
   .sharebtn{
-    height:36px;padding:0 13px;font-size:12.7px;border-radius:10px;
+    height:36px;padding:0 13px;font-size:12.7px;border-radius:999px;
     background:var(--bronze-soft);border-color:rgba(140,109,70,.30);color:var(--bronze-ink);
   }
   /* 고객 공유(네이비) / 시공자 공유(딥 틸) — 같은 크기·높이로 나란히 구분된다. */
-  .share-row.sharetools .btn{height:42px;border:0;border-radius:11px;font-size:13px;font-weight:800;color:#fff;box-shadow:0 1px 2px rgba(20,18,15,.10)}
+  .share-row.sharetools .btn{height:42px;border:0;border-radius:999px;font-size:13px;font-weight:800;color:#fff;box-shadow:0 1px 2px rgba(20,18,15,.10)}
   .share-row.sharetools .btn.share-client{background:#2A4A6B}
   .share-row.sharetools .btn.share-partner{background:#1F5F55}
   .share-row.sharetools .btn.share-client:hover{background:#32577C}
@@ -680,7 +671,8 @@
   /* ---------- 손익정산 탭 (관리자 전용) ---------- */
   .modetabs{display:flex;gap:5px;margin:0 0 10px;padding:4px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line)}
   .modetabs[hidden]{display:none}
-  .mtab{flex:1 1 0;min-width:0;height:38px;padding:0 10px;border:0;border-radius:10px;background:transparent;
+  .mtab{flex:1 1 0;min-width:0;height:38px;padding:0 10px;border:0;border-radius:999px;background:transparent;
+    font-size:13px;font-weight:750;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     font-size:13px;font-weight:800;letter-spacing:-.02em;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mtab.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(26,24,22,.10)}
   .fincard{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
@@ -1089,9 +1081,9 @@
   .cal-head{display:flex;align-items:center;gap:5px;margin-bottom:9px}
   .cal-nav{width:31px;height:31px;padding:0;border-radius:9px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:15px;font-weight:800;line-height:1;flex:0 0 auto}
   .cal-title{font-size:14px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .cal-today{height:29px;padding:0 9px;border-radius:9px;border:1px solid var(--line-strong);background:var(--bg);font-size:11.5px;font-weight:750;flex:0 0 auto}
-  .cal-seg{display:inline-flex;background:var(--bg-2);border-radius:9px;padding:2px;margin-left:auto;flex:0 0 auto}
-  .cal-seg button{border:0;background:transparent;height:25px;padding:0 8px;border-radius:7px;font-size:11px;font-weight:750;color:var(--sub)}
+  .cal-today{height:29px;padding:0 11px;border-radius:999px;border:1px solid var(--line-strong);background:var(--bg);font-size:11.5px;font-weight:750;flex:0 0 auto}
+  .cal-seg{display:inline-flex;background:var(--bg-2);border-radius:999px;padding:2px;margin-left:auto;flex:0 0 auto}
+  .cal-seg button{border:0;background:transparent;height:25px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:750;color:var(--sub)}
   .cal-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.10)}
   .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
   .cal-w{text-align:center;font-size:10px;font-weight:800;color:var(--faint);padding:1px 0 4px;letter-spacing:.02em}
@@ -1300,6 +1292,10 @@
       <div class="side-tools" id="sideTools"></div>
       <button class="linkbtn" id="sideExport" data-act="export" style="text-align:left;padding:0">현장 전체 백업 (JSON)</button>
       <button class="linkbtn" id="sideBackupAll" data-act="backup-all" style="text-align:left;padding:0" hidden>전체 백업 (ZIP · 복구용)</button>
+      <div class="utilrow">
+        <button type="button" class="utilbtn" data-act="view-toggle" aria-pressed="false">PC 보기</button>
+        <button type="button" class="utilbtn" data-act="print">인쇄 / PDF</button>
+      </div>
       <p id="sideNote">공유 링크는 보기 전용입니다. 사진 위에는 그림·글자를 남길 수 있어요.</p>
     </div>
   </aside>
@@ -1397,29 +1393,6 @@
       <button type="button" class="addr-close" data-act="addr-close" aria-label="주소 검색 닫기">✕</button>
     </div>
     <div class="addr-body" id="addrBody"></div>
-  </div>
-</div>
-
-<div class="overlay" id="setOverlay" hidden>
-  <div class="sheet set-sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
-    <div class="grab"></div>
-    <h2 id="setTitle">설정</h2>
-    <div class="set-group">
-      <span class="set-k">화면 보기 모드</span>
-      <div class="set-seg" role="group" aria-label="화면 보기 모드">
-        <button type="button" data-act="view-mode" data-mode="mobile" aria-pressed="false">모바일 보기</button>
-        <button type="button" data-act="view-mode" data-mode="pc" aria-pressed="false">PC 보기</button>
-      </div>
-      <p class="set-desc">PC 보기는 달력·공정표·공통정보를 넓게 펴서 한눈에 보여 줍니다. 선택한 모드는 이 기기에 저장됩니다.</p>
-    </div>
-    <div class="set-list">
-      <button type="button" class="set-row" data-act="hard-refresh"><b>화면 새로고침</b><em>최신 버전으로 다시 불러옵니다</em></button>
-      <button type="button" class="set-row" data-act="print"><b>인쇄 / PDF 출력</b><em>지금 보고 있는 화면을 A4로 인쇄하거나 PDF로 저장</em></button>
-      <button type="button" class="set-row" id="setLogout" data-act="logout" hidden><b>관리자 나가기</b><em>편집 모드를 끝냅니다</em></button>
-    </div>
-    <div class="sheet-actions">
-      <button type="button" class="btn ghost" data-act="settings-close">닫기</button>
-    </div>
   </div>
 </div>
 
@@ -2632,7 +2605,7 @@
       html += '<span class="pill live" title="시공자용 링크로 열린 화면입니다">'
         + '<span class="dot"></span>시공자용 · 보기 전용</span>';
       html += '<button type="button" class="icon-btn" data-act="refresh" aria-label="새로고칠">' + ICON_REFRESH + '</button>';
-      return html + '<button type="button" class="btn sm" data-act="settings" title="화면 설정">설정</button>';
+      return html;
     }
     if (state.canEdit){
       html += '<button type="button" class="pill live" data-act="logout" title="편집 모드를 끝냅니다">'
@@ -2643,7 +2616,7 @@
       /* 고객 전용 링크(?c=)는 그 집 화면만 — 관리자 로그인 버튼도 두지 않는다. */
       if (!CLIENT_MODE) html += '<button type="button" class="btn sm" data-act="login">관리자 로그인</button>';
     }
-    return html + '<button type="button" class="btn sm" data-act="settings" title="화면 설정">설정</button>';
+    return html;
   }
 
   function renderTools(){
@@ -3371,7 +3344,7 @@
     toast('주소를 넣었어요. 필요하면 동·호수를 덧붙여 주세요');
   }
 
-  /* ================= 화면 설정 (모바일 보기 / PC 보기) =================
+  /* ================= 화면 보기 모드 · 인쇄 =================
      선택은 이 기기에 저장한다. PC 보기는 뷰포트를 1120px로 펴서
      모바일에서도 달력·공정표·공통정보를 넓게 본다. */
   var VIEW_KEY = 'hhauz:view-mode';
@@ -3390,7 +3363,13 @@
       html.removeAttribute('data-view');
       if (meta) meta.setAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover');
     }
-    renderSettings();
+    var btns = document.querySelectorAll('[data-act="view-toggle"]');
+    var pc = viewModeIsPc();
+    for (var i = 0; i < btns.length; i++){
+      btns[i].textContent = pc ? '모바일 보기' : 'PC 보기';
+      btns[i].setAttribute('aria-pressed', String(pc));
+      btns[i].setAttribute('title', pc ? '모바일 보기로 전환' : 'PC처럼 넓게 보기');
+    }
   }
 
   function viewModeIsPc(){
@@ -3406,55 +3385,11 @@
       else localStorage.setItem(VIEW_KEY, mode);
     } catch(e){}
     applyViewMode();
-    toast(mode === 'pc' ? 'PC 보기로 넓게 봅니다' : (mode === 'mobile' ? '모바일 보기로 돌아왔어요' : '기본 화면으로 돌아왔어요'));
+    toast(mode === 'pc' ? 'PC 보기로 넓게 봅니다' : '모바일 보기로 돌아왔어요');
   }
 
-  function renderSettings(){
-    var ov = document.getElementById('setOverlay');
-    if (!ov) return;
-    var pc = viewModeIsPc();
-    var mbBtn = ov.querySelector('[data-act="view-mode"][data-mode="mobile"]');
-    var pcBtn = ov.querySelector('[data-act="view-mode"][data-mode="pc"]');
-    if (mbBtn){ mbBtn.classList.toggle('on', !pc); mbBtn.setAttribute('aria-pressed', String(!pc)); }
-    if (pcBtn){ pcBtn.classList.toggle('on', pc); pcBtn.setAttribute('aria-pressed', String(pc)); }
-    var lo = document.getElementById('setLogout');
-    if (lo) lo.hidden = !(state.canEdit && !PARTNER_MODE);
-  }
-
-  function openSettings(){
-    renderSettings();
-    var ov = document.getElementById('setOverlay');
-    if (ov){ ov.hidden = false; document.body.classList.add('modal-open'); }
-  }
-
-  function closeSettings(){
-    var ov = document.getElementById('setOverlay');
-    if (ov) ov.hidden = true;
-    var other = document.getElementById('overlay');
-    if ((!other || other.hidden) && (!$('#addrOverlay') || $('#addrOverlay').hidden)) document.body.classList.remove('modal-open');
-  }
-
-  /* 최신 버전 적용 — 서비스워커·캐시를 비우고 새로 열어, 폰에 저장된 옛 화면을 지운다. */
-  async function hardRefresh(){
-    closeSettings();
-    try {
-      if (window.caches && caches.keys){
-        var keys = await caches.keys();
-        await Promise.all(keys.map(function(k){ return caches.delete(k); }));
-      }
-    } catch(e){}
-    try {
-      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
-        var regs = await navigator.serviceWorker.getRegistrations();
-        for (var i = 0; i < regs.length; i++){ try { await regs[i].update(); } catch(e){} }
-      }
-    } catch(e){}
-    try { location.reload(); } catch(e){}
-  }
-
-  /* 인쇄 / PDF — 설정 시트를 닫고 현재 화면을 그대로 인쇄한다(@media print). */
+  /* 인쇄 / PDF — 지금 보고 있는 화면을 그대로 인쇄한다(@media print). */
   function printScreen(){
-    closeSettings();
     setTimeout(function(){ try { window.print(); } catch(e){} }, 80);
   }
 
@@ -4786,15 +4721,18 @@
           ? '완료 표시와 일정 수정은 누르는 즉시 서버에 저장되고, 이 링크를 보는 화면에도 반영돼요.'
           : '이 화면은 보기 전용입니다. 사진을 크게 열면 그림·글자를 남길 수 있어요.')) + '</p>';
 
-    /* 현장 하단 보조 도구 — 상단은 고객 공유·시공자 링크만 두고, 백업·복구는 여기에 작게. */
+    /* 현장 하단 보조 도구 — 백업·복구와 화면 보기·인쇄를 한 줄에 모은다. */
+    html += '<div class="foot-tools">';
     if (!PARTNER_MODE && state.canEdit){
-      html += '<div class="foot-tools">'
-        + '<button type="button" class="linkbtn" data-act="zip-backup">현장 백업(ZIP)</button>'
+      html += '<button type="button" class="linkbtn" data-act="zip-backup">현장 백업(ZIP)</button>'
         + '<button type="button" class="linkbtn" data-act="export">JSON 백업</button>'
         + '<button type="button" class="linkbtn" data-act="backup-all">전체 백업(ZIP)</button>'
-        + '<button type="button" class="linkbtn" data-act="restore-backup">백업으로 복구</button>'
-        + '</div>';
+        + '<button type="button" class="linkbtn" data-act="restore-backup">백업으로 복구</button>';
     }
+    var pcOn = viewModeIsPc();
+    html += '<button type="button" class="linkbtn util" data-act="view-toggle" aria-pressed="' + (pcOn ? 'true' : 'false') + '" title="' + (pcOn ? '모바일 보기로 전환' : 'PC처럼 넓게 보기') + '">' + (pcOn ? '모바일 보기' : 'PC 보기') + '</button>'
+      + '<button type="button" class="linkbtn util" data-act="print">인쇄 / PDF</button>'
+      + '</div>';
 
     view.innerHTML = html;
 
@@ -8331,7 +8269,6 @@
     state.finEdit = null;
     state.confirmDelExpense = null;
     closeDocModal();
-    closeSettings();
     render();
     toast('보기 전용으로 돌아왔어요');
   }
@@ -9256,17 +9193,8 @@
       case 'addr-close':
         closeAddrSearch();
         break;
-      case 'settings':
-        openSettings();
-        break;
-      case 'settings-close':
-        closeSettings();
-        break;
-      case 'view-mode':
-        setViewMode(el.getAttribute('data-mode') === 'pc' ? 'pc' : 'mobile');
-        break;
-      case 'hard-refresh':
-        hardRefresh();
+      case 'view-toggle':
+        setViewMode(viewModeIsPc() ? 'mobile' : 'pc');
         break;
       case 'print':
         printScreen();
@@ -9704,8 +9632,6 @@
     if (shareOverlay) shareOverlay.addEventListener('click', function(e){ if (e.target === shareOverlay) closeShareSheet(); });
     var addrOverlay = document.getElementById('addrOverlay');
     if (addrOverlay) addrOverlay.addEventListener('click', function(e){ if (e.target === addrOverlay) closeAddrSearch(); });
-    var setOverlay = document.getElementById('setOverlay');
-    if (setOverlay) setOverlay.addEventListener('click', function(e){ if (e.target === setOverlay) closeSettings(); });
     var docOverlay = document.getElementById('docOverlay');
     if (docOverlay) docOverlay.addEventListener('click', function(e){ if (e.target === docOverlay) closeDocModal(); });
 
@@ -9807,8 +9733,6 @@
       }
       if (e.key !== 'Escape') return;
       if (!isDocClosed()){ closeDocModal(); return; }
-      var setOv = document.getElementById('setOverlay');
-      if (setOv && !setOv.hidden){ closeSettings(); return; }
       var ao = document.getElementById('addrOverlay');
       if (ao && !ao.hidden){ closeAddrSearch(); return; }
       var io = document.getElementById('installOverlay');
