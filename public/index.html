@@ -269,6 +269,24 @@
   }
   .cb-actions{display:flex;gap:8px;margin-left:auto}
 
+  /* ---------- 현장 백업(ZIP) · 저장소 ---------- */
+  .storage{margin-top:11px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    font-size:11.5px;font-weight:650;color:var(--faint)}
+  .storage b{color:var(--sub);font-weight:800}
+  .storage .sep{opacity:.4}
+  .storage .cnt{font-variant-numeric:tabular-nums}
+  .zipbar{height:8px;border-radius:99px;background:var(--bg-2);overflow:hidden;margin:13px 0 9px}
+  .zipbar span{display:block;height:100%;border-radius:99px;background:var(--bronze);transition:width .25s ease}
+  .zipnote{font-size:12px;line-height:1.6;color:var(--sub)}
+  .zipnote.done{font-weight:750;color:var(--sage)}
+  .zipnote.warn{font-weight:700;color:var(--danger)}
+  .delbox{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 11px;
+    font-size:12.5px;line-height:1.7;color:var(--sub)}
+  .delbox b{color:var(--ink);font-weight:800}
+  .delbox .n{font-variant-numeric:tabular-nums}
+  .sheet-actions.wrap{flex-wrap:wrap}
+  .sheet-actions.wrap .btn{flex:1 1 auto}
+
   .addcard{
     width:100%;height:50px;margin-top:9px;
     display:flex;align-items:center;justify-content:center;gap:6px;
@@ -921,6 +939,36 @@
   </div>
 </div>
 
+<!-- 현장 백업(ZIP) 진행 창 -->
+<div class="overlay" id="zipOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="zipTitle">
+    <div class="grab"></div>
+    <h2 id="zipTitle">📦 현장 백업(ZIP)</h2>
+    <p class="login-desc" id="zipDesc">사진·계약서·작업지시서를 모아 ZIP으로 묶는 중이에요.</p>
+    <div class="zipbar"><span id="zipBar" style="width:0%"></span></div>
+    <p class="zipnote" id="zipNote"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn primary" id="zipClose" data-act="close-zip" disabled>닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 현장 삭제 확인 — 백업을 먼저 받게 안내한다 -->
+<div class="overlay" id="delOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="grab"></div>
+    <h2 id="delTitle">🗑 현장 삭제</h2>
+    <p class="login-desc" id="delDesc"></p>
+    <div class="delbox" id="delFiles"></div>
+    <p class="hint" style="margin-top:10px">이 현장의 일정·손익·사진·계약서·작업지시서가 <b>저장소에서 영구 삭제</b>됩니다.<br>먼저 📦 백업(ZIP)을 받으셨나요?</p>
+    <div class="sheet-actions wrap">
+      <button type="button" class="btn ghost" data-act="cancel-del-site">취소</button>
+      <button type="button" class="btn" data-act="zip-backup">📦 먼저 백업 받기</button>
+      <button type="button" class="btn danger" data-act="confirm-del-site">🗑 저장소까지 완전 삭제</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay lightbox" id="lightbox" hidden>
   <button type="button" class="lb-close" data-act="lb-close" aria-label="닫기">×</button>
   <button type="button" class="lb-nav lb-prev" id="lbPrev" data-act="lb-prev" aria-label="이전 사진">‹</button>
@@ -1106,6 +1154,7 @@
     tab: 'schedule', finEdit: null, finFocus: false, confirmDelExpense: null,
     contractBusy: false, confirmDeleteDoc: null, docUrls: null,
     lightbox: null, woTaskId: null, woBusy: false, tagBusy: false, lbSwipe: null, lbSwipeAt: 0,
+    zipBusy: false, zipResult: null, zipFromDelete: false,
     draw: null
   };
   var refreshTimer = null;
@@ -2191,6 +2240,7 @@
           ? '<div class="share-row">'
             + '<button type="button" class="btn sharebtn" data-act="share-site">📤 고객에게 앱 공유하기</button>'
             + '<button type="button" class="btn partner" data-act="copy-partner-link" style="height:auto;padding:9px 12px;border:1px solid var(--line-strong)">👷 시공자용 링크 복사</button>'
+            + '<button type="button" class="btn" data-act="zip-backup" style="height:auto;padding:9px 12px;border:1px solid var(--line-strong)">📦 현장 백업(ZIP)</button>'
             + '</div>'
           : '')
       + '<div class="statgrid">'
@@ -2202,14 +2252,7 @@
       + '<div class="bar"><span style="width:' + st.pct + '%"></span></div>'
       + (st.late ? '<p class="warn">지연된 공정 ' + st.late + '개가 있어요. 날짜를 다시 잡아 주세요.</p>' : '')
       + (site.sample && state.canEdit ? '<p class="hint">예시 현장이에요. 공정을 눌러 완료 표시를 해 보고, 필요 없으면 삭제하고 새 현장을 만들어 보세요.</p>' : '')
-      + (state.confirmDeleteSite
-          ? '<div class="confirmbox">'
-            + '<span>이 현장과 공정 기록을 모두 삭제할까요? 되돌릴 수 없어요.</span>'
-            + '<span class="cb-actions">'
-            +   '<button type="button" class="btn danger sm" data-act="confirm-del-site">삭제</button>'
-            +   '<button type="button" class="btn ghost sm" data-act="cancel-del-site">취소</button>'
-            + '</span></div>'
-          : '')
+      + (state.canEdit ? storageHTML(site) : '')
       + '</section>';
 
     if (site.locked){
@@ -2265,7 +2308,8 @@
         ? '시공자용 보기 화면입니다. 일정·작업지시서·현장사진은 담당자가 올린 그대로 보입니다.'
         : (state.canEdit
           ? '완료 표시와 일정 수정은 누르는 즉시 서버에 저장되고, 이 링크를 보는 화면에도 반영돼요.<br>'
-            + '<button type="button" class="linkbtn" data-act="export">현장 전체 백업 내려받기</button>'
+            + '<button type="button" class="linkbtn" data-act="zip-backup">📦 현장 백업(ZIP)</button>'
+            + ' · <button type="button" class="linkbtn" data-act="export">JSON 백업</button>'
           : '이 화면은 보기 전용입니다. 사진을 크게 열면 그림·글자를 남길 수 있어요.')) + '</p>';
 
     view.innerHTML = html;
@@ -5001,10 +5045,8 @@
     return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 
-  /* 엑셀에서 바로 열리는 CSV — UTF-8 BOM + CRLF */
-  function exportFinanceCsv(){
-    var site = currentSite();
-    if (!site){ toast('먼저 현장을 선택해 주세요'); return; }
+  /* 엑셀에서 바로 열리는 손익정산 CSV 문자열 — UTF-8 BOM + CRLF (내려받기·ZIP 백업 공용) */
+  function financeCsvText(site){
     var fin = financeOf(site);
     var list = fin.expenses.slice().sort(function(a, b){
       var da = String(a.date || ''), db = String(b.date || '');
@@ -5042,17 +5084,14 @@
     rows.push('');
     rows.push(['계약매출', String(fin.revenue), fin.revenueAuto ? '선금+중도금+잔금 자동' : '총 계약금액 직접 입력'].map(csvCell).join(','));
     rows.push(['지출(세전)', String(fin.spend), '순이익', String(fin.profit), '마진율', pctText(fin.margin)].map(csvCell).join(','));
-    var csv = '\ufeff' + rows.join('\r\n') + '\r\n';
-    var safeName = String(site.name || '현장').replace(/[\\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim() || '현장';
-    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = '손익정산_' + safeName + '_' + todayStr() + '.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    return '\ufeff' + rows.join('\r\n') + '\r\n';
+  }
+
+  function exportFinanceCsv(){
+    var site = currentSite();
+    if (!site){ toast('먼저 현장을 선택해 주세요'); return; }
+    triggerDownload(new Blob([financeCsvText(site)], { type: 'text/csv;charset=utf-8' }),
+      '손익정산_' + zipSafeName(site.name, '현장') + '_' + todayStr() + '.csv');
     toast('지출 내역 CSV를 내려받았어요');
   }
 
@@ -5268,14 +5307,23 @@
   async function deleteSite(){
     var site = currentSite();
     if (!site || !state.canEdit) return;
-    var body = await mutate({ action: 'delete-site', id: site.id }, '현장을 삭제했어요');
+    var body = await mutate({ action: 'delete-site', id: site.id }, null);
     if (!body) return;
+    var purge = body.purge || {};
     state.confirmDeleteSite = false;
     state.editingTask = null;
     state.confirmDeleteTask = null;
     state.currentId = state.sites.length ? state.sites[0].id : null;
     try { sessionStorage.setItem(SS_SITE, state.currentId || ''); } catch(e){}
+    closeDelSite();
     render();
+    if (purge.remaining){
+      toast('현장은 지웠지만 파일 ' + purge.remaining + '건은 저장소에서 지우지 못했어요');
+    } else if (purge.total){
+      toast('현장과 파일 ' + purge.total + '건을 저장소에서 지웠어요');
+    } else {
+      toast('현장을 삭제했어요');
+    }
   }
 
   function persistFilter(){
@@ -5316,8 +5364,10 @@
     var c = document.getElementById('lightbox');
     var d = document.getElementById('installOverlay');
     var e = document.getElementById('shareOverlay');
+    var f = document.getElementById('zipOverlay');
+    var g = document.getElementById('delOverlay');
     return (!a || a.hidden) && (!b || b.hidden) && (!c || c.hidden)
-      && (!d || d.hidden) && (!e || e.hidden) && isDocClosed();
+      && (!d || d.hidden) && (!e || e.hidden) && (!f || f.hidden) && (!g || g.hidden) && isDocClosed();
   }
 
   function isDocClosed(){
@@ -5582,6 +5632,404 @@
     toast('백업 파일을 내려받았어요');
   }
 
+  /* ================= 현장 백업(ZIP) =================
+   * 외부 라이브러리 없이 무압축(ZIP store) ZIP 을 만든다.
+   * 파일명은 UTF-8 플래그(bit 11)를 세워 한글 폴더·이름이 윈도우 탐색기·맥에서 그대로 보인다.
+   */
+  var ZIP_CRC_TABLE = (function(){
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++){
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function zipCrc32(bytes){
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) c = ZIP_CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function zipBytes(str){ return new TextEncoder().encode(String(str)); }
+  function zipU16(v){ return [v & 0xFF, (v >>> 8) & 0xFF]; }
+  function zipU32(v){ return [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]; }
+
+  function zipDosStamp(d){
+    var year = d.getFullYear();
+    if (year < 1980) year = 1980;
+    return {
+      time: ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((Math.floor(d.getSeconds() / 2)) & 31),
+      date: (((year - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31)
+    };
+  }
+
+  /* entries: [{ name, data(Uint8Array), dir? }] → Blob(application/zip) */
+  function buildZip(entries){
+    var stamp = zipDosStamp(new Date());
+    var parts = [];
+    var central = [];
+    var offset = 0;
+    var FLAG = 0x0800; /* UTF-8 파일명 */
+
+    for (var i = 0; i < entries.length; i++){
+      var e = entries[i];
+      var nameB = zipBytes(e.name);
+      var data = e.data || new Uint8Array(0);
+      var crc = zipCrc32(data);
+
+      var lh = zipU32(0x04034b50).concat(zipU16(20), zipU16(FLAG), zipU16(0),
+        zipU16(stamp.time), zipU16(stamp.date), zipU32(crc), zipU32(data.length), zipU32(data.length),
+        zipU16(nameB.length), zipU16(0));
+      var header = new Uint8Array(lh.length + nameB.length);
+      header.set(lh, 0);
+      header.set(nameB, lh.length);
+
+      var cd = zipU32(0x02014b50).concat(zipU16(20), zipU16(20), zipU16(FLAG), zipU16(0),
+        zipU16(stamp.time), zipU16(stamp.date), zipU32(crc), zipU32(data.length), zipU32(data.length),
+        zipU16(nameB.length), zipU16(0), zipU16(0), zipU16(0), zipU16(0),
+        zipU32(e.dir ? 0x10 : 0), zipU32(offset));
+      var cdRec = new Uint8Array(cd.length + nameB.length);
+      cdRec.set(cd, 0);
+      cdRec.set(nameB, cd.length);
+
+      parts.push(header, data);
+      central.push(cdRec);
+      offset += header.length + data.length;
+    }
+
+    var cdSize = 0;
+    for (var j = 0; j < central.length; j++) cdSize += central[j].length;
+    var end = zipU32(0x06054b50).concat(zipU16(0), zipU16(0), zipU16(entries.length), zipU16(entries.length),
+      zipU32(cdSize), zipU32(offset), zipU16(0));
+
+    return new Blob(parts.concat(central, [new Uint8Array(end)]), { type: 'application/zip' });
+  }
+
+  function triggerDownload(blob, filename){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 8000);
+  }
+
+  /* 파일명·폴더명에 쓸 수 없는 글자만 걸러 낸다(한글·공백은 그대로). */
+  var ZIP_BAD = /[\\\/:*?"<>|\u0000-\u001F]/g;
+  function zipSafeName(name, fallback){
+    var s = String(name == null ? '' : name).replace(ZIP_BAD, ' ').replace(/\s+/g, ' ').trim();
+    if (!s) s = fallback || '파일';
+    return s.slice(0, 80);
+  }
+  function zipExtOf(type, name){
+    if (/(jpg|jpeg|pdf|png|webp)$/i.test(String(name || ''))) return '';
+    if (/pdf/i.test(type || '')) return '.pdf';
+    if (/png/i.test(type || '')) return '.png';
+    if (/webp/i.test(type || '')) return '.webp';
+    return '.jpg';
+  }
+
+  function fileCountOf(site){
+    var n = { photos: 0, contracts: 0, workOrders: 0, bytes: 0, total: 0 };
+    var tasks = loadTasks(site.id);
+    for (var i = 0; i < tasks.length; i++){
+      n.photos += (tasks[i].photos || []).length;
+      var wos = tasks[i].workOrders || [];
+      n.workOrders += wos.length;
+      for (var w = 0; w < wos.length; w++) n.bytes += Number(wos[w].size) || 0;
+    }
+    var cs = site.contracts || [];
+    n.contracts = cs.length;
+    for (var c = 0; c < cs.length; c++) n.bytes += Number(cs[c].size) || 0;
+    n.total = n.photos + n.contracts + n.workOrders;
+    return n;
+  }
+
+  /* 현장 하나의 저장소 현황 + 전체 등록 파일 수 — 현장 헤더 아래 작게 */
+  function storageHTML(site){
+    var n = fileCountOf(site);
+    var all = { total: 0 };
+    for (var i = 0; i < state.sites.length; i++) all.total += fileCountOf(state.sites[i]).total;
+    return '<div class="storage">'
+      + '<span>이 현장 <b class="cnt">' + n.total + '</b>건</span>'
+      + '<span class="sep">·</span>'
+      + '<span>사진 <b class="cnt">' + n.photos + '</b></span>'
+      + '<span>계약서 <b class="cnt">' + n.contracts + '</b></span>'
+      + '<span>지시서 <b class="cnt">' + n.workOrders + '</b></span>'
+      + '<span class="sep">|</span>'
+      + '<span>저장소 전체 <b class="cnt">' + all.total + '</b>건</span>'
+      + '</div>';
+  }
+
+  /* 00_현장요약_공정일정.txt */
+  function siteSummaryText(site, tasks){
+    var L = [];
+    var p = sitePayments(site);
+    var fin = financeOf(site);
+    var line = '';
+    var money = function(v){ return moneyText(v) + '원'; };
+
+    L.push('하우즈 현장공정표 — 현장 백업');
+    L.push('백업 일시: ' + fmtFull(todayStr()) + ' ' + fmtClock(nowIso()));
+    L.push('');
+    L.push('[현장 정보]');
+    L.push('현장명: ' + (site.name || ''));
+    if (site.pyeong) L.push('평형: ' + site.pyeong);
+    L.push('공사 기간: ' + (site.start ? fmtFull(site.start) : '미정') + ' ~ ' + (site.end ? fmtFull(site.end) : '미정'));
+    if (site.viewPin) L.push('동·호수: ' + site.viewPin);
+    if (site.lobbyPin) L.push('공동현관 비밀번호: ' + site.lobbyPin);
+    if (site.doorPin) L.push('세대현관 비밀번호: ' + site.doorPin);
+    if (site.managerPhone) L.push('담당자 연락처: ' + site.managerPhone);
+    L.push('');
+
+    L.push('[정산]');
+    for (var i = 0; i < PAY_KEYS.length; i++){
+      var k = PAY_KEYS[i];
+      var it = p[k];
+      line = PAY_LABEL[k] + ': ' + (it.amount ? money(it.amount) : '미입력');
+      if (it.date) line += ' · ' + it.date;
+      line += it.paid ? ' · 입금 완료' : (it.amount ? ' · 미입금' : '');
+      if (it.memo) line += ' · ' + it.memo;
+      L.push(line);
+    }
+    L.push('합계(선금+중도금+잔금): ' + money(fin.payTotal));
+    L.push('계약 총액(손익 기준): ' + money(fin.revenue) + (fin.revenueAuto ? ' (선금+중도금+잔금 자동)' : ' (직접 입력)'));
+    L.push('지출(세전): ' + money(fin.spend) + ' · 부가세 ' + money(fin.vat) + ' · 원천세 ' + money(fin.withholdingTax) + ' · 실지출 ' + money(fin.netPaid));
+    L.push('순이익: ' + money(fin.profit) + ' · 마진율: ' + pctText(fin.margin));
+    L.push('지출 건수: ' + fin.expenses.length + '건 (상세는 01_손익정산.csv)');
+    L.push('');
+
+    L.push('[공정 일정]');
+    if (!tasks.length) L.push('등록된 공정이 없습니다.');
+    for (var t = 0; t < tasks.length; t++){
+      var task = tasks[t];
+      var st1 = task.done ? '완료' : taskStatus(task).label;
+      L.push((t + 1) + '. ' + task.name + '  ' + (task.start || '—') + ' ~ ' + (task.end || '—') + '  [' + st1 + ']'
+        + (task.assignee ? '  담당: ' + task.assignee : ''));
+      if (task.memo) L.push('   메모: ' + String(task.memo).replace(/\r?\n/g, ' / '));
+      if (task.workOrderMemo) L.push('   작업지시서 메모: ' + String(task.workOrderMemo).replace(/\r?\n/g, ' / '));
+      var pc = (task.photos || []).length;
+      var wc = (task.workOrders || []).length;
+      if (pc || wc) L.push('   파일: 마감사진 ' + pc + '장 · 작업지시서 ' + wc + '건');
+    }
+    L.push('');
+    L.push('[계약서] ' + (site.contracts || []).length + '건 — 02_계약서 폴더');
+    L.push('※ 사진은 04_마감사진, 작업지시서는 03_작업지시서 폴더에 공정별로 들어 있습니다.');
+    return L.join('\r\n') + '\r\n';
+  }
+
+  function zipSetNote(text, cls){
+    var el = document.getElementById('zipNote');
+    if (!el) return;
+    el.className = 'zipnote' + (cls ? ' ' + cls : '');
+    el.textContent = text;
+  }
+  function zipSetBar(pct){
+    var el = document.getElementById('zipBar');
+    if (el) el.style.width = clamp(Math.round(pct), 0, 100) + '%';
+  }
+
+  function zipOpen(){
+    var ov = document.getElementById('zipOverlay');
+    if (!ov) return;
+    var desc = document.getElementById('zipDesc');
+    var close = document.getElementById('zipClose');
+    if (desc) desc.textContent = '사진·계약서·작업지시서를 모아 ZIP 파일 하나로 묶는 중이에요. 잠시만 기다려 주세요.';
+    if (close) close.disabled = true;
+    zipSetBar(0);
+    zipSetNote('');
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+
+  function zipClose(){
+    if (state.zipBusy) return;
+    var ov = document.getElementById('zipOverlay');
+    if (ov) ov.hidden = true;
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+  }
+
+  async function fetchZipPart(item){
+    var opt = { cache: 'no-store' };
+    if (item.kind === 'contract') opt.headers = { 'Authorization': 'Bearer ' + state.token };
+    var res = await fetch(item.url, opt);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    var type = res.headers.get('content-type') || '';
+    if (/json|text\/html/i.test(type)) throw new Error('파일 대신 오류 응답을 받았어요');
+    var bytes = new Uint8Array(await res.arrayBuffer());
+    if (!bytes.length) throw new Error('빈 파일이에요');
+    return { bytes: bytes, type: type };
+  }
+
+  async function backupSiteZip(){
+    var site = currentSite();
+    if (!site || !state.canEdit || state.zipBusy) return;
+    var tasks = loadTasks(site.id);
+    state.zipBusy = true;
+    state.zipResult = null;
+    zipOpen();
+
+    var entries = [];
+    var missing = [];
+    var files = [];
+    try {
+      var plan = [];
+      (site.contracts || []).forEach(function(c, i){
+        plan.push({
+          folder: '02_계약서/',
+          name: zipSafeName(c.name || ('계약서_' + (i + 1)), '계약서') + zipExtOf(c.type, c.name),
+          url: '/api/photo?kind=contract&id=' + encodeURIComponent(c.id),
+          kind: 'contract'
+        });
+      });
+      tasks.forEach(function(t){
+        var fname = zipSafeName(t.name, '공정');
+        (t.workOrders || []).forEach(function(w, i){
+          plan.push({
+            folder: '03_작업지시서/' + fname + '/',
+            name: zipSafeName(w.name || ('작업지시서_' + (i + 1)), '작업지시서') + zipExtOf(w.type, w.name),
+            url: '/api/photo?kind=workorder&id=' + encodeURIComponent(w.id),
+            kind: 'workorder'
+          });
+        });
+        (t.photos || []).forEach(function(pid, i){
+          plan.push({
+            folder: '04_마감사진/' + fname + '/',
+            name: fname + '_' + pad2(i + 1) + '.jpg',
+            url: '/api/photo?id=' + encodeURIComponent(pid),
+            kind: 'photo'
+          });
+        });
+      });
+
+      var total = plan.length;
+      zipSetNote(total ? ('파일 ' + total + '개를 받는 중…') : '담을 파일이 없어 요약·손익 자료만 묶어요');
+
+      /* 네 개씩 동시에 받는다 — 모바일에서도 오래 걸리지 않게. */
+      for (var i = 0; i < plan.length; i += 4){
+        var chunk = plan.slice(i, i + 4);
+        var got = await Promise.all(chunk.map(function(item){
+          return fetchZipPart(item)
+            .then(function(r){ return { item: item, ok: true, r: r }; })
+            .catch(function(err){ return { item: item, ok: false, err: err }; });
+        }));
+        for (var j = 0; j < got.length; j++){
+          var g = got[j];
+          if (g.ok) files.push({ folder: g.item.folder, name: g.item.name, kind: g.item.kind, bytes: g.r.bytes, type: g.r.type });
+          else missing.push({ path: g.item.folder + g.item.name, reason: (g.err && g.err.message) || '받지 못함' });
+        }
+        zipSetBar(total ? (i + chunk.length) / total * 82 : 82);
+        zipSetNote('파일 ' + Math.min(i + chunk.length, total) + ' / ' + total + ' 받는 중…');
+      }
+
+      /* 폴더 항목 → 파일 항목 순서로 ZIP 에 넣는다(탐색기에서 폴더가 먼저 보이게). */
+      var dirs = {};
+      var usedByFolder = {};
+      var outFiles = [];
+      files.forEach(function(f){
+        var name = f.name;
+        if (f.kind === 'photo'){
+          if (/png/i.test(f.type)) name = name.replace(/\.jpg$/i, '.png');
+          else if (/webp/i.test(f.type)) name = name.replace(/\.jpg$/i, '.webp');
+        }
+        if (!usedByFolder[f.folder]) usedByFolder[f.folder] = {};
+        var used = usedByFolder[f.folder];
+        if (used[name]){
+          var dot = name.lastIndexOf('.');
+          var stem = dot > 0 ? name.slice(0, dot) : name;
+          var ext = dot > 0 ? name.slice(dot) : '';
+          var n = 2;
+          while (used[stem + '(' + n + ')' + ext]) n++;
+          name = stem + '(' + n + ')' + ext;
+        }
+        used[name] = true;
+        outFiles.push({ path: f.folder + name, bytes: f.bytes });
+        var segs = f.folder.split('/');
+        var acc = '';
+        for (var s = 0; s < segs.length; s++){
+          if (!segs[s]) continue;
+          acc += segs[s] + '/';
+          dirs[acc] = true;
+        }
+      });
+      var headEntries = [
+        { name: '00_현장요약_공정일정.txt', data: zipBytes(siteSummaryText(site, tasks)) },
+        { name: '01_손익정산.csv', data: zipBytes(financeCsvText(site)) }
+      ];
+      var dirEntries = Object.keys(dirs).sort().map(function(d){
+        return { name: d, data: new Uint8Array(0), dir: true };
+      });
+      var fileEntries = outFiles.map(function(f){ return { name: f.path, data: f.bytes }; });
+      entries = headEntries.concat(dirEntries, fileEntries);
+
+      if (missing.length){
+        var mt = ['아래 파일은 받지 못해 ZIP 에 들어가지 않았습니다.',
+          '(원본은 앱에서 계속 볼 수 있어요. 잠시 뒤 다시 백업해 보세요.)', ''];
+        missing.forEach(function(m){ mt.push('- ' + m.path + '  —  ' + m.reason); });
+        entries.push({ name: '누락파일안내.txt', data: zipBytes(mt.join('\r\n') + '\r\n') });
+      }
+
+      zipSetBar(92);
+      zipSetNote('ZIP 파일로 묶는 중…');
+      var blob = buildZip(entries);
+      var filename = zipSafeName(site.name, '현장') + '_백업_' + todayStr() + '.zip';
+      triggerDownload(blob, filename);
+      zipSetBar(100);
+      state.zipResult = { ok: true, filename: filename, size: blob.size, files: outFiles.length, missing: missing.length };
+      zipSetNote('✅ ' + filename + ' (' + fmtBytes(blob.size) + ') · 파일 ' + outFiles.length + '개'
+        + (missing.length ? ' · 누락 ' + missing.length + '건(누락파일안내.txt)' : ''), missing.length ? 'warn' : 'done');
+      var desc2 = document.getElementById('zipDesc');
+      if (desc2) desc2.textContent = missing.length
+        ? '백업은 끝났어요. 받지 못한 파일은 누락파일안내.txt 에 적어 두었습니다.'
+        : '백업이 끝났어요. 내려받은 ZIP 파일을 확인해 보세요.';
+      toast(missing.length ? ('백업 완료 · 누락 ' + missing.length + '건') : '백업 파일을 내려받았어요');
+      if (state.zipFromDelete){
+        toast('백업 완료 · 이제 삭제해도 돼요', { label: '🗑 완전 삭제', fn: function(){ openDelSite(); } }, 8000);
+      }
+    } catch(err){
+      state.zipResult = { ok: false, message: (err && err.message) || '백업하지 못했어요' };
+      zipSetBar(100);
+      zipSetNote('백업하지 못했어요: ' + ((err && err.message) || '알 수 없는 오류'), 'warn');
+      var desc3 = document.getElementById('zipDesc');
+      if (desc3) desc3.textContent = '잠시 뒤 다시 시도해 주세요.';
+      toast('백업하지 못했어요');
+    } finally {
+      state.zipBusy = false;
+      var close = document.getElementById('zipClose');
+      if (close) close.disabled = false;
+    }
+  }
+
+  /* 삭제 확인 — 백업을 먼저 받게 안내한다. */
+  function openDelSite(){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var n = fileCountOf(site);
+    var desc = document.getElementById('delDesc');
+    var box = document.getElementById('delFiles');
+    if (desc) desc.textContent = '「' + site.name + '」 현장을 삭제합니다. 되돌릴 수 없어요.';
+    if (box){
+      box.innerHTML = n.total
+        ? '함께 지워지는 파일 <b class="n">' + n.total + '건</b>'
+          + ' <span style="color:var(--faint)">(사진 <span class="n">' + n.photos + '</span> · 계약서 <span class="n">' + n.contracts + '</span> · 지시서 <span class="n">' + n.workOrders + '</span>)</span>'
+          + '<br>저장소에서도 함께 지워져 용량이 비워져요.'
+        : '이 현장에는 붙은 파일이 없어요. 일정과 손익 기록만 지워져요.';
+    }
+    var ov = document.getElementById('delOverlay');
+    if (ov){ ov.hidden = false; document.body.classList.add('modal-open'); }
+  }
+
+  function closeDelSite(){
+    var ov = document.getElementById('delOverlay');
+    if (ov) ov.hidden = true;
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+  }
+
   /* ================= events ================= */
   function handleClick(e){
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
@@ -5639,13 +6087,18 @@
       case 'open-site': if (id) selectSite(id); break;
       case 'edit-site': openSiteModal(currentSite()); break;
       case 'ask-del-site':
-        state.confirmDeleteSite = true;
         state.editingTask = null;
         state.confirmDeleteTask = null;
-        renderView();
+        openDelSite();
         break;
-      case 'cancel-del-site': state.confirmDeleteSite = false; renderView(); break;
+      case 'cancel-del-site': closeDelSite(); break;
       case 'confirm-del-site': deleteSite(); break;
+      case 'zip-backup':
+        state.zipFromDelete = !(document.getElementById('delOverlay') || { hidden: true }).hidden;
+        closeDelSite();
+        backupSiteZip();
+        break;
+      case 'close-zip': zipClose(); break;
       case 'toggle': toggleTask(id); break;
       case 'edit':
         if (!state.canEdit) break;

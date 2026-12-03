@@ -9,7 +9,7 @@
 // add-photo-tag 는 관리자 토큰이 없어도 해당 현장의 동·호수 열람 토큰이 있으면 허용한다(고객 태그).
 
 import { createHmac, timingSafeEqual, randomBytes } from 'node:crypto';
-import { readState, writeState, deleteFile as deleteStoredFile } from '../lib/store.js';
+import { readState, writeState, deleteFile as deleteStoredFile, deleteFiles as deleteStoredFiles } from '../lib/store.js';
 
 /* 상태는 저장소의 고정 키 하나(hhauz:state)에 통째로 쓴다. */
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 90;
@@ -934,18 +934,37 @@ function fileIds(doc) {
   return { photos, docs, workOrders };
 }
 
-/* 사진·계약서 파일이 문서에서 빠지면 저장소에서도 정리한다(키를 바로 알므로 목록 조회 없음). */
+/*
+ * 사진·계약서·작업지시서 파일이 문서에서 빠지면 저장소(Redis)에서도 실제로 지운다.
+ * 키를 바로 알므로 목록 조회 없이 지우고, 지운 뒤 다시 확인한 결과를 돌려준다.
+ */
 async function pruneFiles(before, doc) {
   const after = fileIds(doc);
-  for (const id of before.photos) {
-    if (!after.photos.has(id)) await deleteStoredFile('photo', id);
+  const photos = [];
+  for (const id of before.photos) if (!after.photos.has(id)) photos.push(id);
+  const docs = [];
+  for (const id of before.docs) if (!after.docs.has(id)) docs.push(id);
+  const workOrders = [];
+  for (const id of before.workOrders) if (!after.workOrders.has(id)) workOrders.push(id);
+
+  const out = { photos: 0, contracts: 0, workOrders: 0, remaining: 0 };
+  if (photos.length) {
+    const r = await deleteStoredFiles('photo', photos);
+    out.photos = r.deleted;
+    out.remaining += r.remaining;
   }
-  for (const id of before.docs) {
-    if (!after.docs.has(id)) await deleteStoredFile('contract', id);
+  if (docs.length) {
+    const r = await deleteStoredFiles('contract', docs);
+    out.contracts = r.deleted;
+    out.remaining += r.remaining;
   }
-  for (const id of before.workOrders) {
-    if (!after.workOrders.has(id)) await deleteStoredFile('workorder', id);
+  if (workOrders.length) {
+    const r = await deleteStoredFiles('workorder', workOrders);
+    out.workOrders = r.deleted;
+    out.remaining += r.remaining;
   }
+  out.total = out.photos + out.contracts + out.workOrders;
+  return out;
 }
 
 function findSite(doc, id) {
@@ -1737,8 +1756,11 @@ export default async function handler(req, res) {
     doc.sites = doc.sites.filter((s) => s.id !== id);
     if (doc.sites.length === before) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
     await writeDoc(doc);
-    await pruneFiles(beforeFiles, doc);
-    return send(res, 200, publicDoc(doc, pin, true, null));
+    /* 현장을 지우면 그 현장에 달린 사진·계약서·작업지시서 파일도 저장소에서 전부 지운다(용량 회수). */
+    const purge = await pruneFiles(beforeFiles, doc);
+    const out = publicDoc(doc, pin, true, null);
+    out.purge = purge;
+    return send(res, 200, out);
   }
 
   if (action === 'save-tasks') {
