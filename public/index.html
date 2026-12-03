@@ -3025,10 +3025,12 @@
     if (!dr || !cv) return false;
     var W = cv.width, H = cv.height;
     var dx = p.x * W - dr.sx, dy = p.y * H - dr.sy;
-    var maxX = Math.max(0, (W - dr.bw) / W);
-    var maxY = Math.max(0, (H - dr.bh) / H);
-    var nx = Math.max(0, Math.min(dr.ax + dx / W, maxX));
-    var ny = Math.max(0, Math.min(dr.ay + dy / H, maxY));
+    /* 글자를 그릴 때와 같은 여백(가로 1.5%, 세로 1%) 안으로 좌표를 맞춘다. */
+    var mx = W * 0.015, my = H * 0.01;
+    var maxX = Math.max(mx, W - dr.bw - mx);
+    var maxY = Math.max(my, H - dr.bh - my);
+    var nx = Math.max(mx / W, Math.min(dr.ax + dx / W, maxX / W));
+    var ny = Math.max(my / H, Math.min(dr.ay + dy / H, maxY / H));
     dr.ann.x = annRound(nx, 4);
     dr.ann.y = annRound(ny, 4);
     if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dr.moved = true;
