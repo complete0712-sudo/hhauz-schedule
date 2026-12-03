@@ -684,6 +684,7 @@
   /* ---------- photo tag badge ---------- */
   .photo .tagcount{position:absolute;left:4px;bottom:4px;display:inline-flex;align-items:center;gap:3px;height:21px;padding:0 7px;border-radius:7px;background:rgba(20,18,15,.78);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.01em;pointer-events:none}
 
+  .fin-pending{color:#8A5A12}
   /* ---------- lightbox ---------- */
   .lightbox{z-index:200;background:rgba(12,11,9,.94);flex-direction:column;align-items:stretch;justify-content:flex-start;cursor:default;
     padding:calc(60px + env(safe-area-inset-top, 0px)) 0 calc(8px + env(safe-area-inset-bottom, 0px));gap:4px}
@@ -2292,6 +2293,17 @@
     var list = changesOf(site), n = 0;
     for (var i = 0; i < list.length; i++) if (list[i].approved) n++;
     return n;
+  }
+  /* 아직 고객 서명(합의) 전인 추가공사 — 매출에는 넣지 않고, 손익정산에 '예상'으로만 보여 준다. */
+  function changePendingOf(site){
+    var list = changesOf(site), total = 0, count = 0;
+    for (var i = 0; i < list.length; i++){
+      if (!list[i].approved){
+        total += Number(list[i].amount) || 0;
+        count++;
+      }
+    }
+    return { total: total, count: count };
   }
   function changeBadgeHTML(c){
     if (c.approved) return '<span class="donebadge">✅ 합의 완료</span>';
@@ -5571,6 +5583,7 @@
     var baseRevenue = contractTotal > 0 ? contractTotal : payTotal;
     var changeTotal = changeTotalOf(site);
     var changeCount = changeApprovedCount(site);
+    var pending = changePendingOf(site);
     var revenue = baseRevenue + changeTotal;
     var by = {};
     for (var p = 0; p < PROOF_ORDER.length; p++){
@@ -5600,6 +5613,9 @@
       baseRevenue: baseRevenue,
       changeTotal: changeTotal,
       changeCount: changeCount,
+      changePendingTotal: pending.total,
+      changePendingCount: pending.count,
+      expectedRevenue: revenue + pending.total,
       revenue: revenue,
       spend: spend,
       netPaid: netPaid,
@@ -5612,7 +5628,7 @@
   }
 
   function financeTotals(){
-    var t = { revenue: 0, spend: 0, netPaid: 0, vat: 0, withholdingTax: 0, profit: 0, margin: 0, count: 0, changeTotal: 0 };
+    var t = { revenue: 0, spend: 0, netPaid: 0, vat: 0, withholdingTax: 0, profit: 0, margin: 0, count: 0, changeTotal: 0, changePendingTotal: 0, changePendingCount: 0 };
     for (var i = 0; i < state.sites.length; i++){
       var f = financeOf(state.sites[i]);
       t.revenue += f.revenue;
@@ -5621,8 +5637,11 @@
       t.vat += f.vat;
       t.withholdingTax += f.withholdingTax;
       t.changeTotal += f.changeTotal;
+      t.changePendingTotal += f.changePendingTotal || 0;
+      t.changePendingCount += f.changePendingCount || 0;
       t.count += f.expenses.length;
     }
+    t.expectedRevenue = t.revenue + t.changePendingTotal;
     t.profit = t.revenue - t.spend;
     t.margin = t.revenue > 0 ? t.profit / t.revenue * 100 : 0;
     return t;
@@ -5772,7 +5791,11 @@
       + '</div>'
       + '<p class="fin-note">매출 = <b>기본 계약(계약 총액 또는 선금+중도금+잔금) + 고객 서명 추가공사</b> · 지출 = <b>세전 공급가·총 인건비</b> 기준'
       +   '<br>합의된 추가공사 <b>' + moneyText(t.changeTotal) + '원</b> 포함 · 부가세 매입 <b>' + moneyText(t.vat) + '원</b> · 원천세 납부 <b>' + moneyText(t.withholdingTax) + '원</b>'
-      +   ' · 부가세 포함 실지출 <b>' + moneyText(t.netPaid) + '원</b></p>'
+      +   ' · 부가세 포함 실지출 <b>' + moneyText(t.netPaid) + '원</b>'
+      +   (t.changePendingCount
+          ? '<br><b class="fin-pending">⏳ 서명 대기 추가공사 ' + t.changePendingCount + '건 +' + moneyText(t.changePendingTotal) + '원</b> · 합의 시 예상 매출 <b>' + moneyText(t.expectedRevenue) + '원</b>'
+          : '')
+      +   '</p>'
       + '</section>';
 
     html += '<section class="fincard"><div class="fin-head"><b>현장별 손익</b>'
@@ -5786,7 +5809,8 @@
         html += '<button type="button" class="siterow' + (site && site.id === s.id ? ' on' : '') + '" data-act="open-site" data-id="' + esc(s.id) + '">'
           + '<span class="sr-n"><b>' + esc(s.name) + '</b><span>'
           +   (f.revenueAuto ? '매출 자동(선금+중도금+잔금)' : '계약 총액 직접 입력') + ' · 지출 ' + f.expenses.length + '건'
-          +   (f.changeTotal ? ' · 추가공사 ' + moneyText(f.changeTotal) + '원' : '') + '</span></span>'
+          +   (f.changeTotal ? ' · 추가공사 ' + moneyText(f.changeTotal) + '원' : '')
+          +   (f.changePendingCount ? ' · ⏳ 서명 대기 ' + f.changePendingCount + '건' : '') + '</span></span>'
           + '<span class="sr-v"><b>' + moneyText(f.profit) + '원</b><span>마진 ' + pctText(f.margin) + '</span></span>'
           + '</button>';
       }
@@ -5809,6 +5833,9 @@
         +   moneyText(fin.baseRevenue) + '원</b>'
         +   (fin.changeTotal ? ' + 추가공사 합의 <b>' + moneyText(fin.changeTotal) + '원</b>(' + fin.changeCount + '건)' : '')
         +   ' = 매출 <b>' + moneyText(fin.revenue) + '원</b>'
+        +   (fin.changePendingCount
+            ? '<br><b class="fin-pending">⏳ 서명 대기 추가공사 ' + fin.changePendingCount + '건 +' + moneyText(fin.changePendingTotal) + '원</b> · 합의 시 예상 매출 <b>' + moneyText(fin.expectedRevenue) + '원</b>'
+            : '')
         +   '<br>선금·중도금·잔금 합계 <b>' + moneyText(fin.payTotal) + '원</b>은 공정표 탭의 <b>정산 · 계약서</b> 카드에서 입력합니다.</p>'
         + '</section>';
 
