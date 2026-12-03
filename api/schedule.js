@@ -2383,6 +2383,7 @@ async function handle(req, res) {
     if (wantsStatus === '') return send(res, 400, { ok: false, error: '진행 상태가 올바르지 않습니다.' });
     const hasVisible = typeof body.partnerVisible === 'boolean';
     const hasMemo = typeof body.memo === 'string';
+    const hasProcess = typeof body.process === 'string';
     const hasDone = Array.isArray(body.donePhotos);
     const nextDone = hasDone ? cleanPhotoListLimit(body.donePhotos, LIMITS.asPhotos) : null;
     let last = null;
@@ -2399,6 +2400,8 @@ async function handle(req, res) {
       }
       if (hasVisible) req.partnerVisible = body.partnerVisible === true;
       if (hasMemo) req.memo = cleanText(body.memo, LIMITS.asMemo);
+      /* 하자 공정 — 관리자가 나중에라도 어느 공정인지 표시할 수 있다. */
+      if (hasProcess) req.process = cleanText(body.process, LIMITS.asProcess);
       if (hasDone) req.donePhotos = nextDone;
       req.updatedAt = nowIso();
       s.sample = false;

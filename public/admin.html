@@ -291,6 +291,8 @@
   .as-tag.tel{background:var(--card);border:1px solid var(--bronze);color:var(--bronze-ink);text-decoration:none}
   .as-tag.share{background:var(--sage-soft);color:var(--sage)}
   /* 하자 카드 상단 — 어느 공정의 하자인지 한눈에 */
+  .as-pick{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:11px;font-weight:750;color:var(--faint)}
+  .as-pick select{height:30px;max-width:200px;padding:0 8px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);font-size:12px;font-weight:750}
   .as-proc{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:7px;background:var(--bronze);color:var(--on-strong);font-size:11.5px;font-weight:850;letter-spacing:-.01em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .field select{width:100%;height:42px;padding:0 12px;border-radius:11px;background:var(--bg);border:1px solid var(--line);outline:none;font-size:16px;font-weight:650;color:var(--ink);appearance:none;
     background-image:linear-gradient(45deg,transparent 50%,var(--faint) 50%),linear-gradient(135deg,var(--faint) 50%,transparent 50%);background-position:calc(100% - 17px) 18px,calc(100% - 12px) 18px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
@@ -518,8 +520,6 @@
     .app{display:block!important;min-height:0!important;max-width:none!important;border:0!important}
     .main,.content{display:block!important;max-width:none!important;padding:0!important;margin:0!important}
     html[data-view="mobile"] .app,html[data-view="mobile"] .content{max-width:none!important;width:auto!important;border:0!important}
-    body.print-agenda .agenda{padding:0!important;max-width:none!important}
-    body.print-agenda .cal-grid{width:100%!important}
     .agenda{display:block!important;gap:0!important}
     .agenda.zoomed{position:static!important;overflow:visible!important;max-width:none!important;width:auto!important;padding:0!important;background:#fff!important}
     .agenda.zoomed .ag-brief,.agenda.zoomed .daylist{display:none!important}
@@ -4398,6 +4398,12 @@
       +   (a.location ? '<span class="as-loc">' + esc(a.location) + '</span>' : '')
       +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
       + asMetaHTML(a, true)
+      + '<label class="as-pick"><span>공정</span><select data-act="as-process" data-id="' + esc(a.id) + '" aria-label="하자 공정 지정">'
+      +   '<option value=""' + (!a.process ? ' selected' : '') + '>공정 선택 안 함</option>'
+      +   asProcessOptions(site).map(function(n){
+            return '<option value="' + esc(n) + '"' + (a.process === n ? ' selected' : '') + '>' + esc(n) + '</option>';
+          }).join('')
+      + '</select></label>'
       + (a.symptom ? '<p class="as-sym">' + esc(a.symptom) + '</p>' : '')
       + asNoteHTML(a)
       + asPhotosHTML(a.photos, '접수 사진')
@@ -4459,6 +4465,16 @@
         + '</div>';
     }
     return html + '</div></section>';
+  }
+
+  /* 하자 공정 지정 — 나중에라도 어느 공정 하자인지 표시한다(관리자). */
+  async function setAsProcess(id, value){
+    var site = currentSite();
+    if (!site || !state.canEdit || !id) return;
+    var body = await apiPost({ action: 'update-as-request', siteId: site.id, requestId: id, process: String(value || '').slice(0, 40) });
+    if (body && body.sites) applyServerState(body);
+    render();
+    toast(value ? '하자 공정을 ' + value + '(으)로 표시했어요' : '하자 공정을 지웠어요');
   }
 
   async function openAsPhoto(id, name){
@@ -10992,6 +11008,7 @@
       else if (act === 'as-memo') saveAsMemo(t.getAttribute('data-id'), t.value);
       else if (act === 'tag-status') setTagStatus(t.getAttribute('data-tag'), t.value);
       else if (act === 'agenda-site'){ state.calSite = t.value || 'all'; renderView(); }
+      else if (act === 'as-process'){ setAsProcess(t.getAttribute('data-id'), t.value); }
     });
 
     /* 전체 백업(ZIP) 복구 파일 선택 */
