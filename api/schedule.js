@@ -1,7 +1,7 @@
 // 하우즈 현장공정표 — Vercel Serverless Function + Vercel Blob (v5)
 // GET  /api/schedule  : 전체 현장·공정 조회 (누구나, 읽기 전용 — 정산 금액/계약서는 관리자에게만)
 // POST /api/schedule  : action=login | session | unlock-site | add-photo-tag |
-//                       create-site | update-site | delete-site | save-tasks | toggle-task |
+//                       create-site | update-site | delete-site | reorder-sites | client-link | save-tasks | toggle-task |
 //                       save-payments | save-contracts | save-workorders | replace-file |
 //                       delete-photo-tag | add-expense | update-expense | delete-expense | set-contract-total
 // 손익정산(finance: 계약 총액·지출 내역)은 관리자 응답에만 실린다 — 고객·시공자 응답에서는 통째로 빠진다.
@@ -22,6 +22,7 @@ const LIMITS = {
   name: 80,
   pyeong: 40,
   assignee: 30,
+  workerName: 40,
   memo: 500,
   payMemo: 120,
   sites: 40,
@@ -60,7 +61,9 @@ const LIMITS = {
   body: 512 * 1024
 };
 
-const PAY_KEYS = ['deposit', 'interim', 'balance'];
+/* 정산 항목 — 가계약금·착수금(예전 이름 선금)·중도금·잔금. 예전 저장값과 호환된다. */
+const PAY_KEYS = ['preDeposit', 'deposit', 'interim', 'balance'];
+const MAX_EXTRA_INTERIMS = 10;
 /* AS·하자 접수 진행 상태 — 접수됨 / 시공자 전달 / 처리 완료 */
 const AS_STATUS = ['received', 'assigned', 'done'];
 /* 고객 수정 요청(태그) 처리 상태 — 접수 / 확인 / 작업 중 / 완료 */
@@ -159,13 +162,35 @@ function newPartnerKey() {
   return s;
 }
 
+/* 고객 전용 링크 키 — 현장 하나만 여는 링크(?c=). 형식은 시공자 키와 같다. */
+function newClientKey() {
+  return newPartnerKey();
+}
+
 /* 키가 없는 현장(이 기능 이전에 만든 현장)에 키를 채운다 — 채웠으면 true. */
 function ensurePartnerKeys(doc) {
   let changed = false;
   for (const s of doc.sites || []) {
     if (!s.partnerKey) { s.partnerKey = newPartnerKey(); changed = true; }
+    if (!s.clientKey) { s.clientKey = newClientKey(); changed = true; }
   }
   return changed;
+}
+
+function findSiteByClientKey(doc, raw) {
+  const key = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  if (!key || !PARTNER_KEY_RE.test(key)) return null;
+  for (const s of doc.sites || []) {
+    if (s.clientKey && safeEqual(s.clientKey, key)) return s;
+  }
+  return null;
+}
+
+/* 전화번호 — 숫자·+·-·괄호·공백만 남긴다. */
+function cleanPhone(value) {
+  if (typeof value !== 'string') return '';
+  const out = value.replace(/[^0-9+\-() ]/g, '').trim();
+  return out.slice(0, 30);
 }
 
 function cleanAmount(value) {
@@ -188,7 +213,25 @@ function cleanPayments(raw) {
   const o = (raw && typeof raw === 'object') ? raw : {};
   const out = { showDatesToClient: o.showDatesToClient === true };
   for (const k of PAY_KEYS) out[k] = cleanPayItem(o[k]);
+  /* 중도금 2차부터 — 중도금 1차는 기존 interim, 추가 차수는 이 배열에 순서대로 쌓는다. */
+  const extras = Array.isArray(o.extraInterims) ? o.extraInterims.slice(0, MAX_EXTRA_INTERIMS) : [];
+  out.extraInterims = [];
+  const seen = new Set();
+  for (const raw of extras) {
+    if (!raw || typeof raw !== 'object') continue;
+    const item = cleanPayItem(raw);
+    item.id = cleanId(raw.id) || newId('pay');
+    if (seen.has(item.id)) item.id = newId('pay');
+    seen.add(item.id);
+    out.extraInterims.push(item);
+  }
   return out;
+}
+
+/* 고객 응답에는 중도금 차수의 날짜·입금 여부만 — 금액·메모는 절대 내보내지 않는다. */
+function extraInterimsForClient(p) {
+  const list = Array.isArray(p && p.extraInterims) ? p.extraInterims : [];
+  return list.map((it) => ({ date: cleanDate(it.date), paid: it.paid === true }));
 }
 
 /*
@@ -567,6 +610,9 @@ function paymentsForClient(p) {
     out[k] = { date, paid: it.paid === true };
     if (date) any = true;
   }
+  const extras = extraInterimsForClient(p);
+  if (extras.length) out.extraInterims = extras;
+  if (extras.some((e) => e.date)) any = true;
   return any ? out : null;
 }
 
@@ -1037,6 +1083,9 @@ function cleanTask(raw, index) {
     start,
     end,
     assignee: cleanText(raw.assignee, LIMITS.assignee),
+    /* 현장 담당 반장·업체 연락처 — 관리자 화면에서만 보인다(고객·시공자 응답에서 뺀다). */
+    workerName: cleanText(raw.workerName, LIMITS.workerName),
+    workerPhone: cleanPhone(raw.workerPhone),
     memo: cleanText(raw.memo, LIMITS.memo),
     photos,
     workOrders,
@@ -1081,6 +1130,8 @@ function cleanSite(raw) {
     managerPhone: cleanText(raw.managerPhone, LIMITS.managerPhone),
     /* 시공자 전용 링크 키 — 관리자만 받는다. 없으면 관리자 화면에서 백필한다. */
     partnerKey: (typeof raw.partnerKey === 'string' && PARTNER_KEY_RE.test(raw.partnerKey)) ? raw.partnerKey : '',
+    /* 고객 전용 링크 키 — 관리자만 받는다. 없으면 읽을 때 백필한다. */
+    clientKey: (typeof raw.clientKey === 'string' && PARTNER_KEY_RE.test(raw.clientKey)) ? raw.clientKey : '',
     sample: raw.sample === true,
     createdAt: typeof raw.createdAt === 'string' ? raw.createdAt.slice(0, 40) : nowIso(),
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt.slice(0, 40) : nowIso(),
@@ -1399,7 +1450,11 @@ function verifySiteToken(token, siteId) {
 
 /* 고객 화면에 작업지시서를 공개하지 않은 공정은 목록·태그·메모까지 통째로 가린다. */
 function tasksForClient(tasks) {
-  return (tasks || []).map((t) => {
+  return (tasks || []).map((raw) => {
+    /* 담당 반장·업체 연락처는 관리자 전용 — 고객 응답에는 어떤 형태로도 넣지 않는다. */
+    const t = Object.assign({}, raw);
+    delete t.workerName;
+    delete t.workerPhone;
     if (t.woPublic !== false) return t;
     const woIds = new Set();
     for (const w of t.workOrders || []) woIds.add(w.id);
@@ -1539,6 +1594,7 @@ function sanitizeSiteForClient(site, isEditor, siteTokens) {
     /* 동·호수, 정산 전체(금액·날짜·입금여부·메모), 계약서 목록, 시공자 링크 키는 관리자에게만. */
     out.viewPin = site.viewPin || '';
     out.partnerKey = site.partnerKey || '';
+    out.clientKey = site.clientKey || '';
     out.payments = site.payments || cleanPayments(null);
     out.contracts = site.contracts || [];
     /* 계약 총액·지출 내역 — 관리자에게만. 고객·시공자 응답에는 이 키가 아예 없다. */
@@ -1643,9 +1699,29 @@ async function handle(req, res) {
         });
       }
 
+      /*
+       * 고객 전용 링크 — ?c=<clientKey>. 그 현장 하나만 내려보내고 다른 현장은 응답에 없다.
+       * 동·호수 PIN 이 걸린 현장은 지금처럼 잠긴 상태로 내려가고, unlock-site 로 열린다.
+       */
+      if (q && typeof q.c === 'string' && q.c.trim()) {
+        const doc = await readDoc();
+        const site = findSiteByClientKey(doc, q.c);
+        if (!site) return send(res, 404, { ok: false, error: '링크가 올바르지 않습니다. 담당자에게 새 링크를 받아 주세요.' });
+        const { siteTokens } = readAuthHeaders(req);
+        return send(res, 200, {
+          ok: true,
+          clientMode: true,
+          rev: doc.rev,
+          updatedAt: doc.updatedAt,
+          pinIsDefault: false,
+          pinConfigured: pin.configured,
+          sites: [sanitizeSiteForClient(site, false, siteTokens)]
+        });
+      }
+
       const doc = await readDoc();
       const { isEditor, siteTokens } = readAuthHeaders(req);
-      /* 관리자 화면용: 시공자 링크 키가 없는 기존 현장에 한 번만 자동 발급해 저장한다. */
+      /* 관리자 화면용: 시공자·고객 링크 키가 없는 기존 현장에 한 번만 자동 발급해 저장한다. */
       if (isEditor && ensurePartnerKeys(doc)) {
         try { await writeDoc(doc); } catch (e) {}
       }
@@ -2066,6 +2142,7 @@ async function handle(req, res) {
     if (!site.tasks.length) site.tasks = buildTasks(site.start, site.end);
     if (findSite(doc, site.id)) site.id = newId('site');
     if (!site.partnerKey) site.partnerKey = newPartnerKey();
+    if (!site.clientKey) site.clientKey = newClientKey();
     doc.sites.push(site);
     await writeDoc(doc);
     await pruneFiles(beforeFiles, doc);
@@ -2099,9 +2176,22 @@ async function handle(req, res) {
     if (typeof incoming.doorPin === 'string') site.doorPin = cleanText(incoming.doorPin, LIMITS.doorPin);
     if (typeof incoming.managerPhone === 'string') site.managerPhone = cleanText(incoming.managerPhone, LIMITS.managerPhone);
     if (!site.partnerKey) site.partnerKey = newPartnerKey();
+    if (!site.clientKey) site.clientKey = newClientKey();
     await writeDoc(doc);
     await pruneFiles(beforeFiles, doc);
     return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  /* 관리자 화면의 `고객 공유` — 그 현장만 여는 고객 전용 링크 키를 돌려준다(없으면 발급). */
+  if (action === 'client-link') {
+    const site = findSite(doc, cleanId(body.siteId));
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    if (!site.clientKey) {
+      site.clientKey = newClientKey();
+      site.updatedAt = nowIso();
+      await writeDoc(doc);
+    }
+    return send(res, 200, { ok: true, siteId: site.id, clientKey: site.clientKey, siteName: site.name });
   }
 
   /* 관리자 화면의 `시공자용 링크 복사` — 키가 없으면 이때 발급해 저장하고 돌려준다. */
@@ -2550,6 +2640,36 @@ async function handle(req, res) {
     const purge = await pruneFiles(beforeFiles, doc);
     const out = publicDoc(doc, pin, true, null);
     out.purge = purge;
+    return send(res, 200, out);
+  }
+
+  /* 현장 순서 변경 — siteIds 순서대로 doc.sites 를 다시 세운다.
+     목록에 없는 현장은 뒤에 원래 순서대로 남기고, 없는 id 는 무시한다. */
+  if (action === 'reorder-sites') {
+    const ids = Array.isArray(body.siteIds) ? body.siteIds.slice(0, LIMITS.sites * 2) : [];
+    if (!ids.length) return send(res, 400, { ok: false, error: '바꿀 현장 순서를 보내 주세요.' });
+    const byId = new Map(doc.sites.map((s) => [s.id, s]));
+    const next = [];
+    const used = new Set();
+    for (const raw of ids) {
+      const id = cleanId(raw);
+      if (!id || used.has(id)) continue;
+      const site = byId.get(id);
+      if (!site) continue;
+      used.add(id);
+      next.push(site);
+    }
+    if (!next.length) return send(res, 400, { ok: false, error: '현장을 찾지 못했습니다.' });
+    for (const site of doc.sites) if (!used.has(site.id)) next.push(site);
+    /* 순서가 그대로면 저장하지 않는다(불필요한 rev 증가 방지). */
+    const same = next.length === doc.sites.length && next.every((s, i) => s.id === doc.sites[i].id);
+    if (!same) {
+      doc.sites = next;
+      await writeDoc(doc);
+      await pruneFiles(beforeFiles, doc);
+    }
+    const out = publicDoc(doc, pin, true, null);
+    out.reordered = !same;
     return send(res, 200, out);
   }
 
