@@ -546,7 +546,7 @@
     touch-action:none;cursor:crosshair;touch-action:none}
   .ld-bar{flex:0 0 auto;width:100%;max-width:620px;margin:0 auto;padding:10px 16px 0;display:grid;gap:9px}
   .ld-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .ld-colors{display:flex;align-items:center;gap:8px;margin-right:auto}
+  .ld-colors{display:flex;align-items:center;gap:8px}
   .ld-sw{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.28);
     background:var(--c,#FF3B30);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
   .ld-sw.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.42)}
@@ -555,7 +555,7 @@
   .ld-tool.on{background:var(--ld-accent);border-color:transparent;color:#171410}
   .ld-tool:disabled{opacity:.36}
   .ld-tool:active:not(:disabled){background:rgba(255,255,255,.2)}
-  .ld-widths{display:flex;align-items:center;gap:6px;margin-right:auto}
+  .ld-widths{display:flex;align-items:center;gap:6px}
   .ld-wd{width:40px;height:32px;padding:0;border-radius:9px;border:1px solid rgba(255,255,255,.24);
     background:rgba(255,255,255,.08);display:grid;place-items:center}
   .ld-wd i{display:block;width:20px;border-radius:99px;background:#fff}
@@ -2549,23 +2549,74 @@
     redrawInk();
   }
 
-  function paintSeg(g, cv, s, a, b){
-    var W = cv.width, H = cv.height;
-    g.save();
+  function mid2(a, b){ return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+
+  /* 획 하나를 캔버스에 그리는 공통 루틴 — 손가락 입력의 꺾인 점들을 중간점 기준 이차곡선으로 이어 부드럽게 만든다. */
+  function strokeStyle(g, cv, s){
+    var W = cv.width;
     g.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
     g.strokeStyle = s.color;
     g.fillStyle = s.color;
     g.lineWidth = Math.max(1, s.w * W);
     g.lineCap = 'round';
     g.lineJoin = 'round';
-    if (a.x === b.x && a.y === b.y){
+    return g.lineWidth;
+  }
+
+  function dotAt(g, cv, s, p){
+    var W = cv.width, H = cv.height;
+    g.beginPath();
+    g.arc(p.x * W, p.y * H, Math.max(0.6, g.lineWidth / 2), 0, Math.PI * 2);
+    g.fill();
+  }
+
+  /* 새 점 하나가 추가된 직후 그 증가분만 그린다(전체를 다시 그리지 않아 길게 그어도 빠르다). */
+  function paintIncrement(g, cv, s){
+    var pts = s.pts, n = pts.length;
+    var W = cv.width, H = cv.height;
+    if (!n) return;
+    g.save();
+    strokeStyle(g, cv, s);
+    if (n === 1){
+      dotAt(g, cv, s, pts[0]);
+    } else if (n === 2){
+      var m = mid2(pts[0], pts[1]);
       g.beginPath();
-      g.arc(a.x * W, a.y * H, Math.max(0.6, g.lineWidth / 2), 0, Math.PI * 2);
-      g.fill();
+      g.moveTo(pts[0].x * W, pts[0].y * H);
+      g.lineTo(m.x * W, m.y * H);
+      g.stroke();
     } else {
+      var a = mid2(pts[n - 3], pts[n - 2]), c = pts[n - 2], b = mid2(pts[n - 2], pts[n - 1]);
       g.beginPath();
       g.moveTo(a.x * W, a.y * H);
-      g.lineTo(b.x * W, b.y * H);
+      g.quadraticCurveTo(c.x * W, c.y * H, b.x * W, b.y * H);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  /* 획 전체를 처음부터 다시 그린다(되돌리기·전체 지우기·화면 크기 변경). */
+  function paintStroke(g, cv, s){
+    var pts = s.pts, n = pts.length;
+    var W = cv.width, H = cv.height;
+    if (!n) return;
+    g.save();
+    strokeStyle(g, cv, s);
+    if (n === 1){
+      dotAt(g, cv, s, pts[0]);
+    } else {
+      g.beginPath();
+      g.moveTo(pts[0].x * W, pts[0].y * H);
+      if (n === 2){
+        g.lineTo(pts[1].x * W, pts[1].y * H);
+      } else {
+        var m = mid2(pts[0], pts[1]);
+        g.lineTo(m.x * W, m.y * H);
+        for (var i = 1; i < n - 1; i++){
+          var c = pts[i], e = mid2(pts[i], pts[i + 1]);
+          g.quadraticCurveTo(c.x * W, c.y * H, e.x * W, e.y * H);
+        }
+      }
       g.stroke();
     }
     g.restore();
@@ -2576,11 +2627,7 @@
     if (!d || !cv) return;
     var g = cv.getContext('2d');
     g.clearRect(0, 0, cv.width, cv.height);
-    for (var i = 0; i < d.strokes.length; i++){
-      var st = d.strokes[i];
-      for (var k = 1; k < st.pts.length; k++) paintSeg(g, cv, st, st.pts[k - 1], st.pts[k]);
-      if (st.pts.length === 1) paintSeg(g, cv, st, st.pts[0], st.pts[0]);
-    }
+    for (var i = 0; i < d.strokes.length; i++) paintStroke(g, cv, d.strokes[i]);
   }
 
   function pointerId(e){ return (e && e.pointerId != null) ? e.pointerId : 1; }
@@ -2612,7 +2659,7 @@
       pts: [p]
     };
     d.strokes.push(st);
-    paintSeg(cv.getContext('2d'), cv, st, p, p);
+    paintIncrement(cv.getContext('2d'), cv, st);
     syncDrawUI();
   }
 
@@ -2628,7 +2675,7 @@
     var last = st.pts[st.pts.length - 1];
     if (Math.abs(p.x - last.x) * cv.width < 0.7 && Math.abs(p.y - last.y) * cv.height < 0.7) return;
     st.pts.push(p);
-    paintSeg(cv.getContext('2d'), cv, st, last, p);
+    paintIncrement(cv.getContext('2d'), cv, st);
   }
 
   function drawEnd(e){
