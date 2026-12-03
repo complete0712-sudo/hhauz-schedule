@@ -314,6 +314,8 @@
     opacity:0;transition:opacity .2s,transform .2s;
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
+  /* 그림판(하단 독)이 열려 있을 때는 토스트가 독을 가리지 않게 위로 */
+  body.drawing .toast{top:calc(58px + env(safe-area-inset-top, 0px));bottom:auto}
   .toast[hidden]{display:none}
   .toast-action{border:0;background:transparent;color:var(--toast-accent);font-weight:800;font-size:13px;padding:2px;white-space:nowrap}
   .toast-action[hidden]{display:none}
@@ -603,6 +605,7 @@
     border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.86);
     font-size:12.5px;font-weight:500;letter-spacing:-.01em;white-space:nowrap}
   .ld-tool svg{width:14px;height:14px;flex:0 0 auto;opacity:.9}
+  .ld-tool[hidden],.ld-btn[hidden]{display:none}
   .ld-tool.on{background:#F2F2F4;border-color:transparent;color:#131316}
   .ld-tool:disabled{opacity:.32}
   .ld-tool:active:not(:disabled){background:rgba(255,255,255,.14)}
@@ -613,6 +616,7 @@
   .ld-sw{width:26px;height:26px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.22);
     background:var(--c,#FF3B30);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);transition:box-shadow .16s ease}
   .ld-sw.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.92),0 0 0 4px rgba(0,0,0,.28),inset 0 0 0 1px rgba(0,0,0,.2)}
+  .ld-sw[data-color="#111111"]{border-color:rgba(255,255,255,.4);background:#1b1b1d}
   .ld-widths{display:flex;align-items:center;gap:5px}
   .ld-wd{width:38px;height:30px;padding:0;border-radius:8px;border:1px solid rgba(255,255,255,.1);
     background:rgba(255,255,255,.05);display:grid;place-items:center}
@@ -2630,6 +2634,7 @@
       mode: mode === 'text' ? 'text' : 'pen', busy: false, pointer: null, editing: null, vvBound: false
     };
     state.draw = d;
+    document.body.classList.add('drawing');
     var kindEl = drawEl('ldKind');
     if (kindEl) kindEl.textContent = d.kind === 'workorder' ? '작업지시서' : '마감사진';
     var titleEl = drawEl('ldTitle');
@@ -2649,6 +2654,7 @@
     cancelText();
     var el = drawEl('lbDraw');
     if (el) el.hidden = true;
+    document.body.classList.remove('drawing');
     state.draw = null;
     var img = drawEl('ldImg');
     if (img){ img.onload = null; img.onerror = null; img.removeAttribute('src'); }
@@ -2823,8 +2829,8 @@
      흰·노랑 글자는 검은 그림자, 검정 글자는 흰 그림자로 어떤 사진 위에서도 읽힌다. */
   function annTextShadow(color){
     var c = String(color || '').toUpperCase();
-    if (c === '#111111' || c === '#000000') return 'rgba(255,255,255,.55)';
-    return 'rgba(0,0,0,.52)';
+    if (c === '#111111' || c === '#000000') return '255,255,255';
+    return '0,0,0';
   }
 
   function paintAnnText(g, W, H, a){
@@ -2841,12 +2847,13 @@
     g.lineJoin = 'round';
     g.fillStyle = a.color || '#FF3B30';
     /* 1) 넓고 옅은 그림자 */
-    g.shadowColor = halo;
-    g.shadowBlur = box.fs * 0.95;
-    g.shadowOffsetY = box.fs * 0.06;
+    g.shadowColor = 'rgba(' + halo + ',.32)';
+    g.shadowBlur = box.fs * 0.5;
+    g.shadowOffsetY = box.fs * 0.05;
     for (i = 0; i < box.lines.length; i++) g.fillText(box.lines[i], box.x, box.y + i * box.lh);
     /* 2) 가깝고 진한 그림자 */
-    g.shadowBlur = box.fs * 0.32;
+    g.shadowColor = 'rgba(' + halo + ',.45)';
+    g.shadowBlur = box.fs * 0.16;
     g.shadowOffsetY = box.fs * 0.02;
     for (i = 0; i < box.lines.length; i++) g.fillText(box.lines[i], box.x, box.y + i * box.lh);
     /* 3) 선명한 글자 본체 */
@@ -3240,7 +3247,6 @@
     clampTextToBounds(item);
     redrawInk();
     syncDrawUI();
-    toast('글자를 끌어서 원하는 위치로 옮길 수 있어요');
   }
 
   /* 글자가 사진 밖으로 나가지 않게 정규화 좌표를 경계 안으로 보정. */
@@ -3454,7 +3460,7 @@
     var cnt = drawEl('ldCount');
     if (cnt){
       if (d.drag) cnt.textContent = '옮기는 중 · ' + Math.round(d.drag.ann.x * 100) + '%, ' + Math.round(d.drag.ann.y * 100) + '%';
-      else if (any) cnt.textContent = d.items.length + '개 · ' + (d.mode === 'text' ? '글자' : (d.mode === 'erase' ? '지우개' : '펜'));
+      else if (any) cnt.textContent = d.items.length + '개 · ' + (d.mode === 'text' ? '글자 · 끌어서 이동' : (d.mode === 'erase' ? '지우개' : '펜'));
       else if (d.mode === 'text') cnt.textContent = '빈 곳은 새 글자 · 글자를 끌면 이동';
       else if (d.mode === 'erase') cnt.textContent = '지울 표시를 탭하세요';
       else cnt.textContent = d.base.length ? ('저장된 표시 ' + d.base.length + '개') : '손가락으로 표시';
