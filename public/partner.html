@@ -541,7 +541,7 @@
   html[data-view="mobile"] .sidebar{display:none!important}
   html[data-view="mobile"] .topbar{display:flex!important}
   html[data-view="mobile"] .chips-wrap:not([hidden]){display:block!important}
-  html[data-view="mobile"] .optfab{right:calc(50% - 230px + 14px)}
+  html[data-view="mobile"] .fabbar{right:calc(50% - 230px + 14px)}
   html[data-view="mobile"] .optfab-menu{min-width:190px}
   html[data-view="mobile"] .content{max-width:460px;padding:16px 14px 64px}
   html[data-view="mobile"] .tasks{grid-template-columns:1fr}
@@ -735,8 +735,45 @@
 
   /* ---------- 추가옵션 플로팅 버튼 (관리자) ----------
      화면 우측 하단에 버튼 하나만 따라다니고, 누르면 위로 메뉴가 펼쳐진다. */
-  .optfab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom, 0px));z-index:46;display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+  /* v37.7 — 우측 하단 버튼 줄: `메뉴 · 공정표`(화면 전환)와 `+ 추가옵션`이 나란히 선다. */
+  .fabbar{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom, 0px));z-index:46;
+    display:flex;align-items:flex-end;justify-content:flex-end;gap:9px;pointer-events:none}
+  .fabbar > *{pointer-events:auto}
+  .optfab{position:relative;z-index:46;display:flex;flex-direction:column;align-items:flex-end;gap:9px}
   .optfab[hidden]{display:none}
+  /* 메뉴 플로팅 버튼 — 지금 보는 탭 이름을 함께 보여 준다. */
+  .menufab{position:relative;z-index:46;display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+  .menufab[hidden]{display:none}
+  .menufab-btn{
+    display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 15px;
+    border-radius:999px;border:1px solid var(--line-strong);
+    background:var(--card);color:var(--ink);font-size:13px;font-weight:800;letter-spacing:-.02em;
+    box-shadow:var(--shadow-lift);transition:transform .12s ease,background .16s;
+    max-width:58vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .menufab-btn:active{transform:scale(.97)}
+  .menufab-btn .mfb-ic{display:inline-grid;place-items:center;width:15px;height:15px;flex:0 0 auto;opacity:.75}
+  .menufab-btn .mfb-ic svg{width:15px;height:15px}
+  .menufab-btn .mfb-sep{color:var(--faint);font-weight:700;flex:0 0 auto}
+  .menufab.open .menufab-btn{background:var(--bronze);border-color:transparent;color:var(--on-strong)}
+  .menufab-menu{
+    display:grid;gap:2px;min-width:212px;max-height:min(64dvh, 460px);overflow-y:auto;
+    padding:7px;border-radius:20px;
+    background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-lift);
+    animation:optin .17s cubic-bezier(.2,.8,.3,1);transform-origin:bottom right;
+  }
+  .menufab-menu[hidden]{display:none}
+  .menufab-menu .mf-cap{padding:5px 11px 3px;font-size:10.5px;font-weight:800;letter-spacing:.02em;color:var(--faint)}
+  .menufab-menu button{
+    display:flex;align-items:center;gap:9px;height:42px;padding:0 11px;border-radius:13px;
+    border:0;background:transparent;color:var(--ink);font-size:13px;font-weight:750;
+    letter-spacing:-.015em;text-align:left;white-space:nowrap;
+  }
+  .menufab-menu button:active{background:var(--bg-2)}
+  .menufab-menu button.on{background:var(--bronze-soft);color:var(--bronze-ink);font-weight:850}
+  .menufab-menu button .mf-n{margin-left:auto;display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bronze-soft);color:var(--bronze-ink);font-size:10.5px;font-weight:850}
+  .menufab-menu button.on .mf-n{background:rgba(255,255,255,.42);color:var(--bronze-ink)}
+  .menufab-menu .sep{height:1px;margin:4px 8px;background:var(--line)}
   .optfab-btn{
     display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 14px;
     border-radius:999px;border:1px solid rgba(255,255,255,.10);
@@ -772,7 +809,7 @@
   .optfab-scrim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:45;background:transparent}
   .optfab-scrim[hidden]{display:none}
   @media (min-width:900px){
-    .optfab{right:24px;bottom:24px}
+    .fabbar{right:24px;bottom:24px}
   }
 
   /* ---------- sheet ---------- */
@@ -1033,7 +1070,6 @@
   .modetabs[hidden]{display:none}
   .mtab{flex:1 1 0;min-width:0;height:38px;padding:0 10px;border:0;border-radius:999px;background:transparent;
     font-size:13px;font-weight:750;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    font-size:13px;font-weight:800;letter-spacing:-.02em;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mtab.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(26,24,22,.10)}
   .fincard{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
   .fin-head{display:flex;align-items:center;gap:7px;margin-bottom:10px;flex-wrap:wrap}
@@ -1116,6 +1152,28 @@
   .colbar .cbt{flex:0 0 auto;height:26px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:11px;font-weight:800;color:var(--sub);letter-spacing:-.01em}
   .colbar .cbt.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
   .photo-pill{display:none}
+  /* v37.7 — 공정수정·공정추가 폼의 범위 달력 (한 판에서 시작일~종료일) */
+  .edcal{margin-top:10px;padding:9px 9px 8px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+  .edcal-head{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+  .edcal-nav{flex:0 0 auto;height:28px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:11.5px;font-weight:750;white-space:nowrap}
+  .edcal-nav:active{background:var(--bg-2)}
+  .edcal-title{flex:1 1 auto;min-width:0;text-align:center;font-size:12.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .edcal-sum{margin-bottom:7px;padding:6px 9px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:11.5px;font-weight:750;color:var(--sub);text-align:center;line-height:1.45}
+  .edcal-sum b{color:var(--bronze-ink);font-weight:850}
+  .edcal-sum.wait{color:var(--faint)}
+  .edcal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+  .edcal-w{text-align:center;font-size:10px;font-weight:800;color:var(--faint);padding:0 0 3px}
+  .edcal-w.sun{color:var(--sun)}
+  .edcal-w.sat{color:var(--sat)}
+  .edcal-d{position:relative;height:31px;padding:0;border:1px solid transparent;border-radius:8px;background:var(--card);color:var(--ink);font-size:11.5px;font-weight:750;font-variant-numeric:tabular-nums}
+  .edcal-d.out{visibility:hidden}
+  .edcal-d.sun{color:var(--sun)}
+  .edcal-d.sat{color:var(--sat)}
+  .edcal-d.today{box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+  .edcal-d.range{background:var(--bronze-soft);border-color:transparent;border-radius:4px;color:var(--bronze-ink)}
+  .edcal-d.edge{background:var(--bronze);border-color:transparent;color:var(--on-strong);font-weight:850;border-radius:8px}
+  .edcal-d:active{background:var(--bg-2)}
+  .edcal-tip{margin-top:7px;font-size:10.5px;line-height:1.5;color:var(--faint);text-align:center}
   @media (min-width:900px){ .colbar{display:none} }
   @media (max-width:899px){
     /* 2열 — 카드 폭 ~175px. 체크는 오른쪽 위로 옮기고 글자를 줄여 넘침을 막는다. */
@@ -2139,6 +2197,57 @@
   .look-submit{margin-top:6px;height:52px;font-size:15px;font-weight:820;border-radius:16px}
   .look-foot{margin-top:16px;font-size:11px;line-height:1.6;color:var(--faint)}
 
+  /* ---------- v37.7 핸드폰 가로 회전(landscape) — 844×390 처럼 낮은 화면 ----------
+     헤더를 줄여 본문을 넓히고, 창은 화면 안에서 내부 스크롤되게 해 버튼이 잘리지 않게 한다. */
+  @media (orientation:landscape) and (max-height:540px){
+    .topbar{padding:5px 14px;padding-top:calc(5px + env(safe-area-inset-top, 0px))}
+    .brandline .mark{display:none}
+    .brandline .title{font-size:14.5px}
+    .tb-tools{gap:5px}
+    .tb-tools .pill{height:26px;font-size:11px}
+    .chips-wrap{padding:6px 14px 0}
+    .sitefilter{margin-bottom:5px}
+    .content{padding:9px 14px calc(74px + env(safe-area-inset-bottom, 0px))}
+    .modetabs.tabdock{padding:3px 14px 0}
+    .tabrow .mtab{height:31px;font-size:12.5px}
+    .tabdock .share-row.viewtabs .btn,.tabdock .ctab{height:30px;font-size:11.5px}
+    .syncbar{margin-bottom:6px}
+    /* 창(모달·바텀시트·달력·사진뷰어) — 92dvh 안에서 내부 스크롤 */
+    .overlay{align-items:flex-end}
+    .sheet{max-width:min(680px,94vw);max-height:92dvh;overflow-y:auto;border-radius:18px;padding:6px 16px 12px}
+    .grab{margin:1px auto 9px}
+    .sheet h2{font-size:16px;margin-bottom:8px}
+    .set-sheet{max-width:min(560px,94vw)}
+    .lightbox{padding:calc(40px + env(safe-area-inset-top, 0px)) 0 calc(6px + env(safe-area-inset-bottom, 0px))}
+    .lb-panel{max-height:46dvh;overflow-y:auto;padding:0 14px}
+    .lb-taglist{max-height:16dvh}
+    .docview .dv-inner{height:min(92dvh,92svh)}
+    .pv-overlay{padding:0}
+    .pv-modal{max-height:92dvh}
+    .pv-top{padding:6px 12px}
+    .pv-bottom{padding:6px 12px calc(6px + env(safe-area-inset-bottom, 0px))}
+    .edcal-d{height:27px;font-size:11px}
+    /* 히어로·필터는 화면 높이를 많이 먹으니 가로에서는 한 단 낮춘다 */
+    .head.hero{padding:12px 14px 11px;border-radius:18px}
+    .head h1{font-size:19px}
+    .hero-eyebrow{margin-bottom:3px}
+    .hero-progress{margin-top:9px}
+    .hero-today{margin-top:9px;padding-top:8px}
+    .sicard .si-sum{height:38px}
+    .toolbar{margin:10px 2px 8px}
+    .statgrid{gap:6px;margin-top:9px}
+    .stat{padding:8px 10px}
+    /* 넓어진 폭에 맞춰 공정 카드는 간편보기에서 3열 */
+    .tasks.cols2{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    .cal-d:not(.out){min-height:33px}
+    .cal-head{margin-bottom:5px}
+    .ag-head h2{font-size:16px}
+    /* 우측 하단 플로팅 버튼 — 낮은 화면에서도 본문을 가리지 않게 */
+    .fabbar{right:12px;bottom:calc(8px + env(safe-area-inset-bottom, 0px));gap:7px}
+    .menufab-btn,.optfab-btn{height:40px;padding:0 13px;font-size:12px}
+    .menufab-menu,.optfab-menu{max-height:calc(100dvh - 70px);overflow-y:auto}
+  }
+
   /* ---------- 인쇄: 새 장식은 종이에서 걷어낸다 ---------- */
   @media print{
     .tasks::before{display:none!important}
@@ -2199,11 +2308,21 @@
   </main>
 
   <div class="optfab-scrim" id="optScrim" hidden data-act="opt-close" aria-hidden="true"></div>
-  <div class="optfab" id="optFab" hidden>
-    <div class="optfab-menu" id="optMenu" role="menu" aria-label="추가옵션" hidden></div>
-    <button type="button" class="optfab-btn" id="optBtn" data-act="opt-toggle" aria-expanded="false" aria-haspopup="menu" aria-label="추가옵션 열기">
-      <span class="oi" aria-hidden="true">+</span><span>추가옵션</span>
-    </button>
+  <!-- v37.7 — 관리자 화면 상단 2줄 탭을 없애고, 같은 전환을 우측 하단 플로팅 `메뉴`로 옮겼다.
+       `+ 추가옵션` 바로 왼쪽에 나란히 서고, 지금 보는 탭 이름을 함께 보여 준다. -->
+  <div class="fabbar" id="fabBar">
+    <div class="menufab" id="menuFab" hidden>
+      <div class="menufab-menu" id="menuFabMenu" role="menu" aria-label="화면 메뉴" hidden></div>
+      <button type="button" class="menufab-btn" id="menuFabBtn" data-act="menu-toggle" aria-expanded="false" aria-haspopup="menu" aria-label="화면 메뉴 열기">
+        <span class="mfb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span>메뉴</span><span class="mfb-sep" aria-hidden="true">·</span><span class="mfb-now" id="menuFabNow">공정표</span>
+      </button>
+    </div>
+    <div class="optfab" id="optFab" hidden>
+      <div class="optfab-menu" id="optMenu" role="menu" aria-label="추가옵션" hidden></div>
+      <button type="button" class="optfab-btn" id="optBtn" data-act="opt-toggle" aria-expanded="false" aria-haspopup="menu" aria-label="추가옵션 열기">
+        <span class="oi" aria-hidden="true">+</span><span>추가옵션</span>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -2683,7 +2802,8 @@
     quickDel: null, partnerTask: null, photoTask: null, taskDrag: null, suppressTaskClick: false, pdfBusy: false,
     partnerAsBusy: null,
     calMonth: null, calSel: null, calView: 'month', calSite: 'all', calZoom: false,
-    optOpen: false, pv: null,
+    optOpen: false, menuOpen: false, pv: null,
+    edCalMonth: null, edCalFor: null,
     inlineField: null, inlineDraft: null,
     sign: null,
     asForm: false, asFiles: [], asBusy: false, asDoneTarget: null, asDoneBusy: false, confirmDelAs: null,
@@ -4225,8 +4345,296 @@
     btn.setAttribute('aria-label', open ? '추가옵션 닫기' : '추가옵션 열기');
   }
 
-  function toggleOptFab(){ state.optOpen = !state.optOpen; syncOptFab(); }
+  function toggleOptFab(){ state.optOpen = !state.optOpen; if (state.optOpen) state.menuOpen = false; syncOptFab(); syncMenuFab(); }
   function closeOptFab(){ if (!state.optOpen) return; state.optOpen = false; syncOptFab(); }
+
+  /* ================= 화면 메뉴 플로팅 버튼 (관리자) — v37.7 =================
+     상단에 두 줄로 붙어 있던 탭(공정표·전체일정·손익정산 / 공정표·하자접수·추가견적·입금일정·계약서)을
+     화면에서 없애고, 같은 전환을 우측 하단 `메뉴 · 공정표` 버튼 하나로 옮겼다.
+     항목은 기존과 똑같이 data-act="tab" · data-act="subtab" 을 쓰므로 탭 전환 함수·상태·테스트가 그대로 산다. */
+  var MENU_SUB = [
+    { key: 'tasks', label: '공정표' },
+    { key: 'as', label: '하자접수', badge: 'asOpen' },
+    { key: 'changes', label: '추가견적', badge: 'chgWait' },
+    { key: 'payment', label: '입금일정' },
+    { key: 'contract', label: '계약서' }
+  ];
+
+  function menuNowLabel(){
+    if (state.tab === 'finance') return '손익정산';
+    if (state.tab === 'agenda') return '전체일정';
+    var sub = normSubTab(state.subTab);
+    for (var i = 0; i < MENU_SUB.length; i++) if (MENU_SUB[i].key === sub) return MENU_SUB[i].label;
+    return '공정표';
+  }
+
+  function menuFabVisible(){
+    return !!state.canEdit && !PARTNER_MODE && !CLIENT_MODE && !!state.loaded;
+  }
+
+  function menuItemsHTML(){
+    var badges = tabBadges(currentSite());
+    var sub = normSubTab(state.subTab);
+    var onSchedule = state.tab === 'schedule';
+    var html = '<span class="mf-cap">현장 화면</span>';
+    for (var i = 0; i < MENU_SUB.length; i++){
+      var d = MENU_SUB[i];
+      var on = onSchedule && sub === d.key;
+      var n = d.badge ? badges[d.badge] : 0;
+      html += '<button type="button" role="menuitem" class="' + (on ? 'on' : '') + '"'
+        + ' data-act="subtab" data-sub="' + d.key + '"'
+        + (on ? ' aria-current="true"' : '') + '>'
+        + '<span>' + d.label + '</span>'
+        + (n ? '<span class="mf-n">' + n + '</span>' : '') + '</button>';
+    }
+    html += '<span class="sep" role="separator"></span><span class="mf-cap">전체</span>';
+    html += '<button type="button" role="menuitem" class="' + (state.tab === 'agenda' ? 'on' : '') + '"'
+      + ' data-act="tab" data-tab="agenda"' + (state.tab === 'agenda' ? ' aria-current="true"' : '') + '><span>전체일정</span></button>';
+    html += '<button type="button" role="menuitem" class="' + (state.tab === 'finance' ? 'on' : '') + '"'
+      + ' data-act="tab" data-tab="finance"' + (state.tab === 'finance' ? ' aria-current="true"' : '') + '><span>손익정산</span></button>';
+    return html;
+  }
+
+  function renderMenuFab(){
+    var fab = document.getElementById('menuFab');
+    var menu = document.getElementById('menuFabMenu');
+    var now = document.getElementById('menuFabNow');
+    if (!fab || !menu) return;
+    if (!menuFabVisible()){
+      fab.hidden = true;
+      menu.hidden = true;
+      state.menuOpen = false;
+      syncMenuFab();
+      return;
+    }
+    fab.hidden = false;
+    menu.innerHTML = menuItemsHTML();
+    if (now) now.textContent = menuNowLabel();
+    var btn = document.getElementById('menuFabBtn');
+    if (btn) btn.setAttribute('aria-label', '화면 메뉴 · 지금 ' + menuNowLabel());
+    syncMenuFab();
+  }
+
+  function syncMenuFab(){
+    var fab = document.getElementById('menuFab');
+    var menu = document.getElementById('menuFabMenu');
+    var btn = document.getElementById('menuFabBtn');
+    var scrim = document.getElementById('optScrim');
+    if (!fab || !menu || !btn) return;
+    var open = !!state.menuOpen && !fab.hidden;
+    fab.classList.toggle('open', open);
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (scrim) scrim.hidden = !(open || (!!state.optOpen && !document.getElementById('optFab').hidden));
+  }
+
+  function toggleMenuFab(){
+    state.menuOpen = !state.menuOpen;
+    if (state.menuOpen) closeOptFab();
+    syncMenuFab();
+  }
+  function closeMenuFab(){ if (!state.menuOpen) return; state.menuOpen = false; syncMenuFab(); }
+
+  /* ================= 모든 창: 뒤로가기 · 아래로 당겨 닫기 (v37.7) =================
+     `.overlay` · `.pv-overlay` 로 열리는 모든 창(현장 수정·설정·시공자 공유·계약서 자동 입력·
+     주소 검색·사진 뷰어·인쇄 미리보기·서명 등)에 한꿈에 적용한다.
+     1) 창이 열리면 history 에 한 칸을 쌓고, 핸드폰 뒤로가기는 페이지를 나가지 않고
+        맨 위에 열린 창 하나만 닫는다(겹쳐 열렸으면 한 번에 하나씩).
+     2) 창 상단 손잡이·머리(바디가 맨 위 scrollTop<=0)를 70px 넘게 아래로 당기면
+        손가락을 따라 내려오다 닫힌다 — 본문 스크롤과는 섞이지 않는다. */
+  var MODAL_SEL = '.overlay, .pv-overlay';
+  var MODAL_CLOSER = {
+    overlay: 'close-modal', settingsOverlay: 'settings-close',
+    psOverlay: 'ps-close', cfOverlay: 'cf-close', addrOverlay: 'addr-close',
+    loginOverlay: 'close-login', installOverlay: 'close-install', shareOverlay: 'close-share',
+    partnerOverlay: 'close-partner', photoOverlay: 'close-photos',
+    zipOverlay: 'close-zip', delOverlay: 'cancel-del-site', signOverlay: 'sig-cancel',
+    lightbox: 'lb-close', docOverlay: 'doc-close', pvOverlay: 'pv-close'
+  };
+  var modalStack = [];
+  var modalBackSkip = 0, modalBackSkipAt = 0;
+  var modalSwipe = null;
+
+  function modalRoots(){
+    var list = document.querySelectorAll(MODAL_SEL);
+    var out = [];
+    for (var i = 0; i < list.length; i++) out.push(list[i]);
+    return out;
+  }
+  function modalRootOf(node){
+    var el = node;
+    while (el && el !== document.body){
+      if (el.nodeType === 1 && el.matches && el.matches(MODAL_SEL)) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+  function modalIndex(root){
+    for (var i = 0; i < modalStack.length; i++) if (modalStack[i] === root) return i;
+    return -1;
+  }
+  function modalSheetOf(root){
+    if (!root || !root.querySelector) return null;
+    return root.querySelector('.sheet, .pv-modal, .dv-inner');
+  }
+  /* 당기기·opacity 등으로 남은 인라인 스타일을 거둔다 — 다음에 열 때 그대로 보이게. */
+  function modalReset(root){
+    if (!root) return;
+    root.style.opacity = '';
+    var sheet = modalSheetOf(root);
+    if (sheet){ sheet.style.transform = ''; sheet.style.transition = ''; }
+  }
+  function modalPush(root){
+    if (modalIndex(root) >= 0) return;
+    modalReset(root);
+    modalStack.push(root);
+    try { history.pushState({ hhauzModal: root.id || 'modal' }, ''); } catch(e){}
+  }
+  function modalRemove(root){
+    var i = modalIndex(root);
+    if (i < 0) return;
+    modalStack.splice(i, 1);
+  }
+  /* 창을 앱의 닫기 버튼으로 닫는다 — 창마다 해야 할 정리(입력·상태 비우기)를 그대로 탄다.
+     soft=true 는 히스토리가 이미 한 칸 내려온 경우(뒤로가기·당기기) — 다시 back() 하지 않는다. */
+  function modalRequestClose(root, soft){
+    if (!root) return;
+    var act = MODAL_CLOSER[root.id];
+    var btn = act ? root.querySelector('[data-act="' + act + '"]') : null;
+    if (!btn || btn.disabled){
+      btn = root.querySelector('.addr-close, .pv-close, .lb-close, .dv-close, [data-act="close-modal"], [data-act="cancel-del-site"], [data-act="sig-cancel"]');
+    }
+    if (soft) root.__hhauzSoft = true;
+    if (btn && !btn.disabled){
+      try { btn.click(); } catch(e){}
+    }
+    setTimeout(function(){
+      if (soft && root.__hhauzSoft){
+        delete root.__hhauzSoft;
+        if (!root.hidden) root.hidden = true;
+        modalReset(root);
+      }
+    }, 0);
+  }
+  /* 직접(버튼·배경 탭·당기기) 닫았을 때는 남은 히스토리 한 칸도 깔끔히 지운다. */
+  function modalHistoryPop(root){
+    var i = modalIndex(root);
+    if (i < 0) return;
+    if (i !== modalStack.length - 1) return;   /* 겹친 창의 아래쪽이 닫히면 히스토리는 관찰자가 맞춘다 */
+    modalBackSkip++;
+    modalBackSkipAt = Date.now();
+    try { history.back(); } catch(e){ modalBackSkip = Math.max(0, modalBackSkip - 1); }
+  }
+  function modalObserve(records){
+    for (var i = 0; i < records.length; i++){
+      var el = records[i].target;
+      if (!el || el.nodeType !== 1 || !el.matches || !el.matches(MODAL_SEL)) continue;
+      var open = !el.hidden;
+      var known = modalIndex(el) >= 0;
+      if (open && !known) modalPush(el);
+      else if (!open && known){
+        var soft = !!el.__hhauzSoft;
+        if (soft) delete el.__hhauzSoft;
+        /* 히스토리 한 칸은 빼기 전에 먼저 정리해야 한다(홈은 아직 스택 맨 위에 있음). */
+        if (!soft) modalHistoryPop(el);
+        modalRemove(el);
+        modalReset(el);
+      }
+    }
+  }
+  window.addEventListener('popstate', function(){
+    if (modalBackSkip > 0 && Date.now() - modalBackSkipAt < 1500){
+      modalBackSkip--;
+      return;
+    }
+    modalBackSkip = 0;
+    /* 지금 히스토리 칸에 해당하는 창 수 — 그보다 위에 열린 창을 하나씩 닫는다. */
+    var depth = 0;
+    var st = null;
+    try { st = history.state; } catch(e){ st = null; }
+    if (st && st.hhauzModal){
+      for (var i = 0; i < modalStack.length; i++){
+        if (modalStack[i].id === st.hhauzModal){ depth = i + 1; break; }
+      }
+    }
+    while (modalStack.length > depth){
+      var top = modalStack[modalStack.length - 1];
+      modalRemove(top);
+      modalRequestClose(top, true);
+      modalReset(top);
+    }
+  });
+
+  /* --- 아래로 당겨 닫기 (모바일 터치) --- */
+  var SWIPE_HEADER = '.grab, .addr-head, .pv-head, .pv-top, .dv-top, .set-head, .lb-phead, .ld-top, .ed-head, .sign-head, h2';
+  var SWIPE_SKIP = 'input, textarea, select, canvas, iframe, .lb-stage, .pv-viewport, .ld-stage';
+  function modalSwipeStart(e){
+    modalSwipe = null;
+    if (!e.touches || e.touches.length !== 1) return;
+    var tgt = e.target;
+    if (!tgt || !tgt.closest) return;
+    if (tgt.closest(SWIPE_SKIP)) return;
+    var root = modalRootOf(tgt);
+    if (!root || root.hidden) return;
+    var sheet = modalSheetOf(root);
+    if (!sheet) return;
+    var header = !!tgt.closest(SWIPE_HEADER);
+    if (!header && (sheet.scrollTop || 0) > 0) return;
+    var t = e.touches[0];
+    modalSwipe = { root: root, sheet: sheet, y: t.clientY, x: t.clientX, dy: 0, active: false, header: header };
+  }
+  function modalSwipeMove(e){
+    var s = modalSwipe;
+    if (!s || !e.touches || e.touches.length !== 1) return;
+    var t = e.touches[0];
+    var dy = t.clientY - s.y;
+    var dx = t.clientX - s.x;
+    if (!s.active){
+      if (Math.abs(dy) < 10) return;
+      /* 가로로 더 많이 움직였거나 위로 올렸으면 당기기 아님 (사진 넘김·본문 스크롤) */
+      if (dy < 0 || Math.abs(dx) > Math.abs(dy) * 1.1){ modalSwipe = null; return; }
+      if (!s.header && (s.sheet.scrollTop || 0) > 0){ modalSwipe = null; return; }
+      s.active = true;
+      s.sheet.style.transition = 'none';
+    }
+    if (e.cancelable) e.preventDefault();
+    s.dy = Math.max(0, dy);
+    s.sheet.style.transform = 'translateY(' + s.dy + 'px)';
+    s.root.style.opacity = String(Math.max(0.15, 1 - s.dy / 460));
+  }
+  function modalSwipeEnd(){
+    var s = modalSwipe;
+    modalSwipe = null;
+    if (!s || !s.active) return;
+    var sheet = s.sheet, root = s.root;
+    sheet.style.transition = 'transform .18s ease, opacity .18s ease';
+    if (s.dy >= 70){
+      sheet.style.transform = 'translateY(105%)';
+      root.style.opacity = '0';
+      setTimeout(function(){
+        modalRequestClose(root, false);
+        modalReset(root);
+      }, 170);
+    } else {
+      sheet.style.transform = 'translateY(0)';
+      root.style.opacity = '1';
+      setTimeout(function(){ modalReset(root); }, 210);
+    }
+  }
+  /* 창이 열리고 닫히는 것을 `hidden` 속성 변화로 잡아, 모든 창을 한 곳에서 관리한다. */
+  function initModalChrome(){
+    if (window.MutationObserver){
+      var mo = new MutationObserver(modalObserve);
+      var roots = modalRoots();
+      for (var i = 0; i < roots.length; i++){
+        mo.observe(roots[i], { attributes: true, attributeFilter: ['hidden'] });
+      }
+    }
+    document.addEventListener('touchstart', modalSwipeStart, { passive: true });
+    document.addEventListener('touchmove', modalSwipeMove, { passive: false });
+    document.addEventListener('touchend', modalSwipeEnd);
+    document.addEventListener('touchcancel', modalSwipeEnd);
+  }
 
   function toolsHTML(){
     var html = '';
@@ -4281,24 +4689,19 @@
     if (PARTNER_MODE || (!admin && !client) || !state.loaded || (client && (!site || site.locked))){
       el.hidden = true;
       el.innerHTML = '';
+      renderMenuFab();
       return;
     }
     var html = '';
     if (admin){
       var tab = state.tab === 'finance' ? 'finance' : (state.tab === 'agenda' ? 'agenda' : 'schedule');
       if (state.tab !== tab) state.tab = tab;
-      html += '<div class="tabrow" role="tablist" aria-label="화면 전환">'
-        + '<button type="button" class="mtab' + (tab === 'schedule' ? ' on' : '') + '" role="tab"'
-        +   ' aria-selected="' + (tab === 'schedule' ? 'true' : 'false') + '" data-act="tab" data-tab="schedule">공정표</button>'
-        + '<button type="button" class="mtab' + (tab === 'agenda' ? ' on' : '') + '" role="tab"'
-        +   ' aria-selected="' + (tab === 'agenda' ? 'true' : 'false') + '" data-act="tab" data-tab="agenda">전체일정</button>'
-        + '<button type="button" class="mtab' + (tab === 'finance' ? ' on' : '') + '" role="tab"'
-        +   ' aria-selected="' + (tab === 'finance' ? 'true' : 'false') + '" data-act="tab" data-tab="finance">손익정산</button>'
-        + '</div>';
-      if (tab === 'schedule'){
-        var badges = tabBadges(site);
-        html += adminViewTabsHTML(normSubTab(state.subTab), badges.asOpen, badges.chgWait);
-      }
+      /* v37.7 — 관리자 화면의 상단 2줄 탭은 화면에서 걷어냈다(위쪽 공간 확보).
+         같은 전환은 우측 하단 `메뉴 · 공정표` 플로팅 버튼이 맡는다(renderMenuFab). */
+      el.hidden = true;
+      el.innerHTML = '';
+      renderMenuFab();
+      return;
     } else {
       var ctab = (state.clientTab === 'pay' || state.clientTab === 'as') ? state.clientTab : 'tasks';
       state.clientTab = ctab;
@@ -4312,6 +4715,7 @@
     }
     el.hidden = false;
     el.innerHTML = html;
+    renderMenuFab();
     syncTabDockTop();
   }
 
@@ -4763,10 +5167,11 @@
   }
   function colsBarHTML(){
     var c = taskCols();
+    /* v37.7 — 이름만 바꿨다: 2열(카드 요약)=간편보기, 1열(사진 썸네일)=기본보기. 동작·기본값은 그대로. */
     return '<div class="colbar" role="group" aria-label="공정 보기 방식">'
       + '<span class="cb-l">보기</span>'
-      + '<button type="button" class="cbt' + (c === '2' ? ' on' : '') + '" data-act="task-cols" data-cols="2" aria-pressed="' + (c === '2' ? 'true' : 'false') + '">2열</button>'
-      + '<button type="button" class="cbt' + (c === '1' ? ' on' : '') + '" data-act="task-cols" data-cols="1" aria-pressed="' + (c === '1' ? 'true' : 'false') + '">1열</button>'
+      + '<button type="button" class="cbt' + (c === '2' ? ' on' : '') + '" data-act="task-cols" data-cols="2" aria-pressed="' + (c === '2' ? 'true' : 'false') + '">간편보기</button>'
+      + '<button type="button" class="cbt' + (c === '1' ? ' on' : '') + '" data-act="task-cols" data-cols="1" aria-pressed="' + (c === '1' ? 'true' : 'false') + '">기본보기</button>'
       + '</div>';
   }
 
@@ -5120,6 +5525,119 @@
 
   /* 당일시공 — 시작일이 있으면 종료일을 같은 날로, 비어 있으면 오늘로 둘 다 채운다.
      저장 로직(saveTaskFromForm 의 end<start 보정)과 겹치지 않게 값만 맞춘다. */
+  /* ===== v37.7 — 공정수정·공정추가: 달력 한 판에서 시작일~종료일 =====
+     첫 번째 날짜 = 시작일, 두 번째 날짜 = 종료일. 두 번째가 앞이면 알아서 자리를 바꾸고,
+     같은 날을 두 번 누르면 그날 하루(1일 시공)가 된다. 직접 입력(input[type=date])도 그대로 쓸 수 있고,
+     달력과 입력칸은 항상 같은 값을 가리킨다. */
+  function edCalYM(seed, forId){
+    if (state.edCalFor !== forId){
+      state.edCalFor = forId;
+      state.edCalMonth = null;
+    }
+    var m = state.edCalMonth;
+    if (m && /^\d{4}-\d{2}$/.test(m)) return m;
+    var base = seed ? toDate(seed) : null;
+    if (!base || isNaN(base.getTime())) base = new Date();
+    return base.getFullYear() + '-' + pad2(base.getMonth() + 1);
+  }
+
+  function edCalInnerHTML(start, end, forId){
+    var s = String(start || ''), e = String(end || '');
+    if (s && e && e < s){ var swap = s; s = e; e = swap; }
+    var ym = edCalYM(s, forId);
+    var y = Number(ym.slice(0, 4)), mo = Number(ym.slice(5, 7)) - 1;
+    var startPad = new Date(y, mo, 1).getDay();
+    var daysIn = new Date(y, mo + 1, 0).getDate();
+    var prevDays = new Date(y, mo, 0).getDate();
+    var today = todayStr();
+    var html = '<div class="edcal-head">'
+      + '<button type="button" class="edcal-nav" data-act="edcal-nav" data-dir="-1">‹ 이전 달</button>'
+      + '<b class="edcal-title">' + y + '년 ' + (mo + 1) + '월</b>'
+      + '<button type="button" class="edcal-nav" data-act="edcal-nav" data-dir="1">다음 달 ›</button>'
+      + '</div>';
+    if (s && e){
+      html += '<div class="edcal-sum"><b>' + fmtShort(s) + ' ~ ' + fmtShort(e) + '</b> · ' + durDays(s, e) + '일</div>';
+    } else if (s){
+      html += '<div class="edcal-sum wait"><b>' + fmtShort(s) + '</b> 시작일 · 종료일을 눌러 주세요</div>';
+    } else {
+      html += '<div class="edcal-sum wait">시작일을 눌러 주세요</div>';
+    }
+    html += '<div class="edcal-grid">';
+    var wd = ['일', '월', '화', '수', '목', '금', '토'];
+    for (var w = 0; w < 7; w++){
+      html += '<span class="edcal-w' + (w === 0 ? ' sun' : (w === 6 ? ' sat' : '')) + '">' + wd[w] + '</span>';
+    }
+    var cells = [];
+    for (var p = startPad; p > 0; p--) cells.push({ n: prevDays - p + 1, out: true });
+    for (var d = 1; d <= daysIn; d++) cells.push({ n: d, date: ym + '-' + pad2(d) });
+    while (cells.length % 7 !== 0) cells.push({ n: '', out: true });
+    for (var i = 0; i < cells.length; i++){
+      var c = cells[i];
+      var col = i % 7;
+      if (c.out){
+        html += '<button type="button" class="edcal-d out" tabindex="-1" disabled>' + c.n + '</button>';
+        continue;
+      }
+      var cls = 'edcal-d';
+      if (col === 0) cls += ' sun';
+      if (col === 6) cls += ' sat';
+      if (c.date === today) cls += ' today';
+      if (c.date === s || c.date === e) cls += ' edge';
+      else if (s && e && c.date > s && c.date < e) cls += ' range';
+      html += '<button type="button" class="' + cls + '" data-act="edcal-day" data-date="' + c.date + '"'
+        + ' aria-label="' + c.date + '">' + c.n + '</button>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function edCalBlockHTML(start, end, forId){
+    return '<div class="edcal">'
+      + '<div class="edcal-body">' + edCalInnerHTML(start, end, forId) + '</div>'
+      + '<p class="edcal-tip">한 번 누르면 시작일, 두 번 누르면 종료일 — 같은 날 두 번이면 1일 시공</p>'
+      + '</div>';
+  }
+
+  function edCalRender(form){
+    if (!form || !form.querySelector) return;
+    var box = form.querySelector('.edcal-body');
+    if (!box) return;
+    var sEl = form.elements.start, eEl = form.elements.end;
+    box.innerHTML = edCalInnerHTML(sEl ? sEl.value : '', eEl ? eEl.value : '', form.getAttribute('data-id'));
+  }
+
+  function edCalPick(el){
+    var form = el && el.closest ? el.closest('form[data-form="task"]') : null;
+    var date = el ? String(el.getAttribute('data-date') || '') : '';
+    if (!form || !date) return;
+    var sEl = form.elements.start, eEl = form.elements.end;
+    if (!sEl || !eEl) return;
+    var s = String(sEl.value || ''), e = String(eEl.value || '');
+    if (!s || (s && e)){
+      /* 처음 누른 날 = 시작일. 이미 기간이 차 있으면 새로 시작한다. */
+      sEl.value = date;
+      eEl.value = '';
+    } else if (date < s){
+      /* 두 번째가 시작일보다 앞 — 자리를 바꿔 준다. */
+      eEl.value = s;
+      sEl.value = date;
+    } else {
+      eEl.value = date;
+    }
+    state.edCalMonth = date.slice(0, 7);
+    edCalRender(form);
+  }
+
+  function edCalNav(el){
+    var form = el && el.closest ? el.closest('form[data-form="task"]') : null;
+    var dir = Number(el.getAttribute('data-dir')) || 0;
+    var seed = form && form.elements.start ? String(form.elements.start.value || '') : '';
+    var ym = edCalYM(seed, form ? form.getAttribute('data-id') : '');
+    var d = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1 + dir, 1);
+    state.edCalMonth = d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+    if (form) edCalRender(form);
+  }
+
   function applySameDayTask(el){
     var form = el && el.closest ? el.closest('form[data-form="task"]') : null;
     if (!form || !form.elements) return;
@@ -5132,6 +5650,8 @@
       startEl.value = start;
     }
     endEl.value = start;
+    state.edCalMonth = start.slice(0, 7);
+    edCalRender(form);
     try {
       startEl.classList.add('flash');
       endEl.classList.add('flash');
@@ -5164,6 +5684,8 @@
       +     '<label class="field"><span>시작일</span><input type="date" name="start" value="' + esc(t.start || '') + '"></label>'
       +     '<label class="field"><span>종료일</span><input type="date" name="end" value="' + esc(t.end || '') + '"></label>'
       +   '</div>'
+      /* v37.7 — 달력 한 판에서 시작일·종료일을 연달아 고른다(범위가 칠해진다). */
+      +   edCalBlockHTML(t.start || '', t.end || '', t.id)
       /* v37.5 — 하루에 끝나는 공정은 버튼 한 번으로 시작일=종료일. */
       +   '<div class="ed-dayrow">'
       +     '<button type="button" class="btn ghost sm" data-act="task-same-day">당일시공</button>'
@@ -7428,26 +7950,8 @@
   var ADMIN_SUBTABS = ['tasks', 'as', 'changes', 'payment', 'contract'];
   function normSubTab(v){ return ADMIN_SUBTABS.indexOf(v) >= 0 ? v : 'tasks'; }
 
-  function adminViewTabsHTML(sub, asOpen, chgWait){
-    var defs = [
-      { key: 'tasks', label: '공정표' },
-      { key: 'as', label: '하자접수', badge: asOpen },
-      { key: 'changes', label: '추가견적', badge: chgWait },
-      { key: 'payment', label: '입금일정' },
-      { key: 'contract', label: '계약서' }
-    ];
-    var tabs = defs.map(function(d){
-      var on = sub === d.key;
-      return '<button type="button" class="btn secjump' + (on ? ' on' : '') + '" role="tab"'
-        + ' aria-selected="' + (on ? 'true' : 'false') + '"'
-        + ' data-act="subtab" data-sub="' + d.key + '">'
-        + '<span class="tb-lbl">' + d.label + '</span>' + (d.badge ? '<span class="jump-n">' + d.badge + '</span>' : '')
-        + '</button>';
-    }).join('');
-    /* v30 — 상단의 큰 `고객 공유`·`시공자 공유` 버튼은 없앴다. 같은 동작은 우측 하단
-       `추가옵션` 메뉴 맨 위에 그대로 남아 있다(optItems). 여기서는 탭 줄만 그린다. */
-    return '<div class="share-row viewtabs" role="tablist" aria-label="현장 화면 전환">' + tabs + '</div>';
-  }
+  /* v37.7 — 상단 5탭을 그리던 adminViewTabsHTML 은 없앴다.
+     같은 목록(MENU_SUB)을 우측 하단 `메뉴` 플로팅 메뉴가 그린다. */
 
   /* ================= 전체일정 (관리자 전용 통합 캘린더) =================
      모든 현장의 공정을 한 달 단위로 모아 본다. 고객(?c=)·시공자(/partner) 화면에서는
@@ -13605,6 +14109,8 @@
 
     /* 추가옵션 메뉴에서 하나를 고르면 메뉴는 바로 접힌다. */
     if (state.optOpen && act !== 'opt-toggle' && act !== 'opt-close' && el.closest && el.closest('.optfab-menu')) closeOptFab();
+    /* 화면 메뉴에서 하나를 고르면 메뉴는 바로 접힌다. */
+    if (state.menuOpen && act !== 'menu-toggle' && act !== 'opt-close' && el.closest && el.closest('.menufab-menu')) closeMenuFab();
 
     switch (act){
       case 'refresh': refreshNow(true); break;
@@ -13741,6 +14247,13 @@
         break;
       case 'opt-close':
         closeOptFab();
+        closeMenuFab();
+        break;
+      case 'menu-toggle':
+        toggleMenuFab();
+        break;
+      case 'menu-close':
+        closeMenuFab();
         break;
       case 'pv-close':
         closePrintPreview();
@@ -13807,6 +14320,12 @@
         break;
       case 'task-same-day':
         applySameDayTask(el);
+        break;
+      case 'edcal-day':
+        edCalPick(el);
+        break;
+      case 'edcal-nav':
+        edCalNav(el);
         break;
       case 'worker-restore-all':
         restoreWorkerPresets();
@@ -14324,6 +14843,8 @@
 
     document.addEventListener('click', handleClick);
     document.addEventListener('submit', handleSubmit);
+    /* 모든 창에 뒤로가기·아래로 당겨 닫기 (v37.7) */
+    initModalChrome();
 
     /* 현장 순서 — 끌어서 바꾸기(데스크톱 마우스 즉시 · 손가락은 길게 누른 뒤) */
     state.orderManual = readOrderManual();
@@ -14795,6 +15316,17 @@
     };
     document.addEventListener('input', inlineDraftListen);
     document.addEventListener('change', inlineDraftListen);
+
+    /* 공정 폼의 날짜를 직접 입력해도 달력의 범위 표시가 따라간다. */
+    var edCalListen = function(e){
+      var el = e.target;
+      if (!el || !el.name || (el.name !== 'start' && el.name !== 'end')) return;
+      var form = el.closest ? el.closest('form[data-form="task"]') : null;
+      if (!form) return;
+      state.edCalMonth = null;
+      edCalRender(form);
+    };
+    document.addEventListener('change', edCalListen);
 
     /* 어떤 폼이든 입력이 생기면 그 폼의 초안을 남긴다 — 페이지가 다시 열려도 살아나게. */
     var draftListen = function(e){
