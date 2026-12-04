@@ -1,11 +1,14 @@
-/* 현장공정표 PWA service worker (network-first, API untouched) — v35
+/* 현장공정표 PWA service worker (network-first, API untouched) — v36
  *
- * v35 주의: 이 워커는 새 버전이 잡혀도 페이지를 자동으로 새로고침(reload)하지 않는다.
+ * v35 규칙을 그대로 지킨다: 이 워커는 새 버전이 잡혀도 페이지를 자동으로 새로고침(reload)하지 않는다.
  * 새 워커가 바로 활성화(skipWaiting·clients.claim)되더라도 열려 있는 화면은 그대로 두고,
  * 다음에 페이지를 열 때 새 코드가 적용된다. 관리자 화면에서 글을 쓰던 중
  * 업데이트 때문에 입력이 날아가는 일을 막기 위한 규칙이라 함부로 reload 를 넣지 말 것.
+ *
+ * v36 추가: Web Push 알림 수신(push) · 알림을 누르면 화면 열기/포커스(notificationclick).
+ *   payload 모양: { title, body, url, tag }  (lib/push.js 가 보낸다)
  */
-const CACHE = 'hhauz-schedule-v35';
+const CACHE = 'hhauz-schedule-v36';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -38,4 +41,63 @@ self.addEventListener('fetch', (e) => {
       })
       .catch(() => caches.match(req))
   );
+});
+
+/* ---------- Web Push ---------- */
+
+function readPushPayload(event) {
+  if (!event.data) return {};
+  try {
+    const parsed = event.data.json();
+    return (parsed && typeof parsed === 'object') ? parsed : {};
+  } catch (err) {
+    try { return { body: event.data.text() }; } catch (e) { return {}; }
+  }
+}
+
+self.addEventListener('push', (event) => {
+  const payload = readPushPayload(event);
+  const title = (typeof payload.title === 'string' && payload.title) ? payload.title : '하우즈 현장공정표';
+  const body = typeof payload.body === 'string' ? payload.body : '';
+  const url = (typeof payload.url === 'string' && payload.url) ? payload.url : '/';
+  const tag = (typeof payload.tag === 'string' && payload.tag) ? payload.tag : 'hhauz';
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      data: { url },
+      tag
+    })
+  );
+});
+
+/* 알림을 누르면 — 이미 열려 있는 창이 있으면 그 창을 앞으로(입력 중인 화면은 건드리지 않는다),
+ * 없으면 url 로 새 창을 연다. */
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const data = event.notification.data || {};
+  const target = (typeof data.url === 'string' && data.url) ? data.url : '/';
+
+  event.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    let fallback = null;
+    for (const client of all) {
+      let sameOrigin = false;
+      try { sameOrigin = new URL(client.url).origin === self.location.origin; } catch (e) { sameOrigin = false; }
+      if (!sameOrigin) continue;
+      if (client.url.indexOf(target.split('?')[0]) === 0 && typeof client.focus === 'function') {
+        try { return await client.focus(); } catch (e) {}
+      }
+      if (!fallback) fallback = client;
+    }
+    if (fallback && typeof fallback.focus === 'function') {
+      try { return await fallback.focus(); } catch (e) {}
+    }
+    if (self.clients.openWindow) {
+      try { return await self.clients.openWindow(target); } catch (e) {}
+    }
+    return undefined;
+  })());
 });

@@ -471,6 +471,18 @@
   .pill.live .dot{opacity:1}
   button.pill{cursor:pointer}
 
+  /* ---------- Web Push 알림 버튼 (v36) ---------- */
+  .pushpill{
+    height:30px;padding:0 11px;font-size:11.5px;font-weight:820;letter-spacing:-.01em;
+    background:var(--card);border-color:var(--line-strong);color:var(--sub);
+  }
+  .pushpill.on{background:var(--bronze-soft);border-color:transparent;color:var(--bronze-ink)}
+  .pushpill.test{background:var(--bg-2)}
+  .pushpill:disabled{opacity:.55;pointer-events:none}
+  @media (max-width:560px){
+    .pushpill{height:28px;padding:0 9px;font-size:11px}
+  }
+
   /* ---------- editor ---------- */
   .editor{grid-column:1/-1;background:var(--card);border:1.5px solid var(--bronze);border-radius:16px;padding:16px;box-shadow:var(--shadow-lift)}
   .ed-head{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:11px}
@@ -661,6 +673,7 @@
   body.pdf-export .as-tools,
   body.pdf-export .chg-acts,
   body.pdf-export .addcard,
+  body.pdf-export .pushpill,
   body.pdf-export .btn,
   body.pdf-export .icon-btn{display:none!important}
   body.pdf-export .ag-head,
@@ -1977,7 +1990,7 @@
     .sicard .si-body,.sicard.collapsed .si-body{display:block!important;padding:0!important}
     .sicard .si-sum{display:none!important}
     .head.hero::before{display:none!important}
-    .ctabs,.hero-today,.hero-progress .hp-row,.pcopy,.pcall{display:none!important}
+    .ctabs,.hero-today,.hero-progress .hp-row,.pcopy,.pcall,.pushpill{display:none!important}
     .task{box-shadow:none!important}
   }
 </style>
@@ -3164,6 +3177,8 @@
       }
       render();
       startAutoRefresh();
+      /* 이 기기가 이미 알림을 켰는지 화면 버튼에 반영한다. */
+      refreshPushUI();
       /* 앱이 다시 열렸다면 작성 중이던 폼을 같은 자리로 되살린다. */
       restoreDraftOnLoad();
       draftBooted = true;
@@ -3728,6 +3743,183 @@
     toast('앱으로 설치됐어요 · 홈 화면에서 바로 열 수 있어요');
   });
 
+  /* ================= Web Push 알림 (v36) =================
+     관리자(/admin·?edit=1)·고객(/?c=·/ 보기 전용)·시공자(/partner) 세 화면이 같은 버튼 하나를 쓴다.
+     구독은 /api/push 가 역할·현장을 확인해 Redis 에 저장하고, 서버에서 실제 저장이 일어날 때만
+     알림이 온다. 알림을 누르면 sw.js 가 열려 있는 창을 앞으로 가져온다. */
+  var PUSH_KEY_MEMO = null;
+  var pushUI = { state: 'off', busy: false, ready: false };
+  var PUSH_IOS_HINT = '아이폰은 하단 공유 버튼 → \'홈 화면에 추가\'로 설치한 뒤 열어야 푸시 알림을 받을 수 있어요';
+  var PUSH_DENIED_HINT = '브라우저 설정에서 이 사이트의 알림 허용을 켜 주세요';
+
+  function pushRole(){
+    if (PARTNER_MODE) return PARTNER ? 'partner' : '';
+    if (CLIENT_MODE) return 'client';
+    if (ADMIN_ENTRY) return state.canEdit ? 'admin' : '';
+    return 'client';
+  }
+  function pushSupported(){
+    return typeof navigator !== 'undefined' && 'serviceWorker' in navigator
+      && 'PushManager' in window && 'Notification' in window;
+  }
+  function pushNeedsInstall(){ return isIOS() && !isInstalled(); }
+
+  function urlB64ToBytes(base64){
+    var pad = new Array((4 - (String(base64).length % 4)) % 4 + 1).join('=');
+    var b64 = (String(base64) + pad).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(b64);
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  async function getPushRegistration(create){
+    if (!pushSupported()) return null;
+    var reg = null;
+    try { if (navigator.serviceWorker.getRegistration) reg = await navigator.serviceWorker.getRegistration(); } catch(e){ reg = null; }
+    if (!reg && create){
+      reg = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
+    }
+    if (reg && create && !reg.active && navigator.serviceWorker.ready){
+      try { reg = await navigator.serviceWorker.ready; } catch(e){}
+    }
+    return reg || null;
+  }
+
+  async function fetchPushKey(){
+    if (PUSH_KEY_MEMO) return PUSH_KEY_MEMO;
+    var res;
+    try {
+      res = await fetch('/api/push?action=vapid-public-key', { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+    } catch(err){ throw apiError('서버에 연결하지 못했어요', 'network'); }
+    var body = null;
+    try { body = await res.json(); } catch(err){ body = null; }
+    if (!res.ok || !body || body.ok !== true || !body.publicKey){
+      throw apiError((body && body.error) || '알림 설정을 불러오지 못했어요');
+    }
+    PUSH_KEY_MEMO = body.publicKey;
+    return PUSH_KEY_MEMO;
+  }
+
+  /* 지금 이 기기가 구독돼 있는지 화면 상태에 반영한다. */
+  async function refreshPushUI(){
+    pushUI.ready = true;
+    var role = pushRole();
+    if (!role){ pushUI.state = 'off'; renderTools(); return; }
+    if (!pushSupported()){ pushUI.state = 'unsupported'; renderTools(); return; }
+    try {
+      var reg = await getPushRegistration(false);
+      var sub = (reg && reg.pushManager) ? await reg.pushManager.getSubscription() : null;
+      pushUI.state = sub ? 'on' : (Notification.permission === 'denied' ? 'blocked' : 'off');
+    } catch(e){ pushUI.state = 'off'; }
+    renderTools();
+  }
+
+  async function enablePush(){
+    if (pushUI.busy) return;
+    var role = pushRole();
+    if (!role) return;
+    if (!pushSupported()){
+      if (isIOS()){ toast(PUSH_IOS_HINT, null, 8000); openInstallHelp('ios'); }
+      else toast('이 브라우저는 알림을 지원하지 않아요 · 크롬·사파리 최신 버전으로 열어 주세요', null, 6500);
+      return;
+    }
+    if (pushNeedsInstall()){ toast(PUSH_IOS_HINT, null, 8000); openInstallHelp('ios'); return; }
+    pushUI.busy = true; renderTools();
+    try {
+      var perm = Notification.permission;
+      if (perm === 'default'){
+        try { perm = await Notification.requestPermission(); } catch(e){ perm = Notification.permission; }
+      }
+      if (perm !== 'granted'){
+        pushUI.busy = false; pushUI.state = 'blocked'; renderTools();
+        toast(PUSH_DENIED_HINT, null, 7000);
+        return;
+      }
+      var reg = await getPushRegistration(true);
+      if (!reg || !reg.pushManager) throw apiError('알림을 준비하지 못했어요. 앱을 다시 열어 주세요.');
+      var key = await fetchPushKey();
+      var sub = await reg.pushManager.getSubscription();
+      if (!sub){
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToBytes(key) });
+      }
+      await apiPost({
+        action: 'subscribe',
+        role: role,
+        siteId: role === 'admin' ? null : state.currentId,
+        clientKey: CLIENT_KEY || '',
+        subscription: sub.toJSON()
+      }, '/api/push');
+      pushUI.busy = false; pushUI.state = 'on'; renderTools();
+      toast(role === 'admin' ? '알림을 켰어요 · 새 소식이 오면 이 폰으로 알려 드려요' : '진행 알림을 켰어요 · 공정 소식이 오면 알려 드려요');
+    } catch(err){
+      pushUI.busy = false; pushUI.state = 'off'; renderTools();
+      toast(err.message || '알림을 켜지 못했어요', null, 5200);
+    }
+  }
+
+  async function disablePush(){
+    if (pushUI.busy) return;
+    pushUI.busy = true; renderTools();
+    try {
+      var role = pushRole();
+      var reg = await getPushRegistration(false);
+      var sub = (reg && reg.pushManager) ? await reg.pushManager.getSubscription() : null;
+      if (sub){
+        try {
+          await apiPost({
+            action: 'unsubscribe', endpoint: sub.endpoint, role: role,
+            siteId: role === 'admin' ? null : state.currentId, clientKey: CLIENT_KEY || ''
+          }, '/api/push');
+        } catch(e){}
+        try { await sub.unsubscribe(); } catch(e){}
+      }
+      pushUI.busy = false; pushUI.state = 'off'; renderTools();
+      toast('알림을 꿨여요');
+    } catch(err){
+      pushUI.busy = false; renderTools();
+      toast(err.message || '알림을 끄지 못했어요', null, 4800);
+    }
+  }
+
+  async function sendPushTest(){
+    if (pushUI.busy) return;
+    pushUI.busy = true; renderTools();
+    try {
+      var res = await apiPost({ action: 'test' }, '/api/push');
+      pushUI.busy = false; renderTools();
+      if (res && res.sent > 0) toast('테스트 알림 ' + res.sent + '건 보냈어요' + (res.failed ? ' · 실패 ' + res.failed + '건' : ''), null, 4200);
+      else toast('이 폰의 구독을 찾지 못했어요 · 알림을 꿼다가 다시 켜 주세요', null, 5200);
+    } catch(err){
+      pushUI.busy = false; renderTools();
+      toast(err.message || '테스트 알림을 보내지 못했어요', null, 4800);
+    }
+  }
+
+  function onPushToggle(){
+    if (pushUI.busy) return;
+    if (pushUI.state === 'on') disablePush();
+    else enablePush();
+  }
+
+  function pushPillHTML(){
+    var role = pushRole();
+    if (!role) return '';
+    var on = pushUI.state === 'on';
+    var label = role === 'admin'
+      ? (on ? '🔔 알림 켜짐' : '🔔 알림 켜기')
+      : (on ? '🔔 진행 알림 받는 중' : '🔔 진행 알림 받기');
+    var html = '<button type="button" class="pill pushpill' + (on ? ' on' : '') + '" data-act="push-toggle"'
+      + ' aria-pressed="' + (on ? 'true' : 'false') + '"'
+      + (pushUI.busy ? ' disabled' : '')
+      + ' title="' + (on ? '이 기기의 알림 끄기' : '이 기기로 진행 알림 받기') + '">' + label + '</button>';
+    if (role === 'admin' && on){
+      html += '<button type="button" class="pill pushpill test" data-act="push-test"'
+        + (pushUI.busy ? ' disabled' : '') + ' title="내 폰으로 테스트 알림 보내기">🔔 테스트 알림</button>';
+    }
+    return html;
+  }
+
   /* ================= render ================= */
   function render(){
     asFocusCapture();
@@ -3845,6 +4037,8 @@
   function toolsHTML(){
     var html = '';
     if (!state.loaded) return '<span class="pill"><span class="dot"></span>연결 중</span>';
+    /* 알림 버튼은 세 화면(관리자·고객·시공자) 모두 헤더 오른쪽에 작은 알약으로 둔다. */
+    html += pushPillHTML();
     if (PARTNER_MODE){
       html += '<span class="pill live" title="시공자용 링크로 열린 화면입니다 — 마감사진·하자 처리만 저장됩니다">'
         + '<span class="dot"></span>시공자용 · 현장 화면</span>';
@@ -11272,6 +11466,7 @@
       closeLogin();
       await refreshNow(false, true);
       render();
+      refreshPushUI();
       toast('편집 모드로 들어왔어요');
     } catch(err){
       state.loginBusy = false;
@@ -11301,6 +11496,7 @@
     state.confirmDelExpense = null;
     closeDocModal();
     render();
+    refreshPushUI();
     toast('보기 전용으로 돌아왔어요');
   }
 
@@ -12157,6 +12353,8 @@
 
     switch (act){
       case 'refresh': refreshNow(true); break;
+      case 'push-toggle': onPushToggle(); break;
+      case 'push-test': sendPushTest(); break;
       case 'pick-worker': {
         var wkForm = el.closest ? el.closest('form[data-form="task"], form[data-form="partner"]') : null;
         if (!wkForm) break;

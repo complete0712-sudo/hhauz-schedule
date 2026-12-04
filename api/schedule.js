@@ -18,6 +18,7 @@ import {
   storageUsage, measureStoredBytes, fileKey, valueExists,
   incrCounter, getCounter, resetCounter
 } from '../lib/store.js';
+import { notifySite } from '../lib/push.js';
 
 /* 무료 플랜 저장소 한도 — 관리자 화면에 사용량·퍼센트를 보여 준다. */
 const STORAGE_LIMIT = 250 * 1024 * 1024;
@@ -76,8 +77,9 @@ const LIMITS = {
 
 /* 정산 항목 — 가계약금·착수금(예전 이름 선금)·중도금·잔금. 예전 저장값과 호환된다. */
 const PAY_KEYS = ['preDeposit', 'deposit', 'interim', 'balance'];
+const PAY_LABEL = { preDeposit: '가계약금', deposit: '착수금', interim: '중도금', balance: '잔금' };
 const MAX_EXTRA_INTERIMS = 10;
-/* AS·하자 접수 진행 상태 — 접수됨 / 시공자 전달 / 처리 완료 */
+/* AS·하자 접수 진행 상태 — 접수됨 / 시공자 전달 / 처리 완료 (라벨은 AS_STATUS_LABEL) */
 const AS_STATUS = ['received', 'assigned', 'done'];
 /* 고객 수정 요청(태그) 처리 상태 — 접수 / 확인 / 작업 중 / 완료 */
 const TAG_STATUS = ['received', 'checking', 'working', 'done'];
@@ -107,6 +109,26 @@ function send(res, status, body) {
 
 function nowIso() { return new Date().toISOString(); }
 function pad2(n) { return String(n).padStart(2, '0'); }
+
+/* ================= Web Push 알림 (v36) =================
+   저장이 끝난 뒤, 실제로 값이 바뀐 경우에만 부른다.
+   lib/push.js 의 notifySite 는 실패해도 예외를 던지지 않으므로 저장 응답을 깨지 않는다. */
+
+function wonText(n) {
+  return String(Math.max(0, Math.round(Number(n) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function pushSiteOf(doc, siteId) {
+  const site = findSite(doc, siteId);
+  if (!site) return null;
+  return { id: site.id, name: site.name || '현장', clientKey: site.clientKey || '', partnerKey: site.partnerKey || '' };
+}
+
+function pushSiteName(site) {
+  return (site && site.name) ? site.name : '현장';
+}
+
+const AS_STATUS_LABEL = { received: '접수됨', assigned: '시공자 전달', done: '처리 완료' };
 
 function kstToday() {
   const d = new Date(Date.now() + 9 * 60 * 60 * 1000);
@@ -2109,6 +2131,7 @@ async function handle(req, res) {
       doneAt: null
     };
     let last = null;
+    let created = false;
     for (let attempt = 0; attempt < 3; attempt++) {
       const d = await readDoc();
       const s = findSite(d, siteId);
@@ -2123,6 +2146,7 @@ async function handle(req, res) {
         s.sample = false;
         s.updatedAt = nowIso();
         await writeDoc(d);
+        created = true;
         await sleep(150);
       }
       const check = await readDoc();
@@ -2130,6 +2154,20 @@ async function handle(req, res) {
       const got = (cs && (cs.asRequests || []).find((x) => x.id === request.id)) || request;
       last = { doc: check, request: got };
       if (cs && (cs.asRequests || []).some((x) => x.id === request.id)) break;
+    }
+    /* 새 접수가 실제로 저장됐을 때만 관리자에게 알린다(재시도·멱등 재전송은 조용히). */
+    if (created) {
+      const asSite = pushSiteOf(last.doc, siteId);
+      const where = request.process && request.location && request.process !== request.location
+        ? (request.process + ' / ' + request.location)
+        : (request.process || request.location);
+      await notifySite({
+        site: asSite,
+        roles: ['admin'],
+        title: '[' + pushSiteName(asSite) + '] 새 하자 접수',
+        body: where + ' · ' + request.symptom.slice(0, 40),
+        tag: 'as-new-' + siteId
+      });
     }
     const out = publicDoc(last.doc, pin, isEditor, auth.siteTokens);
     out.asRequest = last.request;
@@ -2177,6 +2215,7 @@ async function handle(req, res) {
     await writeStoredFile('signature', sigId, buf.toString('base64'), 'image/png');
 
     let last = null;
+    let justApproved = false;
     for (let attempt = 0; attempt < 3; attempt++) {
       const d = await readDoc();
       const s = findSite(d, siteId);
@@ -2191,6 +2230,7 @@ async function handle(req, res) {
         s.sample = false;
         s.updatedAt = nowIso();
         await writeDoc(d);
+        justApproved = true;
         await sleep(150);
       }
       const check = await readDoc();
@@ -2202,6 +2242,18 @@ async function handle(req, res) {
     if (!last || !last.change || !last.change.approved) {
       try { await deleteStoredFile('signature', sigId); } catch (e) {}
       return send(res, 500, { ok: false, error: '서명을 저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.' });
+    }
+    /* 방금 서명이 완료된 경우에만 — 관리자에게 알린다(이미 서명된 항목 재전송은 조용히). */
+    if (justApproved) {
+      const chgSite = pushSiteOf(last.doc, siteId);
+      const amount = last.change.amount > 0 ? wonText(last.change.amount) + '원 ' : '';
+      await notifySite({
+        site: chgSite,
+        roles: ['admin'],
+        title: '[' + pushSiteName(chgSite) + '] 추가공사 서명 완료',
+        body: (last.change.title || '추가공사') + ' · ' + amount + '고객 서명이 완료되었어요',
+        tag: 'chg-signed-' + siteId
+      });
     }
     const out = publicDoc(last.doc, pin, isEditor, auth.siteTokens);
     out.change = last.change;
@@ -2233,6 +2285,7 @@ async function handle(req, res) {
         return send(res, 400, { ok: false, error: '올린 사진을 찾지 못했습니다. 다시 올려 주세요.' });
       }
       let last = null;
+      let addedPhoto = false;
       for (let attempt = 0; attempt < 3; attempt++) {
         const d = await readDoc();
         const s = findPartnerSite(req, d);
@@ -2249,6 +2302,7 @@ async function handle(req, res) {
           s.sample = false;
           s.updatedAt = nowIso();
           await writeDoc(d);
+          addedPhoto = true;
           await sleep(120);
         }
         const check = await readDoc();
@@ -2260,6 +2314,25 @@ async function handle(req, res) {
       }
       if (!last || !last.site) {
         return send(res, 409, { ok: false, error: '사진을 붙이지 못했습니다. 잠시 뒤 다시 시도해 주세요.' });
+      }
+      /* 사진이 새로 붙었을 때만 — 관리자와 그 집 고객에게 알린다. */
+      if (addedPhoto) {
+        const phSite = pushSiteOf(last.doc, last.site.id) || { id: last.site.id, name: last.site.name, clientKey: last.site.clientKey || '', partnerKey: last.site.partnerKey || '' };
+        const phTask = (last.task && last.task.name) ? last.task.name : '공정';
+        await notifySite({
+          site: phSite,
+          roles: ['admin'],
+          title: '[' + pushSiteName(phSite) + '] 시공자 마감사진 등록',
+          body: phTask + ' 사진이 올라왔어요',
+          tag: 'photo-admin-' + phSite.id
+        });
+        await notifySite({
+          site: phSite,
+          roles: ['client'],
+          title: '[' + pushSiteName(phSite) + '] 마감사진 업데이트',
+          body: phTask + ' 사진이 등록되었어요',
+          tag: 'photo-client-' + phSite.id
+        });
       }
       const out = partnerDoc(last.doc, last.site);
       out.taskId = taskId;
@@ -2287,6 +2360,7 @@ async function handle(req, res) {
         return send(res, 429, { ok: false, error: '요청이 너무 많습니다. 잠시 뒤 다시 시도해 주세요.' });
       }
       let last = null;
+      let statusChanged = false;
       for (let attempt = 0; attempt < 3; attempt++) {
         const d = await readDoc();
         const s = findPartnerSite(req, d);
@@ -2306,6 +2380,7 @@ async function handle(req, res) {
           s.sample = false;
           s.updatedAt = nowIso();
           await writeDoc(d);
+          statusChanged = true;
           await sleep(120);
         }
         const check = await readDoc();
@@ -2317,6 +2392,27 @@ async function handle(req, res) {
       }
       if (!last || !last.site) {
         return send(res, 409, { ok: false, error: '진행 상태를 바꾸지 못했습니다. 잠시 뒤 다시 시도해 주세요.' });
+      }
+      /* 상태가 실제로 바뀌었을 때만 — 처리 완료는 관리자에게, 진행 상황은 고객에게. */
+      if (statusChanged) {
+        const asSite = pushSiteOf(last.doc, last.site.id) || { id: last.site.id, name: last.site.name, clientKey: last.site.clientKey || '', partnerKey: last.site.partnerKey || '' };
+        const loc = (last.req && last.req.location) ? last.req.location : '하자';
+        if (nextStatus === 'done') {
+          await notifySite({
+            site: asSite,
+            roles: ['admin'],
+            title: '[' + pushSiteName(asSite) + '] AS 처리 완료',
+            body: loc + ' 보수가 완료되었어요',
+            tag: 'as-done-' + asSite.id
+          });
+        }
+        await notifySite({
+          site: asSite,
+          roles: ['client'],
+          title: '[' + pushSiteName(asSite) + '] AS 진행 안내',
+          body: loc + ' · ' + (AS_STATUS_LABEL[nextStatus] || nextStatus),
+          tag: 'as-status-' + asSite.id
+        });
       }
       const out = partnerDoc(last.doc, last.site);
       out.requestId = requestId;
@@ -2425,6 +2521,14 @@ async function handle(req, res) {
     doc.sites.push(site);
     await writeDoc(doc);
     await pruneFiles(beforeFiles, doc);
+    /* 새 현장이 실제로 만들어졌을 때만 — 관리자에게 알린다. */
+    await notifySite({
+      site: pushSiteOf(doc, site.id) || site,
+      roles: ['admin'],
+      title: '새 현장 개설',
+      body: pushSiteName(site) + ' 현장이 개설되었어요',
+      tag: 'site-created'
+    });
     return send(res, 200, publicDoc(doc, pin, true, null));
   }
 
@@ -2490,10 +2594,47 @@ async function handle(req, res) {
   if (action === 'save-payments') {
     const site = findSite(doc, cleanId(body.siteId));
     if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
-    site.payments = cleanPayments(body.payments);
+    /* 입금 확인 푸시 판단용 — 저장 전/후 입금 여부를 비교한다. */
+    const prevPayments = site.payments ? cloneJson(site.payments) : null;
+    const nextPayments = cleanPayments(body.payments);
+    site.payments = nextPayments;
     site.sample = false;
     site.updatedAt = nowIso();
     await writeDoc(doc);
+    /* 이번 저장에서 새로 '입금 완료'가 된 차수만 — 고객에게 알린다.
+       (첫 저장이라 이전 값이 없으면, 이번에 완료로 들어온 차수를 새 확인으로 본다) */
+    {
+      const prev = prevPayments || {};
+      const paidNow = [];
+      for (const key of PAY_KEYS) {
+        const before = (prev[key] && typeof prev[key] === 'object') ? prev[key] : {};
+        const after = nextPayments[key] || {};
+        if (before.paid !== true && after.paid === true) {
+          paidNow.push({ label: PAY_LABEL[key] || key, amount: after.amount });
+        }
+      }
+      const prevExtra = Array.isArray(prev.extraInterims) ? prev.extraInterims : [];
+      const nextExtra = Array.isArray(nextPayments.extraInterims) ? nextPayments.extraInterims : [];
+      for (let i = 0; i < nextExtra.length && i < MAX_EXTRA_INTERIMS; i++) {
+        const before = prevExtra[i] && typeof prevExtra[i] === 'object' ? prevExtra[i] : {};
+        const after = nextExtra[i] || {};
+        if (before.paid !== true && after.paid === true) {
+          paidNow.push({ label: '중도금 ' + (i + 2) + '차', amount: after.amount });
+        }
+      }
+      if (paidNow.length) {
+        const paySite = pushSiteOf(doc, site.id) || { id: site.id, name: site.name, clientKey: site.clientKey || '' };
+        for (const item of paidNow.slice(0, 3)) {
+          await notifySite({
+            site: paySite,
+            roles: ['client'],
+            title: '[' + pushSiteName(paySite) + '] 입금 확인 안내',
+            body: item.label + '(' + wonText(item.amount) + '원) 입금이 확인되었어요',
+            tag: 'pay-' + paySite.id
+          });
+        }
+      }
+    }
     return send(res, 200, publicDoc(doc, pin, true, null));
   }
 
@@ -2515,6 +2656,7 @@ async function handle(req, res) {
       updatedAt: nowIso()
     };
     let last = null;
+    let createdChange = null;
     for (let attempt = 0; attempt < 3; attempt++) {
       const d = await readDoc();
       const s = findSite(d, siteId);
@@ -2538,6 +2680,7 @@ async function handle(req, res) {
           approvedAt: null,
           sig: ''
         }, fields));
+        createdChange = { id: targetId, title };
       }
       s.sample = false;
       s.updatedAt = nowIso();
@@ -2548,6 +2691,17 @@ async function handle(req, res) {
       const cs = findSite(check, siteId);
       const got = (cs && (cs.changes || []).find((x) => x.id === targetId)) || null;
       if (got && got.title === title && got.amount === fields.amount && got.detail === fields.detail) break;
+    }
+    /* 새로 등록된 추가공사만 — 그 집 고객에게 서명 요청을 알린다(수정 저장은 조용히). */
+    if (createdChange) {
+      const chSite = pushSiteOf(last || doc, siteId) || { id: siteId, name: '현장' };
+      await notifySite({
+        site: chSite,
+        roles: ['client'],
+        title: '[' + pushSiteName(chSite) + '] 추가공사 확인 요청',
+        body: createdChange.title + ' · 내용 확인 후 서명해 주세요',
+        tag: 'chg-new-' + siteId
+      });
     }
     const out = publicDoc(last || doc, pin, true, null);
     out.changeId = targetId;
@@ -2615,12 +2769,14 @@ async function handle(req, res) {
     const nextPhone = hasPhone ? cleanText(body.customerPhone, LIMITS.asPhone) : '';
     const nextPhotos = hasPhotos ? cleanPhotoListLimit(body.photos, LIMITS.asPhotos) : null;
     let last = null;
+    let oldStatus = null;
     for (let attempt = 0; attempt < 3; attempt++) {
       const d = await readDoc();
       const s = findSite(d, siteId);
       if (!s) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
       const req = (s.asRequests || []).find((x) => x.id === requestId) || null;
       if (!req) return send(res, 404, { ok: false, error: 'AS 접수를 찾지 못했습니다.' });
+      if (oldStatus === null) oldStatus = req.status || '';
       if (wantsStatus) {
         req.status = wantsStatus;
         req.doneAt = wantsStatus === 'done' ? (req.doneAt || nowIso()) : null;
@@ -2664,6 +2820,34 @@ async function handle(req, res) {
       const shareOk = !hasShare || got.sharePhoneWithWorker === (body.sharePhoneWithWorker === true);
       const photosOk = !hasPhotos || (got.photos || []).length === nextPhotos.length;
       if (statusOk && memoOk && visOk && doneOk && locOk && symOk && moveOk && dateOk && timeOk && noteOk && phoneOk && shareOk && photosOk) break;
+    }
+    /* 상태가 실제로 바뀐 경우에만 — 시공자 전달은 시공자에게, 진행 상황은 고객에게. */
+    if (wantsStatus && oldStatus !== null && wantsStatus !== oldStatus) {
+      const finalDoc = last || doc;
+      const finalSite = findSite(finalDoc, siteId);
+      const finalReq = finalSite ? ((finalSite.asRequests || []).find((x) => x.id === requestId) || null) : null;
+      if (finalReq) {
+        const asSite = pushSiteOf(finalDoc, siteId) || { id: siteId, name: (finalSite && finalSite.name) || '현장' };
+        const loc = finalReq.location || '하자';
+        if (wantsStatus === 'assigned') {
+          await notifySite({
+            site: asSite,
+            roles: ['partner'],
+            title: '[' + pushSiteName(asSite) + '] AS 작업 전달',
+            body: (finalReq.process || loc) + ' 확인 부탁드립니다',
+            tag: 'as-assigned-' + asSite.id
+          });
+        }
+        if (wantsStatus === 'assigned' || wantsStatus === 'done') {
+          await notifySite({
+            site: asSite,
+            roles: ['client'],
+            title: '[' + pushSiteName(asSite) + '] AS 진행 안내',
+            body: loc + ' · ' + (AS_STATUS_LABEL[wantsStatus] || wantsStatus),
+            tag: 'as-status-' + asSite.id
+          });
+        }
+      }
     }
     const purge = await pruneFiles(beforeFiles, last || doc);
     const out = publicDoc(last || doc, pin, true, null);
@@ -3010,11 +3194,51 @@ async function handle(req, res) {
        공정 편집 저장이 실수로 덮어쓰지 않게 기존 값을 그대로 되살린다. */
     const prevAnn = new Map((site.tasks || []).map((t) => [t.id, t.annotations || {}]));
     for (const t of tasks) t.annotations = prevAnn.get(t.id) || {};
+    /* 푸시 판단용 — 저장 전 공정 목록(사진이 늘었는지·상태가 바뀌었는지 비교). */
+    const prevTasks = (site.tasks || []).map((t) => ({ id: t.id, name: t.name, photos: Array.isArray(t.photos) ? t.photos.slice() : [], done: t.done === true }));
     site.tasks = tasks;
     site.sample = false;
     site.updatedAt = nowIso();
     await writeDoc(doc);
     await pruneFiles(beforeFiles, doc);
+
+    /* 고객에게 — 마감사진이 새로 붙은 공정, 완료/진행중으로 바뀐 공정만(바뀐 게 없으면 조용히). */
+    const prevById = new Map(prevTasks.map((t) => [t.id, t]));
+    const photoNames = [];
+    const doneBodies = [];
+    for (const t of tasks) {
+      const old = prevById.get(t.id);
+      if (!old) continue;
+      const oldPhotos = old.photos || [];
+      const newPhotos = Array.isArray(t.photos) ? t.photos : [];
+      if (newPhotos.some((p) => oldPhotos.indexOf(p) < 0)) photoNames.push(t.name);
+      if (old.done !== (t.done === true)) doneBodies.push(t.name + ' · ' + (t.done === true ? '완료' : '진행중'));
+    }
+    if (photoNames.length || doneBodies.length) {
+      const stSite = pushSiteOf(doc, site.id) || { id: site.id, name: site.name, clientKey: site.clientKey || '' };
+      const stName = pushSiteName(stSite);
+      if (photoNames.length) {
+        const label = photoNames.length > 1
+          ? photoNames[0] + ' 외 ' + (photoNames.length - 1) + '개 공정'
+          : photoNames[0];
+        await notifySite({
+          site: stSite,
+          roles: ['client'],
+          title: '[' + stName + '] 마감사진 업데이트',
+          body: label + ' 사진이 등록되었어요',
+          tag: 'photo-client-' + stSite.id
+        });
+      }
+      for (const line of doneBodies.slice(0, 3)) {
+        await notifySite({
+          site: stSite,
+          roles: ['client'],
+          title: '[' + stName + '] 공정 진행 알림',
+          body: line,
+          tag: 'task-' + stSite.id
+        });
+      }
+    }
     return send(res, 200, publicDoc(doc, pin, true, null));
   }
 
@@ -3024,12 +3248,25 @@ async function handle(req, res) {
     const taskId = cleanId(body.taskId);
     const found = (site.tasks || []).find((t) => t.id === taskId) || null;
     if (!found) return send(res, 404, { ok: false, error: '공정을 찾지 못했습니다.' });
+    const wasDone = found.done === true;
     const done = body.done === undefined ? !found.done : body.done === true;
+    const taskName = found.name;
     found.done = done;
     found.doneAt = done ? nowIso() : null;
     site.sample = false;
     site.updatedAt = nowIso();
     await writeDoc(doc);
+    /* 상태가 실제로 바뀐 경우에만 고객에게 — 같은 값으로 다시 눌러도 조용히. */
+    if (wasDone !== done) {
+      const tgSite = pushSiteOf(doc, site.id) || { id: site.id, name: site.name, clientKey: site.clientKey || '' };
+      await notifySite({
+        site: tgSite,
+        roles: ['client'],
+        title: '[' + pushSiteName(tgSite) + '] 공정 진행 알림',
+        body: taskName + ' · ' + (done ? '완료' : '진행중'),
+        tag: 'task-' + tgSite.id
+      });
+    }
     return send(res, 200, publicDoc(doc, pin, true, null));
   }
 
