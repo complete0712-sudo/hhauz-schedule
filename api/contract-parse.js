@@ -90,11 +90,12 @@ async function rateLimited(req) {
 function geminiBase() {
   return String(process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, '');
 }
-/* v37.6 — 2.0-flash 는 Google 이 종료했고 2.5-flash 도 3.5-flash-lite 로 넘어가는 중이다.
-   2026-12 현재 살아 있는 Flash 는 gemini-3.8-flash(무료 티어 제공). */
+/* v37.8 — 2026-12-04 밤 실측: gemini-3.8-flash 는 수요 폭주로 503 이거나 18초를 넘겨 답을 주지 않았고,
+   gemini-3.6-flash 가 thinkingLevel medium 으로 7쪽 견적서를 13~14초에 정확히 읽었다.
+   그래서 기본 모델을 3.6-flash 로 바꾼다(3.8-flash 은 뒷순서, GEMINI_MODEL 로 바꿀 수 있다). */
 function geminiModel() {
   const m = String(process.env.GEMINI_MODEL || '').trim();
-  return m || 'gemini-3.8-flash';
+  return m || 'gemini-3.6-flash';
 }
 function fallbackModel() {
   const m = String(process.env.GEMINI_MODEL_FALLBACK || '').trim();
@@ -336,12 +337,13 @@ async function parseFiles(files, body) {
     /* v37.6 — 2026-12 실측: gemini-3.8-flash 는 수요 폭주로 503·무응답이 잦고,
        gemini-2.5-flash 는 신규 사용자에게 404(종료)다. 그래서 짧게 두드려 보고
        빠르게 다음 모델로 넘어간다. 한 번 성공한 모델은 이 인스턴스가 기억해 먼저 쓴다. */
-    /* v37.8 — thinkingLevel medium 은 7쪽 표 문서에서 몇 초 더 쓴다. 1차 모델에 6초만 주면
-       답을 받기 전에 끊겨 정확도 상향이 무효가 되므로 상한을 늘리고, 늦어도 예산 45초 안에서 끝낸다. */
+    /* v37.8 — thinkingLevel medium 은 7쪽 표 문서에서 13~14초 걸린다. 1차 모델에 6초만 주면
+       답을 받기 전에 끊겨 정확도 상향이 무효가 되므로 1·2순위에 24초를 주고,
+       3.8-flash(오늘 밤 계속 503·무응답)는 짧게 두드려 보고 빨리 지나간다. 예산 45초 안에서 끝낸다. */
     const chain = [
-      { model: lastGoodModel, cap: 20000 },
-      { model: geminiModel(), cap: 18000 },
-      { model: 'gemini-3.6-flash', cap: 16000 },
+      { model: lastGoodModel, cap: 24000 },
+      { model: geminiModel(), cap: 24000 },
+      { model: 'gemini-3.8-flash', cap: 12000 },
       { model: 'gemini-3.5-flash-lite', cap: 12000 },
       { model: fallbackModel(), cap: 8000 }
     ];
