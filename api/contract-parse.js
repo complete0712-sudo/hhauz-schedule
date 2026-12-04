@@ -93,12 +93,12 @@ function fallbackModel() {
   return m || 'gemini-2.5-flash';
 }
 
-/* Vercel 함수는 10초에 끊긴다. 사진 읽기·응답 전송에 쓸 여유를 남기고 호출 예산을 나눈다. */
+/* 계약서 인식 함수는 vercel.json 에서 maxDuration 60초 (Vercel Hobby 한도 300초 안).
+   예산 45초를 넘기면 남은 시간 안에서 다음 모델로 넘어가고, 마지막엔 글자 인식으로 내려앉는다. */
 function timeBudgetMs() {
   const v = Number(process.env.CONTRACT_TIME_BUDGET_MS || 0);
-  return v > 3000 ? Math.min(v, 9600) : 9200;
-}
-function budgetFor(deadline, capMs, reserveMs) {
+  return v > 3000 ? Math.min(v, 55000) : 45000;
+}function budgetFor(deadline, capMs, reserveMs) {
   return Math.min(capMs, Math.max(0, deadline - Date.now() - reserveMs));
 }
 
@@ -330,7 +330,7 @@ async function parseFiles(files, body) {
 
     for (let i = 0; i < models.length; i++) {
       const model = models[i];
-      const cap = i === 0 ? 8500 : 4500;
+      const cap = i === 0 ? 30000 : 20000;
       const left = budgetFor(deadline, cap, 900);
       if (left < 1200) { if (!lastErr) lastErr = '시간이 모자라 AI 호출을 건너뛰었어요'; break; }
       tried.push(model);
@@ -344,11 +344,11 @@ async function parseFiles(files, body) {
     }
 
     /* 둘 다 404·종료·시간 초과로 실패하면 모델 목록을 1회 받아 살아 있는 flash 로 한 번 더. */
-    if (!result && !keyBad && budgetFor(deadline, 99999, 900) > 2400) {
-      const list = await listModels(keyInfo.key, Math.min(2200, budgetFor(deadline, 99999, 1500)));
+    if (!result && !keyBad && budgetFor(deadline, 99999, 900) > 5000) {
+      const list = await listModels(keyInfo.key, Math.min(3000, budgetFor(deadline, 99999, 4000)));
       const picks = pickFlashModels(list, tried, 2);
       for (const model of picks) {
-        const left = budgetFor(deadline, 4500, 700);
+        const left = budgetFor(deadline, 18000, 900);
         if (left < 1200) break;
         tried.push(model);
         const tCall = Date.now();

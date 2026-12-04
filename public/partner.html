@@ -13323,7 +13323,7 @@
     if (!body) return;
     var cf = cfState();
     if (cf.stage === 'busy'){
-      body.innerHTML = '<div class="cf-lead"><span class="cfspin"></span><b>계약서를 읽는 중…</b><br>사진이면 5~15초 걸려요. 창을 닫지 말아 주세요.</div>';
+      body.innerHTML = '<div class="cf-lead"><span class="cfspin"></span><b>계약서를 읽는 중…</b><br>사진이면 10~30초 걸려요. 창을 닫지 말아 주세요.</div>';
       return;
     }
     if (cf.stage === 'preview' && cf.result){ body.innerHTML = cfPreviewHTML(); return; }
