@@ -459,8 +459,20 @@ export default async function handler(req, res) {
       });
     }
 
-    if (action === 'check-key') {
+    /* ---- 진단(관리자·비공개): 모델 한 번 호출해 걸린 시간만 본다 ---- */
+    if (action === 'probe') {
       const k = await geminiKey();
+      if (!k.key) return send(res, 200, { ok: false, error: '키 없음' });
+      const model = String(body.model || geminiModel()).slice(0, 60);
+      const t0 = Date.now();
+      const got = await callGeminiOnce(model, k.key, [], Number(body.timeout || 20000), body.thinking !== false);
+      return send(res, 200, {
+        ok: true, model, thinking: body.thinking !== false, ms: Date.now() - t0,
+        status: got.status || 0, error: String(got.error || '').slice(0, 200), text: String(got.text || '').slice(0, 200)
+      });
+    }
+
+    if (action === 'check-key') {      const k = await geminiKey();
       if (!k.key) return send(res, 200, { ok: true, configured: false, alive: false });
       const check = await verifyKey(k.key);
       return send(res, 200, {
