@@ -4103,6 +4103,21 @@
     return 'tel:' + String(phone || '').replace(/[^0-9+]/g, '');
   }
 
+  /* 전화번호 표시 — 저장된 번호가 숫자로만 들어 있어도 읽기 좋게 끊어 보여 준다.
+     이미 - ( ) 로 적힌 번호는 손대지 않고 그대로 둔다. */
+  function telDisplay(phone){
+    var raw = String(phone || '').trim();
+    if (!raw) return '';
+    if (/[^0-9]/.test(raw)) return raw;
+    var d = raw;
+    if (d.length === 11 && /^01/.test(d)) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+    if (d.length === 10 && /^02/.test(d)) return '02-' + d.slice(2, 6) + '-' + d.slice(6);
+    if (d.length === 10 && /^0/.test(d)) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    if (d.length === 9 && /^02/.test(d)) return '02-' + d.slice(2, 5) + '-' + d.slice(5);
+    if (d.length === 8 && /^(15|16|18)/.test(d)) return d.slice(0, 4) + '-' + d.slice(4);
+    return raw;
+  }
+
   function managerNameOf(site){
     return String((site && site.managerName) || '').trim();
   }
@@ -5784,9 +5799,9 @@
         +   '<span>' + (who ? esc(who) + ' · ' : '') + '연락처가 아직 등록되지 않았어요</span></span>'
         + '</div>';
     }
-    var sub = (who ? esc(who) + ' · ' : '') + '<em class="pcall-num">' + esc(site.managerPhone) + '</em>';
+    var sub = (who ? esc(who) + ' · ' : '') + '<em class="pcall-num">' + esc(telDisplay(site.managerPhone)) + '</em>';
     return '<a class="pcall" href="' + esc(telHref(site.managerPhone)) + '" data-call="manager"'
-      +   ' aria-label="담당자 전화하기' + (who ? ' · ' + esc(who) : '') + ' · ' + esc(site.managerPhone) + '">'
+      +   ' aria-label="담당자 전화하기' + (who ? ' · ' + esc(who) : '') + ' · ' + esc(telDisplay(site.managerPhone)) + '">'
       +   ic
       +   '<span class="pcall-tx"><b>담당자 전화하기</b><span>' + sub + '</span></span>'
       +   '<span class="pcall-go" aria-hidden="true">›</span>'
