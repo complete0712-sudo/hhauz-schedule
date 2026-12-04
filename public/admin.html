@@ -3905,6 +3905,8 @@
   function pushPillHTML(){
     var role = pushRole();
     if (!role) return '';
+    /* 현장을 아직 열지 않은 고객 첫 화면에서는 알림 버튼을 두지 않는다 — 현장을 열면 그때 나온다. */
+    if (role !== 'admin' && !state.currentId) return '';
     var on = pushUI.state === 'on';
     var label = role === 'admin'
       ? (on ? '🔔 알림 켜짐' : '🔔 알림 켜기')
