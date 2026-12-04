@@ -3176,9 +3176,11 @@
       applyServerState(body);
       if (ADMIN_ENTRY && state.token) {
         try {
-          await apiPost({ action: 'session', token: state.token });
-          state.canEdit = true;
-          preloadPostcode();
+          /* v37 — session 은 만료·폐기된 토큰에도 200 { ok:true, valid:false } 로 답한다.
+             valid 를 보지 않으면 옛 토큰을 그대로 들고 '편집 중'으로 남아 빈 화면을 보게 된다. */
+          var sess = await apiPost({ action: 'session', token: state.token });
+          if (!sess || sess.valid !== true) { clearToken(); state.canEdit = false; }
+          else { state.canEdit = true; preloadPostcode(); }
         } catch(err){
           if (err.code === 'unauthorized') { clearToken(); state.canEdit = false; }
           else state.canEdit = true;
