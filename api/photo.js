@@ -1,5 +1,5 @@
 // 하우즈 현장공정표 — 마감사진 · 계약서 · 작업지시서 파일 API (Vercel Serverless Function + Upstash Redis)
-// POST   /api/photo            : 사진 업로드 (관리자 토큰 필요)
+// POST   /api/photo            : 사진 업로드 (관리자 토큰 또는 해당 현장의 시공자 링크 키)
 // POST   /api/photo?kind=contract : 계약서(PDF·사진) 업로드 (관리자 토큰 필요)
 // POST   /api/photo?kind=workorder : 작업지시서(PDF·사진) 업로드 (관리자 토큰 필요)
 // GET    /api/photo?id=...     : 사진 바이너리 반환 (공개)
@@ -12,7 +12,7 @@
 // BLOB_ARCHIVE_BASE 로 폴백해서 읽는다 — 차단이 풀리면 같은 주소에서 자동으로 다시 보인다.
 
 import { randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
-import { readFile, writeFile, deleteFile } from '../lib/store.js';
+import { readFile, writeFile, deleteFile, readStateSnapshot } from '../lib/store.js';
 
 const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_BODY = 6 * 1024 * 1024;
@@ -118,6 +118,44 @@ function bearer(req) {
   return (typeof h === 'string' && h.slice(0, 7).toLowerCase() === 'bearer ') ? h.slice(7).trim() : '';
 }
 
+/*
+ * 시공자(반장님) 사진 업로드 — 시공자용 링크의 site·k 를 헤더로 받아 그 현장 키가 맞을 때만.
+ * 사진(kind=photo)만 열고, 계약서·작업지시서·서명은 관리자 전용 그대로다.
+ */
+const PARTNER_KEY_RE = /^[a-z0-9]{16,64}$/;
+const PARTNER_SITE_RE = /^[A-Za-z0-9_-]{1,60}$/;
+const partnerHits = new Map();
+const PARTNER_WINDOW_MS = 10 * 60 * 1000;
+const PARTNER_MAX = 40;
+
+function partnerUploadAllowed(key) {
+  const now = Date.now();
+  const row = partnerHits.get(key);
+  if (!row || row.resetAt < now) {
+    partnerHits.set(key, { count: 1, resetAt: now + PARTNER_WINDOW_MS });
+    return true;
+  }
+  if (row.count >= PARTNER_MAX) return false;
+  row.count += 1;
+  return true;
+}
+
+async function partnerSiteFor(req) {
+  const h = req.headers || {};
+  const siteId = typeof h['x-partner-site'] === 'string' ? h['x-partner-site'].trim() : '';
+  const key = typeof h['x-partner-key'] === 'string' ? h['x-partner-key'].trim().toLowerCase() : '';
+  if (!siteId || !PARTNER_SITE_RE.test(siteId) || !PARTNER_KEY_RE.test(key)) return null;
+  const snap = await readStateSnapshot();
+  if (!snap || !snap.text) return null;
+  let doc = null;
+  try { doc = JSON.parse(snap.text); } catch (e) { return null; }
+  const sites = doc && Array.isArray(doc.sites) ? doc.sites : [];
+  for (const s of sites) {
+    if (s && s.id === siteId && typeof s.partnerKey === 'string' && s.partnerKey && safeEqual(s.partnerKey, key)) return s;
+  }
+  return null;
+}
+
 function authToken(req, body) {
   const fromHeader = bearer(req);
   if (fromHeader) return fromHeader;
@@ -195,7 +233,15 @@ export default async function handler(req, res) {
     }
 
     if (!verifyToken(authToken(req, body))) {
-      return sendJson(res, 401, { ok: false, error: '편집 권한이 없습니다.' });
+      /* 관리자 토큰이 없을 때 — 시공자 링크 키가 맞으면 사진(kind=photo)만 허용한다. */
+      const kindWanted = cleanKind(body.kind) || 'photo';
+      let partner = null;
+      if (kindWanted === 'photo') partner = await partnerSiteFor(req);
+      if (!partner) return sendJson(res, 401, { ok: false, error: '편집 권한이 없습니다.' });
+      const ip = String((req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || 'unknown')).split(',')[0].trim();
+      if (!partnerUploadAllowed(partner.id + ':' + ip)) {
+        return sendJson(res, 429, { ok: false, error: '사진을 너무 많이 올렸습니다. 잠시 뒤 다시 시도해 주세요.' });
+      }
     }
 
     const kind = cleanKind(body.kind) || 'photo';

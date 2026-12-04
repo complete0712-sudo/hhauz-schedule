@@ -7,11 +7,11 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>현장공정표 (시공자용) · 하우즈</title>
-<meta name="description" content="현장 일정 · 작업지시서 · 현장사진 확인 (시공자용 보기 전용)">
+<meta name="description" content="현장 일정 · 작업지시서 · 마감사진 · 하자 처리 (시공자용)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="하우즈 현장공정표 (시공자용)">
 <meta property="og:title" content="하우즈 현장공정표 (시공자용)">
-<meta property="og:description" content="현장 일정 · 작업지시서 · 현장사진을 한 번에 확인 (시공자용 보기 전용)">
+<meta property="og:description" content="현장 일정 · 작업지시서 · 마감사진을 확인하고, 마감사진 업로드·하자 처리 완료까지 (시공자용)">
 <meta property="og:url" content="https://hhauz-schedule.vercel.app/partner">
 <meta property="og:image" content="https://hhauz-schedule.vercel.app/og-card-partner.png">
 <meta property="og:image:secure_url" content="https://hhauz-schedule.vercel.app/og-card-partner.png">
@@ -22,7 +22,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="하우즈 현장공정표 (시공자용)">
-<meta name="twitter:description" content="현장 일정 · 작업지시서 · 현장사진을 한 번에 확인 (시공자용 보기 전용)">
+<meta name="twitter:description" content="현장 일정 · 작업지시서 · 마감사진을 확인하고, 마감사진 업로드·하자 처리 완료까지 (시공자용)">
 <meta name="twitter:image" content="https://hhauz-schedule.vercel.app/og-card-partner.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -695,7 +695,9 @@
   .empty h2{font-size:19px;font-weight:800;margin:12px 0 8px;letter-spacing:-.03em}
   .empty p{font-size:13.5px;color:var(--sub);line-height:1.65}
   .empty .btn{margin-top:18px}
-  .empty-filter{padding:30px 16px;text-align:center;font-size:13px;color:var(--faint)}
+  .empty-filter{padding:30px 16px;text-align:center;color:var(--faint)}
+  .empty-filter b{display:block;font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+  .empty-filter span{display:block;margin-top:6px;font-size:12px;line-height:1.6;word-break:keep-all}
   .loading{display:grid;justify-items:center;gap:12px;padding:74px 20px;color:var(--sub);font-size:13.5px}
   .spinner{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--line-strong);border-top-color:var(--bronze);animation:spin .7s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
@@ -1912,7 +1914,12 @@
     font-size:13px;font-weight:800;letter-spacing:-.02em;text-decoration:none;
   }
   .pact.primary{background:var(--bronze);border-color:transparent;color:var(--on-strong)}
+  .pact.green{background:#1E8A44;border-color:transparent;color:#fff;box-shadow:0 4px 12px -8px rgba(30,138,68,.8)}
+  .pact.green.ghost{background:var(--bg);color:var(--sub);border-color:var(--line-strong);box-shadow:none}
+  .pact[disabled]{opacity:.55}
   .pact svg{width:15px;height:15px}
+  .as-acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .as-acts .pbusy{font-size:12px;font-weight:750;color:var(--faint)}
 
   .si-block{margin-top:22px;padding-top:16px;border-top:1px solid var(--hair)}
   .si-cap{font-size:9px;font-weight:850;letter-spacing:.16em;color:var(--faint);text-transform:uppercase;margin:0 0 8px 2px}
@@ -2443,6 +2450,7 @@
     changeEdit: null, confirmDelChange: null,
     orderBusy: false, orderDirty: false, orderManual: false, siteFilter: 'all',
     quickDel: null, partnerTask: null, photoTask: null, taskDrag: null, suppressTaskClick: false, pdfBusy: false,
+    partnerAsBusy: null,
     calMonth: null, calSel: null, calView: 'month', calSite: 'all', calZoom: false,
     optOpen: false, pv: null,
     inlineField: null, inlineDraft: null,
@@ -2646,9 +2654,18 @@
     return body;
   }
 
+  /* 시공자 화면의 쓰기 요청 — 그 현장 링크의 site·k 를 헤더로 함께 보낸다(서버가 현장 하나만 연다). */
+  function addPartnerHeaders(headers){
+    if (PARTNER_MODE && PARTNER && PARTNER.site && PARTNER.key){
+      headers['X-Partner-Site'] = PARTNER.site;
+      headers['X-Partner-Key'] = PARTNER.key;
+    }
+    return headers;
+  }
+
   async function apiPost(payload, url, retried){
     var res;
-    var headers = { 'Content-Type': 'application/json' };
+    var headers = addPartnerHeaders({ 'Content-Type': 'application/json' });
     if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
     /* 관리자 토큰은 헤더로 보내지만, 서버의 일부 액션이 body.token 만 보는 경우가 있어 함께 실어 둔다.
        (하자 수정·공정 지정처럼 apiPost 를 직접 부르는 곳이 '권한이 없습니다'로 막히지 않게) */
@@ -2672,7 +2689,7 @@
     /* 다른 관리자가 같은 순간에 먼저 저장함(409) — 최신 상태를 받아 한 번만 다시 보낸다. */
     if (res.status === 409){
       if (!retried){
-        try { applyServerState(await apiGet()); render(); } catch(e){}
+        try { applyServerState(await fetchState()); render(); } catch(e){}
         return apiPost(payload, url, true);
       }
       throw apiError((body && body.error) || '다른 곳에서 먼저 저장했습니다. 새로고침 후 다시 시도해 주세요.', 'conflict');
@@ -2961,7 +2978,8 @@
 
   /*
    * 시공자(협력업체) 전용 화면 — /partner?site=<현장 id>&k=<시공자 키>
-   * 링크만 있으면 로그인·동호수 입력 없이 그 현장 하나를 보기 전용로 연다.
+   * 링크만 있으면 로그인·동호수 입력 없이 그 현장 하나를 연다.
+   * 쓰기는 현장에서 필요한 두 가지(마감사진 올리기·하자 처리 완료)만 서버가 허용한다.
    */
   var PARTNER = (function(){
     try {
@@ -3364,7 +3382,7 @@
     if (sideNew) sideNew.hidden = PARTNER_MODE || !state.canEdit;
     var sideNote = document.getElementById('sideNote');
     if (sideNote) sideNote.textContent = PARTNER_MODE
-      ? '시공자용 보기 화면입니다. 일정·작업지시서·사진을 확인하실 수 있어요.'
+      ? '시공자용 현장 화면입니다. 마감사진을 올리고 하자 처리 완료를 바로 남길 수 있어요.'
       : (state.canEdit
         ? '변경 사항은 누르는 즉시 서버에 저장됩니다. 현장은 길게 눌러 끌면 순서가 바뀝니다.'
         : '공유 링크는 보기 전용입니다. 사진 위에는 그림·글자를 남길 수 있어요.');
@@ -3451,8 +3469,8 @@
     var html = '';
     if (!state.loaded) return '<span class="pill"><span class="dot"></span>연결 중</span>';
     if (PARTNER_MODE){
-      html += '<span class="pill live" title="시공자용 링크로 열린 화면입니다">'
-        + '<span class="dot"></span>시공자용 · 보기 전용</span>';
+      html += '<span class="pill live" title="시공자용 링크로 열린 화면입니다 — 마감사진·하자 처리만 저장됩니다">'
+        + '<span class="dot"></span>시공자용 · 현장 화면</span>';
       html += '<button type="button" class="icon-btn" data-act="refresh" aria-label="새로고칠">' + ICON_REFRESH + '</button>';
       return html;
     }
@@ -3515,7 +3533,7 @@
       el.innerHTML = '<span class="spin"></span><span>저장 중…</span>';
       return;
     }
-    el.innerHTML = '<span class="dot"></span><span>' + (PARTNER_MODE ? '시공자용 · 보기 전용' : (state.canEdit ? '실시간 공유' : '실시간 공유 · 보기 전용'))
+    el.innerHTML = '<span class="dot"></span><span>' + (PARTNER_MODE ? '시공자용 · 현장 화면' : (state.canEdit ? '실시간 공유' : '실시간 공유 · 보기 전용'))
       + (clock ? ' · ' + clock + ' 갱신' : '')
       + '</span><span class="grow"></span><button type="button" data-act="refresh">새로고침</button>';
   }
@@ -3937,8 +3955,12 @@
     var pacts = '';
     if (PARTNER_MODE){
       var woFirst = (Array.isArray(t.workOrders) && t.workOrders[0]) ? t.workOrders[0] : null;
+      var camBusy = !!state.photoBusy && state.photoTaskId === t.id;
       pacts = '<div class="pacts">'
-        + (pcount ? '<button type="button" class="pact primary" data-act="photo" data-id="' + esc(t.id) + '" data-index="0">사진 크게 보기 ' + pcount + '</button>' : '')
+        + '<button type="button" class="pact primary cam" data-act="partner-photo-add" data-id="' + esc(t.id) + '"'
+        +   (camBusy ? ' disabled aria-busy="true"' : '') + '>'
+        +   (camBusy ? '📸 올리는 중…' : '📸 마감사진 올리기') + '</button>'
+        + (pcount ? '<button type="button" class="pact" data-act="photo" data-id="' + esc(t.id) + '" data-index="0">사진 크게 보기 ' + pcount + '</button>' : '')
         + (woFirst ? '<button type="button" class="pact" data-act="wo-open" data-id="' + esc(t.id) + '" data-file="' + esc(woFirst.id) + '">작업지시서</button>' : '')
         + (site.managerPhone ? '<a class="pact" href="' + esc(telHref(site.managerPhone)) + '">담당자 전화</a>' : '')
         + '</div>';
@@ -5736,6 +5758,13 @@
         + asNoteHTML(a)
         + asPhotosHTML(a.photos, '접수 사진')
         + asDoneBlockHTML(a)
+        + '<div class="as-acts">'
+        +   (state.partnerAsBusy === a.id
+          ? '<span class="pbusy">저장 중…</span>'
+          : (a.status === 'done'
+            ? '<button type="button" class="pact green ghost" data-act="partner-as-status" data-id="' + esc(a.id) + '" data-status="assigned">↩ 진행중으로 되돌리기</button>'
+            : '<button type="button" class="pact green" data-act="partner-as-status" data-id="' + esc(a.id) + '" data-status="done">✅ 처리 완료</button>'))
+        + '</div>'
         + '</div>';
     }
     return html + '</div></section>';
@@ -5979,7 +6008,7 @@
       '',
       '🔗 ' + APP_URL + '/partner?site=' + encodeURIComponent(site.id) + '&k=' + encodeURIComponent(key),
       '',
-      '※ 보기 전용 링크입니다. 다른 곳에는 공유하지 말아 주세요.'
+      '※ 이 링크로 마감사진 올리기와 하자 처리 완료까지 할 수 있습니다. 다른 곳에는 공유하지 말아 주세요.'
     ].join('\n');
   }
 
@@ -6662,8 +6691,15 @@
     }
 
     var rows = tasks.map(function(t, i){ return { t: t, i: i }; }).filter(function(row){
-      if (state.filter === 'done') return row.t.done;
-      if (state.filter === 'left') return !row.t.done;
+      var tk = row.t;
+      if (state.filter === 'done') return tk.done === true;
+      if (state.filter === 'now'){
+        /* 오늘·진행중 — 오늘 날짜에 걸친 공정이거나 아직 끝나지 않은 공정.
+           (오늘 시작한 완료 건처럼 '오늘 걸친' 공정도 함께 보여 준다) */
+        var live = !tk.done;
+        var crossing = !!(tk.start && tk.end && tk.start <= todayStr() && todayStr() <= tk.end);
+        return live || crossing;
+      }
       return true;
     });
 
@@ -6672,10 +6708,10 @@
         + '<div class="tb-left">공정 <b>' + st.total + '</b>개 · 완료 <b>' + st.done + '</b>개</div>'
         + '<div class="tb-right">'
         +   (state.canEdit ? '<button type="button" class="linkbtn" data-act="sort-date">날짜순</button>' : '')
-        +   '<div class="seg" role="group" aria-label="공정 필터">'
-        +     '<button type="button" class="' + (state.filter === 'all' ? 'on' : '') + '" data-act="filter" data-filter="all">전체</button>'
-        +     '<button type="button" class="' + (state.filter === 'left' ? 'on' : '') + '" data-act="filter" data-filter="left">남은 공정</button>'
-        +     '<button type="button" class="' + (state.filter === 'done' ? 'on' : '') + '" data-act="filter" data-filter="done">완료</button>'
+        +   '<div class="seg filter" role="group" aria-label="공정 필터">'
+        +     '<button type="button" class="' + (state.filter === 'all' ? 'on' : '') + '" data-act="filter" data-filter="all" aria-pressed="' + (state.filter === 'all' ? 'true' : 'false') + '">전체</button>'
+        +     '<button type="button" class="' + (state.filter === 'now' ? 'on' : '') + '" data-act="filter" data-filter="now" aria-pressed="' + (state.filter === 'now' ? 'true' : 'false') + '">오늘·진행중</button>'
+        +     '<button type="button" class="' + (state.filter === 'done' ? 'on' : '') + '" data-act="filter" data-filter="done" aria-pressed="' + (state.filter === 'done' ? 'true' : 'false') + '">완료</button>'
         +   '</div>'
         + '</div>'
         + '</div>';
@@ -6686,7 +6722,12 @@
         }).join('') + '</div>';
       } else {
         html += '<div class="empty-filter">'
-          + (state.filter === 'done' ? '아직 완료한 공정이 없어요.' : '남은 공정이 없어요. 모든 공정을 끝냈습니다.')
+          + '<b>해당 조건의 공정이 없어요</b>'
+          + '<span>' + (state.filter === 'done'
+            ? '아직 완료한 공정이 없어요. 공정을 끝내면 여기 모입니다.'
+            : (state.filter === 'now'
+              ? '오늘 걸친 공정도, 남은 공정도 없어요. 전체에서 지난 공정을 볼 수 있어요.'
+              : '아직 등록된 공정이 없어요.')) + '</span>'
           + '</div>';
       }
 
@@ -6704,7 +6745,7 @@
     }
 
     html += '<p class="foot">' + (PARTNER_MODE
-        ? '시공자용 보기 화면입니다. 일정·작업지시서·현장사진은 담당자가 올린 그대로 보입니다.'
+        ? '마감사진 올리기와 하자 처리 완료는 이 화면에서 바로 저장됩니다. 일정·작업지시서는 담당자가 올린 그대로 보입니다.'
         : (state.canEdit
           ? '완료 표시와 일정 수정은 누르는 즉시 서버에 저장되고, 이 링크를 보는 화면에도 반영돼요.'
           : '이 화면은 보기 전용입니다. 사진을 크게 열면 그림·글자를 남길 수 있어요.')) + '</p>';
@@ -6889,6 +6930,81 @@
         return;
       }
     }
+    render();
+  }
+
+  /* ================= 시공자(반장님) 쓰기 =================
+     시공자용 링크로 연 화면에서 현장에서 바로 하는 두 가지 — 마감사진 올리기와 하자 처리 완료.
+     일반 업로드와 같은 압축·용량 제한을 그대로 쓰고, 서버가 현장 범위를 확인한 뒤에만 저장한다. */
+  function partnerPickPhoto(taskId){
+    if (!PARTNER_MODE || state.photoBusy) return;
+    var input = document.getElementById('photoInput');
+    if (!input) return;
+    state.photoTaskId = taskId;
+    input.value = '';
+    input.click();
+  }
+
+  async function onPartnerPhotoPicked(input){
+    if (!PARTNER_MODE || state.photoBusy) return;
+    var taskId = state.photoTaskId;
+    var site = currentSite();
+    if (!site || !taskId || !PARTNER) return;
+    var files = [];
+    var picked = input.files || [];
+    for (var i = 0; i < picked.length; i++) files.push(picked[i]);
+    input.value = '';
+    if (!files.length) return;
+
+    var list0 = loadTasks(site.id);
+    var idx0 = findTask(list0, taskId);
+    if (idx0 < 0){ toast('공정을 찾지 못했어요. 새로고침 후 다시 시도해 주세요'); return; }
+    var room = 20 - (list0[idx0].photos || []).length;
+    if (room <= 0){ toast('마감사진은 공정당 20장까지예요'); return; }
+    var use = files.slice(0, room);
+    if (files.length > room) toast('20장까지만 저장돼요. 앞의 ' + room + '장만 올렸어요');
+
+    state.photoBusy = true;
+    state.saving++;
+    render();
+    var added = 0;
+    var failed = 0;
+    try {
+      for (var k = 0; k < use.length; k++){
+        toast('마감사진 올리는 중… ' + (k + 1) + '/' + use.length, null, 20000);
+        var dataUrl = await compressImage(use[k]);
+        var up = await apiPost({ action: 'upload', data: dataUrl }, '/api/photo');
+        if (!up || !up.id) throw apiError('사진을 올리지 못했어요');
+        var body = await apiPost({ action: 'partner-add-task-photo', siteId: site.id, taskId: taskId, photoId: up.id });
+        if (body && body.sites) applyServerState(body);
+        added++;
+      }
+    } catch(err){
+      failed = use.length - added;
+      toast(err.message || '사진을 올리지 못했어요', null, 4200);
+    }
+    state.saving--;
+    state.photoBusy = false;
+    render();
+    if (added) toast(added + '장 마감사진을 올렸어요' + (failed ? ' · ' + failed + '장 실패' : ''));
+  }
+
+  async function partnerSetAsStatus(id, status){
+    var site = currentSite();
+    if (!PARTNER_MODE || !site || !id || state.partnerAsBusy) return;
+    if (status !== 'assigned' && status !== 'done') return;
+    state.partnerAsBusy = id;
+    state.saving++;
+    render();
+    try {
+      var body = await apiPost({ action: 'partner-set-as-status', siteId: site.id, requestId: id, status: status });
+      if (body && body.sites) applyServerState(body);
+      toast(status === 'done' ? '✅ 처리 완료로 바꿨어요 · 담당자 화면에도 표시됩니다' : '↩ 진행중으로 되돌렸어요');
+    } catch(err){
+      toast(err.message || '상태를 바꾸지 못했어요', null, 4200);
+    }
+    state.saving--;
+    state.partnerAsBusy = null;
     render();
   }
 
@@ -10466,7 +10582,8 @@
   }
 
   function filterBy(f){
-    if (['all', 'left', 'done'].indexOf(f) < 0) f = 'all';
+    if (f === 'left') f = 'now';
+    if (['all', 'now', 'done'].indexOf(f) < 0) f = 'all';
     state.filter = f;
     state.editingTask = null;
     state.confirmDeleteTask = null;
@@ -12054,6 +12171,8 @@
       case 'export': exportJSON(); break;
       case 'photo': openLightbox(id, el.getAttribute('data-index')); break;
       case 'photo-add': pickPhoto(id); break;
+      case 'partner-photo-add': partnerPickPhoto(id); break;
+      case 'partner-as-status': partnerSetAsStatus(id, el.getAttribute('data-status')); break;
       case 'photo-remove': removePhoto(id, el.getAttribute('data-photo')); break;
       case 'wo-open': openWorkOrderViewer(id, el.getAttribute('data-file')); break;
       case 'wo-add': pickWorkOrder(id); break;
@@ -12245,11 +12364,12 @@
       setTimeout(openExternalBrowser, 300);
     }
 
-    var savedSite = null, savedFilter = null;
+    var savedSite = null;
     try { savedSite = sessionStorage.getItem(SS_SITE); } catch(e){}
-    try { savedFilter = sessionStorage.getItem(SS_FILTER); } catch(e){}
     state.currentId = savedSite || null;
-    state.filter = ['all', 'left', 'done'].indexOf(savedFilter) >= 0 ? savedFilter : 'all';
+    /* 필터는 화면을 열 때 항상 `전체` — 앞서 보던 필터 때문에 공정이 가려지지 않게. */
+    state.filter = 'all';
+    try { sessionStorage.setItem(SS_FILTER, 'all'); } catch(e){}
 
     if (PARTNER_MODE){
       state.currentId = PARTNER ? PARTNER.site : null;
@@ -12473,7 +12593,10 @@
 
     var photoInput = document.getElementById('photoInput');
     if (photoInput){
-      photoInput.addEventListener('change', function(){ onPhotoPicked(photoInput); });
+      photoInput.addEventListener('change', function(){
+        if (PARTNER_MODE) return onPartnerPhotoPicked(photoInput);
+        onPhotoPicked(photoInput);
+      });
     }
 
     var expReceiptInput = document.getElementById('expReceiptInput');

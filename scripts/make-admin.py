@@ -80,7 +80,7 @@ PARTNER_REPLACEMENTS = [
     ("<title>현장공정표 · 하우즈</title>", "<title>현장공정표 (시공자용) · 하우즈</title>"),
     (
         '<meta name="description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">',
-        '<meta name="description" content="현장 일정 · 작업지시서 · 현장사진 확인 (시공자용 보기 전용)">',
+        '<meta name="description" content="현장 일정 · 작업지시서 · 마감사진 · 하자 처리 (시공자용)">',
     ),
     (
         '<meta property="og:site_name" content="하우즈 현장공정표">',
@@ -92,7 +92,7 @@ PARTNER_REPLACEMENTS = [
     ),
     (
         '<meta property="og:description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">',
-        '<meta property="og:description" content="현장 일정 · 작업지시서 · 현장사진을 한 번에 확인 (시공자용 보기 전용)">',
+        '<meta property="og:description" content="현장 일정 · 작업지시서 · 마감사진을 확인하고, 마감사진 업로드·하자 처리 완료까지 (시공자용)">',
     ),
     (
         '<meta property="og:url" content="https://hhauz-schedule.vercel.app/">',
@@ -116,7 +116,7 @@ PARTNER_REPLACEMENTS = [
     ),
     (
         '<meta name="twitter:description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">',
-        '<meta name="twitter:description" content="현장 일정 · 작업지시서 · 현장사진을 한 번에 확인 (시공자용 보기 전용)">',
+        '<meta name="twitter:description" content="현장 일정 · 작업지시서 · 마감사진을 확인하고, 마감사진 업로드·하자 처리 완료까지 (시공자용)">',
     ),
     (
         '<meta name="twitter:image" content="https://hhauz-schedule.vercel.app/og-card-client.png">',

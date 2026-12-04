@@ -7,12 +7,15 @@
 // 손익정산(finance: 계약 총액·지출 내역)은 관리자 응답에만 실린다 — 고객·시공자 응답에서는 통째로 빠진다.
 // replace-file 은 낙서(주석)를 합성해 새로 올린 파일 id로 기존 항목을 갈아끼우고, 그 이미지의 태그를 옮긴다.
 // add-photo-tag 는 관리자 토큰이 없어도 해당 현장의 동·호수 열람 토큰이 있으면 허용한다(고객 태그).
+// 시공자(반장님) 쓰기 — X-Partner-Site·X-Partner-Key 헤더로 그 현장만:
+//   partner-add-task-photo(마감사진 한 장 붙이기) · partner-set-as-status | update-as-request(상태만 assigned↔done)
+//   그 밖의 액션은 403. 현장·공정·정산·계약·삭제·금액·노출 설정은 열지 않는다.
 
 import { createHmac, createHash, timingSafeEqual, randomBytes, randomUUID } from 'node:crypto';
 import {
   readStateSnapshot, writeState,
   deleteFile as deleteStoredFile, deleteFiles as deleteStoredFiles, writeFile as writeStoredFile,
-  storageUsage, measureStoredBytes, fileKey,
+  storageUsage, measureStoredBytes, fileKey, valueExists,
   incrCounter, getCounter, resetCounter
 } from '../lib/store.js';
 
@@ -1753,6 +1756,37 @@ async function readJsonBody(req) {
   return raw ? JSON.parse(raw) : {};
 }
 
+/*
+ * 시공자(반장님) 쓰기 인증 — 시공자용 링크에 들어 있는 site·k 를 헤더로 받는다.
+ * 그 현장 하나만 열리고, 관리자 토큰과 달리 다른 현장·정산·삭제로는 번지지 않는다.
+ * 링크 키를 아는 사람 = 그 현장 반장님이므로 읽기 링크와 같은 비밀을 쓴다.
+ */
+function readPartnerHeaders(req) {
+  const h = (req && req.headers) || {};
+  const siteId = typeof h['x-partner-site'] === 'string' ? h['x-partner-site'].trim() : '';
+  const key = typeof h['x-partner-key'] === 'string' ? h['x-partner-key'].trim().toLowerCase() : '';
+  return { siteId, key };
+}
+
+function findPartnerSite(req, doc) {
+  const { siteId, key } = readPartnerHeaders(req);
+  if (!siteId || !key || !PARTNER_KEY_RE.test(key)) return null;
+  const site = findSite(doc, cleanId(siteId));
+  if (!site || !site.partnerKey || !safeEqual(site.partnerKey, key)) return null;
+  return site;
+}
+
+/* 시공자 응답 — GET ?partner= 와 같은 모양(그 현장 하나만). */
+function partnerDoc(doc, site) {
+  return {
+    ok: true,
+    partner: true,
+    rev: doc.rev,
+    updatedAt: doc.updatedAt,
+    sites: [sanitizeSiteForPartner(site)]
+  };
+}
+
 function readAuthHeaders(req) {
   const auth = req.headers['authorization'] || '';
   const token = (typeof auth === 'string' && auth.slice(0, 7).toLowerCase() === 'bearer ') ? auth.slice(7).trim() : '';
@@ -2173,6 +2207,124 @@ async function handle(req, res) {
     out.change = last.change;
     out.changeId = changeId;
     return send(res, 200, out);
+  }
+
+  /* ================= 시공자(반장님) 쓰기 =================
+     시공자용 링크(site·k)로 들어온 요청은 그 현장 안에서 두 가지만 할 수 있다.
+       ① 공정 마감사진 한 장 붙이기(사진 업로드는 /api/photo 에서 먼저)
+       ② 담당자가 전달한(partnerVisible) 하자 건의 진행 상태 assigned ↔ done
+     현장·공정·정산·계약·삭제·금액·노출 설정은 어떤 경우에도 열지 않는다. */
+  const partnerHeader = readPartnerHeaders(req);
+  if (partnerHeader.siteId && partnerHeader.key) {
+    const pDoc0 = await readDoc();
+    const pSite0 = findPartnerSite(req, pDoc0);
+    if (!pSite0) {
+      return send(res, 403, { ok: false, error: '시공자 링크가 올바르지 않습니다. 담당자에게 새 링크를 받아 주세요.' });
+    }
+
+    if (action === 'partner-add-task-photo') {
+      const taskId = cleanId(body.taskId);
+      const photoId = cleanPhotoId(body.photoId);
+      if (!taskId || !photoId) return send(res, 400, { ok: false, error: '사진 정보가 올바르지 않습니다.' });
+      if (!asHitAllowed(attemptKey(req) + ':pphoto')) {
+        return send(res, 429, { ok: false, error: '사진을 너무 많이 올렸습니다. 잠시 뒤 다시 시도해 주세요.' });
+      }
+      if (!(await valueExists(fileKey('photo', photoId)))) {
+        return send(res, 400, { ok: false, error: '올린 사진을 찾지 못했습니다. 다시 올려 주세요.' });
+      }
+      let last = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const d = await readDoc();
+        const s = findPartnerSite(req, d);
+        if (!s) return send(res, 403, { ok: false, error: '시공자 링크가 올바르지 않습니다. 담당자에게 새 링크를 받아 주세요.' });
+        const t = (s.tasks || []).find((x) => x.id === taskId) || null;
+        if (!t) return send(res, 404, { ok: false, error: '공정을 찾지 못했습니다.' });
+        const photos = Array.isArray(t.photos) ? t.photos.slice() : [];
+        if (photos.indexOf(photoId) < 0) {
+          if (photos.length >= LIMITS.photos) {
+            return send(res, 400, { ok: false, error: '마감사진은 공정당 ' + LIMITS.photos + '장까지 올릴 수 있습니다.' });
+          }
+          photos.push(photoId);
+          t.photos = photos;
+          s.sample = false;
+          s.updatedAt = nowIso();
+          await writeDoc(d);
+          await sleep(120);
+        }
+        const check = await readDoc();
+        const cs = findPartnerSite(req, check);
+        const ct = cs ? ((cs.tasks || []).find((x) => x.id === taskId) || null) : null;
+        last = { doc: check, site: cs, task: ct };
+        if (ct && (ct.photos || []).indexOf(photoId) >= 0) break;
+        if (!ct) break;
+      }
+      if (!last || !last.site) {
+        return send(res, 409, { ok: false, error: '사진을 붙이지 못했습니다. 잠시 뒤 다시 시도해 주세요.' });
+      }
+      const out = partnerDoc(last.doc, last.site);
+      out.taskId = taskId;
+      out.photoId = photoId;
+      return send(res, 200, out);
+    }
+
+    /* 진행 상태 — 담당자가 전달한 건만, assigned ↔ done 만. 그 밖의 필드는 403. */
+    if (action === 'partner-set-as-status' || action === 'update-as-request') {
+      if (action === 'update-as-request') {
+        const allowed = ['action', 'siteId', 'requestId', 'id', 'status', 'token'];
+        for (const k of Object.keys(body)) {
+          if (allowed.indexOf(k) < 0) {
+            return send(res, 403, { ok: false, error: '시공자 화면에서는 진행 상태만 바꿀 수 있습니다.' });
+          }
+        }
+      }
+      const requestId = cleanId(body.requestId || body.id);
+      if (!requestId) return send(res, 400, { ok: false, error: 'AS 접수 정보가 올바르지 않습니다.' });
+      const nextStatus = body.status === 'done' ? 'done' : (body.status === 'assigned' ? 'assigned' : '');
+      if (!nextStatus) {
+        return send(res, 403, { ok: false, error: '시공자는 처리 완료·진행중으로 되돌리기만 바꿀 수 있습니다.' });
+      }
+      if (!asHitAllowed(attemptKey(req) + ':pas')) {
+        return send(res, 429, { ok: false, error: '요청이 너무 많습니다. 잠시 뒤 다시 시도해 주세요.' });
+      }
+      let last = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const d = await readDoc();
+        const s = findPartnerSite(req, d);
+        if (!s) return send(res, 403, { ok: false, error: '시공자 링크가 올바르지 않습니다. 담당자에게 새 링크를 받아 주세요.' });
+        const asReq = (s.asRequests || []).find((x) => x.id === requestId) || null;
+        if (!asReq) return send(res, 404, { ok: false, error: 'AS 접수를 찾지 못했습니다.' });
+        if (asReq.partnerVisible !== true) {
+          return send(res, 403, { ok: false, error: '담당자가 전달한 하자만 처리할 수 있습니다.' });
+        }
+        if (asReq.status !== 'assigned' && asReq.status !== 'done') {
+          return send(res, 403, { ok: false, error: '담당자가 전달한 하자만 처리할 수 있습니다.' });
+        }
+        if (asReq.status !== nextStatus) {
+          asReq.status = nextStatus;
+          asReq.doneAt = nextStatus === 'done' ? (asReq.doneAt || nowIso()) : null;
+          asReq.updatedAt = nowIso();
+          s.sample = false;
+          s.updatedAt = nowIso();
+          await writeDoc(d);
+          await sleep(120);
+        }
+        const check = await readDoc();
+        const cs = findPartnerSite(req, check);
+        const got = cs ? ((cs.asRequests || []).find((x) => x.id === requestId) || null) : null;
+        last = { doc: check, site: cs, req: got };
+        if (got && got.status === nextStatus) break;
+        if (!got) break;
+      }
+      if (!last || !last.site) {
+        return send(res, 409, { ok: false, error: '진행 상태를 바꾸지 못했습니다. 잠시 뒤 다시 시도해 주세요.' });
+      }
+      const out = partnerDoc(last.doc, last.site);
+      out.requestId = requestId;
+      out.asRequest = last.req ? asForPartner(last.req) : null;
+      return send(res, 200, out);
+    }
+
+    return send(res, 403, { ok: false, error: '시공자 화면에서는 마감사진 올리기와 하자 처리 상태만 바꿀 수 있습니다.' });
   }
 
   /* 관리자 확인 — body.token(예전 경로)과 Authorization 헤더(apiPost 기본 경로) 둘 다 인정한다.
