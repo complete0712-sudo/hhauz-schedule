@@ -190,6 +190,8 @@
   .siteinfo .si-v.pin{line-height:1.35}
   .siteinfo .si-row.pin .si-copy{height:24px;padding:0 9px;font-size:11px;font-weight:800;color:var(--bronze-ink)}
   .siteinfo .si-tel{font-size:13.5px;font-weight:750;color:var(--bronze-ink);text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* 시공자 화면의 담당자 번호 — 전화는 맨 위 큰 버튼 하나가 맡으므로 여기서는 글자로만 둔다. */
+  .siteinfo .si-tel-tx{font-size:13.5px;font-weight:750;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .siteinfo .si-copy{justify-self:end;height:24px;padding:0 9px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);font-size:11px;font-weight:750;color:var(--sub)}
   .siteinfo .si-copy:active{transform:scale(.96)}
   .siteinfo .si-row.tel .si-v.tel-v{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 5px;min-width:0;white-space:normal;overflow:visible}
@@ -1897,6 +1899,33 @@
   }
   .pc-btn:active{transform:scale(.99)}
   .pc-btn .ct{font-size:11px;font-weight:750;color:rgba(35,28,18,.55);letter-spacing:0}
+  /* 시공자 화면 맨 위 — 담당자에게 한 번에 거는 큰 전화 버튼 하나(장갑 낀 손도 한 번에). */
+  .pcall{
+    display:flex;align-items:center;gap:13px;margin:0 0 14px;padding:15px 16px;min-height:78px;
+    border-radius:20px;text-decoration:none;color:#FFFDF7;
+    background:
+      radial-gradient(120% 130% at 100% 0%,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 58%),
+      linear-gradient(158deg,#96754D 0%,#7A5B39 55%,#5F4529 100%);
+    box-shadow:0 20px 40px -26px rgba(74,54,32,.95);
+  }
+  .pcall:active{transform:scale(.994)}
+  .pcall .pcall-ic{
+    flex:0 0 auto;width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+    font-size:26px;line-height:1;background:rgba(255,255,255,.17);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+  }
+  .pcall .pcall-tx{flex:1 1 auto;min-width:0}
+  .pcall .pcall-tx b{display:block;font-size:19px;font-weight:850;letter-spacing:-.035em;line-height:1.2;color:#FFFDF7}
+  .pcall .pcall-tx > span{
+    display:block;margin-top:4px;font-size:13px;font-weight:700;letter-spacing:-.005em;color:rgba(255,253,247,.80);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;
+  }
+  .pcall .pcall-num{font-style:normal;font-weight:850;color:#FFFDF7;letter-spacing:.01em}
+  .pcall .pcall-go{flex:0 0 auto;font-size:21px;font-weight:800;line-height:1;color:rgba(255,253,247,.55)}
+  /* 담당자 연락처가 비어 있을 때 — 눌러도 걸리지 않으니 버튼이 아니라 안내로 둔다. */
+  .pcall.off{background:var(--bg-2);color:var(--sub);box-shadow:none}
+  .pcall.off .pcall-ic{background:rgba(24,22,19,.05);box-shadow:inset 0 0 0 1px var(--line)}
+  .pcall.off .pcall-tx b{color:var(--sub)}
+  .pcall.off .pcall-tx > span{color:var(--faint);white-space:normal;line-height:1.45}
   body.partner-mode .head.hero h1{font-size:clamp(24px,7vw,32px)}
   body.partner-mode .head.hero .period{font-size:13px}
   body.partner-mode .toolbar{margin-top:22px}
@@ -1948,7 +1977,7 @@
     .sicard .si-body,.sicard.collapsed .si-body{display:block!important;padding:0!important}
     .sicard .si-sum{display:none!important}
     .head.hero::before{display:none!important}
-    .ctabs,.hero-today,.hero-progress .hp-row,.pcopy{display:none!important}
+    .ctabs,.hero-today,.hero-progress .hp-row,.pcopy,.pcall{display:none!important}
     .task{box-shadow:none!important}
   }
 </style>
@@ -3962,7 +3991,7 @@
         +   (camBusy ? '📸 올리는 중…' : '📸 마감사진 올리기') + '</button>'
         + (pcount ? '<button type="button" class="pact" data-act="photo" data-id="' + esc(t.id) + '" data-index="0">사진 크게 보기 ' + pcount + '</button>' : '')
         + (woFirst ? '<button type="button" class="pact" data-act="wo-open" data-id="' + esc(t.id) + '" data-file="' + esc(woFirst.id) + '">작업지시서</button>' : '')
-        + (site.managerPhone ? '<a class="pact" href="' + esc(telHref(site.managerPhone)) + '">담당자 전화</a>' : '')
+        /* 담당자 전화는 화면 맨 위 큰 버튼 하나로 모은다 — 공정마다 같은 링크를 되풀이하지 않는다. */
         + '</div>';
     }
 
@@ -4185,7 +4214,9 @@
           ? '<span class="si-v tel-v">'
             +   (who ? '<b class="si-who">' + esc(who) + '</b>' : '')
             +   (who && site.managerPhone ? '<span class="si-dot">·</span>' : '')
-            +   (site.managerPhone ? '<a class="si-tel" href="' + esc(telHref(site.managerPhone)) + '">' + esc(site.managerPhone) + '</a>' : '')
+            +   (site.managerPhone ? (PARTNER_MODE
+                  ? '<span class="si-tel-tx">' + esc(site.managerPhone) + '</span>'
+                  : '<a class="si-tel" href="' + esc(telHref(site.managerPhone)) + '">' + esc(site.managerPhone) + '</a>') : '')
             + '</span>'
           : '<span class="si-v si-empty">미입력</span>';
         rows.push('<div class="si-row tel"><span class="si-k">담당자</span>'
@@ -5740,6 +5771,28 @@
       + '</section>';
   }
 
+  /* 시공자 화면 맨 위 — 담당자에게 바로 거는 큰 전화 버튼 하나.
+     현장 공통정보의 담당자(이름·직책·연락처)를 그대로 쓰고, 번호가 비어 있으면
+     걸리지 않는 버튼 대신 연락처가 없다는 안내만 남긴다. */
+  function partnerCallHTML(site){
+    if (!site) return '';
+    var who = [managerNameOf(site), String(site.managerTitle || '').trim()].filter(Boolean).join(' ');
+    var ic = '<span class="pcall-ic" aria-hidden="true">📞</span>';
+    if (!site.managerPhone){
+      return '<div class="pcall off" role="note" data-call="none">' + ic
+        + '<span class="pcall-tx"><b>담당자 전화하기</b>'
+        +   '<span>' + (who ? esc(who) + ' · ' : '') + '연락처가 아직 등록되지 않았어요</span></span>'
+        + '</div>';
+    }
+    var sub = (who ? esc(who) + ' · ' : '') + '<em class="pcall-num">' + esc(site.managerPhone) + '</em>';
+    return '<a class="pcall" href="' + esc(telHref(site.managerPhone)) + '" data-call="manager"'
+      +   ' aria-label="담당자 전화하기' + (who ? ' · ' + esc(who) : '') + ' · ' + esc(site.managerPhone) + '">'
+      +   ic
+      +   '<span class="pcall-tx"><b>담당자 전화하기</b><span>' + sub + '</span></span>'
+      +   '<span class="pcall-go" aria-hidden="true">›</span>'
+      + '</a>';
+  }
+
   function asPartnerHTML(site){
     var list = asOf(site);
     if (!list.length) return '';
@@ -6603,7 +6656,9 @@
         + '<div class="ht-list">' + htBody + '</div></div>';
     }
 
-    var html = '<section class="head hero">'
+    /* 시공자 화면 — 현장에 도착해 제일 먼저 누르는 담당자 전화 버튼을 맨 위에 크게 하나 둔다. */
+    var html = (PARTNER_MODE ? partnerCallHTML(site) : '')
+      + '<section class="head hero">'
       + '<div class="head-top">'
       +   '<div class="hero-eyebrow">' + heroEyebrow + '</div>'
       +   '<div class="hero-top">'
