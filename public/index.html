@@ -1920,6 +1920,19 @@
   .si-block{margin-top:22px;padding-top:16px;border-top:1px solid var(--hair)}
   .si-cap{font-size:9px;font-weight:850;letter-spacing:.16em;color:var(--faint);text-transform:uppercase;margin:0 0 8px 2px}
 
+  /* ---------- 고객 첫 화면 (아파트명·동호수 조회) ---------- */
+  .head.hero.look{max-width:440px;margin:10px auto 0;text-align:center;padding:26px 20px 22px}
+  .look-mark{font-size:26px;line-height:1;margin:14px 0 6px;opacity:.9}
+  .look-title{font-size:23px;font-weight:840;letter-spacing:-.05em;color:var(--ink)!important}
+  .look-desc{margin:9px 0 20px;font-size:13px;line-height:1.65;color:var(--sub)}
+  .look-desc b{color:var(--ink);font-weight:800}
+  .lookupform{display:grid;gap:11px;text-align:left}
+  .lookupform .field>span{font-size:11px;letter-spacing:.02em;color:var(--faint)}
+  .lookupform .field input{height:50px;border-radius:14px;border:1px solid rgba(24,22,19,.10);background:#fff;padding:0 15px;font-size:15px}
+  .lookupform .field input:focus{border-color:var(--bronze);background:#fff}
+  .look-submit{margin-top:6px;height:52px;font-size:15px;font-weight:820;border-radius:16px}
+  .look-foot{margin-top:16px;font-size:11px;line-height:1.6;color:var(--faint)}
+
   /* ---------- 인쇄: 새 장식은 종이에서 걷어낸다 ---------- */
   @media print{
     .tasks::before{display:none!important}
@@ -6486,15 +6499,17 @@
         return;
       }
       if (!state.canEdit){
-        view.innerHTML = '<section class="head" style="max-width:420px;margin:24px auto;text-align:center;padding:28px 20px">'
-          + '<div style="font-size:28px;margin-bottom:8px">🏠</div>'
-          + '<h2 style="font-size:20px;font-weight:800;margin-bottom:8px">내 현장 공정표 보기</h2>'
-          + '<p style="font-size:14px;line-height:1.6;color:var(--sub);margin-bottom:18px">안내받으신 <b>아파트명</b>과 <b>동·호수</b>를 입력하면<br>해당 현장의 실시간 공정표와 마감사진을 볼 수 있어요.</p>'
-          + '<form class="lookupform" data-form="lookup-site" style="display:grid;gap:11px;text-align:left" onsubmit="return false;">'
+        view.innerHTML = '<section class="head hero look">'
+          + '<div class="hero-eyebrow"><i></i>우리 집 공사 매거진</div>'
+          + '<div class="look-mark" aria-hidden="true">🏠</div>'
+          + '<h1 class="look-title">내 현장 공정표 보기</h1>'
+          + '<p class="look-desc">안내받으신 <b>아파트명</b>과 <b>동·호수</b>를 넣으면<br>우리 집 공사 일정과 마감사진을 바로 볼 수 있어요.</p>'
+          + '<form class="lookupform" data-form="lookup-site" onsubmit="return false;">'
           +   '<label class="field"><span>아파트명</span><input name="siteName" autocomplete="off" placeholder="예: 미사강변 센트럴자이" required></label>'
-          +   '<label class="field"><span>동·호수 <em>설정된 경우</em></span><input name="pin" autocomplete="off" placeholder="예: 101동 1204호"></label>'
-          +   '<button type="submit" class="btn primary" style="height:50px;margin-top:4px;font-size:15px">내 현장 보기</button>'
+          +   '<label class="field"><span>동·호수 <em>안내받으신 경우</em></span><input name="pin" autocomplete="off" placeholder="예: 101동 1204호"></label>'
+          +   '<button type="submit" class="btn primary look-submit">내 현장 보기</button>'
           + '</form>'
+          + '<p class="look-foot">공사가 끝난 뒤에도 마감사진과 하자 접수를 이 링크에서 볼 수 있어요.</p>'
           + '</section>';
         return;
       }
