@@ -2174,7 +2174,10 @@ async function handle(req, res) {
     return send(res, 200, out);
   }
 
-  if (!verifyToken(body.token)) {
+  /* 관리자 확인 — body.token(예전 경로)과 Authorization 헤더(apiPost 기본 경로) 둘 다 인정한다.
+     한쪽만 보면 화면에서 헤더로 보낸 관리자 요청이 '권한이 없습니다'로 막힌다. */
+  const editorAuth = readAuthHeaders(req);
+  if (!(editorAuth.isEditor || verifyToken(body.token))) {
     return send(res, 401, { ok: false, error: '편집 권한이 없습니다. 관리자 로그인 후 다시 시도해 주세요.' });
   }
 

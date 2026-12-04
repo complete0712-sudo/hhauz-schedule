@@ -180,37 +180,40 @@
   .field[hidden]{display:none}
 
   /* ---------- 현장 공통정보 (공동현관·세대현관 비번, 담당자 연락처) ---------- */
-  .siteinfo{margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:2px 0;display:block}
-  .siteinfo .si-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 9px;padding:9px 12px;min-width:0}
+  .siteinfo{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:2px 0;display:block}
+  .siteinfo .si-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:3px 8px;padding:6px 11px;min-width:0}
   .siteinfo .si-row + .si-row{border-top:1px solid var(--line)}
-  .siteinfo .si-k{font-size:11px;font-weight:750;letter-spacing:.01em;color:var(--faint);white-space:nowrap}
-  .siteinfo .si-v{font-size:13.5px;font-weight:800;letter-spacing:.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .siteinfo .si-k{font-size:10.5px;font-weight:750;letter-spacing:.01em;color:var(--faint);white-space:nowrap}
+  .siteinfo .si-v{font-size:12.5px;font-weight:800;letter-spacing:.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   /* 공동현관·세대현관 비밀번호 — 한눈에 읽히되 박스는 작게. */
   .siteinfo .si-row.pin{align-items:center}
   .siteinfo .si-v.pin{line-height:1.35}
-  .siteinfo .si-row.pin .si-copy{height:28px;padding:0 11px;font-size:11.5px;font-weight:800;color:var(--bronze-ink)}
-  .siteinfo .si-tel{font-size:13.5px;font-weight:800;color:var(--bronze-ink);text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .siteinfo .si-copy{justify-self:end;height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);font-size:11.5px;font-weight:750;color:var(--sub)}
+  .siteinfo .si-row.pin .si-copy{height:24px;padding:0 9px;font-size:11px;font-weight:800;color:var(--bronze-ink)}
+  .siteinfo .si-tel{font-size:13.5px;font-weight:750;color:var(--bronze-ink);text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .siteinfo .si-copy{justify-self:end;height:24px;padding:0 9px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);font-size:11px;font-weight:750;color:var(--sub)}
   .siteinfo .si-copy:active{transform:scale(.96)}
-  .siteinfo .si-row.tel .si-v.tel-v{display:flex;align-items:baseline;gap:5px;min-width:0}
-  .siteinfo .si-who{font-size:13px;font-weight:750;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .siteinfo .si-row.tel .si-v.tel-v{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 5px;min-width:0;white-space:normal;overflow:visible}
+  .siteinfo .si-who{font-size:13.5px;font-weight:750;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .siteinfo .si-dot{color:var(--line-strong);flex:0 0 auto}
   /* 현장 주소 — 라벨·버튼은 첫 줄, 주소는 둘째 줄에 선명하게. */
   .siteinfo .si-row.addr .si-k{grid-column:1;grid-row:1}
   .siteinfo .si-row.addr .si-acts{grid-column:3;grid-row:1;justify-self:end;margin:0;display:flex;gap:6px}
-  .siteinfo .si-row.addr .si-v{grid-column:1/-1;grid-row:2;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.45;color:var(--ink)}
-  .siteinfo .si-row.addr .si-v.si-empty{grid-column:2;grid-row:1;align-self:center;font-size:12.5px;font-weight:650;color:var(--faint)}
+  .siteinfo .si-row.addr .si-v{grid-column:1/-1;grid-row:2;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.38;color:var(--ink)}
+  .siteinfo .si-row.addr .si-v.si-empty{grid-column:2;grid-row:1;align-self:center;font-size:11.5px;font-weight:650;color:var(--faint)}
   /* 값 글꼴·박스 통일 — 현장 주소도 동·호수·비밀번호와 같은 글꼴·크기·굵기, 같은 테두리 박스로 또렷하게 읽힌다.
      주소가 길면 박스 안에서 여러 줄로 자연스럽게 접힌다(justify-self:start + max-width:100%). */
   .siteinfo .si-v.pin,
-  .siteinfo .si-row.addr .si-v.addr-v{
+  .siteinfo .si-row.addr .si-v.addr-v,
+  .siteinfo .si-row.tel .si-v.tel-v{
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Malgun Gothic",monospace;
-    font-size:16px;font-weight:850;letter-spacing:.005em;color:var(--ink);
+    font-size:13.5px;font-weight:750;letter-spacing:.005em;color:var(--ink);
     font-variant-numeric:tabular-nums;
-    background:var(--bronze-soft);border:1px solid rgba(140,109,70,.26);border-radius:7px;
-    padding:2px 9px;justify-self:start;max-width:100%;
+    background:var(--bronze-soft);border:1px solid rgba(140,109,70,.26);border-radius:6px;
+    padding:1px 7px;justify-self:start;max-width:100%;
   }
-  .siteinfo .si-row.addr .si-v.addr-v{line-height:1.42;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+  .siteinfo .si-row.addr .si-v.addr-v{line-height:1.38;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+  /* 담당자 값 — 이름·직책·연락처를 한 박스에. 길면 박스 안에서 자연스럽게 줄바꿈(연락처는 통째로). */
+  .siteinfo .si-row.tel .si-v.tel-v{line-height:1.38;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
   .siteinfo .si-acts{justify-self:end;display:flex;gap:6px}
   .siteinfo .si-form-mgr .si-in + .si-in{margin-top:6px}
   /* 공통정보 항목별 바로 수정 — 주소·공동비번·세대비번만 그 자리에서 고친다. */
@@ -226,8 +229,8 @@
   .siteinfo .si-cancel{height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);color:var(--sub);font-size:11.5px;font-weight:750}
   .siteinfo .si-v.si-empty{color:var(--faint);font-weight:650}
   /* 공통정보 한 번에 복사 — 카드 아래 알약 버튼 하나 */
-  .siteinfo .si-foot{display:flex;justify-content:flex-end;padding:7px 11px 8px;border-top:1px solid var(--line)}
-  .siteinfo .si-copyall{height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);color:var(--bronze-ink);font-size:11.5px;font-weight:800;letter-spacing:-.01em}
+  .siteinfo .si-foot{display:flex;justify-content:flex-end;padding:5px 11px 6px;border-top:1px solid var(--line)}
+  .siteinfo .si-copyall{height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);color:var(--bronze-ink);font-size:11px;font-weight:800;letter-spacing:-.01em}
   .siteinfo .si-copyall:active{transform:scale(.97)}
 
   /* ---------- 추가공사·변경 ---------- */
@@ -586,6 +589,7 @@
     .siteinfo .si-v{font-size:9.5pt!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
     .siteinfo .si-v.pin{font-size:11pt!important;background:#fff!important;border:1px solid #bbb!important}
     .siteinfo .si-row.addr .si-v.addr-v{font-size:11pt!important;line-height:1.4!important;background:#fff!important;border:1px solid #bbb!important;border-radius:3px!important;padding:0 3px!important}
+    .siteinfo .si-row.tel .si-v.tel-v{font-size:11pt!important;line-height:1.4!important;background:#fff!important;border:1px solid #bbb!important;border-radius:3px!important;padding:0 3px!important}
     /* 인쇄 미리보기의 시트 하나만 출력한다(A4 1장, 여백 0 — 시트가 여백을 직접 잡는다). */
     body.pv-printing{background:#fff!important}
     body.pv-printing > *{display:none!important}
@@ -2338,13 +2342,19 @@
     var res;
     var headers = { 'Content-Type': 'application/json' };
     if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+    /* 관리자 토큰은 헤더로 보내지만, 서버의 일부 액션이 body.token 만 보는 경우가 있어 함께 실어 둔다.
+       (하자 수정·공정 지정처럼 apiPost 를 직접 부르는 곳이 '권한이 없습니다'로 막히지 않게) */
+    var sendBody = payload;
+    if ((!url || url === API) && state.token && payload && typeof payload === 'object' && !payload.token){
+      sendBody = Object.assign({}, payload, { token: state.token });
+    }
     var st = readSiteTokens();
     if (st && Object.keys(st).length) headers['X-Site-Tokens'] = JSON.stringify(st);
     try {
       res = await fetch(url || API, {
         method: 'POST',
         headers: headers,
-        body: JSON.stringify(payload)
+        body: JSON.stringify(sendBody)
       });
     } catch(err){ throw apiError('서버에 연결하지 못했어요', 'network'); }
     var body = null;
@@ -3832,12 +3842,15 @@
       if (editing === 'manager'){
         rows.push('<div class="si-row tel si-edit"><span class="si-k">담당자</span>' + managerEditForm() + '</div>');
       } else {
+        var telInner = who || site.managerPhone
+          ? '<span class="si-v tel-v">'
+            +   (who ? '<b class="si-who">' + esc(who) + '</b>' : '')
+            +   (who && site.managerPhone ? '<span class="si-dot">·</span>' : '')
+            +   (site.managerPhone ? '<a class="si-tel" href="' + esc(telHref(site.managerPhone)) + '">' + esc(site.managerPhone) + '</a>' : '')
+            + '</span>'
+          : '<span class="si-v si-empty">미입력</span>';
         rows.push('<div class="si-row tel"><span class="si-k">담당자</span>'
-          + '<span class="si-v tel-v">'
-          +   (who ? '<b class="si-who">' + esc(who) + '</b>' : '')
-          +   (who && site.managerPhone ? '<span class="si-dot">·</span>' : '')
-          +   (site.managerPhone ? '<a class="si-tel" href="' + esc(telHref(site.managerPhone)) + '">' + esc(site.managerPhone) + '</a>' : '<span class="si-empty">미입력</span>')
-          + '</span>'
+          + telInner
           + '<span class="si-acts">' + editBtn('manager') + '</span>'
           + '</div>');
       }
