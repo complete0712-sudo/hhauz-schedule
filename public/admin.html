@@ -2274,33 +2274,58 @@
      색은 그대로 크림·아이보리 바탕에 검정(#1b1a17)·웜그레이 — 이모지는 쓰지 않고
      모두 같은 굵기(1.8)의 라인 SVG 아이콘으로 그린다.
      ============================================================================ */
-  .home{display:grid;gap:16px;padding-bottom:4px}
+  /* v38.5 — 오더체크식 흰 블록: 화면 바탕은 연회색(#f3f4f6), 카테고리는 순백 풀폭 블록, 사이는 8px 회색 띠. */
+  body.home-view{background:#f3f4f6}
+  body.home-view .app{background:#f3f4f6}
+  body.home-view .topbar{background:#fff;border-bottom:0;padding-top:calc(8px + env(safe-area-inset-top, 0px));padding-bottom:7px;padding-left:14px;padding-right:14px}
+  body.home-view .brandline .title{font-size:17px;font-weight:700}
+  body.home-view .brandline .mark{font-size:11px;font-weight:600;letter-spacing:.1em}
+  body.home-view .tb-tools .mbtn,body.home-view .tb-tools .icon-btn{height:30px;font-size:11px;padding:0 9px}
+  body.home-view .notice-line{padding:7px 14px 0}
+  body.home-view .installpill{height:26px;padding:0 10px;font-size:11px;font-weight:600;
+    background:#f3f5f8;border:0;color:#4b5563;box-shadow:none}
+  body.home-view .syncbar{font-size:10.5px;margin:6px 0 7px;padding:0 16px}
+  body.home-view .brandline .mark{color:#9ca3af}
+  body.home-view .brandline .title{color:#111827}
+  body.home-view .chips-wrap{background:#fff;border-bottom:0;padding:0 14px 9px;gap:6px}
+  body.home-view .site-chip{max-width:66vw}
+  body.home-view .site-chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  body.home-view .sfbtn{height:30px;font-size:11.5px;padding:0 10px}
+  body.home-view .content{padding-left:0;padding-right:0;background:#f3f4f6}
+  body.home-view .notice,body.home-view .syncbar{padding:0 16px}
+  body.home-view .syncbar{margin:8px 0 8px}
+  body.home-view .sidebar{background:#fff;border-right:1px solid #e5e7eb}
+  .home{display:block;padding:0 0 10px;background:#f3f4f6}
+  @media (min-width:900px){
+    body.home-view .content{padding-left:34px;padding-right:34px}
+    .home{display:grid;gap:10px;padding:4px 0 12px;background:transparent}
+    .home > .hsum,.home > .hcat{border-radius:14px}
+  }
 
   /* --- 컴팩트 현장 요약 카드 — 아래 아이콘 그리드가 첫 화면에 바로 보이게 --- */
-  .hsum{background:var(--card);border:1px solid var(--line);border-radius:18px;
-    padding:13px 14px 12px;box-shadow:var(--shadow);display:grid;gap:9px}
+  .hsum{background:#fff;border:0;border-radius:0;padding:11px 16px 12px;box-shadow:none;display:grid;gap:6px}
   .hsum-top{display:flex;align-items:flex-start;gap:10px}
   .hsum-id{min-width:0;flex:1 1 auto}
-  .hsum-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+  .hsum-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:3px}
   .hsum-tag{display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:6px;
-    background:var(--bg-2);color:var(--sub);font-size:10.5px;font-weight:800;letter-spacing:-.01em}
-  .hsum-tag.unit{background:var(--bronze-soft);color:var(--bronze-ink)}
+    background:#f1f3f6;color:#4b5563;font-size:10.5px;font-weight:650;letter-spacing:-.01em}
+  .hsum-tag.unit{background:#e8edf5;color:#374151}
   .hsum-tag.done{background:var(--sage-soft);color:var(--sage)}
-  .hsum h1{font-size:16.5px;font-weight:850;letter-spacing:-.035em;line-height:1.25;
+  .hsum h1{font-size:15.5px;font-weight:800;letter-spacing:-.035em;line-height:1.25;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hsum-period{margin-top:3px;font-size:11.5px;font-weight:650;color:var(--faint);letter-spacing:-.01em}
   .hsum-dd{flex:0 0 auto;text-align:right;line-height:1.15}
-  .hsum-dd b{display:block;font-size:19px;font-weight:900;letter-spacing:-.04em}
+  .hsum-dd b{display:block;font-size:18px;font-weight:800;letter-spacing:-.04em;color:#111827}
   .hsum-dd span{display:block;margin-top:2px;font-size:10px;font-weight:750;color:var(--faint)}
-  .hsum-bar{height:5px;border-radius:99px;background:var(--bg-2);overflow:hidden}
-  .hsum-bar span{display:block;height:100%;border-radius:99px;background:#1b1a17}
-  .hsum-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:11px;color:var(--faint)}
+  .hsum-bar{height:4px;border-radius:99px;background:#eef0f3;overflow:hidden}
+  .hsum-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5b6472,#374151)}
+  .hsum-facts{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;font-size:10.5px;color:var(--faint)}
   .hsum-facts span{display:inline-flex;align-items:baseline;gap:4px}
   .hsum-facts em{font-style:normal;font-weight:750}
   .hsum-facts b{font-size:12px;font-weight:850;color:var(--ink);letter-spacing:-.02em}
   .hsum-facts .late b{color:var(--danger)}
-  .hsum-foot{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;
-    padding-top:8px;border-top:1px solid var(--line);font-size:10.5px;font-weight:700;color:var(--faint)}
+  .hsum-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;
+    padding-top:7px;border-top:1px solid #eef0f3;font-size:10px;font-weight:600;color:#9ca3af}
   .hsum-foot .usage{font-variant-numeric:tabular-nums;font-weight:800;color:var(--sub)}
   .hsum-foot .usage.warn{color:#B26A00}
   .hsum-foot .usage.hot{color:#C2372B}
@@ -2312,27 +2337,38 @@
     border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);font-size:11.5px;font-weight:800}
 
   /* --- 카테고리별 4열 타일 --- */
-  .hcat{display:grid;gap:10px}
-  .hcat > h3{font-size:15.5px;font-weight:850;letter-spacing:-.035em;padding:0 2px}
-  .hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px 4px;justify-items:center}
-  .htile{display:grid;justify-items:center;gap:7px;width:100%;padding:0;border:0;background:none;
-    color:var(--ink);-webkit-tap-highlight-color:transparent;cursor:pointer}
-  .htile .hb{position:relative;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;
-    background:#f3efe7;color:#1b1a17;transition:transform .12s ease,background .16s ease}
+  .hcat{display:grid;gap:11px;background:#fff;border-radius:0;padding:15px 14px 17px;margin-top:8px}
+  .hcat > h3{font-size:13px;font-weight:650;letter-spacing:-.01em;color:#6b7280;padding:0 2px}
+  .hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 4px;justify-items:center}
+  .htile{display:grid;justify-items:center;gap:8px;width:100%;padding:0;border:0;background:none;
+    color:#374151;-webkit-tap-highlight-color:transparent;cursor:pointer}
+  .htile .hb{position:relative;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
+    background:#f3f5f8;color:#374151;transition:transform .12s ease,background .16s ease}
   .htile .hb svg{width:23px;height:23px;display:block}
-  .htile:active .hb{transform:scale(.93)}
-  .htile.off{opacity:.42;cursor:default}
-  .htile .hl{font-size:11.5px;font-weight:750;letter-spacing:-.03em;color:var(--sub);
-    text-align:center;line-height:1.25;word-break:keep-all}
-  .htile.on .hl{color:var(--ink);font-weight:850}
+  .htile:active .hb{transform:scale(.94);background:#e9edf3}
+  .htile.off{opacity:.38;cursor:default}
+  .htile .hl{font-size:12.5px;font-weight:550;letter-spacing:-.03em;color:#374151;
+    text-align:center;line-height:1.28;word-break:keep-all}
+  .htile.on .hl{color:#111827;font-weight:650}
   .htile .hn{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
-    background:#1b1a17;color:#fff;font-size:9.5px;font-weight:850;line-height:17px;text-align:center;
-    box-shadow:0 0 0 2px var(--bg)}
-  .htile.on .hb{box-shadow:inset 0 0 0 1.5px #1b1a17}
-  .htile .hdot{position:absolute;right:6px;bottom:6px;width:6px;height:6px;border-radius:50%;background:var(--sage)}
+    background:#111827;color:#fff;font-size:9.5px;font-weight:700;line-height:17px;text-align:center;
+    box-shadow:0 0 0 2px #fff}
+  .htile.on .hb{box-shadow:inset 0 0 0 1.5px #111827}
+  .htile .hdot{position:absolute;right:6px;bottom:6px;width:6px;height:6px;border-radius:50%;background:#6b7280}
 
   @media (prefers-color-scheme:dark){
-    .htile .hb{background:#26221B}
+    body.home-view{background:#111214}
+    body.home-view .app,body.home-view .topbar,body.home-view .chips-wrap,body.home-view .content,
+    body.home-view .sidebar{background:#17181b;border-color:#26282c}
+    .home{background:#111214}
+    .hsum,.hcat{background:#1c1e22}
+    .hcat > h3,.htile,.htile .hl{color:#e5e7eb}
+    .htile .hb{background:#26282c;color:#d1d5db}
+    .htile.on .hl{color:#f9fafb}
+    .htile .hn{box-shadow:0 0 0 2px #1c1e22}
+    .tabbar{background:rgba(23,24,27,.96)!important;border-top-color:#26282c!important}
+    .tbtn{color:#6b7280}
+    .tbtn.on,.tbtn.on .ti{color:#f9fafb}
   }
   @media (max-width:340px){
     .htile .hb{width:48px;height:48px;border-radius:14px}
@@ -2342,24 +2378,21 @@
 
   /* --- 화면 하단 고정 5탭 바 (관리자) --- */
   .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:44;
-    background:rgba(250,248,244,.94);-webkit-backdrop-filter:saturate(180%) blur(14px);
-    backdrop-filter:saturate(180%) blur(14px);border-top:1px solid var(--line-strong);
-    padding:5px 6px calc(5px + env(safe-area-inset-bottom, 0px))}
+    background:rgba(255,255,255,.96);-webkit-backdrop-filter:saturate(180%) blur(14px);
+    backdrop-filter:saturate(180%) blur(14px);border-top:1px solid #e5e7eb;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom, 0px))}
   .tabbar[hidden]{display:none}
   .tabbar-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:520px;margin:0 auto}
-  .tbtn{display:grid;justify-items:center;gap:2px;padding:3px 0 2px;border:0;background:none;
-    color:var(--faint);-webkit-tap-highlight-color:transparent;cursor:pointer}
+  .tbtn{display:grid;justify-items:center;gap:3px;padding:3px 0 2px;border:0;background:none;
+    color:#9ca3af;-webkit-tap-highlight-color:transparent;cursor:pointer;transition:color .15s}
   .tbtn .ti{display:grid;place-items:center;width:23px;height:23px}
   .tbtn .ti svg{width:22px;height:22px;display:block}
-  .tbtn .tl{font-size:10px;font-weight:750;letter-spacing:-.02em;line-height:1.2}
-  .tbtn.on{color:#1b1a17}
-  .tbtn.on .tl{font-weight:850}
-  .tbtn.on .ti{color:#1b1a17}
+  .tbtn .tl{font-size:10px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+  .tbtn.on{color:#111827}
+  .tbtn.on .tl{font-weight:700}
+  .tbtn.on .ti{color:#111827}
   .tbtn:active .ti{transform:scale(.92)}
-  @media (prefers-color-scheme:dark){
-    .tabbar{background:rgba(20,18,14,.94)}
-    .tbtn.on,.tbtn.on .ti{color:#F3EEE6}
-  }
+
   body.has-tabbar .content{padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px))}
   /* 모바일 보기(폰 폭 한 줄)에서는 앱 폭에 맞춰 탭 바도 같이 좁힌다. */
   html[data-view="mobile"] .tabbar{left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:460px;
@@ -2425,15 +2458,20 @@
     .tbtn .ti svg{width:18px;height:18px}
     .tbtn .tl{font-size:9.5px}
     body.has-tabbar .content{padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px))}
+    /* 가로에서 홈은 위쪽 안내·동기화 줄을 접어 타일이 바로 보이게 한다(새로고침은 상단 아이콘). */
+    body.home-view .notice-line,body.home-view .syncbar{display:none}
+    body.home-view .chips-wrap{padding-bottom:6px}
     /* 가로에서는 현장 요약을 왼쪽 기둥에 두고 카테고리를 오른쪽에 나란히 — 낮은 화면에서도 타일이 바로 보인다. */
-    .home{grid-template-columns:minmax(0,272px) minmax(0,1fr);align-items:start;gap:10px 18px}
-    .home > .hsum{grid-column:1;grid-row:1 / span 6;padding:10px 12px 9px;border-radius:16px;gap:7px}
-    .home > .hcat{grid-column:2}
+    .home{display:grid;grid-template-columns:minmax(0,272px) minmax(0,1fr);align-items:start;gap:10px 18px;
+      padding:0;background:#f3f4f6}
+    .home > .hsum{grid-column:1;grid-row:1 / span 6;padding:10px 12px 9px;border-radius:14px;gap:6px;background:#fff}
+    .home > .hcat{border-radius:0;grid-column:2;padding:10px 14px 12px;margin-top:0}
+    .home > .hcat + .hcat{margin-top:0}
     .hsum h1{font-size:15px}
     .hsum-dd b{font-size:17px}
     .hsum-facts{gap:3px 10px;font-size:10.5px}
     .hsum-foot{font-size:10px;gap:4px 7px}
-    .hcat > h3{font-size:13.5px}
+    .hcat > h3{font-size:12.5px}
     .hcat{gap:6px}
     .hgrid{gap:8px 4px}
     .htile .hb{width:42px;height:42px;border-radius:13px}
@@ -4683,27 +4721,28 @@
      예전 `+ 추가옵션`의 빠른 실행(공정 추가 · PDF · 인쇄 · 설정)은 `전체` 시트로 옮겼다.
      아이콘은 모두 같은 굵기(1.8)의 라인 SVG — 이모지는 쓰지 않는다. */
   var UI_ICON = {
-    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.6 12 4l8 6.6V19a1.6 1.6 0 0 1-1.6 1.6h-3.6v-5.8H9.2v5.8H5.6A1.6 1.6 0 0 1 4 19z"/></svg>',
-    schedule: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.6" y="4.8" width="14.8" height="15.6" rx="2.4"/><path d="M9 3.2h6v3.2H9z"/><path d="M8.6 11.2h6.8M8.6 15h4.4"/></svg>',
-    calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="5" width="16.8" height="15" rx="2.4"/><path d="M3.6 10h16.8M8 3v4M16 3v4"/><path d="M7.6 14h1.6M11.2 14h1.6M14.8 14h1.6M7.6 17.2h1.6M11.2 17.2h1.6"/></svg>',
-    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
-    taskadd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="3.2" width="11.2" height="14.6" rx="2.2"/><path d="M5.8 7.9h5.4M5.8 11.1h5.4M5.8 14.3h3"/><path d="M18.4 15.3v6.2M15.3 18.4h6.2"/></svg>',
-    tool: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3.4a4.8 4.8 0 0 0-4.4 6.5l-6 6a1.9 1.9 0 1 0 2.7 2.7l6-6a4.8 4.8 0 0 0 6.5-4.4l-3 3-2.8-2.8z"/></svg>',
-    send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 3.6 3.6 10.3l6.2 2.5 2.5 6.2z"/><path d="M20.4 3.6 9.8 12.8"/></svg>',
-    worker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20V9l7-5 7 5v11"/><path d="M9.6 20v-5.4h4.8V20"/></svg>',
-    wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.4" width="18" height="11.2" rx="2.4"/><circle cx="12" cy="12" r="2.4"/><path d="M6.2 9.8v4.4M17.8 9.8v4.4"/></svg>',
-    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7.2 20v-5.6M12 20V7.4M16.8 20v-9"/></svg>',
-    fileplus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.8 3.4H7.2a2 2 0 0 0-2 2v13.2a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8.6z"/><path d="M13.8 3.4v5.2h5"/><path d="M12 11.8v6M9 14.8h6"/></svg>',
-    contract: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.8 3.4H7.2a2 2 0 0 0-2 2v13.2a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8.6z"/><path d="M13.8 3.4v5.2h5"/><path d="M8.8 13h6.4M8.8 16.4h4"/></svg>',
-    pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.8 3.4H7.2a2 2 0 0 0-2 2v13.2a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8.6z"/><path d="M13.8 3.4v5.2h5"/><path d="M12 11.6v5.2M9.8 14.6 12 16.8l2.2-2.2"/></svg>',
-    print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 8V4h9v4"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7.5 14h9v6h-9z"/></svg>',
-    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 9.2a5.8 5.8 0 1 0-11.6 0c0 4.6-1.9 5.6-1.9 5.6h15.4s-1.9-1-1.9-5.6"/><path d="M10.4 18.4a1.8 1.8 0 0 0 3.2 0"/></svg>',
-    spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.6 12.5 8.5 17.4 10 12.5 11.5 11 16.4 9.5 11.5 4.6 10 9.5 8.5z"/><path d="M17.6 15.2l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
-    logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 4.4H6.6a2 2 0 0 0-2 2v11.2a2 2 0 0 0 2 2h6.8"/><path d="M15.8 8.4 19.4 12l-3.6 3.6"/><path d="M9.6 12h9.6"/></svg>',
-    sitecard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="5.2" width="18.4" height="13.6" rx="2.6"/><circle cx="8.4" cy="10.6" r="1.8"/><path d="M5.6 15.6c.5-1.5 1.5-2.3 2.8-2.3s2.3.8 2.8 2.3"/><path d="M14.4 9.8h3.8M14.4 13.4h3.8"/></svg>',
-    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.6"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
-    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.6" width="18" height="12.8" rx="2.4"/><path d="M3.6 7.2 12 13l8.4-5.8"/></svg>',
-    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+    /* 정품 Lucide 규격(viewBox 24 · stroke 1.6 · round)에서 가져온 균형 잡힌 라인 아이콘. */
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20z"/><path d="M9 21.5v-7h6v7"/></svg>',
+    schedule: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>',
+    calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+    taskadd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M16 19h6M19 16v6"/></svg>',
+    tool: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+    send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="M21.85 2.15 10.91 13.09"/></svg>',
+    worker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><path d="M14 6a6 6 0 0 1 6 6v3"/></svg>',
+    wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17V9M13 17V5M18 17v-3"/></svg>',
+    fileplus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 15h6"/></svg>',
+    contract: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>',
+    pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>',
+    print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
+    logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>',
+    sitecard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><path d="M16 10h2M16 14h2"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73z"/><circle cx="12" cy="12" r="3"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>'
   };
 
   var TABBAR_DEFS = [
@@ -8930,11 +8969,12 @@
       var pctNow = Math.round((stg.bytes / stg.limit) * 1000) / 10;
       html += '<p class="hsum-warn"><i></i>저장 공간이 ' + pctNow + '% 찼어요 — 완료된 현장은 ZIP 백업 후 삭제를 권장합니다</p>';
     }
-      + '</div>';
+    html += '</div>';
     return html;
   }
 
   function renderHomeView(view){
+    document.body.classList.add('home-view');
     var site = currentSite();
     var badges = tabBadges(site);
     var hasSite = !!site;
@@ -8984,6 +9024,9 @@
   }
 
   function renderView(){
+    /* 홈에서만 흰 블록·연회색 바탕(오더체크식). 다른 화면은 기존 크림 톤 그대로. */
+    document.body.classList.toggle('home-view',
+      state.tab === 'home' && !PARTNER_MODE && !CLIENT_MODE && !!state.canEdit);
     var view = document.getElementById('view');
     if (!view) return;
     /* 정산 폼은 화면과 함께 새로 그려진다 — 지금 커서가 그 폼 안에 있을 때만 '입력 중'으로 본다.
