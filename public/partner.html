@@ -575,6 +575,12 @@
     .cal-hol{display:block!important;font-size:6.5pt!important;line-height:1.15!important;white-space:normal!important}
     .cal-bars{display:none!important}
     .cal-labs{display:block!important;margin-top:1px!important}
+    .cal-lanes{display:block!important;margin-top:1px!important}
+    .cal-bar{height:auto!important;line-height:1.25!important;background:none!important;color:#222!important;
+      margin:0 0 1px!important;border-radius:0!important;padding:0!important;font-size:6.8pt!important;font-weight:700!important}
+    .cal-bar b{display:inline!important;color:#222!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+    .cal-bar::before{content:'· '}
+    .cal-more{color:#666!important}
     .cal-lab{display:block!important;flex-wrap:nowrap!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:6.8pt!important;line-height:1.25!important;margin-bottom:1px!important}
     .cal-lab i{display:none!important}
     .cal-lab .cal-nm,.cal-lab .cal-tk,.cal-lab .cal-memo{display:inline!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:inherit!important;color:#222!important;word-break:break-all!important}
@@ -1686,6 +1692,14 @@
   .cal-bars{display:grid;gap:2px;width:100%;margin-top:auto}
   .cal-bars i{display:block;height:3px;border-radius:2px;background:var(--sc,var(--bronze))}
   .cal-labs{display:none}
+  /* v38.4 주 단위 연속 막대 */
+  .cal-lanes{display:grid;gap:2px;width:100%;margin-top:3px;align-content:start;min-width:0}
+  .cal-bar{display:block;height:6px;background:var(--sc,var(--bronze));border-radius:0;margin:0 -4px;overflow:hidden;min-width:0}
+  .cal-bar b{display:none}
+  .cal-bar.st{border-top-left-radius:4px;border-bottom-left-radius:4px;margin-left:0}
+  .cal-bar.en{border-top-right-radius:4px;border-bottom-right-radius:4px;margin-right:0}
+  .cal-bar.st.en{border-radius:4px}
+  .cal-more{font-size:9px;font-weight:800;color:var(--faint);line-height:1}
   .wk-list{display:grid;gap:2px}
   .wk-row{display:grid;grid-template-columns:38px minmax(0,1fr);gap:8px;align-items:start;width:100%;text-align:left;padding:7px 5px;border-radius:9px;border:1px solid transparent;background:transparent;min-width:0;cursor:pointer}
   .wk-row.sel{background:var(--bronze-soft);border-color:rgba(140,109,70,.28)}
@@ -1734,6 +1748,13 @@
     .cal-d{min-height:76px;padding:6px 6px 5px;gap:3px}
     .cal-bars{display:none}
     .cal-labs{display:grid;gap:2px;width:100%;margin-top:3px}
+    .cal-lanes{gap:3px;margin-top:4px}
+    .cal-bar{height:15px;line-height:15px;font-size:9.5px;font-weight:750;letter-spacing:-.02em;
+      padding:0 5px;white-space:nowrap;text-overflow:ellipsis}
+    .cal-bar b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
+    .cal-bar.st{border-top-left-radius:5px;border-bottom-left-radius:5px}
+    .cal-bar.en{border-top-right-radius:5px;border-bottom-right-radius:5px}
+    .cal-bar.st.en{border-radius:5px}
     .cal-lab{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:650;color:var(--sub);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex-wrap:wrap}
     .cal-lab i{width:5px;height:5px;min-width:5px;border-radius:50%;background:var(--sc,var(--bronze))}
     .cal-lab .cal-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2280,6 +2301,9 @@
   .hsum-facts .late b{color:var(--danger)}
   .hsum-foot{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;
     padding-top:8px;border-top:1px solid var(--line);font-size:10.5px;font-weight:700;color:var(--faint)}
+  .hsum-foot .usage{font-variant-numeric:tabular-nums;font-weight:800;color:var(--sub)}
+  .hsum-foot .usage.warn{color:#B26A00}
+  .hsum-foot .usage.hot{color:#C2372B}
   .hsum-foot .hot{color:var(--danger)}
   .hsum-empty{display:flex;align-items:center;gap:10px}
   .hsum-empty p{font-size:12.5px;color:var(--sub);line-height:1.5}
@@ -2359,6 +2383,38 @@
   .all-list button .kbd{margin-left:auto;font-size:10.5px;font-weight:750;color:var(--faint)}
   .all-list .sep{height:1px;margin:5px 10px;background:var(--line)}
 
+  /* 회사 관리 — 사업 전체 손익 페이지 머리 */
+  .companyhead{padding:2px 2px 10px}
+  .companyhead h2{font-size:20px;font-weight:900;letter-spacing:-.04em}
+  .companyhead p{margin-top:3px;font-size:11.5px;font-weight:700;color:var(--faint)}
+
+  /* 공정표 탭 진행률 한 줄(현장 카드 대신) */
+  .schedhead{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px 13px;
+    margin-bottom:12px;box-shadow:var(--shadow)}
+  .sh-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+  .sh-k{display:block;font-size:9.5px;font-weight:850;letter-spacing:.12em;color:var(--faint)}
+  .sh-v{display:block;margin-top:1px;font-size:20px;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .sh-v i{font-style:normal;font-size:11px;font-weight:750;color:var(--sub);margin-left:1px}
+  .sh-facts{display:flex;flex-wrap:wrap;gap:4px 13px;justify-content:flex-end;font-size:10.5px;color:var(--faint)}
+  .sh-facts span{display:inline-flex;align-items:baseline;gap:3px}
+  .sh-facts em{font-style:normal;font-weight:750}
+  .sh-facts b{font-size:12.5px;font-weight:850;color:var(--ink);font-variant-numeric:tabular-nums}
+  .sh-facts .late b{color:var(--danger)}
+  .sh-bar{margin-top:9px;height:6px;border-radius:99px;background:var(--bg-2);overflow:hidden}
+  .sh-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7C9A6A,var(--sage))}
+  .sh-warn{margin-top:8px;font-size:11px;font-weight:750;color:var(--danger)}
+  /* 이메일 보내기 창 */
+  .mail-sheet{max-width:460px}
+  .mail-kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 0 12px}
+  .mail-kinds button{height:44px;border-radius:12px;border:1px solid var(--line-strong);background:var(--bg);
+    color:var(--sub);font-size:11.5px;font-weight:800;letter-spacing:-.02em;line-height:1.25;padding:4px 6px;word-break:keep-all}
+  .mail-kinds button.on{background:#1b1a17;border-color:#1b1a17;color:#fff}
+  .mail-sheet #mailSubject{font-weight:750}
+  .mail-sheet #mailBody{height:auto;min-height:150px;font-size:12px;line-height:1.6;font-weight:500;white-space:pre-wrap}
+  .sheet-info{margin:10px 0 0;display:grid}
+  .sheet-info .btn{justify-content:center}
+  .sheet-del{margin:10px 0 2px;text-align:center}
+  .sheet-del .linkbtn{font-size:11.5px;font-weight:750;color:var(--danger);text-decoration:underline;text-underline-offset:3px}
   .hsum-warn{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:750;color:var(--danger)}
   .hsum-warn i{width:5px;height:5px;border-radius:50%;background:var(--danger);font-style:normal}
 
@@ -2528,11 +2584,43 @@
         <button type="button" class="btn ghost" data-act="close-modal">취소</button>
         <button type="button" class="btn primary" id="siteSubmit" data-act="submit-site">현장 만들기</button>
       </div>
+      <!-- v38.2 — 공정표에서 현장 카드를 걷어낸 대신, 공통정보 복사·현장 삭제는 `현장정보`(수정) 창 안에 둔다. -->
+      <div class="sheet-info" id="siteInfoRow" hidden>
+        <button type="button" class="btn sm" data-act="copy-site-info">주소·비번 한 번에 복사</button>
+      </div>
+      <div class="sheet-del" id="siteDelRow" hidden>
+        <button type="button" class="linkbtn danger" data-act="ask-del-site">이 현장 삭제</button>
+      </div>
     </form>
   </div>
 </div>
 
 <div class="overlay" id="settingsOverlay" hidden></div>
+
+<!-- v38.3 — 이메일 보내기(공정표 요약 · 추가견적/입금 · 지출/손익 정산서). 서버 없이 mailto/복사만. -->
+<div class="overlay" id="mailOverlay" hidden>
+  <div class="sheet mail-sheet" role="dialog" aria-modal="true" aria-labelledby="mailTitle">
+    <div class="grab"></div>
+    <div class="set-head"><h2 id="mailTitle">이메일 보내기</h2>
+      <button type="button" class="addr-close" data-act="mail-close" aria-label="이메일 창 닫기">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button></div>
+    <div class="mail-kinds" id="mailKinds" role="group" aria-label="보낼 내용"></div>
+    <label class="field"><span>받는 사람 <em>선택</em></span>
+      <input id="mailTo" type="email" inputmode="email" autocomplete="email" placeholder="예: 세무사@example.com">
+    </label>
+    <label class="field"><span>제목 · 본문 미리보기</span>
+      <input id="mailSubject" type="text" readonly aria-label="메일 제목">
+      <textarea id="mailBody" readonly rows="9" aria-label="메일 본문"></textarea>
+    </label>
+    <div class="set-row">
+      <button type="button" class="btn sm" data-act="mail-copy">본문 복사</button>
+      <button type="button" class="btn sm primary" data-act="mail-go">메일 앱 열기</button>
+    </div>
+    <!-- 메일 앱은 숨은 링크를 눌러 연다(모바일 사파리·크롬에서 가장 확실). -->
+    <a id="mailLink" hidden aria-hidden="true" tabindex="-1"></a>
+  </div>
+</div>
 
 <div class="overlay" id="psOverlay" hidden>
   <div class="sheet ps-sheet" role="dialog" aria-modal="true" aria-labelledby="psTitle">
@@ -2942,7 +3030,7 @@
     quickDel: null, partnerTask: null, photoTask: null, taskDrag: null, suppressTaskClick: false, pdfBusy: false,
     partnerAsBusy: null,
     calMonth: null, calSel: null, calView: 'month', calSite: 'all', calZoom: false,
-    optOpen: false, menuOpen: false, allOpen: false, pv: null,
+    optOpen: false, menuOpen: false, allOpen: false, pv: null, mailKind: 'schedule',
     edCalMonth: null, edCalFor: null,
     inlineField: null, inlineDraft: null,
     sign: null,
@@ -3230,7 +3318,7 @@
     if (f.siteId && f.siteId !== state.currentId){ clearDraft(); return; }
     var site = currentSite();
     var changed = false;
-    if (state.canEdit && (f.tab === 'finance' || f.tab === 'agenda' || f.tab === 'schedule' || f.tab === 'home') && f.tab !== state.tab){ state.tab = f.tab; changed = true; }
+    if (state.canEdit && (f.tab === 'finance' || f.tab === 'agenda' || f.tab === 'schedule' || f.tab === 'home' || f.tab === 'company') && f.tab !== state.tab){ state.tab = f.tab; changed = true; }
     if (state.canEdit && f.subTab && f.subTab !== state.subTab){ state.subTab = f.subTab; changed = true; }
     if (!state.canEdit && f.clientTab && f.clientTab !== state.clientTab){ state.clientTab = f.clientTab; changed = true; }
     /* 되살릴 대상이 아직 있는지 확인한다 — 사라진 항목을 가리키면 폼이 영영 열린 채로 남는다. */
@@ -4612,7 +4700,9 @@
     bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 9.2a5.8 5.8 0 1 0-11.6 0c0 4.6-1.9 5.6-1.9 5.6h15.4s-1.9-1-1.9-5.6"/><path d="M10.4 18.4a1.8 1.8 0 0 0 3.2 0"/></svg>',
     spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.6 12.5 8.5 17.4 10 12.5 11.5 11 16.4 9.5 11.5 4.6 10 9.5 8.5z"/><path d="M17.6 15.2l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
     logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 4.4H6.6a2 2 0 0 0-2 2v11.2a2 2 0 0 0 2 2h6.8"/><path d="M15.8 8.4 19.4 12l-3.6 3.6"/><path d="M9.6 12h9.6"/></svg>',
+    sitecard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="5.2" width="18.4" height="13.6" rx="2.6"/><circle cx="8.4" cy="10.6" r="1.8"/><path d="M5.6 15.6c.5-1.5 1.5-2.3 2.8-2.3s2.3.8 2.8 2.3"/><path d="M14.4 9.8h3.8M14.4 13.4h3.8"/></svg>',
     gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.6"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.6" width="18" height="12.8" rx="2.4"/><path d="M3.6 7.2 12 13l8.4-5.8"/></svg>',
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
   };
 
@@ -4765,7 +4855,8 @@
     loginOverlay: 'close-login', installOverlay: 'close-install', shareOverlay: 'close-share',
     partnerOverlay: 'close-partner', photoOverlay: 'close-photos',
     zipOverlay: 'close-zip', delOverlay: 'cancel-del-site', signOverlay: 'sig-cancel',
-    lightbox: 'lb-close', docOverlay: 'doc-close', pvOverlay: 'pv-close'
+    lightbox: 'lb-close', docOverlay: 'doc-close', pvOverlay: 'pv-close',
+    mailOverlay: 'mail-close'
   };
   var modalStack = [];
   var modalBackSkip = 0, modalBackSkipAt = 0;
@@ -5016,7 +5107,8 @@
     var html = '';
     if (admin){
       var tab = state.tab === 'finance' ? 'finance'
-        : (state.tab === 'agenda' ? 'agenda' : (state.tab === 'home' ? 'home' : 'schedule'));
+        : (state.tab === 'agenda' ? 'agenda'
+          : (state.tab === 'home' ? 'home' : (state.tab === 'company' ? 'company' : 'schedule')));
       if (state.tab !== tab) state.tab = tab;
       /* v37.7 — 관리자 화면의 상단 2줄 탭은 화면에서 걷어냈다(위쪽 공간 확보).
          같은 전환은 우측 하단 `메뉴 · 공정표` 플로팅 버튼이 맡는다(renderMenuFab). */
@@ -5489,11 +5581,11 @@
   }
   function colsBarHTML(){
     var c = taskCols();
-    /* v37.7 — 이름만 바꿨다: 2열(카드 요약)=간편보기, 1열(사진 썸네일)=보기. 동작·기본값은 그대로.
-       (v37.9 — 1열 이름을 `기본보기`에서 `보기`로 줄여, 앞의 `보기` 머리글은 없앴다.) */
+    /* v37.7 — 2열(카드 요약)=간편보기, 1열(사진 썸네일)=보기 / v37.9 — `기본보기`→`보기`.
+       v38.2 — 버튼 순서를 `보기` · `간편보기`로(기본값은 그대로 간편보기=2열). */
     return '<div class="colbar" role="group" aria-label="공정 보기 방식">'
-      + '<button type="button" class="cbt' + (c === '2' ? ' on' : '') + '" data-act="task-cols" data-cols="2" aria-pressed="' + (c === '2' ? 'true' : 'false') + '">간편보기</button>'
       + '<button type="button" class="cbt' + (c === '1' ? ' on' : '') + '" data-act="task-cols" data-cols="1" aria-pressed="' + (c === '1' ? 'true' : 'false') + '">보기</button>'
+      + '<button type="button" class="cbt' + (c === '2' ? ' on' : '') + '" data-act="task-cols" data-cols="2" aria-pressed="' + (c === '2' ? 'true' : 'false') + '">간편보기</button>'
       + '</div>';
   }
 
@@ -6473,18 +6565,6 @@
     document.body.classList.remove('modal-open');
   }
 
-  /* 홈의 `AI 계약서 키` 타일 — 설정을 열고 AI 계약서 인식 칸으로 바로 내려간다. */
-  function openSettingsToAiKey(){
-    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
-    openSettings();
-    var box = document.getElementById('aiKeyBox');
-    var sec = box && box.closest ? box.closest('.set-sec') : null;
-    if (sec && sec.scrollIntoView){
-      try { sec.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(e){ sec.scrollIntoView(); }
-    }
-    var input = document.getElementById('aiKeyInput');
-    if (input && input.focus){ try { input.focus({ preventScroll: true }); } catch(e){ try { input.focus(); } catch(e2){} } }
-  }
 
   /* 인쇄 / PDF — 지금 보고 있는 화면을 그대로 인쇄한다(@media print).
      전체일정은 가로 A4로 넓게 편다. */
@@ -8392,7 +8472,41 @@
       + '</div>';
   }
 
-  function calDayHTML(dateStr, zoom){
+  /* v38.4 — 한 주 안에서 이어지는 공정은 가로 막대로 쭉 잇는다.
+     주 단위로 레인(층)을 먼저 정해 두면, 월~일 칸이 서로 다른 높이여도 같은 공정의 막대가 같은 층에 놓인다. */
+  var CAL_MAX_LANES = 3;
+  function calTaskKey(site, task){ return site.id + '|' + task.id; }
+  function calWeekLanes(weekStart, weekEnd){
+    var items = [], sites = calSites();
+    for (var i = 0; i < sites.length; i++){
+      var list = loadTasks(sites[i].id) || [];
+      for (var j = 0; j < list.length; j++){
+        var t = list[j] || {};
+        var a = t.start || t.end, b = t.end || t.start;
+        if (!a || !b) continue;
+        if (a > weekEnd || b < weekStart) continue;
+        items.push({ key: calTaskKey(sites[i], t), a: a, b: b, name: String(t.name || '') });
+      }
+    }
+    items.sort(function(x, y){
+      if (x.a !== y.a) return x.a < y.a ? -1 : 1;
+      if (x.name !== y.name) return x.name < y.name ? -1 : 1;
+      return x.key < y.key ? -1 : (x.key > y.key ? 1 : 0);
+    });
+    var laneEnds = [], lane = {};
+    for (var k = 0; k < items.length; k++){
+      var it = items[k], placed = -1;
+      for (var l = 0; l < laneEnds.length; l++){
+        if (laneEnds[l] < it.a){ placed = l; break; }
+      }
+      if (placed < 0){ placed = laneEnds.length; laneEnds.push(it.b); }
+      else laneEnds[placed] = it.b;
+      lane[it.key] = placed;
+    }
+    return { start: weekStart, end: weekEnd, lane: lane, lanes: Math.min(laneEnds.length, CAL_MAX_LANES) };
+  }
+
+  function calDayHTML(dateStr, zoom, ctx){
     var d = toDate(dateStr);
     if (!d) return '';
     var rows = calRows(dateStr);
@@ -8414,21 +8528,42 @@
       for (var zi = 0; zi < rows.length; zi++) evs += calZoomEvHTML(rows[zi]);
       body = '<span class="cz-evs">' + (rows.length ? evs : '<span class="cz-none">일정 없음</span>') + '</span>';
     } else {
-      var bars = '';
-      for (var bi = 0; bi < Math.min(4, sites.length); bi++){
-        bars += '<i class="' + calColorClass(sites[bi]) + '"></i>';
+      /* 주 단위 연속 막대 — 이 칸에 걸친 공정마다 레인 위치에 막대 한 조각을 놓는다.
+         주가 바뀌면(월요일 칸) 왼쪽이 둥글고, 금요일/주 끝에서 오른쪽이 둥글어진다. */
+      var oneSite2 = calOneSite();
+      var laneRows = [], hidden = 0;
+      if (ctx){
+        for (var ri = 0; ri < rows.length; ri++){
+          var rt = rows[ri].task, rs = rows[ri].site;
+          var key = calTaskKey(rs, rt);
+          var li2 = ctx.lane[key];
+          if (li2 == null || li2 >= CAL_MAX_LANES){ hidden++; continue; }
+          var ta = rt.start || rt.end, tb = rt.end || rt.start;
+          if (!ta || !tb){ hidden++; continue; }
+          var segA = ta > ctx.start ? ta : ctx.start;
+          var segB = tb < ctx.end ? tb : ctx.end;
+          laneRows.push({
+            lane: li2,
+            cls: calColorClass(rs),
+            st: segA === dateStr,
+            en: segB === dateStr,
+            label: oneSite2 ? String(rt.name || '') : (String(rt.name || '')),
+            title: rs.name + ' · ' + (rt.name || '')
+          });
+        }
+      } else {
+        hidden = rows.length;
       }
-      var labs = '';
-      var oneSite = calOneSite();
-      for (var li = 0; li < Math.min(2, rows.length); li++){
-        var liMemo = String(rows[li].task.memo || '').trim();
-        labs += '<span class="cal-lab ' + calColorClass(rows[li].site) + '"><i></i>'
-          + (oneSite ? '' : '<span class="cal-nm">' + esc(rows[li].site.name) + '</span>')
-          + '<span class="cal-tk">' + (oneSite ? '' : ' · ') + esc(rows[li].task.name) + '</span>'
-          + (liMemo ? '<span class="cal-memo">' + esc(liMemo) + '</span>' : '') + '</span>';
+      laneRows.sort(function(x, y){ return x.lane - y.lane; });
+      var lanesHTML = '';
+      for (var lr = 0; lr < laneRows.length; lr++){
+        var L = laneRows[lr];
+        lanesHTML += '<span class="cal-bar ' + L.cls + (L.st ? ' st' : '') + (L.en ? ' en' : '') + '"'
+          + ' style="grid-row:' + (L.lane + 1) + '" title="' + esc(L.title) + '">'
+          + (L.st ? '<b>' + esc(L.label) + '</b>' : '') + '</span>';
       }
-      if (rows.length > 2) labs += '<span class="cal-lab more">+' + (rows.length - 2) + '건</span>';
-      body = '<span class="cal-bars">' + bars + '</span><span class="cal-labs">' + labs + '</span>';
+      var moreHTML = hidden > 0 ? '<span class="cal-more">+' + hidden + '</span>' : '';
+      body = lanesHTML || moreHTML ? '<span class="cal-lanes"' + (ctx && ctx.lanes ? ' style="grid-template-rows:repeat(' + ctx.lanes + ',auto)"' : '') + '>' + lanesHTML + moreHTML + '</span>' : '';
     }
 
     var inner = '<span class="dn">' + d.getDate() + '</span>'
@@ -8455,10 +8590,16 @@
     for (var w = 0; w < 7; w++){
       html += '<span class="cal-w' + (w === 0 ? ' sun' : (w === 6 ? ' sat' : '')) + '">' + CAL_WD[w] + '</span>';
     }
+    var weekCtx = null;
     for (var i = 0; i < total; i++){
       var n = i - lead + 1;
+      if (i % 7 === 0){
+        var wStart = fmtDate(new Date(y, m, n));
+        var wEnd = fmtDate(new Date(y, m, n + 6));
+        weekCtx = zoom ? null : calWeekLanes(wStart, wEnd);
+      }
       html += (n >= 1 && n <= days)
-        ? calDayHTML(fmtDate(new Date(y, m, n)), zoom)
+        ? calDayHTML(fmtDate(new Date(y, m, n)), zoom, weekCtx)
         : '<span class="cal-d out" aria-hidden="true"></span>';
     }
     return html + '</div>';
@@ -8608,7 +8749,7 @@
       : '<p class="dl-empty">이 날은 잡힌 공정이 없어요</p>';
 
     var agendaHtml = '<section class="agenda' + (zoom ? ' zoomed' : '') + (calOneSite() ? ' one-site' : '') + '">'
-      + '<div class="ag-head"><div><h2>전체일정</h2><p>'
+      + '<div class="ag-head"><div><h2>' + (oneSite ? '현장일정' : '전체일정') + '</h2><p>'
       +   (state.sites.length
           ? (oneSite ? esc(oneSite.name) + ' · ' : '') + '현장 ' + calSites().length + '곳 · ' + (anchor.getMonth() + 1) + '월 공정 ' + month.n + '개 · ' + scopeText
           : '아직 등록된 현장이 없어요')
@@ -8713,12 +8854,29 @@
     var attrs = ' data-act="' + t.act + '"'
       + (t.sub ? ' data-sub="' + t.sub + '"' : '')
       + (t.tab ? ' data-tab="' + t.tab + '"' : '')
+      + (t.scope ? ' data-scope="' + t.scope + '"' : '')
       + (t.tile ? ' data-tile="' + t.tile + '"' : '')
       + (off ? ' disabled aria-disabled="true"' : '');
     var badge = (t.badge && t.badge > 0) ? '<span class="hn">' + (t.badge > 99 ? '99+' : t.badge) + '</span>' : '';
     return '<button type="button" class="' + cls + '"' + attrs + '>'
       + '<span class="hb" aria-hidden="true">' + (UI_ICON[t.icon] || '') + badge + '</span>'
       + '<span class="hl">' + esc(t.label) + '</span></button>';
+  }
+
+  /* 공정표 탭 맨 위 — 현장 카드 대신 진행률만 한 줄(현장명·D-day·공통정보는 홈과 `현장정보`에). */
+  function schedHeadHTML(site, st){
+    return '<section class="schedhead">'
+      + '<div class="sh-top">'
+      +   '<div><span class="sh-k">전체 진행률</span><b class="sh-v">' + st.pct + '<i>%</i></b></div>'
+      +   '<div class="sh-facts">'
+      +     '<span><em>완료</em><b>' + st.done + '/' + st.total + '</b></span>'
+      +     '<span><em>오늘</em><b>' + st.todayCount + '</b></span>'
+      +     (st.late ? '<span class="late"><em>지연</em><b>' + st.late + '</b></span>' : '')
+      +   '</div>'
+      + '</div>'
+      + '<div class="sh-bar"><span style="width:' + st.pct + '%"></span></div>'
+      + (st.late ? '<p class="sh-warn">지연된 공정 ' + st.late + '개 — 날짜를 다시 잡아 주세요</p>' : '')
+      + '</section>';
   }
 
   function homeSummaryHTML(site){
@@ -8761,12 +8919,17 @@
     if (stg && stg.limit > 0){
       var mb = stg.bytes / (1024 * 1024);
       var used = Math.round((stg.bytes / stg.limit) * 1000) / 10;
-      usage = '<span class="' + (used >= 90 ? 'hot' : '') + '">저장소 ' + mb.toFixed(1) + ' MB / 250 MB · ' + used + '%</span>';
+      usage = '<span class="usage ' + (used >= 90 ? 'hot' : (used >= 75 ? 'warn' : '')) + '">저장소 '
+        + mb.toFixed(1) + ' MB / 250 MB · ' + used + '%</span>';
     }
     html += '<div class="hsum-foot">'
       +   '<span>사진 ' + n.photos + '</span><span>계약서 ' + n.contracts + '</span><span>지시서 ' + n.workOrders + '</span>'
       +   usage
-      + '</div>'
+      + '</div>';
+    if (stg && stg.limit > 0 && (stg.bytes / stg.limit) >= 0.75){
+      var pctNow = Math.round((stg.bytes / stg.limit) * 1000) / 10;
+      html += '<p class="hsum-warn"><i></i>저장 공간이 ' + pctNow + '% 찼어요 — 완료된 현장은 ZIP 백업 후 삭제를 권장합니다</p>';
+    }
       + '</div>';
     return html;
   }
@@ -8779,28 +8942,32 @@
     var groups = [
       { title: '공정 · 현장', items: [
         { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks' },
-        { label: '전체일정', icon: 'calendar', act: 'tab', tab: 'agenda' },
+        { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true },
         { label: '공정 추가', icon: 'taskadd', act: 'add-task', site: true },
-        { label: '하자접수', icon: 'tool', act: 'subtab', sub: 'as', badge: badges.asOpen, site: true }
+        { label: '하자접수', icon: 'tool', act: 'subtab', sub: 'as', badge: badges.asOpen, site: true },
+        { label: '현장정보', icon: 'sitecard', act: 'edit-site', site: true }
       ] },
       { title: '발송 · 공유', items: [
         { label: '고객발송', icon: 'send', act: 'share-site', site: true },
         { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true }
       ] },
       { title: '계약 · 정산', items: [
-        { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true },
-        { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance' },
         { label: '계약서', icon: 'contract', act: 'subtab', sub: 'contract', site: true },
-        { label: '추가견적', icon: 'fileplus', act: 'subtab', sub: 'changes', badge: badges.chgWait, site: true }
+        { label: '추가견적', icon: 'fileplus', act: 'subtab', sub: 'changes', badge: badges.chgWait, site: true },
+        { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true },
+        { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance' }
+      ] },
+      { title: '회사 관리', items: [
+        { label: '사업 전체 손익', icon: 'chart', act: 'tab', tab: 'company' },
+        { label: '전체일정', icon: 'calendar', act: 'home-agenda', scope: 'all' }
       ] },
       { title: '출력 · 문서', items: [
         { label: 'PDF 저장', icon: 'pdf', act: 'pdf-save' },
-        { label: '인쇄', icon: 'print', act: 'print' }
+        { label: '인쇄', icon: 'print', act: 'print' },
+        { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true }
       ] },
       { title: '시스템 · 보안', items: [
         { label: '푸시 알람', icon: 'bell', act: 'push-toggle', tile: 'push', on: pushOn },
-        { label: 'AI 계약서 키', icon: 'spark', act: 'settings-ai' },
-        { label: '전체 로그아웃', icon: 'logout', act: 'revoke-tokens' },
         { label: '상세 설정', icon: 'gear', act: 'settings-open' }
       ] }
     ];
@@ -8849,7 +9016,13 @@
       return;
     }
 
-    /* 손익정산 탭 — 관리자 전용 화면 */
+    /* 회사 관리 — 사업 전체 손익 (관리자 전용, v38.2) */
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'company'){
+      renderCompanyView(view);
+      return;
+    }
+
+    /* 손익정산 탭 — 현장별 손익 (관리자 전용 화면) */
     if (!PARTNER_MODE && state.canEdit && state.tab === 'finance'){
       renderFinanceView(view);
       return;
@@ -8953,9 +9126,12 @@
         + '<div class="ht-list">' + htBody + '</div></div>';
     }
 
+    /* v38.2 — 관리자 `공정표` 탭은 공정표만 보이게 한다(큰 현장 카드·공통정보 바는 홈/현장정보로).
+       고객·시공자 화면은 예전 정보 노출 그대로. */
+    var leanSchedule = !!isAdmin && sub === 'tasks' && !CLIENT_MODE && !PARTNER_MODE;
+
     /* 시공자 화면 — 현장에 도착해 제일 먼저 누르는 담당자 전화 버튼을 맨 위에 크게 하나 둔다. */
-    var html = (PARTNER_MODE ? partnerCallHTML(site) : '')
-      + '<section class="head hero">'
+    var heroHTML = '<section class="head hero">'
       + '<div class="head-top">'
       +   '<div class="hero-eyebrow">' + heroEyebrow + '</div>'
       +   '<div class="hero-top">'
@@ -8994,8 +9170,13 @@
       +   (site.sample && state.canEdit ? '<p class="hint">예시 현장이에요. 공정을 눌러 완료 표시를 해 보고, 필요 없으면 삭제하고 새 현장을 만들어 보세요.</p>' : '')
       +   (state.canEdit ? storageHTML(site) : '')
       + '</div>'
-      + '</section>'
-      + (isAdmin && sub === 'tasks' ? siteInfoHTML(site) : '');
+      + '</section>';
+
+    /* v38.2 — 관리자 `공정표` 탭은 공정표만(현장 카드·공통정보 바 없이 진행률 한 줄). */
+    var html = (PARTNER_MODE ? partnerCallHTML(site) : '')
+      + (leanSchedule ? '' : heroHTML)
+      + (leanSchedule ? schedHeadHTML(site, st) : '')
+      + (isAdmin && sub === 'tasks' && !leanSchedule ? siteInfoHTML(site) : '');
 
     if (site.locked){
       html += '<section class="head" style="margin-top:14px;text-align:center;padding:28px 18px">'
@@ -12261,6 +12442,259 @@
     return html + '</section>';
   }
 
+  /* 현장 입금 예정(미수금) — 아직 입금 체크가 안 된 금액. */
+  function unpaidOf(site){
+    var rows = payRows(sitePayments(site));
+    var due = 0, paid = 0;
+    for (var i = 0; i < rows.length; i++){
+      var a = Number(rows[i].item && rows[i].item.amount) || 0;
+      if (rows[i].item && rows[i].item.paid) paid += a; else due += a;
+    }
+    return { due: due, paid: paid, total: due + paid };
+  }
+  function unpaidTotals(){
+    var t = { due: 0, paid: 0, total: 0, sites: 0, dueSites: 0 };
+    for (var i = 0; i < state.sites.length; i++){
+      var u = unpaidOf(state.sites[i]);
+      t.due += u.due; t.paid += u.paid; t.total += u.total;
+      t.sites++;
+      if (u.due > 0) t.dueSites++;
+    }
+    return t;
+  }
+
+  /* ================= 이메일 보내기 (v38.3) =================
+     서버·유료 API 없이, 고른 내용을 제목·본문으로 만들어 `mailto:`(지메일·네이버메일 등 기기 메일 앱)로
+     열거나 클립보드로 복사한다. 세무사·회계에 그대로 넘길 수 있는 3가지 문서를 만든다. */
+  var MAIL_KINDS = [
+    { key: 'schedule', label: '공정표 요약' },
+    { key: 'money', label: '추가견적 · 입금' },
+    { key: 'finance', label: '지출 · 손익 정산서' }
+  ];
+  function mailKind(){
+    return (state.mailKind === 'money' || state.mailKind === 'finance') ? state.mailKind : 'schedule';
+  }
+  function mailKindLabel(kind){
+    for (var i = 0; i < MAIL_KINDS.length; i++) if (MAIL_KINDS[i].key === kind) return MAIL_KINDS[i].label;
+    return MAIL_KINDS[0].label;
+  }
+  function mailSubjectText(site, kind){
+    var base = site ? site.name : '하우즈';
+    if (kind === 'money') return '[하우즈] ' + base + ' 추가견적 · 입금 내역';
+    if (kind === 'finance') return '[하우즈] ' + base + ' 지출 · 손익 정산서';
+    return '[하우즈] ' + base + ' 공정표 요약';
+  }
+  function mailScheduleBody(site, tasks, st){
+    var L = [];
+    L.push('[현장 공정표]');
+    L.push('현장: ' + (site.name || ''));
+    L.push('평형: ' + [site.pyeong, site.unit || site.viewPin].filter(Boolean).join(' · '));
+    L.push('기간: ' + periodText(site));
+    L.push('진행: ' + st.pct + '% (완료 ' + st.done + '/' + st.total + (st.late ? ' · 지연 ' + st.late : '') + ')');
+    L.push('');
+    if (!tasks.length) L.push('등록된 공정이 없습니다.');
+    for (var i = 0; i < tasks.length; i++){
+      var t = tasks[i], stt = taskStatus(t);
+      L.push((i + 1) + '. ' + t.name + '  ' + (t.start || t.end ? fmtShort(t.start) + ' – ' + fmtShort(t.end) : '기간 미정') + '  [' + stt.label + ']');
+      var memo = String(t.memo || '').trim();
+      if (memo) L.push('   · ' + memo);
+      var who = [t.workerName, t.workerPhone].filter(Boolean).join(' ');
+      if (who) L.push('   · 담당: ' + who);
+    }
+    L.push('');
+    L.push('— 하우즈 ' + (todayStr().replace(/-/g, '.')) + ' 기준');
+    return L.join('\n');
+  }
+  function mailMoneyBody(site){
+    var L = [];
+    var rows = payRows(sitePayments(site));
+    var chgs = changesOf(site);
+    var f = financeOf(site);
+    L.push('[추가견적 · 입금 내역]');
+    L.push('현장: ' + (site.name || ''));
+    L.push('기간: ' + periodText(site));
+    L.push('계약(기본 매출): ' + moneyText(f.baseRevenue) + '원');
+    L.push('');
+    L.push('[입금 일정]');
+    if (!rows.length) L.push('- 등록된 입금 일정이 없습니다.');
+    var payTotal = 0, paidTotal = 0;
+    for (var i = 0; i < rows.length; i++){
+      var it = rows[i].item || {};
+      var amt = Number(it.amount) || 0;
+      payTotal += amt;
+      if (it.paid) paidTotal += amt;
+      L.push('- ' + rows[i].label + ': ' + moneyText(amt) + '원' + (it.date ? ' · ' + it.date : '') + (it.paid ? ' · 입금 완료' : ' · 입금 예정'));
+      if (it.memo) L.push('   · ' + it.memo);
+    }
+    L.push('  합계 ' + moneyText(payTotal) + '원 · 입금 완료 ' + moneyText(paidTotal) + '원 · 미수 ' + moneyText(payTotal - paidTotal) + '원');
+    L.push('');
+    L.push('[추가견적]');
+    if (!chgs.length) L.push('- 등록된 추가견적이 없습니다.');
+    var appr = 0, pend = 0;
+    for (var j = 0; j < chgs.length; j++){
+      var c = chgs[j];
+      var amt2 = Number(c.amount) || 0;
+      if (c.approved) appr += amt2; else pend += amt2;
+      L.push('- ' + (c.title || c.name || '추가공사') + ': ' + moneyText(amt2) + '원 · ' + (c.approved ? '합의 완료' : '합의 대기'));
+      if (c.detail) L.push('   · ' + String(c.detail).replace(/\n/g, ' '));
+    }
+    L.push('  합의 완료 ' + moneyText(appr) + '원 · 대기 ' + moneyText(pend) + '원');
+    L.push('');
+    L.push('총 매출(계약 + 합의된 추가) = ' + moneyText(f.revenue) + '원');
+    L.push('— 하우즈 ' + (todayStr().replace(/-/g, '.')) + ' 기준');
+    return L.join('\n');
+  }
+  function mailFinanceBody(site){
+    var f = financeOf(site);
+    var L = [];
+    L.push('[지출 · 손익 정산서]');
+    L.push('현장: ' + (site.name || ''));
+    L.push('기간: ' + periodText(site));
+    L.push('매출: ' + moneyText(f.revenue) + '원 (기본 ' + moneyText(f.baseRevenue) + '원 + 합의 추가 ' + moneyText(f.changeTotal) + '원)');
+    L.push('');
+    L.push('[지출 내역]');
+    if (!f.expenses.length) L.push('- 기록된 지출이 없습니다.');
+    for (var i = 0; i < f.expenses.length; i++){
+      var e = f.expenses[i] || {};
+      var proof = PROOF_LABEL[e.proofType] || '기타';
+      var bits = ['공급가 ' + moneyText(Number(e.supplyAmount) || 0)];
+      if (Number(e.taxAmount)) bits.push('부가세 ' + moneyText(Number(e.taxAmount)));
+      if (Number(e.withholdingTax)) bits.push('원천세 ' + moneyText(Number(e.withholdingTax)));
+      bits.push('실지출 ' + moneyText(Number(e.netPaid) || 0));
+      L.push((i + 1) + '. ' + (e.date || '') + ' · ' + (e.category || '지출') + (e.vendor ? ' / ' + e.vendor : '') + ' · ' + proof);
+      L.push('   ' + bits.join(' · ') + '원');
+      if (e.memo) L.push('   · ' + String(e.memo).replace(/\n/g, ' '));
+    }
+    L.push('');
+    L.push('[합계]');
+    L.push('지출 합계(세전): ' + moneyText(f.spend) + '원');
+    L.push('부가세 매입: ' + moneyText(f.vat) + '원 · 원천세 납부: ' + moneyText(f.withholdingTax) + '원');
+    L.push('부가세 포함 실지출: ' + moneyText(f.netPaid) + '원');
+    L.push('순수익: ' + moneyText(f.profit) + '원 (마진 ' + pctText(f.margin) + ')');
+    L.push('');
+    L.push('— 하우즈 ' + (todayStr().replace(/-/g, '.')) + ' 기준');
+    return L.join('\n');
+  }
+  function mailBodyText(site, kind){
+    if (!site) return '';
+    var tasks = loadTasks(site.id) || [];
+    if (kind === 'money') return mailMoneyBody(site);
+    if (kind === 'finance') return mailFinanceBody(site);
+    return mailScheduleBody(site, tasks, stats(site, tasks));
+  }
+  function mailtoUrl(to, subject, body){
+    var b = String(body || '');
+    if (b.length > 1800) b = b.slice(0, 1800) + '\n… (이하 생략 · 앱에서 전체를 복사해 붙여넣으세요)';
+    return 'mailto:' + String(to || '').trim()
+      + '?subject=' + encodeURIComponent(subject || '')
+      + '&body=' + encodeURIComponent(b);
+  }
+  function renderMailSheet(){
+    var site = currentSite();
+    var kind = mailKind();
+    var kinds = document.getElementById('mailKinds');
+    if (kinds){
+      kinds.innerHTML = MAIL_KINDS.map(function(k){
+        return '<button type="button" class="' + (k.key === kind ? 'on' : '') + '" data-act="mail-kind" data-kind="' + k.key + '"'
+          + ' aria-pressed="' + (k.key === kind ? 'true' : 'false') + '">' + esc(k.label) + '</button>';
+      }).join('');
+    }
+    var subj = document.getElementById('mailSubject');
+    var body = document.getElementById('mailBody');
+    if (subj) subj.value = site ? mailSubjectText(site, kind) : '';
+    if (body) body.value = site ? mailBodyText(site, kind) : '';
+  }
+  function openMailSheet(){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+    if (!currentSite()){ toast('현장을 먼저 골라 주세요'); return; }
+    renderMailSheet();
+    var ov = document.getElementById('mailOverlay');
+    if (ov){ ov.hidden = false; document.body.classList.add('modal-open'); }
+  }
+  function closeMailSheet(){
+    var ov = document.getElementById('mailOverlay');
+    if (!ov) return;
+    ov.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+  async function copyMailBody(){
+    var body = document.getElementById('mailBody');
+    if (!body || !body.value){ toast('복사할 내용이 없어요'); return; }
+    var ok = await copyText(body.value);
+    toast(ok ? '메일 본문을 복사했어요 · 메일 앱에 붙여넣으세요' : '복사가 안 되면 본문을 길게 눌러 복사해 주세요');
+  }
+  function openMailApp(){
+    var site = currentSite();
+    if (!site) return;
+    var kind = mailKind();
+    var to = (document.getElementById('mailTo') || {}).value || '';
+    var url = mailtoUrl(to, mailSubjectText(site, kind), mailBodyText(site, kind));
+    var link = document.getElementById('mailLink');
+    if (link){
+      link.href = url;
+      try { link.click(); } catch(e){}
+    } else {
+      try { window.location.href = url; } catch(e){}
+    }
+    toast('메일 앱을 엽니다 · 앱이 없으면 [본문 복사]로 붙여넣어 주세요', null, 4200);
+  }
+
+  /* ===== 사업 전체 손익 (회사 관리) =====
+     모든 현장 합산 매출·지출·순수익 + 미수금 + 현장별 비교. `손익정산` 탭은 현장별만 본다. */
+  function renderCompanyView(view){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE){
+      view.innerHTML = '<div class="empty"><h2>관리자만 볼 수 있어요</h2></div>';
+      return;
+    }
+    var t = financeTotals();
+    var u = unpaidTotals();
+    var rows = state.sites.map(function(s){
+      var f = financeOf(s), un = unpaidOf(s);
+      return { site: s, f: f, u: un };
+    }).sort(function(a, b){ return b.f.profit - a.f.profit; });
+    var listHTML = rows.length
+      ? rows.map(function(r){
+          return '<button type="button" class="bizrow2" data-act="open-site" data-id="' + esc(r.site.id) + '">'
+            + '<span class="bz-n">' + esc(r.site.name) + '</span>'
+            + '<span class="bz-m">매출 ' + moneyText(r.f.revenue) + ' · 지출 ' + moneyText(r.f.spend)
+            +   (r.u.due ? ' · 미수 ' + moneyText(r.u.due) : '') + '</span>'
+            + '<span class="bz-v ' + (r.f.profit >= 0 ? 'profit' : 'loss') + '">' + (r.f.profit >= 0 ? '+' : '-') + moneyText(Math.abs(r.f.profit)) + '원</span>'
+            + '<span class="bz-p">' + pctText(r.f.margin) + '</span>'
+            + '</button>';
+        }).join('')
+      : '<p class="fin-empty">아직 등록된 현장이 없어요.</p>';
+
+    var html = '<div class="companyhead">'
+      + '<h2>사업 전체 손익</h2>'
+      + '<p>모든 현장 합산 · 회사 관리</p>'
+      + '</div>'
+      + '<section class="fincard">'
+      +   '<div class="fin-head"><b>사업 전체 손익</b><span class="tag">관리자 전용</span>'
+      +     '<span class="ac-status">' + state.sites.length + '개 현장 · 지출 ' + t.count + '건</span></div>'
+      +   '<div class="fin-grid">'
+      +     fstatHTML('rev', '총 매출', moneyText(t.revenue) + '<i>원</i>')
+      +     fstatHTML('', '총 지출 (세전)', moneyText(t.spend) + '<i>원</i>')
+      +     fstatHTML(t.profit >= 0 ? 'profit' : 'loss', '총 순이익', moneyText(t.profit) + '<i>원</i>')
+      +     fstatHTML(t.margin >= 0 ? 'profit' : 'loss', '평균 마진율', pctText(t.margin))
+      +   '</div>'
+      +   '<div class="fin-grid two" style="margin-top:8px">'
+      +     fstatHTML('', '미수금 (입금 예정)', moneyText(u.due) + '<i>원</i>', u.dueSites + '개 현장')
+      +     fstatHTML('rev', '입금 완료', moneyText(u.paid) + '<i>원</i>')
+      +   '</div>'
+      +   '<p class="fin-note">매출 = 계약(또는 입금 합계) <b>' + moneyText(t.baseRevenue) + '원</b> + 서명 완료 추가공사 <b>'
+      +     moneyText(t.changeTotal) + '원</b>(' + t.changeCount + '건)'
+      +     (t.changePendingCount ? ' · 서명 대기 <b>' + t.changePendingCount + '건 ' + moneyText(t.changePendingTotal) + '원</b>은 예상에만 반영' : '')
+      +     '<br>지출은 세전 <b>' + moneyText(t.spend) + '원</b> 기준 — 부가세 매입 <b>' + moneyText(t.vat) + '원</b> · '
+      +     '원천세 <b>' + moneyText(t.withholdingTax) + '원</b> · 부가세 포함 실지출 <b>' + moneyText(t.netPaid) + '원</b></p>'
+      +   targetHTML(t.revenue, t.spend)
+      + '</section>'
+      + '<section class="fincard"><div class="fin-head"><b>현장별 비교</b>'
+      +   '<span class="ac-note">누르면 그 현장 손익정산으로</span></div>'
+      +   '<div class="bizlist">' + listHTML + '</div>'
+      + '</section>';
+    paintView(view, html);
+  }
+
   function renderFinanceView(view){
     var site = currentSite();
     var t = financeTotals();
@@ -12371,9 +12805,7 @@
         + '</section>';
     }
 
-    /* v37.5 — 탭 맨 아래에 사업 전체 요약(관리자만). 단일 현장 상세를 다 본 뒤 한눈에. */
-    html += businessSummaryHTML();
-
+    /* v38.2 — 사업 전체 손익은 `회사 관리 → 사업 전체 손익`으로 옮겼다(이 탭은 현장별 손익만). */
     paintView(view, html);
 
     if (state.finFocus){
@@ -13091,6 +13523,10 @@
     }
     document.getElementById('sheetTitle').textContent = site ? '현장 수정' : '새 현장';
     document.getElementById('siteSubmit').textContent = site ? '저장' : '현장 만들기';
+    var delRow = document.getElementById('siteDelRow');
+    if (delRow) delRow.hidden = !site;
+    var infoRow = document.getElementById('siteInfoRow');
+    if (infoRow) infoRow.hidden = !site;
     document.getElementById('overlay').hidden = false;
     document.body.classList.add('modal-open');
     setTimeout(function(){ form.elements.name.focus(); }, 60);
@@ -14610,15 +15046,24 @@
       case 'tabbar':
         navTabBar(el.getAttribute('data-nav') || 'home');
         break;
+      /* 홈의 `현장일정`(이 현장만) · `전체일정`(모든 현장) — 같은 달력, 보는 범위만 다르다. */
+      case 'home-agenda': {
+        if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) break;
+        var scope = el.getAttribute('data-scope') === 'all' ? 'all' : 'site';
+        state.tab = 'agenda';
+        state.calSite = scope === 'all' ? 'all' : (state.currentId || 'all');
+        state.calZoom = false;
+        state.calMonth = null;
+        render();
+        window.scrollTo({ top: 0 });
+        break;
+      }
       case 'all-close':
         closeAllSheet();
         break;
-      case 'settings-ai':
-        openSettingsToAiKey();
-        break;
       case 'tab': {
         var wantTab = el.getAttribute('data-tab');
-        var nextTab = (wantTab === 'finance' || wantTab === 'agenda' || wantTab === 'home') ? wantTab : 'schedule';
+        var nextTab = (wantTab === 'finance' || wantTab === 'agenda' || wantTab === 'home' || wantTab === 'company') ? wantTab : 'schedule';
         if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) nextTab = 'schedule';
         var backToTasks = nextTab === 'schedule' && normSubTab(state.subTab) !== 'tasks';
         if (state.tab !== nextTab || backToTasks){
@@ -14706,6 +15151,22 @@
         break;
       case 'settings-close':
         closeSettings();
+        break;
+      case 'mail-open':
+        openMailSheet();
+        break;
+      case 'mail-close':
+        closeMailSheet();
+        break;
+      case 'mail-kind':
+        state.mailKind = el.getAttribute('data-kind') || 'schedule';
+        renderMailSheet();
+        break;
+      case 'mail-copy':
+        copyMailBody();
+        break;
+      case 'mail-go':
+        openMailApp();
         break;
       case 'print':
         closeOptFab();
@@ -14943,17 +15404,22 @@
       case 'submit-site': submitSite(document.getElementById('siteForm')); break;
       case 'open-site':
         if (id){
-          /* 전체일정에서 현장을 고르면 그 현장의 공정표로 넘어간다. */
+          /* 전체일정에서 현장을 고르면 그 현장의 공정표로, 회사 관리에서는 그 현장 손익정산으로. */
           if (state.tab === 'agenda') state.tab = 'schedule';
+          else if (state.tab === 'company') state.tab = 'finance';
           selectSite(id);
         }
         break;
       case 'edit-site': openSiteModal(currentSite()); break;
-      case 'ask-del-site':
+      case 'ask-del-site': {
         state.editingTask = null;
         state.confirmDeleteTask = null;
+        /* `현장정보`(수정) 창에서 눌렀으면 그 창을 닫고 삭제 확인만 띄운다. */
+        var siteOv = document.getElementById('overlay');
+        if (siteOv && !siteOv.hidden) closeModal();
         openDelSite();
         break;
+      }
       case 'cancel-del-site': closeDelSite(); break;
       case 'confirm-del-site': deleteSite(); break;
       case 'zip-backup':
