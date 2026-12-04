@@ -1,4 +1,4 @@
-/* 현장공정표 PWA service worker (network-first, API untouched) — v37.7
+/* 현장공정표 PWA service worker (network-first, API untouched) — v37.9
  *
  * v35 규칙을 그대로 지킨다: 이 워커는 새 버전이 잡혀도 페이지를 자동으로 새로고침(reload)하지 않는다.
  * 새 워커가 바로 활성화(skipWaiting·clients.claim)되더라도 열려 있는 화면은 그대로 두고,
@@ -10,9 +10,12 @@
  * v37.6: 계약서 AI 모델 교체(gemini-3.8-flash · 죽은 모델이면 자동 탐색).
  * v37.7: 모든 창에 뒤로가기·아래로 당겨 닫기, 관리자 상단 2줄 탭을 우측 하단 메뉴로 이동,
  *   보기 이름(기본보기·간편보기), 공정 날짜 범위 달력, 가로 회전 레이아웃.
+ * v37.9: 메뉴 팝업의 소제목·구분선 제거(한 목록), 플로팅 두 버튼 색·글자 통일(검정),
+ *   본문의 중복 `인쇄`·`PDF`·`설정` 제거(추가옵션 안 항목만), `설정`을 추가옵션 맨 아래로,
+ *   보기 이름(보기·간편보기), `고객발송`·`시공자발송`을 메뉴로 이동, 알람 버튼 `알람꺼짐`·`알람켜짐`.
  *   화면 캐시만 올리는 변경이다(서버 API·데이터는 그대로).
  */
-const CACHE = 'hhauz-schedule-v37.7';
+const CACHE = 'hhauz-schedule-v37.9';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
