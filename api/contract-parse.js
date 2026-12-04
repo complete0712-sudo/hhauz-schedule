@@ -28,6 +28,8 @@ const KEY_SET_AT = 'hhauz:gemini:setAt';
 const KEY_RE = /^[A-Za-z0-9_\-.]{20,120}$/;
 const RATE_MAX = 20;
 const RATE_WINDOW_S = 600;
+/* 인스턴스가 살아 있는 동안 마지막으로 성공한 모델 — 다음 요청은 그 모델부터 부른다. */
+let lastGoodModel = '';
 
 function send(res, status, body) {
   res.statusCode = status;
@@ -310,7 +312,22 @@ async function parseFiles(files, body) {
   const text = (pdfText + (typedText ? (pdfText ? '\n\n' : '') + typedText : '')).trim();
 
   if (keyInfo.key) {
-    const models = [geminiModel(), fallbackModel()].filter((m, i, arr) => m && arr.indexOf(m) === i);
+    /* v37.6 — 2026-12 실측: gemini-3.8-flash 는 수요 폭주로 503·무응답이 잦고,
+       gemini-2.5-flash 는 신규 사용자에게 404(종료)다. 그래서 짧게 두드려 보고
+       빠르게 다음 모델로 넘어간다. 한 번 성공한 모델은 이 인스턴스가 기억해 먼저 쓴다. */
+    const chain = [
+      { model: lastGoodModel, cap: 20000 },
+      { model: geminiModel(), cap: 8000 },
+      { model: 'gemini-3.6-flash', cap: 16000 },
+      { model: 'gemini-3.5-flash-lite', cap: 12000 },
+      { model: fallbackModel(), cap: 8000 }
+    ];
+    const models = [];
+    for (const step of chain) {
+      if (step.model && models.filter((m) => m.model === step.model).length === 0) {
+        models.push({ model: step.model, cap: step.cap });
+      }
+    }
     const tried = [];
     const attempts = [];
     let lastErr = '';
@@ -328,22 +345,21 @@ async function parseFiles(files, body) {
       return r;
     };
 
-    for (let i = 0; i < models.length; i++) {
-      const model = models[i];
-      const cap = i === 0 ? 30000 : 20000;
-      const left = budgetFor(deadline, cap, 900);
+    for (const step of models) {
+      const model = step.model;
+      const left = budgetFor(deadline, step.cap, 900);
       if (left < 1200) { if (!lastErr) lastErr = '시간이 모자라 AI 호출을 건너뛰었어요'; break; }
       tried.push(model);
       const tCall = Date.now();
       const got = await callGemini(model, keyInfo.key, files, left);
       attempts.push({ model, status: got.status || 0, ms: Date.now() - tCall, error: String(got.error || '').slice(0, 120) });
-      if (got.ok) { result = readWith(got, model); break; }
+      if (got.ok) { result = readWith(got, model); lastGoodModel = model; break; }
       lastErr = got.error;
       /* 키가 잘못된 경우(400·401·403)는 다른 모델로 재시도해도 같다 */
       if (got.status === 400 || got.status === 401 || got.status === 403) { keyBad = true; break; }
     }
 
-    /* 둘 다 404·종료·시간 초과로 실패하면 모델 목록을 1회 받아 살아 있는 flash 로 한 번 더. */
+    /* 위 모델이 모두 404·종료·시간 초과면 모델 목록을 1회 받아 살아 있는 flash 로 한 번 더. */
     if (!result && !keyBad && budgetFor(deadline, 99999, 900) > 5000) {
       const list = await listModels(keyInfo.key, Math.min(3000, budgetFor(deadline, 99999, 4000)));
       const picks = pickFlashModels(list, tried, 2);
@@ -354,7 +370,7 @@ async function parseFiles(files, body) {
         const tCall = Date.now();
         const got = await callGemini(model, keyInfo.key, files, left);
         attempts.push({ model, status: got.status || 0, ms: Date.now() - tCall, error: String(got.error || '').slice(0, 120), discovered: true });
-        if (got.ok) { result = readWith(got, model); result.discovered = true; break; }
+        if (got.ok) { result = readWith(got, model); lastGoodModel = model; result.discovered = true; break; }
         lastErr = got.error;
       }
     }
@@ -518,3 +534,6 @@ export default async function handler(req, res) {
 
 /* 테스트가 결과 모양을 확인할 수 있게 내보낸다(서버 동작에는 영향 없음). */
 export { assemble };
+
+/* 테스트용 — 마지막 성공 모델 기억을 지운다. */
+export function __resetModelMemory() { lastGoodModel = ''; }
