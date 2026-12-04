@@ -1109,6 +1109,89 @@
   .fin-total{font-size:11.5px;color:var(--sub)}
   .fin-total b{font-weight:800;color:var(--ink)}
 
+  /* ---------- v37.5 모바일 공정 보기 2열 / 1열 ---------- */
+  .colbar{display:flex;align-items:center;gap:6px;margin:0 2px 9px}
+  .colbar .cb-l{font-size:11px;font-weight:750;color:var(--faint);margin-right:1px}
+  .colbar .cbt{flex:0 0 auto;height:26px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:11px;font-weight:800;color:var(--sub);letter-spacing:-.01em}
+  .colbar .cbt.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .photo-pill{display:none}
+  @media (min-width:900px){ .colbar{display:none} }
+  @media (max-width:899px){
+    /* 2열 — 카드 폭 ~175px. 체크는 오른쪽 위로 옮기고 글자를 줄여 넘침을 막는다. */
+    .tasks.cols2{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .tasks.cols2 .task{grid-template-columns:minmax(0,1fr);position:relative;padding:9px 9px 8px;border-radius:14px;gap:0}
+    .tasks.cols2 .check{position:absolute;top:8px;right:8px;width:24px;height:24px;min-width:24px;margin:0;border-width:1.2px;z-index:1}
+    .tasks.cols2 .check svg{width:13px;height:13px}
+    .tasks.cols2 .task-body{padding-right:28px}
+    .tasks.cols2 .task-line{gap:4px}
+    .tasks.cols2 .task-line h3{font-size:12.5px;line-height:1.32}
+    .tasks.cols2 .order{font-size:9px;letter-spacing:.06em}
+    .tasks.cols2 .badge{font-size:9px;padding:2px 6px}
+    .tasks.cols2 .task-meta{font-size:10.5px;gap:3px;margin-top:3px;line-height:1.4}
+    .tasks.cols2 .task-meta .tm-dur{display:none}
+    .tasks.cols2 .task-worker{font-size:10.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tasks.cols2 .task-worker a{white-space:nowrap}
+    .tasks.cols2 .task-memo{font-size:10.5px;line-height:1.45;margin-top:5px;padding-left:7px;max-height:3em;overflow:hidden}
+    .tasks.cols2 .photos{display:none}
+    .tasks.cols2 .photo-pill{display:inline-flex;align-items:center;gap:4px;margin-top:5px;height:22px;padding:0 8px;border-radius:999px;border:0;background:var(--bronze-soft);color:var(--bronze-ink);font-size:10px;font-weight:800;white-space:nowrap}
+    .tasks.cols2 .track{margin-top:6px}
+    .tasks.cols2 .task-acts{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px}
+    .tasks.cols2 .task-acts .tq{height:26px;font-size:10px;padding:0 3px;border-radius:8px;gap:2px}
+    .tasks.cols2 .task-acts .tq svg{width:11px;height:11px}
+    .tasks.cols2 .task-acts .tq.add{grid-column:1/3}
+    .tasks.cols2 .task-acts .tq.del{grid-column:3;justify-self:stretch;width:auto;min-width:0;padding:0 4px;margin:0}
+    .tasks.cols2 .task-quick{padding-left:0;gap:4px;margin-top:4px}
+    .tasks.cols2 .task-quick .tq{height:26px;padding:0 6px;font-size:10px}
+    .tasks.cols2 .pacts{grid-template-columns:1fr;gap:5px}
+    .tasks.cols2 .pact{font-size:10.5px;padding:8px 6px;white-space:normal;line-height:1.3}
+    /* 짧은 라벨 — 2열 카드에서 3칸에 들어가게 */
+    .tq-short{display:none}
+    .tasks.cols2 .tq-full{display:none}
+    .tasks.cols2 .tq-short{display:inline}
+    /* 1열은 기존 그대로 — 사진 썸네일 유지, 목록은 한 줄 */
+    .tasks.cols1{grid-template-columns:minmax(0,1fr)}
+    .tasks.cols1 .photo-pill{display:none}
+  }
+  /* ---------- v37.5 시공자 공유 — 반장님 고르기 ---------- */
+  .ps-sheet{display:flex;flex-direction:column}
+  .ps-body{min-height:80px}
+  .ps-lead{font-size:12.5px;line-height:1.6;color:var(--sub);margin:2px 0 10px}
+  .ps-lead b{color:var(--ink)}
+  .ps-list{display:flex;flex-direction:column;gap:6px}
+  .ps-row{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .ps-row.on{border-color:rgba(140,109,70,.45);background:var(--bronze-soft)}
+  .ps-row input[type="checkbox"]{flex:0 0 auto;width:20px;height:20px;margin:0;accent-color:var(--bronze)}
+  .ps-who{flex:1 1 auto;min-width:0}
+  .ps-who b{display:block;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ps-who em{display:block;margin-top:1px;font-style:normal;font-size:10.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ps-phone{flex:0 0 auto;font-size:11.5px;font-weight:750;color:var(--sub);font-variant-numeric:tabular-nums}
+  .ps-one{flex:0 0 auto;height:28px;padding:0 9px;font-size:11px;border-radius:8px}
+  .ps-pre{margin-top:10px;padding:9px 11px;border-radius:11px;background:var(--bg);border:1px solid var(--line)}
+  .ps-pre span{display:block;font-size:10.5px;font-weight:800;color:var(--faint);margin-bottom:3px}
+  .ps-pre p{margin:0;font-size:11.5px;line-height:1.55;color:var(--sub);white-space:pre-wrap;word-break:break-all;max-height:104px;overflow:auto}
+  .ps-actions{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+  .ps-act{width:100%;height:44px;border-radius:12px}
+  @media (min-width:520px){ .ps-actions{flex-direction:row} .ps-act{flex:1 1 0;min-width:0;padding:0 10px;font-size:13px} }
+  /* ---------- v37.5 상단 고정 탭 독 ----------
+     스크롤을 내려도 역할 탭(공정표·전체일정·손익정산, 고객 3탭)과 관리자 5탭이 화면 위에 붙어 따라온다.
+     본문 안에 따로 있던 탭 줄은 없애 한 번만 보이게 했다. */
+  .modetabs.tabdock{display:block;position:sticky;top:var(--topbar-h,0px);z-index:28;margin:0;padding:5px 16px 0;
+    background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.35);backdrop-filter:blur(16px) saturate(1.35);
+    border-bottom:1px solid var(--line);border-radius:0}
+  @media (min-width:900px){ .modetabs.tabdock{padding:7px 36px 0;top:0} }
+  .modetabs.tabdock[hidden]{display:none}
+  .tabrow{display:flex;align-items:center;gap:20px;padding:0 2px}
+  .tabrow .mtab{height:36px}
+  .tabdock .share-row.viewtabs{display:flex;gap:6px;margin:0 0 5px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+  .tabdock .share-row.viewtabs::-webkit-scrollbar{display:none}
+  .tabdock .share-row.viewtabs .btn{grid-column:auto;flex:0 0 auto;min-width:0;height:34px;padding:0 11px;font-size:12.5px;gap:4px}
+  @media (max-width:400px){
+    .tabdock .share-row.viewtabs .btn{padding:0 9px;font-size:12px}
+    .tabrow{gap:16px}
+  }
+  .tabdock .ctabs{display:flex;gap:6px;margin:0 0 6px;max-width:540px}
+  .tabdock .ctab{flex:1 1 0;min-width:0}
+
   /* ---------- v37.5 사업 전체 손익 (손익정산 탭 맨 아래 · 관리자 전용) ---------- */
   .bizcard{border:1.5px solid var(--line-strong);background:linear-gradient(180deg,var(--card),var(--bg))}
   .bizcard .fin-head b{display:inline-flex;align-items:center;gap:6px}
@@ -2106,8 +2189,8 @@
         <div class="sitebar-acts" id="sitebarActs"></div>
       </div>
     </div>
+    <div class="modetabs tabdock" id="modetabs" hidden></div>
     <div class="content">
-      <div class="modetabs" id="modetabs" hidden></div>
       <div class="notice" id="notice"></div>
       <div class="syncbar" id="syncbar"></div>
       <section id="view"></section>
@@ -2190,6 +2273,17 @@
 </div>
 
 <div class="overlay" id="settingsOverlay" hidden></div>
+
+<div class="overlay" id="psOverlay" hidden>
+  <div class="sheet ps-sheet" role="dialog" aria-modal="true" aria-labelledby="psTitle">
+    <div class="grab"></div>
+    <div class="addr-head"><h2 id="psTitle">시공자에게 보내기</h2>
+      <button type="button" class="addr-close" data-act="ps-close" aria-label="닫기"><span aria-hidden="true">✕</span></button>
+    </div>
+    <div class="ps-body" id="psBody"></div>
+  </div>
+</div>
+<a id="smsLink" hidden aria-hidden="true"></a>
 
 <div class="overlay" id="cfOverlay" hidden>
   <div class="sheet cf-sheet" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
@@ -2577,7 +2671,7 @@
     saving: 0, updatedAt: null,
     loginOpen: false, loginError: '', loginBusy: false, addrTarget: null, pcView: null,
     wantLogin: false, photoTaskId: null, photoBusy: false,
-    payEditing: false, paySaving: false, payQueued: false, cf: null, cfRecent: null, aiKey: null, workerHidden: null, vendors: null,
+    payEditing: false, paySaving: false, payQueued: false, cf: null, cfRecent: null, aiKey: null, workerHidden: null, vendors: null, psSiteId: null, psText: '', psWorkers: null, psChecked: null, taskCols: null,
     tab: 'schedule', subTab: 'tasks', finEdit: null, finFocus: false, confirmDelExpense: null,
     finProof: null, expFiles: [], expReceipts: [],
     contractBusy: false, confirmDeleteDoc: null, docUrls: null,
@@ -4014,10 +4108,8 @@
       + ' aria-pressed="' + (on ? 'true' : 'false') + '"'
       + (pushUI.busy ? ' disabled' : '')
       + ' title="' + (on ? '이 기기의 알림 끄기' : '이 기기로 진행 알림 받기') + '">' + label + '</button>';
-    if (role === 'admin' && on){
-      html += '<button type="button" class="pill pushpill test" data-act="push-test"'
-        + (pushUI.busy ? ' disabled' : '') + ' title="내 폰으로 테스트 알림 보내기">🔔 테스트 알림</button>';
-    }
+    /* v37.5 — 관리자 화면의 '테스트 알림' 버튼은 뺐다(알림 켜기/켜짐 토글만 남긴다).
+       서버의 `{action:'test'}` 는 그대로 있으니 필요하면 API 로 보낼 수 있다. */
     return html;
   }
 
@@ -4167,23 +4259,68 @@
   }
 
   /* 관리자 로그인 시에만 뜨는 상단 탭 — 공정표 / 손익정산 / 전체일정 */
+  /* v37.5 — 탭 독 하나에 역할 탭(1줄) + 관리자 5탭(2줄)을 그린다.
+     스크롤해도 화면 위에 붙어 있고(top dock), 본문 가운데에 같은 탭이 또 나오지 않는다. */
+  function tabBadges(site){
+    var out = { asOpen: 0, chgWait: 0 };
+    if (!site) return out;
+    var asList = asOf(site);
+    for (var i = 0; i < asList.length; i++) if (asList[i].status !== 'done') out.asOpen++;
+    var chgs = changesOf(site);
+    for (var j = 0; j < chgs.length; j++) if (!chgs[j].approved) out.chgWait++;
+    return out;
+  }
+
   function renderTabs(){
     var el = document.getElementById('modetabs');
     if (!el) return;
-    if (PARTNER_MODE || CLIENT_MODE || !state.canEdit || !state.loaded){
+    var admin = !!state.canEdit && !PARTNER_MODE && !CLIENT_MODE;
+    var client = !!CLIENT_MODE && !PARTNER_MODE && !admin;
+    var site = currentSite();
+    if (PARTNER_MODE || (!admin && !client) || !state.loaded || (client && (!site || site.locked))){
       el.hidden = true;
       el.innerHTML = '';
       return;
     }
-    var tab = state.tab === 'finance' ? 'finance' : (state.tab === 'agenda' ? 'agenda' : 'schedule');
-    if (state.tab !== tab) state.tab = tab;
+    var html = '';
+    if (admin){
+      var tab = state.tab === 'finance' ? 'finance' : (state.tab === 'agenda' ? 'agenda' : 'schedule');
+      if (state.tab !== tab) state.tab = tab;
+      html += '<div class="tabrow" role="tablist" aria-label="화면 전환">'
+        + '<button type="button" class="mtab' + (tab === 'schedule' ? ' on' : '') + '" role="tab"'
+        +   ' aria-selected="' + (tab === 'schedule' ? 'true' : 'false') + '" data-act="tab" data-tab="schedule">공정표</button>'
+        + '<button type="button" class="mtab' + (tab === 'agenda' ? ' on' : '') + '" role="tab"'
+        +   ' aria-selected="' + (tab === 'agenda' ? 'true' : 'false') + '" data-act="tab" data-tab="agenda">전체일정</button>'
+        + '<button type="button" class="mtab' + (tab === 'finance' ? ' on' : '') + '" role="tab"'
+        +   ' aria-selected="' + (tab === 'finance' ? 'true' : 'false') + '" data-act="tab" data-tab="finance">손익정산</button>'
+        + '</div>';
+      if (tab === 'schedule'){
+        var badges = tabBadges(site);
+        html += adminViewTabsHTML(normSubTab(state.subTab), badges.asOpen, badges.chgWait);
+      }
+    } else {
+      var ctab = (state.clientTab === 'pay' || state.clientTab === 'as') ? state.clientTab : 'tasks';
+      state.clientTab = ctab;
+      var cb = tabBadges(site);
+      html += '<div class="tabrow"><div class="ctabs" role="tablist" aria-label="고객 화면 전환">'
+        + '<button type="button" class="ctab' + (ctab === 'tasks' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'tasks' ? 'true' : 'false') + '" data-act="ctab" data-ctab="tasks">공정표</button>'
+        + '<button type="button" class="ctab' + (ctab === 'pay' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'pay' ? 'true' : 'false') + '" data-act="ctab" data-ctab="pay">입금일정</button>'
+        + '<button type="button" class="ctab' + (ctab === 'as' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'as' ? 'true' : 'false') + '" data-act="ctab" data-ctab="as">하자접수'
+        +   (cb.asOpen ? '<span class="cn">' + cb.asOpen + '</span>' : '') + '</button>'
+        + '</div></div>';
+    }
     el.hidden = false;
-    el.innerHTML = '<button type="button" class="mtab' + (tab === 'schedule' ? ' on' : '') + '" role="tab"'
-        + ' aria-selected="' + (tab === 'schedule' ? 'true' : 'false') + '" data-act="tab" data-tab="schedule">공정표</button>'
-      + '<button type="button" class="mtab' + (tab === 'agenda' ? ' on' : '') + '" role="tab"'
-        + ' aria-selected="' + (tab === 'agenda' ? 'true' : 'false') + '" data-act="tab" data-tab="agenda">전체일정</button>'
-      + '<button type="button" class="mtab' + (tab === 'finance' ? ' on' : '') + '" role="tab"'
-        + ' aria-selected="' + (tab === 'finance' ? 'true' : 'false') + '" data-act="tab" data-tab="finance">손익정산</button>';
+    el.innerHTML = html;
+    syncTabDockTop();
+  }
+
+  /* 위 고정 헤더(.topbar) 높이만큼 아래에 붙인다 — 겹치지 않게. (데스크톱은 헤더가 숨어 0) */
+  function syncTabDockTop(){
+    try {
+      var tb = document.querySelector('.topbar');
+      var h = (tb && tb.offsetHeight) ? tb.offsetHeight : 0;
+      document.documentElement.style.setProperty('--topbar-h', h + 'px');
+    } catch(e){}
   }
 
   function renderSync(){
@@ -4605,6 +4742,33 @@
     return '<span class="check view" aria-hidden="true">' + ICON_CHECK + '</span>';
   }
 
+  /* v37.5 — 모바일 공정 보기: 2열(기본) / 1열. 이 기기에 기억한다. */
+  var TASK_COLS_KEY = 'hhauz:task-cols';
+  function taskCols(){
+    var v = state.taskCols;
+    if (v !== '1' && v !== '2'){
+      try { v = localStorage.getItem(TASK_COLS_KEY) === '1' ? '1' : '2'; } catch(e){ v = '2'; }
+      state.taskCols = v;
+    }
+    return v;
+  }
+  function taskColsClass(){
+    return taskCols() === '1' ? 'cols1' : 'cols2';
+  }
+  function setTaskCols(v){
+    state.taskCols = v === '1' ? '1' : '2';
+    try { localStorage.setItem(TASK_COLS_KEY, state.taskCols); } catch(e){}
+    render();
+  }
+  function colsBarHTML(){
+    var c = taskCols();
+    return '<div class="colbar" role="group" aria-label="공정 보기 방식">'
+      + '<span class="cb-l">보기</span>'
+      + '<button type="button" class="cbt' + (c === '2' ? ' on' : '') + '" data-act="task-cols" data-cols="2" aria-pressed="' + (c === '2' ? 'true' : 'false') + '">2열</button>'
+      + '<button type="button" class="cbt' + (c === '1' ? ' on' : '') + '" data-act="task-cols" data-cols="1" aria-pressed="' + (c === '1' ? 'true' : 'false') + '">1열</button>'
+      + '</div>';
+  }
+
   function taskHTML(site, t, order, total){
     if (state.canEdit && state.editingTask === t.id) return editorHTML(t, order, total);
 
@@ -4643,6 +4807,8 @@
       + '<div class="task-body' + (state.canEdit ? '' : ' static') + '"' + (state.canEdit ? ' data-act="edit" data-id="' + esc(t.id) + '"' : '') + '>'
       +   '<div class="task-line"><span class="order">' + pad2(order + 1) + '</span><h3>' + esc(t.name) + '</h3><span class="badge ' + stt.key + '">' + stt.label + '</span></div>'
       +   '<p class="task-meta">' + meta + '</p>'
+      +   (pcount ? '<' + (state.canEdit && !PARTNER_MODE ? 'button type="button" class="photo-pill" data-act="photos"' : 'button type="button" class="photo-pill" data-act="photo" data-index="0"')
+            + ' data-id="' + esc(t.id) + '">마감사진 ' + pcount + '장</button>' : '')
       +   worker
       +   (t.memo ? '<p class="task-memo">' + esc(t.memo) + '</p>' : '')
       +   photosHTML(t)
@@ -4651,10 +4817,10 @@
       +   pacts
       + '</div>'
       + (state.canEdit ? '<div class="task-acts">'
-        + '<button type="button" class="tq edit" data-act="edit" data-id="' + esc(t.id) + '" aria-label="공정수정" title="공정수정 · 공정명·시작일·종료일">' + ICON_PENCIL + '<span>공정수정</span></button>'
-        + '<button type="button" class="tq partner" data-act="partner" data-id="' + esc(t.id) + '" aria-label="시공담당자정보" title="시공담당자정보 · 업체명·성함·연락처·작업지시서">시공담당자정보</button>'
-        + '<button type="button" class="tq photos' + (pcount ? ' has' : '') + '" data-act="photos" data-id="' + esc(t.id) + '" aria-label="마감사진" title="마감사진 · 첨부·삭제">마감사진' + (pcount ? ' (' + pcount + ')' : '') + '</button>'
-        + '<button type="button" class="tq add" data-act="task-insert" data-id="' + esc(t.id) + '" aria-label="아래에 공정 추가" title="아래에 공정 추가">＋ 아래에 공정 추가</button>'
+        + '<button type="button" class="tq edit" data-act="edit" data-id="' + esc(t.id) + '" aria-label="공정수정" title="공정수정 · 공정명·시작일·종료일">' + ICON_PENCIL + '<span class="tq-full">공정수정</span><span class="tq-short">수정</span></button>'
+        + '<button type="button" class="tq partner" data-act="partner" data-id="' + esc(t.id) + '" aria-label="시공담당자정보" title="시공담당자정보 · 업체명·성함·연락처·작업지시서"><span class="tq-full">시공담당자정보</span><span class="tq-short">담당</span></button>'
+        + '<button type="button" class="tq photos' + (pcount ? ' has' : '') + '" data-act="photos" data-id="' + esc(t.id) + '" aria-label="마감사진" title="마감사진 · 첨부·삭제"><span class="tq-full">마감사진' + (pcount ? ' (' + pcount + ')' : '') + '</span><span class="tq-short">사진' + (pcount ? ' ' + pcount : '') + '</span></button>'
+        + '<button type="button" class="tq add" data-act="task-insert" data-id="' + esc(t.id) + '" aria-label="아래에 공정 추가" title="아래에 공정 추가">＋ <span class="tq-full">아래에 공정 추가</span><span class="tq-short">추가</span></button>'
         + '<button type="button" class="tq del' + (state.quickDel === t.id ? ' on' : '') + '" data-act="task-del" data-id="' + esc(t.id) + '" aria-label="공정 삭제" title="공정 삭제">' + (state.quickDel === t.id ? '정말 삭제?' : '삭제') + '</button>'
         + '</div>' : '')
       + '</article>';
@@ -7002,21 +7168,204 @@
     ].join('\n');
   }
 
+  /* ================= 시공자 공유 — 반장님 고르기 (v37.5) =================
+     '+ 추가옵션 → 시공자 공유' 는 링크만 복사하지 않고, 이 현장 공정에 등록된
+     시공담당(성함·공종·전화)을 모아 체크박스로 고르게 한다.
+       · 문자: sms:번호1,번호2?body=... (안드로이드 단체 문자 · 1명도 같은 방식)
+       · 공유: Web Share(navigator.share) → 없거나 실패하면 클립보드 복사
+     번호는 숫자만 남겨 중복을 합치고, 같은 번호의 공종은 ' · ' 로 이어 보여 준다. */
+  function partnerWorkers(site){
+    var out = [], byPhone = {};
+    var tasks = site ? loadTasks(site.id) : [];
+    for (var i = 0; i < tasks.length; i++){
+      var t = tasks[i] || {};
+      var digits = String(t.workerPhone || '').replace(/[^0-9]/g, '');
+      if (digits.length < 9) continue;
+      var trade = String(t.name || '').trim();
+      if (byPhone[digits]){
+        if (trade && byPhone[digits].trades.indexOf(trade) < 0) byPhone[digits].trades.push(trade);
+        continue;
+      }
+      byPhone[digits] = {
+        phone: digits,
+        name: String(t.workerTitle || '').trim() || String(t.workerName || '').trim() || '반장님',
+        company: String(t.workerName || '').trim(),
+        trades: trade ? [trade] : []
+      };
+      out.push(byPhone[digits]);
+    }
+    return out;
+  }
+
+  async function ensurePartnerKey(site){
+    var key = (site && site.partnerKey) || '';
+    if (key) return key;
+    try {
+      var res = await apiPost({ action: 'partner-link', siteId: site.id });
+      key = (res && res.partnerKey) || '';
+    } catch(err){
+      toast(err.message || '시공자용 링크를 만들지 못했어요');
+      return '';
+    }
+    if (!key){ toast('시공자용 링크를 만들지 못했어요'); return ''; }
+    site.partnerKey = key;
+    return key;
+  }
+
+  function psCheckedPhones(){
+    var out = [];
+    var boxes = document.querySelectorAll('#psBody .ps-check');
+    for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) out.push(boxes[i].getAttribute('data-phone') || '');
+    return out.filter(Boolean);
+  }
+
+  function renderPartnerShare(){
+    var body = document.getElementById('psBody');
+    if (!body) return;
+    var workers = state.psWorkers || [];
+    var checked = psCheckedPhones();
+    if (!document.querySelector('#psBody .ps-check')) checked = state.psChecked || [];
+    var html = '<p class="ps-lead">이 현장 공정에 등록된 시공담당 <b>' + workers.length + '명</b>이에요. 보낼 반장님을 골라 주세요.</p>'
+      + '<div class="ps-list">';
+    for (var i = 0; i < workers.length; i++){
+      var w = workers[i];
+      var on = checked.indexOf(w.phone) >= 0;
+      html += '<div class="ps-row' + (on ? ' on' : '') + '">'
+        + '<input type="checkbox" class="ps-check" id="psc' + i + '" data-phone="' + esc(w.phone) + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(w.name) + ' 선택">'
+        + '<label class="ps-who" for="psc' + i + '"><b>' + esc(w.name) + '</b>'
+        +   '<em>' + esc(w.trades.join(' · ') || '공정 미지정') + (w.company && w.company !== w.name ? ' · ' + esc(w.company) : '') + '</em></label>'
+        + '<span class="ps-phone">' + esc(telDisplay(w.phone)) + '</span>'
+        + '<button type="button" class="btn ghost sm ps-one" data-act="ps-sms-one" data-phone="' + esc(w.phone) + '" aria-label="' + esc(w.name) + '에게 문자">문자</button>'
+        + '</div>';
+    }
+    html += '</div>';
+    html += '<div class="ps-pre"><span>보낼 문구</span><p>' + esc(state.psText || '') + '</p></div>';
+    /* 버튼은 묶지 않고 세 개를 따로 둔다 — 문자 / 카톡 공유 / 링크 복사. */
+    html += '<div class="ps-actions">'
+      + '<button type="button" class="btn primary ps-act" id="psSmsBtn" data-act="ps-sms">문자 보내기 (' + (checked.length || 0) + '명)</button>'
+      + '<button type="button" class="btn ps-act" data-act="ps-kakao">카톡 공유</button>'
+      + '<button type="button" class="btn ghost ps-act" data-act="ps-copy">링크 복사</button>'
+      + '</div>'
+      + '<p class="cf-note">문자를 누르면 폰의 문자 앱이 열립니다. 보내기 전에 받는 사람과 내용을 확인해 주세요.</p>';
+    body.innerHTML = html;
+    var boxes = body.querySelectorAll('.ps-check');
+    for (var b = 0; b < boxes.length; b++){
+      boxes[b].addEventListener('change', function(e){
+        var row = e.target.closest ? e.target.closest('.ps-row') : null;
+        if (row) row.classList.toggle('on', !!e.target.checked);
+        updatePsSmsLabel();
+      });
+    }
+    updatePsSmsLabel();
+  }
+
+  /* 체크한 반장님 수만큼 버튼 문구를 바로 바꾼다 — '문자 보내기 (N명)'. */
+  function updatePsSmsLabel(){
+    var btn = document.getElementById('psSmsBtn');
+    if (!btn) return;
+    var n = psCheckedPhones().length;
+    btn.textContent = '문자 보내기 (' + n + '명)';
+    btn.disabled = n === 0;
+  }
+
+  function openPartnerShare(){
+    var site = currentSite();
+    if (!site){ toast('먼저 현장을 선택해 주세요'); return; }
+    return (async function(){
+      var key = await ensurePartnerKey(site);
+      if (!key) return;
+      var workers = partnerWorkers(site);
+      if (!workers.length){
+        /* 번호가 있는 담당이 없으면 예전처럼 링크만 복사하고 안내한다. */
+        var text0 = partnerShareText(site, key);
+        var ok0 = await copyText(text0);
+        toast(ok0
+          ? '연락처가 등록된 시공담당이 없어 링크만 복사했어요 · 카톡에 붙여넣어 보내세요'
+          : '연락처가 등록된 시공담당이 없어요. 시공담당자정보에서 연락처를 먼저 넣어 주세요', null, 5400);
+        if (!ok0) openShareSheet(text0, '👷 시공자에게 보낼 안내');
+        return;
+      }
+      state.psSiteId = site.id;
+      state.psText = partnerShareText(site, key);
+      state.psWorkers = workers;
+      state.psChecked = workers.map(function(w){ return w.phone; });
+      var ov = document.getElementById('psOverlay');
+      var body = document.getElementById('psBody');
+      if (body) body.innerHTML = '';
+      if (ov){ ov.hidden = false; document.body.classList.add('modal-open'); }
+      renderPartnerShare();
+    })();
+  }
+
+  function closePartnerShare(){
+    var ov = document.getElementById('psOverlay');
+    if (!ov || ov.hidden) return;
+    ov.hidden = true;
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+  }
+
+  function smsHref(phones, text){
+    return 'sms:' + phones.join(',') + '?body=' + encodeURIComponent(text || '');
+  }
+
+  /* 문자 앱 열기 — 숨은 링크를 눌러 폰의 문자 앱으로 넘긴다(안드로이드 단체 문자). */
+  function openSms(phones, text){
+    var href = smsHref(phones, text);
+    var a = document.getElementById('smsLink');
+    if (a){
+      a.setAttribute('href', href);
+      a.click();
+    } else {
+      try { location.href = href; } catch(e){}
+    }
+    return href;
+  }
+
+  function sendPartnerSms(phones){
+    var list = [];
+    var seen = {};
+    for (var i = 0; i < (phones || []).length; i++){
+      var d = String(phones[i] || '').replace(/[^0-9]/g, '');
+      if (d.length < 9 || seen[d]) continue;
+      seen[d] = 1;
+      list.push(d);
+    }
+    if (!list.length){ toast('문자 보낼 반장님을 체크해 주세요'); return; }
+    if (!state.psText){ toast('보낼 문구가 없어요. 창을 닫고 다시 시도해 주세요'); return; }
+    openSms(list, state.psText);
+    toast(list.length + '명에게 문자를 준비했어요 · 문자 앱에서 보내기를 눌러 주세요', null, 4600);
+  }
+
+  /* 카톡 공유 — Web Share 시트만 연다(복사는 링크 복사 버튼이 따로 한다). */
+  async function sharePartnerKakao(){
+    var text = state.psText || '';
+    if (!text){ toast('보낼 문구가 없어요. 창을 닫고 다시 시도해 주세요'); return; }
+    if (!navigator.share){
+      toast('이 브라우저에서는 공유 창을 쓸 수 없어요 · 링크 복사를 눌러 주세요', null, 4600);
+      return;
+    }
+    try {
+      await navigator.share({ title: '하우즈 현장공정표 · 시공자용', text: text });
+    } catch(err){
+      if (err && err.name === 'AbortError') return;
+      toast('공유 창을 열지 못했어요 · 링크 복사를 눌러 주세요', null, 4600);
+    }
+  }
+
+  /* 링크 복사 — 시공자 링크 + 안내 문구를 클립보드로. */
+  async function copyPartnerShareText(){
+    var text = state.psText || '';
+    if (!text){ toast('보낼 문구가 없어요. 창을 닫고 다시 시도해 주세요'); return; }
+    var ok = await copyText(text);
+    if (ok) toast('링크와 안내 문구를 복사했어요 · 카톡에 붙여넣어 보내세요', null, 4600);
+    else openShareSheet(text, '👷 시공자에게 보낼 안내');
+  }
+
   async function copyPartnerLink(){
     var site = currentSite();
     if (!site){ toast('먼저 현장을 선택해 주세요'); return; }
-    var key = site.partnerKey || '';
-    if (!key){
-      try {
-        var res = await apiPost({ action: 'partner-link', siteId: site.id });
-        key = res.partnerKey || '';
-      } catch(err){
-        toast(err.message || '시공자용 링크를 만들지 못했어요');
-        return;
-      }
-      if (!key){ toast('시공자용 링크를 만들지 못했어요'); return; }
-      site.partnerKey = key;
-    }
+    var key = await ensurePartnerKey(site);
+    if (!key) return;
     var text = partnerShareText(site, key);
     var ok = await copyText(text);
     if (ok){
@@ -7685,7 +8034,6 @@
       +   (site.sample && state.canEdit ? '<p class="hint">예시 현장이에요. 공정을 눌러 완료 표시를 해 보고, 필요 없으면 삭제하고 새 현장을 만들어 보세요.</p>' : '')
       +   (state.canEdit ? storageHTML(site) : '')
       + '</div>'
-      + (isAdmin ? adminViewTabsHTML(sub, asOpen, chgWait) : '')
       + '</section>'
       + (isAdmin && sub === 'tasks' ? siteInfoHTML(site) : '');
 
@@ -7712,18 +8060,12 @@
       else if (sub === 'payment') html += paymentsCardHTML(site);
       else if (sub === 'contract') html += contractCardHTML(site);
     } else {
-      /* 고객 화면 — 공정표 · 입금일정 · 하자접수 3개 알약 탭 */
+      /* 고객 화면 — 3탭은 위 고정 탭 독(#modetabs)에서 그린다. 본문에는 탭을 두지 않는다. */
       var ctab = (state.clientTab === 'pay' || state.clientTab === 'as') ? state.clientTab : 'tasks';
       state.clientTab = ctab;
       var asOpenCount = 0;
       for (var aci = 0; aci < asList.length; aci++) if (asList[aci].status !== 'done') asOpenCount++;
       var payHtml = site.payments ? clientPaymentsHTML(site.payments) : '';
-      html += '<div class="ctabs" role="tablist" aria-label="고객 화면 전환">'
-        + '<button type="button" class="ctab' + (ctab === 'tasks' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'tasks' ? 'true' : 'false') + '" data-act="ctab" data-ctab="tasks">공정표</button>'
-        + '<button type="button" class="ctab' + (ctab === 'pay' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'pay' ? 'true' : 'false') + '" data-act="ctab" data-ctab="pay">입금일정</button>'
-        + '<button type="button" class="ctab' + (ctab === 'as' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'as' ? 'true' : 'false') + '" data-act="ctab" data-ctab="as">하자접수'
-        +   (asOpenCount ? '<span class="cn">' + asOpenCount + '</span>' : '') + '</button>'
-        + '</div>';
       if (ctab === 'pay'){
         html += payHtml || '<div class="ctab-empty"><b>아직 등록된 입금 일정이 없어요</b><span>계약금·중도금·잔금 일정이 등록되면 여기에서 날짜와 입금 여부를 확인하실 수 있어요.</span></div>';
       } else if (ctab === 'as'){
@@ -7762,7 +8104,8 @@
         + '</div>';
 
       if (rows.length){
-        html += '<div class="tasks">' + rows.map(function(row){
+        html += colsBarHTML();
+        html += '<div class="tasks ' + taskColsClass() + '">' + rows.map(function(row){
           return taskHTML(site, row.t, row.i, tasks.length);
         }).join('') + '</div>';
       } else {
@@ -10162,7 +10505,7 @@
     var p = sitePayments(site);
     var html = '<section class="admincard" id="sec-payment" data-site="' + esc(site.id) + '">'
       + '<div class="ac-head"><b>계약 · 중도 · 잔금 정산</b><span class="tag">관리자 전용</span>'
-      +   '<button type="button" class="btn ghost sm cf-open" data-act="cf-open">📄 계약서로 자동 입력</button>'
+      +   '<button type="button" class="btn ghost sm cf-open" data-act="cf-open">계약서로 자동 입력</button>'
       +   '<span class="ac-status" id="payStatus"></span></div>'
       + '<form data-form="payments" data-site-id="' + esc(site.id) + '" novalidate>';
 
@@ -10196,7 +10539,7 @@
     var cfRecentDocs = recentContractDocs();
     return '<section class="admincard" id="sec-contract">'
       + (cfRecentDocs.length
-          ? '<button type="button" class="cf-banner" data-act="cf-recent"><i>📄</i><span>방금 올린 계약서'
+          ? '<button type="button" class="cf-banner" data-act="cf-recent"><span class="cfb-t">방금 올린 계약서'
             + (cfRecentDocs.length > 1 ? ' ' + cfRecentDocs.length + '개' : '') + '로 정산 채우기</span><span class="cfb-go">→</span></button>'
           : '')
       + docsHTML(site)
@@ -10922,7 +11265,7 @@
     var expectedProfit = t.expectedRevenue - t.spend;
     var expectedMargin = t.expectedRevenue > 0 ? expectedProfit / t.expectedRevenue * 100 : 0;
     var html = '<section class="fincard bizcard" id="sec-biz">'
-      + '<div class="fin-head"><b>📊 사업 전체 손익</b><span class="tag">관리자 전용</span>'
+      + '<div class="fin-head"><b>사업 전체 손익</b><span class="tag">관리자 전용</span>'
       +   '<span class="ac-status">' + state.sites.length + '개 현장 · 지출 ' + t.count + '건</span></div>'
       + '<div class="bizgrid">'
       +   fstatHTML('rev', '전체 총 매출', moneyText(t.revenue) + '<i>원</i>')
@@ -11712,10 +12055,11 @@
     var ad = document.getElementById('addrOverlay');
     var pv = document.getElementById('pvOverlay');
     var cfOv = document.getElementById('cfOverlay');
+    var psOv = document.getElementById('psOverlay');
     return (!a || a.hidden) && (!b || b.hidden) && (!c || c.hidden)
       && (!d || d.hidden) && (!e || e.hidden) && (!f || f.hidden) && (!g || g.hidden) && (!h || h.hidden)
       && (!p || p.hidden) && (!ph || ph.hidden) && (!ad || ad.hidden) && (!pv || pv.hidden)
-      && (!cfOv || cfOv.hidden) && isDocClosed();
+      && (!cfOv || cfOv.hidden) && (!psOv || psOv.hidden) && isDocClosed();
   }
 
   function isDocClosed(){
@@ -13419,9 +13763,9 @@
         var nextC = (wantC === 'pay' || wantC === 'as') ? wantC : 'tasks';
         if (state.clientTab !== nextC){
           state.clientTab = nextC;
+          /* 탭 독(#modetabs)의 선택 표시도 함께 바뀌어야 한다. */
+          renderTabs();
           renderView();
-          var tabBar = document.querySelector('#view .ctabs');
-          if (tabBar && tabBar.scrollIntoView) tabBar.scrollIntoView({ block: 'start', behavior: 'smooth' });
         }
         break;
       }
@@ -13444,6 +13788,9 @@
         if (vName && vForm.elements.workerName) vForm.elements.workerName.value = vName;
         break;
       }
+      case 'task-cols':
+        setTaskCols(el.getAttribute('data-cols'));
+        break;
       case 'task-same-day':
         applySameDayTask(el);
         break;
@@ -13774,7 +14121,12 @@
         refreshNow(false, true);
         break;
       case 'share-site': shareSite(); break;
-      case 'copy-partner-link': copyPartnerLink(); break;
+      case 'copy-partner-link': openPartnerShare(); break;
+      case 'ps-close': closePartnerShare(); break;
+      case 'ps-sms': sendPartnerSms(psCheckedPhones()); break;
+      case 'ps-sms-one': sendPartnerSms([el.getAttribute('data-phone') || '']); break;
+      case 'ps-kakao': sharePartnerKakao(); break;
+      case 'ps-copy': copyPartnerShareText(); break;
       case 'rotate-partner': rotateShareLink('partner', el.getAttribute('data-id')); break;
       case 'rotate-client': rotateShareLink('client', el.getAttribute('data-id')); break;
       case 'revoke-tokens': revokeAllDevices(); break;
@@ -14017,6 +14369,8 @@
     if (addrOverlay) addrOverlay.addEventListener('click', function(e){ if (e.target === addrOverlay) closeAddrSearch(); });
     var cfOverlayEl = document.getElementById('cfOverlay');
     if (cfOverlayEl) cfOverlayEl.addEventListener('click', function(e){ if (e.target === cfOverlayEl) closeContractFill(); });
+    var psOverlayEl = document.getElementById('psOverlay');
+    if (psOverlayEl) psOverlayEl.addEventListener('click', function(e){ if (e.target === psOverlayEl) closePartnerShare(); });
     var pvOverlayEl = document.getElementById('pvOverlay');
     if (pvOverlayEl) pvOverlayEl.addEventListener('click', function(e){ if (e.target === pvOverlayEl) closePrintPreview(); });
     pvBindPan();
@@ -14126,6 +14480,8 @@
       if (pvOv && !pvOv.hidden){ closePrintPreview(); return; }
       if (state.optOpen){ closeOptFab(); return; }
       if (!isDocClosed()){ closeDocModal(); return; }
+      var psOv2 = document.getElementById('psOverlay');
+      if (psOv2 && !psOv2.hidden){ closePartnerShare(); return; }
       var cfOv2 = document.getElementById('cfOverlay');
       if (cfOv2 && !cfOv2.hidden){ closeContractFill(); return; }
       var so2 = document.getElementById('settingsOverlay');
@@ -14451,6 +14807,9 @@
     });
     window.addEventListener('focus', function(){ backgroundRefresh(); });
     window.addEventListener('online', function(){ state.pendingRefresh = true; backgroundRefresh(); });
+    /* 상단 탭 독이 헤더 밑에 정확히 붙도록(회전·창 크기 변화) */
+    window.addEventListener('resize', syncTabDockTop);
+    window.addEventListener('orientationchange', function(){ setTimeout(syncTabDockTop, 250); });
     window.addEventListener('storage', function(e){
       if (e.key === TOKEN_KEY && state.loaded) refreshNow(false);
     });
