@@ -1623,6 +1623,313 @@
     .side-empty{padding:14px 12px;font-size:12.5px;color:var(--faint)}
     .side-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   }
+
+  /* ============================================================================
+     v31 · 매거진 리뉴얼
+     - 히어로 요약(현장명·동호수·진행률·D-day)을 한 카드에 모은다
+     - 테두리 박스를 줄이고 여백·라운드·타이포로 위계를 만든다
+     - 공정은 날짜·상태가 바로 읽히는 타임라인 카드로
+     - 고객 화면은 '우리 집 공사 매거진', 시공자 화면은 큰 글씨 원터치
+     기존 클래스·이벤트 핸들러·데이터는 그대로 두고 시각 규칙만 새로 얹는다.
+     ============================================================================ */
+  :root{
+    --r:24px; --r-sm:16px;
+    --hair:rgba(24,22,19,.055);
+    --shadow-soft:0 1px 2px rgba(24,22,19,.035), 0 18px 40px -30px rgba(24,22,19,.30);
+    --shadow-hero:0 2px 4px rgba(24,22,19,.03), 0 30px 64px -42px rgba(24,22,19,.48);
+  }
+  .content{padding:14px 16px 112px}
+  @media (min-width:900px){ .content{padding:26px 34px 72px} }
+
+  /* ---------- 상단 탭: 밑줄 탭(화면) ---------- */
+  .modetabs{
+    display:flex;gap:22px;padding:0 3px;margin:0 0 14px;
+    background:transparent;border:0;border-bottom:1px solid var(--hair);border-radius:0;
+  }
+  .mtab{
+    flex:0 0 auto;min-width:0;height:38px;padding:0;border:0;border-radius:0;background:transparent;
+    font-size:13px;font-weight:780;letter-spacing:-.03em;color:var(--faint);position:relative;
+  }
+  .mtab.on{background:transparent;color:var(--ink);box-shadow:none}
+  .mtab.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--ink)}
+
+  /* ---------- 히어로 요약 카드 ---------- */
+  .head.hero{
+    position:relative;border:0;border-radius:26px;padding:19px 17px 16px;
+    background:
+      radial-gradient(120% 92% at 100% 0%,rgba(138,106,69,.12) 0%,rgba(138,106,69,0) 58%),
+      linear-gradient(168deg,#FFFFFF 0%,#FFFDF9 46%,#F7F1E6 100%);
+    box-shadow:var(--shadow-hero);overflow:hidden;
+  }
+  .head.hero::before{
+    content:'';position:absolute;left:0;right:0;top:0;height:3px;opacity:.8;
+    background:linear-gradient(90deg,var(--bronze) 0%,#C6A37A 34%,rgba(198,163,122,0) 92%);
+  }
+  .head.hero .head-top{display:block}
+  .hero-eyebrow{
+    display:flex;align-items:center;gap:7px;font-size:9px;font-weight:850;
+    letter-spacing:.20em;color:var(--bronze);text-transform:uppercase;
+  }
+  .hero-eyebrow i{display:inline-block;width:13px;height:1px;background:currentColor;opacity:.45;font-style:normal}
+  .hero-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;margin-top:9px}
+  .hero-id{min-width:0}
+  .head.hero .tags{margin:0 0 9px}
+  .head.hero .tag{background:rgba(138,106,69,.11);color:var(--bronze-ink);font-weight:800;letter-spacing:-.01em}
+  .head.hero .tag.unit{background:#fff;color:var(--bronze-ink);box-shadow:inset 0 0 0 1px rgba(138,106,69,.26)}
+  .head.hero .tag.sample{background:rgba(24,22,19,.05);color:var(--faint)}
+  .head.hero h1{
+    font-size:clamp(21px,6.3vw,27px);line-height:1.24;font-weight:820;
+    letter-spacing:-.05em;word-break:keep-all;overflow-wrap:anywhere;color:var(--ink);
+  }
+  .head.hero .period{margin-top:7px;font-size:12px;color:var(--sub);letter-spacing:-.01em}
+  .hero-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:0 0 auto}
+  .hero-dday{text-align:right}
+  .hero-dday b{
+    display:block;font-size:27px;line-height:1;font-weight:860;letter-spacing:-.055em;
+    color:var(--ink);font-variant-numeric:tabular-nums;
+  }
+  .hero-dday span{display:block;margin-top:5px;font-size:9px;font-weight:800;letter-spacing:.12em;color:var(--faint)}
+  .hero-progress{margin-top:14px}
+  .hp-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .hp-row .k{font-size:9.5px;font-weight:850;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+  .hp-row .v{font-size:16px;font-weight:850;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+  .hp-row .v i{font-style:normal;font-size:10.5px;font-weight:750;color:var(--sub);margin-left:1px}
+  .head.hero .bar{margin-top:8px;height:7px;background:rgba(24,22,19,.07)}
+  .head.hero .bar span{background:linear-gradient(90deg,#7C9A6A,var(--sage))}
+  .hero-facts{display:flex;flex-wrap:wrap;gap:7px 15px;margin-top:10px}
+  .hero-facts>span{display:inline-flex;align-items:baseline;gap:4px;font-size:11.5px;color:var(--sub);min-width:0}
+  .hero-facts em{font-style:normal;font-size:9px;font-weight:850;letter-spacing:.08em;color:var(--faint)}
+  .hero-facts b{font-size:13px;font-weight:820;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hero-today{margin-top:14px;padding-top:13px;border-top:1px solid var(--hair)}
+  .ht-k{font-size:9px;font-weight:850;letter-spacing:.14em;color:var(--bronze);text-transform:uppercase}
+  .ht-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .ht-chip{
+    display:inline-flex;align-items:center;gap:6px;max-width:100%;
+    padding:7px 11px;border-radius:999px;background:#fff;color:var(--ink);
+    font-size:12px;font-weight:780;letter-spacing:-.02em;
+    box-shadow:0 1px 2px rgba(24,22,19,.05),0 8px 18px -16px rgba(24,22,19,.5);
+  }
+  .ht-chip i{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.04em;color:var(--sage)}
+  .ht-chip.now i{color:var(--bronze-ink)}
+  .ht-empty{margin-top:7px;font-size:12px;color:var(--faint)}
+  .head.hero .warn{margin-top:13px;border-radius:14px}
+  .head.hero .storage{margin-top:9px;font-size:10.5px;gap:3px 5px;line-height:1.5}
+  @media (min-width:900px){
+    .site-list{align-content:start}
+  }
+  .head.hero .hint{margin-top:12px;border-radius:14px}
+
+  /* ---------- 현장 공통정보 접힘 카드(관리자) ---------- */
+  .sicard{margin-top:12px;background:var(--card);border-radius:18px;box-shadow:var(--shadow-soft);overflow:hidden}
+  .si-sum{
+    display:flex;align-items:center;gap:9px;width:100%;padding:12px 14px;
+    border:0;background:transparent;text-align:left;min-width:0;
+  }
+  .si-sum .k{flex:0 0 auto;font-size:9px;font-weight:850;letter-spacing:.14em;color:var(--bronze);text-transform:uppercase}
+  .si-sum .v{flex:1 1 auto;min-width:0;font-size:12px;font-weight:700;letter-spacing:-.01em;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .si-sum .t{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:820;color:var(--bronze-ink)}
+  .si-sum .t .cv{display:inline-block;transition:transform .18s ease}
+  .sicard:not(.collapsed) .si-sum .t .cv{transform:rotate(180deg)}
+  .sicard .si-body{padding:0 10px 10px}
+  .sicard .siteinfo{margin-top:0}
+  .sicard.collapsed .si-body{display:none}
+
+  /* ---------- 화면 전환 세그먼트(5칸 한 줄) ---------- */
+  .share-row.viewtabs{
+    grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:14px;padding:4px;
+    border:0;border-radius:16px;background:rgba(24,22,19,.045);
+  }
+  .share-row.viewtabs .btn{
+    position:relative;height:40px;padding:0 4px;border:0!important;border-radius:12px;background:transparent;
+    font-size:11.5px;font-weight:770;letter-spacing:-.03em;color:var(--sub);overflow:visible;
+  }
+  .share-row.viewtabs .btn .tb-lbl{overflow:visible;text-overflow:clip;white-space:nowrap;letter-spacing:-.04em;padding-top:4px}
+  .share-row.viewtabs .btn.on{
+    background:var(--ink);border-color:transparent;color:var(--on-strong);font-weight:850;
+    box-shadow:0 8px 18px -12px rgba(24,22,19,.75);
+  }
+  .share-row.viewtabs .btn.secjump{grid-column:auto}
+  .share-row.viewtabs .btn.secjump:nth-child(3),
+  .share-row.viewtabs .btn.secjump:nth-child(4),
+  .share-row.viewtabs .btn.secjump:nth-child(5){grid-column:auto}
+  .share-row.viewtabs .btn .jump-n{
+    position:absolute;top:1px;right:1px;min-width:13px;height:13px;padding:0 3px;border-radius:7px;
+    background:var(--bronze);color:#fff;font-size:8.5px;font-weight:850;line-height:13px;
+  }
+  .share-row.viewtabs .btn.on .jump-n{background:var(--toast-accent);color:#171410}
+  @media (max-width:520px){
+    .share-row.viewtabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:3px}
+    .share-row.viewtabs .btn.secjump,
+    .share-row.viewtabs .btn.secjump:nth-child(3),
+    .share-row.viewtabs .btn.secjump:nth-child(4),
+    .share-row.viewtabs .btn.secjump:nth-child(5){grid-column:auto}
+    .share-row.viewtabs .btn{height:38px;font-size:11px;padding:0 2px}
+  }
+  @media (min-width:900px){
+    .share-row.viewtabs{max-width:660px;gap:4px}
+  }
+
+  /* ---------- 고객 메뉴 (공정표·입금일정·하자접수) ---------- */
+  .ctabs{display:flex;gap:6px;margin:14px 0 4px}
+  @media (min-width:900px){ .ctabs{max-width:540px} }
+  .ctab{
+    flex:1 1 0;min-width:0;height:42px;border:0;border-radius:999px;background:var(--card);
+    font-size:12.5px;font-weight:780;letter-spacing:-.03em;color:var(--sub);
+    box-shadow:0 1px 2px rgba(24,22,19,.05),0 12px 26px -24px rgba(24,22,19,.6);
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;position:relative;
+  }
+  .ctab.on{background:var(--ink);color:var(--on-strong)}
+  .ctab .cn{
+    display:inline-grid;place-items:center;min-width:15px;height:15px;padding:0 4px;border-radius:999px;
+    background:var(--bronze);color:#fff;font-size:9px;font-weight:850;
+  }
+  .ctab.on .cn{background:var(--toast-accent);color:#171410}
+
+  /* ---------- 공정 목록: 타임라인 카드 ---------- */
+  .toolbar{margin:20px 3px 10px}
+  .tb-left{font-size:11px;font-weight:780;letter-spacing:.02em;color:var(--faint)}
+  .tb-left b{font-size:12.5px;font-weight:820;color:var(--ink);letter-spacing:-.01em}
+  .seg{background:rgba(24,22,19,.045);border-radius:999px;padding:3px;gap:1px}
+  .seg button{height:26px;border-radius:999px;font-size:11px;font-weight:760}
+  .seg button.on{box-shadow:0 4px 10px -8px rgba(24,22,19,.6)}
+  .tasks{position:relative;display:grid;gap:12px;align-items:start}
+  .tasks::before{
+    content:'';position:absolute;left:33px;top:20px;bottom:20px;width:1px;z-index:0;
+    background:linear-gradient(180deg,rgba(24,22,19,.10),rgba(24,22,19,.02));
+  }
+  .task{
+    position:relative;z-index:1;border:0;border-radius:20px;padding:15px 15px 13px;
+    box-shadow:var(--shadow-soft);background:var(--card);
+  }
+  .task:hover{border-color:transparent;box-shadow:0 2px 4px rgba(24,22,19,.04),0 24px 46px -34px rgba(24,22,19,.42)}
+  .task.done{background:linear-gradient(180deg,#F8FAF3,#F2F6EC);border-color:transparent}
+  .task-line{gap:7px}
+  .task-line h3{font-size:16px;font-weight:800;letter-spacing:-.035em}
+  .order{
+    font-size:9.5px;font-weight:850;letter-spacing:.06em;color:var(--bronze);
+    padding:2px 5px;border-radius:6px;background:rgba(138,106,69,.09);
+  }
+  .badge{font-size:9.5px;font-weight:820;padding:3px 8px;letter-spacing:0}
+  .badge.now{background:rgba(138,106,69,.13);color:var(--bronze-ink)}
+  .badge.done{background:rgba(92,113,80,.13);color:var(--sage)}
+  .badge.late{background:rgba(162,69,47,.12);color:var(--danger)}
+  .badge.ready{background:rgba(24,22,19,.05);color:var(--faint)}
+  .task-meta{margin-top:6px;font-size:12px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums;letter-spacing:0}
+  .task-meta .tm-a,.task-meta .tm-b{font-weight:830;color:var(--ink);font-size:12.5px;letter-spacing:-.01em}
+  .task-meta .tm-arrow{font-style:normal;color:var(--faint);margin:0 5px;font-size:11px}
+  .task-meta .tm-dur{font-style:normal;margin-left:7px;font-size:11px;font-weight:750;color:var(--faint)}
+  .task-meta .tm-as{font-style:normal;margin-left:8px;font-size:11.5px;font-weight:750;color:var(--sub)}
+  .task.now::before{content:'';position:absolute;left:0;top:17px;width:3px;height:26px;border-radius:0 3px 3px 0;background:var(--bronze);opacity:.5}
+  .task.late::before{content:'';position:absolute;left:0;top:17px;width:3px;height:26px;border-radius:0 3px 3px 0;background:var(--danger);opacity:.6}
+  .task-memo{margin-top:9px;border-left:0;padding:9px 11px;border-radius:10px;background:var(--bg);font-size:12px;color:var(--sub)}
+  .track{height:3px;margin-top:12px;background:rgba(24,22,19,.06)}
+  .track .seg-fill{opacity:1;background:rgba(138,106,69,.55)}
+  .check{width:36px;height:36px;min-width:36px;border-color:rgba(24,22,19,.16)}
+  .task-acts{
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:11px;padding-top:8px;
+    border-top:1px dashed rgba(24,22,19,.07);
+  }
+  .task-acts .tq{border:0;background:transparent;color:var(--sub);height:34px;font-size:11px;letter-spacing:-.02em}
+  /* 버튼에 붙은 .photos 클래스 때문에 사진 그리드 여백이 딸려오지 않게 */
+  .task-acts .tq.photos{margin-top:0;display:inline-flex;grid-template-columns:none}
+  .task-acts .tq.edit{color:var(--ink);border:0}
+  .task-acts .tq.add,.task-acts .tq.partner,.task-acts .tq.photos{color:var(--bronze-ink);border:0}
+  .task-acts .tq.photos.has{background:rgba(138,106,69,.10);border:0}
+  .task-acts .tq.add{grid-column:1/3;justify-self:start;width:auto;min-width:0;padding:0 11px;border-radius:999px;background:rgba(138,106,69,.07);border:0}
+  .task-acts .tq.del{grid-column:3;justify-self:end;width:auto;min-width:0;padding:0 8px;color:var(--faint);border:0}
+  .task-acts .tq.del.on{background:var(--danger);color:#fff;border:0}
+  .addcard{
+    margin-top:14px;border:1px dashed rgba(24,22,19,.14);border-radius:16px;background:transparent;
+    color:var(--sub);font-weight:800;height:52px;
+  }
+  .addcard:hover{background:rgba(255,255,255,.6)}
+
+  /* ---------- 사진 그리드 ---------- */
+  .photos{gap:7px;margin-top:10px}
+  .photo{border-radius:12px}
+
+  /* ---------- 섹션 카드(하자·추가견적·정산) ---------- */
+  .changes,.ascard,.fincard{border:0;border-radius:22px;box-shadow:var(--shadow-soft);padding:18px 16px}
+  .chg,.asitem{border:0;border-radius:14px;background:var(--bg)}
+  .chg.approved,.asitem.done{border-left:3px solid #1E8A44}
+  .as-form,.chg-form{border-top:1px solid var(--hair)}
+
+  /* ---------- 고객용: 우리 집 공사 매거진 ---------- */
+  body.client-mode .head.hero{
+    background:
+      radial-gradient(120% 92% at 100% 0%,rgba(138,106,69,.10) 0%,rgba(138,106,69,0) 60%),
+      linear-gradient(170deg,#FFFFFF 0%,#FBF7F0 58%,#F3ECE1 100%);
+    padding:24px 18px 18px;
+  }
+  body.client-mode .head.hero h1{font-size:clamp(23px,6.9vw,30px);letter-spacing:-.052em}
+  body.client-mode .tasks{gap:0}
+  body.client-mode .tasks::before{display:none}
+  body.client-mode .task{
+    border-radius:0;box-shadow:none;background:transparent;padding:17px 2px 15px;
+    border-bottom:1px solid var(--hair);
+  }
+  body.client-mode .task.done{background:transparent}
+  body.client-mode .task-line h3{font-size:17px}
+  body.client-mode .task-memo{background:rgba(24,22,19,.035);border-radius:10px;padding:9px 11px}
+  body.client-mode .photos{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  body.client-mode .photo{border-radius:14px}
+  body.client-mode .changes,body.client-mode .ascard{border-radius:0;box-shadow:none;background:transparent;padding:18px 2px;border-top:1px solid var(--hair)}
+  body.client-mode .chg,body.client-mode .asitem{background:rgba(24,22,19,.03);border-radius:16px}
+
+  /* ---------- 시공자용: 큰 글씨 · 원터치 ---------- */
+  .pcopy{
+    margin-top:14px;border-radius:22px;padding:18px 16px 16px;color:#F6F0E6;
+    background:radial-gradient(120% 100% at 100% 0%,rgba(201,165,123,.28) 0%,rgba(201,165,123,0) 62%),linear-gradient(160deg,#221D16,#181613 62%,#2A2118);
+    box-shadow:0 26px 50px -34px rgba(24,22,19,.85);
+  }
+  .pc-k{font-size:9px;font-weight:850;letter-spacing:.20em;color:#C9A57B;text-transform:uppercase}
+  .pc-addr{margin-top:7px;font-size:15px;font-weight:750;line-height:1.45;color:#FFFDF7;word-break:keep-all;overflow-wrap:anywhere}
+  .pc-rows{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+  .pc-row{background:rgba(255,255,255,.07);border-radius:13px;padding:10px 11px;min-width:0}
+  .pc-row span{display:block;font-size:9.5px;font-weight:800;letter-spacing:.08em;color:rgba(246,240,230,.55)}
+  .pc-row b{
+    display:block;margin-top:4px;font-size:17px;font-weight:850;letter-spacing:.02em;color:#fff;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Malgun Gothic",monospace;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .pc-btn{
+    margin-top:14px;width:100%;height:56px;border:0;border-radius:16px;background:#F4E8D4;color:#231C12;
+    font-size:15.5px;font-weight:850;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .pc-btn:active{transform:scale(.99)}
+  .pc-btn .ct{font-size:11px;font-weight:750;color:rgba(35,28,18,.55);letter-spacing:0}
+  body.partner-mode .head.hero h1{font-size:clamp(24px,7vw,32px)}
+  body.partner-mode .head.hero .period{font-size:13px}
+  body.partner-mode .toolbar{margin-top:22px}
+  body.partner-mode .task{padding:18px 16px 15px;border-radius:20px}
+  body.partner-mode .task-line h3{font-size:19px;letter-spacing:-.04em}
+  body.partner-mode .task-meta{font-size:13.5px;font-weight:650}
+  body.partner-mode .task-memo{font-size:14px;line-height:1.55}
+  body.partner-mode .check{width:44px;height:44px;min-width:44px}
+  body.partner-mode .photos{gap:8px}
+  body.partner-mode .photo{border-radius:14px}
+  .pacts{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px dashed rgba(24,22,19,.08)}
+  .pact{
+    display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:999px;
+    border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);
+    font-size:13px;font-weight:800;letter-spacing:-.02em;text-decoration:none;
+  }
+  .pact.primary{background:var(--bronze);border-color:transparent;color:var(--on-strong)}
+  .pact svg{width:15px;height:15px}
+
+  .si-block{margin-top:22px;padding-top:16px;border-top:1px solid var(--hair)}
+  .si-cap{font-size:9px;font-weight:850;letter-spacing:.16em;color:var(--faint);text-transform:uppercase;margin:0 0 8px 2px}
+
+  /* ---------- 인쇄: 새 장식은 종이에서 걷어낸다 ---------- */
+  @media print{
+    .tasks::before{display:none!important}
+    .sicard{box-shadow:none!important;border:0!important}
+    .sicard .si-body,.sicard.collapsed .si-body{display:block!important;padding:0!important}
+    .sicard .si-sum{display:none!important}
+    .head.hero::before{display:none!important}
+    .ctabs,.hero-today,.hero-progress .hp-row,.pcopy{display:none!important}
+    .task{box-shadow:none!important}
+  }
 </style>
 </head>
 <body>
@@ -2130,7 +2437,7 @@
     asEdit: null, asEditDraft: {}, asEditPhotos: [],
     storage: null,
     asDraft: {}, asFocus: null,
-    draw: null
+    draw: null, siOpen: false, clientTab: 'tasks'
   };
   var refreshTimer = null;
   var autoTimer = null;
@@ -3021,6 +3328,7 @@
     asFocusCapture();
     syncBrandTitle();
     if (PARTNER_MODE) document.body.classList.add('partner-mode');
+    document.body.classList.toggle('client-mode', !PARTNER_MODE && !state.canEdit);
     /* 전체일정 탭에서는 인쇄·PDF 때 달력만 남긴다. */
     document.body.classList.toggle('print-agenda', state.tab === 'agenda' && !PARTNER_MODE);
     ensureSiteOrder();
@@ -3598,8 +3906,10 @@
 
     var stt = taskStatus(t);
     var pcount = Array.isArray(t.photos) ? t.photos.length : 0;
-    var meta = fmtShort(t.start) + ' – ' + fmtShort(t.end) + ' · ' + durDays(t.start, t.end) + '일';
-    if (t.assignee) meta += ' · <b>' + esc(t.assignee) + '</b>';
+    var meta = '<b class="tm-a">' + fmtShort(t.start) + '</b><i class="tm-arrow">→</i><b class="tm-b">' + fmtShort(t.end) + '</b>'
+      + '<i class="tm-dur">' + durDays(t.start, t.end) + '일</i>';
+    if (t.memo) { /* 메모는 아래 줄에 그대로 */ }
+    if (t.assignee) meta += '<i class="tm-as">' + esc(t.assignee) + '</i>';
     var worker = '';
     if (state.canEdit && (t.workerName || t.workerTitle || t.workerPhone)){
       var wname = [t.workerName, t.workerTitle].filter(Boolean).join(' ');
@@ -3608,6 +3918,16 @@
         + (wname && t.workerPhone ? '<span class="wk-dot">·</span>' : '')
         + (t.workerPhone ? '<a href="' + esc(telHref(t.workerPhone)) + '">' + esc(t.workerPhone) + '</a>' : '')
         + '</p>';
+    }
+
+    var pacts = '';
+    if (PARTNER_MODE){
+      var woFirst = (Array.isArray(t.workOrders) && t.workOrders[0]) ? t.workOrders[0] : null;
+      pacts = '<div class="pacts">'
+        + (pcount ? '<button type="button" class="pact primary" data-act="photo" data-id="' + esc(t.id) + '" data-index="0">사진 크게 보기 ' + pcount + '</button>' : '')
+        + (woFirst ? '<button type="button" class="pact" data-act="wo-open" data-id="' + esc(t.id) + '" data-file="' + esc(woFirst.id) + '">작업지시서</button>' : '')
+        + (site.managerPhone ? '<a class="pact" href="' + esc(telHref(site.managerPhone)) + '">담당자 전화</a>' : '')
+        + '</div>';
     }
 
     return '<article class="task ' + (t.done ? 'done' : stt.key) + '" data-id="' + esc(t.id) + '">'
@@ -3620,6 +3940,7 @@
       +   photosHTML(t)
       +   workOrdersHTML(t)
       +   trackHTML(site, t)
+      +   pacts
       + '</div>'
       + (state.canEdit ? '<div class="task-acts">'
         + '<button type="button" class="tq edit" data-act="edit" data-id="' + esc(t.id) + '" aria-label="공정수정" title="공정수정 · 공정명·시작일·종료일">' + ICON_PENCIL + '<span>공정수정</span></button>'
@@ -3842,7 +4163,22 @@
     var copyAll = siteInfoCopyText(site)
       ? '<div class="si-foot"><button type="button" class="si-copyall" data-act="copy-site-info">주소·비번 한 번에 복사</button></div>'
       : '';
-    return '<div class="siteinfo">' + rows.join('') + copyAll + '</div>';
+    var card = '<div class="siteinfo">' + rows.join('') + copyAll + '</div>';
+    if (!admin) return card;
+    /* v31 — 관리자 화면은 한 줄 요약 바로 접어 둔다. 누르면 펼쳐져 항목별 수정을 그대로 할 수 있다.
+       (고객·시공자 화면은 지금처럼 전체가 바로 보인다 — v28·v29 규칙 그대로) */
+    var sumUnit = String(site.unit || site.viewPin || '').trim();
+    var sumAddr = String(site.address || '').trim();
+    var sumText = [sumUnit, sumAddr || (sumUnit ? '' : '주소·비번 미입력')].filter(Boolean).join(' · ');
+    var open = !!state.siOpen;
+    return '<div class="sicard' + (open ? '' : ' collapsed') + '">'
+      + '<button type="button" class="si-sum" data-act="si-toggle" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="siBody">'
+      +   '<span class="k">현장 정보</span>'
+      +   '<span class="v">' + esc(sumText) + '</span>'
+      +   '<span class="t">' + (open ? '접기' : '펼치기') + '<span class="cv" aria-hidden="true">▾</span></span>'
+      + '</button>'
+      + '<div class="si-body" id="siBody">' + card + '</div>'
+      + '</div>';
   }
 
   async function copyInfoValue(el){
@@ -5186,7 +5522,7 @@
 
   function asCardHTML(site){
     var list = asOf(site);
-    var html = '<section class="ascard"><div class="as-head"><b>🔧 AS·하자 접수</b>'
+    var html = '<section class="ascard"><div class="as-head"><b>AS · 하자 접수</b>'
       + '<span class="ac-note">' + (list.length ? list.length + '건 · 진행 상태는 실시간으로 보여요' : '공사 중이거나 끝난 뒤에도 접수할 수 있어요') + '</span></div>';
     if (state.asForm){
       html += asFormHTML(site, false);
@@ -5333,7 +5669,7 @@
     var list = asOf(site);
     var open = 0, done = 0;
     for (var i = 0; i < list.length; i++){ if (list[i].status === 'done') done++; else open++; }
-    var html = '<section class="ascard" id="sec-as"><div class="as-head"><b>🔧 AS·하자 관리</b><span class="tag">관리자 전용</span>'
+    var html = '<section class="ascard" id="sec-as"><div class="as-head"><b>AS · 하자 관리</b><span class="tag">관리자 전용</span>'
       + '<span class="ac-note">' + (list.length ? '진행 ' + open + '건 · 완료 ' + done + '건' : '접수된 AS가 없어요') + '</span></div>';
     if (state.asForm){
       html += asFormHTML(site, true);
@@ -5351,10 +5687,27 @@
     return html + '</section>';
   }
 
+  /* 시공자 화면 맨 위 — 주소·공동비번·세대비번을 한 번에 복사하는 원터치 카드.
+     현장에 도착해 한 손으로 열쇠 정보를 확인하고 그대로 복사한다. */
+  function partnerCopyHTML(site){
+    if (!site) return '';
+    var rows = '';
+    if (site.lobbyPin) rows += '<div class="pc-row"><span>공동현관</span><b>' + esc(site.lobbyPin) + '</b></div>';
+    if (site.doorPin) rows += '<div class="pc-row"><span>세대현관</span><b>' + esc(site.doorPin) + '</b></div>';
+    var copyText0 = siteInfoCopyText(site);
+    return '<section class="pcopy">'
+      + '<div class="pc-k">현장 열쇠</div>'
+      + '<div class="pc-addr">' + esc(site.address || '주소 미입력')
+      +   (site.unit ? ' · ' + esc(site.unit) : '') + '</div>'
+      + (rows ? '<div class="pc-rows">' + rows + '</div>' : '')
+      + (copyText0 ? '<button type="button" class="pc-btn" data-act="copy-site-info">주소·비번 한 번에 복사<span class="ct">눌러서 복사</span></button>' : '')
+      + '</section>';
+  }
+
   function asPartnerHTML(site){
     var list = asOf(site);
     if (!list.length) return '';
-    var html = '<section class="ascard"><div class="as-head"><b>🔧 AS·하자 접수</b><span class="tag">시공자용</span>'
+    var html = '<section class="ascard"><div class="as-head"><b>AS · 하자 접수</b><span class="tag">시공자용</span>'
       + '<span class="ac-note">' + list.length + '건 · 담당자에게 전달된 건</span></div>'
       + '<div class="as-list">';
     for (var i = 0; i < list.length; i++){
@@ -5657,7 +6010,7 @@
       { key: 'tasks', label: '공정표' },
       { key: 'as', label: '하자접수', badge: asOpen },
       { key: 'changes', label: '추가견적', badge: chgWait },
-      { key: 'payment', label: '계약·중도·잔금' },
+      { key: 'payment', label: '입금일정' },
       { key: 'contract', label: '계약서' }
     ];
     var tabs = defs.map(function(d){
@@ -6170,43 +6523,89 @@
     if (isAdmin) state.subTab = sub;
     var showTasks = !isAdmin || sub === 'tasks';
 
-    var html = '<section class="head">'
+    /* ---- 히어로 요약 — 현장명·동호수·진행률·D-day를 한 카드에 ---- */
+    var isClientView = !state.canEdit && !PARTNER_MODE;
+    var todayStr0 = todayStr();
+    var heroFacts = '';
+    if (PARTNER_MODE){
+      heroFacts = '<span><em>공정</em><b>' + st.total + '</b>개</span>'
+        + '<span><em>완료</em><b>' + st.done + '</b>개</span>'
+        + '<span><em>오늘</em><b>' + st.todayCount + '</b>건</span>';
+    } else {
+      heroFacts = '<span><em>완료</em><b>' + st.done + '</b>/' + st.total + '</span>'
+        + '<span><em>오늘</em><b>' + st.todayCount + '</b>건</span>'
+        + (st.late ? '<span><em>지연</em><b>' + st.late + '</b>건</span>' : '');
+    }
+    var heroEyebrow = PARTNER_MODE
+      ? '<i></i>시공 현장'
+      : (isClientView ? '<i></i>우리 집 공사 매거진' : '<i></i>현장 공정표');
+    /* 고객 화면 — 오늘 하는 공정(없으면 다음 공정)을 히어로에 한 줄로 강조한다. */
+    var heroToday = '';
+    if (isClientView){
+      var nowRows = [], nextRow = null;
+      for (var hi = 0; hi < tasks.length; hi++){
+        var ht = tasks[hi];
+        if (ht.done) continue;
+        if (ht.start && ht.end && ht.start <= todayStr0 && todayStr0 <= ht.end){ nowRows.push(ht); continue; }
+        if (!nextRow && ht.start && ht.start > todayStr0) nextRow = ht;
+      }
+      var htHead = nowRows.length ? '오늘 진행 중' : (nextRow ? '다음 공정' : '공사 상태');
+      var htBody;
+      if (nowRows.length){
+        htBody = nowRows.slice(0, 4).map(function(x){
+          return '<span class="ht-chip now">' + esc(x.name) + '<i>' + fmtShort(x.end) + '까지</i></span>';
+        }).join('');
+      } else if (nextRow){
+        htBody = '<span class="ht-chip">' + esc(nextRow.name) + '<i>' + fmtShort(nextRow.start) + ' 시작</i></span>';
+      } else {
+        htBody = '<span class="ht-empty">' + (st.total ? '모든 공정이 끝났어요. 마감사진을 확인해 보세요.' : '공정이 등록되면 여기에서 바로 보여요.') + '</span>';
+      }
+      heroToday = '<div class="hero-today"><div class="ht-k">' + htHead + '</div>'
+        + '<div class="ht-list">' + htBody + '</div></div>';
+    }
+
+    var html = '<section class="head hero">'
       + '<div class="head-top">'
-      +   '<div style="min-width:0">'
-      +     '<div class="tags">'
-      +       (site.pyeong ? '<span class="tag">' + esc(site.pyeong) + '</span>' : '')
-      +       (site.sample ? '<span class="tag sample">예시</span>' : '')
-      +       (PARTNER_MODE ? '<span class="tag">👷 시공자용</span>' : '')
-      +       (site.locked ? '<span class="tag">🔒 동·호수 확인</span>' : ((site.unit || site.viewPin) ? '<span class="tag unit">' + esc(site.unit || site.viewPin) + '</span>' : ''))
-      +       (!PARTNER_MODE && !state.canEdit ? '<span class="tag sample">보기 전용</span>' : '')
+      +   '<div class="hero-eyebrow">' + heroEyebrow + '</div>'
+      +   '<div class="hero-top">'
+      +     '<div class="hero-id">'
+      +       '<div class="tags">'
+      +         (site.pyeong ? '<span class="tag">' + esc(site.pyeong) + '</span>' : '')
+      +         (site.sample ? '<span class="tag sample">예시</span>' : '')
+      +         (PARTNER_MODE ? '<span class="tag">시공자용</span>' : '')
+      +         (site.locked ? '<span class="tag">🔒 동·호수 확인</span>' : ((site.unit || site.viewPin) ? '<span class="tag unit">' + esc(site.unit || site.viewPin) + '</span>' : ''))
+      +         (isClientView ? '<span class="tag sample">보기 전용</span>' : '')
+      +       '</div>'
+      +       '<h1>' + esc(site.name) + '</h1>'
+      +       '<p class="period">' + periodText(site) + '</p>'
       +     '</div>'
-      +     '<h1>' + esc(site.name) + '</h1>'
-      +     '<p class="period">' + periodText(site) + '</p>'
+      +     '<div class="hero-side">'
+      +       (state.canEdit
+            ? '<div class="head-actions">'
+              + '<button type="button" class="icon-btn" data-act="edit-site" aria-label="현장 수정">' + ICON_PENCIL + '</button>'
+              + '<button type="button" class="icon-btn" data-act="ask-del-site" aria-label="현장 삭제">' + ICON_TRASH + '</button>'
+              + '</div>'
+            : '')
+      +       '<div class="hero-dday"><b>' + esc(st.dd.value) + '</b><span>' + esc(st.dd.label) + '</span></div>'
+      +     '</div>'
       +   '</div>'
-      +   (state.canEdit
-          ? '<div class="head-actions">'
-            + '<button type="button" class="icon-btn" data-act="edit-site" aria-label="현장 수정">' + ICON_PENCIL + '</button>'
-            + '<button type="button" class="icon-btn" data-act="ask-del-site" aria-label="현장 삭제">' + ICON_TRASH + '</button>'
-            + '</div>'
-          : '')
-      + '</div>'
-      + siteInfoHTML(site)
-      + (isAdmin
-          ? adminViewTabsHTML(sub, asOpen, chgWait)
-          : '')
-      + (showTasks
-          ? '<div class="statgrid">'
-            + '<div class="stat"><span>' + st.dd.label + '</span><b>' + st.dd.value + '</b></div>'
-            + '<div class="stat"><span>진행률</span><b>' + st.pct + '<i>%</i></b></div>'
-            + '<div class="stat"><span>완료</span><b>' + st.done + '<i>/' + st.total + '</i></b></div>'
-            + '<div class="stat"><span>오늘 공정</span><b>' + st.todayCount + '<i>건</i></b></div>'
-            + '</div>'
+      +   (showTasks
+          ? '<div class="hero-progress">'
+            + '<div class="hp-row"><span class="k">전체 진행률</span>'
+            +   '<span class="v">' + st.pct + '<i>%</i></span></div>'
             + '<div class="bar"><span style="width:' + st.pct + '%"></span></div>'
-            + (st.late ? '<p class="warn">지연된 공정 ' + st.late + '개가 있어요. 날짜를 다시 잡아 주세요.</p>' : '')
-            + (site.sample && state.canEdit ? '<p class="hint">예시 현장이에요. 공정을 눌러 완료 표시를 해 보고, 필요 없으면 삭제하고 새 현장을 만들어 보세요.</p>' : '')
-            + (state.canEdit ? storageHTML(site) : '')
+            + '<div class="hero-facts">' + heroFacts + '</div>'
+            + '</div>'
           : '')
-      + '</section>';
+      +   heroToday
+      +   (isClientView ? siteInfoHTML(site) : '')
+      +   (st.late ? '<p class="warn">지연된 공정 ' + st.late + '개가 있어요. 날짜를 다시 잡아 주세요.</p>' : '')
+      +   (site.sample && state.canEdit ? '<p class="hint">예시 현장이에요. 공정을 눌러 완료 표시를 해 보고, 필요 없으면 삭제하고 새 현장을 만들어 보세요.</p>' : '')
+      +   (state.canEdit ? storageHTML(site) : '')
+      + '</div>'
+      + (isAdmin ? adminViewTabsHTML(sub, asOpen, chgWait) : '')
+      + '</section>'
+      + (isAdmin && sub === 'tasks' ? siteInfoHTML(site) : '');
 
     if (site.locked){
       html += '<section class="head" style="margin-top:14px;text-align:center;padding:28px 18px">'
@@ -6223,6 +6622,7 @@
     }
 
     if (PARTNER_MODE){
+      html += partnerCopyHTML(site);
       html += asPartnerHTML(site);
     } else if (isAdmin){
       if (sub === 'as') html += asAdminHTML(site);
@@ -6230,11 +6630,28 @@
       else if (sub === 'payment') html += paymentsCardHTML(site);
       else if (sub === 'contract') html += contractCardHTML(site);
     } else {
-      html += changesCardHTML(site);
-      html += asCardHTML(site);
+      /* 고객 화면 — 공정표 · 입금일정 · 하자접수 3개 알약 탭 */
+      var ctab = (state.clientTab === 'pay' || state.clientTab === 'as') ? state.clientTab : 'tasks';
+      state.clientTab = ctab;
+      var asOpenCount = 0;
+      for (var aci = 0; aci < asList.length; aci++) if (asList[aci].status !== 'done') asOpenCount++;
+      var payHtml = site.payments ? clientPaymentsHTML(site.payments) : '';
+      html += '<div class="ctabs" role="tablist" aria-label="고객 화면 전환">'
+        + '<button type="button" class="ctab' + (ctab === 'tasks' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'tasks' ? 'true' : 'false') + '" data-act="ctab" data-ctab="tasks">공정표</button>'
+        + '<button type="button" class="ctab' + (ctab === 'pay' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'pay' ? 'true' : 'false') + '" data-act="ctab" data-ctab="pay">입금일정</button>'
+        + '<button type="button" class="ctab' + (ctab === 'as' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'as' ? 'true' : 'false') + '" data-act="ctab" data-ctab="as">하자접수'
+        +   (asOpenCount ? '<span class="cn">' + asOpenCount + '</span>' : '') + '</button>'
+        + '</div>';
+      if (ctab === 'pay'){
+        html += payHtml || '<div class="empty-filter" style="margin-top:18px">아직 등록된 입금 일정이 없어요.</div>';
+      } else if (ctab === 'as'){
+        html += asCardHTML(site);
+      } else {
+        if (chgList0.length) html += changesCardHTML(site);
+      }
+      showTasks = showTasks && ctab === 'tasks';
+      if (ctab === 'pay') showTasks = false;
     }
-
-    if (!state.canEdit && site.payments) html += clientPaymentsHTML(site.payments);
 
     var rows = tasks.map(function(t, i){ return { t: t, i: i }; }).filter(function(row){
       if (state.filter === 'done') return row.t.done;
@@ -6272,6 +6689,10 @@
 
     if (isAdmin && sub !== 'tasks'){
       html += '<div class="subback"><button type="button" class="linkbtn" data-act="subtab" data-sub="tasks">← 공정표로 돌아가기</button></div>';
+    }
+    /* 시공자 화면 — 상세 정보는 공정 아래에 두고, 맨 위는 원터치 복사 카드가 맡는다. */
+    if (PARTNER_MODE && sub === 'tasks'){
+      html += '<div class="si-block"><div class="si-cap">현장 정보 전체</div>' + siteInfoHTML(site) + '</div>';
     }
 
     html += '<p class="foot">' + (PARTNER_MODE
@@ -6348,13 +6769,13 @@
         + '</button>';
     }).join('');
     var memoHtml = memo
-      ? '<div class="womemo"><span class="womemo-k">📝 작업지시 메모</span>'
+      ? '<div class="womemo"><span class="womemo-k">작업지시 메모</span>'
         + '<div class="womemo-text">' + esc(memo) + '</div>'
         + (memo.length > 140 ? '<button type="button" class="womemo-more" data-act="wo-memo-more">더보기</button>' : '')
         + '</div>'
       : '';
     return '<div class="wos">'
-      + (wos.length ? '<span class="wos-head">📋 작업지시서</span>' + chips : '')
+      + (wos.length ? '<span class="wos-head">작업지시서</span>' + chips : '')
       + memoHtml
       + '</div>';
   }
@@ -11347,6 +11768,31 @@
           window.scrollTo({ top: 0 });
         }
         break;
+      /* 고객 화면 — 공정표 · 입금일정 · 하자접수 */
+      case 'ctab': {
+        if (state.canEdit || PARTNER_MODE) break;
+        var wantC = el.getAttribute('data-ctab');
+        var nextC = (wantC === 'pay' || wantC === 'as') ? wantC : 'tasks';
+        if (state.clientTab !== nextC){
+          state.clientTab = nextC;
+          renderView();
+          var tabBar = document.querySelector('#view .ctabs');
+          if (tabBar && tabBar.scrollIntoView) tabBar.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        }
+        break;
+      }
+      /* 현장 공통정보 접기/펼치기 (관리자) */
+      case 'si-toggle': {
+        state.siOpen = !state.siOpen;
+        var card = document.querySelector('#view .sicard');
+        if (card){
+          card.classList.toggle('collapsed', !state.siOpen);
+          el.setAttribute('aria-expanded', state.siOpen ? 'true' : 'false');
+          var label = el.querySelector('.t');
+          if (label) label.innerHTML = (state.siOpen ? '접기' : '펼치기') + '<span class="cv" aria-hidden="true">▾</span>';
+        }
+        break;
+      }
       case 'pay-extra-add': {
         if (!state.canEdit) break;
         var addForm = document.querySelector('form[data-form="payments"]');
