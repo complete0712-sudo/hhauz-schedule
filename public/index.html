@@ -5748,7 +5748,7 @@
       + '<div class="as-list">';
     for (var i = 0; i < list.length; i++){
       var a = list[i];
-      html += '<div class="asitem' + (a.status === 'done' ? ' done' : '') + '">'
+      html += '<div class="asitem' + (a.status === 'done' ? ' done' : '') + '" data-id="' + esc(a.id) + '">'
         + '<div class="asitem-top">' + asStatusHTML(a)
         +   asProcHTML(a)
         +   (a.location ? '<span class="as-loc">' + esc(a.location) + '</span>' : '')
@@ -5758,13 +5758,15 @@
         + asNoteHTML(a)
         + asPhotosHTML(a.photos, '접수 사진')
         + asDoneBlockHTML(a)
-        + '<div class="as-acts">'
-        +   (state.partnerAsBusy === a.id
-          ? '<span class="pbusy">저장 중…</span>'
-          : (a.status === 'done'
-            ? '<button type="button" class="pact green ghost" data-act="partner-as-status" data-id="' + esc(a.id) + '" data-status="assigned">↩ 진행중으로 되돌리기</button>'
-            : '<button type="button" class="pact green" data-act="partner-as-status" data-id="' + esc(a.id) + '" data-status="done">✅ 처리 완료</button>'))
-        + '</div>'
+        + ((a.status === 'assigned' || a.status === 'done')
+          ? '<div class="as-acts">'
+            +   (state.partnerAsBusy === a.id
+              ? '<span class="pbusy">저장 중…</span>'
+              : (a.status === 'done'
+                ? '<button type="button" class="pact green ghost" data-act="partner-as-status" data-id="' + esc(a.id) + '" data-status="assigned">↩ 진행중으로 되돌리기</button>'
+                : '<button type="button" class="pact green" data-act="partner-as-status" data-id="' + esc(a.id) + '" data-status="done">✅ 처리 완료</button>'))
+            + '</div>'
+          : '')
         + '</div>';
     }
     return html + '</div></section>';
