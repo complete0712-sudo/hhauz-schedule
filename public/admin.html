@@ -424,6 +424,15 @@
   .wk-quick-t{font-size:11px;font-weight:750;color:var(--faint)}
   .wk-chip{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border-radius:999px;border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);font-size:11.5px;font-weight:750;white-space:nowrap}
   .wk-chip em{font-style:normal;font-weight:650;color:var(--faint)}
+  /* v37.5 — 프리셋마다 빨간 ✕ (칩 선택과 분리) */
+  .wk-chipwrap{display:inline-flex;align-items:center;border:1px solid var(--line-strong);border-radius:999px;background:var(--bg);overflow:hidden;max-width:100%}
+  .wk-chipwrap .wk-chip{border:0;border-radius:0;background:transparent;padding:0 3px 0 10px}
+  .wk-chipwrap .wk-chip:active{background:var(--bg-2)}
+  .wk-chip-del{flex:0 0 auto;width:26px;height:28px;display:grid;place-items:center;border:0;background:transparent;color:var(--danger);font-size:11px;font-weight:900;line-height:1;padding:0;border-left:1px solid var(--line)}
+  .wk-chip-del:active,.wk-chip-del:hover{background:var(--danger-soft)}
+  .wk-restore{height:24px;padding:0 8px;border:0;background:transparent;color:var(--faint);font-size:10.5px;font-weight:750;text-decoration:underline;text-underline-offset:2px}
+  .wk-quick.wk-vendor{margin:2px 0 11px}
+  .wk-vendor .wk-chip{color:var(--bronze-ink)}
   .task-worker{display:flex;align-items:center;gap:8px;margin-top:3px;font-size:12px;color:var(--sub);min-width:0}
   .task-worker b{font-weight:750;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .task-worker .wk-dot{color:var(--line-strong)}
@@ -507,6 +516,11 @@
   .addrrow input{flex:1 1 auto;min-width:0}
   .addrbtn{flex:0 0 auto;height:42px;padding:0 12px;border-radius:11px;border:1px solid var(--line-strong);background:var(--bg);color:var(--bronze-ink);font-size:12px;font-weight:800;white-space:nowrap}
   .addrbtn:hover{border-color:var(--bronze)}
+  .ed-dayrow{display:flex;align-items:center;gap:8px;margin:-2px 0 11px}
+  .ed-dayrow .btn{height:30px;padding:0 11px;font-size:11.5px;flex:0 0 auto}
+  .ed-daynote{font-size:10.5px;line-height:1.45;color:var(--faint)}
+  .field input.flash{border-color:var(--bronze);background:var(--bronze-soft);transition:background .2s,border-color .2s}
+
   .addr-sheet{width:100%;max-width:560px;height:86vh;height:86dvh;max-height:86dvh;display:flex;flex-direction:column;padding:8px 12px 12px}
   .addr-head{display:flex;align-items:center;gap:8px;margin:2px 4px 8px}
   .addr-head h2{font-size:16px;font-weight:800;letter-spacing:-.02em}
@@ -1095,6 +1109,21 @@
   .fin-total{font-size:11.5px;color:var(--sub)}
   .fin-total b{font-weight:800;color:var(--ink)}
 
+  /* ---------- v37.5 사업 전체 손익 (손익정산 탭 맨 아래 · 관리자 전용) ---------- */
+  .bizcard{border:1.5px solid var(--line-strong);background:linear-gradient(180deg,var(--card),var(--bg))}
+  .bizcard .fin-head b{display:inline-flex;align-items:center;gap:6px}
+  .bizgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:2px}
+  @media (min-width:640px){ .bizgrid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+  .bizrow2{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin-top:6px;padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:var(--card)}
+  .bizrow2:active{background:var(--bg-2)}
+  .bizrow2 .bz-n{flex:1 1 auto;min-width:0;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bizrow2 .bz-m{flex:0 0 auto;text-align:right;font-size:10.5px;font-weight:700;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .bizrow2 .bz-v{flex:0 0 auto;text-align:right;white-space:nowrap;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+  .bizrow2 .bz-v.loss{color:var(--danger)}
+  .bizrow2 .bz-v.profit{color:var(--sage)}
+  .bizrow2 .bz-p{flex:0 0 46px;text-align:right;font-size:10.5px;font-weight:800;color:var(--sub);white-space:nowrap}
+  .bizcard .fin-note b{color:var(--ink)}
+
   /* ---------- payments · contracts (관리자 전용) ---------- */
   .admincard{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 13px;box-shadow:var(--shadow)}
   .ac-head{display:flex;align-items:center;gap:7px;margin-bottom:4px;flex-wrap:wrap}
@@ -1178,6 +1207,48 @@
   .swtext{min-width:0}
   .swtext b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em}
   .swtext em{display:block;margin-top:2px;font-style:normal;font-size:11px;color:var(--sub);line-height:1.45;word-break:keep-all}
+  /* ---------- v37.5 계약서로 정산 자동 입력 ---------- */
+  .cf-open{height:28px;padding:0 10px;font-size:11.5px;font-weight:800;border-radius:999px}
+  .cf-banner{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 11px;padding:11px 12px;border-radius:12px;border:1px dashed var(--bronze);background:var(--bronze-soft);color:var(--bronze-ink);font-size:12.5px;font-weight:800;text-align:left;letter-spacing:-.01em}
+  .cf-banner i{font-style:normal;font-size:15px}
+  .cf-banner .cfb-go{margin-left:auto;font-weight:900;opacity:.7}
+  .cf-sheet{display:flex;flex-direction:column}
+  .cf-body{min-height:110px}
+  .cf-lead{font-size:12.5px;line-height:1.65;color:var(--sub);margin:2px 0 12px}
+  .cf-lead b{color:var(--ink);font-weight:800}
+  .cf-pick{display:flex;flex-direction:column;gap:8px}
+  .cf-pick .btn{height:46px;width:100%}
+  .cf-note{font-size:11.5px;line-height:1.55;color:var(--faint);margin-top:10px}
+  .cf-note b{color:var(--sub)}
+  .cf-note.warn{color:var(--danger)}
+  .cf-engine{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;background:var(--sage-soft);color:var(--sage);font-size:11px;font-weight:800}
+  .cf-engine.local{background:var(--bg-2);color:var(--sub)}
+  .cf-headline{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .cf-total{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg);margin:8px 0 2px}
+  .cf-total span{font-size:11.5px;font-weight:750;color:var(--faint)}
+  .cf-total b{font-size:17px;font-weight:850;letter-spacing:-.03em}
+  .cf-total b i{font-style:normal;font-size:11px;font-weight:700;color:var(--sub);margin-left:1px}
+  .cf-list{margin-top:4px}
+  .cfrow{padding:11px 0;border-top:1px solid var(--line)}
+  .cfrow:first-child{border-top:0}
+  .cfrow-head{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+  .cfrow-head b{font-size:13px;font-weight:800;letter-spacing:-.02em}
+  .cfconf{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--bg-2);color:var(--faint);white-space:nowrap}
+  .cfconf.high{background:var(--sage-soft);color:var(--sage)}
+  .cfconf.medium{background:var(--bronze-soft);color:var(--bronze-ink)}
+  .cfconf.low{background:var(--danger-soft);color:var(--danger)}
+  .cfrow-head .cfmiss{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--danger)}
+  .cfrow-ev{font-size:11px;color:var(--faint);line-height:1.5;margin-top:5px;word-break:break-all}
+  .cf-warns{margin:8px 0 2px;padding:9px 11px;border-radius:11px;background:var(--danger-soft);border:1px dashed rgba(224,144,122,.42);font-size:11.5px;line-height:1.55;color:var(--sub)}
+  .cf-warns b{color:var(--danger);font-weight:800}
+  .cf-warns ul{margin:4px 0 0 16px}
+  .cf-warns li{margin-top:2px}
+  .cf-key{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;line-height:1.5;color:var(--sub);margin-top:10px}
+  .cf-key .dot{width:7px;height:7px;border-radius:50%;background:var(--line-strong);flex:0 0 auto}
+  .cf-key.on .dot{background:var(--sage)}
+  .cf-key b{font-weight:750;color:var(--ink)}
+  .cfspin{width:15px;height:15px;border-radius:50%;border:2px solid var(--line-strong);border-top-color:var(--bronze);animation:cfspin .8s linear infinite;display:inline-block;vertical-align:-3px;margin-right:7px}
+  @keyframes cfspin{to{transform:rotate(360deg)}}
   .docs{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
   .docs-head{display:flex;align-items:baseline;gap:7px;margin-bottom:9px;flex-wrap:wrap}
   .docs-head b{font-size:13px;font-weight:800;letter-spacing:-.02em}
@@ -2120,6 +2191,18 @@
 
 <div class="overlay" id="settingsOverlay" hidden></div>
 
+<div class="overlay" id="cfOverlay" hidden>
+  <div class="sheet cf-sheet" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+    <div class="grab"></div>
+    <div class="addr-head"><h2 id="cfTitle">계약서로 정산 채우기</h2>
+      <button type="button" class="addr-close" data-act="cf-close" aria-label="계약서 자동 입력 닫기">
+        <span aria-hidden="true">✕</span></button>
+    </div>
+    <div class="cf-body" id="cfBody"></div>
+  </div>
+</div>
+<input type="file" id="cfFileInput" accept="image/*,application/pdf" multiple hidden>
+
 <div class="overlay" id="addrOverlay" hidden>
   <div class="sheet addr-sheet" role="dialog" aria-modal="true" aria-labelledby="addrTitle">
     <div class="grab"></div>
@@ -2443,6 +2526,8 @@
   /* ================= config ================= */
   var API = '/api/schedule';
   var TOKEN_KEY = 'hhauz:edit-token';
+  var WORKER_HIDDEN_KEY = 'hhauz:worker-hidden';
+  var VENDOR_CACHE_KEY = 'hhauz:worker-vendors';
   var SITE_TOKENS_KEY = 'hhauz:site-tokens';
   var SITE_PINS_KEY = 'hhauz:site-pins';
   var SS_SITE = 'ui:currentSite';
@@ -2492,7 +2577,7 @@
     saving: 0, updatedAt: null,
     loginOpen: false, loginError: '', loginBusy: false, addrTarget: null, pcView: null,
     wantLogin: false, photoTaskId: null, photoBusy: false,
-    payEditing: false, paySaving: false, payQueued: false,
+    payEditing: false, paySaving: false, payQueued: false, cf: null, cfRecent: null, aiKey: null, workerHidden: null, vendors: null,
     tab: 'schedule', subTab: 'tasks', finEdit: null, finFocus: false, confirmDelExpense: null,
     finProof: null, expFiles: [], expReceipts: [],
     contractBusy: false, confirmDeleteDoc: null, docUrls: null,
@@ -3171,6 +3256,8 @@
   async function loadInitial(){
     /* 고객용 주소(/)에서는 저장된 관리자 토큰을 읽지 않는다 — 항상 보기 전용으로 연다. */
     state.token = ADMIN_ENTRY ? readToken() : null;
+    /* 자주 쓰는 담당 숨김은 이 기기에 먼저 캐시해 두고, 로그인 뒤 서버 값으로 맞춘다. */
+    state.workerHidden = readWorkerHiddenCache();
     try {
       var body = await fetchState();
       applyServerState(body);
@@ -3188,6 +3275,7 @@
       }
       render();
       startAutoRefresh();
+      if (state.canEdit) loadWorkerHidden();
       /* 이 기기가 이미 알림을 켰는지 화면 버튼에 반영한다. */
       refreshPushUI();
       /* 앱이 다시 열렸다면 작성 중이던 폼을 같은 자리로 되살린다. */
@@ -4585,6 +4673,7 @@
         var phone = String(t.workerPhone || '').trim();
         if (!name && !phone) continue;
         var key = (name || phone).toLowerCase();
+        if (isWorkerHidden(key)) continue;
         if (map[key]){
           map[key].count++;
           if (!map[key].phone && phone) map[key].phone = phone;
@@ -4605,23 +4694,286 @@
     return out;
   }
 
-  function workerQuickHTML(){
+  /* 자주 쓰는 담당 — 모든 현장의 입력에서 모은 이름·연락처(빈도순).
+     프리셋마다 빨간 ✕ 로 목록에서 뺄 수 있고, 뺀 이름은 서버(`hhauz:workers:hidden`)에 남는다.
+     프리셋 자체는 저장된 값이 아니라 입력에서 학습한 목록이라, 지우는 대신 '숨김'만 기록한다. */
+  function workerKeyOf(name, phone){
+    return String(name || phone || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  function readWorkerHiddenCache(){
+    try {
+      var raw = localStorage.getItem(WORKER_HIDDEN_KEY);
+      if (!raw) return [];
+      var list = JSON.parse(raw);
+      if (!Array.isArray(list)) return [];
+      return list.map(function(v){ return String(v || '').replace(/\s+/g, ' ').trim().toLowerCase(); }).filter(Boolean);
+    } catch(e){ return []; }
+  }
+  function workerHiddenList(){
+    if (!Array.isArray(state.workerHidden)) state.workerHidden = readWorkerHiddenCache();
+    return state.workerHidden;
+  }
+  function isWorkerHidden(key){
+    return workerHiddenList().indexOf(String(key || '').toLowerCase()) >= 0;
+  }
+  function setWorkerHidden(list){
+    var seen = {}, out = [];
+    for (var i = 0; i < (list || []).length; i++){
+      var k = String(list[i] || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (!k || seen[k]) continue;
+      seen[k] = 1;
+      out.push(k);
+    }
+    state.workerHidden = out;
+    try { localStorage.setItem(WORKER_HIDDEN_KEY, JSON.stringify(out)); } catch(e){}
+    refreshWorkerQuick();
+  }
+  async function loadWorkerHidden(){
+    if (!state.canEdit || !state.token) return;
+    try {
+      var res = await fetch('/api/worker-presets', {
+        headers: { 'Authorization': 'Bearer ' + state.token },
+        cache: 'no-store'
+      });
+      var body = null;
+      try { body = await res.json(); } catch(e){}
+      if (res.ok && body && body.ok){
+        if (Array.isArray(body.vendors)) saveVendorCache(body.vendors.map(function(v){
+          return { name: String((v && v.name) || v || ''), at: (v && v.at) || '' };
+        }));
+        if (Array.isArray(body.hidden)) setWorkerHidden(body.hidden);
+      }
+    } catch(e){}
+  }
+  /* ===== 자주 쓰는 업체 (v37.5) =====
+     업체명 입력란에서 바로 고르는 칩. 저장할 때마다 자동으로 쌓이고(중복 제외),
+     칩 옆 빨간 ✕ 로 목록에서 뺄 수 있다(서버 `hhauz:workers:vendors` · 숨김은 담당과 같은 목록). */
+  function readVendorCache(){
+    try {
+      var raw = localStorage.getItem(VENDOR_CACHE_KEY);
+      if (!raw) return [];
+      var list = JSON.parse(raw);
+      if (!Array.isArray(list)) return [];
+      return list.map(function(v){
+        var name = String((v && v.name) || v || '').replace(/\s+/g, ' ').trim();
+        return name ? { name: name, at: (v && v.at) || '' } : null;
+      }).filter(Boolean);
+    } catch(e){ return []; }
+  }
+  function vendorList(){
+    if (!Array.isArray(state.vendors)) state.vendors = readVendorCache();
+    return state.vendors;
+  }
+  function saveVendorCache(list){
+    state.vendors = list;
+    try { localStorage.setItem(VENDOR_CACHE_KEY, JSON.stringify(list)); } catch(e){}
+  }
+  function vendorDirectory(){
+    var out = [], seen = {};
+    var add = function(name){
+      var n = String(name || '').replace(/\s+/g, ' ').trim();
+      if (!n) return;
+      var k = n.toLowerCase();
+      if (seen[k] || isWorkerHidden(k)) return;
+      seen[k] = 1;
+      out.push({ name: n, key: k });
+    };
+    var stored = vendorList();
+    for (var i = 0; i < stored.length; i++){
+      var v = stored[i];
+      add(v && typeof v === 'object' ? v.name : v);
+    }
     var dir = workerDirectory();
-    if (!dir.length) return '';
-    var chips = dir.slice(0, 6).map(function(w){
-      var label = [w.name, w.title].filter(Boolean).join(' ') || w.phone;
-      return '<button type="button" class="wk-chip" data-act="pick-worker" data-name="' + esc(w.name) + '"'
-        + ' data-title="' + esc(w.title) + '" data-phone="' + esc(w.phone) + '"'
-        + ' title="' + esc([w.name, w.title, w.phone].filter(Boolean).join(' · ')) + '">' + esc(label)
-        + (w.phone ? '<em>' + esc(w.phone) + '</em>' : '') + '</button>';
+    for (var j = 0; j < dir.length; j++) add(dir[j].name);
+    return out;
+  }
+  function vendorChipsHTML(dir){
+    return dir.slice(0, 8).map(function(v){
+      return '<span class="wk-chipwrap">'
+        + '<button type="button" class="wk-chip" data-act="pick-vendor" data-name="' + esc(v.name) + '"'
+        +   ' title="' + esc(v.name) + '">' + esc(v.name) + '</button>'
+        + '<button type="button" class="wk-chip-del" data-act="vendor-forget" data-key="' + esc(v.key) + '"'
+        +   ' aria-label="' + esc(v.name) + ' 자주 쓰는 업체에서 삭제" title="자주 쓰는 업체에서 삭제">✕</button>'
+        + '</span>';
     }).join('');
-    var names = dir.map(function(w){ return w.name ? '<option value="' + esc(w.name) + '">' + esc([w.title, w.phone].filter(Boolean).join(' ')) + '</option>' : ''; }).join('');
+  }
+  function vendorQuickHTML(){
+    var dir = vendorDirectory();
+    if (!dir.length) return '';
+    return '<div class="wk-quick wk-vendor"><span class="wk-quick-t">자주 쓰는 업체</span>' + vendorChipsHTML(dir) + '</div>';
+  }
+  function refreshVendorQuick(){
+    var dir = vendorDirectory();
+    var rows = document.querySelectorAll('.wk-quick.wk-vendor');
+    for (var i = 0; i < rows.length; i++){
+      var row = rows[i];
+      if (!dir.length){ if (row.parentNode) row.parentNode.removeChild(row); continue; }
+      row.innerHTML = '<span class="wk-quick-t">자주 쓰는 업체</span>' + vendorChipsHTML(dir);
+    }
+  }
+  /* 업체명을 저장할 때 목록에도 쌓는다(화면은 바로, 서버는 뒤따라). */
+  function rememberVendor(name){
+    var n = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!n || !state.canEdit) return;
+    var k = n.toLowerCase();
+    var list = vendorList().filter(function(v){
+      return String((v && v.name) || v || '').toLowerCase() !== k;
+    });
+    list.unshift({ name: n, at: nowIso() });
+    saveVendorCache(list.slice(0, 60));
+    if (isWorkerHidden(k)){
+      state.workerHidden = workerHiddenList().filter(function(x){ return x !== k; });
+      try { localStorage.setItem(WORKER_HIDDEN_KEY, JSON.stringify(state.workerHidden)); } catch(e){}
+    }
+    refreshVendorQuick();
+    refreshWorkerQuick();
+    apiPost({ action: 'remember', name: n }, '/api/worker-presets').then(function(body){
+      if (body && Array.isArray(body.vendors)) saveVendorCache(body.vendors);
+      if (body && Array.isArray(body.hidden)) state.workerHidden = body.hidden;
+      refreshVendorQuick();
+      refreshWorkerQuick();
+    }).catch(function(){});
+  }
+  async function forgetVendor(key){
+    var k = String(key || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!k || !state.canEdit) return;
+    saveVendorCache(vendorList().filter(function(v){
+      return String((v && v.name) || v || '').toLowerCase() !== k;
+    }));
+    setWorkerHidden(workerHiddenList().concat([k]));
+    refreshVendorQuick();
+    toast('자주 쓰는 업체에서 뺐어요', { label: '되돌리기', fn: function(){ unhideWorkerPreset(k); } }, 5600);
+    try {
+      var body = await apiPost({ action: 'forget', key: k }, '/api/worker-presets');
+      if (body && Array.isArray(body.vendors)) saveVendorCache(body.vendors);
+      if (body && Array.isArray(body.hidden)) state.workerHidden = body.hidden;
+      refreshVendorQuick();
+      refreshWorkerQuick();
+    } catch(err){
+      toast('이 기기에서만 숨겼어요 · 서버 저장은 실패했어요', null, 4600);
+    }
+  }
+
+  function workerChipsHTML(dir){
+    return dir.slice(0, 6).map(function(w){
+      var label = [w.name, w.title].filter(Boolean).join(' ') || w.phone;
+      return '<span class="wk-chipwrap">'
+        + '<button type="button" class="wk-chip" data-act="pick-worker" data-name="' + esc(w.name) + '"'
+        +   ' data-title="' + esc(w.title) + '" data-phone="' + esc(w.phone) + '"'
+        +   ' title="' + esc([w.name, w.title, w.phone].filter(Boolean).join(' · ')) + '">' + esc(label)
+        +   (w.phone ? '<em>' + esc(w.phone) + '</em>' : '') + '</button>'
+        + '<button type="button" class="wk-chip-del" data-act="worker-hide" data-key="' + esc(workerKeyOf(w.name, w.phone)) + '"'
+        +   ' aria-label="' + esc(label) + ' 자주 쓰는 담당에서 삭제" title="자주 쓰는 담당에서 삭제">✕</button>'
+        + '</span>';
+    }).join('');
+  }
+  /* 업체명 자동완성 — 저장한 '자주 쓰는 업체' + 학습한 담당 이름을 함께 보여 준다. */
+  function workerNameOptionsHTML(dir){
+    var seen = {}, out = '';
+    var vendors = vendorDirectory();
+    for (var i = 0; i < vendors.length; i++){
+      seen[vendors[i].key] = 1;
+      out += '<option value="' + esc(vendors[i].name) + '">자주 쓰는 업체</option>';
+    }
+    for (var j = 0; j < dir.length; j++){
+      var w = dir[j];
+      if (!w.name || seen[String(w.name).toLowerCase()]) continue;
+      out += '<option value="' + esc(w.name) + '">' + esc([w.title, w.phone].filter(Boolean).join(' ')) + '</option>';
+    }
+    return out;
+  }
+  function workerDatalistsHTML(dir){
     var titles = dir.filter(function(w){ return !!w.title; }).map(function(w){ return '<option value="' + esc(w.title) + '">' + esc(w.name || '') + '</option>'; }).join('');
     var phones = dir.filter(function(w){ return !!w.phone; }).map(function(w){ return '<option value="' + esc(w.phone) + '">' + esc([w.name, w.title].filter(Boolean).join(' ')) + '</option>'; }).join('');
-    return '<datalist id="workerNameList">' + names + '</datalist>'
+    return '<datalist id="workerNameList">' + workerNameOptionsHTML(dir) + '</datalist>'
       + '<datalist id="workerTitleList">' + titles + '</datalist>'
-      + '<datalist id="workerPhoneList">' + phones + '</datalist>'
-      + '<div class="wk-quick"><span class="wk-quick-t">자주 쓰는 담당</span>' + chips + '</div>';
+      + '<datalist id="workerPhoneList">' + phones + '</datalist>';
+  }
+  function workerRestoreHTML(){
+    var n = workerHiddenList().length;
+    if (!n) return '';
+    return '<button type="button" class="wk-restore" data-act="worker-restore-all">숨긴 담당 ' + n + '명 되돌리기</button>';
+  }
+  function workerQuickHTML(){
+    var dir = workerDirectory();
+    if (!dir.length && !workerHiddenList().length) return '';
+    return workerDatalistsHTML(dir)
+      + '<div class="wk-quick"><span class="wk-quick-t">자주 쓰는 담당</span>'
+      +   workerChipsHTML(dir) + workerRestoreHTML() + '</div>';
+  }
+
+  /* 화면을 통째로 다시 그리지 않고 칩·자동완성만 갱신한다(작성 중 입력 보호). */
+  function refreshWorkerQuick(){
+    var dir = workerDirectory();
+    var rows = document.querySelectorAll('.wk-quick');
+    for (var i = 0; i < rows.length; i++){
+      var row = rows[i];
+      row.innerHTML = '<span class="wk-quick-t">자주 쓰는 담당</span>' + workerChipsHTML(dir) + workerRestoreHTML();
+      if (!dir.length && !workerHiddenList().length && row.parentNode) row.parentNode.removeChild(row);
+    }
+    var names = document.getElementById('workerNameList');
+    var titles = document.getElementById('workerTitleList');
+    var phones = document.getElementById('workerPhoneList');
+    if (names) names.innerHTML = workerNameOptionsHTML(dir);
+    if (titles) titles.innerHTML = dir.filter(function(w){ return !!w.title; }).map(function(w){ return '<option value="' + esc(w.title) + '">' + esc(w.name || '') + '</option>'; }).join('');
+    if (phones) phones.innerHTML = dir.filter(function(w){ return !!w.phone; }).map(function(w){ return '<option value="' + esc(w.phone) + '">' + esc([w.name, w.title].filter(Boolean).join(' ')) + '</option>'; }).join('');
+    refreshVendorQuick();
+  }
+
+  async function hideWorkerPreset(key){
+    var k = String(key || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!k || !state.canEdit || isWorkerHidden(k)) return;
+    setWorkerHidden(workerHiddenList().concat([k]));
+    toast('자주 쓰는 담당에서 뺐어요', { label: '되돌리기', fn: function(){ unhideWorkerPreset(k); } }, 5600);
+    try {
+      var body = await apiPost({ action: 'hide', key: k }, '/api/worker-presets');
+      if (body && Array.isArray(body.hidden)) setWorkerHidden(body.hidden);
+    } catch(err){
+      toast('이 기기에서만 숨겼어요 · 서버 저장은 실패했어요', null, 4600);
+    }
+  }
+  async function unhideWorkerPreset(key){
+    var k = String(key || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!k) return;
+    setWorkerHidden(workerHiddenList().filter(function(v){ return v !== k; }));
+    try {
+      var body = await apiPost({ action: 'unhide', key: k }, '/api/worker-presets');
+      if (body && Array.isArray(body.hidden)) setWorkerHidden(body.hidden);
+    } catch(err){ toast('되돌리기를 저장하지 못했어요', null, 4200); }
+  }
+  async function restoreWorkerPresets(){
+    if (!workerHiddenList().length) return;
+    setWorkerHidden([]);
+    try {
+      var body = await apiPost({ action: 'clear' }, '/api/worker-presets');
+      if (body && Array.isArray(body.hidden)) setWorkerHidden(body.hidden);
+      toast('숨긴 담당을 모두 되돌렸어요');
+    } catch(err){ toast('되돌리기를 저장하지 못했어요', null, 4200); }
+  }
+
+  /* 당일시공 — 시작일이 있으면 종료일을 같은 날로, 비어 있으면 오늘로 둘 다 채운다.
+     저장 로직(saveTaskFromForm 의 end<start 보정)과 겹치지 않게 값만 맞춘다. */
+  function applySameDayTask(el){
+    var form = el && el.closest ? el.closest('form[data-form="task"]') : null;
+    if (!form || !form.elements) return;
+    var startEl = form.elements.start;
+    var endEl = form.elements.end;
+    if (!startEl || !endEl) return;
+    var start = String(startEl.value || '');
+    if (!start){
+      start = todayStr();
+      startEl.value = start;
+    }
+    endEl.value = start;
+    try {
+      startEl.classList.add('flash');
+      endEl.classList.add('flash');
+      setTimeout(function(){
+        startEl.classList.remove('flash');
+        endEl.classList.remove('flash');
+      }, 900);
+    } catch(e){}
+    toast('종료일을 ' + fmtFull(start) + ' 하루로 맞췄어요', null, 2200);
   }
 
   function editorHTML(t, order, total){
@@ -4644,6 +4996,11 @@
       +   '<div class="two">'
       +     '<label class="field"><span>시작일</span><input type="date" name="start" value="' + esc(t.start || '') + '"></label>'
       +     '<label class="field"><span>종료일</span><input type="date" name="end" value="' + esc(t.end || '') + '"></label>'
+      +   '</div>'
+      /* v37.5 — 하루에 끝나는 공정은 버튼 한 번으로 시작일=종료일. */
+      +   '<div class="ed-dayrow">'
+      +     '<button type="button" class="btn ghost sm" data-act="task-same-day">당일시공</button>'
+      +     '<span class="ed-daynote">시작일과 같은 날로 종료일을 맞춰요</span>'
       +   '</div>'
       +   '<div class="ed-actions">'
       +     '<button type="submit" class="btn primary sm">저장</button>'
@@ -5082,6 +5439,7 @@
         +   '<button type="button" class="warn" data-act="revoke-tokens">모든 기기 로그아웃 (토큰 폐기)</button>'
         + '</div></div>';
     }
+    html += aiKeySectionHTML();
     html += '<div class="set-sec"><b>앱 정보</b><p>하우즈 현장공정표 · 실시간 공유<br>자료는 누르는 즉시 저장됩니다.</p></div>';
     return html + '</div>';
   }
@@ -5092,6 +5450,8 @@
     ov.innerHTML = settingsSheetHTML();
     ov.hidden = false;
     document.body.classList.add('modal-open');
+    /* v37.5 — 설정을 열 때 AI 키 상태를 서버에서 확인해 마스킹으로 보여 준다. */
+    if (state.canEdit && !PARTNER_MODE && !CLIENT_MODE) loadAiKey(true);
   }
 
   function closeSettings(){
@@ -7988,6 +8348,7 @@
     return '<form data-form="partner" data-id="' + esc(t.id) + '" novalidate>'
       + '<label class="field"><span>업체명</span>'
       +   '<input name="workerName" list="workerNameList" value="' + esc(t.workerName || '') + '" placeholder="예: ○○목공" autocomplete="off"></label>'
+      + vendorQuickHTML()
       + '<div class="two">'
       +   '<label class="field"><span>성함 <em>선택</em></span>'
       +     '<input name="workerTitle" list="workerTitleList" value="' + esc(t.workerTitle || '') + '" placeholder="예: 김반장" autocomplete="off"></label>'
@@ -8169,6 +8530,8 @@
 
     var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: next }, null);
     if (!body) return;
+    /* 저장한 업체명은 '자주 쓰는 업체'에 자동으로 쌓인다. */
+    if (workerName) rememberVendor(workerName);
     closePartner();
     toast('시공담당자정보를 저장했어요');
   }
@@ -9799,6 +10162,7 @@
     var p = sitePayments(site);
     var html = '<section class="admincard" id="sec-payment" data-site="' + esc(site.id) + '">'
       + '<div class="ac-head"><b>계약 · 중도 · 잔금 정산</b><span class="tag">관리자 전용</span>'
+      +   '<button type="button" class="btn ghost sm cf-open" data-act="cf-open">📄 계약서로 자동 입력</button>'
       +   '<span class="ac-status" id="payStatus"></span></div>'
       + '<form data-form="payments" data-site-id="' + esc(site.id) + '" novalidate>';
 
@@ -9829,7 +10193,12 @@
 
   /* 계약서 첨부 — 상단 ‘계약서’ 탭에서만 그린다 */
   function contractCardHTML(site){
+    var cfRecentDocs = recentContractDocs();
     return '<section class="admincard" id="sec-contract">'
+      + (cfRecentDocs.length
+          ? '<button type="button" class="cf-banner" data-act="cf-recent"><i>📄</i><span>방금 올린 계약서'
+            + (cfRecentDocs.length > 1 ? ' ' + cfRecentDocs.length + '개' : '') + '로 정산 채우기</span><span class="cfb-go">→</span></button>'
+          : '')
       + docsHTML(site)
       + '<div class="adminsub"><button type="button" class="linkbtn" data-act="subtab" data-sub="payment">계약·중도·잔금 정산 보기 →</button></div>'
       + '</section>';
@@ -10077,7 +10446,14 @@
       var base = fresh && Array.isArray(fresh.contracts) ? fresh.contracts.slice() : [];
       var body = await mutate({ action: 'save-contracts', siteId: (fresh || site).id, contracts: base.concat(added).slice(0, MAX_CONTRACTS) }, null);
       if (body){
+        /* 방금 올린 계약서를 기억해 두었다가 '계약서 → 정산 채우기' 로 바로 이어 준다. */
+        state.cfRecent = {
+          siteId: (fresh || site).id,
+          ids: added.map(function(a){ return a.id; }),
+          at: Date.now()
+        };
         toast(added.length + '개 계약서를 첨부했어요' + (failed ? ' · ' + failed + '개 실패' : ''));
+        render();
       } else {
         /* 목록 저장이 실패하면 올라간 파일만 남으므로 지운다. */
         for (var d = 0; d < added.length; d++){
@@ -10537,6 +10913,49 @@
     return '<div class="ex-receipts">' + cells + '</div>';
   }
 
+  /* ===== 사업 전체 손익 (v37.5) — 손익정산 탭 맨 아래 요약 =====
+     state.sites 의 finance/payments 는 관리자 응답에만 실린다(고객·시공자 응답에는 없음).
+     그래도 화면 코드에서 한 번 더 관리자만으로 막는다. */
+  function businessSummaryHTML(){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return '';
+    var t = financeTotals();
+    var expectedProfit = t.expectedRevenue - t.spend;
+    var expectedMargin = t.expectedRevenue > 0 ? expectedProfit / t.expectedRevenue * 100 : 0;
+    var html = '<section class="fincard bizcard" id="sec-biz">'
+      + '<div class="fin-head"><b>📊 사업 전체 손익</b><span class="tag">관리자 전용</span>'
+      +   '<span class="ac-status">' + state.sites.length + '개 현장 · 지출 ' + t.count + '건</span></div>'
+      + '<div class="bizgrid">'
+      +   fstatHTML('rev', '전체 총 매출', moneyText(t.revenue) + '<i>원</i>')
+      +   fstatHTML('', '전체 총 실지출 (세전)', moneyText(t.spend) + '<i>원</i>')
+      +   fstatHTML(expectedProfit >= 0 ? 'profit' : 'loss', '전체 예상 순이익', moneyText(expectedProfit) + '<i>원</i>')
+      +   fstatHTML(expectedMargin >= 0 ? 'profit' : 'loss', '전체 마진율', pctText(expectedMargin))
+      + '</div>'
+      + '<p class="fin-note">매출 <b>' + moneyText(t.revenue) + '원</b> = 계약(또는 입금 합계) <b>' + moneyText(t.baseRevenue) + '원</b>'
+      +   ' + 서명 완료 추가공사 <b>' + moneyText(t.changeTotal) + '원</b>(' + t.changeCount + '건)'
+      +   (t.changePendingCount ? ' · 서명 대기 <b>' + t.changePendingCount + '건 ' + moneyText(t.changePendingTotal) + '원</b>은 예상에만 반영' : '')
+      +   '<br>지출은 세전 <b>' + moneyText(t.spend) + '원</b> 기준 — 부가세 매입 <b>' + moneyText(t.vat) + '원</b> · '
+      +   '원천세 <b>' + moneyText(t.withholdingTax) + '원</b> · 부가세 포함 실지출 <b>' + moneyText(t.netPaid) + '원</b>'
+      +   '<br>확정 순이익 <b>' + moneyText(t.profit) + '원</b> (마진 ' + pctText(t.margin) + ')</p>';
+
+    if (!state.sites.length){
+      html += '<p class="fin-empty">아직 등록된 현장이 없어요.</p>';
+    } else {
+      html += '<div class="bizlist">';
+      for (var i = 0; i < state.sites.length; i++){
+        var s = state.sites[i];
+        var f = financeOf(s);
+        html += '<button type="button" class="bizrow2" data-act="open-site" data-id="' + esc(s.id) + '">'
+          + '<span class="bz-n">' + esc(s.name) + '</span>'
+          + '<span class="bz-m">매출 ' + moneyText(f.revenue) + ' · 지출 ' + moneyText(f.spend) + '</span>'
+          + '<span class="bz-v ' + (f.profit >= 0 ? 'profit' : 'loss') + '">' + (f.profit >= 0 ? '+' : '-') + moneyText(Math.abs(f.profit)) + '원</span>'
+          + '<span class="bz-p">' + pctText(f.margin) + '</span>'
+          + '</button>';
+      }
+      html += '</div>';
+    }
+    return html + '</section>';
+  }
+
   function renderFinanceView(view){
     var site = currentSite();
     var t = financeTotals();
@@ -10646,6 +11065,9 @@
         + '</div>'
         + '</section>';
     }
+
+    /* v37.5 — 탭 맨 아래에 사업 전체 요약(관리자만). 단일 현장 상세를 다 본 뒤 한눈에. */
+    html += businessSummaryHTML();
 
     paintView(view, html);
 
@@ -11289,9 +11711,11 @@
     var ph = document.getElementById('photoOverlay');
     var ad = document.getElementById('addrOverlay');
     var pv = document.getElementById('pvOverlay');
+    var cfOv = document.getElementById('cfOverlay');
     return (!a || a.hidden) && (!b || b.hidden) && (!c || c.hidden)
       && (!d || d.hidden) && (!e || e.hidden) && (!f || f.hidden) && (!g || g.hidden) && (!h || h.hidden)
-      && (!p || p.hidden) && (!ph || ph.hidden) && (!ad || ad.hidden) && (!pv || pv.hidden) && isDocClosed();
+      && (!p || p.hidden) && (!ph || ph.hidden) && (!ad || ad.hidden) && (!pv || pv.hidden)
+      && (!cfOv || cfOv.hidden) && isDocClosed();
   }
 
   function isDocClosed(){
@@ -11533,6 +11957,7 @@
       state.token = body.token;
       writeToken(body.token);
       state.canEdit = true;
+      loadWorkerHidden();
       state.loginBusy = false;
       preloadPostcode();
       if (btn){ btn.disabled = false; btn.textContent = '편집 시작'; }
@@ -12410,6 +12835,405 @@
     secFlashTimer = setTimeout(function(){ el.classList.remove('sec-flash'); secFlashTimer = null; }, 1700);
   }
 
+  /* ================= 계약서로 정산 채우기 (v37.5) =================
+   * 계약서 사진·PDF → 서버가 읽음 → 미리보기(금액·날짜·신뢰도·주의)
+   * → [적용] 은 화면 칸에 값만 채운다(저장 안 함)
+   * → 대표님이 숫자를 확인하고 [정산 저장] 을 눌러야 서버에 저장된다.
+   */
+  var CF_MAX_FILES = 3;
+  var CF_MAX_PDF_BYTES = 3 * 1024 * 1024;
+  var CF_CONF = { high: '높음', medium: '보통', low: '낮음' };
+
+  function cfState(){
+    if (!state.cf) state.cf = { stage: 'idle', result: null, busy: false, error: '' };
+    return state.cf;
+  }
+
+  function cfKeyHTML(){
+    var k = state.aiKey;
+    if (!k || k.loading) return '<div class="cf-key"><span class="dot"></span>AI 키 상태 확인 중…</div>';
+    if (k.configured){
+      return '<div class="cf-key on"><span class="dot"></span>AI(Gemini) 인식 켜짐'
+        + (k.masked ? ' · <b>' + esc(k.masked) + '</b>' : '')
+        + ' <button type="button" class="linkbtn" data-act="cf-open-settings">설정</button></div>';
+    }
+    return '<div class="cf-key"><span class="dot"></span>AI 키 없음 — 글자 있는 PDF만 간단히 읽습니다.'
+      + ' <button type="button" class="linkbtn" data-act="cf-open-settings">무료 키 넣기</button></div>';
+  }
+
+  function aiKeySectionHTML(){
+    var k = state.aiKey;
+    var status;
+    if (!k || k.loading) status = '<span class="cf-key"><span class="dot"></span>키 상태 확인 중…</span>';
+    else if (k.configured){
+      status = '<span class="cf-key on"><span class="dot"></span>연결됨 · <b>' + esc(k.masked || '')
+        + '</b>' + (k.source === 'env' ? ' (서버 환경변수)' : '') + '</span>';
+    } else status = '<span class="cf-key"><span class="dot"></span>아직 없음 — 글자 있는 PDF·사진만 간단히 읽습니다</span>';
+    var html = '<div class="set-sec"><b>AI 계약서 인식 (Gemini 무료 키)</b>'
+      + '<p>계약서 사진·PDF에서 가계약금·착수금·중도금·잔금 금액과 날짜를 읽어 정산 칸에 채웁니다. 키는 이 앱 저장소에만 보관되고 화면에는 가려서 보입니다.</p>'
+      + '<div id="aiKeyBox">' + status + '</div>';
+    if (!k || !k.loading){
+      html += '<label class="field" style="margin-top:8px"><span>API 키 <em>무료 · aistudio.google.com/apikey</em></span>'
+        + '<input id="aiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="'
+        + (k && k.configured ? '새 키로 바꾸려면 여기에 붙여넣기' : 'AIza… 로 시작하는 키') + '"></label>'
+        + '<div class="set-row">'
+        +   '<button type="button" class="btn sm primary" data-act="cf-save-key">키 저장</button>'
+        +   ((k && k.configured) ? '<button type="button" class="btn sm danger" data-act="cf-clear-key">키 삭제</button>' : '')
+        + '</div>'
+        + '<p class="hint">구글 AI Studio 에서 무료로 받아 붙여넣으면 됩니다. 키가 없어도 PDF 글자는 읽고, 사진 계약서는 키가 있어야 정확합니다.</p>';
+    }
+    return html + '</div>';
+  }
+
+  function recentContractDocs(){
+    var site = currentSite();
+    if (!site || !state.cfRecent || state.cfRecent.siteId !== site.id) return [];
+    var docs = Array.isArray(site.contracts) ? site.contracts : [];
+    var out = [];
+    var ids = state.cfRecent.ids || [];
+    for (var i = 0; i < ids.length; i++){
+      for (var j = 0; j < docs.length; j++){
+        if (docs[j].id === ids[i]){ out.push(docs[j]); break; }
+      }
+    }
+    return out;
+  }
+
+  function cfIdleHTML(){
+    var recent = recentContractDocs();
+    var html = '<p class="cf-lead">계약서 사진이나 PDF를 올리면 <b>가계약금 · 착수금 · 중도금 · 잔금</b>의 금액과 입금 예정일을 읽어 정산 칸에 채워 드려요. 채운 뒤에도 <b>[정산 저장]</b>을 눌러야 저장됩니다.</p>'
+      + '<div class="cf-pick">';
+    if (recent.length){
+      html += '<button type="button" class="btn primary" data-act="cf-recent">방금 올린 계약서 '
+        + (recent.length > 1 ? recent.length + '개' : '') + '로 인식</button>';
+    }
+    html += '<button type="button" class="btn' + (recent.length ? '' : ' primary') + '" data-act="cf-pick">계약서 사진 · PDF 고르기</button>'
+      + '</div>'
+      + '<p class="cf-note">사진은 자동으로 줄여 올립니다. PDF는 3MB까지, 한 번에 3개까지 읽어요.</p>'
+      + cfKeyHTML();
+    return html;
+  }
+
+  function cfRowHTML(it){
+    var conf = it.confidence || 'low';
+    if (!CF_CONF[conf]) conf = 'medium';
+    var key = it.key === 'interim' ? (Number(it.round) >= 2 ? 'extra' : 'interim') : String(it.key || '');
+    var round = Number(it.round) || 0;
+    var missing = !it.amount && it.found !== true;
+    return '<div class="cfrow" data-key="' + esc(key) + '" data-round="' + round + '">'
+      + '<div class="cfrow-head"><b>' + esc(it.label || '') + '</b>'
+      +   '<span class="cfconf ' + conf + '">' + CF_CONF[conf] + '</span>'
+      +   (missing ? '<span class="cfmiss">인식 안 됨</span>' : '')
+      + '</div>'
+      + '<div class="paygrid">'
+      +   '<label class="payfield"><span>금액</span><span class="moneywrap">'
+      +     '<input class="cf-amount" inputmode="numeric" autocomplete="off" value="'
+      +       (it.amount ? esc(moneyText(it.amount)) : '') + '" placeholder="0"><em>원</em></span></label>'
+      +   '<label class="payfield"><span>입금 예정일</span><input class="cf-date" type="date" value="'
+      +     esc(it.date || '') + '"></label>'
+      + '</div>'
+      + (it.evidence ? '<p class="cfrow-ev">계약서: “' + esc(it.evidence) + '”</p>' : '')
+      + (it.note ? '<p class="cfrow-ev">' + esc(it.note) + '</p>' : '')
+      + '</div>';
+  }
+
+  function cfPreviewHTML(){
+    var r = cfState().result || {};
+    var gemini = r.engine === 'gemini';
+    var items = Array.isArray(r.items) ? r.items : [];
+    var anyFound = false;
+    for (var i = 0; i < items.length; i++) if (items[i].amount || items[i].date) anyFound = true;
+    var html = '<div class="cf-headline"><span class="cf-engine' + (gemini ? '' : ' local') + '">'
+      + (gemini ? 'AI 인식 · Gemini' : '글자 인식') + '</span>'
+      + (r.files ? '<span class="cfconf">파일 ' + r.files + '개</span>' : '')
+      + (r.total ? '<span class="cfconf ' + (CF_CONF[r.totalConfidence] ? r.totalConfidence : 'medium') + '">총액 신뢰도 '
+          + (CF_CONF[r.totalConfidence] || '보통') + '</span>' : '')
+      + '</div>';
+    if (r.title) html += '<p class="cf-lead"><b>' + esc(r.title) + '</b></p>';
+    html += '<div class="cf-total"><span>총 계약금액</span><b>'
+      + (r.total ? moneyText(r.total) + '<i>원</i>' : '확인 안 됨') + '</b></div>';
+    if (r.warnings && r.warnings.length){
+      html += '<div class="cf-warns"><b>확인해 주세요</b><ul>';
+      for (var w = 0; w < r.warnings.length; w++) html += '<li>' + esc(r.warnings[w]) + '</li>';
+      html += '</ul></div>';
+    }
+    html += '<div class="cf-list">';
+    for (var j = 0; j < items.length; j++) html += cfRowHTML(items[j]);
+    html += '</div>';
+    if (anyFound){
+      html += '<div class="sheet-actions"><button type="button" class="btn ghost" data-act="cf-close">취소</button>'
+        + '<button type="button" class="btn primary" data-act="cf-apply">정산 칸에 적용</button></div>'
+        + '<p class="cf-note">[적용]은 화면에만 채웁니다. 금액·날짜를 확인한 뒤 <b>[정산 저장]</b>을 눌러야 저장돼요.</p>';
+    } else {
+      html += '<div class="sheet-actions"><button type="button" class="btn ghost" data-act="cf-close">닫기</button>'
+        + '<button type="button" class="btn primary" data-act="cf-retry">다른 파일로 다시</button></div>';
+    }
+    if (r.guide) html += '<p class="cf-note">' + esc(r.guide) + '</p>';
+    return html;
+  }
+
+  function renderContractFill(){
+    var body = document.getElementById('cfBody');
+    if (!body) return;
+    var cf = cfState();
+    if (cf.stage === 'busy'){
+      body.innerHTML = '<div class="cf-lead"><span class="cfspin"></span><b>계약서를 읽는 중…</b><br>사진이면 5~15초 걸려요. 창을 닫지 말아 주세요.</div>';
+      return;
+    }
+    if (cf.stage === 'preview' && cf.result){ body.innerHTML = cfPreviewHTML(); return; }
+    if (cf.stage === 'error'){
+      body.innerHTML = '<p class="cf-lead cf-note warn"><b>읽지 못했어요</b><br>' + esc(cf.error || '') + '</p>'
+        + '<div class="sheet-actions"><button type="button" class="btn ghost" data-act="cf-close">닫기</button>'
+        + '<button type="button" class="btn primary" data-act="cf-retry">다시 고르기</button></div>'
+        + cfKeyHTML();
+      return;
+    }
+    body.innerHTML = cfIdleHTML();
+  }
+
+  function openContractFill(){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+    var cf = cfState();
+    cf.stage = 'idle'; cf.result = null; cf.error = ''; cf.busy = false;
+    var ov = document.getElementById('cfOverlay');
+    if (!ov) return;
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+    renderContractFill();
+    loadAiKey(true);
+  }
+
+  function closeContractFill(){
+    var ov = document.getElementById('cfOverlay');
+    if (!ov || ov.hidden) return;
+    ov.hidden = true;
+    cfState().busy = false;
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+  }
+
+  function cfPickFiles(){
+    var input = document.getElementById('cfFileInput');
+    if (!input) return;
+    input.value = '';
+    input.click();
+  }
+
+  function blobToDataUrl(blob){
+    return new Promise(function(resolve, reject){
+      try {
+        var r = new FileReader();
+        r.onload = function(){ resolve(String(r.result || '')); };
+        r.onerror = function(){ reject(apiError('파일을 읽지 못했어요')); };
+        r.readAsDataURL(blob);
+      } catch(e){ reject(apiError('파일을 읽지 못했어요')); }
+    });
+  }
+
+  async function onCfFilesPicked(input){
+    var files = [];
+    var picked = input.files || [];
+    for (var i = 0; i < picked.length; i++) files.push(picked[i]);
+    input.value = '';
+    if (!files.length) return;
+    var payload = [];
+    try {
+      for (var j = 0; j < files.length && payload.length < CF_MAX_FILES; j++){
+        var f = files[j];
+        if (isPdfFile(f)){
+          if (f.size > CF_MAX_PDF_BYTES) throw apiError((f.name || 'PDF') + ' · PDF는 3MB까지 읽을 수 있어요');
+          payload.push({ name: f.name || '계약서', type: 'application/pdf', data: await readAsDataUrl(f) });
+        } else if (isImageFile(f)){
+          var imgUrl = await compressImage(f, 1800, 0.86);
+          payload.push({ name: f.name || '계약서 사진', type: 'image/jpeg', data: imgUrl });
+        } else {
+          throw apiError((f.name || '파일') + ' · 사진(JPG·PNG)과 PDF만 읽을 수 있어요');
+        }
+      }
+    } catch(err){
+      var cf = cfState();
+      cf.stage = 'error'; cf.busy = false; cf.error = err.message || '파일을 읽지 못했어요';
+      renderContractFill();
+      return;
+    }
+    cfSend(payload);
+  }
+
+  async function cfParseRecent(){
+    var docs = recentContractDocs();
+    if (!docs.length){ toast('방금 올린 계약서를 찾지 못했어요. 파일을 다시 골라 주세요'); return; }
+    var ov = document.getElementById('cfOverlay');
+    if (ov && ov.hidden){ ov.hidden = false; document.body.classList.add('modal-open'); }
+    var cf = cfState();
+    cf.stage = 'busy'; cf.busy = true; cf.result = null; cf.error = '';
+    renderContractFill();
+    var payload = [];
+    try {
+      for (var i = 0; i < docs.length && i < CF_MAX_FILES; i++){
+        var d = docs[i];
+        var headers = state.token ? { 'Authorization': 'Bearer ' + state.token } : {};
+        var res = await fetch('/api/photo?kind=contract&id=' + encodeURIComponent(d.id), { headers: headers, cache: 'no-store' });
+        if (!res.ok) throw apiError(res.status === 401 ? '로그인이 만료됐어요. 다시 로그인해 주세요' : '계약서 파일을 열지 못했어요');
+        var blob = await res.blob();
+        var type = (blob && blob.type) || d.type || '';
+        if (!/^image\//.test(type) && type !== 'application/pdf'){
+          type = /\.pdf$/i.test(d.name || '') ? 'application/pdf' : 'image/jpeg';
+        }
+        payload.push({ name: d.name || '계약서', type: type, data: await blobToDataUrl(blob) });
+      }
+    } catch(err){
+      cf.busy = false; cf.stage = 'error'; cf.error = err.message || '계약서 파일을 열지 못했어요';
+      renderContractFill();
+      return;
+    }
+    cfSend(payload);
+  }
+
+  async function cfSend(payload){
+    var cf = cfState();
+    cf.stage = 'busy'; cf.busy = true; cf.result = null; cf.error = '';
+    renderContractFill();
+    try {
+      var site = currentSite();
+      var res = await apiPost({ action: 'parse', siteId: site ? site.id : '', files: payload }, '/api/contract-parse');
+      cf.busy = false;
+      cf.result = res;
+      cf.stage = 'preview';
+      if (res.keyConfigured === true && state.aiKey) state.aiKey.configured = true;
+      renderContractFill();
+    } catch(err){
+      cf.busy = false;
+      cf.stage = 'error';
+      cf.error = err.code === 'unauthorized'
+        ? '로그인이 만료됐어요. 비밀번호를 다시 넣고 시도해 주세요'
+        : (err.message || '계약서를 읽지 못했어요');
+      renderContractFill();
+    }
+  }
+
+  function cfReadRows(){
+    var out = [];
+    var rows = document.querySelectorAll('#cfBody .cfrow');
+    for (var i = 0; i < rows.length; i++){
+      var row = rows[i];
+      var amt = row.querySelector('.cf-amount');
+      var dt = row.querySelector('.cf-date');
+      out.push({
+        key: row.getAttribute('data-key') || '',
+        round: Number(row.getAttribute('data-round')) || 0,
+        amount: amt ? moneyValue(amt.value) : 0,
+        date: dt ? String(dt.value || '') : ''
+      });
+    }
+    return out;
+  }
+
+  /* [적용] — 미리보기 값을 정산 입력칸에 넣기만 한다. 서버 저장은 절대 하지 않는다. */
+  function cfApply(){
+    if (!state.canEdit) return;
+    var rows = cfReadRows().filter(function(r){ return r.amount > 0 || r.date; });
+    if (!rows.length){ toast('채울 금액이 없어요. 미리보기에서 직접 입력해 주세요'); return; }
+    closeContractFill();
+    var form = document.querySelector('form[data-form="payments"]');
+    if (!form){
+      state.tab = 'schedule';
+      state.subTab = 'payment';
+      state.payEditing = true;
+      render();
+      form = document.querySelector('form[data-form="payments"]');
+    }
+    if (!form){ toast('정산 칸을 찾지 못했어요. 입금일정 탭에서 다시 시도해 주세요'); return; }
+    state.payEditing = true;
+    /* 중도금 2차~ 줄이 모자라면 먼저 만든다(이때 저장 요청은 보내지 않는다). */
+    var extras = rows.filter(function(r){ return r.key === 'extra'; }).sort(function(a, b){ return a.round - b.round; });
+    var have = form.querySelectorAll('.payrow[data-extra="1"]');
+    for (var i = have.length; i < extras.length; i++){
+      var box = document.createElement('div');
+      box.innerHTML = payRowHTML({ key: 'extra' + i, label: '중도금 ' + (i + 2) + '차', item: {}, extra: true, idx: i, id: '' });
+      var newRow = box.firstChild;
+      var bal = form.querySelector('.payrow[data-key="balance"]');
+      if (bal) form.insertBefore(newRow, bal); else form.appendChild(newRow);
+    }
+    var filled = 0;
+    for (var j = 0; j < rows.length; j++){
+      var r = rows[j];
+      var target = r.key;
+      if (r.key === 'extra'){
+        var list = form.querySelectorAll('.payrow[data-extra="1"]');
+        var rowEl = list[r.round - 2];
+        target = rowEl ? (rowEl.getAttribute('data-key') || '') : '';
+      }
+      if (!target) continue;
+      var amtEl = form.elements[target + '.amount'];
+      var dtEl = form.elements[target + '.date'];
+      if (amtEl && r.amount > 0) amtEl.value = moneyText(r.amount);
+      if (dtEl && r.date) dtEl.value = r.date;
+      filled++;
+    }
+    updatePaySummary(form, readPaymentsForm(form));
+    setPayStatus('계약서에서 ' + filled + '칸 채움 · 확인 후 [정산 저장]', false);
+    toast('정산 칸에 채웠어요. 숫자를 확인하고 [정산 저장]을 눌러 주세요', null, 6000);
+  }
+
+  async function loadAiKey(redraw){
+    if (!state.canEdit) return;
+    if (state.aiKey && state.aiKey.loading) return;
+    state.aiKey = { loading: true, configured: false, masked: '', source: '' };
+    if (redraw){ renderContractFill(); refreshAiKeyBox(); }
+    var info = { loading: false, configured: false, masked: '', source: '' };
+    try {
+      var res = await fetch('/api/contract-parse', {
+        method: 'GET',
+        headers: state.token ? { 'Authorization': 'Bearer ' + state.token } : {},
+        cache: 'no-store'
+      });
+      var body = null;
+      try { body = await res.json(); } catch(e){}
+      if (res.ok && body && body.ok){
+        info = { loading: false, configured: !!body.configured, masked: body.masked || '', source: body.source || '', model: body.model || '' };
+      }
+    } catch(e){}
+    state.aiKey = info;
+    if (redraw){ renderContractFill(); refreshAiKeyBox(); }
+  }
+
+  function refreshAiKeyBox(){
+    var box = document.getElementById('aiKeyBox');
+    if (!box) return;
+    var sec = box.closest ? box.closest('.set-sec') : null;
+    if (sec) sec.outerHTML = aiKeySectionHTML();
+  }
+
+  async function saveAiKey(){
+    var input = document.getElementById('aiKeyInput');
+    if (!input) return;
+    var key = String(input.value || '').trim();
+    if (!key){ toast('키를 붙여넣어 주세요'); input.focus(); return; }
+    var btn = document.querySelector('[data-act="cf-save-key"]');
+    if (btn){ btn.disabled = true; btn.textContent = '확인 중…'; }
+    try {
+      var body = await apiPost({ action: 'save-key', key: key }, '/api/contract-parse');
+      state.aiKey = { loading: false, configured: true, masked: body.masked || '', source: body.source || 'redis' };
+      toast(body.warning ? body.warning : 'AI 키를 저장했어요', null, body.warning ? 6000 : 3200);
+      refreshAiKeyBox();
+    } catch(err){
+      toast(err.message || '키를 저장하지 못했어요', null, 5200);
+      if (btn){ btn.disabled = false; btn.textContent = '키 저장'; }
+      input.focus();
+    }
+  }
+
+  async function clearAiKey(){
+    if (!window.confirm('저장한 Gemini 키를 지울까요? 계약서 인식이 글자 인식으로만 바뀝니다.')) return;
+    try {
+      var body = await apiPost({ action: 'clear-key' }, '/api/contract-parse');
+      state.aiKey = { loading: false, configured: !!body.configured, masked: body.masked || '', source: body.source || '' };
+      toast(body.note || '키를 지웠어요', null, 4400);
+      refreshAiKeyBox();
+    } catch(err){
+      toast(err.message || '키를 지우지 못했어요');
+    }
+  }
+
   /* ================= events ================= */
   function handleClick(e){
     /* 전화 걸기 링크는 그대로 전화 앱으로 보낸다(감싸고 있는 카드 동작보다 우선). */
@@ -12613,6 +13437,50 @@
         }
         break;
       }
+      case 'pick-vendor': {
+        var vForm = el.closest ? el.closest('form[data-form="partner"]') : null;
+        if (!vForm) break;
+        var vName = el.getAttribute('data-name') || '';
+        if (vName && vForm.elements.workerName) vForm.elements.workerName.value = vName;
+        break;
+      }
+      case 'task-same-day':
+        applySameDayTask(el);
+        break;
+      case 'worker-restore-all':
+        restoreWorkerPresets();
+        break;
+      case 'cf-open':
+        openContractFill();
+        break;
+      case 'cf-close':
+        closeContractFill();
+        break;
+      case 'cf-pick':
+        cfPickFiles();
+        break;
+      case 'cf-recent':
+        cfParseRecent();
+        break;
+      case 'cf-retry': {
+        var cfRetry = cfState();
+        cfRetry.stage = 'idle'; cfRetry.result = null; cfRetry.error = ''; cfRetry.busy = false;
+        renderContractFill();
+        break;
+      }
+      case 'cf-apply':
+        cfApply();
+        break;
+      case 'cf-open-settings':
+        closeContractFill();
+        openSettings();
+        break;
+      case 'cf-save-key':
+        saveAiKey();
+        break;
+      case 'cf-clear-key':
+        clearAiKey();
+        break;
       case 'pay-extra-add': {
         if (!state.canEdit) break;
         var addForm = document.querySelector('form[data-form="payments"]');
@@ -13147,6 +14015,8 @@
     if (shareOverlay) shareOverlay.addEventListener('click', function(e){ if (e.target === shareOverlay) closeShareSheet(); });
     var addrOverlay = document.getElementById('addrOverlay');
     if (addrOverlay) addrOverlay.addEventListener('click', function(e){ if (e.target === addrOverlay) closeAddrSearch(); });
+    var cfOverlayEl = document.getElementById('cfOverlay');
+    if (cfOverlayEl) cfOverlayEl.addEventListener('click', function(e){ if (e.target === cfOverlayEl) closeContractFill(); });
     var pvOverlayEl = document.getElementById('pvOverlay');
     if (pvOverlayEl) pvOverlayEl.addEventListener('click', function(e){ if (e.target === pvOverlayEl) closePrintPreview(); });
     pvBindPan();
@@ -13256,6 +14126,8 @@
       if (pvOv && !pvOv.hidden){ closePrintPreview(); return; }
       if (state.optOpen){ closeOptFab(); return; }
       if (!isDocClosed()){ closeDocModal(); return; }
+      var cfOv2 = document.getElementById('cfOverlay');
+      if (cfOv2 && !cfOv2.hidden){ closeContractFill(); return; }
       var so2 = document.getElementById('settingsOverlay');
       if (so2 && !so2.hidden){ closeSettings(); return; }
       var ao = document.getElementById('addrOverlay');
@@ -13313,6 +14185,29 @@
     if (contractInput){
       contractInput.addEventListener('change', function(){ onContractPicked(contractInput); });
     }
+
+    /* v37.5 — 계약서 자동 입력: 기기에서 고른 사진·PDF */
+    var cfFileInput = document.getElementById('cfFileInput');
+    if (cfFileInput){
+      cfFileInput.addEventListener('change', function(){ onCfFilesPicked(cfFileInput); });
+    }
+
+    /* 자주 쓰는 업체 삭제(빨간 ✕) — 업체명 칸 선택과 섞이지 않게 먼저 잡는다. */
+    document.addEventListener('click', function(e){
+      var delV = e.target && e.target.closest ? e.target.closest('[data-act="vendor-forget"]') : null;
+      if (!delV) return;
+      e.preventDefault();
+      e.stopPropagation();
+      forgetVendor(delV.getAttribute('data-key') || '');
+    }, true);
+    /* 자주 쓰는 담당 삭제(빨간 ✕) — 칩 선택보다 먼저 잡아 이벤트가 새지 않게 한다. */
+    document.addEventListener('click', function(e){
+      var del = e.target && e.target.closest ? e.target.closest('[data-act="worker-hide"]') : null;
+      if (!del) return;
+      e.preventDefault();
+      e.stopPropagation();
+      hideWorkerPreset(del.getAttribute('data-key') || '');
+    }, true);
 
     var workOrderInput = document.getElementById('workOrderInput');
     if (workOrderInput){

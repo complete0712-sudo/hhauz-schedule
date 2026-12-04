@@ -1,4 +1,4 @@
-/* 현장공정표 PWA service worker (network-first, API untouched) — v37
+/* 현장공정표 PWA service worker (network-first, API untouched) — v37.5
  *
  * v35 규칙을 그대로 지킨다: 이 워커는 새 버전이 잡혀도 페이지를 자동으로 새로고침(reload)하지 않는다.
  * 새 워커가 바로 활성화(skipWaiting·clients.claim)되더라도 열려 있는 화면은 그대로 두고,
@@ -8,7 +8,7 @@
  * v36 추가: Web Push 알림 수신(push) · 알림을 누르면 화면 열기/포커스(notificationclick).
  *   payload 모양: { title, body, url, tag }  (lib/push.js 가 보낸다)
  */
-const CACHE = 'hhauz-schedule-v37';
+const CACHE = 'hhauz-schedule-v37.5';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

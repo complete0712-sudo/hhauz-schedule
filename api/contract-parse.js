@@ -1,0 +1,389 @@
+// 하우즈 현장공정표 — 계약서 자동 입력 API (v37.5)
+//
+// GET  /api/contract-parse                  : AI 키 상태 (관리자 토큰) → { configured, masked, source, model }
+// POST /api/contract-parse {action:'parse'} : 계약서 사진·PDF → 정산 금액·날짜 미리보기 (저장 없음)
+// POST /api/contract-parse {action:'save-key'|'clear-key'|'check-key'} : Gemini 무료 키 관리 (관리자)
+//
+// 이 API 는 장부를 쓰지 않는다. 읽어서 돌려주기만 하고, 저장은 대표님이 화면에서 [정산 저장]을 눌렀을 때
+// 기존 /api/schedule 의 save-payments 가 한다(그래서 자동 채움만으로는 서버가 바뀌지 않는다).
+//
+// 인증: 관리자 토큰(Bearer)만. 고객·시공자 링크 키로는 절대 열리지 않는다(401).
+// 키 보관: Vercel 환경변수 GEMINI_API_KEY 가 있으면 그것을 먼저 쓰고,
+//          없으면 설정 ⚙ 에서 저장한 Redis `hhauz:gemini:key` 를 쓴다. 화면에는 마스킹해서만 보여 준다.
+
+import { createHash } from 'node:crypto';
+import { prepareAuth, verifyAdminToken } from '../lib/auth.js';
+import { readKey, writeKey, deleteKey, incrCounter } from '../lib/store.js';
+import {
+  parseContractText, normalizeGeminiResult, extractPdfText, assemble
+} from '../lib/contract.js';
+
+const MAX_FILES = 3;
+const MAX_FILE_BYTES = 4 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 8 * 1024 * 1024;
+const MAX_BODY_BYTES = 12 * 1024 * 1024;
+const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+const KEY_NAME = 'hhauz:gemini:key';
+const KEY_SET_AT = 'hhauz:gemini:setAt';
+const KEY_RE = /^[A-Za-z0-9_\-.]{20,120}$/;
+const RATE_MAX = 20;
+const RATE_WINDOW_S = 600;
+
+function send(res, status, body) {
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  res.end(JSON.stringify(body));
+}
+
+function bearer(req) {
+  const h = (req && req.headers) || {};
+  const v = h['authorization'] || '';
+  return (typeof v === 'string' && v.slice(0, 7).toLowerCase() === 'bearer ') ? v.slice(7).trim() : '';
+}
+
+async function readJson(req) {
+  if (req.body && typeof req.body === 'object') return req.body;
+  if (typeof req.body === 'string') return JSON.parse(req.body || '{}');
+  const chunks = [];
+  let total = 0;
+  for await (const ch of req) {
+    total += ch.length;
+    if (total > MAX_BODY_BYTES) throw new Error('BODY_TOO_LARGE');
+    chunks.push(ch);
+  }
+  const raw = Buffer.concat(chunks).toString('utf8');
+  return raw ? JSON.parse(raw) : {};
+}
+
+function clientIpHash(req) {
+  const h = (req && req.headers) || {};
+  const ip = String(h['x-forwarded-for'] || h['x-real-ip'] || '').split(',')[0].trim() || 'local';
+  return createHash('sha256').update(ip).digest('hex').slice(0, 16);
+}
+
+const memHits = new Map();
+async function rateLimited(req) {
+  const key = 'hhauz:rl:contract:' + clientIpHash(req);
+  try {
+    const n = await incrCounter(key, RATE_WINDOW_S);
+    return n > RATE_MAX;
+  } catch (e) {
+    /* 저장소가 없거나 잠깐 막혀도 기능이 죽지 않게 — 인스턴스 메모리로 센다. */
+    const now = Date.now();
+    const row = memHits.get(key);
+    if (!row || row.resetAt < now) { memHits.set(key, { count: 1, resetAt: now + RATE_WINDOW_S * 1000 }); return false; }
+    row.count += 1;
+    return row.count > RATE_MAX;
+  }
+}
+
+function geminiBase() {
+  return String(process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, '');
+}
+function geminiModel() {
+  const m = String(process.env.GEMINI_MODEL || '').trim();
+  return m || 'gemini-2.5-flash';
+}
+function fallbackModel() {
+  return String(process.env.GEMINI_MODEL_FALLBACK || 'gemini-2.0-flash');
+}
+
+function maskKey(key) {
+  const k = String(key || '');
+  if (k.length < 8) return '••••';
+  return k.slice(0, 4) + '••••••••' + k.slice(-4);
+}
+
+async function geminiKey() {
+  const env = String(process.env.GEMINI_API_KEY || '').trim();
+  if (env) return { key: env, source: 'env' };
+  try {
+    const stored = String((await readKey(KEY_NAME)) || '').trim();
+    if (stored) return { key: stored, source: 'redis' };
+  } catch (e) {}
+  return { key: '', source: '' };
+}
+
+/* 파일 하나를 { type, base64 } 로 정리한다. */
+function cleanFile(raw) {
+  const o = (raw && typeof raw === 'object') ? raw : {};
+  let data = typeof o.data === 'string' ? o.data.trim() : '';
+  const m = data.match(/^data:([^;,]+);base64,(.*)$/);
+  if (m) data = m[2];
+  if (!data || !/^[A-Za-z0-9+/=\s]+$/.test(data)) return null;
+  const type = String(o.type || (m ? m[1] : '')).trim().toLowerCase();
+  if (TYPES.indexOf(type) < 0) return null;
+  const base64 = data.replace(/\s/g, '');
+  const bytes = Math.floor(base64.length * 3 / 4);
+  if (bytes <= 0 || bytes > MAX_FILE_BYTES) return null;
+  return {
+    type,
+    base64,
+    bytes,
+    name: String(o.name || '').replace(/[\u0000-\u001f]/g, '').slice(0, 90)
+  };
+}
+
+/* ============================================================ Gemini 호출 */
+
+const PROMPT = [
+  '너는 한국 인테리어 공사 계약서를 읽는 도우미다.',
+  '첨부한 계약서(사진 또는 PDF)에서 정산 일정만 정확히 뽑아 JSON 으로만 답한다. 설명 문장은 쓰지 않는다.',
+  '',
+  '규칙',
+  '- 금액은 원 단위 정수(숫자)로 쓴다. 예: "일금 사천만 원정" → 40000000, "45,000,000원" → 45000000.',
+  '- 날짜는 YYYY-MM-DD. 연도가 없으면 계약서의 계약일 연도를 쓴다. 날짜가 없으면 빈 문자열.',
+  '- role: 가계약금 preDeposit · 계약금/착수금/선금 deposit · 중도금 interim · 잔금 balance.',
+  '- 중도금은 round 에 1, 2, 3… 차수를 적는다(표기가 없으면 등장 순서대로).',
+  '- 계약서에 실제로 적힌 항목만 넣는다. 없는 항목을 지어내지 않는다.',
+  '- 총 계약금액(도급금액·공사금액)은 contract_total 에 넣는다.',
+  '- confidence: high(표에 명확) / medium(추정) / low(비율·계산).',
+  '- evidence: 그 금액·날짜가 적힌 원문을 짧게.',
+  '- 부가세 포함/별도, 특약, 지급 조건은 notes 에 적는다.',
+  '',
+  '출력(JSON 만):',
+  '{"contract_title":"","contract_date":"YYYY-MM-DD","contract_total":{"amount":0,"confidence":"high","evidence":""},',
+  ' "items":[{"role":"preDeposit|deposit|interim|balance","round":1,"label":"중도금 1차","amount":0,"date":"YYYY-MM-DD","confidence":"high","evidence":"","note":""}],',
+  ' "notes":[""]}'
+].join('\n');
+
+async function callGemini(model, key, files) {
+  const parts = [{ text: PROMPT }];
+  for (const f of files) {
+    parts.push({ inline_data: { mime_type: f.type, data: f.base64 } });
+  }
+  const body = {
+    contents: [{ role: 'user', parts }],
+    generationConfig: { temperature: 0, topP: 0.9, maxOutputTokens: 2048, responseMimeType: 'application/json' }
+  };
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 25000);
+  try {
+    const res = await fetch(geminiBase() + '/models/' + encodeURIComponent(model) + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(body),
+      signal: ctrl.signal
+    });
+    const text = await res.text();
+    let data = null;
+    try { data = JSON.parse(text); } catch (e) {}
+    if (!res.ok) {
+      const msg = (data && data.error && (data.error.message || data.error.status)) || ('HTTP ' + res.status);
+      return { ok: false, status: res.status, error: String(msg).slice(0, 200) };
+    }
+    const cand = data && Array.isArray(data.candidates) ? data.candidates[0] : null;
+    const out = cand && cand.content && Array.isArray(cand.content.parts)
+      ? cand.content.parts.map((p) => p.text || '').join('')
+      : '';
+    const finish = cand && cand.finishReason ? String(cand.finishReason) : '';
+    if (!out.trim()) return { ok: false, status: 200, error: '빈 응답' + (finish ? (' (' + finish + ')') : '') };
+    return { ok: true, text: out, finish };
+  } catch (e) {
+    const msg = e && e.name === 'AbortError' ? '시간 초과(25초)' : String((e && e.message) || e);
+    return { ok: false, status: 0, error: msg.slice(0, 200) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* 키가 살아 있는지 가볍게 확인한다(모델 목록 1회). */
+async function verifyKey(key) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const res = await fetch(geminiBase() + '/models', {
+      headers: { 'x-goog-api-key': key },
+      signal: ctrl.signal
+    });
+    if (res.ok) return { ok: true };
+    let msg = 'HTTP ' + res.status;
+    try {
+      const d = await res.json();
+      if (d && d.error && d.error.message) msg = String(d.error.message).slice(0, 160);
+    } catch (e) {}
+    return { ok: false, status: res.status, error: msg };
+  } catch (e) {
+    return { ok: false, status: 0, error: e && e.name === 'AbortError' ? '시간 초과' : String((e && e.message) || e).slice(0, 160) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* ============================================================ 파싱 */
+
+async function parseFiles(files, body) {
+  const keyInfo = await geminiKey();
+  const yearGuess = new Date().getFullYear();
+
+  /* PDF 글자층 — Gemini 가 없거나 실패했을 때의 폴백, 그리고 Gemini 결과 검증용 */
+  let pdfText = '';
+  let pdfPages = 0;
+  for (const f of files) {
+    if (f.type !== 'application/pdf') continue;
+    const got = extractPdfText(Buffer.from(f.base64, 'base64'));
+    if (got.text) { pdfText += (pdfText ? '\n\n' : '') + got.text; pdfPages += got.pages || 0; }
+  }
+  const typedText = typeof body.text === 'string' ? body.text.slice(0, 20000) : '';
+  const text = (pdfText + (typedText ? (pdfText ? '\n\n' : '') + typedText : '')).trim();
+
+  if (keyInfo.key) {
+    const models = [geminiModel()];
+    if (fallbackModel() && models.indexOf(fallbackModel()) < 0) models.push(fallbackModel());
+    let lastErr = '';
+    for (const model of models) {
+      const got = await callGemini(model, keyInfo.key, files);
+      if (got.ok) {
+        const result = normalizeGeminiResult(got.text, {
+          engine: 'gemini',
+          model,
+          year: yearGuess,
+          textChars: text.replace(/\s/g, '').length
+        });
+        if (got.finish === 'MAX_TOKENS') result.warnings.push('계약서가 길어 일부만 읽었어요. 필요한 금액을 확인해 주세요.');
+        result.keyConfigured = true;
+        result.keySource = keyInfo.source;
+        return result;
+      }
+      lastErr = got.error;
+      /* 키가 잘못된 경우(400·401·403)는 다른 모델로 재시도해도 같다 */
+      if (got.status === 400 || got.status === 401 || got.status === 403) break;
+    }
+    const local = parseContractText(text, {});
+    local.engine = 'local';
+    local.keyConfigured = true;
+    local.keySource = keyInfo.source;
+    local.geminiError = lastErr;
+    local.warnings.unshift('AI 인식이 지금 되지 않아 글자만으로 읽었어요(' + lastErr + '). 미리보기에서 확인해 주세요.');
+    return local;
+  }
+
+  const local = parseContractText(text, {});
+  local.keyConfigured = false;
+  local.keySource = '';
+  local.engine = 'local';
+  return local;
+}
+
+/* ============================================================ handler */
+
+export default async function handler(req, res) {
+  try {
+    await prepareAuth();
+    const token = bearer(req);
+    if (!token || !verifyAdminToken(token)) {
+      return send(res, 401, { ok: false, error: '관리자만 계약서 자동 입력을 쓸 수 있어요. 다시 로그인해 주세요.' });
+    }
+
+    if (req.method === 'GET') {
+      const k = await geminiKey();
+      return send(res, 200, {
+        ok: true,
+        configured: !!k.key,
+        source: k.source,
+        masked: k.key ? maskKey(k.key) : '',
+        model: geminiModel(),
+        keyGuide: 'aistudio.google.com/apikey 에서 무료 키를 받아 붙여넣으면 표·손글씨 계약서도 읽습니다.'
+      });
+    }
+    if (req.method !== 'POST') return send(res, 405, { ok: false, error: '지원하지 않는 요청입니다.' });
+
+    if (await rateLimited(req)) {
+      return send(res, 429, { ok: false, error: '계약서 인식을 너무 많이 시도했어요. 잠시 후 다시 해 주세요.' });
+    }
+
+    let body = {};
+    try {
+      body = await readJson(req);
+    } catch (e) {
+      const tooBig = String(e && e.message) === 'BODY_TOO_LARGE';
+      return send(res, tooBig ? 413 : 400, {
+        ok: false,
+        error: tooBig ? '계약서 파일이 너무 커요. 사진은 자동으로 줄이고, PDF는 4MB까지 올릴 수 있어요.' : '요청을 읽지 못했어요.'
+      });
+    }
+    const action = String((body && body.action) || 'parse');
+
+    if (action === 'save-key') {
+      const key = String(body.key || '').trim();
+      if (!KEY_RE.test(key)) {
+        return send(res, 400, { ok: false, error: '키 모양이 올바르지 않아요. AI Studio 에서 복사한 키를 그대로 붙여넣어 주세요.' });
+      }
+      const check = await verifyKey(key);
+      if (!check.ok && check.status && check.status >= 400 && check.status < 500) {
+        return send(res, 400, { ok: false, error: '이 키로는 AI 를 부를 수 없어요: ' + check.error });
+      }
+      await writeKey(KEY_NAME, key);
+      try { await writeKey(KEY_SET_AT, new Date().toISOString()); } catch (e) {}
+      return send(res, 200, {
+        ok: true,
+        configured: true,
+        source: 'redis',
+        masked: maskKey(key),
+        verified: !!check.ok,
+        warning: check.ok ? '' : '키를 저장했지만 지금은 확인하지 못했어요(네트워크). 첫 인식 때 다시 확인합니다.'
+      });
+    }
+
+    if (action === 'clear-key') {
+      await deleteKey(KEY_NAME);
+      try { await deleteKey(KEY_SET_AT); } catch (e) {}
+      const env = String(process.env.GEMINI_API_KEY || '').trim();
+      return send(res, 200, {
+        ok: true,
+        configured: !!env,
+        source: env ? 'env' : '',
+        masked: env ? maskKey(env) : '',
+        note: env ? '환경변수 GEMINI_API_KEY 가 남아 있어 계속 AI 로 읽습니다.' : ''
+      });
+    }
+
+    if (action === 'check-key') {
+      const k = await geminiKey();
+      if (!k.key) return send(res, 200, { ok: true, configured: false, alive: false });
+      const check = await verifyKey(k.key);
+      return send(res, 200, {
+        ok: true,
+        configured: true,
+        source: k.source,
+        masked: maskKey(k.key),
+        alive: !!check.ok,
+        error: check.ok ? '' : check.error
+      });
+    }
+
+    /* ---- parse ---- */
+    const rawList = Array.isArray(body.files) ? body.files.slice(0, MAX_FILES) : [];
+    const files = [];
+    for (const raw of rawList) {
+      const f = cleanFile(raw);
+      if (!f) return send(res, 400, {
+        ok: false,
+        error: '사진(JPG·PNG·WEBP)과 PDF만 읽을 수 있어요. 파일당 4MB까지입니다.'
+      });
+      files.push(f);
+    }
+    const typedText = typeof body.text === 'string' ? body.text.trim() : '';
+    if (!files.length && !typedText) {
+      return send(res, 400, { ok: false, error: '계약서 파일을 먼저 골라 주세요.' });
+    }
+    const totalBytes = files.reduce((a, b) => a + b.bytes, 0);
+    if (totalBytes > MAX_TOTAL_BYTES) {
+      return send(res, 413, { ok: false, error: '한 번에 읽는 계약서가 너무 커요. 파일 수를 줄이거나 사진으로 올려 주세요.' });
+    }
+
+    const result = await parseFiles(files, { text: typedText });
+    result.engine = result.engine || 'local';
+    result.files = files.length;
+    if (!result.textChars && files.length && !typedText) result.textChars = 0;
+    if (result.needsKey === undefined) result.needsKey = !result.keyConfigured;
+    return send(res, 200, result);
+  } catch (e) {
+    return send(res, 500, { ok: false, error: '계약서를 읽지 못했어요: ' + String((e && e.message) || e).slice(0, 160) });
+  }
+}
+
+/* 테스트가 결과 모양을 확인할 수 있게 내보낸다(서버 동작에는 영향 없음). */
+export { assemble };

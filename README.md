@@ -385,7 +385,30 @@
   | 관리자가 새 추가공사 등록 | 고객 | `[현장] 추가공사 확인 요청` |
   | 입금 완료 체크를 새로 켤 때 | 고객 | `[현장] 입금 확인 안내` |
   | 새 현장 개설 | 관리자 | `새 현장 개설` |
-- **service worker** — `public/sw.js` 는 `hhauz-schedule-v36`(v37 에서 `hhauz-schedule-v37`). v35 규칙(**자동 새로고침 금지**, network-first)은 그대로 두고 `push`·`notificationclick` 리스너만 더했습니다. 알림을 누르면 열려 있는 창을 앞으로 가져오고, 없으면 알림의 주소를 새로 엽니다.
+- **service worker** — `public/sw.js` 는 `hhauz-schedule-v36`(v37 `hhauz-schedule-v37` · v37.5 `hhauz-schedule-v37.5`). v35 규칙(**자동 새로고침 금지**, network-first)은 그대로 두고 `push`·`notificationclick` 리스너만 더했습니다. 알림을 누르면 열려 있는 창을 앞으로 가져오고, 없으면 알림의 주소를 새로 엽니다.
+
+## v37.5 — 계약서로 정산 자동 입력 · 담당 프리셋 삭제 · 당일시공
+
+계약서 사진·PDF에서 정산 금액과 입금 예정일을 읽어 **화면에 채워 주는** 기능입니다. 읽기만 하고 저장은 하지 않습니다.
+
+- **진입 2곳(관리자 전용)** — `입금일정` 탭 카드 머리의 `📄 계약서로 자동 입력`, 그리고 `계약서` 탭에서 계약서를 올린 직후 뜨는 `방금 올린 계약서로 정산 채우기`. 고객·시공자 화면에는 버튼도 API 도 없습니다.
+- **흐름** — 계약서(사진 JPG·PNG·WEBP / PDF) → `POST /api/contract-parse` → **미리보기 표**(가계약금·착수금·중도금 1차~N차·잔금의 금액·입금 예정일·신뢰도·주의, 직접 고쳐 쓸 수 있음) → `[적용]` 은 화면 칸에 값만 넣음 → 대표님이 숫자를 확인하고 `[정산 저장]` 을 눌러야 서버에 저장.
+  - 기존 `payments` / `extraInterims` 스키마를 그대로 씁니다(새 필드 없음). 중도금 2차~ 줄이 모자라면 적용할 때 화면에 먼저 만들고, 이때는 저장 요청을 보내지 않습니다.
+  - 적용 중에는 정산 입력 보호 상태(`payEditing`)로 두어 20초 폴링이 값을 덮지 않습니다.
+- **다중 파서**
+  1. `GEMINI_API_KEY`(환경변수) 또는 설정 ⚙ 에서 저장한 Redis `hhauz:gemini:key` 가 있으면 **Gemini Vision/Flash**(`gemini-2.5-flash`, 실패 시 `gemini-2.0-flash`)로 표·손글씨·한글 금액(`일금 사천만 원정`)을 JSON 으로 읽습니다.
+  2. 키가 없거나 실패하면 **폴백**: PDF 글자층 추출(`lib/contract.js`, ToUnicode/UniKS-UTF16-H) 또는 붙여넣은 글자를 한국어 계약서 정규식(계약금액·가계약금·착수금·중도금 n차·잔금, 금액·날짜)으로 읽습니다.
+  3. 이미지인데 글자가 없으면 *"더 정확한 표·손글씨 인식을 위해 설정 ⚙ → AI 연동에 무료 Gemini API 키를 넣을 수 있어요"* 안내와 함께 직접 입력할 수 있는 빈 칸을 보여 줍니다.
+  - 합계와 총 계약금액이 어긋나면 미리보기에 경고를 띄웁니다(지어내지 않음). 신뢰도는 높음/보통/낮음.
+- **설정 ⚙ → `AI 계약서 인식 (Gemini 무료 키)`** — 관리자 전용 입력·저장·삭제. 키 값은 화면에 `AIza••••••••1-2x` 처럼 **마스킹**해서만 보이고, 저장 전에 모델 목록으로 살아 있는 키인지 확인합니다. 키는 `hhauz:gemini:key` 에만 들어갑니다.
+- **담당 프리셋 삭제** — `자주 쓰는 담당`(공정수정 · 시공담당자정보 패널)의 칩마다 **빨간 ✕**. 누르면 그 담당이 목록·자동완성에서 빠지고, `POST /api/worker-presets` 로 Redis `hhauz:workers:hidden` 에 기록됩니다. `되돌리기` 토스트와 `숨긴 담당 N명 되돌리기` 로 언제든 복구. ✕ 는 캡처 단계에서 먼저 잡아 `stopPropagation` 하므로 칩 선택(담당 채우기)과 섞이지 않습니다.
+  - 프리셋은 저장값이 아니라 입력에서 학습한 목록이라 '삭제'는 숨김으로 처리하며, 장부(`hhauz:state`)는 건드리지 않습니다.
+- **자주 쓰는 업체** — `시공담당자정보` 패널의 **업체명** 입력란 바로 아래에 `자주 쓰는 업체` 칩 줄(클릭하면 업체명만 채움 · 빨간 ✕). 업체명을 저장하면 자동으로 쌓이고(중복 제외), `GET/POST /api/worker-presets` 의 `remember`·`forget` 으로 Redis `hhauz:workers:vendors`(최대 60개)에 보관합니다. 업체명 자동완성(`workerNameList`)에도 함께 나옵니다.
+- **사업 전체 손익 카드** — `손익정산` 탭 **맨 아래**에 `📊 사업 전체 손익 (N개 현장)`: 전체 총 매출(계약 또는 입금 합계 + 서명 완료 추가공사), 전체 총 실지출(세전 · 부가세 매입 · 원천세 · 부가세 포함 실지출), 전체 예상 순이익(서명 대기 반영), 전체 마진율, 현장별 미니 요약(누르면 그 현장으로). **관리자 화면에서만** 그리며(`state.canEdit` guard), 고객·시공자 응답에는 `finance`·`payments` 자체가 없습니다.
+- **당일시공** — 공정수정·공정추가 폼 날짜 줄 아래 버튼. 시작일이 있으면 종료일을 같은 날로, 비어 있으면 오늘로 시작·종료를 함께 채웁니다. 저장 시의 `end < start` 보정 로직은 그대로입니다.
+- **API** — `POST /api/contract-parse` (`action:'parse'|'save-key'|'clear-key'|'check-key'`, `GET` 은 키 상태), `GET|POST /api/worker-presets` (`hide|unhide|clear`). 둘 다 **관리자 토큰 필수**(없으면 401)이고, 계약서 인식은 IP당 10분 20회로 제한합니다.
+- **테스트** — `bash test/v37_5/run-all.sh` (v37 회귀 + v37.5 신규: Gemini 목 응답 파싱, 로컬 한국어 파싱, PDF 글자 추출, 미리보기→적용→저장 전 자동저장 없음, 비관리자 401, 프리셋 삭제·되돌리기, 당일시공).
+- **service worker** — `hhauz-schedule-v37.5`. v35 자동 새로고침 금지·v36 push·v37 보안 규칙 그대로.
 
 ## v37 — 보안 강화 (토큰 서명키 · 로그인 잠금 · 링크 재발급)
 
@@ -452,6 +475,9 @@ PIN 은 **4자리 그대로** 두고, 4자리가 가진 위험(10,000가지)을 
 | `BLOB_READ_WRITE_TOKEN` | 필수 | Vercel Blob 스토어 연결 시 자동 주입됩니다. |
 | `EDIT_PIN` | **필수** | 관리자 편집 PIN. **v17 부터 기본값이 없습니다.** 설정하지 않으면 로그인·토큰 발급·파일 쓰기가 모두 503/401 로 잠깁니다(기본 PIN `0000` 으로 열리지 않음). |
 | `EDIT_SECRET` | 선택 | 토큰 서명 비밀값. **v37 부터는 비워 두면** Redis `hhauz:edit:secret` 에 무작위 키를 1회 만들어 씁니다(v17~v36 처럼 PIN 에서 파생하지 않습니다). |
+| `GEMINI_API_KEY` | 선택 | **v37.5** 계약서 자동 입력용 Gemini 무료 키. 비워 두고 설정 ⚙ → AI 연동에서 넣어도 됩니다(Redis `hhauz:gemini:key`). 없으면 PDF 글자 인식만 동작합니다. |
+| `GEMINI_MODEL` | 선택 | 기본 `gemini-2.5-flash`. 실패 시 `GEMINI_MODEL_FALLBACK`(기본 `gemini-2.0-flash`)로 한 번 더 시도합니다. |
+| `GEMINI_API_BASE` | 선택 | 테스트용 목 서버 주소. 비우면 `https://generativelanguage.googleapis.com/v1beta`. |
 
 v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발급된 토큰은 그대로 유효**합니다. 기기를 끊으려면 설정 → 보안 → `모든 기기 로그아웃` 을 쓰세요.
 로그인 실패는 Redis 카운터로 셉니다 — 관리자 PIN 은 IP당 5분에 5회(`hhauz:auth:fail:*`), 현장 동·호수는 IP당 10분에 8회(`hhauz:rl:*`). 함수 인스턴스가 늘어나도 잠금이 유지됩니다.
@@ -526,6 +552,16 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
   - 마감사진은 업로드 전 브라우저에서 **긴 변 1000px · JPEG 0.78** 로, 계약서 사진은 **1600px · 0.85** 로 압축합니다.
 
 로그인 실패는 IP 기준 10분에 8회까지로 제한합니다(함수 인스턴스 단위).
+
+- **계약서 자동 입력 (v37.5)** — 모두 관리자 토큰(`Authorization: Bearer`) 필수, 없으면 `401`.
+  - `GET /api/contract-parse` → `{ ok, configured, source:'env'|'redis'|'', masked, model }` (키 값은 마스킹해서만)
+  - `POST /api/contract-parse` `{action:'parse', siteId, files:[{name,type,data:'data:image/jpeg;base64,...'|'data:application/pdf;base64,...'}], text?}`
+    → `{ ok, engine:'gemini'|'local', needsKey, guide, total, totalConfidence, items:[{key,round,label,amount,date,confidence,note,evidence,found}], sum, mismatch, warnings, files, keyConfigured }`
+    — `key` 는 `preDeposit|deposit|interim|balance`, 중도금 2차~는 `interim` + `round:2…` 입니다. **저장하지 않습니다.**
+  - `POST /api/contract-parse` `{action:'save-key', key}` · `{action:'clear-key'}` · `{action:'check-key'}`
+- **담당 프리셋 숨김·업체 목록 (v37.5)** — 관리자 토큰 필수. Redis `hhauz:workers:hidden`(숨김, 최대 300개) · `hhauz:workers:vendors`(자주 쓰는 업체, 최대 60개).
+  - `GET /api/worker-presets` → `{ ok, hidden:[키], vendors:[{name,at,key}] }`
+  - `POST /api/worker-presets` `{action:'hide', key}` · `{action:'unhide', key}` · `{action:'clear'}` · `{action:'remember', name}` · `{action:'forget', key}` → `{ ok, hidden, vendors }`
 
 ## 배포
 
