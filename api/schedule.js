@@ -2067,8 +2067,9 @@ async function handle(req, res) {
       donePhotos: [],
       status: 'received',
       memo: '',
-      /* 하자 접수는 기본으로 시공자 화면에도 보인다(관리자가 건별로 끌 수 있다). */
-      partnerVisible: body.partnerVisible === false ? false : true,
+      /* 하자 접수는 관리자 확인 전까지 시공자 화면에 보이지 않는다.
+       * 관리자가 `시공자 전달`로 바꾸면 노출된다(명시적으로 true 를 보낸 경우만 예외). */
+      partnerVisible: body.partnerVisible === true,
       createdAt: nowIso(),
       updatedAt: nowIso(),
       doneAt: null
@@ -2426,7 +2427,9 @@ async function handle(req, res) {
 
   /*
    * AS 진행 상태·메모·시공자 노출·처리 완료 사진 변경.
-   * `시공자 전달`로 바꾸면 시공자 화면에 바로 보이게 partnerVisible 을 켠다.
+   * 상태 버튼 하나가 시공자 노출까지 함께 제어한다 — `접수됨`은 숨김,
+   * `시공자 전달`·`처리 완료`는 노출(완료 기록이 시공자 화면에도 남도록).
+   * 예전 클라이언트가 partnerVisible 을 함께 보내면 그 값이 우선한다.
    */
   if (action === 'update-as-request') {
     const siteId = cleanId(body.siteId);
@@ -2469,7 +2472,7 @@ async function handle(req, res) {
       if (wantsStatus) {
         req.status = wantsStatus;
         req.doneAt = wantsStatus === 'done' ? (req.doneAt || nowIso()) : null;
-        if (wantsStatus === 'assigned') req.partnerVisible = true;
+        req.partnerVisible = wantsStatus !== 'received';
       }
       if (hasVisible) req.partnerVisible = body.partnerVisible === true;
       if (hasMemo) req.memo = cleanText(body.memo, LIMITS.asMemo);

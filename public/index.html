@@ -289,8 +289,6 @@
   .as-status button{border:0;background:transparent;height:28px;padding:0 9px;border-radius:8px;font-size:11.5px;font-weight:750;color:var(--sub)}
   .as-status button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.10)}
   .as-status button.on.done{background:#1E8A44;color:#fff;box-shadow:0 2px 6px rgba(30,138,68,.3)}
-  .asvis{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--sub);padding:0 2px}
-  .asvis input{width:16px;height:16px}
   .as-memo{width:100%;margin-top:2px;border-radius:10px;border:1px solid var(--line-strong);background:var(--bg);padding:8px 10px;font-size:12.5px;resize:vertical;min-height:38px}
   .as-empty{margin-top:9px;font-size:12.5px;color:var(--faint)}
   .as-form{margin-top:11px;border-top:1px solid var(--line);padding-top:11px}
@@ -659,7 +657,6 @@
   body.pdf-export .syncbar,
   body.pdf-export .notice,
   body.pdf-export .as-tools,
-  body.pdf-export .asvis,
   body.pdf-export .chg-acts,
   body.pdf-export .addcard,
   body.pdf-export .btn,
@@ -5667,7 +5664,7 @@
       + asNoteHTML(a)
       + asPhotosHTML(a.photos, '접수 사진')
       + '<div class="as-tools"><div class="as-status" role="group" aria-label="AS 진행 상태">' + seg + '</div>'
-      +   '<label class="asvis"><input type="checkbox" data-act="as-visible" data-id="' + esc(a.id) + '"' + (a.partnerVisible ? ' checked' : '') + '><span>시공자 화면 노출</span></label>'
+      +   '<span class="as-tip">접수됨은 시공자 화면에 숨김 · 시공자 전달부터 노출</span>'
       +   (confirming
           ? '<span class="docconfirm" style="margin-left:auto"><button type="button" class="btn danger sm" data-act="as-del-confirm" data-id="' + esc(a.id) + '">삭제</button>'
             + '<button type="button" class="btn ghost sm" data-act="as-del-cancel">취소</button></span>'
@@ -5884,15 +5881,7 @@
     var body = await mutate({ action: 'update-as-request', siteId: site.id, requestId: id, status: status }, null);
     if (!body) return;
     toast(status === 'done' ? '처리 완료로 바꿨어요 · 고객·시공자 화면에도 표시됩니다'
-      : (status === 'assigned' ? '시공자에게 전달했어요 · 시공자 화면에 보입니다' : '접수됨으로 되돌렸어요'));
-  }
-
-  async function setAsVisible(id, on){
-    var site = currentSite();
-    if (!site || !state.canEdit) return;
-    var body = await mutate({ action: 'update-as-request', siteId: site.id, requestId: id, partnerVisible: on === true }, null);
-    if (!body) return;
-    toast(on ? '시공자 화면에 노출했어요' : '시공자 화면에서 숨겼어요');
+      : (status === 'assigned' ? '시공자에게 전달했어요 · 시공자 화면에 보입니다' : '접수됨으로 되돌렸어요 · 시공자 화면에서 숨겼어요'));
   }
 
   async function saveAsMemo(id, value){
@@ -12539,13 +12528,12 @@
       asDoneInput.addEventListener('change', function(){ onAsDonePicked(asDoneInput); });
     }
 
-    /* AS 노출 토글·메모 저장 */
+    /* AS 메모 저장 */
     document.addEventListener('change', function(e){
       var t = e.target;
       if (!t || !t.getAttribute) return;
       var act = t.getAttribute('data-act');
-      if (act === 'as-visible') setAsVisible(t.getAttribute('data-id'), t.checked);
-      else if (act === 'as-memo') saveAsMemo(t.getAttribute('data-id'), t.value);
+      if (act === 'as-memo') saveAsMemo(t.getAttribute('data-id'), t.value);
       else if (act === 'tag-status') setTagStatus(t.getAttribute('data-tag'), t.value);
       else if (act === 'agenda-site'){ state.calSite = t.value || 'all'; renderView(); }
       else if (act === 'as-process'){ setAsProcess(t.getAttribute('data-id'), t.value); }
