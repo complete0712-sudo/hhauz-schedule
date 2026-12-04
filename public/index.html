@@ -1920,6 +1920,10 @@
   .si-block{margin-top:22px;padding-top:16px;border-top:1px solid var(--hair)}
   .si-cap{font-size:9px;font-weight:850;letter-spacing:.16em;color:var(--faint);text-transform:uppercase;margin:0 0 8px 2px}
 
+  .ctab-empty{margin-top:20px;padding:22px 18px;border-radius:18px;background:rgba(255,255,255,.65);text-align:center}
+  .ctab-empty b{display:block;font-size:13.5px;font-weight:820;color:var(--ink);letter-spacing:-.02em}
+  .ctab-empty span{display:block;margin-top:7px;font-size:12px;line-height:1.6;color:var(--faint);word-break:keep-all}
+
   /* ---------- 고객 첫 화면 (아파트명·동호수 조회) ---------- */
   .head.hero.look{max-width:440px;margin:10px auto 0;text-align:center;padding:26px 20px 22px}
   .look-mark{font-size:26px;line-height:1;margin:14px 0 6px;opacity:.9}
@@ -6658,7 +6662,7 @@
         +   (asOpenCount ? '<span class="cn">' + asOpenCount + '</span>' : '') + '</button>'
         + '</div>';
       if (ctab === 'pay'){
-        html += payHtml || '<div class="empty-filter" style="margin-top:18px">아직 등록된 입금 일정이 없어요.</div>';
+        html += payHtml || '<div class="ctab-empty"><b>아직 등록된 입금 일정이 없어요</b><span>계약금·중도금·잔금 일정이 등록되면 여기에서 날짜와 입금 여부를 확인하실 수 있어요.</span></div>';
       } else if (ctab === 'as'){
         html += asCardHTML(site);
       } else {
