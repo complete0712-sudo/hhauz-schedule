@@ -1,5 +1,10 @@
 // 하우즈 현장공정표 — 계약서 자동 입력 API (v37.6)
 //
+// v37.6 모델: gemini-3.8-flash(최신·6초 안에 답하면 채택) → gemini-3.6-flash → gemini-3.5-flash-lite
+//   → gemini-2.5-flash(구형, 신규 사용자는 404) → GET /models 로 살아 있는 flash 자동 탐색
+//   · Gemini 3 계열은 thinkingLevel low 로 낮춰 지연을 줄인다(기본 medium 이 7초 타임아웃의 원인).
+//   · 한 번 성공한 모델은 인스턴스가 기억해 다음 요청에서 먼저 부른다.
+//
 // GET  /api/contract-parse                  : AI 키 상태 (관리자 토큰) → { configured, masked, source, model }
 // POST /api/contract-parse {action:'parse'} : 계약서 사진·PDF → 정산 금액·날짜 미리보기 (저장 없음)
 // POST /api/contract-parse {action:'save-key'|'clear-key'|'check-key'} : Gemini 무료 키 관리 (관리자)
@@ -317,7 +322,7 @@ async function parseFiles(files, body) {
        빠르게 다음 모델로 넘어간다. 한 번 성공한 모델은 이 인스턴스가 기억해 먼저 쓴다. */
     const chain = [
       { model: lastGoodModel, cap: 20000 },
-      { model: geminiModel(), cap: 8000 },
+      { model: geminiModel(), cap: 6000 },
       { model: 'gemini-3.6-flash', cap: 16000 },
       { model: 'gemini-3.5-flash-lite', cap: 12000 },
       { model: fallbackModel(), cap: 8000 }
@@ -472,19 +477,6 @@ export default async function handler(req, res) {
         source: env ? 'env' : '',
         masked: env ? maskKey(env) : '',
         note: env ? '환경변수 GEMINI_API_KEY 가 남아 있어 계속 AI 로 읽습니다.' : ''
-      });
-    }
-
-    /* ---- 진단(관리자·비공개): 모델 한 번 호출해 걸린 시간만 본다 ---- */
-    if (action === 'probe') {
-      const k = await geminiKey();
-      if (!k.key) return send(res, 200, { ok: false, error: '키 없음' });
-      const model = String(body.model || geminiModel()).slice(0, 60);
-      const t0 = Date.now();
-      const got = await callGeminiOnce(model, k.key, [], Number(body.timeout || 20000), body.thinking !== false);
-      return send(res, 200, {
-        ok: true, model, thinking: body.thinking !== false, ms: Date.now() - t0,
-        status: got.status || 0, error: String(got.error || '').slice(0, 200), text: String(got.text || '').slice(0, 200)
       });
     }
 
