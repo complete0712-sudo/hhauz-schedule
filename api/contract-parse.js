@@ -312,6 +312,7 @@ async function parseFiles(files, body) {
   if (keyInfo.key) {
     const models = [geminiModel(), fallbackModel()].filter((m, i, arr) => m && arr.indexOf(m) === i);
     const tried = [];
+    const attempts = [];
     let lastErr = '';
     let result = null;
     let keyBad = false;
@@ -333,7 +334,9 @@ async function parseFiles(files, body) {
       const left = budgetFor(deadline, cap, 900);
       if (left < 1200) { if (!lastErr) lastErr = '시간이 모자라 AI 호출을 건너뛰었어요'; break; }
       tried.push(model);
+      const tCall = Date.now();
       const got = await callGemini(model, keyInfo.key, files, left);
+      attempts.push({ model, status: got.status || 0, ms: Date.now() - tCall, error: String(got.error || '').slice(0, 120) });
       if (got.ok) { result = readWith(got, model); break; }
       lastErr = got.error;
       /* 키가 잘못된 경우(400·401·403)는 다른 모델로 재시도해도 같다 */
@@ -348,7 +351,9 @@ async function parseFiles(files, body) {
         const left = budgetFor(deadline, 4500, 700);
         if (left < 1200) break;
         tried.push(model);
+        const tCall = Date.now();
         const got = await callGemini(model, keyInfo.key, files, left);
+        attempts.push({ model, status: got.status || 0, ms: Date.now() - tCall, error: String(got.error || '').slice(0, 120), discovered: true });
         if (got.ok) { result = readWith(got, model); result.discovered = true; break; }
         lastErr = got.error;
       }
@@ -358,6 +363,7 @@ async function parseFiles(files, body) {
       result.keyConfigured = true;
       result.keySource = keyInfo.source;
       result.modelsTried = tried;
+      result.attempts = attempts;
       return result;
     }
 
@@ -367,6 +373,7 @@ async function parseFiles(files, body) {
     local.keySource = keyInfo.source;
     local.geminiError = lastErr;
     local.modelsTried = tried;
+    local.attempts = attempts;
     local.warnings.unshift('AI 인식이 지금 되지 않아 글자만으로 읽었어요(' + lastErr + '). 미리보기에서 확인해 주세요.');
     return local;
   }
