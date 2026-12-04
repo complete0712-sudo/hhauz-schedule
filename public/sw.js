@@ -1,4 +1,4 @@
-/* 현장공정표 PWA service worker (network-first, API untouched) — v37.9
+/* 현장공정표 PWA service worker (network-first, API untouched) — v38
  *
  * v35 규칙을 그대로 지킨다: 이 워커는 새 버전이 잡혀도 페이지를 자동으로 새로고침(reload)하지 않는다.
  * 새 워커가 바로 활성화(skipWaiting·clients.claim)되더라도 열려 있는 화면은 그대로 두고,
@@ -14,8 +14,11 @@
  *   본문의 중복 `인쇄`·`PDF`·`설정` 제거(추가옵션 안 항목만), `설정`을 추가옵션 맨 아래로,
  *   보기 이름(보기·간편보기), `고객발송`·`시공자발송`을 메뉴로 이동, 알람 버튼 `알람꺼짐`·`알람켜짐`.
  *   화면 캐시만 올리는 변경이다(서버 API·데이터는 그대로).
+ * v38: 관리자 첫 화면을 오더체크식 `홈`(현장 요약 + 카테고리별 4열 아이콘 타일)으로,
+ *   우측 하단 플로팅 `메뉴`·`추가옵션` 두 알약을 화면 하단 고정 5탭 바(홈·공정표·하자접수·손익정산·전체)로.
+ *   `전체` 탭 시트에 공정 추가·PDF·인쇄·설정(맨 아래)을 담았다. 화면 캐시만 올린다.
  */
-const CACHE = 'hhauz-schedule-v37.9';
+const CACHE = 'hhauz-schedule-v38';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
