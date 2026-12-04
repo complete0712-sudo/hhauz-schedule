@@ -2297,15 +2297,13 @@
     background:#f3efe7;color:#1b1a17;transition:transform .12s ease,background .16s ease}
   .htile .hb svg{width:23px;height:23px;display:block}
   .htile:active .hb{transform:scale(.93)}
-  .htile.key .hb{background:#1b1a17;color:#fff}
   .htile.off{opacity:.42;cursor:default}
   .htile .hl{font-size:11.5px;font-weight:750;letter-spacing:-.03em;color:var(--sub);
     text-align:center;line-height:1.25;word-break:keep-all}
-  .htile.key .hl,.htile.on .hl{color:var(--ink);font-weight:850}
+  .htile.on .hl{color:var(--ink);font-weight:850}
   .htile .hn{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
     background:#1b1a17;color:#fff;font-size:9.5px;font-weight:850;line-height:17px;text-align:center;
     box-shadow:0 0 0 2px var(--bg)}
-  .htile.key .hn{background:#fff;color:#1b1a17;box-shadow:0 0 0 2px #1b1a17}
   .htile.on .hb{box-shadow:inset 0 0 0 1.5px #1b1a17}
   .htile .hdot{position:absolute;right:6px;bottom:6px;width:6px;height:6px;border-radius:50%;background:var(--sage)}
 
@@ -4601,6 +4599,7 @@
     schedule: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.6" y="4.8" width="14.8" height="15.6" rx="2.4"/><path d="M9 3.2h6v3.2H9z"/><path d="M8.6 11.2h6.8M8.6 15h4.4"/></svg>',
     calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="5" width="16.8" height="15" rx="2.4"/><path d="M3.6 10h16.8M8 3v4M16 3v4"/><path d="M7.6 14h1.6M11.2 14h1.6M14.8 14h1.6M7.6 17.2h1.6M11.2 17.2h1.6"/></svg>',
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    taskadd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="3.2" width="11.2" height="14.6" rx="2.2"/><path d="M5.8 7.9h5.4M5.8 11.1h5.4M5.8 14.3h3"/><path d="M18.4 15.3v6.2M15.3 18.4h6.2"/></svg>',
     tool: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3.4a4.8 4.8 0 0 0-4.4 6.5l-6 6a1.9 1.9 0 1 0 2.7 2.7l6-6a4.8 4.8 0 0 0 6.5-4.4l-3 3-2.8-2.8z"/></svg>',
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 3.6 3.6 10.3l6.2 2.5 2.5 6.2z"/><path d="M20.4 3.6 9.8 12.8"/></svg>',
     worker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20V9l7-5 7 5v11"/><path d="M9.6 20v-5.4h4.8V20"/></svg>',
@@ -4667,7 +4666,7 @@
   function allSheetItems(){
     var site = currentSite();
     var items = [
-      { act: 'add-task', label: '공정 추가', icon: 'plus' },
+      { act: 'add-task', label: '공정 추가', icon: 'taskadd' },
       { act: 'pdf-save', label: 'PDF 저장', icon: 'pdf' },
       { act: 'print', label: '인쇄', icon: 'print', key: '미리보기' }
     ];
@@ -8710,7 +8709,7 @@
      아래: 오더체크처럼 성격별 카테고리(공정 · 현장 / 발송 · 공유 / 계약 · 정산 / 출력 · 문서 / 시스템 · 보안)로
      나눈 4열 아이콘 타일 — 둥근 정사각 박스 + 라벨, 자주 쓰는 타일만 검정(#1b1a17)으로 강조. */
   function homeTileHTML(t, off){
-    var cls = 'htile' + (t.key ? ' key' : '') + (t.tile ? ' tile-' + t.tile : '') + (off ? ' off' : '');
+    var cls = 'htile' + (t.tile ? ' tile-' + t.tile : '') + (off ? ' off' : '');
     var attrs = ' data-act="' + t.act + '"'
       + (t.sub ? ' data-sub="' + t.sub + '"' : '')
       + (t.tab ? ' data-tab="' + t.tab + '"' : '')
@@ -8779,9 +8778,9 @@
     var pushOn = pushUI.state === 'on';
     var groups = [
       { title: '공정 · 현장', items: [
-        { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks', key: true },
+        { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks' },
         { label: '전체일정', icon: 'calendar', act: 'tab', tab: 'agenda' },
-        { label: '공정 추가', icon: 'plus', act: 'add-task', key: true, site: true },
+        { label: '공정 추가', icon: 'taskadd', act: 'add-task', site: true },
         { label: '하자접수', icon: 'tool', act: 'subtab', sub: 'as', badge: badges.asOpen, site: true }
       ] },
       { title: '발송 · 공유', items: [
@@ -8789,10 +8788,10 @@
         { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true }
       ] },
       { title: '계약 · 정산', items: [
-        { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', key: true, site: true },
+        { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true },
         { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance' },
-        { label: '추가견적', icon: 'fileplus', act: 'subtab', sub: 'changes', badge: badges.chgWait, site: true },
-        { label: '계약서', icon: 'contract', act: 'subtab', sub: 'contract', site: true }
+        { label: '계약서', icon: 'contract', act: 'subtab', sub: 'contract', site: true },
+        { label: '추가견적', icon: 'fileplus', act: 'subtab', sub: 'changes', badge: badges.chgWait, site: true }
       ] },
       { title: '출력 · 문서', items: [
         { label: 'PDF 저장', icon: 'pdf', act: 'pdf-save' },
