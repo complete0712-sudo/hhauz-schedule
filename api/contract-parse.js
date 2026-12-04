@@ -159,7 +159,7 @@ async function callGemini(model, key, files) {
     generationConfig: { temperature: 0, topP: 0.9, maxOutputTokens: 2048, responseMimeType: 'application/json' }
   };
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 25000);
+  const timer = setTimeout(() => ctrl.abort(), 7000);   /* Vercel 함수 10초 한도 안에서 끝내고, 넘으면 글자 인식으로 폴백 */
   try {
     const res = await fetch(geminiBase() + '/models/' + encodeURIComponent(model) + ':generateContent', {
       method: 'POST',
@@ -182,7 +182,7 @@ async function callGemini(model, key, files) {
     if (!out.trim()) return { ok: false, status: 200, error: '빈 응답' + (finish ? (' (' + finish + ')') : '') };
     return { ok: true, text: out, finish };
   } catch (e) {
-    const msg = e && e.name === 'AbortError' ? '시간 초과(25초)' : String((e && e.message) || e);
+    const msg = e && e.name === 'AbortError' ? '시간 초과(7초)' : String((e && e.message) || e);
     return { ok: false, status: 0, error: msg.slice(0, 200) };
   } finally {
     clearTimeout(timer);

@@ -29,9 +29,6 @@
   "functions": {
     "api/*.js": {
       "maxDuration": 10
-    },
-    "api/contract-parse.js": {
-      "maxDuration": 60
     }
   },
   "headers": [
