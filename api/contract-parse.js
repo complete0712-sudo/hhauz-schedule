@@ -1,8 +1,9 @@
-// 하우즈 현장공정표 — 계약서 자동 입력 API (v37.6)
+// 하우즈 현장공정표 — 계약서 자동 입력 API (v37.8)
 //
-// v37.6 모델: gemini-3.8-flash(최신·6초 안에 답하면 채택) → gemini-3.6-flash → gemini-3.5-flash-lite
+// v37.8 정확도: 계약금/착수금(선금) 동시 표기 분리 · 앞뒤 페이지 일정 연결 · 부가세 포함 금액 우선
+// v37.6 모델: gemini-3.8-flash → gemini-3.6-flash → gemini-3.5-flash-lite
 //   → gemini-2.5-flash(구형, 신규 사용자는 404) → GET /models 로 살아 있는 flash 자동 탐색
-//   · Gemini 3 계열은 thinkingLevel low 로 낮춰 지연을 줄인다(기본 medium 이 7초 타임아웃의 원인).
+//   · Gemini 3 계열은 다중 페이지 표·날짜 연결 정확도를 위해 thinkingLevel medium (v37.8).
 //   · 한 번 성공한 모델은 인스턴스가 기억해 다음 요청에서 먼저 부른다.
 //
 // GET  /api/contract-parse                  : AI 키 상태 (관리자 토큰) → { configured, masked, source, model }
@@ -109,13 +110,14 @@ function timeBudgetMs() {
   return Math.min(capMs, Math.max(0, deadline - Date.now() - reserveMs));
 }
 
-/* Gemini 3 계열은 thinking 이 기본 켜짐(3.8-flash 기본 medium)이라 사진 한 장에도
-   7초를 넘겨 타임아웃이 났다. 3 계열은 thinkingLevel low, 2.5 계열은 thinkingBudget 0. */
+/* v37.8 — 계약금·착수금이 같이 적힌 표와 앞뒤 페이지 일정 연결은 추론이 필요해
+   3 계열을 thinkingLevel medium 으로 올렸다(v37.5~37.7 은 low). 함수 한도 60초·예산 45초 안에서
+   모델별 상한을 넉넉히 주고, 실제 응답시간은 attempts[].ms 로 남긴다. 2.5 계열은 thinkingBudget 0. */
 function thinkingConfig(model) {
   const m = String(model || '').toLowerCase();
   if (!m) return null;
   if (/gemini-2\.5-/.test(m)) return { thinkingBudget: 0 };
-  if (/gemini-\d/.test(m)) return { thinkingLevel: 'low' };
+  if (/gemini-\d/.test(m)) return { thinkingLevel: 'medium' };
   return null;
 }
 
@@ -161,23 +163,37 @@ function cleanFile(raw) {
 /* ============================================================ Gemini 호출 */
 
 const PROMPT = [
-  '너는 한국 인테리어 공사 계약서를 읽는 도우미다.',
-  '첨부한 계약서(사진 또는 PDF)에서 정산 일정만 정확히 뽑아 JSON 으로만 답한다. 설명 문장은 쓰지 않는다.',
+  '너는 한국 인테리어 공사 계약서·견적서를 읽는 도우미다.',
+  '첨부한 문서(사진 또는 PDF)의 모든 페이지를 처음부터 끝까지 대조해 정산 일정만 정확히 뽑아 JSON 으로만 답한다. 설명 문장은 쓰지 않는다.',
   '',
   '규칙',
-  '- 금액은 원 단위 정수(숫자)로 쓴다. 예: "일금 사천만 원정" → 40000000, "45,000,000원" → 45000000.',
-  '- 날짜는 YYYY-MM-DD. 연도가 없으면 계약서의 계약일 연도를 쓴다. 날짜가 없으면 빈 문자열.',
-  '- role: 가계약금 preDeposit · 계약금/착수금/선금 deposit · 중도금 interim · 잔금 balance.',
-  '- 중도금은 round 에 1, 2, 3… 차수를 적는다(표기가 없으면 등장 순서대로).',
-  '- 계약서에 실제로 적힌 항목만 넣는다. 없는 항목을 지어내지 않는다.',
-  '- 총 계약금액(도급금액·공사금액)은 contract_total 에 넣는다.',
+  '- 금액은 원 단위 정수(숫자)로 쓴다. 예: "일금 사천만 원정" → 40000000, "58,680,000원" → 58680000.',
+  '- 날짜는 YYYY-MM-DD. 연도가 없으면 문서의 계약일(없으면 견적일) 연도를 쓴다. 날짜 칸이 없거나 "-"·"미정"이면 빈 문자열("")로 두고 절대 지어내지 않는다.',
+  '- role 매핑은 표에 적힌 이름을 그대로 따른다.',
+  '   · 가계약금·예약금·계약보증금 → preDeposit',
+  '   · 계약금과 착수금(또는 선금·선수금)이 한 문서에 같이 나오면: 계약금 → preDeposit, 착수금·선금 → deposit. 두 항목을 하나로 합치거나 하나를 버리지 말고 각각 따로 넣는다.',
+  '   · 착수금·선금·선수금·다운페이 → deposit',
+  '   · 계약금만 있고 착수금·선금이 없으면 → deposit',
+  '   · 중도금 → interim (round 에 1, 2, 3… 차수, 표기가 없으면 등장 순서대로)',
+  '   · 잔금·잔액·준공금·완공금 → balance',
+  '- 표의 "총금액·합계·총 계약금액·도급금액·공사금액" 행은 정산 항목이 아니라 contract_total 로 넣는다. "공급가액"·"부가세" 행도 항목이 아니다.',
+  '- 부가세: 같은 표에 "부가세 포함" 금액과 "공급가액(부가세 미포함)" 금액이 나란히 있으면 총액과 각 항목 모두 부가세 포함 금액을 쓴다. 부가세 포함 열이 없으면 적힌 금액 그대로 쓴다.',
+  '- 일정 연결: 문서 앞쪽(1쪽 계약 정보 표 등)에 계약일·계약 예정일, 착공일·착공 예정일, 준공일·준공 예정일·잔금일이 적혀 있고 뒤쪽 대금 표에는 "계약일에 계약금, 착공일에 착수금, 준공 후 잔금"처럼 문구만 적힌 경우가 많다. 앞뒤 페이지를 대조해',
+  '   · 계약(예정)일 날짜 → 계약금·가계약금 항목의 date',
+  '   · 착공(예정)일 날짜 → 착수금·선금 항목의 date',
+  '   · 준공(예정)일·잔금일 날짜 → 잔금 항목의 date',
+  '  로 넣는다. 날짜 칸이 "-"·공란이면 그 항목 date 는 "" 로 두고 다른 날짜를 대신 넣지 않는다. 찾은 일정 날짜는 milestones 에도 적는다.',
+  '- 공사 항목별 내역(철거·설비·목공 등 시공 금액)은 정산 항목이 아니다. 정산·지급 표의 행만 items 에 넣는다.',
+  '- 문서에 실제로 적힌 항목만 넣는다. 없는 항목·금액을 계산하거나 지어내지 않는다.',
+  '- label 에는 표에 적힌 항목 이름을 그대로 쓴다(예: "계약금", "착수금", "중도금", "잔금").',
   '- confidence: high(표에 명확) / medium(추정) / low(비율·계산).',
   '- evidence: 그 금액·날짜가 적힌 원문을 짧게.',
   '- 부가세 포함/별도, 특약, 지급 조건은 notes 에 적는다.',
   '',
   '출력(JSON 만):',
   '{"contract_title":"","contract_date":"YYYY-MM-DD","contract_total":{"amount":0,"confidence":"high","evidence":""},',
-  ' "items":[{"role":"preDeposit|deposit|interim|balance","round":1,"label":"중도금 1차","amount":0,"date":"YYYY-MM-DD","confidence":"high","evidence":"","note":""}],',
+  ' "milestones":{"contract":"YYYY-MM-DD","start":"YYYY-MM-DD","completion":"YYYY-MM-DD"},',
+  ' "items":[{"role":"preDeposit|deposit|interim|balance","round":1,"label":"중도금","amount":0,"date":"YYYY-MM-DD","confidence":"high","evidence":"","note":""}],',
   ' "notes":[""]}'
 ].join('\n');
 
@@ -187,7 +203,7 @@ async function callGeminiOnce(model, key, files, timeoutMs, useThinking) {
     parts.push({ inline_data: { mime_type: f.type, data: f.base64 } });
   }
   const generationConfig = {
-    temperature: 0, topP: 0.9, maxOutputTokens: 4096, responseMimeType: 'application/json'
+    temperature: 0, topP: 0.9, maxOutputTokens: 8192, responseMimeType: 'application/json'
   };
   /* thinking 토큰도 maxOutputTokens 에 포함되므로 JSON 이 잘리지 않게 넉넉히 둔다. */
   const think = useThinking ? thinkingConfig(model) : null;
@@ -320,9 +336,11 @@ async function parseFiles(files, body) {
     /* v37.6 — 2026-12 실측: gemini-3.8-flash 는 수요 폭주로 503·무응답이 잦고,
        gemini-2.5-flash 는 신규 사용자에게 404(종료)다. 그래서 짧게 두드려 보고
        빠르게 다음 모델로 넘어간다. 한 번 성공한 모델은 이 인스턴스가 기억해 먼저 쓴다. */
+    /* v37.8 — thinkingLevel medium 은 7쪽 표 문서에서 몇 초 더 쓴다. 1차 모델에 6초만 주면
+       답을 받기 전에 끊겨 정확도 상향이 무효가 되므로 상한을 늘리고, 늦어도 예산 45초 안에서 끝낸다. */
     const chain = [
       { model: lastGoodModel, cap: 20000 },
-      { model: geminiModel(), cap: 6000 },
+      { model: geminiModel(), cap: 18000 },
       { model: 'gemini-3.6-flash', cap: 16000 },
       { model: 'gemini-3.5-flash-lite', cap: 12000 },
       { model: fallbackModel(), cap: 8000 }
