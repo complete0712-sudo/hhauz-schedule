@@ -13187,6 +13187,7 @@
    */
   var CF_MAX_FILES = 3;
   var CF_MAX_PDF_BYTES = 3 * 1024 * 1024;
+  var CF_MAX_IMG_BYTES = 3 * 1024 * 1024;   /* v37.6 — 이미 올린 사진도 3MB 를 넘으면 1800px JPEG 로 줄여 보낸다 */
   var CF_CONF = { high: '높음', medium: '보통', low: '낮음' };
 
   function cfState(){
@@ -13423,7 +13424,19 @@
         if (!/^image\//.test(type) && type !== 'application/pdf'){
           type = /\.pdf$/i.test(d.name || '') ? 'application/pdf' : 'image/jpeg';
         }
-        payload.push({ name: d.name || '계약서', type: type, data: await blobToDataUrl(blob) });
+        if (type === 'application/pdf'){
+          if (blob.size > CF_MAX_PDF_BYTES) throw apiError((d.name || 'PDF') + ' · PDF는 3MB까지 읽을 수 있어요');
+          payload.push({ name: d.name || '계약서', type: 'application/pdf', data: await blobToDataUrl(blob) });
+        } else {
+          /* blobToDataUrl 은 원본 그대로라 3MB 사진이면 요청이 4.5MB(Vercel 한도)를 넘길 수 있다. */
+          var imgData = '';
+          var shrunk = false;
+          if (blob.size > CF_MAX_IMG_BYTES){
+            try { imgData = await compressImage(blob, 1800, 0.86); shrunk = !!imgData; } catch(errCr){ imgData = ''; }
+          }
+          if (!imgData) imgData = await blobToDataUrl(blob);
+          payload.push({ name: d.name || '계약서 사진', type: shrunk ? 'image/jpeg' : (type || 'image/jpeg'), data: imgData });
+        }
       }
     } catch(err){
       cf.busy = false; cf.stage = 'error'; cf.error = err.message || '계약서 파일을 열지 못했어요';

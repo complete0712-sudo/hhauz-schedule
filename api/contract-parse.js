@@ -1,4 +1,4 @@
-// 하우즈 현장공정표 — 계약서 자동 입력 API (v37.5)
+// 하우즈 현장공정표 — 계약서 자동 입력 API (v37.6)
 //
 // GET  /api/contract-parse                  : AI 키 상태 (관리자 토큰) → { configured, masked, source, model }
 // POST /api/contract-parse {action:'parse'} : 계약서 사진·PDF → 정산 금액·날짜 미리보기 (저장 없음)
@@ -82,13 +82,38 @@ async function rateLimited(req) {
 function geminiBase() {
   return String(process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, '');
 }
+/* v37.6 — 2.0-flash 는 Google 이 종료했고 2.5-flash 도 3.5-flash-lite 로 넘어가는 중이다.
+   2026-12 현재 살아 있는 Flash 는 gemini-3.8-flash(무료 티어 제공). */
 function geminiModel() {
   const m = String(process.env.GEMINI_MODEL || '').trim();
-  return m || 'gemini-2.5-flash';
+  return m || 'gemini-3.8-flash';
 }
 function fallbackModel() {
-  return String(process.env.GEMINI_MODEL_FALLBACK || 'gemini-2.0-flash');
+  const m = String(process.env.GEMINI_MODEL_FALLBACK || '').trim();
+  return m || 'gemini-2.5-flash';
 }
+
+/* Vercel 함수는 10초에 끊긴다. 사진 읽기·응답 전송에 쓸 여유를 남기고 호출 예산을 나눈다. */
+function timeBudgetMs() {
+  const v = Number(process.env.CONTRACT_TIME_BUDGET_MS || 0);
+  return v > 3000 ? Math.min(v, 9600) : 9200;
+}
+function budgetFor(deadline, capMs, reserveMs) {
+  return Math.min(capMs, Math.max(0, deadline - Date.now() - reserveMs));
+}
+
+/* Gemini 3 계열은 thinking 이 기본 켜짐(3.8-flash 기본 medium)이라 사진 한 장에도
+   7초를 넘겨 타임아웃이 났다. 3 계열은 thinkingLevel low, 2.5 계열은 thinkingBudget 0. */
+function thinkingConfig(model) {
+  const m = String(model || '').toLowerCase();
+  if (!m) return null;
+  if (/gemini-2\.5-/.test(m)) return { thinkingBudget: 0 };
+  if (/gemini-\d/.test(m)) return { thinkingLevel: 'low' };
+  return null;
+}
+
+/* 모델 목록에서 자동으로 골라낼 때 피해야 하는 이름(이미지·음성·TTS 등) */
+const MODEL_SKIP = /(tts|image|live|audio|native|embedding|embed|transcribe|robotics|veo|imagen|gemma|learnlm|computer-use|thinking)/i;
 
 function maskKey(key) {
   const k = String(key || '');
@@ -149,17 +174,21 @@ const PROMPT = [
   ' "notes":[""]}'
 ].join('\n');
 
-async function callGemini(model, key, files) {
+async function callGeminiOnce(model, key, files, timeoutMs, useThinking) {
   const parts = [{ text: PROMPT }];
   for (const f of files) {
     parts.push({ inline_data: { mime_type: f.type, data: f.base64 } });
   }
-  const body = {
-    contents: [{ role: 'user', parts }],
-    generationConfig: { temperature: 0, topP: 0.9, maxOutputTokens: 2048, responseMimeType: 'application/json' }
+  const generationConfig = {
+    temperature: 0, topP: 0.9, maxOutputTokens: 4096, responseMimeType: 'application/json'
   };
+  /* thinking 토큰도 maxOutputTokens 에 포함되므로 JSON 이 잘리지 않게 넉넉히 둔다. */
+  const think = useThinking ? thinkingConfig(model) : null;
+  if (think) generationConfig.thinkingConfig = think;
+  const body = { contents: [{ role: 'user', parts }], generationConfig };
+  const wait = Math.max(800, Math.round(Number(timeoutMs) || 7000));
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 7000);   /* Vercel 함수 10초 한도 안에서 끝내고, 넘으면 글자 인식으로 폴백 */
+  const timer = setTimeout(() => ctrl.abort(), wait);
   try {
     const res = await fetch(geminiBase() + '/models/' + encodeURIComponent(model) + ':generateContent', {
       method: 'POST',
@@ -182,11 +211,61 @@ async function callGemini(model, key, files) {
     if (!out.trim()) return { ok: false, status: 200, error: '빈 응답' + (finish ? (' (' + finish + ')') : '') };
     return { ok: true, text: out, finish };
   } catch (e) {
-    const msg = e && e.name === 'AbortError' ? '시간 초과(7초)' : String((e && e.message) || e);
+    const msg = e && e.name === 'AbortError' ? '시간 초과(' + Math.round(wait / 1000) + '초)' : String((e && e.message) || e);
     return { ok: false, status: 0, error: msg.slice(0, 200) };
   } finally {
     clearTimeout(timer);
   }
+}
+
+/* 한 모델 호출. thinking 설정을 모르는 모델이 400 을 내면 설정 없이 남은 시간 안에서 한 번 더. */
+async function callGemini(model, key, files, timeoutMs) {
+  const t0 = Date.now();
+  const got = await callGeminiOnce(model, key, files, timeoutMs, true);
+  if (got.ok || got.status !== 400 || !/think/i.test(String(got.error || ''))) return got;
+  const left = Number(timeoutMs) - (Date.now() - t0) - 300;
+  if (left < 1200) return got;
+  return callGeminiOnce(model, key, files, left, false);
+}
+
+/* ============================================================ 모델 자동 탐색(v37.6) */
+
+async function listModels(key, timeoutMs) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), Math.max(800, Math.round(timeoutMs || 2000)));
+  try {
+    const res = await fetch(geminiBase() + '/models?pageSize=200', {
+      headers: { 'x-goog-api-key': key },
+      signal: ctrl.signal
+    });
+    if (!res.ok) return [];
+    const data = await res.json().catch(() => null);
+    const rows = Array.isArray(data && data.models) ? data.models : [];
+    return rows.map((m) => ({
+      name: String((m && m.name) || '').replace(/^models\//, ''),
+      methods: Array.isArray(m && m.supportedGenerationMethods) ? m.supportedGenerationMethods : []
+    })).filter((m) => m.name && m.methods.indexOf('generateContent') >= 0);
+  } catch (e) {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* 실패한 모델은 빼고, 살아 있는 flash 중 최신을 고른다(최대 limit 개). */
+function pickFlashModels(models, tried, limit) {
+  const seen = Array.isArray(tried) ? tried : [];
+  const rows = (Array.isArray(models) ? models : []).filter((m) => m && m.name
+    && /flash/i.test(m.name) && !MODEL_SKIP.test(m.name) && seen.indexOf(m.name) < 0);
+  const score = (name) => {
+    const v = String(name).match(/(\d+)(?:\.(\d+))?/);
+    let s = v ? Number(v[1]) * 100 + Number(v[2] || 0) : 0;
+    if (/lite/i.test(name)) s -= 5;
+    if (/preview|exp/i.test(name)) s -= 8;
+    return s;
+  };
+  rows.sort((a, b) => score(b.name) - score(a.name));
+  return rows.slice(0, Math.max(1, Number(limit) || 1)).map((m) => m.name);
 }
 
 /* 키가 살아 있는지 가볍게 확인한다(모델 목록 1회). */
@@ -217,6 +296,7 @@ async function verifyKey(key) {
 async function parseFiles(files, body) {
   const keyInfo = await geminiKey();
   const yearGuess = new Date().getFullYear();
+  const deadline = Number(body && body.deadline) || (Date.now() + timeBudgetMs());
 
   /* PDF 글자층 — Gemini 가 없거나 실패했을 때의 폴백, 그리고 Gemini 결과 검증용 */
   let pdfText = '';
@@ -230,32 +310,63 @@ async function parseFiles(files, body) {
   const text = (pdfText + (typedText ? (pdfText ? '\n\n' : '') + typedText : '')).trim();
 
   if (keyInfo.key) {
-    const models = [geminiModel()];
-    if (fallbackModel() && models.indexOf(fallbackModel()) < 0) models.push(fallbackModel());
+    const models = [geminiModel(), fallbackModel()].filter((m, i, arr) => m && arr.indexOf(m) === i);
+    const tried = [];
     let lastErr = '';
-    for (const model of models) {
-      const got = await callGemini(model, keyInfo.key, files);
-      if (got.ok) {
-        const result = normalizeGeminiResult(got.text, {
-          engine: 'gemini',
-          model,
-          year: yearGuess,
-          textChars: text.replace(/\s/g, '').length
-        });
-        if (got.finish === 'MAX_TOKENS') result.warnings.push('계약서가 길어 일부만 읽었어요. 필요한 금액을 확인해 주세요.');
-        result.keyConfigured = true;
-        result.keySource = keyInfo.source;
-        return result;
-      }
+    let result = null;
+    let keyBad = false;
+    const readWith = (got, model) => {
+      const r = normalizeGeminiResult(got.text, {
+        engine: 'gemini',
+        model,
+        year: yearGuess,
+        textChars: text.replace(/\s/g, '').length
+      });
+      if (got.finish === 'MAX_TOKENS') r.warnings.push('계약서가 길어 일부만 읽었어요. 필요한 금액을 확인해 주세요.');
+      r.model = model;
+      return r;
+    };
+
+    for (let i = 0; i < models.length; i++) {
+      const model = models[i];
+      const cap = i === 0 ? 8500 : 4500;
+      const left = budgetFor(deadline, cap, 900);
+      if (left < 1200) { if (!lastErr) lastErr = '시간이 모자라 AI 호출을 건너뛰었어요'; break; }
+      tried.push(model);
+      const got = await callGemini(model, keyInfo.key, files, left);
+      if (got.ok) { result = readWith(got, model); break; }
       lastErr = got.error;
       /* 키가 잘못된 경우(400·401·403)는 다른 모델로 재시도해도 같다 */
-      if (got.status === 400 || got.status === 401 || got.status === 403) break;
+      if (got.status === 400 || got.status === 401 || got.status === 403) { keyBad = true; break; }
     }
+
+    /* 둘 다 404·종료·시간 초과로 실패하면 모델 목록을 1회 받아 살아 있는 flash 로 한 번 더. */
+    if (!result && !keyBad && budgetFor(deadline, 99999, 900) > 2400) {
+      const list = await listModels(keyInfo.key, Math.min(2200, budgetFor(deadline, 99999, 1500)));
+      const picks = pickFlashModels(list, tried, 2);
+      for (const model of picks) {
+        const left = budgetFor(deadline, 4500, 700);
+        if (left < 1200) break;
+        tried.push(model);
+        const got = await callGemini(model, keyInfo.key, files, left);
+        if (got.ok) { result = readWith(got, model); result.discovered = true; break; }
+        lastErr = got.error;
+      }
+    }
+
+    if (result) {
+      result.keyConfigured = true;
+      result.keySource = keyInfo.source;
+      result.modelsTried = tried;
+      return result;
+    }
+
     const local = parseContractText(text, {});
     local.engine = 'local';
     local.keyConfigured = true;
     local.keySource = keyInfo.source;
     local.geminiError = lastErr;
+    local.modelsTried = tried;
     local.warnings.unshift('AI 인식이 지금 되지 않아 글자만으로 읽었어요(' + lastErr + '). 미리보기에서 확인해 주세요.');
     return local;
   }
@@ -270,6 +381,7 @@ async function parseFiles(files, body) {
 /* ============================================================ handler */
 
 export default async function handler(req, res) {
+  const deadline = Date.now() + timeBudgetMs();
   try {
     await prepareAuth();
     const token = bearer(req);
@@ -374,7 +486,7 @@ export default async function handler(req, res) {
       return send(res, 413, { ok: false, error: '한 번에 읽는 계약서가 너무 커요. 파일 수를 줄이거나 사진으로 올려 주세요.' });
     }
 
-    const result = await parseFiles(files, { text: typedText });
+    const result = await parseFiles(files, { text: typedText, deadline });
     result.engine = result.engine || 'local';
     result.files = files.length;
     if (!result.textChars && files.length && !typedText) result.textChars = 0;
