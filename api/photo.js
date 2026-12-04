@@ -11,8 +11,9 @@
 // 예전 Vercel Blob 스토어(무료 한도 초과로 차단됨)에 남아 있는 파일은
 // BLOB_ARCHIVE_BASE 로 폴백해서 읽는다 — 차단이 풀리면 같은 주소에서 자동으로 다시 보인다.
 
-import { randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { readFile, writeFile, deleteFile, readStateSnapshot } from '../lib/store.js';
+import { prepareAuth, verifyAdminToken } from '../lib/auth.js';
 
 const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_BODY = 6 * 1024 * 1024;
@@ -41,26 +42,8 @@ function sendJson(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-/* v17 — 기본 PIN '0000' 을 쓰지 않는다. EDIT_PIN 이 없으면 파일 쓰기·계약서 열람을 모두 잠근다. */
-function pinConfig() {
-  const raw = typeof process.env.EDIT_PIN === 'string' ? process.env.EDIT_PIN.trim() : '';
-  return { value: raw, configured: !!raw };
-}
-
-function tokenSecret() {
-  const extra = typeof process.env.EDIT_SECRET === 'string' ? process.env.EDIT_SECRET.trim() : '';
-  return 'hhauz-schedule|' + pinConfig().value + '|' + (extra || 'v1');
-}
-
-function b64url(buf) {
-  return Buffer.from(buf).toString('base64')
-    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function signPayload(payload) {
-  return b64url(createHmac('sha256', tokenSecret()).update(payload).digest());
-}
-
+/* v17 — 기본 PIN '0000' 을 쓰지 않는다. EDIT_PIN 이 없으면 파일 쓰기·계약서 열람을 모두 잠근다.
+   v37 — 토큰 서명·검증은 lib/auth.js 하나로 모았다(서명키는 PIN 과 무관한 무작위 값). */
 function safeEqual(a, b) {
   const ba = Buffer.from(String(a), 'utf8');
   const bb = Buffer.from(String(b), 'utf8');
@@ -69,19 +52,6 @@ function safeEqual(a, b) {
     return false;
   }
   return timingSafeEqual(ba, bb);
-}
-
-function verifyToken(token) {
-  if (!pinConfig().configured) return false;
-  if (typeof token !== 'string' || token.length < 8 || token.length > 200) return false;
-  const parts = token.split('.');
-  if (parts.length !== 3 || parts[0] !== 'v1') return false;
-  if (!/^\d{10,16}$/.test(parts[1])) return false;
-  const payload = parts[0] + '.' + parts[1];
-  if (!safeEqual(signPayload(payload), parts[2])) return false;
-  const exp = Number(parts[1]);
-  if (!Number.isFinite(exp) || exp <= Date.now()) return false;
-  return exp <= Date.now() + 1000 * 60 * 60 * 24 * 90 + 60 * 1000;
 }
 
 function cleanPhotoId(v) {
@@ -183,13 +153,15 @@ async function readJsonBody(req) {
 }
 
 export default async function handler(req, res) {
+  /* v37 — 관리자 토큰 검증에 쓰는 서명키·토큰 세대를 먼저 준비한다. */
+  await prepareAuth();
   if (req.method === 'GET') {
     const kind = cleanKind(queryValue(req, 'kind')) || 'photo';
     const id = cleanPhotoId(queryValue(req, 'id'));
     if (!id) return sendJson(res, 400, { ok: false, error: '잘못된 파일 ID입니다.' });
 
     /* 계약서는 관리자 전용 — 관리자 토큰 없이는 파일 자체를 내려주지 않는다. */
-    if (kind === 'contract' && !verifyToken(bearer(req) || authToken(req, null))) {
+    if (kind === 'contract' && !verifyAdminToken(bearer(req) || authToken(req, null))) {
       return sendJson(res, 401, { ok: false, error: '편집 권한이 없습니다.' });
     }
 
@@ -232,7 +204,7 @@ export default async function handler(req, res) {
       return sendJson(res, 400, { ok: false, error: '잘못된 요청입니다.' });
     }
 
-    if (!verifyToken(authToken(req, body))) {
+    if (!verifyAdminToken(authToken(req, body))) {
       /* 관리자 토큰이 없을 때 — 시공자 링크 키가 맞으면 사진(kind=photo)만 허용한다. */
       const kindWanted = cleanKind(body.kind) || 'photo';
       let partner = null;
@@ -278,7 +250,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'DELETE') {
-    if (!verifyToken(authToken(req, null))) {
+    if (!verifyAdminToken(authToken(req, null))) {
       return sendJson(res, 401, { ok: false, error: '편집 권한이 없습니다.' });
     }
     const kind = cleanKind(queryValue(req, 'kind')) || 'photo';

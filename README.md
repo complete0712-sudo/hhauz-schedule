@@ -22,7 +22,7 @@
 | 고객 태그·표시 | 아파트명 + 동·호수로 연 현장 | 마감사진·작업지시서를 크게 보고 이미지마다 태그 남기기, **✏️ 그리기·T 텍스트로 그림·글자 남기기** |
 | 시공자용 (협력업체) | 관리자가 보낸 `/partner?site=<현장 id>&k=<키>` 링크 | **그 현장 하나만** 일정·작업지시서·현장사진 열람, **공정 마감사진 올리기 · 담당자가 전달한 하자 `처리 완료`/`진행중으로 되돌리기`**(v33). 로그인·동호수 입력 없음, 현장·공정·정산 수정·태그·그리기·삭제는 없음 |
 
-편집 권한은 PIN으로 발급한 토큰(90일)을 브라우저 `localStorage`(`hhauz:edit-token`)에 보관합니다.
+편집 권한은 PIN으로 발급한 토큰(**v37 부터 14일**)을 브라우저 `localStorage`(`hhauz:edit-token`)에 보관합니다.
 **`/`(고객용 주소)는 이 토큰을 읽지 않습니다** — 같은 폰에서 `/admin` 으로 로그인한 뒤 고객 링크를 열어도 항상 보기 전용입니다.
 `편집 중 · 나가기`를 누르면 토큰이 지워지고 보기 전용으로 돌아갑니다.
 보기 전용 화면에서는 체크·추가·수정·삭제 버튼이 아예 그려지지 않고, 서버도 토큰 없는 쓰기 요청을 401로 거부합니다.
@@ -385,7 +385,20 @@
   | 관리자가 새 추가공사 등록 | 고객 | `[현장] 추가공사 확인 요청` |
   | 입금 완료 체크를 새로 켤 때 | 고객 | `[현장] 입금 확인 안내` |
   | 새 현장 개설 | 관리자 | `새 현장 개설` |
-- **service worker** — `public/sw.js` 는 `hhauz-schedule-v36`. v35 규칙(**자동 새로고침 금지**, network-first)은 그대로 두고 `push`·`notificationclick` 리스너만 더했습니다. 알림을 누르면 열려 있는 창을 앞으로 가져오고, 없으면 알림의 주소를 새로 엽니다.
+- **service worker** — `public/sw.js` 는 `hhauz-schedule-v36`(v37 에서 `hhauz-schedule-v37`). v35 규칙(**자동 새로고침 금지**, network-first)은 그대로 두고 `push`·`notificationclick` 리스너만 더했습니다. 알림을 누르면 열려 있는 창을 앞으로 가져오고, 없으면 알림의 주소를 새로 엽니다.
+
+## v37 — 보안 강화 (토큰 서명키 · 로그인 잠금 · 링크 재발급)
+
+PIN 은 **4자리 그대로** 두고, 4자리가 가진 위험(10,000가지)을 서버 쪽에서 막았습니다. 기존 화면·디자인·고객 주소(`/?c=…`, `/`)·데이터는 그대로입니다.
+
+- **토큰 서명키를 PIN 과 분리** — `lib/auth.js`. `EDIT_SECRET` 환경변수가 있으면 그것, 없으면 Redis `hhauz:edit:secret`, 그것도 없으면 32바이트 난수를 `SET NX` 로 **한 번만** 만들어 저장합니다. 서명은 `HMAC-SHA256(키, 'admin|v2.<세대>.<만료>')`. 공개 저장소 코드와 PIN 을 알아도 토큰을 만들 수 없습니다.
+  - 관리자 토큰은 `v2.<epoch>.<exp>.<sig>` · **만료 14일**. v37 이전 `v1` 토큰(PIN 파생)은 모두 무효 — **관리자는 한 번 다시 로그인**하면 됩니다.
+  - 고객 동·호수 열람 토큰(`s1`, 90일)은 같은 키로 서명하되 **세대와 무관**해서, 관리자가 기기를 끊어도 고객 링크는 그대로입니다(v37 배포 직후 한 번은 동·호수를 다시 넣을 수 있습니다 — 서명키가 바뀌었으므로).
+- **로그인 잠금** — 관리자 PIN 을 **IP당 5회** 틀리면 **5분 잠금**(`429` + 남은 시간·남은 횟수 안내). 성공하면 카운터를 지웁니다. 키는 `hhauz:auth:fail:<IP 해시>`(주소 원문은 저장하지 않음, TTL 300초). 현장 열어보기(동·호수)는 기존대로 IP당 10분에 8회.
+- **모든 기기 로그아웃(토큰 폐기)** — 설정(⚙) → 보안. Redis `hhauz:auth:token_epoch` 를 1 올려 이전 세대 토큰을 전부 무효로 하고, 누른 기기에는 새 토큰을 내줍니다(그 기기만 유지). 다른 기기는 최대 15초(세대 캐시) 안에 끊깁니다.
+- **시공자·고객 링크 재발급** — `현장 수정` 모달 → `공유 링크` 에서 `시공자 링크 재발급` / `고객 링크 재발급`. 새 키로 갈아 끼우면 옛 링크는 **즉시 403(시공자)·404(고객)**, 새 링크를 복사해 다시 보냅니다. 서버 액션: `rotate-partner-key` · `rotate-client-key`(둘 다 관리자 전용, `partnerKeyRotatedAt`/`clientKeyRotatedAt` 기록).
+- **운영 토큰을 파일로 두지 않음** — 작업공간의 평문 토큰 파일(`login.json`, `.tok`)을 없앴습니다. 운영 확인 스크립트는 `HHAUZ_PIN`(그때그때 로그인) 또는 `HHAUZ_TOKEN` 환경변수를 씁니다.
+- **service worker** — `hhauz-schedule-v37`. v35 의 자동 새로고침 금지·v36 의 push/notificationclick 은 그대로.
 
 ## 작업지시서 · 이미지별 태그
 
@@ -438,10 +451,10 @@
 |---|---|---|
 | `BLOB_READ_WRITE_TOKEN` | 필수 | Vercel Blob 스토어 연결 시 자동 주입됩니다. |
 | `EDIT_PIN` | **필수** | 관리자 편집 PIN. **v17 부터 기본값이 없습니다.** 설정하지 않으면 로그인·토큰 발급·파일 쓰기가 모두 503/401 로 잠깁니다(기본 PIN `0000` 으로 열리지 않음). |
-| `EDIT_SECRET` | 선택 | 토큰 서명 비밀값. 비워 두면 `EDIT_PIN`에서 파생됩니다. |
+| `EDIT_SECRET` | 선택 | 토큰 서명 비밀값. **v37 부터는 비워 두면** Redis `hhauz:edit:secret` 에 무작위 키를 1회 만들어 씁니다(v17~v36 처럼 PIN 에서 파생하지 않습니다). |
 
-`EDIT_PIN`을 바꾸면 이전에 발급된 편집 토큰은 모두 무효가 됩니다.
-로그인 실패 횟수는 Redis 카운터(`hhauz:rl:*`, IP당 10분에 8회)로 세므로 함수 인스턴스가 늘어나도 잠금이 유지됩니다.
+v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발급된 토큰은 그대로 유효**합니다. 기기를 끊으려면 설정 → 보안 → `모든 기기 로그아웃` 을 쓰세요.
+로그인 실패는 Redis 카운터로 셉니다 — 관리자 PIN 은 IP당 5분에 5회(`hhauz:auth:fail:*`), 현장 동·호수는 IP당 10분에 8회(`hhauz:rl:*`). 함수 인스턴스가 늘어나도 잠금이 유지됩니다.
 
 ## API
 
@@ -457,8 +470,11 @@
   - 응답에 `partnerKey`·`clientKey`·`finance`·`contracts`·`viewPin` 은 없습니다.
   - `clientKey`·`partnerKey` 는 관리자 응답에만 있고, 없는 현장은 관리자 조회 때 자동 발급됩니다.
 - `POST /api/schedule`
-  - `{"action":"login","pin":"****"}` → `{ ok, token }`
+  - `{"action":"login","pin":"****"}` → `{ ok, token, expiresAt, ttlDays }` — 5회 틀리면 `429` + `retryAfter`(초)
   - `{"action":"session","token":"..."}` → 토큰 유효성 확인
+  - `{"action":"revoke-tokens","token":"..."}` → 모든 기기 로그아웃(토큰 폐기) · `{ ok, epoch, token }` (이 기기용 새 토큰)
+  - `{"action":"rotate-partner-key","token":"...","siteId":"site_..."}` → 시공자 링크 재발급 `{ ok, partnerKey, previousKey, rotatedAt }`
+  - `{"action":"rotate-client-key","token":"...","siteId":"site_..."}` → 고객 링크 재발급 `{ ok, clientKey, previousKey, rotatedAt }`
   - `{"action":"unlock-site","siteName":"...","pin":"101동 1204호"}` → 고객 열람 토큰
   - `{"action":"create-site","token":"...","site":{...},"tasks":[...]}`
   - `{"action":"update-site","token":"...","site":{id,name,pyeong,start,end,viewPin,clearViewPin,lobbyPin,doorPin,managerPhone}}`

@@ -11,7 +11,7 @@
 //   partner-add-task-photo(마감사진 한 장 붙이기) · partner-set-as-status | update-as-request(상태만 assigned↔done)
 //   그 밖의 액션은 403. 현장·공정·정산·계약·삭제·금액·노출 설정은 열지 않는다.
 
-import { createHmac, createHash, timingSafeEqual, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, timingSafeEqual, randomBytes, randomUUID } from 'node:crypto';
 import {
   readStateSnapshot, writeState,
   deleteFile as deleteStoredFile, deleteFiles as deleteStoredFiles, writeFile as writeStoredFile,
@@ -19,12 +19,15 @@ import {
   incrCounter, getCounter, resetCounter
 } from '../lib/store.js';
 import { notifySite } from '../lib/push.js';
+import {
+  pinConfig, prepareAuth, authReady,
+  issueAdminToken, verifyAdminToken, issueSiteToken, verifySiteToken,
+  loginLock, noteLoginFailure, clearLoginFailures, LOGIN_MAX, rotateTokenEpoch,
+  ADMIN_TTL_MS
+} from '../lib/auth.js';
 
 /* 무료 플랜 저장소 한도 — 관리자 화면에 사용량·퍼센트를 보여 준다. */
 const STORAGE_LIMIT = 250 * 1024 * 1024;
-
-/* 상태는 저장소의 고정 키 하나(hhauz:state)에 통째로 쓴다. */
-const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 90;
 
 const LIMITS = {
   name: 80,
@@ -675,34 +678,8 @@ function paymentsForClient(p) {
 
 /*
  * 관리자 PIN — v17 부터 기본값 '0000' 을 쓰지 않는다.
- * EDIT_PIN 이 없으면 로그인·토큰 발급·검증을 모두 막아 편집 자체를 잠근다.
+ * PIN·토큰 서명키는 lib/auth.js 가 맡는다(v37 — 서명키는 PIN 과 무관한 무작위 값).
  */
-function pinConfig() {
-  const raw = typeof process.env.EDIT_PIN === 'string' ? process.env.EDIT_PIN.trim() : '';
-  if (!raw) return { value: '', isDefault: false, configured: false };
-  return { value: raw, isDefault: false, configured: true };
-}
-
-function tokenSecret() {
-  const extra = typeof process.env.EDIT_SECRET === 'string' ? process.env.EDIT_SECRET.trim() : '';
-  return 'hhauz-schedule|' + pinConfig().value + '|' + (extra || 'v1');
-}
-
-function b64url(buf) {
-  return Buffer.from(buf).toString('base64')
-    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function signPayload(payload) {
-  return b64url(createHmac('sha256', tokenSecret()).update(payload).digest());
-}
-
-function issueToken() {
-  if (!pinConfig().configured) return '';
-  const payload = 'v1.' + (Date.now() + TOKEN_TTL_MS);
-  return payload + '.' + signPayload(payload);
-}
-
 function safeEqual(a, b) {
   const ba = Buffer.from(String(a), 'utf8');
   const bb = Buffer.from(String(b), 'utf8');
@@ -711,21 +688,6 @@ function safeEqual(a, b) {
     return false;
   }
   return timingSafeEqual(ba, bb);
-}
-
-function verifyToken(token) {
-  if (!pinConfig().configured) return false;
-  if (typeof token !== 'string' || token.length < 8 || token.length > 200) return false;
-  const parts = token.split('.');
-  if (parts.length !== 3 || parts[0] !== 'v1') return false;
-  if (!/^\d{10,16}$/.test(parts[1])) return false;
-  const payload = parts[0] + '.' + parts[1];
-  /* 서명을 먼저 타이밍 세이프하게 비교한 뒤 만료를 본다. */
-  if (!safeEqual(signPayload(payload), parts[2])) return false;
-  const exp = Number(parts[1]);
-  if (!Number.isFinite(exp) || exp <= Date.now()) return false;
-  /* 발급 후 90일을 넘게 남은 만료 시각은 위조로 본다. */
-  return exp <= Date.now() + TOKEN_TTL_MS + 60 * 1000;
 }
 
 /*
@@ -1540,21 +1502,6 @@ function findSite(doc, id) {
   return (doc.sites || []).find((s) => s.id === id) || null;
 }
 
-function issueSiteToken(siteId) {
-  const payload = 's1.' + siteId + '.' + (Date.now() + TOKEN_TTL_MS);
-  return payload + '.' + signPayload(payload);
-}
-
-function verifySiteToken(token, siteId) {
-  if (typeof token !== 'string' || token.length < 10 || token.length > 240) return false;
-  const parts = token.split('.');
-  if (parts.length !== 4 || parts[0] !== 's1' || parts[1] !== siteId) return false;
-  const payload = parts[0] + '.' + parts[1] + '.' + parts[2];
-  if (!safeEqual(signPayload(payload), parts[3])) return false;
-  const exp = Number(parts[2]);
-  return Number.isFinite(exp) && exp > Date.now();
-}
-
 /* 고객 화면에 작업지시서를 공개하지 않은 공정은 목록·태그·메모까지 통째로 가린다. */
 function tasksForClient(tasks) {
   return (tasks || []).map((raw) => {
@@ -1812,7 +1759,7 @@ function partnerDoc(doc, site) {
 function readAuthHeaders(req) {
   const auth = req.headers['authorization'] || '';
   const token = (typeof auth === 'string' && auth.slice(0, 7).toLowerCase() === 'bearer ') ? auth.slice(7).trim() : '';
-  const isEditor = verifyToken(token);
+  const isEditor = verifyAdminToken(token);
   let siteTokens = {};
   const rawSt = req.headers['x-site-tokens'] || '';
   if (typeof rawSt === 'string' && rawSt.length > 2 && rawSt.length < 4096) {
@@ -1835,6 +1782,8 @@ function readQuery(req) {
 }
 
 async function handle(req, res) {
+  /* v37 — 토큰 서명키(무작위, 저장소에 1회 생성)·토큰 세대를 요청마다 먼저 준비한다. */
+  await prepareAuth();
   const pin = pinConfig();
 
   if (req.method === 'GET') {
@@ -1919,21 +1868,42 @@ async function handle(req, res) {
     if (!pin.configured) {
       return send(res, 503, { ok: false, error: '관리자 비밀번호가 서버에 설정되지 않아 편집이 잠겨 있습니다. Vercel 환경변수 EDIT_PIN 을 설정해 주세요.' });
     }
-    const key = attemptKey(req);
-    if (await isBlocked(key)) {
-      return send(res, 429, { ok: false, error: '시도 횟수가 너무 많습니다. 10분 뒤 다시 시도해 주세요.' });
+    /* v37 — 서명키를 만들지 못했으면 토큰을 내주지 않는다(저장소 장애). */
+    if (!authReady()) {
+      return send(res, 503, { ok: false, error: '보안 키를 준비하지 못했습니다. 잠시 뒤 다시 시도해 주세요.' });
+    }
+    /* v37 — 4자리는 10,000가지뿐이다. IP당 5회 틀리면 5분 잠근다. */
+    const ip = attemptKey(req);
+    const lock = await loginLock(ip);
+    if (lock.blocked) {
+      const mins = Math.max(1, Math.ceil(lock.retryAfter / 60));
+      return send(res, 429, {
+        ok: false, code: 'locked', retryAfter: lock.retryAfter,
+        error: '비밀번호를 ' + LOGIN_MAX + '번 틀려 ' + mins + '분 동안 잠겼습니다. 잠시 뒤 다시 시도해 주세요.'
+      });
     }
     const candidate = typeof body.pin === 'string' ? body.pin.trim() : '';
     if (!candidate || !safeEqual(candidate, pin.value)) {
-      await noteFailure(key);
-      return send(res, 401, { ok: false, error: '비밀번호가 맞지 않습니다.' });
+      const fails = await noteLoginFailure(ip);
+      if (fails >= LOGIN_MAX) {
+        return send(res, 429, {
+          ok: false, code: 'locked', retryAfter: 300,
+          error: '비밀번호를 ' + LOGIN_MAX + '번 틀려 5분 동안 잠겼습니다. 잠시 뒤 다시 시도해 주세요.'
+        });
+      }
+      return send(res, 401, { ok: false, remaining: Math.max(1, LOGIN_MAX - fails), error: '비밀번호가 맞지 않습니다. (' + Math.max(1, LOGIN_MAX - fails) + '번 더 가능)' });
     }
-    await clearFailures(key);
-    return send(res, 200, { ok: true, token: issueToken(), pinIsDefault: false, pinConfigured: true });
+    await clearLoginFailures(ip);
+    const token = issueAdminToken();
+    if (!token) return send(res, 503, { ok: false, error: '보안 키를 준비하지 못했습니다. 잠시 뒤 다시 시도해 주세요.' });
+    return send(res, 200, {
+      ok: true, token, pinIsDefault: false, pinConfigured: true,
+      expiresAt: new Date(Date.now() + ADMIN_TTL_MS).toISOString(), ttlDays: Math.round(ADMIN_TTL_MS / 86400000)
+    });
   }
 
   if (action === 'session') {
-    return send(res, 200, { ok: true, valid: verifyToken(body.token), pinIsDefault: false, pinConfigured: pin.configured });
+    return send(res, 200, { ok: true, valid: verifyAdminToken(body.token), pinIsDefault: false, pinConfigured: pin.configured });
   }
 
   if (action === 'unlock-site') {
@@ -1973,7 +1943,7 @@ async function handle(req, res) {
   if (action === 'add-photo-tag') {
     const auth = readAuthHeaders(req);
     /* 관리자 토큰은 헤더(Authorization)뿐 아니라 본문 token 으로도 받는다 — 다른 액션과 같은 규칙. */
-    const isEditor = auth.isEditor || verifyToken(body.token);
+    const isEditor = auth.isEditor || verifyAdminToken(body.token);
     const siteTokens = auth.siteTokens;
     const doc0 = await readDoc();
     const siteId = cleanId(body.siteId);
@@ -2014,7 +1984,7 @@ async function handle(req, res) {
    */
   if (action === 'add-photo-annotations') {
     const auth = readAuthHeaders(req);
-    const isEditor = auth.isEditor || verifyToken(body.token);
+    const isEditor = auth.isEditor || verifyAdminToken(body.token);
     const siteTokens = auth.siteTokens;
     const doc0 = await readDoc();
     const siteId = cleanId(body.siteId);
@@ -2061,7 +2031,7 @@ async function handle(req, res) {
    */
   if (action === 'upload-as-photo') {
     const auth = readAuthHeaders(req);
-    const isEditor = auth.isEditor || verifyToken(body.token);
+    const isEditor = auth.isEditor || verifyAdminToken(body.token);
     const siteId = cleanId(body.siteId);
     const doc0 = await readDoc();
     const site = findSite(doc0, siteId);
@@ -2089,7 +2059,7 @@ async function handle(req, res) {
    */
   if (action === 'create-as-request') {
     const auth = readAuthHeaders(req);
-    const isEditor = auth.isEditor || verifyToken(body.token);
+    const isEditor = auth.isEditor || verifyAdminToken(body.token);
     const siteId = cleanId(body.siteId);
     const doc0 = await readDoc();
     const site = findSite(doc0, siteId);
@@ -2180,7 +2150,7 @@ async function handle(req, res) {
    */
   if (action === 'approve-change-order') {
     const auth = readAuthHeaders(req);
-    const isEditor = auth.isEditor || verifyToken(body.token);
+    const isEditor = auth.isEditor || verifyAdminToken(body.token);
     const siteId = cleanId(body.siteId);
     const doc0 = await readDoc();
     const site0 = findSite(doc0, siteId);
@@ -2426,8 +2396,27 @@ async function handle(req, res) {
   /* 관리자 확인 — body.token(예전 경로)과 Authorization 헤더(apiPost 기본 경로) 둘 다 인정한다.
      한쪽만 보면 화면에서 헤더로 보낸 관리자 요청이 '권한이 없습니다'로 막힌다. */
   const editorAuth = readAuthHeaders(req);
-  if (!(editorAuth.isEditor || verifyToken(body.token))) {
+  if (!(editorAuth.isEditor || verifyAdminToken(body.token))) {
     return send(res, 401, { ok: false, error: '편집 권한이 없습니다. 관리자 로그인 후 다시 시도해 주세요.' });
+  }
+
+  /*
+   * v37 — 모든 기기 로그아웃(토큰 폐기).
+   * Redis 의 토큰 세대를 1 올리면 그 전에 발급한 관리자 토큰은 서명이 맞아도 즉시 무효가 된다.
+   * 이 기기는 새 세대의 토큰을 받아 그대로 로그인 상태를 유지한다(다른 기기만 로그아웃).
+   */
+  if (action === 'revoke-tokens') {
+    let nextEpoch = 0;
+    try {
+      nextEpoch = await rotateTokenEpoch();
+    } catch (e) {
+      return send(res, 503, { ok: false, error: '토큰을 폐기하지 못했습니다. 잠시 뒤 다시 시도해 주세요.' });
+    }
+    const token = issueAdminToken();
+    return send(res, 200, {
+      ok: true, revoke: true, epoch: nextEpoch, token,
+      revokedAt: nowIso(), expiresAt: new Date(Date.now() + ADMIN_TTL_MS).toISOString()
+    });
   }
 
   const doc = await readDoc();
@@ -2589,6 +2578,40 @@ async function handle(req, res) {
       await writeDoc(doc);
     }
     return send(res, 200, { ok: true, siteId: site.id, partnerKey: site.partnerKey, siteName: site.name });
+  }
+
+  /*
+   * v37 — 시공자 링크 재발급(폐기).
+   * 링크가 외부에 돌았을 때 새 키로 갈아 끼운다. 옛 키는 그 즉시 403 이 된다(키를 데이터에서 바꾸면
+   * 조회·쓰기 모두 그 키와 대조하므로 따로 폐기 목록을 두지 않아도 된다).
+   */
+  if (action === 'rotate-partner-key') {
+    const site = findSite(doc, cleanId(body.siteId));
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    const prev = site.partnerKey || '';
+    site.partnerKey = newPartnerKey();
+    site.updatedAt = nowIso();
+    site.partnerKeyRotatedAt = nowIso();
+    await writeDoc(doc);
+    return send(res, 200, {
+      ok: true, rotate: 'partner', siteId: site.id, siteName: site.name,
+      partnerKey: site.partnerKey, previousKey: prev, rotatedAt: site.partnerKeyRotatedAt
+    });
+  }
+
+  /* v37 — 고객 링크도 같은 방식으로 재발급(유출 시). 새 링크를 받은 고객만 다시 열린다. */
+  if (action === 'rotate-client-key') {
+    const site = findSite(doc, cleanId(body.siteId));
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    const prev = site.clientKey || '';
+    site.clientKey = newClientKey();
+    site.updatedAt = nowIso();
+    site.clientKeyRotatedAt = nowIso();
+    await writeDoc(doc);
+    return send(res, 200, {
+      ok: true, rotate: 'client', siteId: site.id, siteName: site.name,
+      clientKey: site.clientKey, previousKey: prev, rotatedAt: site.clientKeyRotatedAt
+    });
   }
 
   if (action === 'save-payments') {

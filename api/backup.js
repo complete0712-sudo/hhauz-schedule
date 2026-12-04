@@ -12,8 +12,9 @@
 // 복구는 그 ZIP 을 풀어 파일을 하나씩 되돌려 쓴 뒤, 마지막에 데이터를 한 번에 교체한다.
 // 기존 현장별 ZIP 백업(📦 현장 백업(ZIP))은 그대로 유지된다.
 
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 import { readStateSnapshot, writeState, restoreFile, valueExists, fileKey } from '../lib/store.js';
+import { prepareAuth, verifyAdminToken } from '../lib/auth.js';
 
 const LIMITS = { sites: 40, tasks: 60, photos: 20, contracts: 10, workOrders: 20, asRequests: 60, changes: 40 };
 const KINDS = ['photo', 'contract', 'workorder', 'signature'];
@@ -30,42 +31,12 @@ function send(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-function pinConfig() {
-  const raw = typeof process.env.EDIT_PIN === 'string' ? process.env.EDIT_PIN.trim() : '';
-  return { value: raw, configured: !!raw };
-}
-
-function tokenSecret() {
-  const extra = typeof process.env.EDIT_SECRET === 'string' ? process.env.EDIT_SECRET.trim() : '';
-  return 'hhauz-schedule|' + pinConfig().value + '|' + (extra || 'v1');
-}
-
-function b64url(buf) {
-  return Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function signPayload(payload) {
-  return b64url(createHmac('sha256', tokenSecret()).update(payload).digest());
-}
-
+/* v37 — 토큰 서명·검증은 lib/auth.js 하나로 모았다(서명키는 PIN 과 무관한 무작위 값). */
 function safeEqual(a, b) {
   const ba = Buffer.from(String(a), 'utf8');
   const bb = Buffer.from(String(b), 'utf8');
   if (ba.length !== bb.length) { timingSafeEqual(ba, ba); return false; }
   return timingSafeEqual(ba, bb);
-}
-
-function verifyToken(token) {
-  if (!pinConfig().configured) return false;
-  if (typeof token !== 'string' || token.length < 8 || token.length > 200) return false;
-  const parts = token.split('.');
-  if (parts.length !== 3 || parts[0] !== 'v1') return false;
-  if (!/^\d{10,16}$/.test(parts[1])) return false;
-  const payload = parts[0] + '.' + parts[1];
-  if (!safeEqual(signPayload(payload), parts[2])) return false;
-  const exp = Number(parts[1]);
-  if (!Number.isFinite(exp) || exp <= Date.now()) return false;
-  return exp <= Date.now() + 1000 * 60 * 60 * 24 * 90 + 60 * 1000;
 }
 
 function bearer(req) {
@@ -135,8 +106,9 @@ function validState(state) {
 }
 
 export default async function handler(req, res) {
+  await prepareAuth();
   const token = bearer(req);
-  if (!verifyToken(token)) {
+  if (!verifyAdminToken(token)) {
     return send(res, 401, { ok: false, error: '관리자 로그인이 필요합니다.' });
   }
 

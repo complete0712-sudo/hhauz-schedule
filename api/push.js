@@ -12,14 +12,15 @@
 //
 // VAPID 키는 lib/push.js 가 환경변수 → Redis → 1회 생성 순서로 마련한다(수동 설정 불필요).
 
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
+/* v37 — 관리자·고객 토큰 규칙은 api/schedule.js 와 같은 lib/auth.js 하나를 쓴다. */
+import { prepareAuth, verifyAdminToken, verifySiteToken } from '../lib/auth.js';
 import { readStateSnapshot } from '../lib/store.js';
 import {
   getVapidKeys, cleanSubscription, upsertSubscription, removeSubscription,
   findSubscriptionByEndpoint, sendAdminTest
 } from '../lib/push.js';
 
-const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 90;
 const BODY_LIMIT = 64 * 1024;
 
 function send(res, status, body) {
@@ -30,21 +31,6 @@ function send(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-function pinConfig() {
-  const raw = typeof process.env.EDIT_PIN === 'string' ? process.env.EDIT_PIN.trim() : '';
-  return { value: raw, configured: !!raw };
-}
-
-function tokenSecret() {
-  const extra = typeof process.env.EDIT_SECRET === 'string' ? process.env.EDIT_SECRET.trim() : '';
-  return 'hhauz-schedule|' + pinConfig().value + '|' + (extra || 'v1');
-}
-
-function b64url(buf) {
-  return Buffer.from(buf).toString('base64')
-    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
 function safeEqual(a, b) {
   const ba = Buffer.from(String(a), 'utf8');
   const bb = Buffer.from(String(b), 'utf8');
@@ -53,34 +39,6 @@ function safeEqual(a, b) {
     return false;
   }
   return timingSafeEqual(ba, bb);
-}
-
-function signPayload(payload) {
-  return b64url(createHmac('sha256', tokenSecret()).update(payload).digest());
-}
-
-/* api/schedule.js 의 verifyToken·verifySiteToken 과 같은 규칙이어야 한다. */
-function verifyToken(token) {
-  if (!pinConfig().configured) return false;
-  if (typeof token !== 'string' || token.length < 8 || token.length > 200) return false;
-  const parts = token.split('.');
-  if (parts.length !== 3 || parts[0] !== 'v1') return false;
-  if (!/^\d{10,16}$/.test(parts[1])) return false;
-  const payload = parts[0] + '.' + parts[1];
-  if (!safeEqual(signPayload(payload), parts[2])) return false;
-  const exp = Number(parts[1]);
-  if (!Number.isFinite(exp) || exp <= Date.now()) return false;
-  return exp <= Date.now() + TOKEN_TTL_MS + 60 * 1000;
-}
-
-function verifySiteToken(token, siteId) {
-  if (typeof token !== 'string' || token.length < 10 || token.length > 240) return false;
-  const parts = token.split('.');
-  if (parts.length !== 4 || parts[0] !== 's1' || parts[1] !== siteId) return false;
-  const payload = parts[0] + '.' + parts[1] + '.' + parts[2];
-  if (!safeEqual(signPayload(payload), parts[3])) return false;
-  const exp = Number(parts[2]);
-  return Number.isFinite(exp) && exp > Date.now();
 }
 
 function cleanId(value) {
@@ -153,9 +111,10 @@ function findSite(sites, id) {
  * 돌려주는 값: { role, siteId, site } 또는 { error: { status, message } }
  */
 async function resolveIdentity(req, body) {
+  await prepareAuth();
   const sites = await readSites();
   const adminToken = bearerToken(req) || (typeof body.token === 'string' ? body.token : '');
-  if (verifyToken(adminToken)) return { role: 'admin', siteId: null, site: null };
+  if (verifyAdminToken(adminToken)) return { role: 'admin', siteId: null, site: null };
 
   /* 시공자 — 현장 하나에만 묶인다. */
   const pSite = cleanId(headerOf(req, 'x-partner-site') || body.siteId);
@@ -220,7 +179,7 @@ export default async function handler(req, res) {
     /* ---- 테스트 알림 (관리자 전용) ---- */
     if (action === 'test') {
       const adminToken = bearerToken(req) || (typeof body.token === 'string' ? body.token : '');
-      if (!verifyToken(adminToken)) {
+      if (!verifyAdminToken(adminToken)) {
         return send(res, 401, { ok: false, error: '편집 권한이 없습니다. 관리자 로그인 후 다시 시도해 주세요.' });
       }
       const result = await sendAdminTest();
@@ -262,7 +221,7 @@ export default async function handler(req, res) {
         return send(res, 400, { ok: false, error: '구독 정보가 올바르지 않습니다.' });
       }
       const adminToken = bearerToken(req) || (typeof body.token === 'string' ? body.token : '');
-      const isAdmin = verifyToken(adminToken);
+      const isAdmin = verifyAdminToken(adminToken);
       const existing = await findSubscriptionByEndpoint(endpoint);
       if (!isAdmin && existing) {
         /* 남의 구독을 지우지 못하게 — 그 구독의 역할·현장 권한이 있어야 한다. */

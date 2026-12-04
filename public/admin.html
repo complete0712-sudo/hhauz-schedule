@@ -703,6 +703,7 @@
   .set-list button{height:42px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:750;text-align:left;display:flex;align-items:center}
   .set-list button:active{background:var(--bg-2)}
   .set-list button.restore{color:var(--danger);border-color:rgba(162,69,47,.3)}
+  .set-list button.warn{color:var(--danger);border-color:rgba(162,69,47,.3)}
 
   /* ---------- empty / loading ---------- */
   .empty{text-align:center;padding:52px 20px}
@@ -2100,6 +2101,14 @@
         <input name="managerPhone" type="tel" placeholder="예: 010-1234-5678" autocomplete="off" inputmode="tel">
       </label>
       <p class="hint" style="margin-top:2px">공통정보는 고객 화면과 시공자용 화면에 함께 보입니다. 담당자는 <b>이름 직책 · 연락처</b>로 보이고, 번호를 누르면 바로 전화가 걸립니다.</p>
+      <div class="field linksfield" id="linkMgrRow" hidden>
+        <span>공유 링크 <em>유출됐을 때 재발급</em></span>
+        <div class="set-row">
+          <button type="button" class="btn sm" data-act="rotate-partner" data-id="">시공자 링크 재발급</button>
+          <button type="button" class="btn sm" data-act="rotate-client" data-id="">고객 링크 재발급</button>
+        </div>
+        <p class="hint">재발급하면 지금까지 보낸 옛 링크는 바로 열리지 않습니다. 새 링크를 다시 보내 주세요.</p>
+      </div>
       <p class="err" id="siteErr" hidden></p>
       <div class="sheet-actions">
         <button type="button" class="btn ghost" data-act="close-modal">취소</button>
@@ -5065,6 +5074,11 @@
         +   '<button type="button" data-act="backup-all">전체 백업 (ZIP · 복구용)</button>'
         +   '<button type="button" class="restore" data-act="restore-backup">백업으로 복구</button>'
         + '</div></div>';
+      /* v37 — 관리자 로그인은 14일이고, 잃어버린 기기는 여기서 한 번에 끊는다. */
+      html += '<div class="set-sec"><b>보안</b><p>관리자 로그인은 14일 동안 유지됩니다. 폰을 잃어버렸거나 다른 기기를 끊으려면 아래를 누르세요. 이 기기는 그대로 남습니다.</p>'
+        + '<div class="set-list">'
+        +   '<button type="button" class="warn" data-act="revoke-tokens">모든 기기 로그아웃 (토큰 폐기)</button>'
+        + '</div></div>';
     }
     html += '<div class="set-sec"><b>앱 정보</b><p>하우즈 현장공정표 · 실시간 공유<br>자료는 누르는 즉시 저장됩니다.</p></div>';
     return html + '</div>';
@@ -6647,6 +6661,54 @@
       toast('시공자용 링크를 복사했어요 · 카톡에 붙여넣어 보내세요', { label: '미리보기', fn: function(){ openShareSheet(text, '👷 시공자에게 보낼 안내'); } });
     } else {
       openShareSheet(text, '👷 시공자에게 보낼 안내');
+    }
+  }
+
+  /* v37 — 공유 링크 재발급. 링크가 외부에 돌았을 때 옛 링크를 그 즉시 끊고 새 링크를 준다. */
+  async function rotateShareLink(kind, siteId){
+    if (!state.canEdit) return;
+    var site = siteById(siteId) || currentSite();
+    if (!site){ toast('먼저 현장을 선택해 주세요'); return; }
+    var isPartner = kind === 'partner';
+    var ask = isPartner
+      ? '시공자 링크를 새로 발급합니다.\n지금까지 보낸 옛 시공자 링크는 바로 열리지 않습니다.\n재발급할까요?'
+      : '고객 링크를 새로 발급합니다.\n지금까지 보낸 옛 고객 링크는 바로 열리지 않습니다.\n재발급할까요?';
+    if (!window.confirm(ask)) return;
+    try {
+      var res = await apiPost({ action: isPartner ? 'rotate-partner-key' : 'rotate-client-key', siteId: site.id });
+      closeModal();
+      var text, title, label;
+      if (isPartner){
+        site.partnerKey = res.partnerKey || '';
+        text = partnerShareText(site, site.partnerKey);
+        title = '👷 시공자에게 보낼 안내';
+        label = '시공자 링크를 새로 발급해 복사했어요 · 새 링크를 보내 주세요';
+      } else {
+        site.clientKey = res.clientKey || '';
+        text = shareText(site);
+        title = '📤 고객에게 보낼 안내';
+        label = '고객 링크를 새로 발급해 복사했어요 · 새 링크를 보내 주세요';
+      }
+      render();
+      var ok = await copyText(text);
+      if (ok) toast(label, { label: '미리보기', fn: function(){ openShareSheet(text, title); } });
+      else openShareSheet(text, title);
+    } catch(err){
+      toast(err.message || '링크를 재발급하지 못했어요', 'err');
+    }
+  }
+
+  /* v37 — 모든 기기 로그아웃(서버의 토큰 세대를 올려 이전 토큰을 전부 무효로). */
+  async function revokeAllDevices(){
+    if (!state.canEdit) return;
+    if (!window.confirm('다른 기기의 관리자 로그인을 모두 끊습니다.\n폰을 잃어버렸을 때 쓰세요. 이 기기는 그대로 남습니다.\n계속할까요?')) return;
+    try {
+      var res = await apiPost({ action: 'revoke-tokens' });
+      if (res && res.token){ state.token = res.token; writeToken(res.token); }
+      closeSettings();
+      toast('다른 기기는 모두 로그아웃됐어요 · 이 기기만 남았습니다');
+    } catch(err){
+      toast(err.message || '다른 기기를 로그아웃하지 못했어요', 'err');
     }
   }
 
@@ -11279,6 +11341,13 @@
       if (form.elements.managerTitle) form.elements.managerTitle.value = '';
       if (form.elements.managerPhone) form.elements.managerPhone.value = '';
     }
+    /* v37 — 공유 링크 재발급은 이미 있는 현장에서만(새 현장은 저장할 때 키가 생긴다). */
+    var linkRow = document.getElementById('linkMgrRow');
+    if (linkRow){
+      linkRow.hidden = !site;
+      var linkBtns = linkRow.querySelectorAll('[data-act="rotate-partner"],[data-act="rotate-client"]');
+      for (var li = 0; li < linkBtns.length; li++) linkBtns[li].setAttribute('data-id', site ? site.id : '');
+    }
     document.getElementById('sheetTitle').textContent = site ? '현장 수정' : '새 현장';
     document.getElementById('siteSubmit').textContent = site ? '저장' : '현장 만들기';
     document.getElementById('overlay').hidden = false;
@@ -12836,6 +12905,9 @@
         break;
       case 'share-site': shareSite(); break;
       case 'copy-partner-link': copyPartnerLink(); break;
+      case 'rotate-partner': rotateShareLink('partner', el.getAttribute('data-id')); break;
+      case 'rotate-client': rotateShareLink('client', el.getAttribute('data-id')); break;
+      case 'revoke-tokens': revokeAllDevices(); break;
       case 'copy-info': copyInfoValue(el); break;
       case 'copy-site-info': copySiteInfo(); break;
       case 'contract-add': pickContract(); break;
