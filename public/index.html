@@ -4511,6 +4511,9 @@
     setTimeout(function(){
       if (soft && root.__hhauzSoft){
         delete root.__hhauzSoft;
+        /* 백업(ZIP)은 진행 중에 창을 닫으면 진행률·완료 안내를 놓친다 — 끝나면 닫히게 둔다. */
+        var zipBtn = root.id === 'zipOverlay' ? root.querySelector('[data-act="close-zip"]') : null;
+        if (zipBtn && zipBtn.disabled) return;
         if (!root.hidden) root.hidden = true;
         modalReset(root);
       }
