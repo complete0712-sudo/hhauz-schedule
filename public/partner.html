@@ -2464,7 +2464,7 @@
     sites: [], tasks: {},
     currentId: null, filter: 'all',
     editingTask: null, confirmDeleteTask: null, confirmDeleteSite: false,
-    focusEditor: false, pendingRefresh: false,
+    focusEditor: false, pendingRefresh: false, pendingServerState: null,
     loaded: false, failed: false, failMessage: '',
     token: null, canEdit: false, pinIsDefault: false, pinConfigured: true,
     saving: 0, updatedAt: null,
@@ -2492,6 +2492,331 @@
   };
   var refreshTimer = null;
   var autoTimer = null;
+
+  /* ================= 작성 중 보호 (v35) =================
+     관리자 화면에서 무언가를 쓰고 있는 동안에는 폴링·창 복귀·포커스·다른 곳의 저장 때문에
+     화면을 다시 그려도 입력값 · 커서 · 폼 열림 상태가 그대로 남는다.
+     (v34까지는 asDraft · inlineField · 정산 · 지출만 따로따로 막아서, 하자 접수 · 추가공사 ·
+      공통정보 · 공정수정 · 총 계약금액 같은 폼은 20초 폴링 한 번에 입력값이 날아갔다.) */
+  var NON_TYPING_INPUT_TYPES = ['button', 'submit', 'reset', 'checkbox', 'radio', 'file', 'image', 'color', 'range', 'hidden'];
+  function isTypingElement(el){
+    if (!el || !el.tagName) return false;
+    var tag = String(el.tagName).toUpperCase();
+    if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (tag === 'INPUT') return NON_TYPING_INPUT_TYPES.indexOf(String(el.type || 'text').toLowerCase()) < 0;
+    return el.isContentEditable === true;
+  }
+
+  /* 폼 하나를 가리키는 이름 — 화면이 다시 그려져도 같은 폼인지 알아볼 수 있게. */
+  function formSignature(form){
+    if (!form || !form.getAttribute) return '';
+    return [form.getAttribute('data-form') || '', form.getAttribute('data-id') || '',
+      form.getAttribute('data-field') || '', form.getAttribute('data-site-id') || '',
+      form.getAttribute('data-key') || ''].join('~');
+  }
+  function listViewForms(scope){
+    if (!scope || !scope.querySelectorAll) return [];
+    var forms = scope.querySelectorAll('form[data-form]');
+    var count = {}, out = [];
+    for (var i = 0; i < forms.length; i++){
+      var sig = formSignature(forms[i]);
+      count[sig] = (count[sig] || 0) + 1;
+      out.push({ form: forms[i], key: sig + '#' + count[sig] });
+    }
+    return out;
+  }
+  function listFormFields(form){
+    if (!form || !form.querySelectorAll) return [];
+    var els = form.querySelectorAll('input[name], textarea[name], select[name]');
+    var count = {}, out = [];
+    for (var i = 0; i < els.length; i++){
+      var el = els[i];
+      if (String(el.type || '').toLowerCase() === 'file') continue;
+      count[el.name] = (count[el.name] || 0) + 1;
+      out.push({ el: el, key: el.name + '#' + count[el.name] });
+    }
+    return out;
+  }
+  function controlValue(el){
+    var t = String(el.type || '').toLowerCase();
+    if (t === 'checkbox' || t === 'radio') return el.checked ? '1' : '';
+    return String(el.value == null ? '' : el.value);
+  }
+
+  /* 화면을 서버 값으로 그린 직후의 값 = '손대지 않은 상태'의 기준값.
+     기준값과 달라진 칸이 하나라도 있으면 그 폼은 작성 중(dirty)이다. */
+  var viewBaseline = {};
+  function captureViewBaseline(){
+    viewBaseline = {};
+    var view = document.getElementById('view');
+    if (!view) return;
+    var forms = listViewForms(view);
+    for (var i = 0; i < forms.length; i++){
+      var fields = listFormFields(forms[i].form);
+      for (var j = 0; j < fields.length; j++){
+        viewBaseline[forms[i].key + '|' + fields[j].key] = controlValue(fields[j].el);
+      }
+    }
+  }
+  function viewDirty(){
+    var view = document.getElementById('view');
+    if (!view) return false;
+    var forms = listViewForms(view);
+    for (var i = 0; i < forms.length; i++){
+      var fields = listFormFields(forms[i].form);
+      for (var j = 0; j < fields.length; j++){
+        var k = forms[i].key + '|' + fields[j].key;
+        if (!has(viewBaseline, k)) continue;
+        if (controlValue(fields[j].el) !== viewBaseline[k]) return true;
+      }
+    }
+    return false;
+  }
+
+  /* 지금 열려 있는 편집 폼·패널 이름 — 없으면 빈 문자열. */
+  function openEditorName(){
+    if (state.editingTask) return '공정수정';                    /* 공정수정 · 아래에 공정 추가 */
+    if (state.inlineField) return '공통정보 수정';                /* 주소 · 동호수 · 비번 · 담당자 */
+    if (state.asForm) return '하자 접수 작성';
+    if (state.asEdit) return '하자 접수 수정';
+    if (state.changeEdit) return '추가공사 등록·수정';
+    if (state.finEdit) return '지출 추가·수정';
+    if (state.payEditing) return '정산 입력';
+    if (state.loginOpen) return '로그인';
+    if (!isModalClosed()) return '열린 창';
+    return '';
+  }
+  /* 작성 중인가? — ① 입력 중인 칸 ② 열린 편집 폼/창 ③ 폼에 남은 미저장 값 */
+  function isUserEditing(){
+    if (state.saving > 0) return true;
+    if (isTypingElement(document.activeElement)) return true;
+    if (openEditorName()) return true;
+    if (viewDirty()) return true;
+    return false;
+  }
+
+  /* 다시 그리기 직전에 입력 중인 폼의 값과 커서를 기억한다. */
+  function captureEditSnapshot(){
+    var view = document.getElementById('view');
+    if (!view) return null;
+    var active = document.activeElement;
+    var forms = listViewForms(view);
+    var keep = [];
+    for (var i = 0; i < forms.length; i++){
+      var form = forms[i].form;
+      var fields = listFormFields(form);
+      var focused = !!(active && form.contains(active));
+      var dirty = false, vals = {};
+      for (var j = 0; j < fields.length; j++){
+        var el = fields[j].el;
+        var v = controlValue(el);
+        vals[fields[j].key] = v;
+        var k = forms[i].key + '|' + fields[j].key;
+        if (has(viewBaseline, k) && v !== viewBaseline[k]) dirty = true;
+      }
+      if (!focused && !dirty) continue;
+      keep.push({ key: forms[i].key, values: vals });
+    }
+    return { forms: keep, focus: captureFocusMemo(forms) };
+  }
+  function captureFocusMemo(forms){
+    var active = document.activeElement;
+    if (!active || !active.closest || !active.name) return null;
+    var form = active.closest('form[data-form]');
+    if (!form) return null;
+    var key = '';
+    for (var i = 0; i < forms.length; i++) if (forms[i].form === form) key = forms[i].key;
+    if (!key) return null;
+    var fields = listFormFields(form), fieldKey = '';
+    for (var j = 0; j < fields.length; j++) if (fields[j].el === active) fieldKey = fields[j].key;
+    if (!fieldKey) return null;
+    var memo = { form: key, field: fieldKey, start: null, end: null };
+    try {
+      if (typeof active.selectionStart === 'number'){ memo.start = active.selectionStart; memo.end = active.selectionEnd; }
+    } catch(e){}
+    return memo;
+  }
+  /* 다시 그린 화면에 같은 폼·같은 칸이 있으면 값과 커서를 되돌린다. */
+  function restoreEditSnapshot(snap){
+    if (!snap) return;
+    var view = document.getElementById('view');
+    if (!view) return;
+    var forms = listViewForms(view);
+    for (var i = 0; i < forms.length; i++){
+      var saved = null;
+      for (var s = 0; s < snap.forms.length; s++) if (snap.forms[s].key === forms[i].key) saved = snap.forms[s];
+      if (!saved) continue;
+      var fields = listFormFields(forms[i].form);
+      for (var j = 0; j < fields.length; j++){
+        if (!has(saved.values, fields[j].key)) continue;
+        var el = fields[j].el, v = saved.values[fields[j].key];
+        var t = String(el.type || '').toLowerCase();
+        if (t === 'checkbox' || t === 'radio'){ el.checked = (v === '1'); }
+        else if (String(el.value == null ? '' : el.value) !== v){ el.value = v; }
+      }
+    }
+    var memo = snap.focus;
+    if (!memo) return;
+    for (var m = 0; m < forms.length; m++){
+      if (forms[m].key !== memo.form) continue;
+      var fs = listFormFields(forms[m].form);
+      for (var n = 0; n < fs.length; n++){
+        if (fs[n].key !== memo.field) continue;
+        var target = fs[n].el;
+        try {
+          target.focus({ preventScroll: true });
+          if (memo.start != null && typeof target.setSelectionRange === 'function') target.setSelectionRange(memo.start, memo.end);
+        } catch(e){}
+      }
+    }
+  }
+
+  /* ================= 작성 중 초안 — 앱이 다시 열려도 글이 살아 있게 (v35) =================
+     폰이 메모리를 회수해 페이지를 새로 열거나, 카톡·메모장에서 복사하려 갔다 돌아오는 사이
+     페이지가 다시 로드되면 화면 다시 그리기 보호만으로는 글이 남지 않는다.
+     그래서 관리자 편집 폼의 값과 '어떤 폼이 열려 있었는지'를 sessionStorage 에 적어 두고
+     (저장·취소하면 바로 지운다) 새로 열린 화면·다른 탭에서 같은 자리로 되살린다. */
+  var DRAFT_KEY = 'hhauz:edit-draft:v35';
+  var DRAFT_TTL = 12 * 60 * 60 * 1000;
+  var DRAFT_FORMS = ['task', 'site-field', 'as', 'as-edit', 'change', 'expense', 'contract'];
+  var draftTimer = null;
+  var draftBooted = false;
+  var draftRestoring = false;   /* 되살리는 중에는 지금 화면을 초안으로 덮어쓰지 않는다 */
+  function readDraft(){
+    try {
+      var raw = sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || !d.forms || !d.forms.length) return null;
+      if (!d.at || (Date.now() - d.at) > DRAFT_TTL) return null;
+      return d;
+    } catch(e){ return null; }
+  }
+  function clearDraft(){
+    clearTimeout(draftTimer);
+    draftTimer = null;
+    try { sessionStorage.removeItem(DRAFT_KEY); } catch(e){}
+  }
+  function draftFlags(){
+    if (!(state.editingTask || state.inlineField || state.asForm || state.asEdit || state.changeEdit || state.finEdit)) return null;
+    return {
+      siteId: state.currentId || '', tab: state.tab, subTab: state.subTab, clientTab: state.clientTab,
+      editingTask: state.editingTask || null, inlineField: state.inlineField || null,
+      asForm: !!state.asForm, asEdit: state.asEdit || null,
+      changeEdit: state.changeEdit || null, finEdit: state.finEdit || null
+    };
+  }
+  function saveDraftNow(){
+    draftTimer = null;
+    var view = document.getElementById('view');
+    var flags = draftFlags();
+    if (!view || !flags){ clearDraft(); return; }
+    var out = [];
+    var list = listViewForms(view);
+    for (var i = 0; i < list.length; i++){
+      var name = list[i].form.getAttribute('data-form');
+      if (DRAFT_FORMS.indexOf(name) < 0) continue;
+      var fields = listFormFields(list[i].form), vals = {}, touched = false;
+      for (var j = 0; j < fields.length; j++){
+        var v = controlValue(fields[j].el);
+        vals[fields[j].key] = v;
+        var k = list[i].key + '|' + fields[j].key;
+        if (!has(viewBaseline, k) || viewBaseline[k] !== v) touched = true;
+      }
+      if (!touched) continue;                    /* 손대지 않은 폼은 담지 않는다 */
+      out.push({ form: name, key: list[i].key, values: vals });
+    }
+    if (!out.length){ clearDraft(); return; }
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), siteId: state.currentId, flags: flags, forms: out })); } catch(e){}
+  }
+  function queueDraftSave(){
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(saveDraftNow, 350);
+  }
+  function applyDraftForms(d, view){
+    if (!d || !d.forms || !d.forms.length || !view) return 0;
+    var filled = 0;
+    var list = listViewForms(view);
+    for (var i = 0; i < list.length; i++){
+      var formName = list[i].form.getAttribute('data-form');
+      var want = null;
+      for (var s = 0; s < d.forms.length; s++){
+        if (d.forms[s].form === formName && d.forms[s].key === list[i].key) want = d.forms[s];
+      }
+      if (!want) continue;
+      var fields = listFormFields(list[i].form);
+      for (var j = 0; j < fields.length; j++){
+        if (!has(want.values, fields[j].key)) continue;
+        var el = fields[j].el, v = want.values[fields[j].key];
+        var t = String(el.type || '').toLowerCase();
+        if (t === 'checkbox' || t === 'radio'){ el.checked = (v === '1'); }
+        else if (String(el.value == null ? '' : el.value) !== v){ el.value = v; }
+        filled++;
+      }
+    }
+    return filled;
+  }
+
+  /* 페이지가 새로 열렸을 때 — 열려 있던 편집 폼과 입력값을 같은 자리로 되살린다. */
+  function restoreDraftOnLoad(){
+    var d = readDraft();
+    if (!d || !d.flags) return;
+    var f = d.flags;
+    if (!state.canEdit && !f.asForm && !f.asEdit){ clearDraft(); return; }
+    if (f.siteId && f.siteId !== state.currentId){ clearDraft(); return; }
+    var site = currentSite();
+    var changed = false;
+    if (state.canEdit && (f.tab === 'finance' || f.tab === 'agenda' || f.tab === 'schedule') && f.tab !== state.tab){ state.tab = f.tab; changed = true; }
+    if (state.canEdit && f.subTab && f.subTab !== state.subTab){ state.subTab = f.subTab; changed = true; }
+    if (!state.canEdit && f.clientTab && f.clientTab !== state.clientTab){ state.clientTab = f.clientTab; changed = true; }
+    /* 되살릴 대상이 아직 있는지 확인한다 — 사라진 항목을 가리키면 폼이 영영 열린 채로 남는다. */
+    if (state.canEdit && f.editingTask && loadTasks(state.currentId).some(function(t){ return t.id === f.editingTask; })){
+      state.editingTask = f.editingTask; changed = true;
+    }
+    if (state.canEdit && f.inlineField && ['address', 'lobbyPin', 'doorPin', 'viewPin', 'manager'].indexOf(f.inlineField) >= 0){
+      state.inlineField = f.inlineField; changed = true;
+    }
+    if (f.asForm){ state.asForm = true; changed = true; }
+    if (f.asEdit && site && asOf(site).some(function(a){ return a.id === f.asEdit; })){ state.asEdit = f.asEdit; changed = true; }
+    if (state.canEdit && f.changeEdit){
+      if (f.changeEdit === 'new' || (site && changesOf(site).some(function(c){ return c.id === f.changeEdit; }))){
+        state.changeEdit = f.changeEdit; changed = true;
+      }
+    }
+    if (state.canEdit && f.finEdit){
+      if (f.finEdit === 'new'){ state.finEdit = 'new'; changed = true; }
+      else if (site){
+        var fin = financeOf(site);
+        if ((fin.expenses || []).some(function(e){ return e.id === f.finEdit; })){ state.finEdit = f.finEdit; changed = true; }
+      }
+    }
+    if (!changed) return;
+    draftRestoring = true;
+    render();          /* paintView 가 readDraft() 의 값으로 칸을 채운다 */
+    draftRestoring = false;
+    toast('작성 중이던 내용을 그대로 살려 뒀어요', { label: '지우기', fn: function(){
+      clearDraft();
+      state.editingTask = null; state.inlineField = null;
+      state.changeEdit = null; state.finEdit = null;
+      state.asForm = false; state.asEdit = null;
+      render();
+    } }, 7000);
+  }
+
+  /* 화면(#view)을 새로 그리는 유일한 통로 — 그리기 전에 작성 중인 값을 잡아 두고,
+     그린 뒤에 서버 값 기준선을 새로 잡은 다음 입력값·커서·초안을 되돌린다. */
+  function paintView(view, html){
+    if (!view) return;
+    /* 화면을 갈아 끼우기 직전에 지금까지 쓴 값을 초안에 내려 둔다 —
+       탭을 바꾸거나 앱이 다시 열려도 방금 쓴 글까지 살아나게. */
+    if (draftFlags() && !draftRestoring) saveDraftNow();
+    var snap = isUserEditing() ? captureEditSnapshot() : null;
+    view.innerHTML = html;
+    captureViewBaseline();
+    var d = readDraft();
+    if (d) applyDraftForms(d, view);
+    if (snap) restoreEditSnapshot(snap);
+  }
 
   /* ================= utils ================= */
   function $(sel, root){ return (root || document).querySelector(sel); }
@@ -2837,6 +3162,9 @@
       }
       render();
       startAutoRefresh();
+      /* 앱이 다시 열렸다면 작성 중이던 폼을 같은 자리로 되살린다. */
+      restoreDraftOnLoad();
+      draftBooted = true;
       if (ADMIN_ENTRY && state.wantLogin && !state.canEdit) {
         state.wantLogin = false;
         openLogin();
@@ -2851,30 +3179,14 @@
     startAutoRefresh();
   }
 
-  function refreshNow(manual){
+  function refreshNow(manual, force){
     if (state.saving > 0) return Promise.resolve(false);
-    /* 공통정보를 항목별로 고치는 중에는 새로고침으로 화면을 다시 그리지 않는다.
-       (주소 검색에서 고른 값이 서버의 옛 값으로 되돌아가던 원인) */
-    if (state.inlineField){
-      if (manual) toast('공통정보를 수정하는 중이라 새로고침을 잠시 미뤘어요');
-      return Promise.resolve(false);
-    }
-    /* 하자 접수를 수정하는 중에도 화면을 다시 그리지 않는다. */
-    if (state.asEdit){
-      if (manual) toast('하자 접수를 수정하는 중이라 새로고침을 잠시 미뤘어요');
-      return Promise.resolve(false);
-    }
-    if (state.payEditing) {
-      if (manual) toast('정산 입력 중이라 새로고침을 잠시 미뤘어요');
-      return Promise.resolve(false);
-    }
-    if (state.finEdit) {
-      if (manual) toast('지출 입력 중이라 새로고침을 잠시 미뤘어요');
-      return Promise.resolve(false);
-    }
-    if (state.editingTask || state.loginOpen || !isModalClosed()) {
+    /* v35 — 어떤 폼이든 작성 중이면 화면을 다시 그리지 않는다.
+       (서버에서 받은 최신 상태는 pendingRefresh 로 미뤄 두었다가 저장·취소 뒤에 반영한다)
+       force=true 는 로그인·현장 열기처럼 '지금 꼭 반영해야 하는' 흐름만 쓴다. */
+    if (!force && isUserEditing()){
       state.pendingRefresh = true;
-      if (manual) toast('수정 중이라 새로고침을 잠시 미뤘어요');
+      if (manual) toast('작성 중인 내용이 지워지지 않게 새로고침을 미뤘어요 · 마치면 최신 상태로 맞춰 드릴게요');
       return Promise.resolve(false);
     }
     clearTimeout(refreshTimer);
@@ -2883,6 +3195,13 @@
         refreshTimer = null;
         try {
           var body = await fetchState();
+          /* 받아 오는 사이에 작성을 시작했으면 화면에 바로 덮지 않고 보류해 둔다. */
+          if (!force && isUserEditing()){
+            state.pendingServerState = body;
+            state.pendingRefresh = true;
+            resolve(false);
+            return;
+          }
           applyServerState(body);
           if (state.token && !state.canEdit) { state.canEdit = true; }
           render();
@@ -2897,17 +3216,40 @@
     });
   }
 
+  /* 보류해 둔 최신 상태를 지금 반영한다. 작성 중이면 아무것도 하지 않는다. */
+  function flushPendingRefresh(){
+    if (state.saving > 0) return false;
+    if (!state.pendingRefresh && !state.pendingServerState) return false;
+    if (isUserEditing()) return false;
+    var body = state.pendingServerState;
+    state.pendingServerState = null;
+    state.pendingRefresh = false;
+    if (body){
+      applyServerState(body);
+      if (state.token && !state.canEdit) state.canEdit = true;
+      render();
+      return true;
+    }
+    refreshNow(false);
+    return true;
+  }
+
+  /* 화면이 다시 보이거나 창이 앞으로 나왔을 때의 동기화 — 작성 중이면 미뤄 둔다. */
+  function backgroundRefresh(){
+    if (!state.loaded) return;
+    if (state.saving > 0) return;
+    if (isUserEditing()){ state.pendingRefresh = true; return; }
+    if (state.pendingRefresh || state.pendingServerState){ flushPendingRefresh(); return; }
+    refreshNow(false);
+  }
+
   function startAutoRefresh(){
     if (autoTimer) clearInterval(autoTimer);
     autoTimer = setInterval(function(){
       if (document.hidden) return;
       if (state.saving > 0) return;
-      if (state.payEditing) return;
-      if (state.finEdit) return;
-      if (state.editingTask || state.loginOpen || !isModalClosed()) return;
-      if (state.asForm && asDraftDirty()) return;
-      if (state.inlineField) return;
-      if (state.asEdit) return;
+      if (isUserEditing()) return;
+      if (state.pendingRefresh || state.pendingServerState){ flushPendingRefresh(); return; }
       refreshNow(false);
     }, AUTO_REFRESH_MS);
   }
@@ -3416,6 +3758,10 @@
         ? '변경 사항은 누르는 즉시 서버에 저장됩니다. 현장은 길게 눌러 끌면 순서가 바뀝니다.'
         : '공유 링크는 보기 전용입니다. 사진 위에는 그림·글자를 남길 수 있어요.');
     asFocusRestore();
+    /* 작성 중인 편집 폼이 없으면 초안을 지운다 — 저장·취소한 뒤 옛 값이 다시 살아나지 않게.
+       (화면을 처음 열 때는 아직 되살리기 전이라 지우지 않는다 — draftBooted) */
+    if (draftFlags()) queueDraftSave();
+    else if (draftBooted && state.loaded) clearDraft();
   }
 
   /* ================= 추가옵션 플로팅 버튼 (관리자) =================
@@ -6546,8 +6892,10 @@
   function renderView(){
     var view = document.getElementById('view');
     if (!view) return;
-    /* 화면을 다시 그리면 정산 입력 폼도 새로 만들어지므로 입력 중 상태를 풀어 준다. */
-    state.payEditing = false;
+    /* 정산 폼은 화면과 함께 새로 그려진다 — 지금 커서가 그 폼 안에 있을 때만 '입력 중'으로 본다.
+       (예전에는 그릴 때마다 무조건 false 로 풀어서, 폴링이 한 번만 돌아도 입력 보호가 꺼졌다) */
+    var payFocus = document.activeElement;
+    state.payEditing = !!(payFocus && payFocus.closest && payFocus.closest('form[data-form="payments"]') && isTypingElement(payFocus));
 
     /* 확대 보기는 관리자 전체일정 탭에서만 유지된다. */
     if (state.tab !== 'agenda' || PARTNER_MODE || CLIENT_MODE || !state.canEdit) state.calZoom = false;
@@ -6591,7 +6939,7 @@
         return;
       }
       if (!state.canEdit){
-        view.innerHTML = '<section class="head hero look">'
+        var lookHtml = '<section class="head hero look">'
           + '<div class="hero-eyebrow"><i></i>우리 집 공사 매거진</div>'
           + '<div class="look-mark" aria-hidden="true">🏠</div>'
           + '<h1 class="look-title">내 현장 공정표 보기</h1>'
@@ -6603,6 +6951,7 @@
           + '</form>'
           + '<p class="look-foot">공사가 끝난 뒤에도 마감사진과 하자 접수를 이 링크에서 볼 수 있어요.</p>'
           + '</section>';
+        paintView(view, lookHtml);
         return;
       }
       view.innerHTML = '<div class="empty">'
@@ -6726,7 +7075,7 @@
         +   '<button type="submit" class="btn primary" style="height:44px">현장 열기</button>'
         + '</form>'
         + '</section>';
-      view.innerHTML = html;
+      paintView(view, html);
       return;
     }
 
@@ -6830,7 +7179,8 @@
       +   '<span class="gear" aria-hidden="true">⚙</span>설정</button>'
       + '</div>';
 
-    view.innerHTML = html;
+    /* 새로 그리는 화면의 입력값을 기준선으로 잡고, 그 전에 잡아 둔 작성 중 값을 되돌린다. */
+    paintView(view, html);
 
     if (state.focusEditor){
       state.focusEditor = false;
@@ -7438,8 +7788,7 @@
     state.partnerTask = null;
     if (ov) ov.hidden = true;
     if (isModalClosed()) document.body.classList.remove('modal-open');
-    if (state.pendingRefresh){ state.pendingRefresh = false; refreshNow(false); }
-    else renderView();
+    if (!flushPendingRefresh()) renderView();   /* 보류분을 반영했으면 다시 그리지 않는다 */
   }
 
   /* render() 가 불릴 때 패널이 사라진 공정을 가리키고 있으면 닫는다.
@@ -7520,8 +7869,7 @@
     state.photoTask = null;
     if (ov) ov.hidden = true;
     if (isModalClosed()) document.body.classList.remove('modal-open');
-    if (state.pendingRefresh){ state.pendingRefresh = false; refreshNow(false); }
-    else renderView();
+    if (!flushPendingRefresh()) renderView();   /* 보류분을 반영했으면 다시 그리지 않는다 */
   }
 
   /* render() 가 불릴 때 패널이 사라진 공정을 가리키고 있으면 닫는다. */
@@ -10035,7 +10383,7 @@
         + '</section>';
     }
 
-    view.innerHTML = html;
+    paintView(view, html);
 
     if (state.finFocus){
       state.finFocus = false;
@@ -10743,7 +11091,7 @@
     if (!overlay || overlay.hidden) return;
     overlay.hidden = true;
     if (isModalClosed()) document.body.classList.remove('modal-open');
-    if (state.pendingRefresh){ state.pendingRefresh = false; refreshNow(false); }
+    flushPendingRefresh();
   }
 
   async function submitSite(form){
@@ -10889,7 +11237,7 @@
     state.loginOpen = false;
     state.loginBusy = false;
     if (isModalClosed()) document.body.classList.remove('modal-open');
-    if (state.pendingRefresh){ state.pendingRefresh = false; refreshNow(false); }
+    flushPendingRefresh();
   }
 
   async function submitLogin(form){
@@ -10918,7 +11266,7 @@
       preloadPostcode();
       if (btn){ btn.disabled = false; btn.textContent = '편집 시작'; }
       closeLogin();
-      await refreshNow(false);
+      await refreshNow(false, true);
       render();
       toast('편집 모드로 들어왔어요');
     } catch(err){
@@ -12280,7 +12628,7 @@
       case 'reset-customer-view':
         try { localStorage.removeItem(SITE_TOKENS_KEY); } catch(e){}
         state.currentId = null;
-        refreshNow(false);
+        refreshNow(false, true);
         break;
       case 'share-site': shareSite(); break;
       case 'copy-partner-link': copyPartnerLink(); break;
@@ -12311,8 +12659,7 @@
   function closeEditor(){
     state.editingTask = null;
     state.confirmDeleteTask = null;
-    if (state.pendingRefresh){ state.pendingRefresh = false; refreshNow(false); }
-    else render();
+    if (!flushPendingRefresh()) render();       /* 보류분을 반영했으면 다시 그리지 않는다 */
   }
 
   function handleSubmit(e){
@@ -12405,7 +12752,7 @@
         writeSiteToken(res.site.id, res.siteToken);
         state.currentId = res.site.id;
       }
-      await refreshNow(false);
+      await refreshNow(false, true);
       toast('현장이 열렸어요');
     } catch(err){
       toast(err.message || '아파트명 또는 동·호수를 확인해 주세요.', 'err');
@@ -12422,7 +12769,7 @@
     try {
       var res = await apiPost({ action: 'unlock-site', siteId: siteId, pin: pin });
       if (res && res.siteToken) writeSiteToken(siteId, res.siteToken);
-      await refreshNow(false);
+      await refreshNow(false, true);
       toast('현장이 열렸어요');
     } catch(err){
       toast(err.message || '비밀번호가 맞지 않습니다.', 'err');
@@ -12906,20 +13253,31 @@
     document.addEventListener('input', inlineDraftListen);
     document.addEventListener('change', inlineDraftListen);
 
+    /* 어떤 폼이든 입력이 생기면 그 폼의 초안을 남긴다 — 페이지가 다시 열려도 살아나게. */
+    var draftListen = function(e){
+      var el = e.target;
+      if (!el || !el.closest) return;
+      if (!el.closest('#view form[data-form]')) return;
+      queueDraftSave();
+    };
+    document.addEventListener('input', draftListen);
+    document.addEventListener('change', draftListen);
+
+    /* 작성이 끝나면(저장·취소·바깥 누름) 미뤄 둔 최신 상태를 바로 반영한다. */
+    document.addEventListener('focusout', function(){
+      setTimeout(function(){ flushPendingRefresh(); }, 0);
+    }, true);
+    document.addEventListener('click', function(){
+      setTimeout(function(){ flushPendingRefresh(); }, 0);
+    }, true);
+
     document.addEventListener('visibilitychange', function(){
-      /* 작성 중인 하자 내용이 있으면 갤러리·카메라에서 돌아와도 화면을 새로 그리지 않는다. */
-      if (state.asForm && asDraftDirty()) return;
-      if (state.inlineField) return;
-      if (state.asEdit) return;
-      if (!document.hidden && state.loaded) refreshNow(false);
+      /* 다른 앱(카톡·메모장·갤러리)에서 돌아올 때 — 작성 중이면 화면을 새로 그리지 않는다. */
+      if (document.hidden) return;
+      backgroundRefresh();
     });
-    window.addEventListener('focus', function(){
-      if (state.asForm && asDraftDirty()) return;
-      if (state.inlineField) return;
-      if (state.asEdit) return;
-      if (state.loaded) refreshNow(false);
-    });
-    window.addEventListener('online', function(){ refreshNow(false); });
+    window.addEventListener('focus', function(){ backgroundRefresh(); });
+    window.addEventListener('online', function(){ state.pendingRefresh = true; backgroundRefresh(); });
     window.addEventListener('storage', function(e){
       if (e.key === TOKEN_KEY && state.loaded) refreshNow(false);
     });
@@ -12954,7 +13312,9 @@
 
   if ('serviceWorker' in navigator){
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('/sw.js').catch(function(){});
+      /* 화면을 자동으로 새로고침하지 않는다 — 새 워커는 다음에 열 때 적용된다.
+         (작성 중인 글이 업데이트 때문에 날아가지 않게 하는 규칙) */
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(function(){});
     });
   }
 })();
