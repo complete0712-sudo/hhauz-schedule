@@ -2898,6 +2898,107 @@
   .fr-sw{width:44px;height:44px;flex:0 0 auto;border-radius:9px;border:1px solid var(--line);overflow:hidden;
     display:grid;place-items:center;background:#fff;font-size:9px;font-weight:800;color:#A7AEB8}
   .fr-sw img{width:100%;height:100%;object-fit:cover;display:block}
+
+  /* v38.18 — 공통 항목(관리자 전용). 7개 항목을 고유 ID로 공간 슬롯과 연결한다.
+     흰 블록·가는 선·배지 중심의 기존 마감재 화면 톤을 그대로 쓴다. */
+  .ci-sec .mat-note{margin:0 0 2px}
+  .ci-row{display:flex;align-items:center;gap:8px;width:100%;padding:9px 2px;border:0;border-top:1px solid var(--line);
+    background:none;text-align:left;color:var(--ink);font:inherit}
+  .ci-row:first-of-type{border-top:0}
+  .ci-row:active{background:var(--bg-2)}
+  .ci-row .ci-k{flex:0 0 68px;font-size:11.5px;font-weight:800;letter-spacing:-.02em}
+  .ci-row .ci-sp{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:700;color:var(--sub);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ci-row .ci-go{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#4A5563}
+  .chip.st-common{background:#E9EFF7;color:#2F4763;border-color:#DBE5F0}
+  .chip.st-common.dim{background:#F4F6F9;color:#8A94A1;border-color:#E8ECF1}
+  .chip.st-custom{background:#FAF1E6;color:#7C5A25;border-color:#F0E2CE}
+
+  /* 공통 항목 시트 */
+  .ci-sheet{max-width:560px}
+  .ci-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
+  .ci-tab{flex:0 0 auto;height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--line-strong);
+    background:#fff;color:#4A5563;font-size:11.5px;font-weight:800;letter-spacing:-.01em}
+  .ci-tab.on{background:#111827;border-color:#111827;color:#fff}
+  .ci-tab.off{color:#A7AEB8}
+  .ci-tab.add{color:#4A5563;border-style:dashed}
+  .ci-legend{margin:0 0 10px;font-size:10.5px;font-weight:700;color:var(--faint);line-height:1.5}
+  .ci-head{display:flex;align-items:flex-start;gap:8px;padding:0 0 10px}
+  .ci-head-t{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .ci-head-t b{font-size:15px;font-weight:850;letter-spacing:-.03em}
+  .ci-head-t code{font-family:inherit;font-size:10px;font-weight:750;color:#8A94A1;background:#F4F6F9;
+    border-radius:6px;padding:2px 6px}
+  .ci-head-a{flex:0 0 auto;display:flex;gap:8px}
+  .ci-blk{border-top:1px solid var(--line);padding:12px 0 6px}
+  .ci-blk>h3{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:850;letter-spacing:-.02em;margin:0 0 6px}
+  .ci-blk>h3 em{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;color:var(--faint)}
+  .ci-blk>h3 span{margin-left:auto;font-size:10.5px;font-weight:750;color:var(--faint)}
+  .ci-val{display:flex;align-items:center;gap:9px;padding:4px 0 2px}
+  .ci-val .ci-vt{flex:1 1 auto;min-width:0;display:grid;gap:1px}
+  .ci-val .ci-vt b{font-size:12.5px;font-weight:800;letter-spacing:-.02em;line-height:1.3;word-break:keep-all}
+  .ci-val .ci-vt small{font-size:10.5px;font-weight:650;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ci-val{flex-wrap:wrap}
+  .ci-val .btn{flex:0 0 auto}
+  .ci-val .ci-val-act{flex:0 0 auto;display:flex;align-items:center;gap:8px;margin-left:auto}
+  @media (max-width:430px){
+    .ci-val .ci-val-act{flex:1 1 100%;justify-content:flex-end;margin-top:2px}
+  }
+  .ci-space{display:flex;align-items:center;gap:7px;padding:8px 0;border-top:1px solid var(--line)}
+  .ci-space:first-of-type{border-top:0}
+  .ci-space .ci-sp-n{flex:0 0 auto;font-size:12px;font-weight:800;letter-spacing:-.02em}
+  .ci-space .ci-sp-v{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:650;color:var(--sub);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ci-acts{flex:0 0 auto;display:flex;align-items:center;gap:2px}
+  .ci-acts button{width:26px;height:26px;border-radius:8px;border:1px solid transparent;background:none;
+    color:#6B7480;font-size:12px;font-weight:800;line-height:1;padding:0}
+  .ci-acts button:active{background:#F1F3F6}
+  .ci-acts button[disabled]{color:#D2D7DE}
+  .ci-acts button.wide{width:auto;padding:0 8px;font-size:10.5px;font-weight:800;color:#8A5A17}
+  .ci-add{display:flex;gap:6px;align-items:center;margin-top:8px}
+  .ci-add select{flex:1 1 auto;min-width:0;height:34px;border-radius:10px;border:1px solid var(--line-strong);
+    background:#fff;font:inherit;font-size:12px;font-weight:750;color:var(--ink);padding:0 8px}
+  .ci-add .btn{flex:0 0 auto}
+  .ci-hist{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:9px 0;border-top:1px solid var(--line)}
+  .ci-hist:first-of-type{border-top:0}
+  .ci-hist-h{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+  .ci-hist-h b{font-size:12px;font-weight:800;letter-spacing:-.02em}
+  .ci-hist-h span{font-size:9.5px;font-weight:800;color:#4A5563;background:#F1F3F6;border-radius:5px;padding:2px 5px}
+  .ci-hist-h em{font-style:normal;font-size:10px;font-weight:700;color:var(--faint);margin-left:auto}
+  .ci-hist small{grid-column:1 / -1;font-size:10.5px;font-weight:650;color:var(--sub);line-height:1.45;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ci-hist .linkbtn{grid-row:1;grid-column:2;align-self:center;font-size:10.5px}
+  .ci-empty{padding:14px 2px;font-size:11.5px;font-weight:700;color:var(--faint)}
+
+  /* 변경 범위 시트 */
+  .ci-scope-sheet{max-width:520px}
+  .ci-sc-mat{display:flex;align-items:center;gap:9px;padding:10px 11px;border:1px solid var(--line);
+    border-radius:12px;background:var(--bg-2)}
+  .ci-sc-mat .ci-vt{flex:1 1 auto;min-width:0;display:grid;gap:1px}
+  .ci-sc-mat b{font-size:12.5px;font-weight:850;letter-spacing:-.02em;line-height:1.3}
+  .ci-sc-mat small{font-size:10.5px;font-weight:650;color:var(--sub)}
+  .ci-sc-mat.none b{color:var(--faint)}
+  .ci-sc-where{margin:8px 2px 12px;font-size:11px;font-weight:750;color:var(--faint)}
+  .ci-opt{display:grid;gap:2px;width:100%;text-align:left;padding:11px 12px;margin-bottom:8px;
+    border:1px solid var(--line-strong);border-radius:13px;background:#fff;color:var(--ink)}
+  .ci-opt.on{border-color:#111827;box-shadow:inset 0 0 0 1px #111827}
+  .ci-opt b{font-size:13px;font-weight:850;letter-spacing:-.02em}
+  .ci-opt small{font-size:10.5px;font-weight:650;color:var(--sub);line-height:1.4}
+  .ci-sc-list{border:1px solid var(--line);border-radius:12px;padding:2px 10px;margin-bottom:8px}
+  .ci-sc-t{display:flex;align-items:center;gap:8px;width:100%;padding:8px 0;border:0;border-top:1px solid var(--line);
+    background:none;text-align:left;color:var(--ink);font:inherit}
+  .ci-sc-t:first-child{border-top:0}
+  .ci-sc-t .nm{flex:0 0 64px;font-size:11.5px;font-weight:800}
+  .ci-sc-t .ex{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:650;color:var(--sub);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ci-sc-t .bx{flex:0 0 auto;width:18px;height:18px;border-radius:6px;border:1.5px solid #CBD2DA;display:grid;place-items:center}
+  .ci-sc-t.on .bx{background:#111827;border-color:#111827;color:#fff}
+  .ci-sc-t .bx svg{width:11px;height:11px}
+  .ci-sc-conf{display:flex;gap:6px;margin:2px 0 10px}
+  .ci-sc-conf button{flex:1 1 0;height:34px;border-radius:10px;border:1px solid var(--line-strong);background:#fff;
+    font-size:11px;font-weight:800;color:#4A5563}
+  .ci-sc-conf button.on{background:#111827;border-color:#111827;color:#fff}
+  .ci-sc-foot{display:flex;gap:8px;margin-top:10px}
+  .ci-sc-foot .btn{flex:1}
   .fr-sw.noimg{background:var(--bg-2)}
   .chip{flex:0 0 auto;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;
     font-size:10px;font-weight:800;letter-spacing:-.01em}
@@ -4228,6 +4329,7 @@
     contacts: null, contactLoaded: false, contactEdit: null, contactFilter: 'all',
     contactConfirmDel: null, contactBusy: false, taskMenuId: null, taskMenuDel: null,
     matSort: 'pop', libSort: 'pop', libSub: '', matSeries: '', libBrand: '', libSeries: '', slotMenu: null, spaceMenu: null, finMenuBusy: false,
+    ci: { open: false, id: '', showHist: false }, commonScope: null,
     /* v38.17 — 마감재 플랫폼 2.1: 홈 탭(전체·최근 본·즐겨찾기·인기) · 즐겨찾기 · 비교 · 상세 · 관리자 품질/검수 */
     matHome: 'all', libHome: 'all', matFav: null, matRecent: null, matCompare: [], matDetail: null,
     matOverrides: null, matOvrLoading: false, libAdmin: false, libFilter: '', libDupKey: '',
@@ -5138,7 +5240,7 @@
   /* ---------- 제안/마감 데이터 (site.proposal) ---------- */
   function emptyProposal(){
     return { updatedAt: '', images: {}, slots: {}, layout: {}, grout: [],
-      extras: { materials: [], products: [], appliances: [] }, manual: {}, check: '' };
+      extras: { materials: [], products: [], appliances: [] }, manual: {}, check: '', common: null };
   }
   function proposalOf(site){
     var out = emptyProposal();
@@ -5211,6 +5313,11 @@
       });
     }
     if (typeof p.check === 'string') out.check = p.check;
+    /* v38.18 — 공통 항목 마스터(적용 공간·공통 값·개별 표시·변경 이력)도 그대로 옮긴다.
+       저장 때 통째로 다시 실어 보내야 하므로 사본을 만든다(원본 현장 데이터는 건드리지 않는다). */
+    if (p.common && typeof p.common === 'object'){
+      try { out.common = JSON.parse(JSON.stringify(p.common)); } catch (e) { out.common = null; }
+    }
     return out;
   }
   function propSlotOf(p, spaceKey, itemKey){
@@ -5231,6 +5338,578 @@
       memo: '',
       status: 'fixed'
     };
+  }
+
+
+  /* ================= v38.18 — 공통 항목 관리 =================
+     에어컨·바닥·문짝·문틀·창호·걸레받이·몰딩 7개를 고유 ID(common-*)로 묶는다.
+     · 자재 값은 지금처럼 proposal.slots['공간.항목'] 에 그대로 둔다(옮기지 않는다).
+     · proposal.common 은 ① 적용 공간 ② 공통 값 ③ 개별 설정 표시 ④ 변경 이력만 들고 있다.
+     · 이름이 같다고 붙이지 않는다 — 연결은 언제나 공통 ID(links)로만 한다.
+     · 이 화면은 관리자 전용이다. 고객·시공자 화면에는 그리지 않고, 응답에도 마스터가 실리지 않는다. */
+  var COMMON_DEFS = [
+    { id: 'common-aircon', label: '에어컨', slot: 'aircon', kind: 'product', spaces: ['living', 'master'] },
+    { id: 'common-floor', label: '바닥', slot: 'flooring', kind: 'palette', spaces: ['living', 'kitchen', 'middle', 'master', 'entrance'] },
+    { id: 'common-door', label: '문짝', slot: 'doorleaf', kind: 'palette', spaces: ['common'] },
+    { id: 'common-doorframe', label: '문틀', slot: 'doorframe', kind: 'palette', spaces: ['common'] },
+    { id: 'common-window', label: '창호', slot: 'window', kind: 'palette', spaces: [] },
+    { id: 'common-baseboard', label: '걸레받이', slot: 'baseboard', kind: 'palette', spaces: ['common'] },
+    { id: 'common-molding', label: '몰딩', slot: 'molding', kind: 'palette', spaces: ['common'] }
+  ];
+  var COMMON_HIST_MAX = 30;
+  var COMMON_HIST_BYTES = 48000;
+  var COMMON_SCOPE_KO = { space: '현재 공간만', all: '전체 적용', conflict: '충돌 덮어쓰기',
+    restore: '복원', value: '공통 값', spaces: '적용 공간' };
+
+  function commonSnap(m){
+    if (!m) return null;
+    return {
+      materialId: String(m.materialId || m.id || ''),
+      category: String(m.category || ''),
+      categoryLabel: String(m.categoryLabel || ''),
+      brand: String(m.brand || ''), name: String(m.name || ''),
+      model: String(m.model || ''), spec: String(m.spec || ''),
+      image: String(m.image || ''), color: String(m.color || ''),
+      memo: String(m.memo || ''),
+      status: m.status === 'todo' ? 'todo' : 'fixed'
+    };
+  }
+  function commonSame(a, b){
+    if (!a || !b) return !a && !b;
+    var ka = a.materialId || [a.brand, a.name, a.model, a.spec].join('|');
+    var kb = b.materialId || [b.brand, b.name, b.model, b.spec].join('|');
+    return ka === kb;
+  }
+  function commonCfg(id){
+    for (var i = 0; i < COMMON_DEFS.length; i++) if (COMMON_DEFS[i].id === id) return COMMON_DEFS[i];
+    return null;
+  }
+  function commonItemsOf(p){
+    var c = (p && p.common && typeof p.common === 'object') ? p.common : null;
+    if (!c || !Array.isArray(c.items)) return [];
+    return c.items.filter(function(x){ return x && typeof x === 'object' && x.id; });
+  }
+  function commonItemOf(p, id){
+    var list = commonItemsOf(p);
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function commonLinkedItem(p, spaceKey, itemKey){
+    var c = (p && p.common && typeof p.common === 'object') ? p.common : null;
+    if (!c || !c.links || typeof c.links !== 'object') return null;
+    var id = c.links[spaceKey + '.' + itemKey];
+    if (!id) return null;
+    return commonItemOf(p, id);
+  }
+  /* 공간 슬롯의 공통 상태 — linked(공통 적용 중) / custom(이 공간만 따로) / empty(값 없음). */
+  function commonSlotState(p, item, spaceKey){
+    if (!item || !item.slot) return '';
+    var key = spaceKey + '.' + item.slot;
+    var c = (p && p.common && typeof p.common === 'object') ? p.common : {};
+    if (!c.links || c.links[key] !== item.id) return '';
+    var v = p.slots ? p.slots[key] : null;
+    if (!v) return 'empty';
+    if (c.overrides && c.overrides[key]) return 'custom';
+    if (item.value && commonSame(v, item.value)) return 'linked';
+    return 'custom';
+  }
+  /* 처음 여는 현장이면 7개 항목과 기본 적용 공간을 만든다.
+     · 값은 절대 옮기지 않는다. 이미 그 자리에 있는 슬롯만 연결한다.
+     · 없는 슬롯을 미리 만들지 않는다(적용 공간을 추가할 때 만든다). */
+  function commonSeed(p){
+    if (!p.common || typeof p.common !== 'object'){
+      p.common = { v: 1, items: [], links: {}, overrides: {}, history: [] };
+    }
+    var c = p.common;
+    if (!Array.isArray(c.items)) c.items = [];
+    if (!c.links || typeof c.links !== 'object') c.links = {};
+    if (!c.overrides || typeof c.overrides !== 'object') c.overrides = {};
+    if (!Array.isArray(c.history)) c.history = [];
+    if (c.seededAt) return c;
+    var spaces = spacesOf(p);
+    var hasSpace = function(k){ for (var i = 0; i < spaces.length; i++) if (spaces[i].key === k) return true; return false; };
+    if (!c.items.length){
+      COMMON_DEFS.forEach(function(d, i){
+        c.items.push({ id: d.id, label: d.label, slot: d.slot, kind: d.kind, active: true, order: i,
+          value: null, spaces: d.spaces.filter(hasSpace), updatedAt: '' });
+      });
+      c.items.forEach(function(it){
+        var def = commonCfg(it.id);
+        it.spaces.forEach(function(k){
+          var sp = null;
+          for (var j = 0; j < spaces.length; j++) if (spaces[j].key === k) sp = spaces[j];
+          if (!sp) return;
+          var hasSlot = false;
+          slotsOf(p, sp).forEach(function(x){ if (x[0] === it.slot) hasSlot = true; });
+          if (hasSlot) c.links[k + '.' + it.slot] = it.id;
+        });
+        /* 공통 구역에서 쓰는 항목(문짝·문틀·걸레받이·몰딩)은 그 값이 곧 공통 값이다. */
+        if (def && def.spaces.indexOf('common') >= 0 && it.spaces.indexOf('common') >= 0){
+          var cv = p.slots['common.' + it.slot];
+          if (cv) it.value = commonSnap(cv);
+        }
+      });
+    }
+    c.seededAt = nowIso();
+    return c;
+  }
+  /* 화면에서 읽을 때 쓰는 사본 — 아직 저장 전이어도 7개 기본 항목·기본 적용 공간이 보이게 한다.
+     원본(site.proposal)은 건드리지 않고, 다음 저장 때 이 사본이 함께 저장된다. */
+  function commonProposal(site){
+    var p = proposalOf(site || currentSite());
+    if (p) commonSeed(p);
+    return p;
+  }
+  function commonTrim(p){
+    var c = p && p.common;
+    if (!c || !Array.isArray(c.history)) return;
+    while (c.history.length > COMMON_HIST_MAX) c.history.shift();
+    while (c.history.length > 1 && JSON.stringify(c.history).length > COMMON_HIST_BYTES) c.history.shift();
+  }
+  function commonHistoryAdd(p, rec){
+    if (!p.common) return;
+    if (!Array.isArray(p.common.history)) p.common.history = [];
+    p.common.history.push(Object.assign({
+      id: 'ch_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      at: nowIso(), by: '관리자'
+    }, rec));
+    commonTrim(p);
+  }
+  function commonTimeText(iso){
+    var d = new Date(iso);
+    if (!iso || !isFinite(d.getTime())) return '';
+    return pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function commonSpaceName(p, key){
+    var list = spacesOf(p);
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i].ko;
+    return key;
+  }
+  function commonSpaceNames(p, keys){
+    return (keys || []).map(function(k){ return commonSpaceName(p, k); }).join(' · ');
+  }
+  function commonChipHTML(st){
+    if (st === 'linked') return '<span class="chip st-common">공통</span>';
+    if (st === 'custom') return '<span class="chip st-custom">개별</span>';
+    if (st === 'empty') return '<span class="chip st-common dim">미지정</span>';
+    return '';
+  }
+  /* 마감재 리스트 줄에 붙는 배지 — 이 슬롯이 어느 공통 항목과 연결돼 있고 어떤 상태인지. */
+  function commonSlotChipHTML(p, spaceKey, itemKey){
+    var item = commonLinkedItem(p, spaceKey, itemKey);
+    if (!item || item.active === false) return '';
+    var st = commonSlotState(p, item, spaceKey);
+    if (st === 'linked') return '<span class="chip st-common">공통</span>';
+    if (st === 'custom') return '<span class="chip st-custom">개별</span>';
+    if (st === 'empty') return '<span class="chip st-common dim">공통</span>';
+    return '';
+  }
+  function commonCardHTML(p){
+    var items = commonItemsOf(p);
+    var seeded = !!(p && p.common && p.common.seededAt);
+    var list = items.length ? items : COMMON_DEFS.map(function(d, i){
+      return { id: d.id, label: d.label, slot: d.slot, active: true, order: i, value: null, spaces: [] };
+    });
+    var rows = '';
+    list.forEach(function(it){
+      var cnt = { linked: 0, custom: 0, empty: 0 };
+      it.spaces.forEach(function(k){ var st = commonSlotState(p, it, k); if (cnt[st] !== undefined) cnt[st]++; });
+      var stateText = it.spaces.length
+        ? ('공통 ' + cnt.linked + ' · 개별 ' + cnt.custom + (cnt.empty ? ' · 미지정 ' + cnt.empty : ''))
+        : (seeded ? '적용 공간 없음' : '설정 전');
+      rows += '<button type="button" class="ci-row" data-act="ci-open" data-id="' + esc(it.id) + '">'
+        + '<span class="ci-k">' + esc(it.label) + '</span>'
+        + (it.active === false ? '<span class="chip st-manual">중지</span>' : '')
+        + '<span class="ci-sp">' + esc(stateText) + '</span>'
+        + '<span class="ci-go">관리</span><span class="fr-arrow" aria-hidden="true">›</span>'
+        + '</button>';
+    });
+    return '<section class="fincard fin-sec ci-sec">'
+      + '<div class="fin-sec-h"><b>공통 항목</b><em>COMMON ITEMS</em><span>' + list.length + '개</span></div>'
+      + '<p class="mat-note">에어컨·바닥·문짝·문틀·창호·걸레받이·몰딩은 고유 ID로 공간을 연결합니다. 한 공간에서 바꾸면 변경 범위를 골라 반영합니다.</p>'
+      + rows
+      + '</section>';
+  }
+
+  /* ---------- 공통 항목 시트 (관리자) ----------
+     창은 관리자가 처음 열 때 만든다 — 고객·시공자 화면의 HTML에는 이 메뉴가 아예 없다. */
+  function ensureCommonOverlays(){
+    if (document.getElementById('ciOverlay')) return;
+    var closeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    var ov = document.createElement('div');
+    ov.className = 'overlay';
+    ov.id = 'ciOverlay';
+    ov.hidden = true;
+    ov.innerHTML = '<div class="sheet ci-sheet" role="dialog" aria-modal="true" aria-labelledby="ciTitle">'
+      + '<div class="grab"></div>'
+      + '<div class="pv-head"><h2 id="ciTitle">공통 항목</h2><span class="pv-task">적용 공간 · 공통 값 · 이력</span>'
+      + '<button type="button" class="pv-close" data-act="ci-close" aria-label="공통 항목 닫기">' + closeSvg + '</button></div>'
+      + '<div id="ciBody"></div></div>';
+    document.body.appendChild(ov);
+    var sc = document.createElement('div');
+    sc.className = 'overlay';
+    sc.id = 'ciScopeOverlay';
+    sc.hidden = true;
+    sc.innerHTML = '<div class="sheet ci-scope-sheet" role="dialog" aria-modal="true" aria-labelledby="ciScopeTitle">'
+      + '<div class="grab"></div>'
+      + '<div class="pv-head"><h2 id="ciScopeTitle">변경 범위</h2><span class="pv-task">현재 공간만 · 전체 적용 공간</span>'
+      + '<button type="button" class="pv-close" data-act="ci-sc-close" aria-label="변경 범위 닫기">' + closeSvg + '</button></div>'
+      + '<div id="ciScopeBody"></div></div>';
+    document.body.appendChild(sc);
+  }
+  function openCommonSheet(itemId){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+    if (!currentSite()){ toast('현장을 먼저 골라 주세요'); return; }
+    ensureCommonOverlays();
+    var ov = document.getElementById('ciOverlay');
+    if (!ov) return;
+    state.ci = { open: true, id: itemId || '', showHist: false };
+    renderCommonSheet();
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+  function closeCommonSheet(){
+    var ov = document.getElementById('ciOverlay');
+    if (!ov || ov.hidden) return;
+    ov.hidden = true;
+    state.ci.open = false;
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+  }
+  function renderCommonSheet(){
+    var body = document.getElementById('ciBody');
+    if (!body) return;
+    var site = currentSite();
+    if (!site || !state.canEdit || PARTNER_MODE || CLIENT_MODE){
+      body.innerHTML = '<div class="empty"><h2>관리자만 볼 수 있어요</h2></div>';
+      return;
+    }
+    var p = commonProposal(site);
+    var c = p.common;
+    var items = c.items;
+    var curId = state.ci.id;
+    if (!curId || !commonItemOf(p, curId)) curId = (items[0] && items[0].id) || '';
+    state.ci.id = curId;
+    var item = commonItemOf(p, curId);
+    var tabs = '';
+    items.forEach(function(it){
+      tabs += '<button type="button" class="ci-tab' + (it.id === curId ? ' on' : '') + (it.active === false ? ' off' : '')
+        + '" data-act="ci-item" data-id="' + esc(it.id) + '">' + esc(it.label) + '</button>';
+    });
+    tabs += '<button type="button" class="ci-tab add" data-act="ci-new">+ 항목</button>';
+    var h = '<div class="ci-tabs">' + tabs + '</div>'
+      + '<p class="ci-legend">공통 = 적용 중 · 개별 = 이 공간만 따로 · 미지정 = 자재 없음</p>';
+    if (!item){
+      body.innerHTML = h + '<p class="ci-empty">공통 항목이 없어요. <b>+ 항목</b>으로 하나 만들어 주세요.</p>';
+      return;
+    }
+    h += '<div class="ci-head"><div class="ci-head-t"><b>' + esc(item.label) + '</b><code>' + esc(item.id) + '</code>'
+      + (item.active === false ? '<span class="chip st-manual">사용 중지</span>' : '') + '</div>'
+      + '<div class="ci-head-a"><button type="button" class="linkbtn" data-act="ci-rename" data-id="' + esc(item.id) + '">이름</button>'
+      + '<button type="button" class="linkbtn" data-act="ci-active" data-id="' + esc(item.id) + '">'
+      + (item.active === false ? '다시 사용' : '사용 중지') + '</button></div></div>';
+
+    /* 공통 값 */
+    var v = item.value;
+    h += '<div class="ci-blk"><h3>공통 값 <em>COMMON VALUE</em></h3>'
+      + '<div class="ci-val">'
+      + (v
+        ? matSwatchHTML(v, 'fr-sw') + '<span class="ci-vt"><b>' + esc(matTitle(v) || v.model || '공통 값') + '</b><small>'
+          + esc([v.model, v.spec].filter(Boolean).join(' · ') || v.categoryLabel || '') + '</small></span>'
+          + '<span class="ci-val-act">'
+          +   '<button type="button" class="btn sm" data-act="ci-value" data-id="' + esc(item.id) + '">바꾸기</button>'
+          +   '<button type="button" class="linkbtn" data-act="ci-value-clear" data-id="' + esc(item.id) + '">지우기</button>'
+          + '</span>'
+        : '<span class="ci-vt"><b>공통 값 없음</b><small>공간마다 따로 고른 상태예요</small></span>'
+          + '<span class="ci-val-act"><button type="button" class="btn sm" data-act="ci-value" data-id="' + esc(item.id) + '">공통 값 지정</button></span>')
+      + '</div></div>';
+
+    /* 적용 공간 */
+    var cnt = { linked: 0, custom: 0, empty: 0 };
+    item.spaces.forEach(function(k){ var st = commonSlotState(p, item, k); if (cnt[st] !== undefined) cnt[st]++; });
+    h += '<div class="ci-blk"><h3>적용 공간 <em>DEFAULT SPACES</em><span>' + item.spaces.length + '곳</span></h3>';
+    h += '<p class="ci-legend">공통 ' + cnt.linked + ' · 개별 ' + cnt.custom + ' · 미지정 ' + cnt.empty + ' — 적용 공간은 관리자가 고른 곳만 대상입니다.</p>';
+    if (!item.spaces.length){
+      h += '<p class="ci-empty">아직 적용 공간이 없어요. 아래에서 공간을 더해 주세요.</p>';
+    } else {
+      item.spaces.forEach(function(k, idx){
+        var st = commonSlotState(p, item, k);
+        var sv = p.slots[k + '.' + item.slot];
+        h += '<div class="ci-space">'
+          + '<span class="ci-sp-n">' + esc(commonSpaceName(p, k)) + '</span>'
+          + commonChipHTML(st)
+          + '<small class="ci-sp-v">' + esc(sv ? (matTitle(sv) || sv.model || '') : '자재 없음') + '</small>'
+          + '<span class="ci-acts">'
+          +   '<button type="button" data-act="ci-space-up" data-id="' + esc(item.id) + '" data-space="' + esc(k) + '"'
+          +     (idx === 0 ? ' disabled' : '') + ' aria-label="' + esc(commonSpaceName(p, k)) + ' 적용 순서 위로">↑</button>'
+          +   '<button type="button" data-act="ci-space-down" data-id="' + esc(item.id) + '" data-space="' + esc(k) + '"'
+          +     (idx === item.spaces.length - 1 ? ' disabled' : '') + ' aria-label="' + esc(commonSpaceName(p, k)) + ' 적용 순서 아래로">↓</button>'
+          +   '<button type="button" class="wide" data-act="ci-space-del" data-id="' + esc(item.id) + '" data-space="' + esc(k) + '">제외</button>'
+          + '</span></div>';
+      });
+    }
+    var remain = spacesOf(p).filter(function(sp){ return item.spaces.indexOf(sp.key) < 0; });
+    if (remain.length){
+      h += '<div class="ci-add"><select id="ciSpaceSel" aria-label="적용 공간 추가">'
+        + remain.map(function(sp){ return '<option value="' + esc(sp.key) + '">' + esc(sp.ko) + '</option>'; }).join('')
+        + '</select><button type="button" class="btn sm" data-act="ci-space-add" data-id="' + esc(item.id) + '">공간 추가</button></div>';
+    } else {
+      h += '<p class="ci-empty">모든 공간이 적용 공간이에요.</p>';
+    }
+    h += '</div>';
+
+    /* 변경 이력 */
+    var hist = (c.history || []).slice().reverse();
+    h += '<div class="ci-blk"><h3>변경 이력 <em>HISTORY</em><span>' + hist.length + '건</span></h3>';
+    if (!hist.length){
+      h += '<p class="ci-empty">아직 변경 이력이 없어요. 공통 값을 정하거나 공간을 바꾸면 여기에 쌓입니다.</p>';
+    } else {
+      hist.forEach(function(x){
+        var ch = (x.rows || []).filter(function(r){ return !r.kept; }).length;
+        var detail = commonSpaceNames(p, x.spaces);
+        if (ch) detail = (detail ? detail + ' · ' : '') + ch + '곳 변경';
+        var itName = x.itemLabel || (commonItemOf(p, x.itemId) ? commonItemOf(p, x.itemId).label : '공통 항목');
+        h += '<div class="ci-hist"><div class="ci-hist-h"><b>' + esc(itName) + '</b>'
+          + '<span>' + esc(COMMON_SCOPE_KO[x.scope] || x.scope || '') + '</span>'
+          + '<em>' + esc(commonTimeText(x.at)) + '</em></div>'
+          + '<button type="button" class="linkbtn" data-act="ci-restore" data-id="' + esc(x.id) + '">복원</button>'
+          + '<small>' + esc(detail || '값만 변경') + ' · ' + esc(x.by || '관리자') + '</small></div>';
+      });
+    }
+    h += '</div>';
+    body.innerHTML = h;
+  }
+
+  /* ---------- 변경 범위 선택 (① 현재 공간만 / ② 전체 적용 공간) ---------- */
+  function openCommonScope(cfg){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+    var p = commonProposal();
+    var item = commonItemOf(p, cfg.itemId);
+    if (!item) return;
+    ensureCommonOverlays();
+    var targets = {};
+    item.spaces.forEach(function(k){ targets[k] = true; });
+    state.commonScope = {
+      mode: cfg.mode, itemId: item.id, space: cfg.space || '', mat: cfg.mat || null,
+      choice: cfg.mode === 'master' ? 'value' : 'space',
+      targets: targets, conflict: 'keep'
+    };
+    var ov = document.getElementById('ciScopeOverlay');
+    if (!ov) return;
+    renderCommonScope();
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+  function closeCommonScope(){
+    var ov = document.getElementById('ciScopeOverlay');
+    if (!ov || ov.hidden) return;
+    ov.hidden = true;
+    state.commonScope = null;
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+  }
+  function commonConflicts(p, item, targets, snap){
+    var out = [];
+    item.spaces.forEach(function(k){
+      if (!targets[k]) return;
+      var v = p.slots[k + '.' + item.slot];
+      if (v && !commonSame(v, snap)) out.push({ key: k, value: v });
+    });
+    return out;
+  }
+  function renderCommonScope(){
+    var body = document.getElementById('ciScopeBody');
+    var sc = state.commonScope;
+    if (!body || !sc) return;
+    var site = currentSite();
+    var p = commonProposal(site);
+    var item = commonItemOf(p, sc.itemId);
+    if (!item){ closeCommonScope(); return; }
+    var snap = sc.mat ? commonSnap(sc.mat) : null;
+    var h = '<div class="ci-sc-mat' + (snap ? '' : ' none') + '">'
+      + (snap ? matSwatchHTML(snap, 'fr-sw') : '')
+      + '<span class="ci-vt"><b>' + esc(snap ? (matTitle(snap) || snap.model || '자재') : '자재 선택을 지웁니다') + '</b>'
+      + '<small>' + esc(snap ? ([snap.model, snap.spec].filter(Boolean).join(' · ') || snap.categoryLabel || '') : '이 공간의 자재를 비웁니다') + '</small></span></div>'
+      + '<p class="ci-sc-where">' + esc(item.label) + (sc.space ? ' · ' + esc(commonSpaceName(p, sc.space)) : '') + ' — 변경 범위를 골라 주세요.</p>';
+
+    var optOneTitle = sc.mode === 'master' ? '① 공통 값만 저장' : '① 현재 공간만 변경';
+    var optOneSub = sc.mode === 'master'
+      ? '공통 값만 바꿔 두고, 공간에 들어가 있는 자재는 그대로 둡니다.'
+      : esc(sc.space ? commonSpaceName(p, sc.space) : '이 공간') + '만 바뀌고 다른 공간은 그대로 둡니다. 이 공간은 개별 설정으로 보호됩니다.';
+    h += '<button type="button" class="ci-opt' + (sc.choice === ('space') ? ' on' : '') + '" data-act="ci-sc-choice" data-choice="space">'
+      + '<b>' + optOneTitle + '</b><small>' + optOneSub + '</small></button>';
+    var optAllTitle = sc.mode === 'master' ? '② 적용 공간에 함께 반영' : '② 전체 적용 공간 변경';
+    var optAllSub = '적용 공간 ' + item.spaces.length + '곳' + (sc.mode === 'master' ? '' : '에 함께 반영') + ' — 적용 전에 대상 공간을 확인합니다.';
+    if (!item.spaces.length) optAllSub = '적용 공간이 없어 함께 반영할 곳이 없습니다. 먼저 적용 공간을 더해 주세요.';
+    h += '<button type="button" class="ci-opt' + (sc.choice === 'all' ? ' on' : '') + '" data-act="ci-sc-choice" data-choice="all"'
+      + (item.spaces.length ? '' : ' disabled') + '><b>' + optAllTitle + '</b><small>' + esc(optAllSub) + '</small></button>';
+
+    if (sc.choice === 'all' && item.spaces.length){
+      var conflicts = commonConflicts(p, item, sc.targets, snap);
+      h += '<p class="ci-sc-where">적용 예정 공간 — 빼려면 눌러 주세요.</p>';
+      h += '<div class="ci-sc-list">';
+      item.spaces.forEach(function(k){
+        var on = !!sc.targets[k];
+        var cur = p.slots[k + '.' + item.slot] || null;
+        var cf = cur && !commonSame(cur, snap);
+        h += '<button type="button" class="ci-sc-t' + (on ? ' on' : '') + '" data-act="ci-sc-target" data-space="' + esc(k) + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+          + '<span class="nm">' + esc(commonSpaceName(p, k)) + '</span>'
+          + '<span class="ex">' + esc(cur ? (cf ? '충돌 · 기존 ' + (matTitle(cur) || cur.model || '자재') : '같은 값') : '값 없음') + '</span>'
+          + '<span class="bx">' + (on ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg>' : '') + '</span>'
+          + '</button>';
+      });
+      h += '</div>';
+      if (conflicts.length){
+        h += '<p class="ci-sc-where">충돌 ' + conflicts.length + '곳 — ' + esc(conflicts.map(function(x){ return commonSpaceName(p, x.key); }).join(' · '))
+          + '. 기존 개별 설정은 확인 없이 지우지 않습니다.</p>'
+          + '<div class="ci-sc-conf">'
+          + '<button type="button" class="' + (sc.conflict === 'keep' ? 'on' : '') + '" data-act="ci-sc-conflict" data-mode="keep">기존 개별 설정 유지</button>'
+          + '<button type="button" class="' + (sc.conflict === 'overwrite' ? 'on' : '') + '" data-act="ci-sc-conflict" data-mode="overwrite">공통 값으로 덮어쓰기</button>'
+          + '</div>';
+      }
+      var n = item.spaces.filter(function(k){ return sc.targets[k]; }).length;
+      var applyLabel = sc.mode === 'master' && snap === null ? '공통 값을 비우기' : (snap === null ? n + '곳에서 지우기' : n + '곳에 적용');
+      if (conflicts.length && sc.conflict === 'keep') applyLabel += ' · 충돌 ' + conflicts.length + '곳 유지';
+      h += '<div class="ci-sc-foot"><button type="button" class="btn ghost" data-act="ci-sc-close">취소</button>'
+        + '<button type="button" class="btn primary" data-act="ci-sc-apply"' + (n ? '' : ' disabled') + '>' + esc(applyLabel) + '</button></div>';
+    } else {
+      if (sc.choice === 'space' && item.spaces.indexOf(sc.space) < 0){
+        h += '<p class="ci-sc-where">이 공간은 아직 적용 공간이 아니에요. 현재 공간만 바꾸면 연결 없이 개별 값으로 저장됩니다.</p>';
+      }
+      h += '<div class="ci-sc-foot"><button type="button" class="btn ghost" data-act="ci-sc-close">취소</button>'
+        + '<button type="button" class="btn primary" data-act="ci-sc-apply">'
+        + (sc.mode === 'master' ? '공통 값만 저장' : '적용') + '</button></div>';
+    }
+    body.innerHTML = h;
+  }
+  function commonScopeApply(){
+    var sc = state.commonScope;
+    if (!sc) return;
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var p = proposalOf(site);
+    commonSeed(p);
+    var item = commonItemOf(p, sc.itemId);
+    if (!item) return;
+    var snap = sc.mat ? commonSnap(sc.mat) : null;
+    var rows = [];
+    /* 공통 값 화면에서 ①을 고르면 '공통 값만 저장'이다(공간 슬롯은 건드리지 않는다). */
+    var choice = (sc.mode === 'master' && sc.choice === 'space') ? 'value' : sc.choice;
+    var scope = choice;
+    var changedSpaces = [];
+    if (choice === 'space'){
+      if (!sc.space){ closeCommonScope(); return; }
+      var key = sc.space + '.' + item.slot;
+      var before = p.slots[key] || null;
+      if (snap) p.slots[key] = Object.assign({}, snap); else delete p.slots[key];
+      if (item.spaces.indexOf(sc.space) >= 0) p.common.links[key] = item.id;
+      p.common.overrides[key] = { at: nowIso(), by: '관리자' };
+      rows.push({ slot: key, before: commonSnap(before), after: snap, ov: true });
+      changedSpaces = [sc.space];
+    } else if (choice === 'value'){
+      scope = 'value';
+    } else {
+      var overwritten = 0;
+      item.spaces.forEach(function(k){
+        if (!sc.targets[k]) return;
+        var kk = k + '.' + item.slot;
+        /* 그 공간에 이 항목의 자리가 아직 없으면 슬롯을 함께 만든다(마감재·제안서에 줄이 생긴다). */
+        var ksp = propSpaceOf(k);
+        if (ksp){
+          var klay = ensureLayout(p, ksp);
+          var khas = false;
+          for (var kz = 0; kz < klay.length; kz++) if (klay[kz].k === item.slot) khas = true;
+          if (!khas && klay.length < 24){
+            klay.push({ k: item.slot, label: item.label, kind: item.kind === 'product' ? 'product' : 'palette', custom: true });
+            p.layout[k] = klay;
+          }
+        }
+        p.common.links[kk] = item.id;
+        var b = p.slots[kk] || null;
+        var differs = b && !commonSame(b, snap);
+        if (differs && sc.conflict !== 'overwrite'){
+          p.common.overrides[kk] = { at: nowIso(), by: '관리자' };
+          return;
+        }
+        if (differs) overwritten++;
+        if (snap) p.slots[kk] = Object.assign({}, snap); else delete p.slots[kk];
+        delete p.common.overrides[kk];
+        rows.push({ slot: kk, before: commonSnap(b), after: snap, ov: false });
+        changedSpaces.push(k);
+      });
+      scope = overwritten ? 'conflict' : 'all';
+    }
+    /* ① 현재 공간만 바꿀 때는 공통 값(item.value)을 건드리지 않는다. */
+    var changesValue = (choice !== 'space');
+    var valueBefore = commonSnap(item.value);
+    if (changesValue){
+      item.value = snap;
+      item.updatedAt = nowIso();
+    }
+    commonHistoryAdd(p, {
+      scope: scope, itemId: item.id, itemLabel: item.label,
+      spaces: changedSpaces, rows: rows.slice(0, 16),
+      valueBefore: valueBefore, valueAfter: changesValue ? snap : valueBefore, valueChanged: changesValue
+    });
+    state.commonScope = null;
+    closeCommonScope();
+    saveProposal(p, snap ? '공통 항목을 저장했어요' : '공통 항목의 자재를 지웠어요');
+    if (state.ci.open) renderCommonSheet();
+  }
+  /* 이전 설정 복원 — 지금 설정을 먼저 이력에 남기고 되돌린다. */
+  function commonRestore(histId){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var p = proposalOf(site);
+    commonSeed(p);
+    var h = null;
+    (p.common.history || []).forEach(function(x){ if (x.id === histId) h = x; });
+    if (!h) return;
+    if (!window.confirm('이 시점으로 되돌릴까요?\n지금 설정은 이력에 남겨 두고, 복원 내용도 새 이력으로 기록합니다.')) return;
+    var rows = [];
+    (h.rows || []).forEach(function(r){
+      var key = String(r.slot || '');
+      if (!key) return;
+      var before = p.slots[key] || null;
+      if (r.before) p.slots[key] = Object.assign({}, r.before); else delete p.slots[key];
+      if (r.before && r.ov) p.common.overrides[key] = { at: nowIso(), by: '관리자' };
+      else if (!r.ov) delete p.common.overrides[key];
+      rows.push({ slot: key, before: commonSnap(before), after: r.before || null, ov: !!r.ov });
+    });
+    var item = commonItemOf(p, h.itemId);
+    var valueBefore = item ? commonSnap(item.value) : null;
+    /* 공통 값이 바뀐 이력만 값을 되돌린다(적용 공간만 바꾼 이력은 값이 비어 있다). */
+    var touchesValue = !!(h.valueChanged || h.valueBefore || h.valueAfter);
+    if (item && touchesValue) item.value = h.valueBefore ? Object.assign({}, h.valueBefore) : null;
+    /* 적용 공간·순서를 바꾼 이력은 그 목록까지 되돌린다(자재 값은 건드리지 않는다). */
+    if (item && Array.isArray(h.spacesBefore)){
+      var nowSpaces = spacesOf(p).map(function(x){ return x.key; });
+      item.spaces = h.spacesBefore.filter(function(k){ return nowSpaces.indexOf(k) >= 0; });
+      item.spaces.forEach(function(k){
+        var lk2 = k + '.' + item.slot;
+        var sp3 = propSpaceOf(k);
+        var has3 = false;
+        if (sp3) slotsOf(p, sp3).forEach(function(x){ if (x[0] === item.slot) has3 = true; });
+        if (has3) p.common.links[lk2] = item.id; else delete p.common.links[lk2];
+      });
+      for (var lkx in p.common.links) if (has(p.common.links, lkx) && p.common.links[lkx] === item.id && item.spaces.indexOf(lkx.slice(0, lkx.indexOf('.'))) < 0) delete p.common.links[lkx];
+    }
+    commonHistoryAdd(p, {
+      scope: 'restore', itemId: h.itemId, itemLabel: h.itemLabel,
+      spaces: h.spaces || [], rows: rows.slice(0, 16),
+      valueBefore: valueBefore, valueAfter: h.valueBefore || null, valueChanged: touchesValue, note: h.id
+    });
+    saveProposal(p, '이전 설정으로 되돌렸어요');
+    if (state.ci.open) renderCommonSheet();
+  }
+  /* 공통 항목에 연결된 슬롯은 반드시 변경 범위를 고르게 한다(연결되지 않은 슬롯은 지금처럼 바로 저장). */
+  function applySlotMaterial(spaceKey, itemKey, mat){
+    var site = currentSite();
+    if (!site) return;
+    var item = commonLinkedItem(commonProposal(site), spaceKey, itemKey);
+    if (item && item.active !== false){
+      openCommonScope({ mode: 'slot', itemId: item.id, space: spaceKey, mat: mat });
+      return;
+    }
+    setSlotMaterial(spaceKey, itemKey, mat);
   }
 
   /* v38.9 — 다른 구역에서 `공통`으로 옮겨 간 슬롯 이름. v38.11: 방문손잡이도 공통으로. */
@@ -5520,7 +6199,10 @@
     state.matPick = cfg;
     state.matQuery = '';
     state.matBrand = '';
-    var slotFilter = cfg.mode === 'slot' ? slotDefaultFilter(cfg.space, cfg.item) : { cat: (cfg.mode === 'grout' ? 'grout' : 'all') };
+    var slotFilter = cfg.mode === 'slot' ? slotDefaultFilter(cfg.space, cfg.item)
+      : (cfg.mode === 'common'
+        ? slotDefaultFilter('common', ((commonItemOf(commonProposal(), cfg.itemId) || {}).slot) || '')
+        : { cat: (cfg.mode === 'grout' ? 'grout' : 'all') });
     state.matCat = slotFilter.cat || 'all';
     state.matSub = slotFilter.sub || '';
     state.matSubs = Array.isArray(slotFilter.subs) ? slotFilter.subs.slice() : null;
@@ -5547,6 +6229,10 @@
     var pick = state.matPick;
     if (!pick) return null;
     if (pick.mode === 'slot') return propSlotOf(proposalOf(currentSite()), pick.space, pick.item);
+    if (pick.mode === 'common'){
+      var ci = commonItemOf(commonProposal(), pick.itemId);
+      return ci ? (ci.value || null) : null;
+    }
     if (pick.mode === 'grout'){
       var gs = groutOf(proposalOf(currentSite()));
       for (var i = 0; i < gs.length; i++) if (gs[i].id === pick.groutId) return gs[i].material || null;
@@ -5559,7 +6245,13 @@
     if (!pick) return '자재 고르기';
     if (pick.mode === 'slot'){
       var d = propSlotDef(pick.space, pick.item);
-      return d ? (d.space.ko + ' · ' + d.label) : '자재 고르기';
+      var lk0 = commonLinkedItem(commonProposal(), pick.space, pick.item);
+      return (d ? (d.space.ko + ' · ' + d.label) : '자재 고르기')
+        + (lk0 && lk0.active !== false ? ' · 공통' : '');
+    }
+    if (pick.mode === 'common'){
+      var ci = commonItemOf(commonProposal(), pick.itemId);
+      return '공통 값 · ' + (ci ? ci.label : '공통 항목');
     }
     if (pick.mode === 'grout') return '줄눈 · 케라폭시';
     if (pick.mode === 'extra') return (pick.listKey === 'materials' ? '자재' : (pick.listKey === 'products' ? '제품' : '가전')) + ' 추가';
@@ -5611,6 +6303,8 @@
       acts += '<button type="button" class="btn sm ghost" data-act="mat-clear">선택 해제</button>';
     } else if (state.matPick.mode === 'grout'){
       acts += '<button type="button" class="btn sm ghost" data-act="mat-clear">선택 해제</button>';
+    } else if (state.matPick.mode === 'common'){
+      if (cur) acts += '<button type="button" class="btn sm ghost" data-act="mat-clear">공통 값 비우기</button>';
     }
     html += '<div class="ms-acts">' + acts + '</div>';
     if (state.matCustomForm) html += materialCustomFormHTML();
@@ -5791,7 +6485,22 @@
 
   function applyPickedMaterial(mat){
     var pick = state.matPick;
-    if (!pick || !mat) return;    if (pick.mode === 'slot'){
+    if (!pick || !mat) return;
+    /* v38.18 — 공통 항목의 공통 값은 범위(공통 값만 / 적용 공간에 반영)를 골라 저장한다. */
+    if (pick.mode === 'common'){
+      var cm = commonItemOf(commonProposal(), pick.itemId);
+      closeMatPicker();
+      if (cm) openCommonScope({ mode: 'master', itemId: cm.id, mat: mat });
+      return;
+    }
+    if (pick.mode === 'slot'){
+      /* 공통 항목에 연결된 슬롯이면 반드시 변경 범위를 고르게 한다. */
+      var lk = commonLinkedItem(commonProposal(), pick.space, pick.item);
+      if (lk && lk.active !== false){
+        closeMatPicker();
+        openCommonScope({ mode: 'slot', itemId: lk.id, space: pick.space, mat: mat });
+        return;
+      }
       setSlotMaterial(pick.space, pick.item, mat);
       closeMatPicker();
       toast(mat.brand ? (mat.brand + (mat.name ? ' ' + mat.name : '')) + ' 넣었어요' : '자재를 넣었어요');
@@ -5998,13 +6707,14 @@
   function finStatusOf(v){ return (v && v.status === 'todo') ? 'todo' : (v ? 'fixed' : 'todo'); }
   /* 행은 두 모양만 — 아직 안 고른 슬롯은 `항목명 | 선택하기 ›` 한 줄,
      고른 슬롯은 `항목명 · 썸네일 44px · 브랜드 제품명 / 모델·규격`(+ 미정일 때만 표시). */
-  function finSlotRowHTML(space, item){
-    var p = proposalOf(currentSite());
+  function finSlotRowHTML(space, item, p){
+    p = p || proposalOf(currentSite());
     var v = propSlotOf(p, space.key, item[0]);
     var rowKey = space.key + '.' + item[0];
     var row = !v
       ? '<button type="button" class="finrow is-empty" data-act="mat-open" data-space="' + esc(space.key) + '" data-item="' + esc(item[0]) + '">'
         + '<span class="fr-k">' + esc(item[1]) + '</span>'
+        + commonSlotChipHTML(p, space.key, item[0])
         + '<span class="fr-go">선택하기</span>'
         + '<span class="fr-arrow" aria-hidden="true">›</span>'
         + '</button>'
@@ -6016,6 +6726,7 @@
         +   '<small class="fr-m">' + esc([v.model, v.spec].filter(Boolean).join(' · ') || v.categoryLabel || '') + '</small>'
         + '</span>'
         + (v.status === 'todo' ? '<span class="chip st-todo">미정</span>' : '')
+        + commonSlotChipHTML(p, space.key, item[0])
         + '<span class="fr-arrow" aria-hidden="true">›</span>'
         + '</button>';
     var menu = state.slotMenu === rowKey
@@ -6059,6 +6770,8 @@
       return;
     }
     var p = proposalOf(site);
+    /* v38.18 — 공통 항목은 처음 열 때 기본 7개·기본 적용 공간으로 보여 준다(값은 그대로). */
+    commonSeed(p);
     var total = 0, fixed = 0, manualTotal = 0;
     var spaces = spacesOf(p);
     spaces.forEach(function(sp){
@@ -6086,6 +6799,8 @@
       + '</div>'
       + '<p class="mat-note">슬롯을 누르면 자재 라이브러리에서 골라 넣을 수 있어요. 고른 자재는 고객 제안서에 그대로 들어갑니다.</p>'
       + '</section>';
+    /* v38.18 — 공통 항목 (관리자 전용). 고객·시공자 화면에는 그리지 않는다. */
+    html += commonCardHTML(p);
 
     /* 공간 빠른 이동 · 미정만 보기 — 스크롤해도 위에 붙어 있는다. */
     /* v38.9 — 기본은 `공통` 한 구역만. 칩을 누르면 그 구역 하나만, `전체`만 모두 펼친다. */
@@ -6111,7 +6826,7 @@
         var v = propSlotOf(p, sp.key, it[0]);
         if (v && v.status !== 'todo') f++;
         if (onlyTodo && v && v.status !== 'todo') return;
-        rows.push(finSlotRowHTML(sp, it));
+        rows.push(finSlotRowHTML(sp, it, p));
       });
       manuals.forEach(function(m){
         f++;
@@ -7844,6 +8559,9 @@
     var chipsWrap = document.getElementById('chipsWrap');
     if (chipsWrap && state.tab === 'agenda' && state.canEdit && !PARTNER_MODE && !CLIENT_MODE) chipsWrap.hidden = true;
     renderView();
+    /* v38.18 — 열려 있는 공통 항목 창은 저장 뒤에도 최신 값으로 다시 그린다. */
+    if (state.ci.open) renderCommonSheet();
+    if (state.commonScope) renderCommonScope();
     renderSync();
     syncPartnerPanel();
     syncPhotoPanel();
@@ -19995,7 +20713,7 @@
         var sel = document.getElementById('matDetailSlot');
         if (ds && sel && sel.value){
           var sp0 = sel.value.split('|');
-          setSlotMaterial(sp0[0], sp0[1], ds);
+          applySlotMaterial(sp0[0], sp0[1], ds);
           closeMatDetail();
           toast('슬롯에 넣었어요');
         }
@@ -20077,6 +20795,161 @@
         break;
       case 'lib-ovr-reset':
         matClearOverride(el.getAttribute('data-id') || state.libEditBase || '');
+        break;
+      /* ---- v38.18 — 공통 항목 (관리자 전용) ---- */
+      case 'ci-open':
+        openCommonSheet(el.getAttribute('data-id') || '');
+        break;
+      case 'ci-close':
+        closeCommonSheet();
+        break;
+      case 'ci-item':
+        state.ci.id = el.getAttribute('data-id') || '';
+        renderCommonSheet();
+        break;
+      case 'ci-new': {
+        var cip = commonProposal();
+        if (!cip) break;
+        var cid = 'common-c' + Date.now().toString(36).slice(-5);
+        cip.common.items.push({ id: cid, label: '새 항목', slot: 'ci' + Date.now().toString(36).slice(-5),
+          kind: 'palette', active: true, order: cip.common.items.length, value: null, spaces: [], updatedAt: nowIso() });
+        state.ci.id = cid;
+        saveProposal(cip, '공통 항목을 만들었어요');
+        renderCommonSheet();
+        break;
+      }
+      case 'ci-rename': {
+        var rp = commonProposal();
+        var ri = commonItemOf(rp, el.getAttribute('data-id') || '');
+        if (!ri) break;
+        var rn = window.prompt('공통 항목 이름', ri.label);
+        if (rn === null) break;
+        rn = String(rn).replace(/\s+/g, ' ').trim().slice(0, 20);
+        if (!rn){ toast('이름을 비울 수 없어요'); break; }
+        ri.label = rn;
+        ri.updatedAt = nowIso();
+        saveProposal(rp, '이름을 바꿨어요');
+        renderCommonSheet();
+        break;
+      }
+      case 'ci-active': {
+        var ap0 = commonProposal();
+        var ai0 = commonItemOf(ap0, el.getAttribute('data-id') || '');
+        if (!ai0) break;
+        ai0.active = ai0.active === false;
+        ai0.updatedAt = nowIso();
+        saveProposal(ap0, ai0.active ? '다시 사용합니다' : '사용을 중지했어요');
+        renderCommonSheet();
+        break;
+      }
+      case 'ci-value': {
+        var vi = commonItemOf(commonProposal(), el.getAttribute('data-id') || '');
+        if (!vi) break;
+        openMatPicker({ mode: 'common', itemId: vi.id });
+        break;
+      }
+      case 'ci-value-clear': {
+        var vp = commonProposal();
+        var vci = commonItemOf(vp, el.getAttribute('data-id') || '');
+        if (!vci) break;
+        if (!window.confirm('공통 값을 비울까요?\n공간에 들어가 있는 자재는 그대로 두고, 공통 값만 지웁니다.')) break;
+        var vb = commonSnap(vci.value);
+        vci.value = null;
+        vci.updatedAt = nowIso();
+        commonHistoryAdd(vp, { scope: 'value', itemId: vci.id, itemLabel: vci.label, spaces: [], rows: [], valueBefore: vb, valueAfter: null, valueChanged: true });
+        saveProposal(vp, '공통 값을 비웠어요');
+        renderCommonSheet();
+        break;
+      }
+      case 'ci-space-add': {
+        var asp2 = commonProposal();
+        var asi = commonItemOf(asp2, el.getAttribute('data-id') || '');
+        var selEl = document.getElementById('ciSpaceSel');
+        var sk = selEl ? selEl.value : '';
+        if (!asi || !sk) break;
+        var spDef = propSpaceOf(sk);
+        if (!spDef) break;
+        var akey = sk + '.' + asi.slot;
+        if (asp2.common.links[akey] && asp2.common.links[akey] !== asi.id){ toast('그 자리는 다른 공통 항목과 연결돼 있어요'); break; }
+        var alay2 = ensureLayout(asp2, spDef);
+        var hasK = false;
+        for (var ai = 0; ai < alay2.length; ai++) if (alay2[ai].k === asi.slot) hasK = true;
+        if (!hasK){
+          if (alay2.length >= 24){ toast('구역마다 항목은 24개까지예요'); break; }
+          alay2.push({ k: asi.slot, label: asi.label, kind: asi.kind === 'product' ? 'product' : 'palette', custom: true });
+          asp2.layout[sk] = alay2;
+        }
+        var spBeforeAdd = asi.spaces.slice();
+        if (asi.spaces.indexOf(sk) < 0) asi.spaces.push(sk);
+        asp2.common.links[akey] = asi.id;
+        asi.updatedAt = nowIso();
+        commonHistoryAdd(asp2, { scope: 'spaces', itemId: asi.id, itemLabel: asi.label, spaces: [sk], rows: [],
+          spacesBefore: spBeforeAdd, valueBefore: null, valueAfter: null });
+        saveProposal(asp2, commonSpaceName(asp2, sk) + '에 적용했어요');
+        renderCommonSheet();
+        break;
+      }
+      case 'ci-space-del': {
+        var dpp = commonProposal();
+        var dmi = commonItemOf(dpp, el.getAttribute('data-id') || '');
+        var dk3 = el.getAttribute('data-space') || '';
+        if (!dmi || !dk3) break;
+        var spBeforeDel = dmi.spaces.slice();
+        dmi.spaces = dmi.spaces.filter(function(k){ return k !== dk3; });
+        var dkk = dk3 + '.' + dmi.slot;
+        delete dpp.common.links[dkk];
+        delete dpp.common.overrides[dkk];
+        dmi.updatedAt = nowIso();
+        commonHistoryAdd(dpp, { scope: 'spaces', itemId: dmi.id, itemLabel: dmi.label, spaces: [dk3], rows: [],
+          spacesBefore: spBeforeDel, valueBefore: null, valueAfter: null, note: 'exclude' });
+        saveProposal(dpp, '적용 공간에서 뺐어요 · 자재는 그대로 남아 있어요');
+        renderCommonSheet();
+        break;
+      }
+      case 'ci-space-up':
+      case 'ci-space-down': {
+        var mpp = commonProposal();
+        var mmi = commonItemOf(mpp, el.getAttribute('data-id') || '');
+        var mk = el.getAttribute('data-space') || '';
+        if (!mmi) break;
+        var at0 = mmi.spaces.indexOf(mk);
+        var to0 = act === 'ci-space-up' ? at0 - 1 : at0 + 1;
+        if (at0 < 0 || to0 < 0 || to0 >= mmi.spaces.length) break;
+        var spBeforeOrder = mmi.spaces.slice();
+        mmi.spaces[at0] = mmi.spaces[to0];
+        mmi.spaces[to0] = mk;
+        commonHistoryAdd(mpp, { scope: 'spaces', itemId: mmi.id, itemLabel: mmi.label, spaces: [], rows: [],
+          spacesBefore: spBeforeOrder, valueBefore: null, valueAfter: null, note: 'order' });
+        saveProposal(mpp);
+        renderCommonSheet();
+        break;
+      }
+      case 'ci-restore':
+        commonRestore(el.getAttribute('data-id') || '');
+        break;
+      case 'ci-sc-choice':
+        if (!state.commonScope) break;
+        state.commonScope.choice = el.getAttribute('data-choice') === 'all' ? 'all' : 'space';
+        renderCommonScope();
+        break;
+      case 'ci-sc-target': {
+        var scs = state.commonScope;
+        var tkk = el.getAttribute('data-space') || '';
+        if (!scs || !tkk) break;
+        scs.targets[tkk] = !scs.targets[tkk];
+        renderCommonScope();
+        break;
+      }
+      case 'ci-sc-conflict':
+        if (!state.commonScope) break;
+        state.commonScope.conflict = el.getAttribute('data-mode') === 'overwrite' ? 'overwrite' : 'keep';
+        renderCommonScope();
+        break;
+      case 'ci-sc-apply':
+        commonScopeApply();
+        break;
+      case 'ci-sc-close':
+        closeCommonScope();
         break;
       case 'mat-open': {
         var mo = el.getAttribute('data-mode') || 'slot';
@@ -20202,7 +21075,17 @@
       case 'mat-clear': {
         var pick = state.matPick;
         if (!pick) break;
-        if (pick.mode === 'slot'){ closeMatPicker(); clearSlot(pick.space, pick.item); }
+        if (pick.mode === 'slot'){
+          var clItem = commonLinkedItem(commonProposal(), pick.space, pick.item);
+          closeMatPicker();
+          if (clItem && clItem.active !== false) openCommonScope({ mode: 'slot', itemId: clItem.id, space: pick.space, mat: null });
+          else clearSlot(pick.space, pick.item);
+        }
+        else if (pick.mode === 'common'){
+          var cci = commonItemOf(commonProposal(), pick.itemId);
+          closeMatPicker();
+          if (cci) openCommonScope({ mode: 'master', itemId: cci.id, mat: null });
+        }
         else if (pick.mode === 'grout'){
           var gs = groutOf(proposalOf(currentSite()));
           for (var gi = 0; gi < gs.length; gi++) if (gs[gi].id === pick.groutId){ updateGroutRow(pick.groutId, { material: null, status: 'todo' }); break; }
@@ -20384,6 +21267,12 @@
         var dlay = ensureLayout(dp, dspDef);
         dp.layout[dsp] = dlay.filter(function(x){ return x.k !== dit; });
         delete dp.slots[propSlotKey(dsp, dit)];
+        /* v38.18 — 공통 항목 연결·개별 표시도 함께 정리한다(다른 공간 값은 그대로). */
+        if (dp.common){
+          var dkey = dsp + '.' + dit;
+          if (dp.common.links) delete dp.common.links[dkey];
+          if (dp.common.overrides) delete dp.common.overrides[dkey];
+        }
         state.slotMenu = null;
         saveProposal(dp, '항목을 지웠어요');
         render();
@@ -20469,6 +21358,16 @@
         if (dl2.length <= 1){ toast('공간은 하나 이상 남겨 주세요'); break; }
         dp2.spaces = dl2.filter(function(x){ return x.k !== dk; });
         for (var dk2 in dp2.slots) if (has(dp2.slots, dk2) && dk2.indexOf(dk + '.') === 0) delete dp2.slots[dk2];
+        /* v38.18 — 지운 공간은 공통 항목의 적용 공간·연결에서도 뺀다. */
+        if (dp2.common){
+          if (Array.isArray(dp2.common.items)) dp2.common.items.forEach(function(it){
+            if (Array.isArray(it.spaces)) it.spaces = it.spaces.filter(function(k){ return k !== dk; });
+          });
+          ['links', 'overrides'].forEach(function(mk2){
+            if (!dp2.common[mk2]) return;
+            for (var lk2 in dp2.common[mk2]) if (has(dp2.common[mk2], lk2) && lk2.indexOf(dk + '.') === 0) delete dp2.common[mk2][lk2];
+          });
+        }
         delete dp2.layout[dk];
         delete dp2.images[dk];
         delete dp2.manual[dk];
@@ -20487,6 +21386,13 @@
         var glay = Array.isArray(gp.layout[gsp]) ? gp.layout[gsp] : [];
         glay.forEach(function(x){ if (x.custom) delete gp.slots[propSlotKey(gsp, x.k)]; });
         delete gp.layout[gsp];
+        /* v38.18 — 기본 구성으로 되돌리면 그 구역의 공통 연결도 함께 정리한다. */
+        if (gp.common){
+          ['links', 'overrides'].forEach(function(mk3){
+            if (!gp.common[mk3]) return;
+            for (var lk3 in gp.common[mk3]) if (has(gp.common[mk3], lk3) && lk3.indexOf(gsp + '.') === 0) delete gp.common[mk3][lk3];
+          });
+        }
         state.slotMenu = null;
         saveProposal(gp, '기본 항목으로 되돌렸어요');
         render();
@@ -22390,7 +23296,10 @@
     state.matSubs = null;
     state.matSubExact = false;
     state.matHome = 'all';
-    var slotFilter = cfg.mode === 'slot' ? slotDefaultFilter(cfg.space, cfg.item) : { cat: (cfg.mode === 'grout' ? 'grout' : 'all') };
+    var slotFilter = cfg.mode === 'slot' ? slotDefaultFilter(cfg.space, cfg.item)
+      : (cfg.mode === 'common'
+        ? slotDefaultFilter('common', ((commonItemOf(commonProposal(), cfg.itemId) || {}).slot) || '')
+        : { cat: (cfg.mode === 'grout' ? 'grout' : 'all') });
     state.matCat = slotFilter.cat || 'all';
     state.matSub = slotFilter.sub || '';
     state.matSubs = Array.isArray(slotFilter.subs) ? slotFilter.subs.slice() : null;
@@ -22443,6 +23352,8 @@
       acts += '<button type="button" class="btn sm ghost" data-act="mat-clear">선택 해제</button>';
     } else if (state.matPick.mode === 'grout'){
       acts += '<button type="button" class="btn sm ghost" data-act="mat-clear">선택 해제</button>';
+    } else if (state.matPick.mode === 'common'){
+      if (cur) acts += '<button type="button" class="btn sm ghost" data-act="mat-clear">공통 값 비우기</button>';
     }
     html += '<div class="ms-acts">' + acts + '</div>';
     if (state.matCustomForm) html += materialCustomFormHTML();

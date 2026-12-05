@@ -63,8 +63,11 @@
  *   자재 고르기·자재 라이브러리를 홈 탭(전체·최근 본·즐겨찾기·인기)·통합 검색·이미지 카드·
  *   제품 상세·2~4개 비교·고객 자재 보드로 개편. 관리자 품질 대시보드·중복 후보/누락 필터와
  *   기본 카탈로그 오버라이드(Redis `hhauz:materials-overrides`) 추가. 자료 판 번호 ?v=2.1-13277.
+ * v38.18: 1단계 공통 항목 관리 — 에어컨·바닥·문짝·문틀·창호·걸레받이·몰딩을 고유 ID(common-*)로 묶어
+ *   적용 공간·공통 값·개별 설정 보호·변경 범위 선택·충돌 확인·변경 이력/복원을 관리자 화면에서 다룬다.
+ *   저장은 현장 proposal.common 한 곳, 공간별 자재 값은 지금 그대로(데이터·제품 ID 100% 보존).
  */
-const CACHE = 'hhauz-schedule-v38.17';
+const CACHE = 'hhauz-schedule-v38.18';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

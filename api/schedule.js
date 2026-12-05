@@ -1204,6 +1204,130 @@ function cleanProposalSlot(raw) {
   if (!brand && !name && !model && !spec && !out.image && !out.materialId) return null;
   return out;
 }
+
+/* v38.18 — 공통 항목 마스터(관리자 전용).
+   공간별 자재 값은 지금처럼 proposal.slots 에 그대로 두고, 여기에는 고유 ID(common-*)별
+   적용 공간·공통 값·개별 표시·변경 이력만 담는다. 기존 슬롯·제품·현장 데이터는 옮기지 않는다. */
+const COMMON_SCOPES = ['space', 'all', 'conflict', 'restore', 'value', 'spaces'];
+function cleanCommonItem(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const id = cleanPropText(raw.id, 40);
+  if (!/^common-[a-z0-9-]{1,32}$/.test(id)) return null;
+  const label = cleanPropText(raw.label, 20);
+  if (!label) return null;
+  const spaces = [];
+  for (const k of Array.isArray(raw.spaces) ? raw.spaces : []) {
+    const key = cleanPropText(k, PROP_LIMITS.slotKey);
+    if (!key || spaces.indexOf(key) >= 0) continue;
+    spaces.push(key);
+    if (spaces.length >= 16) break;
+  }
+  return {
+    id,
+    label,
+    slot: cleanPropText(raw.slot, PROP_LIMITS.slotKey),
+    kind: raw.kind === 'product' ? 'product' : 'palette',
+    active: raw.active !== false,
+    order: Math.max(0, Math.min(99, parseInt(raw.order, 10) || 0)),
+    value: cleanProposalSlot(raw.value),
+    spaces,
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt.slice(0, 40) : ''
+  };
+}
+function cleanCommonRows(raw) {
+  const rows = [];
+  for (const r of Array.isArray(raw) ? raw : []) {
+    if (rows.length >= 24) break;
+    if (!r || typeof r !== 'object') continue;
+    const slot = cleanPropText(r.slot, 80);
+    if (!slot) continue;
+    rows.push({
+      slot,
+      before: r.before ? cleanProposalSlot(r.before) : null,
+      after: r.after ? cleanProposalSlot(r.after) : null,
+      ov: r.ov === true,
+      kept: r.kept === true
+    });
+  }
+  return rows;
+}
+function cleanCommon(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const items = [];
+  for (const it of Array.isArray(raw.items) ? raw.items : []) {
+    const c = cleanCommonItem(it);
+    if (!c || items.some((x) => x.id === c.id)) continue;
+    items.push(c);
+    if (items.length >= 24) break;
+  }
+  if (!items.length) return null;
+  const ids = new Set(items.map((x) => x.id));
+  const links = {};
+  let nLink = 0;
+  const srcLinks = (raw.links && typeof raw.links === 'object') ? raw.links : {};
+  for (const k of Object.keys(srcLinks)) {
+    if (nLink >= 200) break;
+    const key = cleanPropText(k, 80);
+    const id = cleanPropText(srcLinks[k], 40);
+    if (!key || !ids.has(id)) continue;
+    links[key] = id;
+    nLink++;
+  }
+  const overrides = {};
+  let nOvr = 0;
+  const srcOvr = (raw.overrides && typeof raw.overrides === 'object') ? raw.overrides : {};
+  for (const k of Object.keys(srcOvr)) {
+    if (nOvr >= 200) break;
+    const key = cleanPropText(k, 80);
+    if (!key) continue;
+    const o = (srcOvr[k] && typeof srcOvr[k] === 'object') ? srcOvr[k] : {};
+    overrides[key] = {
+      at: typeof o.at === 'string' ? o.at.slice(0, 40) : '',
+      by: cleanPropText(o.by, 20)
+    };
+    nOvr++;
+  }
+  const history = [];
+  for (const h of Array.isArray(raw.history) ? raw.history : []) {
+    if (history.length >= 30) break;
+    if (!h || typeof h !== 'object') continue;
+    const itemId = cleanPropText(h.itemId, 40);
+    if (!itemId) continue;
+    const spaces = [];
+    for (const k of Array.isArray(h.spaces) ? h.spaces : []) {
+      const key = cleanPropText(k, PROP_LIMITS.slotKey);
+      if (key && spaces.indexOf(key) < 0) spaces.push(key);
+      if (spaces.length >= 16) break;
+    }
+    const spacesBefore = [];
+    for (const k of Array.isArray(h.spacesBefore) ? h.spacesBefore : []) {
+      const key = cleanPropText(k, PROP_LIMITS.slotKey);
+      if (key && spacesBefore.indexOf(key) < 0) spacesBefore.push(key);
+      if (spacesBefore.length >= 16) break;
+    }
+    history.push({
+      id: cleanPropText(h.id, 40) || ('ch_' + history.length),
+      at: typeof h.at === 'string' ? h.at.slice(0, 40) : nowIso(),
+      by: cleanPropText(h.by, 20),
+      scope: COMMON_SCOPES.indexOf(h.scope) >= 0 ? h.scope : 'space',
+      itemId,
+      itemLabel: cleanPropText(h.itemLabel, 20),
+      spaces,
+      rows: cleanCommonRows(h.rows),
+      valueBefore: h.valueBefore ? cleanProposalSlot(h.valueBefore) : null,
+      valueAfter: h.valueAfter ? cleanProposalSlot(h.valueAfter) : null,
+      valueChanged: h.valueChanged === true,
+      spacesBefore,
+      note: cleanPropText(h.note, 40)
+    });
+  }
+  return {
+    v: 1,
+    seededAt: typeof raw.seededAt === 'string' ? raw.seededAt.slice(0, 40) : '',
+    items, links, overrides, history
+  };
+}
+
 function cleanProposal(raw) {
   const src = (raw && typeof raw === 'object') ? raw : {};
   /* 공간별 대표 이미지 — { 공간키: 사진 id 또는 주소 } */
@@ -1343,7 +1467,8 @@ function cleanProposal(raw) {
     }
     if (rows.length){ layout[key] = rows; nLayoutSpace++; }
   }
-  return {
+  /* v38.18 — 공통 항목 마스터는 있을 때만 싣는다(기존 현장 데이터는 그대로). */
+  const out = {
     updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt.slice(0, 40) : nowIso(),
     images,
     slots,
@@ -1354,6 +1479,9 @@ function cleanProposal(raw) {
     manual,
     check: String(src.check == null ? '' : src.check).slice(0, PROP_LIMITS.check)
   };
+  const common = cleanCommon(src.common);
+  if (common) out.common = common;
+  return out;
 }
 
 function cleanSite(raw) {
