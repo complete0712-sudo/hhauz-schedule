@@ -20,10 +20,12 @@
  * v38.6: 홈 카테고리의 `공정추가` 타일 삭제, 홈에서 연 모든 화면을 같은 방식으로 닫기
  *   (위 손잡이 바를 아래로 당기기 · 휴대폰 뒤로가기 · 우측 상단 X → 홈), `공정표로 돌아가기`를
  *   `홈으로 돌아가기`로, `회사 관리`에 `거래처 · 담당자`·`미수금 · AS` 추가. 화면 캐시만 올린다.
+ * v38.8: 가구필름·도어(한솔·예림·영앤썬·LX하우시스) 분리, 중문·도어락·문틀·문짝·걸레받이·몰딩 슬롯 필터,
+ *   현관 월패드·가구필름(선택) 삭제, 거실 문틀·문짝 추가, 제안서 A4 가로 1장 고정. 화면 캐시만 올린다.
  * v38.7: 자재 라이브러리(`public/data/materials-catalog.json` 정적 카탈로그 + `hhauz:materials-custom`),
  *   공간별 마감재 리스트(site.proposal), HHAUZ 고객 제안서 13장·A4 가로 인쇄. 화면 캐시만 올린다.
  */
-const CACHE = 'hhauz-schedule-v38.7';
+const CACHE = 'hhauz-schedule-v38.8';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
