@@ -158,20 +158,6 @@ function cleanOverridePatch(raw) {
   return out;
 }
 
-/* 파생 상태(이미지·출처·규격·코드·시리즈 보유 여부)는 저장하지 않고 읽을 때 다시 계산한다. */
-function deriveStatus(o, base) {
-  const has = (v) => !!String(v == null ? '' : v).trim();
-  o.img_status = has(o.image_url) ? '보유' : '누락';
-  o.source_status = has(o.source_url) ? '보유' : '누락';
-  o.spec_status = has(o.spec) ? '보유' : '누락';
-  o.code_status = has(o.model) ? '보유' : '누락';
-  o.series_status = has(o.series) ? '보유' : '누락';
-  const fields = [o.brand, o.name, o.category_label || base.category_label, o.model, o.spec, o.source_url, o.image_url];
-  const filled = fields.filter(has).length;
-  o.completeness = Math.round((filled / fields.length) * 1000) / 1000;
-  return o;
-}
-
 async function readMaterials() {
   try {
     const raw = await readKey(KEY);
@@ -330,9 +316,7 @@ export default async function handler(req, res) {
       if (merged.disabled === false) delete merged.disabled;
       if (Object.keys(merged).length) all[id] = merged; else delete all[id];
       const overrides = await writeOverrides(all);
-      const saved = overrides[id] || {};
-      const base = { category_label: '' };
-      return send(res, 200, { ok: true, id, overrides, override: deriveStatus(Object.assign({}, merged, { disabled: !!merged.disabled }), base) });
+      return send(res, 200, { ok: true, id, overrides });
     }
 
     if (action === 'override-clear') {

@@ -3450,9 +3450,9 @@
   /* 관리자 품질 대시보드 */
   .mq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:4px 0 8px}
   @media (min-width:700px){ .mq{grid-template-columns:repeat(4,minmax(0,1fr))} }
-  .mqbox{border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:#fff;min-width:0}
-  .mqbox b{display:block;font-size:17px;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
-  .mqbox span{display:block;font-size:10px;font-weight:750;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mqbox{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;min-width:0}
+  .mqbox b{display:block;font-size:16px;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .mqbox span{display:block;font-size:9.5px;font-weight:750;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mqbox.warn b{color:#A9502E}
   .mqbox.good b{color:#3B6B4B}
   .mqfilter{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 10px}
@@ -22716,8 +22716,6 @@
       +   box(src, '출처 누락')
       +   box(dup, '중복 후보', dup ? 'warn' : 'good')
       +   box(todo, '검수대기')
-      + '</div>'
-      + '<div class="mq">'
       +   box(done, '확인완료', 'good')
       +   box(fix, '수정필요', fix ? 'warn' : '')
       +   box(off, '비활성')
@@ -22734,6 +22732,23 @@
     if (state.libFilter){
       html += '<p class="mat-note" style="margin-top:-4px">' + esc((function(){ for (var k = 0; k < filters.length; k++) if (filters[k][0] === state.libFilter) return filters[k][1]; return '전체'; })()) + '만 보고 있어요. “전체”를 누르면 전체 목록으로 돌아갑니다.</p>';
     }
+    /* 브랜드별 관리 — 제품 수·사진/규격 누락을 보고 그 브랜드만 걸러 본다. */
+    var bcount = {}, bmiss = {}, border = [];
+    for (i = 0; i < total; i++){
+      var bm = all[i];
+      var bn = bm.brand || '(브랜드 없음)';
+      if (!has(bcount, bn)){ bcount[bn] = 0; bmiss[bn] = 0; border.push(bn); }
+      bcount[bn]++;
+      if (bm.imgStatus === '누락' || bm.specStatus === '누락') bmiss[bn]++;
+    }
+    border.sort(function(a, b){ return bcount[b] - bcount[a] || a.localeCompare(b, 'ko'); });
+    html += '<div class="mgroup-h"><b>브랜드별</b><span>' + border.length + '개 브랜드 · 제품 수 순</span></div><div class="mqfilter">';
+    for (i = 0; i < border.length && i < 18; i++){
+      var bn2 = border[i];
+      html += '<button type="button" class="' + (state.libBrand === bn2 ? 'on' : '') + '" data-act="lib-brand" data-brand="' + esc(bn2) + '">'
+        + esc(bn2) + ' ' + bcount[bn2] + (bmiss[bn2] ? ' · 누락 ' + bmiss[bn2] : '') + '</button>';
+    }
+    html += '</div>';
     return html;
   }
 
