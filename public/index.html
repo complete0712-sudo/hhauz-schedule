@@ -516,7 +516,9 @@
   }
   .field textarea{height:auto;min-height:58px;padding:10px 12px;resize:vertical;font-weight:500;line-height:1.45}
   .field input:focus,.field textarea:focus{border-color:var(--bronze);background:var(--card)}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  /* v38.14 — 날짜 입력은 브라우저 기본 최소 폭이 커서 좁은 화면에서 칸을 밀어냈다. 칸이 줄어들게 한다. */
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .two .field input,.two .field textarea{min-width:0}
   /* 고객 진입 화면 — 아파트명·동·호수 입력이 한눈에 읽히게. */
   .lookupform .field > span{font-size:13.5px;font-weight:800;color:var(--ink)}
   .lookupform .field > span em{font-size:11.5px;font-weight:700}
@@ -2123,18 +2125,21 @@
   }
 
   /* ---------- 고객 메뉴 (공정표·입금일정·하자접수) ---------- */
-  .ctabs{display:flex;gap:6px;margin:14px 0 4px}
+  /* v38.14 — 칸을 3등분으로 고정한다. 전에는 글자 폭만큼만 잡혀 `하자접수`가 옆 칸 아래로 깔렸다. */
+  .ctabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 4px;width:100%}
   @media (min-width:900px){ .ctabs{max-width:540px} }
+  .tabrow .ctabs{flex:1 1 auto;margin:6px 0;max-width:540px}
   .ctab{
-    flex:1 1 0;min-width:0;height:42px;border:0;border-radius:999px;background:var(--card);
+    min-width:0;height:42px;border:0;border-radius:999px;background:var(--card);padding:0 8px;
     font-size:12.5px;font-weight:780;letter-spacing:-.03em;color:var(--sub);
     box-shadow:0 1px 2px rgba(24,22,19,.05),0 12px 26px -24px rgba(24,22,19,.6);
-    display:inline-flex;align-items:center;justify-content:center;gap:5px;position:relative;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;position:relative;overflow:hidden;
   }
+  .ctab .ctl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ctab.on{background:var(--ink);color:var(--on-strong)}
   .ctab .cn{
     display:inline-grid;place-items:center;min-width:15px;height:15px;padding:0 4px;border-radius:999px;
-    background:var(--bronze);color:#fff;font-size:9px;font-weight:850;
+    background:var(--bronze);color:#fff;font-size:9px;font-weight:850;flex:0 0 auto;
   }
   .ctab.on .cn{background:var(--toast-accent);color:#171410}
 
@@ -3152,8 +3157,129 @@
     .tabbar,.all-sheet,.winbar{display:none!important}
   }
 
+  /* ================= v38.14 — 관리자·고객 화면 UX 통합 개선 ================= */
+
+  /* --- 관리자 공정표 머리: 상태별 분할 진행률 + 상태 칩(눌러서 거르기) --- */
+  .st-bar.seg{display:flex;gap:2px;height:6px;background:#EEF1F5}
+  .st-bar.seg i{display:block;align-self:stretch;height:6px;min-width:0;border-radius:1px}
+  .st-bar.seg i:first-child{border-radius:99px 1px 1px 99px}
+  .st-bar.seg i:last-child{border-radius:1px 99px 99px 1px}
+  .st-bar.seg i.done{background:#7C9A6A}
+  .st-bar.seg i.now{background:var(--bronze)}
+  .st-bar.seg i.late{background:var(--danger)}
+  .st-bar.seg i.ready{background:#D8DDE4}
+  .st-chips{display:flex;gap:5px;margin-top:9px;overflow-x:auto;padding:1px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .st-chips::-webkit-scrollbar{display:none}
+  .stc{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 11px;border-radius:999px;
+    border:1px solid #E6E8EC;background:#fff;color:#4B5563;font-size:11.5px;font-weight:780;letter-spacing:-.02em;white-space:nowrap}
+  .stc b{font-variant-numeric:tabular-nums;font-weight:850;color:#111827}
+  .stc:active{background:#F2F4F7}
+  .stc.on{background:#111827;border-color:#111827;color:#fff}
+  .stc.on b{color:#fff}
+  .stc.late{color:var(--danger);border-color:rgba(162,69,47,.26)}
+  .stc.late b{color:var(--danger)}
+  .stc.late.on{background:var(--danger);border-color:var(--danger);color:#fff}
+  .stc.late.on b{color:#fff}
+  .st-late{margin-top:8px;display:flex;align-items:center;gap:7px;width:100%;min-width:0;padding:7px 10px;
+    border:0;border-radius:10px;background:rgba(162,69,47,.07);color:var(--danger);
+    font-size:11px;font-weight:780;text-align:left;letter-spacing:-.01em;line-height:1.35}
+  .st-late em{font-style:normal;font-weight:850;flex:0 0 auto}
+  .st-late span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--danger)}
+  .st-late .go{margin-left:auto;flex:0 0 auto;font-style:normal;font-weight:800;color:rgba(162,69,47,.5)}
+
+  /* --- 관리자 공정 카드: 상태를 색·기둥으로 먼저 읽게 --- */
+  .task.now{background:linear-gradient(180deg,#FFFDF8,#FFFBF2)}
+  .task.late{background:linear-gradient(180deg,#FFF9F7,#FEF4F1)}
+  .task.now::before,.task.late::before{left:2px;top:15px;bottom:15px;width:3px;height:auto;border-radius:3px;opacity:1}
+  .badge{display:inline-flex;align-items:center;gap:4px}
+  .badge::before{content:'';width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.75;flex:0 0 auto}
+  .badge.done::before{opacity:1}
+  .task-meta .tm-late{font-style:normal;margin-left:7px;font-size:11px;font-weight:850;color:var(--danger)}
+
+  /* --- 고객 화면: 지금 상태를 오해 없이 읽도록 --- */
+  .st-mark{width:36px;height:36px;min-width:36px;margin-top:2px;border-radius:50%;display:grid;place-items:center;
+    border:1.5px solid var(--line-strong);background:transparent;color:transparent}
+  .st-mark svg{display:none;width:18px;height:18px}
+  .st-mark.done{background:var(--sage);border-color:var(--sage);color:var(--on-strong)}
+  .st-mark.done svg{display:block}
+  .st-mark.now{border-color:var(--bronze);box-shadow:inset 0 0 0 1px rgba(138,106,69,.22)}
+  .st-mark.now::after{content:'';width:11px;height:11px;border-radius:50%;background:var(--bronze)}
+  .st-mark.late{border-color:rgba(162,69,47,.45);color:var(--danger);font-size:15px;font-weight:900;line-height:1}
+  .st-mark.late::after{content:'!'}
+  .st-mark.ready{border-color:rgba(24,22,19,.13)}
+  .st-mark.ready::after{content:'';width:6px;height:6px;border-radius:50%;background:rgba(24,22,19,.16)}
+  body.client-mode .task{grid-template-columns:auto minmax(0,1fr);gap:13px;padding:17px 2px 16px}
+  body.client-mode .task-line h3{font-size:17px;line-height:1.32}
+  body.client-mode .task.done .task-line h3{text-decoration-thickness:1px}
+  body.client-mode .task.now:before,body.client-mode .task.late:before{display:none}
+  body.client-mode .task-meta{font-size:12.5px}
+  body.client-mode .task-memo{font-size:13px;line-height:1.6}
+  body.client-mode button.ht-chip{border:0;text-align:left;font-family:inherit}
+  body.client-mode button.ht-chip:active{background:var(--bg-2)}
+  .ph-cap{display:flex;align-items:baseline;gap:6px;margin-top:13px;font-size:11.5px;font-weight:800;color:var(--sub);letter-spacing:-.01em}
+  .ph-cap b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .ph-cap em{font-style:normal;font-weight:700;color:var(--faint)}
+  body.client-mode .photos{margin-top:8px}
+  .hero-today .ht-sub{margin-top:11px}
+  .ht-k.next{color:var(--faint)}
+  .ht-chip small{font-style:normal;font-size:10px;font-weight:750;color:var(--faint);letter-spacing:0}
+  .hero-hint{margin-top:12px;font-size:11.5px;line-height:1.6;color:var(--faint);word-break:keep-all}
+  .hero-hint b{color:var(--sub);font-weight:800}
+
+  /* 고객 화면 접힘 현장 정보 — 공정표를 먼저 보고, 필요할 때 펼친다. */
+  body.client-mode .sicard{margin-top:13px;background:rgba(255,255,255,.78);box-shadow:none;border:1px solid var(--hair);border-radius:16px}
+  body.client-mode .sicard .si-sum{padding:11px 13px}
+  body.client-mode .sicard .si-body{padding:0 8px 8px}
+  body.client-mode .siteinfo .si-row{padding:8px 6px}
+
+  /* 입금일정·하자접수 — 공정표를 걷어내고 얇은 머리만 남긴다. */
+  .head.cmini{border:0;border-radius:22px;padding:17px 18px 15px;background:var(--card);box-shadow:var(--shadow-soft);position:relative;overflow:hidden}
+  .head.cmini::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;opacity:.7;
+    background:linear-gradient(90deg,var(--bronze) 0%,rgba(198,163,122,0) 88%)}
+  .cmini-top{display:flex;align-items:flex-start;gap:12px}
+  .cmini-id{min-width:0;flex:1 1 auto}
+  .cmini-k{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:850;letter-spacing:.18em;color:var(--bronze);text-transform:uppercase}
+  .cmini-k i{display:inline-block;width:12px;height:1px;background:currentColor;opacity:.45;font-style:normal}
+  .cmini h1{margin-top:7px;font-size:19px;font-weight:820;letter-spacing:-.045em;line-height:1.3;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+  .cmini-dd{flex:0 0 auto;text-align:right;line-height:1.1}
+  .cmini-dd b{display:block;font-size:20px;font-weight:860;letter-spacing:-.05em;color:var(--ink);font-variant-numeric:tabular-nums}
+  .cmini-dd span{display:block;margin-top:4px;font-size:9px;font-weight:800;letter-spacing:.1em;color:var(--faint)}
+  .cmini-bar{margin-top:13px;height:6px;border-radius:99px;background:rgba(24,22,19,.07);overflow:hidden}
+  .cmini-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7C9A6A,var(--sage))}
+  .cmini-facts{display:flex;flex-wrap:wrap;gap:4px 13px;margin-top:8px;font-size:11.5px;color:var(--sub)}
+  .cmini-facts b{color:var(--ink);font-weight:820;font-variant-numeric:tabular-nums}
+
+  /* 고객 입금 일정 — 차수 이름과 날짜가 줄바꿈으로 어긋나지 않게. */
+  .payclient ul li{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:8px;align-items:baseline}
+  .payclient ul li>span{width:auto;flex:none;white-space:nowrap;font-size:12.5px;color:var(--sub)}
+  .payclient ul li>b{font-variant-numeric:tabular-nums}
+  @media (max-width:340px){
+    .payclient ul li{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}
+    .payclient ul li>span{grid-column:1}
+    .payclient ul li>b{grid-column:1;grid-row:2}
+    .payclient ul li>em{grid-column:2;grid-row:1/3;align-self:center}
+  }
+
+  /* 공정 편집 — 저장·취소를 화면 아래에 붙여 둔다(현장에서 스크롤 없이 저장). */
+  .ed-actions{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:6;
+    margin:4px 0 12px;padding:8px;border-radius:14px;
+    background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    box-shadow:0 -1px 0 rgba(24,22,19,.06),0 12px 26px -20px rgba(24,22,19,.55)}
+  @media (min-width:900px){ .ed-actions{bottom:12px} }
+
+  /* 관리자 홈 요약 — 오늘 할 공정을 이름으로 보여 준다. */
+  .hsum-today{display:grid;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid #eef0f3}
+  .hsum-today .ht-k{font-size:9px;font-weight:850;letter-spacing:.14em;color:var(--bronze);text-transform:uppercase}
+  .hsum-today .ht-list{display:flex;flex-wrap:wrap;gap:5px;margin:0}
+  body.home-view .ht-chip{background:#f3f5f8;color:#1f2937;box-shadow:none;border:0;font-size:11.5px;font-weight:780;padding:6px 10px}
+  body.home-view .ht-chip i{color:#7C9A6A}
+  body.home-view .ht-chip.now i{color:var(--bronze-ink)}
+  body.home-view .ht-empty{font-size:11.5px;color:#9ca3af}
+  .hsum-late{display:inline-flex;align-items:center;gap:5px;margin-top:2px;font-size:10.5px;font-weight:800;color:var(--danger);border:0;background:none;padding:0;text-align:left}
+
   /* ---------- 인쇄: 새 장식은 종이에서 걷어낸다 ---------- */
   @media print{
+    .st-chips,.st-late{display:none!important}
     .tasks::before{display:none!important}
     .sicard{box-shadow:none!important;border:0!important}
     .sicard .si-body,.sicard.collapsed .si-body{display:block!important;padding:0!important}
@@ -8279,10 +8405,20 @@
       var ctab = (state.clientTab === 'pay' || state.clientTab === 'as') ? state.clientTab : 'tasks';
       state.clientTab = ctab;
       var cb = tabBadges(site);
+      /* v38.14 — 입금일정에도 남은 건수를 붙여서, 고객이 지금 무엇을 확인해야 하는지 바로 보이게. */
+      var payLeft = 0;
+      if (site && site.payments){
+        var prs = payRows(site.payments);
+        for (var pi = 0; pi < prs.length; pi++){
+          var pit = prs[pi].item || {};
+          if (pit.date && !pit.paid) payLeft++;
+        }
+      }
       html += '<div class="tabrow"><div class="ctabs" role="tablist" aria-label="고객 화면 전환">'
-        + '<button type="button" class="ctab' + (ctab === 'tasks' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'tasks' ? 'true' : 'false') + '" data-act="ctab" data-ctab="tasks">공정표</button>'
-        + '<button type="button" class="ctab' + (ctab === 'pay' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'pay' ? 'true' : 'false') + '" data-act="ctab" data-ctab="pay">입금일정</button>'
-        + '<button type="button" class="ctab' + (ctab === 'as' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'as' ? 'true' : 'false') + '" data-act="ctab" data-ctab="as">하자접수'
+        + '<button type="button" class="ctab' + (ctab === 'tasks' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'tasks' ? 'true' : 'false') + '" data-act="ctab" data-ctab="tasks"><span class="ctl">공정표</span></button>'
+        + '<button type="button" class="ctab' + (ctab === 'pay' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'pay' ? 'true' : 'false') + '" data-act="ctab" data-ctab="pay"><span class="ctl">입금일정</span>'
+        +   (payLeft ? '<span class="cn">' + payLeft + '</span>' : '') + '</button>'
+        + '<button type="button" class="ctab' + (ctab === 'as' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'as' ? 'true' : 'false') + '" data-act="ctab" data-ctab="as"><span class="ctl">하자접수</span>'
         +   (cb.asOpen ? '<span class="cn">' + cb.asOpen + '</span>' : '') + '</button>'
         + '</div></div>';
     }
@@ -8731,6 +8867,8 @@
   /* v37.5 — 모바일 공정 보기: 2열(기본) / 1열. 이 기기에 기억한다. */
   var TASK_COLS_KEY = 'hhauz:task-cols';
   function taskCols(){
+    /* v38.14 — 고객 화면은 언제나 한 줄. 두 칸이면 이름·메모가 잘려 읽기 어려웠다. */
+    if (!state.canEdit && !PARTNER_MODE) return '1';
     var v = state.taskCols;
     if (v !== '1' && v !== '2'){
       /* v38.6 — 기본은 한 줄(보기). 이름·담당자·사진이 잘리지 않게. 간편보기는 토글로. */
@@ -8766,8 +8904,14 @@
 
     var stt = taskStatus(t);
     var pcount = Array.isArray(t.photos) ? t.photos.length : 0;
+    /* v38.14 — 고객 화면은 체크 자리에 '상태 표시'를 둔다(완료 체크 · 진행 중 속이 찬 점 · 예정 빈 점 · 지연 !). */
+    var viewer = !state.canEdit && !PARTNER_MODE;
     var meta = '<b class="tm-a">' + fmtShort(t.start) + '</b><i class="tm-arrow">→</i><b class="tm-b">' + fmtShort(t.end) + '</b>'
       + '<i class="tm-dur">' + durDays(t.start, t.end) + '일</i>';
+    if (stt.key === 'late' && t.end){
+      var lateDays = daysBetween(toDate(t.end), toDate(todayStr()));
+      if (lateDays > 0) meta += '<i class="tm-late">' + lateDays + '일 지남</i>';
+    }
     if (t.memo) { /* 메모는 아래 줄에 그대로 */ }
     if (t.assignee) meta += '<i class="tm-as">' + esc(t.assignee) + '</i>';
 
@@ -8835,14 +8979,15 @@
     }
 
     return '<article class="task ' + (t.done ? 'done' : stt.key) + '" data-id="' + esc(t.id) + '">'
-      + checkHTML(t)
+      + (viewer ? '<span class="st-mark ' + stt.key + '" role="img" aria-label="' + stt.label + '">' + ICON_CHECK + '</span>' : checkHTML(t))
       + '<div class="task-body' + (state.canEdit ? '' : ' static') + '"' + (state.canEdit ? ' data-act="edit" data-id="' + esc(t.id) + '"' : '') + '>'
       +   '<div class="task-line"><span class="order">' + pad2(order + 1) + '</span><h3>' + esc(t.name) + '</h3><span class="badge ' + stt.key + '">' + stt.label + '</span></div>'
       +   '<p class="task-meta">' + meta + '</p>'
-      +   (pcount && !PARTNER_MODE ? '<' + (state.canEdit ? 'button type="button" class="photo-pill" data-act="photos"' : 'button type="button" class="photo-pill" data-act="photo" data-index="0"')
+      +   (pcount && !PARTNER_MODE && !viewer ? '<' + (state.canEdit ? 'button type="button" class="photo-pill" data-act="photos"' : 'button type="button" class="photo-pill" data-act="photo" data-index="0"')
             + ' data-id="' + esc(t.id) + '">마감사진 ' + pcount + '장</button>' : '')
       +   worker
       +   (t.memo ? '<p class="task-memo">' + esc(t.memo) + '</p>' : '')
+      +   (viewer && pcount ? '<div class="ph-cap">공정 사진 <b>' + pcount + '장</b>' + (pcount > 1 ? '<em>눌러서 크게 보기</em>' : '') + '</div>' : '')
       +   photosHTML(t)
       +   workOrdersHTML(t)
       +   trackHTML(site, t)
@@ -9667,16 +9812,16 @@
       ? '<div class="si-foot"><button type="button" class="si-copyall" data-act="copy-site-info">주소·비번 한 번에 복사</button></div>'
       : '';
     var card = '<div class="siteinfo">' + rows.join('') + copyAll + '</div>';
-    if (!admin) return card;
-    /* v31 — 관리자 화면은 한 줄 요약 바로 접어 둔다. 누르면 펼쳐져 항목별 수정을 그대로 할 수 있다.
-       (고객·시공자 화면은 지금처럼 전체가 바로 보인다 — v28·v29 규칙 그대로) */
+    /* v38.14 — 고객 화면도 한 줄 요약으로 접어 둔다. 주소·비번은 누르면 그대로 펼쳐진다.
+       (전에는 첫 화면 절반을 차지해 공정 목록이 아래로 밀렸다. 시공자 화면은 지금처럼 전체를 바로 보여 준다.) */
+    if (!admin && PARTNER_MODE) return card;
     var sumUnit = String(site.unit || site.viewPin || '').trim();
     var sumAddr = String(site.address || '').trim();
     var sumText = [sumUnit, sumAddr || (sumUnit ? '' : '주소·비번 미입력')].filter(Boolean).join(' · ');
     var open = !!state.siOpen;
-    return '<div class="sicard' + (open ? '' : ' collapsed') + '">'
+    return '<div class="sicard' + (admin ? '' : ' si-client') + (open ? '' : ' collapsed') + '">'
       + '<button type="button" class="si-sum" data-act="si-toggle" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="siBody">'
-      +   '<span class="k">현장 정보</span>'
+      +   '<span class="k">' + (admin ? '현장 정보' : '현장 주소 · 비번') + '</span>'
       +   '<span class="v">' + esc(sumText) + '</span>'
       +   '<span class="t">' + (open ? '접기' : '펼치기') + '<span class="cv" aria-hidden="true">▾</span></span>'
       + '</button>'
@@ -12251,6 +12396,26 @@
     renderView();
   }
 
+  /* v38.14 — 고객·시공자 화면에서 공정 이름을 누르면 그 카드로 바로 내려간다. */
+  function jumpInView(taskId){
+    if (!taskId) return;
+    if (state.clientTab && state.clientTab !== 'tasks'){
+      state.clientTab = 'tasks';
+      renderTabs();
+      renderView();
+    }
+    setTimeout(function(){
+      var target = null, cards = document.querySelectorAll('#view .task');
+      for (var i = 0; i < cards.length; i++){
+        if (cards[i].getAttribute('data-id') === taskId){ target = cards[i]; break; }
+      }
+      if (!target) return;
+      if (target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.add('sec-flash');
+      setTimeout(function(){ target.classList.remove('sec-flash'); }, 1700);
+    }, 80);
+  }
+
   /* 현장/공정을 누르면 그 현장을 선택하고 공정표 탭으로 바로 간다. */
   function openAgendaTarget(siteId, taskId){
     if (!siteId || !state.sites.some(function(s){ return s.id === siteId; })) return;
@@ -12292,23 +12457,104 @@
   /* 공정표 탭 맨 위 — 현장 카드 대신 진행률·필터·보기만 한 줄(현장명·D-day·공통정보는 홈과 `현장정보`에).
      v38.6 — 위에서 네 줄을 차지하던 진행률 박스·공정 개수 줄·상태 필터·보기 토글을
      한 블록 두 줄(진행률 + 필터/보기)로 합쳤다. 첫 화면부터 공정 리스트가 바로 보인다. */
-  function schedHeadHTML(site, st, counts){
+  /* v38.14 — 고객 화면에서 입금일정·하자접수를 볼 때의 얇은 머리.
+     공정표를 걷어내고 제목·D-day·진행률만 남겨서, 고른 내용이 첫 화면에 바로 들어오게 한다. */
+  function clientMiniHeadHTML(site, st, ctab){
+    var n = taskCountsOf(loadTasks(site.id));
+    var extra = '';
+    if (ctab === 'pay' && site.payments){
+      var rows = payRows(site.payments), left = 0;
+      for (var i = 0; i < rows.length; i++){
+        var it = rows[i].item || {};
+        if (it.date && !it.paid) left++;
+      }
+      if (left) extra = '<span>남은 입금 <b>' + left + '건</b></span>';
+    }
+    if (ctab === 'as' && n.total){
+      var asOpen = 0, list = asOf(site);
+      for (var j = 0; j < list.length; j++) if (list[j].status !== 'done') asOpen++;
+      if (asOpen) extra = '<span>처리 중 <b>' + asOpen + '건</b></span>';
+    }
+    return '<section class="head cmini">'
+      + '<div class="cmini-top">'
+      +   '<div class="cmini-id">'
+      +     '<div class="cmini-k"><i></i>우리 집 공사 매거진</div>'
+      +     '<h1>' + esc(site.name) + '</h1>'
+      +   '</div>'
+      +   '<div class="cmini-dd"><b>' + esc(st.dd.value) + '</b><span>' + esc(st.dd.label) + '</span></div>'
+      + '</div>'
+      + '<div class="cmini-bar"><span style="width:' + st.pct + '%"></span></div>'
+      + '<div class="cmini-facts"><span>진행 <b>' + st.pct + '%</b></span><span>완료 <b>' + st.done + '/' + st.total + '</b></span>' + extra + '</div>'
+      + '</section>';
+  }
+
+  /* v38.14 — 공정표 머리의 상태 요약: 완료 · 진행 중 · 예정 · 지연 · 일정 미정.
+     카드의 배지와 같은 기준(taskStatus)을 써서 화면과 숫자가 어긋나지 않게 한다. */
+  function taskCountsOf(tasks){
+    var c = { total: (tasks || []).length, done: 0, now: 0, late: 0, ready: 0, undated: 0, today: 0, lateNames: [], todayRows: [], nextRow: null };
+    var today = todayStr();
+    for (var i = 0; i < (tasks || []).length; i++){
+      var t = tasks[i] || {};
+      if (t.done){ c.done++; continue; }
+      var hasStart = !!t.start, hasEnd = !!t.end;
+      if (!hasStart && !hasEnd){ c.undated++; continue; }
+      if (hasEnd && today > t.end){
+        c.late++;
+        c.lateNames.push({ id: t.id, name: t.name || '공정', days: daysBetween(toDate(t.end), toDate(today)) });
+        continue;
+      }
+      if (hasStart && today < t.start){ c.ready++; continue; }
+      c.now++;
+      if (hasStart && hasEnd && t.start <= today && today <= t.end){ c.today++; c.todayRows.push(t); }
+    }
+    /* 다음 공정 — 아직 안 끝난 공정 중 오늘 뒤에 시작하는 가장 이른 것(목록 순서와 무관). */
+    for (var j = 0; j < (tasks || []).length; j++){
+      var nx = tasks[j] || {};
+      if (nx.done || !nx.start || nx.start <= today) continue;
+      if (!c.nextRow || nx.start < c.nextRow.start) c.nextRow = nx;
+    }
+    return c;
+  }
+
+  /* v38.14 — 진행률을 상태별로 나눠 그린다(완료 초록 · 진행 중 황동 · 지연 빨강 · 예정 회색).
+     줄 아래 상태 칩을 누르면 그 상태만 걸러 보고, 지연은 이름과 날짜까지 바로 보인다. */
+  function schedHeadHTML(site, st, tasks){
     var c = taskCols();
-    var f = state.filter === 'done' ? 'done' : (state.filter === 'now' ? 'now' : 'all');
-    var today = (counts && counts.today != null) ? counts.today : st.todayCount;
+    var n = taskCountsOf(tasks);
+    var f = ['now', 'ready', 'done', 'late', 'undated'].indexOf(state.filter) >= 0 ? state.filter : 'all';
+    var total = n.total || 1;
+    var seg = function(key, cls){
+      var v = n[key] || 0;
+      return v ? '<i class="' + cls + '" style="width:' + (v / total * 100).toFixed(2) + '%"></i>' : '';
+    };
+    var chip = function(key, label, num, cls){
+      var on = f === key;
+      return '<button type="button" class="stc' + (cls ? ' ' + cls : '') + (on ? ' on' : '') + '" data-act="filter" data-filter="' + key + '"'
+        + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + label + ' <b>' + num + '</b></button>';
+    };
+    var chips = chip('all', '전체', n.total)
+      + (n.now ? chip('now', '진행 중', n.now) : '')
+      + (n.ready ? chip('ready', '예정', n.ready) : '')
+      + (n.done ? chip('done', '완료', n.done) : '')
+      + (n.late ? chip('late', '지연', n.late, 'late') : '')
+      + (n.undated ? chip('undated', '일정 미정', n.undated) : '');
+    var lateNames = '';
+    if (n.late){
+      lateNames = '<button type="button" class="st-late" data-act="filter" data-filter="late"'
+        + ' aria-label="지연된 공정만 보기">'
+        + '<em>지연 ' + n.late + '</em>'
+        + '<span>' + n.lateNames.slice(0, 2).map(function(x){ return esc(x.name) + ' ' + x.days + '일'; }).join(' · ')
+        +   (n.lateNames.length > 2 ? ' 외 ' + (n.lateNames.length - 2) : '') + '</span>'
+        + '<i class="go" aria-hidden="true">›</i></button>';
+    }
     return '<section class="schedtop">'
       + '<div class="st-row">'
       +   '<div class="st-prog"><b>' + st.pct + '<i>%</i></b>'
-      +     '<span>완료 <b>' + st.done + '/' + st.total + '</b></span>'
-      +     (st.late ? '<span class="late">지연 <b>' + st.late + '</b></span>' : '')
-      +     (today ? '<span>오늘 <b>' + today + '</b></span>' : '')
+      +     '<span>완료 <b>' + n.done + '/' + n.total + '</b></span>'
+      +     (n.now ? '<span>진행 <b>' + n.now + '</b></span>' : '')
+      +     (n.late ? '<span class="late">지연 <b>' + n.late + '</b></span>' : '')
       +   '</div>'
       +   '<div class="st-tools">'
-      +     '<div class="seg filter" role="group" aria-label="공정 필터">'
-      +       '<button type="button" class="' + (f === 'all' ? 'on' : '') + '" data-act="filter" data-filter="all" aria-pressed="' + (f === 'all' ? 'true' : 'false') + '">전체</button>'
-      +       '<button type="button" class="' + (f === 'now' ? 'on' : '') + '" data-act="filter" data-filter="now" aria-pressed="' + (f === 'now' ? 'true' : 'false') + '">진행중</button>'
-      +       '<button type="button" class="' + (f === 'done' ? 'on' : '') + '" data-act="filter" data-filter="done" aria-pressed="' + (f === 'done' ? 'true' : 'false') + '">완료</button>'
-      +     '</div>'
       +     '<button type="button" class="st-cols" data-act="task-cols" data-cols="' + (c === '1' ? '2' : '1') + '"'
       +       ' aria-label="' + (c === '1' ? '간편보기로 바꾸기' : '사진 보기로 바꾸기') + '" title="' + (c === '1' ? '간편보기' : '사진 보기') + '">'
       +       (c === '1'
@@ -12317,9 +12563,30 @@
       +     '</button>'
       +   '</div>'
       + '</div>'
-      + '<div class="st-bar"><span style="width:' + st.pct + '%"></span></div>'
-      + (st.late ? '<p class="st-warn">지연된 공정 ' + st.late + '개 — 날짜를 다시 잡아 주세요</p>' : '')
+      + '<div class="st-bar seg" role="img" aria-label="완료 ' + n.done + ' · 진행 중 ' + n.now + ' · 지연 ' + n.late + ' · 예정 ' + n.ready + '">'
+      +   seg('done', 'done') + seg('now', 'now') + seg('late', 'late') + seg('ready', 'ready')
+      + '</div>'
+      + '<div class="st-chips" role="group" aria-label="공정 상태별 보기">' + chips + '</div>'
+      + lateNames
       + '</section>';
+  }
+
+  /* v38.14 — 홈 요약 아래 `오늘` 한 줄: 오늘 하는 공정 이름을 그대로 보여 주고, 누르면 그 공정으로 간다. */
+  function homeTodayHTML(cnt){
+    if (!cnt || !cnt.total) return '';
+    if (cnt.todayRows.length){
+      var chips = cnt.todayRows.slice(0, 3).map(function(t){
+        return '<button type="button" class="ht-chip now" data-act="jump-task" data-id="' + esc(t.id) + '">' + esc(t.name) + '<i>' + fmtShort(t.end) + '까지</i></button>';
+      }).join('');
+      return '<div class="hsum-today"><div class="ht-k">오늘 진행 중</div><div class="ht-list">' + chips + '</div></div>';
+    }
+    if (cnt.nextRow){
+      return '<div class="hsum-today"><div class="ht-k">다음 공정</div><div class="ht-list">'
+        + '<button type="button" class="ht-chip" data-act="jump-task" data-id="' + esc(cnt.nextRow.id) + '">' + esc(cnt.nextRow.name)
+        + '<i>' + fmtShort(cnt.nextRow.start) + ' 시작</i></button></div></div>';
+    }
+    if (cnt.total && cnt.done === cnt.total) return '<div class="hsum-today"><span class="ht-empty">모든 공정이 끝났어요. 마감사진을 확인해 보세요.</span></div>';
+    return '';
   }
 
   function homeSummaryHTML(site){
@@ -12331,13 +12598,14 @@
     }
     var tasks = loadTasks(site.id);
     var st = stats(site, tasks);
+    var cnt = taskCountsOf(tasks);
     var n = fileCountOf(site);
     var html = '<div class="hsum">'
       + '<div class="hsum-top">'
       +   '<div class="hsum-id">'
       +     '<div class="hsum-tags">'
       +       (site.pyeong ? '<span class="hsum-tag">' + esc(site.pyeong) + '</span>' : '')
-      +       ((site.unit || site.viewPin) ? '<span class="hsum-tag unit">' + esc(site.unit || site.viewPin) + '</span>' : '')
+      +       ((site.unit || site.viewPin) && String(site.name || '').indexOf(String(site.unit || site.viewPin)) < 0 ? '<span class="hsum-tag unit">' + esc(site.unit || site.viewPin) + '</span>' : '')
       +       (site.sample ? '<span class="hsum-tag">예시</span>' : '')
       +       (siteIsDone(site) ? '<span class="hsum-tag done">완료</span>' : '')
       +     '</div>'
@@ -12350,12 +12618,14 @@
       + '<div class="hsum-facts">'
       +   '<span><em>진행</em><b>' + st.pct + '%</b></span>'
       +   '<span><em>완료</em><b>' + st.done + '/' + st.total + '</b></span>'
-      +   '<span><em>오늘</em><b>' + st.todayCount + '</b></span>'
-      +   (st.late ? '<span class="late"><em>지연</em><b>' + st.late + '</b></span>' : '')
-      + '</div>';
-    if (st.late){
-      html += '<p class="hsum-warn"><i></i>지연된 공정 ' + st.late + '개 — 날짜를 다시 잡아 주세요</p>';
-    }
+      +   (cnt.now ? '<span><em>진행 중</em><b>' + cnt.now + '</b></span>' : '')
+      +   (cnt.ready ? '<span><em>예정</em><b>' + cnt.ready + '</b></span>' : '')
+      +   (cnt.late ? '<span class="late"><em>지연</em><b>' + cnt.late + '</b></span>' : '')
+      + '</div>'
+      + homeTodayHTML(cnt)
+      + (cnt.late ? '<p class="hsum-warn"><i></i>지연된 공정 ' + cnt.late + '개 — '
+          + cnt.lateNames.slice(0, 2).map(function(x){ return esc(x.name) + ' ' + x.days + '일'; }).join(' · ')
+          + (cnt.lateNames.length > 2 ? ' 외 ' + (cnt.lateNames.length - 2) : '') + '</p>' : '');
     var stg = state.storage;
     var usage = '';
     if (stg && stg.limit > 0){
@@ -12576,6 +12846,14 @@
     /* ---- 히어로 요약 — 현장명·동호수·진행률·D-day를 한 카드에 ---- */
     var isClientView = !state.canEdit && !PARTNER_MODE;
     var todayStr0 = todayStr();
+    /* 고객 화면 — 지금 고른 탭(공정표·입금일정·하자접수)을 먼저 정해 두고 머리를 거기에 맞게 그린다. */
+    var ctab = 'tasks';
+    if (isClientView){
+      ctab = (state.clientTab === 'pay' || state.clientTab === 'as') ? state.clientTab : 'tasks';
+      state.clientTab = ctab;
+      /* 관리자에서 고른 필터(지연·예정)가 고객 화면까지 넘어오지 않게 고객 기준으로 되돌린다. */
+      if (['all', 'now', 'done'].indexOf(state.filter) < 0) state.filter = 'all';
+    }
     var heroFacts = '';
     if (PARTNER_MODE){
       heroFacts = '<span><em>공정</em><b>' + st.total + '</b>개</span>'
@@ -12589,7 +12867,8 @@
     var heroEyebrow = PARTNER_MODE
       ? '<i></i>시공 현장'
       : (isClientView ? '<i></i>우리 집 공사 매거진' : '<i></i>현장 공정표');
-    /* 고객 화면 — 오늘 하는 공정(없으면 다음 공정)을 히어로에 한 줄로 강조한다. */
+    /* 고객 화면 — 오늘 하는 공정과 다음 공정을 히어로에 나란히 강조한다.
+       (전에는 둘 중 하나만 보여서, 오늘 공정이 있으면 다음 공정은 안 보였다) */
     var heroToday = '';
     if (isClientView){
       var nowRows = [], nextRow = null;
@@ -12597,21 +12876,28 @@
         var ht = tasks[hi];
         if (ht.done) continue;
         if (ht.start && ht.end && ht.start <= todayStr0 && todayStr0 <= ht.end){ nowRows.push(ht); continue; }
-        if (!nextRow && ht.start && ht.start > todayStr0) nextRow = ht;
+        if (!nextRow && ht.start && ht.start >= todayStr0) nextRow = ht;
       }
-      var htHead = nowRows.length ? '오늘 진행 중' : (nextRow ? '다음 공정' : '공사 상태');
-      var htBody;
+      var htChip = function(x, cls){
+        return '<button type="button" class="ht-chip' + (cls ? ' ' + cls : '') + '" data-act="jump-task" data-id="' + esc(x.id) + '">'
+          + esc(x.name) + '<i>' + fmtShort(x.end) + '까지</i></button>';
+      };
+      var parts = '';
       if (nowRows.length){
-        htBody = nowRows.slice(0, 4).map(function(x){
-          return '<span class="ht-chip now">' + esc(x.name) + '<i>' + fmtShort(x.end) + '까지</i></span>';
-        }).join('');
-      } else if (nextRow){
-        htBody = '<span class="ht-chip">' + esc(nextRow.name) + '<i>' + fmtShort(nextRow.start) + ' 시작</i></span>';
-      } else {
-        htBody = '<span class="ht-empty">' + (st.total ? '모든 공정이 끝났어요. 마감사진을 확인해 보세요.' : '공정이 등록되면 여기에서 바로 보여요.') + '</span>';
+        parts += '<div class="ht-k">오늘 진행 중</div><div class="ht-list">'
+          + nowRows.slice(0, 3).map(function(x){ return htChip(x, 'now'); }).join('')
+          + (nowRows.length > 3 ? '<span class="ht-chip">외 ' + (nowRows.length - 3) + '</span>' : '')
+          + '</div>';
       }
-      heroToday = '<div class="hero-today"><div class="ht-k">' + htHead + '</div>'
-        + '<div class="ht-list">' + htBody + '</div></div>';
+      if (nextRow){
+        parts += '<div class="ht-sub"><div class="ht-k next">' + (nowRows.length ? '다음 공정' : '곧 시작') + '</div>'
+          + '<div class="ht-list"><button type="button" class="ht-chip" data-act="jump-task" data-id="' + esc(nextRow.id) + '">'
+          + esc(nextRow.name) + '<i>' + fmtShort(nextRow.start) + ' 시작</i></button></div></div>';
+      }
+      if (!parts){
+        parts = '<span class="ht-empty">' + (st.total ? '모든 공정이 끝났어요. 마감사진을 확인해 보세요.' : '공정이 등록되면 여기에서 바로 보여요.') + '</span>';
+      }
+      heroToday = '<div class="hero-today">' + parts + '</div>';
     }
 
     /* v38.2 — 관리자 `공정표` 탭은 공정표만 보이게 한다(큰 현장 카드·공통정보 바는 홈/현장정보로).
@@ -12628,7 +12914,7 @@
       +         (site.pyeong ? '<span class="tag">' + esc(site.pyeong) + '</span>' : '')
       +         (site.sample ? '<span class="tag sample">예시</span>' : '')
       +         (PARTNER_MODE ? '<span class="tag">시공자용</span>' : '')
-      +         (site.locked ? '<span class="tag">🔒 동·호수 확인</span>' : ((site.unit || site.viewPin) ? '<span class="tag unit">' + esc(site.unit || site.viewPin) + '</span>' : ''))
+      +         (site.locked ? '<span class="tag">🔒 동·호수 확인</span>' : ((site.unit || site.viewPin) && String(site.name || '').indexOf(String(site.unit || site.viewPin)) < 0 ? '<span class="tag unit">' + esc(site.unit || site.viewPin) + '</span>' : ''))
       +         (isClientView ? '<span class="tag sample">보기 전용</span>' : '')
       +       '</div>'
       +       '<h1>' + esc(site.name) + '</h1>'
@@ -12654,16 +12940,19 @@
           : '')
       +   heroToday
       +   (isClientView ? siteInfoHTML(site) : '')
-      +   (st.late ? '<p class="warn">지연된 공정 ' + st.late + '개가 있어요. 날짜를 다시 잡아 주세요.</p>' : '')
+      +   (st.late && PARTNER_MODE ? '<p class="warn">예정일이 지난 공정 ' + st.late + '개가 있어요. 새 일정은 담당자가 다시 잡습니다.</p>' : '')
+      +   (st.late && !isClientView && !PARTNER_MODE ? '<p class="warn">지연된 공정 ' + st.late + '개가 있어요. 날짜를 다시 잡아 주세요.</p>' : '')
+      +   (st.late && isClientView ? '<p class="hero-hint">예정일이 지난 공정이 <b>' + st.late + '개</b> 있어요. 새 일정이 정해지면 바로 반영됩니다.</p>' : '')
       +   (site.sample && state.canEdit ? '<p class="hint">예시 현장이에요. 공정을 눌러 완료 표시를 해 보고, 필요 없으면 삭제하고 새 현장을 만들어 보세요.</p>' : '')
       +   (state.canEdit ? storageHTML(site) : '')
       + '</div>'
       + '</section>';
 
-    /* v38.2 — 관리자 `공정표` 탭은 공정표만(현장 카드·공통정보 바 없이 진행률 한 줄). */
+    /* v38.2 — 관리자 `공정표` 탭은 공정표만(현장 카드·공통정보 바 없이 진행률 한 줄).
+       v38.14 — 고객 화면에서 입금일정·하자접수를 고르면 진행률·정보 카드를 접고 얇은 머리만 남긴다. */
     var html = (PARTNER_MODE ? partnerCallHTML(site) : '')
-      + (leanSchedule ? '' : heroHTML)
-      + ((leanSchedule && sub === 'tasks') ? schedHeadHTML(site, st) : '')
+      + ((isClientView && ctab !== 'tasks') ? clientMiniHeadHTML(site, st, ctab) : (leanSchedule ? '' : heroHTML))
+      + ((leanSchedule && sub === 'tasks') ? schedHeadHTML(site, st, tasks) : '')
       + (isAdmin && sub === 'tasks' && !leanSchedule ? siteInfoHTML(site) : '');
 
     if (site.locked){
@@ -12690,8 +12979,6 @@
       else if (sub === 'contract') html += contractCardHTML(site);
     } else {
       /* 고객 화면 — 3탭은 위 고정 탭 독(#modetabs)에서 그린다. 본문에는 탭을 두지 않는다. */
-      var ctab = (state.clientTab === 'pay' || state.clientTab === 'as') ? state.clientTab : 'tasks';
-      state.clientTab = ctab;
       var asOpenCount = 0;
       for (var aci = 0; aci < asList.length; aci++) if (asList[aci].status !== 'done') asOpenCount++;
       var payHtml = site.payments ? clientPaymentsHTML(site.payments) : '';
@@ -12703,12 +12990,14 @@
         if (chgList0.length) html += changesCardHTML(site);
       }
       showTasks = showTasks && ctab === 'tasks';
-      if (ctab === 'pay') showTasks = false;
     }
 
     var rows = tasks.map(function(t, i){ return { t: t, i: i }; }).filter(function(row){
       var tk = row.t;
       if (state.filter === 'done') return tk.done === true;
+      if (state.filter === 'late') return !tk.done && !!tk.end && todayStr() > tk.end;
+      if (state.filter === 'ready') return !tk.done && !!tk.start && todayStr() < tk.start;
+      if (state.filter === 'undated') return !tk.done && !tk.start && !tk.end;
       if (state.filter === 'now'){
         /* 오늘·진행중 — 오늘 날짜에 걸친 공정이거나 아직 끝나지 않은 공정.
            (오늘 시작한 완료 건처럼 '오늘 걸친' 공정도 함께 보여 준다) */
@@ -12735,7 +13024,7 @@
 
     if (showTasks){
       if (rows.length){
-        if (!leanSchedule) html += colsBarHTML();
+        if (!leanSchedule && !isClientView) html += colsBarHTML();
         html += '<div class="tasks ' + taskColsClass() + '">' + rows.map(function(row){
           return taskHTML(site, row.t, row.i, tasks.length);
         }).join('') + '</div>';
@@ -12746,7 +13035,13 @@
             ? '아직 완료한 공정이 없어요. 공정을 끝내면 여기 모입니다.'
             : (state.filter === 'now'
               ? '오늘 걸친 공정도, 남은 공정도 없어요. 전체에서 지난 공정을 볼 수 있어요.'
-              : '아직 등록된 공정이 없어요.')) + '</span>'
+              : (state.filter === 'late'
+                ? '지연된 공정이 없어요. 일정대로 가고 있어요.'
+                : (state.filter === 'ready'
+                  ? '아직 시작 전인 공정이 없어요.'
+                  : (state.filter === 'undated'
+                    ? '일정이 비어 있는 공정이 없어요.'
+                    : '아직 등록된 공정이 없어요.'))))) + '</span>'
           + '</div>';
       }
 
@@ -13460,7 +13755,8 @@
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2"/></svg>',
     up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>',
     down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg>',
-    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7 7.6 20h8.8L17.5 7"/></svg>'
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7 7.6 20h8.8L17.5 7"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'
   };
 
   function taskMenuContext(){
@@ -13482,7 +13778,8 @@
     var total = loadTasks(info.site.id).length;
     if (title) title.textContent = pad2(info.idx + 1) + '  ' + (t.name || '');
     var askDel = state.taskMenuDel === t.id;
-    /* v38.13 — 복사 · 위/아래 이동을 같은 시트에 둔다(카드에는 ⋮ 하나만). */
+    /* v38.13 — 복사 · 위/아래 이동을 같은 시트에 둔다(카드에는 ⋮ 하나만).
+       v38.14 — 지연된 공정에는 `오늘부터 다시 잡기`를 함께 둔다(기간은 그대로, 날짜만 오늘로). */
     var rows = [
       { act: 'edit', icon: 'edit', label: '공정수정', sub: '공정명 · 날짜 · 담당 · 메모' },
       { act: 'task-copy', icon: 'copy', label: '복사해서 아래에 추가', sub: '날짜·담당·메모 그대로' },
@@ -13493,6 +13790,10 @@
       { act: 'task-insert', icon: 'plus', label: '아래에 공정 추가', sub: '이 공정 바로 뒤에' },
       { act: 'task-menu-del', icon: 'trash', label: askDel ? '정말 삭제할까요?' : '공정 삭제', sub: askDel ? '한 번 더 누르면 지워집니다' : '되돌릴 수 없어요', danger: true }
     ];
+    if (taskStatus(t).key === 'late'){
+      var reschedDays = Math.max(1, durDays(t.start || todayStr(), t.end || t.start || todayStr()));
+      rows.splice(1, 0, { act: 'reschedule-today', icon: 'cal', label: '오늘부터 다시 잡기', sub: '기간 ' + reschedDays + '일 그대로 · 시작일을 오늘로' });
+    }
     list.innerHTML = rows.map(function(r){
       return '<button type="button" class="amrow' + (r.danger ? ' danger' : '') + (askDel && r.danger ? ' confirm' : '') + '"'
         + ' data-act="' + r.act + '" data-id="' + esc(t.id) + '"' + (r.disabled ? ' disabled aria-disabled="true"' : '') + '>'
@@ -17381,6 +17682,31 @@
     toast(fixed ? '종료일을 시작일에 맞춰 저장했어요' : '공정을 저장했어요');
   }
 
+  /* v38.14 — 지연된 공정을 오늘부터 다시 잡는다. 기간(일수)은 그대로 두고 날짜만 오늘로 옮긴다. */
+  async function rescheduleTask(id){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var tasks = loadTasks(site.id).slice();
+    var idx = findTask(tasks, id);
+    if (idx < 0) return;
+    var t = tasks[idx];
+    var dur = Math.max(1, durDays(t.start || todayStr(), t.end || t.start || todayStr()));
+    var start = todayStr();
+    if (toDate(site.start) && toDate(start) < toDate(site.start)) start = site.start;
+    if (toDate(site.end) && toDate(start) > toDate(site.end)) start = site.end;
+    var end = addDays(start, dur - 1);
+    if (toDate(site.end) && toDate(end) > toDate(site.end)) end = site.end;
+    if (end < start) end = start;
+    tasks[idx] = Object.assign({}, t, { start: start, end: end });
+    var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks }, null);
+    if (!body) return;
+    /* 지연만 보고 있었다면, 옮긴 공정이 목록에서 사라진 것처럼 보이지 않게 전체로 돌아간다. */
+    if (state.filter !== 'all'){ state.filter = 'all'; persistFilter(); }
+    render();
+    jumpInView(id);
+    toast('오늘부터 ' + dur + '일로 다시 잡았어요');
+  }
+
   /* v38.13 — 위/아래로 한 칸 옮기기. 편집기를 열어 둔 채로 옮기면 그 편집기를 그대로 유지한다. */
   async function moveTask(id, dir){
     var site = currentSite();
@@ -17777,7 +18103,7 @@
 
   function filterBy(f){
     if (f === 'left') f = 'now';
-    if (['all', 'now', 'done'].indexOf(f) < 0) f = 'all';
+    if (['all', 'now', 'ready', 'done', 'late', 'undated'].indexOf(f) < 0) f = 'all';
     state.filter = f;
     state.editingTask = null;
     state.confirmDeleteTask = null;
@@ -20122,6 +20448,7 @@
         break;
       }
       case 'task-copy': copyTask(id, false); break;
+      case 'reschedule-today': rescheduleTask(id); break;
       case 'task-quick-add': quickAddTask(el.getAttribute('data-name')); break;
       case 'edcal-day':
         edCalPick(el);
@@ -20425,6 +20752,13 @@
         break;
       case 'add-task': addTask(); break;
       case 'filter': filterBy(el.getAttribute('data-filter')); break;
+      case 'jump-task': {
+        var js = currentSite();
+        if (!js || !id) break;
+        if (state.canEdit && !PARTNER_MODE) openAgendaTarget(js.id, id);
+        else jumpInView(id);
+        break;
+      }
       case 'sort-date': sortTasks(); break;
       case 'close-modal': closeModal(); break;
       case 'close-login': closeLogin(); break;
