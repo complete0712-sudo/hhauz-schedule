@@ -1365,9 +1365,15 @@ function cleanSite(raw) {
   if (start && end && end < start) end = start;
   const listArr = Array.isArray(raw.tasks) ? raw.tasks.slice(0, LIMITS.tasks) : [];
   const tasks = [];
+  const taskIds = new Set();
   for (let i = 0; i < listArr.length; i++) {
     const t = cleanTask(listArr[i], i);
-    if (t) tasks.push(t);
+    if (!t) continue;
+    /* v38.12 — 같은 id 가 두 번 들어오면 화면에서는 첫 줄만 고쳐지고 나머지는 유령 줄로 남는다.
+       저장할 때 id 를 갈라 두어 중복이 쌓이지 않게 한다. */
+    if (taskIds.has(t.id)) t.id = newId('t') + i;
+    taskIds.add(t.id);
+    tasks.push(t);
   }
   return {
     id: cleanId(raw.id) || newId('site'),
@@ -1499,7 +1505,13 @@ function mergeList(baseList, mineList, latestList, mergeItem) {
   for (const item of mine) {
     if (!baseById.has(item.id) && !latestById.has(item.id)) out.push(item);
   }
-  return out;
+  /* v38.12 — 같은 id 가 두 번 쌓이지 않게 한 번 더 막는다(옛 데이터·경합으로 생긴 중복 방지). */
+  const seen = new Set();
+  return out.filter((item) => {
+    if (!item || seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
 }
 
 function mergeMapOfLists(baseMap, mineMap, latestMap, mergeItem) {
@@ -1557,6 +1569,15 @@ function mergeSite(base, mine, latest) {
     changes: (b, m, l) => mergeList(b, m, l),
     asRequests: (b, m, l) => mergeList(b, m, l),
     payments: (b, m, l) => mergePlain(b, m, l),
+    /* v38.12 — 제안서는 통째로 갈아 끼우지 않고 칸(공간·슬롯) 단위로 합친다.
+       두 기기에서 다른 방의 마감재를 골라도 서로의 선택이 지워지지 않는다. */
+    proposal: (b, m, l) => mergePlain(b, m, l, {
+      images: (ib, im, il) => mergePlain(ib, im, il),
+      slots: (sb, sm, sl) => mergePlain(sb, sm, sl),
+      layout: (lb, lm, ll) => mergePlain(lb, lm, ll),
+      extras: (xb, xm, xl) => mergePlain(xb, xm, xl),
+      grout: (gb, gm, gl) => mergePlain(gb, gm, gl)
+    }),
     finance: (b, m, l) => mergePlain(b, m, l, {
       expenses: (eb, em, el) => mergeList(eb, em, el)
     })
@@ -1686,6 +1707,20 @@ function fileIds(doc) {
     /* 지출 영수증 사진. */
     for (const e of (s.finance && s.finance.expenses) || []) {
       for (const id of e.receipts || []) photos.add(id);
+    }
+    /* v38.12 — 제안서 대표 이미지·슬롯 이미지는 같은 사진 저장소의 id 다.
+       공정에서 사진을 지웠다고 그 파일까지 지우면 제안서 칸이 빈 채로 깨진다 — 참조가 있는 한 남긴다. */
+    const prop = (s.proposal && typeof s.proposal === 'object') ? s.proposal : null;
+    if (prop) {
+      for (const key of Object.keys(prop.images || {})) {
+        const id = cleanPhotoId(prop.images[key]);
+        if (id) photos.add(id);
+      }
+      for (const key of Object.keys(prop.slots || {})) {
+        const slot = prop.slots[key];
+        const id = slot && typeof slot === 'object' ? cleanPhotoId(slot.image) : '';
+        if (id) photos.add(id);
+      }
     }
     /* 고객 손가락 서명 이미지. */
     for (const c of s.changes || []) if (c.sig) signatures.add(c.sig);

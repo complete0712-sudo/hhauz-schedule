@@ -1080,6 +1080,14 @@
   .photo-del{position:absolute;top:3px;right:3px;width:22px;height:22px;padding:0;border-radius:50%;border:0;background:rgba(20,18,15,.72);color:#fff;font-size:14px;line-height:1;display:grid;place-items:center}
   .photos-label{display:flex;align-items:center;gap:6px;margin-top:12px;margin-bottom:6px;font-size:11.5px;font-weight:750;color:var(--sub)}
   .photos-label em{font-style:normal;font-weight:600;color:var(--faint)}
+  /* v38.12 — 올리다 만 사진·저장 대기 사진을 숨기지 않고 이 자리에서 다시 시도한다 */
+  .photo-note{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;
+    margin-top:9px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--bg);min-width:0}
+  .photo-note b{grid-column:1;font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+  .photo-note span{grid-column:1;font-size:11px;font-weight:600;line-height:1.35;color:var(--faint)}
+  .photo-note .btn{grid-column:2;grid-row:1 / span 2}
+  .photo-note.err{border-color:rgba(178,84,63,.34);background:rgba(178,84,63,.05)}
+  .photo-note.err b{color:#9C4A36}
 
   /* ---------- 손익정산 탭 (관리자 전용) ---------- */
   .modetabs{display:flex;gap:5px;margin:0 0 10px;padding:4px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line)}
@@ -1701,13 +1709,19 @@
   .ag-l2 a{color:var(--bronze-ink);font-weight:750;text-decoration:none;white-space:nowrap}
   .ag-row > .badge{flex:0 0 auto}
   .cal{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:11px 11px 12px;min-width:0}
-  .cal-head{display:flex;align-items:center;gap:5px;margin-bottom:9px}
+  /* v38.12 — 390px 좁은 폭에서 `확대 · 인쇄 · PDF 저장`이 두 줄로 찌그러지지 않게 줄바꿈을 허용하고,
+     달력 머리의 글자·버튼은 낱말 중간에서 끊지 않는다(버튼이 두 줄이 되면 줄 높이가 어긋난다). */
+  .cal-head{display:flex;align-items:center;flex-wrap:wrap;gap:5px;row-gap:6px;margin-bottom:9px}
+  .cal-head .cal-nav,.cal-head .cal-title,.cal-head .cal-today,.cal-head .cal-seg,.cal-head .cal-seg button,
+  .cal-head .cal-zoom,.cal-head .cal-print,.cal-head .cal-pdf{white-space:nowrap}
   .cal-nav{width:31px;height:31px;padding:0;border-radius:9px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:15px;font-weight:800;line-height:1;flex:0 0 auto}
   .cal-title{font-size:14px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .cal-today{height:29px;padding:0 11px;border-radius:999px;border:1px solid var(--line-strong);background:var(--bg);font-size:11.5px;font-weight:750;flex:0 0 auto}
-  .cal-print,.cal-pdf{height:29px;padding:0 10px;border-radius:999px;border:1px solid var(--line-strong);
+  /* v38.12 — `확대`만 브라우저 기본 버튼 모양이라 인쇄·PDF 와 줄이 어긋났다. 세 버튼을 같은 알약으로 맞춘다. */
+  .cal-print,.cal-pdf,.cal-zoom{height:29px;padding:0 10px;border-radius:999px;border:1px solid var(--line-strong);
     background:var(--bg);font-size:11px;font-weight:800;color:var(--ink);flex:0 0 auto;letter-spacing:-.02em}
-  .cal-print:active,.cal-pdf:active{background:#EAEDF1}
+  .cal-print:active,.cal-pdf:active,.cal-zoom:active{background:#EAEDF1}
+  .cal-zoom.on{background:var(--bg-2);border-color:var(--ink)}
   .cal-seg{display:inline-flex;background:var(--bg-2);border-radius:999px;padding:2px;margin-left:auto;flex:0 0 auto}
   .cal-seg button{border:0;background:transparent;height:25px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:750;color:var(--sub)}
   .cal-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.10)}
@@ -3726,6 +3740,7 @@
   var WORKER_HIDDEN_KEY = 'hhauz:worker-hidden';
   var VENDOR_CACHE_KEY = 'hhauz:worker-vendors';
   var SITE_TOKENS_KEY = 'hhauz:site-tokens';
+  var SYNC_KEY = 'hhauz:sync';
   var SITE_PINS_KEY = 'hhauz:site-pins';
   var SS_SITE = 'ui:currentSite';
   var SS_FILTER = 'ui:filter';
@@ -3772,6 +3787,11 @@
     loaded: false, failed: false, failMessage: '',
     token: null, canEdit: false, pinIsDefault: false, pinConfigured: true,
     saving: 0, updatedAt: null,
+    /* v38.12 — 서버가 지금 몇 번째 리비전인지. 이보다 옛 응답은 화면에 반영하지 않는다
+       (저장 직후 도착한 옛 조회 응답이 방금 지운 사진·공정을 되살리는 일을 막는다). */
+    rev: 0,
+    /* v38.12 — 사진은 올라갔는데 공정에 붙이는 저장이 실패한 경우(연결 대기)·실패한 파일(다시 올리기). */
+    photoPending: null, photoRetry: null,
     loginOpen: false, loginError: '', loginBusy: false, addrTarget: null, pcView: null,
     wantLogin: false, photoTaskId: null, photoBusy: false,
     payEditing: false, paySaving: false, payQueued: false, cf: null, cfRecent: null, aiKey: null, workerHidden: null, vendors: null, psSiteId: null, psText: '', psWorkers: null, psChecked: null, taskCols: null,
@@ -4762,10 +4782,10 @@
   }
   function setSpaceImage(spaceKey, img){
     var site = currentSite();
-    if (!site) return;
+    if (!site) return null;
     var p = proposalOf(site);
     if (img) p.images[spaceKey] = img; else delete p.images[spaceKey];
-    saveProposal(p, img ? '대표 이미지를 넣었어요' : '대표 이미지를 지웠어요');
+    return saveProposal(p, img ? '대표 이미지를 넣었어요' : '대표 이미지를 지웠어요');
   }
 
   /* ---------- v38.9 구역별 수기 항목 ----------
@@ -6052,15 +6072,20 @@
     if (!spaceKey || !files.length) return;
     if (state.propImgBusy) return;
     state.propImgBusy = true;
+    var uploadedId = '';
     try {
       toast('이미지를 올리는 중…', null, 20000);
       var dataUrl = await compressImage(files[0], 1600, 0.82);
       var res = await apiPost({ action: 'upload', data: dataUrl }, '/api/photo');
       if (res && res.id){
-        setSpaceImage(spaceKey, res.id);
-        toast('대표 이미지를 넣었어요');
+        uploadedId = res.id;
+        var saved = await setSpaceImage(spaceKey, res.id);
+        /* v38.12 — 사진은 올라갔는데 저장이 실패했으면 방금 올린 파일을 지운다(빈 유령 파일을 남기지 않게). */
+        if (!saved){ try { await apiDelete('/api/photo?id=' + encodeURIComponent(uploadedId)); } catch(e){} }
+        else toast('대표 이미지를 넣었어요');
       }
     } catch(err){
+      if (uploadedId){ try { await apiDelete('/api/photo?id=' + encodeURIComponent(uploadedId)); } catch(e){} }
       toast(err.message || '이미지를 넣지 못했어요', null, 4200);
     }
     state.propImgBusy = false;
@@ -6238,16 +6263,86 @@
     return e;
   }
 
+  /* ------------------------------------------------------------------
+     v38.12 — 저장·불러오기 안정화
+      ① 모든 요청에 응답 제한 시간(20초)을 둔다. 회선이 끊긴 채로 두면 `저장 중`에서 영영 멈춘다.
+      ② 불러오기는 일시 오류(연결 실패·시간 늦음·5xx)에 3번까지 조용히 다시 보낸다.
+      ③ 저장은 결과가 같은 동작(같은 내용을 다시 보내도 상태가 같아지는 것)만 2번까지 다시 보낸다.
+         현장 생성·사진 업로드처럼 다시 보내면 하나 더 생기는 동작은 다시 보내지 않는다.
+      ④ 화면에서 나가는 쓰기 요청은 한 줄로 세워 하나씩 보낸다. 연속 클릭·0.7초 자동저장·
+         사진 여러 장 첨부가 겹쳐도, 늦게 도착한 옛 요청이 새 저장을 되돌리지 않는다.
+     ------------------------------------------------------------------ */
+  var API_TIMEOUT_MS = 20000;
+  /* 다시 보내도 결과가 같은 동작만. (현장 생성·사진 업로드·추가공사 등록처럼 보낼 때마다 하나 더 생기는 것은 넣지 않는다.
+     삭제는 성공 뒤 응답이 유실되면 두 번째 요청이 404 가 되어 오해를 준다 — 자동 재시도 대신 `다시 시도` 버튼으로 둔다) */
+  var RETRY_POST = {
+    'session': 1, 'save-tasks': 1, 'toggle-task': 1, 'update-site': 1, 'reorder-sites': 1,
+    'save-proposal': 1, 'save-payments': 1, 'save-workorders': 1, 'save-contracts': 1,
+    'save-budget': 1, 'set-contract-total': 1,
+    'add-photo-tag': 1, 'delete-photo-tag': 1, 'set-tag-status': 1,
+    'add-photo-annotations': 1, 'delete-photo-annotation': 1, 'clear-customer-annotations': 1,
+    'move-photo-annotation': 1, 'update-photo-annotation': 1,
+    'update-as-request': 1
+  };
+
+  function sleepMs(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function isRetriableError(err){ return !!err && (err.code === 'network' || err.code === 'timeout'); }
+
+  async function fetchJson(url, opts, ms){
+    var o = {};
+    for (var k in opts){ if (has(opts, k)) o[k] = opts[k]; }
+    var ctl = null, timer = null;
+    if (typeof AbortController === 'function'){
+      ctl = new AbortController();
+      o.signal = ctl.signal;
+      timer = setTimeout(function(){ try { ctl.abort(); } catch(e){} }, ms || API_TIMEOUT_MS);
+    }
+    try {
+      var res = await fetch(url, o);
+      var body = null;
+      try { body = await res.json(); } catch(e){ body = null; }
+      return { res: res, body: body };
+    } catch(err){
+      var aborted = !!(ctl && ctl.signal && ctl.signal.aborted);
+      throw apiError(aborted ? '서버 응답이 늦어 요청을 멈췄어요' : '서버에 연결하지 못했어요', aborted ? 'timeout' : 'network');
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  /* 불러오기 — 일시 오류는 0.5초·1초 쉬었다 다시(최대 3번).
+     401·403·404 처럼 다시 보내도 답이 같은 응답은 그대로 올린다. */
+  async function fetchGet(url, headers, softError){
+    var last = null;
+    for (var attempt = 0; attempt < 3; attempt++){
+      if (attempt) await sleepMs(500 * attempt);
+      try {
+        var got = await fetchJson(url, { method: 'GET', headers: headers, cache: 'no-store' });
+        if (got.res.status >= 500 && attempt < 2){ last = apiError(softError, 'failed'); continue; }
+        return got;
+      } catch(err){
+        last = err;
+        if (!isRetriableError(err) || attempt === 2) throw err;
+      }
+    }
+    throw last || apiError(softError, 'failed');
+  }
+
+  /* 쓰기 요청 한 줄 세우기 — 앞 요청이 끝나야 다음 요청이 나간다. */
+  var sendChain = Promise.resolve();
+  function queueSend(run){
+    var next = sendChain.then(function(){ return run(); }, function(){ return run(); });
+    sendChain = next.then(function(){}, function(){});
+    return next;
+  }
+
   async function apiGet(){
-    var res;
     var headers = { 'Accept': 'application/json' };
     if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
     var st = readSiteTokens();
     if (st && Object.keys(st).length) headers['X-Site-Tokens'] = JSON.stringify(st);
-    try { res = await fetch(API, { method: 'GET', headers: headers, cache: 'no-store' }); }
-    catch(err){ throw apiError('서버에 연결하지 못했어요', 'network'); }
-    var body = null;
-    try { body = await res.json(); } catch(err){ body = null; }
+    var got = await fetchGet(API, headers, '현장 정보를 불러오지 못했어요');
+    var res = got.res, body = got.body;
     if (!res.ok || !body || body.ok !== true) {
       throw apiError((body && body.error) || '현장 정보를 불러오지 못했어요', res.status === 401 ? 'unauthorized' : 'failed');
     }
@@ -6255,12 +6350,9 @@
   }
 
   async function apiGetPartner(){
-    var res;
     var url = API + '?partner=1&site=' + encodeURIComponent(PARTNER.site) + '&k=' + encodeURIComponent(PARTNER.key);
-    try { res = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' }, cache: 'no-store' }); }
-    catch(err){ throw apiError('서버에 연결하지 못했어요', 'network'); }
-    var body = null;
-    try { body = await res.json(); } catch(err){ body = null; }
+    var got = await fetchGet(url, { 'Accept': 'application/json' }, '현장 정보를 불러오지 못했어요');
+    var res = got.res, body = got.body;
     if (res.status === 403) throw apiError((body && body.error) || '링크가 올바르지 않습니다.', 'forbidden');
     if (!res.ok || !body || body.ok !== true) {
       throw apiError((body && body.error) || '현장 정보를 불러오지 못했어요', res.status === 401 ? 'unauthorized' : 'failed');
@@ -6277,15 +6369,11 @@
 
   /* 고객 전용 링크(?c=) — 그 현장 하나만 받는다. */
   async function apiGetClient(){
-    var res;
     var headers = { 'Accept': 'application/json' };
     var st = readSiteTokens();
     if (st && Object.keys(st).length) headers['X-Site-Tokens'] = JSON.stringify(st);
-    try {
-      res = await fetch(API + '?c=' + encodeURIComponent(CLIENT_KEY), { method: 'GET', headers: headers, cache: 'no-store' });
-    } catch(err){ throw apiError('서버에 연결하지 못했어요', 'network'); }
-    var body = null;
-    try { body = await res.json(); } catch(err){ body = null; }
+    var got = await fetchGet(API + '?c=' + encodeURIComponent(CLIENT_KEY), headers, '현장 정보를 불러오지 못했어요');
+    var res = got.res, body = got.body;
     if (res.status === 404) throw apiError((body && body.error) || '링크가 올바르지 않습니다.', 'forbidden');
     if (!res.ok || !body || body.ok !== true) throw apiError((body && body.error) || '현장 정보를 불러오지 못했어요', 'failed');
     return body;
@@ -6300,8 +6388,13 @@
     return headers;
   }
 
-  async function apiPost(payload, url, retried){
-    var res;
+  /* 쓰기 요청 — 큐에 세워 순서대로 보낸다. 같은 동작은 일시 오류에 한 번 더 보낸다.
+     (409 는 아래 sendPost 안에서 최신 상태를 받아 한 번만 다시 보낸다 — 큐 안에서 다시 큐를 부르면 서로 기다린다) */
+  function apiPost(payload, url, retried){
+    return queueSend(function(){ return sendPost(payload, url, retried); });
+  }
+
+  async function sendPost(payload, url, retried){
     var headers = addPartnerHeaders({ 'Content-Type': 'application/json' });
     if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
     /* 관리자 토큰은 헤더로 보내지만, 서버의 일부 액션이 body.token 만 보는 경우가 있어 함께 실어 둔다.
@@ -6312,22 +6405,26 @@
     }
     var st = readSiteTokens();
     if (st && Object.keys(st).length) headers['X-Site-Tokens'] = JSON.stringify(st);
-    try {
-      res = await fetch(url || API, {
-        method: 'POST',
-        headers: headers,
-        body: JSON.stringify(sendBody)
-      });
-    } catch(err){ throw apiError('서버에 연결하지 못했어요', 'network'); }
-    var body = null;
-    try { body = await res.json(); } catch(err){ body = null; }
+    var action = (sendBody && typeof sendBody.action === 'string') ? sendBody.action : '';
+    var tries = ((!url || url === API) && RETRY_POST[action]) ? 2 : 1;
+    var got = null, lastErr = null;
+    for (var attempt = 0; attempt < tries; attempt++){
+      if (attempt) await sleepMs(600);
+      try { got = await fetchJson(url || API, { method: 'POST', headers: headers, body: JSON.stringify(sendBody) }); break; }
+      catch(err){
+        lastErr = err;
+        if (!isRetriableError(err) || attempt === tries - 1) throw err;
+      }
+    }
+    if (!got) throw lastErr || apiError('저장하지 못했어요');
+    var res = got.res, body = got.body;
     if (res.status === 401) throw apiError((body && body.error) || '비밀번호가 맞지 않습니다.', 'unauthorized');
     if (res.status === 429) throw apiError((body && body.error) || '시도가 너무 많습니다.', 'locked');
     /* 다른 관리자가 같은 순간에 먼저 저장함(409) — 최신 상태를 받아 한 번만 다시 보낸다. */
     if (res.status === 409){
       if (!retried){
-        try { applyServerState(await fetchState()); render(); } catch(e){}
-        return apiPost(payload, url, true);
+        try { if (applyServerState(await fetchState())) render(); } catch(e){}
+        return sendPost(payload, url, true);
       }
       throw apiError((body && body.error) || '다른 곳에서 먼저 저장했습니다. 새로고침 후 다시 시도해 주세요.', 'conflict');
     }
@@ -6341,11 +6438,18 @@
   async function apiDelete(url){
     var headers = {};
     if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
-    var res;
-    try { res = await fetch(url, { method: 'DELETE', headers: headers }); }
-    catch(err){ throw apiError('서버에 연결하지 못했어요', 'network'); }
-    var body = null;
-    try { body = await res.json(); } catch(err){ body = null; }
+    /* 지우기는 다시 보내도 결과가 같다 — 연결이 끊겼으면 한 번 더 보낸다. */
+    var got = null, lastErr = null;
+    for (var attempt = 0; attempt < 2; attempt++){
+      if (attempt) await sleepMs(500);
+      try { got = await fetchJson(url, { method: 'DELETE', headers: headers }); break; }
+      catch(err){
+        lastErr = err;
+        if (!isRetriableError(err)) throw err;
+      }
+    }
+    if (!got) throw lastErr || apiError('삭제하지 못했어요');
+    var res = got.res, body = got.body;
     if (!res.ok || !body || body.ok !== true) {
       throw apiError((body && body.error) || '삭제하지 못했어요', res.status === 401 ? 'unauthorized' : 'failed');
     }
@@ -6376,7 +6480,14 @@
   }
 
   /* ================= state sync ================= */
-  function applyServerState(body){
+  /* 서버 응답을 화면 상태로 옮긴다.
+     v38.12 — 응답의 rev 가 지금 화면보다 옛것이면 반영하지 않는다(return false).
+     느린 조회 응답이 저장 뒤에 도착해 방금 지운 사진·공정을 되살리는 일을 막는다. */
+  function applyServerState(body, opts){
+    if (!body || typeof body !== 'object') return false;
+    var incomingRev = Number(body.rev) || 0;
+    if (!(opts && opts.force) && state.rev && incomingRev && incomingRev < state.rev) return false;
+    var prevRev = Number(state.rev) || 0;
     var map = {};
     var sites = [];
     var list = Array.isArray(body.sites) ? body.sites : [];
@@ -6411,6 +6522,7 @@
     state.sites = sites;
     state.tasks = map;
     state.updatedAt = body.updatedAt || nowIso();
+    if (incomingRev) state.rev = incomingRev;
     /* 관리자 응답에 실려 오는 저장소 사용량(250MB 무료 한도) */
     if (body.storage && typeof body.storage === 'object' && body.storage.limit > 0){
       state.storage = {
@@ -6427,6 +6539,12 @@
     state.loaded = true;
     state.failed = false;
     state.failMessage = '';
+    /* v38.12 — 같은 기기의 다른 창(관리자·고객·시공자 화면)에 '바뀌었다'를 알린다.
+       그 창은 받은 즉시 새 rev 를 불러와 맞춘다 — 20초 주기를 기다리지 않는다. */
+    if (incomingRev && incomingRev > prevRev){
+      try { localStorage.setItem(SYNC_KEY, incomingRev + ':' + Date.now()); } catch(e){}
+    }
+    return true;
   }
 
   async function loadInitial(){
@@ -6458,6 +6576,8 @@
       /* 앱이 다시 열렸다면 작성 중이던 폼을 같은 자리로 되살린다. */
       restoreDraftOnLoad();
       draftBooted = true;
+      /* v38.12 — 지난번에 올렸지만 공정에 붙이지 못한 사진이 있으면 조용히 이어 붙인다. */
+      if (state.canEdit) setTimeout(function(){ resumePendingPhotos(); }, 900);
       if (ADMIN_ENTRY && state.wantLogin && !state.canEdit) {
         state.wantLogin = false;
         openLogin();
@@ -6495,7 +6615,15 @@
             resolve(false);
             return;
           }
-          applyServerState(body);
+          /* v38.12 — 서버 rev 가 그대로면(바뀐 게 없으면) 화면을 다시 그리지 않는다.
+             20초마다 통째로 다시 그리면 사진·글이 깜박이고, 느린 옛 응답은 지운 것을 되살린다. */
+          var incomingRev = Number(body.rev) || 0;
+          if (!force && state.loaded && incomingRev && incomingRev === Number(state.rev)){
+            if (manual) toast('최신 상태에요');
+            resolve(true);
+            return;
+          }
+          if (!applyServerState(body)){ resolve(false); return; }
           if (state.token && !state.canEdit) { state.canEdit = true; }
           render();
           if (manual) toast('최신 상태로 새로고침했어요');
@@ -6518,7 +6646,7 @@
     state.pendingServerState = null;
     state.pendingRefresh = false;
     if (body){
-      applyServerState(body);
+      if (!applyServerState(body)){ state.pendingRefresh = false; return false; }
       if (state.token && !state.canEdit) state.canEdit = true;
       render();
       return true;
@@ -10988,7 +11116,12 @@
       render();
       toast(state.canEdit ? '하자·AS를 등록했어요 · 아래에서 상태를 관리하세요' : 'AS 접수됐어요 · 처리 상태는 여기에서 확인하실 수 있어요');
     } catch(err){
-      toast(err.message || 'AS를 접수하지 못했어요', 'err', 4200);
+      /* 접수 자체가 실패하면 방금 올린 사진은 붙을 곳이 없다 — 저장소에 남기지 않고 지운다.
+         (고른 사진은 그대로 남아 있어 다시 누르면 새로 올린다) */
+      for (var d = 0; d < ids.length; d++){
+        try { await apiDelete('/api/photo?id=' + encodeURIComponent(ids[d])); } catch(e){}
+      }
+      toast((err.message || 'AS를 접수하지 못했어요') + (isRetriableError(err) ? ' · 다시 눌러 주세요' : ''), 'err', 4200);
     } finally {
       state.asBusy = false;
       if (btn){ btn.disabled = false; btn.textContent = state.canEdit ? '하자 등록하기' : 'AS 접수하기'; }
@@ -11047,6 +11180,10 @@
       render();
       toast('하자 접수 내용을 수정했어요 · 고객·시공자 화면에도 반영됩니다');
     } catch(err){
+      /* 수정이 실패하면 이번에 올린 사진만 지운다 — 기존 사진(kept)은 건드리지 않는다. */
+      for (var d = 0; d < ids.length; d++){
+        try { await apiDelete('/api/photo?id=' + encodeURIComponent(ids[d])); } catch(e){}
+      }
       toast(err.message || '하자 접수 내용을 수정하지 못했어요', 'err', 4200);
     } finally {
       state.asBusy = false;
@@ -12552,41 +12689,161 @@
     if (room <= 0){ toast('사진은 공정당 20장까지예요'); return; }
     var pickedList = files.slice(0, room);
     if (files.length > room) toast('20장까지만 저장돼요. 앞의 ' + room + '장만 올렸어요');
+    uploadTaskPhotos(taskId, pickedList);
+  }
 
+  /* ------------------------------------------------------------------
+     v38.12 — 마감사진 올리기
+      ① 한 장씩 압축→업로드하고 성공한 것부터 모아 한 번에 공정에 붙인다(왕복·rev 증가·고객 알림을 아낀다).
+      ② 중간에 실패하면 성공한 사진은 그대로 살리고, 실패한 파일은 기억해 두었다가 `다시 시도`로 이어 올린다.
+         (조용히 사라지거나 `올리는 중`에서 멈추지 않는다)
+      ③ 사진은 올라갔는데 공정에 붙이는 저장이 실패하면 그 id 를 이 기기에 남겨 두고, 화면에 `저장 대기` 로 띄운다.
+         다음 저장이나 새로고침 뒤에 자동으로 한 번 더 붙인다.
+     ------------------------------------------------------------------ */
+  var PHOTO_PENDING_KEY = 'hhauz:photo-pending';
+  function readPhotoPending(){
+    try {
+      var v = JSON.parse(localStorage.getItem(PHOTO_PENDING_KEY) || '{}');
+      return (v && typeof v === 'object') ? v : {};
+    } catch(e){ return {}; }
+  }
+  function writePhotoPending(map){
+    state.photoPending = map;
+    try { localStorage.setItem(PHOTO_PENDING_KEY, JSON.stringify(map)); } catch(e){}
+  }
+  function pendingFor(siteId, taskId){
+    var map = readPhotoPending();
+    var key = siteId + ':' + taskId;
+    var item = map[key];
+    return (item && Array.isArray(item.photoIds) && item.photoIds.length) ? item : null;
+  }
+  function queuePendingPhotos(siteId, taskId, ids){
+    if (!siteId || !taskId || !ids || !ids.length) return;
+    var map = readPhotoPending();
+    var key = siteId + ':' + taskId;
+    var cur = (map[key] && Array.isArray(map[key].photoIds)) ? map[key].photoIds : [];
+    map[key] = { siteId: siteId, taskId: taskId, photoIds: cur.concat(ids).filter(function(v, i, a){ return a.indexOf(v) === i; }).slice(0, 20), at: nowIso() };
+    writePhotoPending(map);
+  }
+  function clearPendingPhotos(siteId, taskId, ids){
+    var map = readPhotoPending();
+    var key = siteId + ':' + taskId;
+    if (!map[key]) return;
+    if (Array.isArray(ids) && ids.length){
+      var rest = (map[key].photoIds || []).filter(function(id){ return ids.indexOf(id) < 0; });
+      if (rest.length) map[key] = Object.assign({}, map[key], { photoIds: rest });
+      else delete map[key];
+    } else delete map[key];
+    writePhotoPending(map);
+  }
+
+  async function uploadTaskPhotos(taskId, files){
+    var site = currentSite();
+    if (!site || !state.canEdit || !taskId || state.photoBusy || !files || !files.length) return;
+    var added = [];
+    var failedFiles = [];
+    var lastErr = null;
     state.photoBusy = true;
     state.saving++;
     renderSync();
-    var added = [];
-    var failed = 0;
     try {
-      for (var k = 0; k < pickedList.length; k++){
-        toast('마감사진 올리는 중… ' + (k + 1) + '/' + pickedList.length, null, 20000);
-        var dataUrl = await compressImage(pickedList[k]);
-        var res = await apiPost({ action: 'upload', data: dataUrl }, '/api/photo');
-        if (res && res.id) added.push(res.id);
+      for (var k = 0; k < files.length; k++){
+        toast('마감사진 올리는 중… ' + (k + 1) + '/' + files.length, null, 20000);
+        try {
+          var dataUrl = await compressImage(files[k]);
+          var res = await apiPost({ action: 'upload', data: dataUrl }, '/api/photo');
+          if (!res || !res.id) throw apiError('사진을 저장하지 못했어요');
+          added.push(res.id);
+        } catch(err){
+          lastErr = err;
+          for (var r = k; r < files.length; r++) failedFiles.push(files[r]);
+          break;
+        }
       }
-    } catch(err){
-      failed = pickedList.length - added.length;
-      toast(err.message || '사진을 올리지 못했어요', null, 4200);
+    } finally {
+      state.saving--;
+      state.photoBusy = false;
     }
-    state.saving--;
-    state.photoBusy = false;
+    state.photoRetry = failedFiles.length ? { taskId: taskId, files: failedFiles } : null;
 
+    var siteId = site.id;
     if (added.length){
-      var fresh = currentSite();
-      var tasks = fresh ? loadTasks(fresh.id).slice() : [];
-      var j = findTask(tasks, taskId);
-      if (j >= 0){
-        var merged = (tasks[j].photos || []).concat(added).slice(0, 20);
-        tasks[j] = Object.assign({}, tasks[j], { photos: merged });
-        await mutate({ action: 'save-tasks', siteId: fresh.id, tasks: tasks }, null);
-        if (state.photoTask === taskId){ renderPhotoBody(); render(); }
-        else { state.editingTask = taskId; render(); }
-        toast(added.length + '장 첨부했어요' + (failed ? ' · ' + failed + '장 실패' : ''));
-        return;
-      }
+      var linked = await linkTaskPhotos(siteId, taskId, added);
+      if (!linked) queuePendingPhotos(siteId, taskId, added);
     }
+    if (state.photoTask === taskId) renderPhotoBody();
+    else if (added.length) state.editingTask = taskId;
     render();
+
+    if (failedFiles.length){
+      toast((lastErr && lastErr.message ? lastErr.message : '사진을 올리지 못했어요') + ' · ' + failedFiles.length + '장 남았어요',
+        { label: '다시 시도', fn: function(){ retryTaskPhotoUpload(taskId); } }, 6000);
+      return;
+    }
+    toast(added.length + '장 첨부했어요' + (pendingFor(siteId, taskId) ? ' · 저장이 늦어지면 자동으로 다시 붙여요' : ''));
+  }
+
+  /* 사진 id 들을 공정에 붙이고, 서버 응답에 그대로 들어왔는지 확인한다. */
+  async function linkTaskPhotos(siteId, taskId, ids){
+    var tasks = loadTasks(siteId).slice();
+    var j = findTask(tasks, taskId);
+    if (j < 0) return false;
+    var have = Array.isArray(tasks[j].photos) ? tasks[j].photos.slice() : [];
+    var pushed = [];
+    for (var i = 0; i < ids.length; i++){
+      if (have.indexOf(ids[i]) >= 0) pushed.push(ids[i]);
+      else if (have.length < 20){ have.push(ids[i]); pushed.push(ids[i]); }
+    }
+    /* 20장을 넘어 붙일 수 없는 몇 장은 대기열에서 빼 둔다(영원히 다시 시도하지 않게). */
+    var overflow = ids.filter(function(id){ return pushed.indexOf(id) < 0; });
+    if (!pushed.length){ clearPendingPhotos(siteId, taskId, overflow); return true; }
+    tasks[j] = Object.assign({}, tasks[j], { photos: have });
+    var body = await mutate({ action: 'save-tasks', siteId: siteId, tasks: tasks }, null);
+    if (!body) return false;
+    var now = loadTasks(siteId);
+    var at = findTask(now, taskId);
+    var saved = at >= 0 && Array.isArray(now[at].photos) ? now[at].photos : [];
+    clearPendingPhotos(siteId, taskId, overflow);
+    for (var q = 0; q < pushed.length; q++) if (saved.indexOf(pushed[q]) < 0) return false;
+    clearPendingPhotos(siteId, taskId, pushed);
+    return true;
+  }
+
+  function retryTaskPhotoUpload(taskId){
+    var r = state.photoRetry;
+    if (!r || r.taskId !== taskId || !r.files.length) return;
+    var files = r.files.slice();
+    state.photoRetry = null;
+    uploadTaskPhotos(taskId, files);
+  }
+
+  /* 사진은 올라갔는데 공정에 못 붙은 것 — 화면의 `다시 붙이기` 와 새로고침 뒤 자동 시도가 같은 곳을 쓴다. */
+  async function retryPendingPhotos(siteId, taskId){
+    var item = pendingFor(siteId, taskId);
+    if (!item || state.saving > 0) return false;
+    toast('사진 ' + item.photoIds.length + '장을 다시 붙이는 중…', null, 8000);
+    var ok = await linkTaskPhotos(siteId, taskId, item.photoIds);
+    if (ok) toast('사진 ' + item.photoIds.length + '장을 저장했어요');
+    if (state.photoTask === taskId) renderPhotoBody();
+    render();
+    return ok;
+  }
+
+  /* 새로고침·앱 재실행 뒤 — 서버에 붙지 못한 사진이 남아 있으면 한 번만 조용히 이어 붙인다. */
+  async function resumePendingPhotos(){
+    if (!state.canEdit) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    var map = readPhotoPending();
+    var todo = [];
+    for (var key in map){
+      if (!has(map, key)) continue;
+      var item = map[key];
+      if (!item || !item.siteId || !item.taskId || !Array.isArray(item.photoIds) || !item.photoIds.length){ delete map[key]; continue; }
+      if (findTask(loadTasks(item.siteId), item.taskId) < 0){ delete map[key]; continue; }
+      todo.push(item);
+    }
+    writePhotoPending(map);
+    for (var i = 0; i < todo.length; i++) await retryPendingPhotos(todo[i].siteId, todo[i].taskId);
   }
 
   /* ================= 시공자(반장님) 쓰기 =================
@@ -12625,24 +12882,30 @@
     render();
     var added = 0;
     var failed = 0;
-    try {
-      for (var k = 0; k < use.length; k++){
-        toast('마감사진 올리는 중… ' + (k + 1) + '/' + use.length, null, 20000);
+    var lastErr = null;
+    for (var k = 0; k < use.length; k++){
+      toast('마감사진 올리는 중… ' + (k + 1) + '/' + use.length, null, 20000);
+      try {
         var dataUrl = await compressImage(use[k]);
         var up = await apiPost({ action: 'upload', data: dataUrl }, '/api/photo');
         if (!up || !up.id) throw apiError('사진을 올리지 못했어요');
+        /* 한 장씩 바로 그 공정에 붙인다 — 중간에 끊겨도 앞의 사진은 이미 저장돼 있다. */
         var body = await apiPost({ action: 'partner-add-task-photo', siteId: site.id, taskId: taskId, photoId: up.id });
         if (body && body.sites) applyServerState(body);
         added++;
+      } catch(err){
+        lastErr = err;
+        failed++;
       }
-    } catch(err){
-      failed = use.length - added;
-      toast(err.message || '사진을 올리지 못했어요', null, 4200);
     }
     state.saving--;
     state.photoBusy = false;
     render();
-    if (added) toast(added + '장 마감사진을 올렸어요' + (failed ? ' · ' + failed + '장 실패' : ''));
+    if (added || failed){
+      toast((added ? added + '장 마감사진을 올렸어요' : '사진을 올리지 못했어요')
+        + (failed ? ' · ' + failed + '장 실패' + (lastErr && lastErr.message ? ' (' + lastErr.message + ')' : '') : ''),
+        null, failed ? 6000 : 1900);
+    }
   }
 
   async function partnerSetAsStatus(id, status){
@@ -12664,6 +12927,10 @@
     render();
   }
 
+  /* v38.12 — 마감사진 삭제
+     화면(공정.photos)에서 빼는 저장 한 번으로 끝낸다. 파일은 서버가 `참조가 끊긴 사진` 만 골라 함께 지운다
+     (제안서 대표 이미지처럼 다른 곳이 같은 사진 id 를 쓰고 있으면 파일은 남긴다 — 그 화면이 깨지지 않게).
+     예전에는 저장 뒤에 /api/photo DELETE 를 또 불렀는데, 그 요청이 나중에 도착하면 다른 곳이 쓰는 파일까지 지웠다. */
   async function removePhoto(taskId, photoId){
     var site = currentSite();
     if (!site || !state.canEdit || !photoId) return;
@@ -12671,11 +12938,21 @@
     var idx = findTask(tasks, taskId);
     if (idx < 0) return;
     var next = (tasks[idx].photos || []).filter(function(p){ return p !== photoId; });
-    tasks[idx] = Object.assign({}, tasks[idx], { photos: next });
+    var tags = Object.assign({}, tasks[idx].tags || {});
+    delete tags[photoId];
+    tasks[idx] = Object.assign({}, tasks[idx], { photos: next, tags: tags });
 
     var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks }, null);
     if (!body) return;
-    try { await apiDelete('/api/photo?id=' + encodeURIComponent(photoId)); } catch(e){}
+    /* 열려 있던 크게 보기가 지운 사진을 가리키고 있으면 그 자리에서 정리한다. */
+    if (state.lightbox && state.lightbox.taskId === taskId && (state.lightbox.ids || []).indexOf(photoId) >= 0){
+      var ids = state.lightbox.ids.filter(function(x){ return x !== photoId; });
+      if (!ids.length){ closeLightbox(); }
+      else {
+        state.lightbox = Object.assign({}, state.lightbox, { ids: ids, index: Math.min(state.lightbox.index, ids.length - 1) });
+        if (!document.getElementById('lightbox').hidden) showLightbox();
+      }
+    }
     if (state.photoTask === taskId){ renderPhotoBody(); render(); }
     else { state.editingTask = taskId; render(); }
     toast('사진을 삭제했어요');
@@ -13131,8 +13408,23 @@
     if (photos.length < 20){
       cells += '<button type="button" class="photo add" data-act="photo-add" data-id="' + esc(t.id) + '">+ 마감사진<br>첨부</button>';
     }
+    /* v38.12 — 실패·저장 대기를 숨기지 않고 이 자리에서 다시 시도할 수 있게 둔다. */
+    var notes = '';
+    var pending = pendingFor((currentSite() || {}).id, t.id);
+    if (pending){
+      notes += '<div class="photo-note"><b>사진 ' + pending.photoIds.length + '장 저장 대기</b>'
+        + '<span>올라갔지만 공정에 붙이지 못했어요. 연결되면 자동으로 붙고, 지금 눌러도 돼요.</span>'
+        + '<button type="button" class="btn sm" data-act="photo-link-retry" data-id="' + esc(t.id) + '">다시 붙이기</button></div>';
+    }
+    var retry = (state.photoRetry && state.photoRetry.taskId === t.id) ? state.photoRetry : null;
+    if (retry && retry.files && retry.files.length){
+      notes += '<div class="photo-note err"><b>사진 ' + retry.files.length + '장이 올라가지 않았어요</b>'
+        + '<span>기기에 고른 사진이 그대로 남아 있어요. 다시 시도하면 이어서 올립니다.</span>'
+        + '<button type="button" class="btn sm" data-act="photo-upload-retry" data-id="' + esc(t.id) + '">다시 시도</button></div>';
+    }
     return '<div class="photos-label">마감사진 <em>' + photos.length + '/20</em></div>'
       + '<div class="photos">' + cells + '</div>'
+      + notes
       + (photos.length ? '' : '<p class="wos-empty">아직 첨부된 마감사진이 없어요. 공정이 끝난 곳의 사진을 올려 두면 고객·시공자가 바로 확인할 수 있어요.</p>')
       + '<div class="sheet-actions">'
       +   '<button type="button" class="btn ghost" data-act="close-photos">닫기</button>'
@@ -16681,6 +16973,9 @@
         return c;
       }) });
     }
+    /* 저장을 시작하면 미뤄 두었던 옛 화면 상태는 버린다 — 저장 뒤에 옛 목록이 되살아나는 일을 막는다. */
+    state.pendingServerState = null;
+    state.pendingRefresh = false;
     state.saving++;
     renderSync();
     try {
@@ -16700,7 +16995,11 @@
         openLogin();
         return null;
       }
-      toast(err.message || '저장하지 못했어요');
+      /* 회선이 끊겼거나 서버가 늦었을 때 — 같은 내용을 그대로 한 번 더 보낼 수 있게 버튼을 준다. */
+      var retry = (err.code === 'network' || err.code === 'timeout')
+        ? { label: '다시 시도', fn: function(){ mutate(payload, okMsg); } }
+        : null;
+      toast(err.message || '저장하지 못했어요', retry);
       render();
       resync();
       return null;
@@ -19811,6 +20110,12 @@
         else { state.taskMenuDel = id; renderTaskMenu(); }
         break;
       case 'photo-add': pickPhoto(id); break;
+      case 'photo-link-retry': {
+        var ps = currentSite();
+        if (ps) retryPendingPhotos(ps.id, id);
+        break;
+      }
+      case 'photo-upload-retry': retryTaskPhotoUpload(id); break;
       case 'partner-photo-add': partnerPickPhoto(id); break;
       case 'partner-as-status': partnerSetAsStatus(id, el.getAttribute('data-status')); break;
       case 'photo-remove': removePhoto(id, el.getAttribute('data-photo')); break;
@@ -20270,7 +20575,7 @@
     if (photoInput){
       photoInput.addEventListener('change', function(){
         if (PARTNER_MODE) return onPartnerPhotoPicked(photoInput);
-        onPhotoPicked(photoInput);
+        onPhotoPicked(photoInput).catch(function(){ toast('사진을 올리지 못했어요 · 다시 시도해 주세요'); });
       });
     }
 
@@ -20626,6 +20931,8 @@
     window.addEventListener('orientationchange', function(){ setTimeout(syncTabDockTop, 250); });
     window.addEventListener('storage', function(e){
       if (e.key === TOKEN_KEY && state.loaded) refreshNow(false);
+      /* v38.12 — 같은 기기의 다른 창이 저장했다 — 그 창에 맞춰 바로 새로 불러온다. */
+      if (e.key === SYNC_KEY && state.loaded) backgroundRefresh();
     });
 
     try {
