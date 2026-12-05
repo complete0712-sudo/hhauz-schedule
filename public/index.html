@@ -4346,6 +4346,21 @@
     if (p.slots && typeof p.slots === 'object'){
       for (var s in p.slots) if (has(p.slots, s) && p.slots[s] && typeof p.slots[s] === 'object') out.slots[s] = p.slots[s];
     }
+    /* v38.9 — 예전에 거실·안방·작은방에 있던 도배·마루·몰딩·문틀·문짝 선택을 `공통`으로 옮겨 보여 준다.
+       (슬롯 자리가 바뀌었을 뿐 고른 자재는 그대로 — 다음 저장 때 새 자리로 함께 저장된다) */
+    for (var li = 0; li < PROP_SPACES.length; li++){
+      var lsp = PROP_SPACES[li];
+      if (lsp.key === 'common') continue;
+      for (var ck in COMMON_MOVED){
+        if (!has(COMMON_MOVED, ck)) continue;
+        var oldKey = lsp.key + '.' + ck;
+        if (!out.slots[oldKey]) continue;
+        var defined = false;
+        for (var pi = 0; pi < lsp.palette.length; pi++) if (lsp.palette[pi][0] === ck) defined = true;
+        if (defined) continue;
+        if (!out.slots['common.' + ck]) out.slots['common.' + ck] = out.slots[oldKey];
+      }
+    }
     if (Array.isArray(p.grout)) out.grout = p.grout.map(function(g){ return Object.assign({}, g); });
     /* v38.9 — 구역별 수기 항목 { 공간키: [항목…] } */
     if (p.manual && typeof p.manual === 'object'){
@@ -4381,6 +4396,9 @@
       status: 'fixed'
     };
   }
+
+  /* v38.9 — 다른 구역에서 `공통`으로 옮겨 간 슬롯 이름. */
+  var COMMON_MOVED = { wallpaper: 1, flooring: 1, trim: 1, doorframe: 1, doorleaf: 1 };
 
   var propSaveTimer = null;
   function saveProposal(p, okMsg){
