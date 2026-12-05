@@ -57,8 +57,10 @@
  *   PC에서 창(시트)을 가운데 대화상자로, 자재 분류 칩 줄바꿈, 마우스 hover, Ctrl/⌘+S 저장,
  *   사진 칸 content-visibility·lazy/async, 창 크기 변경 시 다시 그리기 1회로 제한, 보조 목록 지연 로딩,
  *   /data 자재 카탈로그 1년 캐시. 데이터·API 그대로. 화면 캐시만 올린다.
+ * v38.16: 달력 확대(전체 화면)·배율(−/+·Ctrl+휠) 제거, 달력 칸에 공정을 바로 표시
+ *   (공정마다 공정명 칩 · 겹친 수만큼 칸이 늘어나고 +N 숨김 없음 · 390px는 3줄까지). 데이터·API 그대로.
  */
-const CACHE = 'hhauz-schedule-v38.15';
+const CACHE = 'hhauz-schedule-v38.16';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

@@ -613,44 +613,24 @@
     body{overflow:visible!important}
     .topbar,.chips-wrap,.optfab,.optfab-scrim,.sidebar,.sitefilter,.modetabs,.syncbar,.notice,.foot,.foot-tools,
     .head-actions,.share-row,.siteinfo .si-copy,.siteinfo .si-copyall,.siteinfo .si-acts,.siteinfo .si-form,.task-acts,
-    .cal-nav,.cal-today,.cal-seg,.cal-zoom,.az-bar,.ag-filters,.dl-head .cnt,.toast,.overlay,
+    .cal-nav,.cal-today,.cal-seg,.cal-tools,.cal-print,.cal-pdf,.ag-filters,.dl-head .cnt,.toast,.overlay,
     .addcard,.icon-btn,.btn,.linkbtn,.jump,.stat .icon{display:none!important}
     .app{display:block!important;min-height:0!important;max-width:none!important;border:0!important}
     .main,.content{display:block!important;max-width:none!important;padding:0!important;margin:0!important}
     html[data-view="mobile"] .app,html[data-view="mobile"] .content{max-width:none!important;width:auto!important;border:0!important}
     .agenda{display:block!important;gap:0!important}
-    .agenda.zoomed{position:static!important;overflow:visible!important;max-width:none!important;width:auto!important;padding:0!important;background:#fff!important}
-    .agenda.zoomed .ag-brief,.agenda.zoomed .daylist{display:none!important}
-    .agenda.zoomed .cal-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important}
     .cal{box-shadow:none!important;border-color:#ddd!important;overflow:visible!important;break-inside:auto!important;page-break-inside:auto!important;margin:0!important;padding:0!important}
     .cal-head{border-bottom:1px solid #ddd;padding-bottom:3px;margin-bottom:4px}
     .cal-title{font-size:12pt!important;font-weight:800!important}
-    .cal-d,.cal-d.zc{min-height:0!important;max-height:none!important;overflow:visible!important;background:#fff!important;border:1px solid #e3e3e3!important;break-inside:avoid!important;page-break-inside:avoid!important;padding:2px 2px 3px!important;gap:1px!important;display:block!important;font-size:8pt!important}
+    .cal-d{min-height:0!important;max-height:none!important;overflow:visible!important;background:#fff!important;border:1px solid #e3e3e3!important;break-inside:avoid!important;page-break-inside:avoid!important;padding:2px 2px 3px!important;gap:1px!important;display:block!important;font-size:8pt!important}
     .cal-d .dn{font-size:9pt!important;font-weight:800!important;line-height:1.1!important}
     .cal-cn{position:static!important;float:right;font-size:7pt!important;font-weight:700!important}
     .cal-hol{display:block!important;font-size:6.5pt!important;line-height:1.15!important;white-space:normal!important}
-    .cal-bars{display:none!important}
-    .cal-labs{display:block!important;margin-top:1px!important}
-    .cal-lanes{display:block!important;margin-top:1px!important}
-    .cal-bar{height:auto!important;line-height:1.25!important;background:none!important;color:#222!important;
-      margin:0 0 1px!important;border-radius:0!important;padding:0!important;font-size:6.8pt!important;font-weight:700!important}
-    .cal-bar b{display:inline!important;color:#222!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
-    .cal-bar::before{content:'· '}
-    .cal-more{color:#666!important}
-    .cal-lab{display:block!important;flex-wrap:nowrap!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:6.8pt!important;line-height:1.25!important;margin-bottom:1px!important}
-    .cal-lab i{display:none!important}
-    .cal-lab .cal-nm,.cal-lab .cal-tk,.cal-lab .cal-memo{display:inline!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:inherit!important;color:#222!important;word-break:break-all!important}
-    .cal-lab .cal-memo{color:#555!important}
-    .cal-lab.more{color:#666!important;padding-left:0!important}
-    .cz-evs{display:block!important;margin-top:1px!important}
-    .zc-ev{display:block!important;padding:1px 2px!important;border-left:1.5px solid #bbb!important;background:#fff!important;margin-bottom:2px!important;break-inside:avoid!important}
-    .zc-ev-h{display:block!important}
-    .zc-site{font-size:6.5pt!important;color:#333!important;white-space:normal!important;overflow:visible!important}
-    .zc-task{display:block!important;font-size:8pt!important;color:#111!important}
-    .zc-memo{display:block!important;font-size:6.8pt!important;color:#444!important;white-space:normal!important;overflow:visible!important;word-break:break-all!important}
-    .zc-meta{display:block!important;font-size:6.3pt!important;color:#555!important;white-space:normal!important}
-    .zc-meta a{color:#333!important;font-weight:700!important}
-    .zc-ev .badge{font-size:6.3pt!important;padding:0 3px!important;border:1px solid #ddd!important;background:#fff!important;color:#333!important}
+    .cal-chips{display:block!important;margin-top:1px!important}
+    .cal-chip{display:block!important;height:auto!important;line-height:1.25!important;background:none!important;box-shadow:none!important;
+      color:#222!important;margin:0 0 1px!important;border-radius:0!important;padding:0!important;font-size:6.8pt!important;font-weight:700!important}
+    .cal-chip b{display:inline!important;color:#222!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:none!important}
+    .cal-chip::before{content:'· '}
     .head,.siteinfo,.daylist,.fincard,.bc,.task,.revbox,.dl-row,.stat{box-shadow:none!important;break-inside:avoid;background:#fff!important}
     /* 전체일정 인쇄 — 고른 현장과 달력만 남기고 브리핑·필터·버튼·선택 날짜 목록은 숨긴다. */
     body.print-agenda .ag-head,
@@ -667,9 +647,9 @@
     /* A4 가로 1페이지 — 달력 행 높이를 --cal-row-h 로 맞춰 5·6주 달력도 페이지를 넘기지 않는다. */
     body.print-agenda .cal-grid{grid-auto-rows:auto!important;page-break-inside:avoid!important;break-inside:avoid!important}
     body.print-agenda .cal-w{height:auto!important;padding:0 0 1mm!important}
-    body.print-agenda .cal-d,body.print-agenda .cal-d.zc{min-height:var(--cal-row-h,25mm)!important;height:var(--cal-row-h,25mm)!important;max-height:var(--cal-row-h,25mm)!important;overflow:hidden!important}
+    body.print-agenda .cal-d{min-height:var(--cal-row-h,22mm)!important;height:auto!important;max-height:none!important;overflow:visible!important}
     body.print-agenda .cal-d .dn{font-size:8.5pt!important}
-    body.print-agenda .cal-lab{font-size:6.4pt!important;line-height:1.18!important;margin-bottom:0!important}
+    body.print-agenda .cal-chip{font-size:6.4pt!important;line-height:1.18!important;margin-bottom:1px!important}
     body.print-agenda .cal-head{margin-bottom:2px!important;padding-bottom:2px!important}
     body.print-agenda .cal-title{font-size:11.5pt!important}
     .tasks{grid-template-columns:repeat(2,minmax(0,1fr))!important}
@@ -757,13 +737,12 @@
   body.pdf-export .ag-brief,
   body.pdf-export .ag-filters,
   body.pdf-export .ag-sitechips,
-  body.pdf-export .az-bar,
   body.pdf-export .daylist{display:none!important}
   body.pdf-export .ag-print-head{display:flex!important;justify-content:space-between;align-items:baseline;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line-strong)}
   body.pdf-export .ag-print-head b{font-size:20px;font-weight:850;letter-spacing:-.03em}
   body.pdf-export .ag-print-head span{font-size:13px;font-weight:750;color:var(--sub)}
   body.pdf-export .cal{border:0!important;box-shadow:none!important}
-  body.pdf-export .cal-d,body.pdf-export .cal-d.zc{min-height:120px!important}
+  body.pdf-export .cal-d{min-height:120px!important}
   /* 설정 시트 — 보기 방식 · 백업을 한 곳에 */
   .set-sheet{width:100%;max-width:430px;padding:16px 16px 18px;border-radius:20px 20px 0 0}
   @media (min-width:700px){.set-sheet{border-radius:18px}}
@@ -1006,7 +985,7 @@
   .pv-sch-empty{margin-top:8mm;font-size:9pt;color:#8b8378;text-align:center}
   /* 화면 인쇄(그 외 탭) — 지금 화면을 A4 폭으로 옮겨 담는다 */
   .pv-sheet-flow .head,.pv-sheet-flow .task,.pv-sheet-flow .bc,.pv-sheet-flow .fincard,.pv-sheet-flow .daylist,.pv-sheet-flow .revbox,.pv-sheet-flow .siteinfo{border-color:#E7E1D6!important;box-shadow:none!important;background:#fff!important}
-  .pv-sheet-flow .addcard,.pv-sheet-flow .foot-tools,.pv-sheet-flow .task-acts,.pv-sheet-flow .icon-btn,.pv-sheet-flow .cal-nav,.pv-sheet-flow .cal-today,.pv-sheet-flow .cal-seg,.pv-sheet-flow .cal-zoom,.pv-sheet-flow .az-bar,.pv-sheet-flow .ag-filters,.pv-sheet-flow .share-row,.pv-sheet-flow .btn{display:none!important}
+  .pv-sheet-flow .addcard,.pv-sheet-flow .foot-tools,.pv-sheet-flow .task-acts,.pv-sheet-flow .icon-btn,.pv-sheet-flow .cal-nav,.pv-sheet-flow .cal-today,.pv-sheet-flow .cal-seg,.pv-sheet-flow .ag-filters,.pv-sheet-flow .share-row,.pv-sheet-flow .btn{display:none!important}
   .pv-sheet-flow .content,.pv-sheet-flow .app,.pv-sheet-flow .main{padding:0!important;margin:0!important;max-width:none!important}
   .pv-flow-v{font-weight:700;color:#181410}
 
@@ -1760,15 +1739,15 @@
      달력 머리의 글자·버튼은 낱말 중간에서 끊지 않는다(버튼이 두 줄이 되면 줄 높이가 어긋난다). */
   .cal-head{display:flex;align-items:center;flex-wrap:wrap;gap:5px;row-gap:6px;margin-bottom:9px}
   .cal-head .cal-nav,.cal-head .cal-title,.cal-head .cal-today,.cal-head .cal-seg,.cal-head .cal-seg button,
-  .cal-head .cal-zoom,.cal-head .cal-print,.cal-head .cal-pdf{white-space:nowrap}
+  .cal-head .cal-print,.cal-head .cal-pdf,.cal-head .cal-tools{white-space:nowrap}
+  .cal-tools{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}
   .cal-nav{width:31px;height:31px;padding:0;border-radius:9px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:15px;font-weight:800;line-height:1;flex:0 0 auto}
   .cal-title{font-size:14px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .cal-today{height:29px;padding:0 11px;border-radius:999px;border:1px solid var(--line-strong);background:var(--bg);font-size:11.5px;font-weight:750;flex:0 0 auto}
   /* v38.12 — `확대`만 브라우저 기본 버튼 모양이라 인쇄·PDF 와 줄이 어긋났다. 세 버튼을 같은 알약으로 맞춘다. */
-  .cal-print,.cal-pdf,.cal-zoom{height:29px;padding:0 10px;border-radius:999px;border:1px solid var(--line-strong);
+  .cal-print,.cal-pdf{height:29px;padding:0 10px;border-radius:999px;border:1px solid var(--line-strong);
     background:var(--bg);font-size:11px;font-weight:800;color:var(--ink);flex:0 0 auto;letter-spacing:-.02em}
-  .cal-print:active,.cal-pdf:active,.cal-zoom:active{background:#EAEDF1}
-  .cal-zoom.on{background:var(--bg-2);border-color:var(--ink)}
+  .cal-print:active,.cal-pdf:active{background:#EAEDF1}
   .cal-seg{display:inline-flex;background:var(--bg-2);border-radius:999px;padding:2px;margin-left:auto;flex:0 0 auto}
   .cal-seg button{border:0;background:transparent;height:25px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:750;color:var(--sub)}
   .cal-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.10)}
@@ -1776,7 +1755,7 @@
   .cal-w{text-align:center;font-size:10px;font-weight:800;color:var(--faint);padding:1px 0 4px;letter-spacing:.02em}
   .cal-w.sun{color:var(--sun)}
   .cal-w.sat{color:var(--sat)}
-  .cal-d{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;min-height:47px;padding:4px 3px 3px;border-radius:8px;border:1px solid transparent;background:var(--bg);text-align:left;overflow:hidden;align-items:flex-start}
+  .cal-d{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;min-height:46px;padding:3px 2px 4px;border-radius:8px;border:1px solid transparent;background:var(--bg);text-align:left;overflow:visible;align-items:stretch}
   .cal-d.out{visibility:hidden;border:0;background:transparent}
   .cal-d .dn{font-size:11px;font-weight:800;line-height:1;color:var(--ink)}
   .cal-d.sun .dn{color:var(--sun)}
@@ -1786,27 +1765,23 @@
   .cal-d.hol .cal-hol{display:block}
   .cal-memo{display:none;flex:1 1 100%;min-width:0;padding-left:9px;font-size:9.5px;font-weight:600;line-height:1.3;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media (min-width:1100px){
-    .cal-d:not(.out){min-height:112px}
-    .cal-memo{display:block}
+    .cal-d:not(.out){min-height:96px}
   }
-  html[data-view="pc"] .cal-d:not(.out){min-height:112px}
-  html[data-view="pc"] .cal-memo{display:block}
+  html[data-view="pc"] .cal-d:not(.out){min-height:96px}
   .cal-d.today{box-shadow:inset 0 0 0 1.5px var(--bronze)}
   .cal-d.sel{background:var(--bronze-soft);border-color:var(--bronze);box-shadow:none}
   .cal-d.sel .dn{color:var(--bronze-ink)}
   .cal-cn{position:absolute;top:3px;right:4px;font-size:8.5px;font-weight:850;color:var(--faint);line-height:1}
   .cal-d.sel .cal-cn{color:var(--bronze-ink)}
-  .cal-bars{display:grid;gap:2px;width:100%;margin-top:auto}
-  .cal-bars i{display:block;height:3px;border-radius:2px;background:var(--sc,var(--bronze))}
-  .cal-labs{display:none}
-  /* v38.4 주 단위 연속 막대 */
-  .cal-lanes{display:grid;gap:2px;width:100%;margin-top:3px;align-content:start;min-width:0}
-  .cal-bar{display:block;height:6px;background:var(--sc,var(--bronze));border-radius:0;margin:0 -4px;overflow:hidden;min-width:0}
-  .cal-bar b{display:none}
-  .cal-bar.st{border-top-left-radius:4px;border-bottom-left-radius:4px;margin-left:0}
-  .cal-bar.en{border-top-right-radius:4px;border-bottom-right-radius:4px;margin-right:0}
-  .cal-bar.st.en{border-radius:4px}
-  .cal-more{font-size:9px;font-weight:800;color:var(--faint);line-height:1}
+  /* v38.16 — 달력 칸 안의 공정. 공정마다 한 줄 칩에 공정명을 그대로 보여 주고,
+     그 날 겹친 공정 수만큼 칸이 아래로 늘어난다(숨김·+N 없음). */
+  .cal-chips{display:grid;gap:2px;width:100%;margin-top:1px;min-width:0}
+  .cal-chip{display:flex;width:100%;min-width:0;padding:1px 2px 2px 3px;border-radius:4px;text-align:left;
+    background:var(--bg-2);background:color-mix(in srgb,var(--sc,var(--bronze)) 16%,transparent);
+    box-shadow:inset 2.5px 0 0 var(--sc,var(--bronze))}
+  .cal-chip b{display:-webkit-box;width:100%;font-size:10px;font-weight:750;line-height:1.2;letter-spacing:-.035em;color:var(--ink);
+    overflow-wrap:anywhere;word-break:keep-all;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .cal-chip.done b{color:var(--faint)}
   .wk-list{display:grid;gap:2px}
   .wk-row{display:grid;grid-template-columns:38px minmax(0,1fr);gap:8px;align-items:start;width:100%;text-align:left;padding:7px 5px;border-radius:9px;border:1px solid transparent;background:transparent;min-width:0;cursor:pointer}
   .wk-row.sel{background:var(--bronze-soft);border-color:rgba(140,109,70,.28)}
@@ -1822,9 +1797,10 @@
   .wk-evs{display:grid;gap:4px;min-width:0}
   .wk-none{font-size:11px;color:var(--faint);padding:3px 0 0}
   .wk-ev{display:grid;gap:2px;min-width:0;padding:5px 7px;border-radius:8px;background:var(--bg-2);border-left:3px solid var(--sc,var(--bronze))}
-  .wk-ev-h{display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap}
-  .wk-ev-h b{font-size:11.5px;font-weight:750;color:var(--sub);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46%}
-  .wk-ev-h .wk-tk{font-size:12.5px;font-weight:750;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wk-ev-h{display:flex;align-items:flex-start;gap:5px;min-width:0;flex-wrap:wrap}
+  .wk-ev-h b{font-size:11.5px;font-weight:750;color:var(--sub);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:44%}
+  .wk-ev-h .wk-tk{flex:1 1 58px;font-size:12.5px;font-weight:750;color:var(--ink);min-width:0;line-height:1.3;
+    white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
   .wk-ev-h .badge{margin-left:auto}
   .wk-memo{font-size:11.5px;line-height:1.45;color:var(--sub);white-space:pre-wrap;overflow-wrap:anywhere}
   .wk-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.5px;color:var(--faint);min-width:0}
@@ -1853,22 +1829,11 @@
   @media (min-width:640px){
     .cal{padding:14px}
     .cal-d{min-height:76px;padding:6px 6px 5px;gap:3px}
-    .cal-bars{display:none}
-    .cal-labs{display:grid;gap:2px;width:100%;margin-top:3px}
-    .cal-lanes{gap:3px;margin-top:4px}
-    .cal-bar{height:15px;line-height:15px;font-size:9.5px;font-weight:750;letter-spacing:-.02em;
-      padding:0 5px;white-space:nowrap;text-overflow:ellipsis}
-    .cal-bar b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
-    .cal-bar.st{border-top-left-radius:5px;border-bottom-left-radius:5px}
-    .cal-bar.en{border-top-right-radius:5px;border-bottom-right-radius:5px}
-    .cal-bar.st.en{border-radius:5px}
-    .cal-lab{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:650;color:var(--sub);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex-wrap:wrap}
-    .cal-lab i{width:5px;height:5px;min-width:5px;border-radius:50%;background:var(--sc,var(--bronze))}
-    .cal-lab .cal-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .cal-lab .cal-tk{display:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--faint);font-weight:600}
-    .cal-lab.more{color:var(--faint);padding-left:9px}
-    .cal-lab.more i{display:none}
-    .cal-cn{font-size:9.5px;top:6px;right:6px}
+    .cal-d{min-height:74px;padding:5px 5px 5px;gap:3px}
+    .cal-chips{gap:3px;margin-top:3px}
+    .cal-chip{padding:2px 4px 2px 5px;border-radius:5px}
+    .cal-chip b{font-size:10.5px;line-height:1.25;letter-spacing:-.03em;-webkit-line-clamp:2}
+    .cal-cn{font-size:9.5px;top:5px;right:5px}
     .daylist{padding:15px 16px}
     .dl-row{padding:10px 12px}
     .cal-head{gap:7px}
@@ -1876,60 +1841,9 @@
   @media (min-width:900px){
     .agenda{gap:12px}
     .ag-head h2{font-size:21px}
-    .cal-d{min-height:86px}
+    .cal-d{min-height:84px}
+    .cal-chip b{font-size:11px}
     .daylist{padding:16px 18px}
-  }
-  @media (min-width:760px){
-    .cal-lab .cal-tk{display:inline}
-  }
-  /* 한 현장만 고른 달력 — 현장명이 빠지는 대신 공정명이 바로 보이게. */
-  .agenda.one-site .cal-lab .cal-tk{display:inline;color:var(--sub);font-weight:700}
-  .agenda.one-site .cal-lab.more{padding-left:0}
-
-  /* ---------- 전체일정 확대 보기 ----------
-     확대를 켜면 달력이 화면을 가득 채우고, 날짜 칸마다 현장명·공정명·공정 내용·
-     상태·담당자까지 들어간다. 칸이 넘치면 그 칸 안에서만 스크롤한다. */
-  body.cal-zoomed{overflow:hidden}
-  .agenda.zoomed{position:fixed;top:0;right:0;bottom:0;left:0;z-index:80;display:block;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);padding:10px 10px calc(16px + env(safe-area-inset-bottom, 0px));max-width:none}
-  .agenda.zoomed .ag-head{padding:2px 2px 0}
-  .agenda.zoomed .ag-head h2{font-size:17px}
-  .agenda.zoomed .ag-brief,.agenda.zoomed .daylist{display:none}
-  .agenda.zoomed .az-bar{display:flex}
-  .agenda.zoomed .cal{margin-top:8px;min-height:0}
-  .agenda.zoomed .cal-d.zc{align-items:stretch;min-height:146px;max-height:none;padding:5px;gap:2px;overflow:auto;background:var(--bg);border-color:var(--line)}
-  .agenda.zoomed .cal-d.zc.today{box-shadow:inset 0 0 0 1.5px var(--bronze)}
-  .agenda.zoomed .cal-d.zc.sel{background:var(--bronze-soft);border-color:var(--bronze);box-shadow:none}
-  .agenda.zoomed .cal-d.zc .dn{font-size:12.5px}
-  .az-bar{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 11px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-  .az-bar b{font-size:12.5px;font-weight:800}
-  .az-legend{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:10.5px;color:var(--faint);font-weight:650}
-  .az-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px}
-  .az-legend .i-sun{background:var(--sun)}
-  .az-legend .i-sat{background:var(--sat)}
-  .az-legend .i-hol{background:var(--sun);box-shadow:0 0 0 1.5px var(--card),0 0 0 2.5px var(--sun)}
-  .az-close{margin-left:auto;height:30px;padding:0 11px;border-radius:9px;border:1px solid var(--line-strong);background:var(--bg);font-size:12px;font-weight:750}
-  .cz-evs{display:grid;gap:4px;width:100%;min-width:0;margin-top:3px}
-  .cz-none{font-size:9.5px;color:var(--faint)}
-  .zc-ev{display:grid;gap:1px;min-width:0;padding:4px 5px 5px;border-radius:7px;background:var(--bg-2);border-left:2.5px solid var(--sc,var(--bronze))}
-  .zc-ev-h{display:flex;align-items:center;gap:4px;min-width:0}
-  .zc-site{font-size:9.5px;font-weight:750;color:var(--sub);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .zc-ev-h .badge{margin-left:auto;font-size:8.5px;padding:1px 4px;border-radius:4px;flex:0 0 auto}
-  .zc-task{font-size:11.5px;font-weight:800;letter-spacing:-.02em;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
-  .zc-memo{font-size:10px;line-height:1.4;color:var(--sub);white-space:pre-wrap;overflow-wrap:anywhere}
-  .zc-meta{font-size:9px;line-height:1.35;color:var(--faint);display:flex;gap:4px;flex-wrap:wrap;min-width:0}
-  .zc-meta a{color:var(--bronze-ink);font-weight:750;text-decoration:none;white-space:nowrap}
-  @media (min-width:640px){
-    .agenda.zoomed{padding:14px 16px 22px}
-    .agenda.zoomed .cal-d.zc{min-height:186px;padding:6px}
-    .zc-task{font-size:12.5px}
-    .zc-memo{font-size:10.5px}
-  }
-  @media (min-width:900px){
-    .agenda.zoomed{padding:14px 18px 24px}
-    .agenda.zoomed .cal-d.zc{min-height:214px}
-    .zc-task{font-size:13px}
-    .zc-memo{font-size:11px}
-    .zc-site{font-size:10.5px}
   }
 
   /* ---------- wide ---------- */
@@ -3285,6 +3199,11 @@
      · 자재 분류 칩은 넓은 화면에서 줄바꿈해 가로 스크롤 없이 한눈에 보이게 한다.
      · 마우스가 있는 기기에서만 hover 반응을 준다(터치 기기에서 눌린 채 남지 않게).
      · 사진 칸은 화면 밖일 때 그리기를 건너뛴다(content-visibility) — 사진 많은 현장의 스크롤 반응.
+     v38.16 — 달력에서 확대(전체 화면)·배율(−/+) 기능을 걷어내고, 달력 칸 자체에 공정을 바로 보여 준다.
+     · 달력 머리는 `‹ 2026년 12월 › 오늘 [월간|주간] 인쇄 PDF 저장`만 남긴다.
+     · 날짜 칸마다 공정마다 한 줄 칩(공정명)을 그리고, 그 날 겹친 공정 수만큼 칸과 그 주 줄이 늘어난다.
+       칸 높이를 고정하지 않고 3개 제한(+N)도 두지 않아서 공정이 숨거나 잘리지 않는다.
+     · 390px 폰에서도 공정명이 읽히도록 칩 글자를 9.5px·3줄까지 허용하고 좌우 여백을 줄였다.
      ============================================================================ */
 
   /* --- 1) 넓은 화면: 본문·사이드바 폭 --- */
@@ -3377,17 +3296,7 @@
     body.client-mode .content{max-width:860px;margin:0 auto;padding:22px 34px 64px}
   }
 
-  /* --- 9) 달력 배율 조절 (−/+ · Ctrl+휠) --- */
-  .cal-scale{display:inline-flex;align-items:center;gap:2px;height:29px;padding:0 2px;border-radius:999px;
-    border:1px solid var(--line-strong);background:var(--bg);flex:0 0 auto}
-  .cal-zs{width:26px;height:25px;border:0;border-radius:999px;background:transparent;color:var(--ink);
-    font-size:14px;font-weight:800;line-height:1;display:grid;place-items:center;padding:0}
-  .cal-zs:active{background:#EAEDF1}
-  .cal-zs-v{min-width:36px;text-align:center;font-size:10.5px;font-weight:800;color:var(--sub);
-    font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-  @media print{ .cal{zoom:1!important} }
-
-  /* --- 10) 가시성 — 작은 글자는 키우고 보조 글자 대비는 올린다 --- */
+  /* --- 9) 가시성 — 작은 글자는 키우고 보조 글자 대비는 올린다 --- */
   @media (min-width:900px){
     :root{--faint:#6E7681}
     .cal-w{font-size:11px}
@@ -3410,16 +3319,11 @@
     .badge{font-size:10.5px}
     .hsum-foot{font-size:10.5px}
   }
-  /* 좁은 폰에서는 배율 표시를 접어 −/+ 만 남긴다(달력 머리 한 줄 유지). */
+  /* 좁은 폰에서는 달력 머리 버튼을 조금 줄여 두 줄로 늘어지지 않게 한다. */
   @media (max-width:430px){
-    .cal-zs-v{display:none}
-    .cal-scale{gap:0}
-    /* 달력 머리가 세 줄로 늘어지지 않게 버튼을 조금 줄인다. */
-    .cal-print,.cal-pdf,.cal-zoom,.cal-today{height:27px;padding:0 8px;font-size:10.5px}
+    .cal-print,.cal-pdf,.cal-today{height:27px;padding:0 8px;font-size:10.5px}
     .cal-nav{width:28px;height:28px}
     .cal-seg button{height:23px;padding:0 8px;font-size:10.5px}
-    .cal-scale{height:27px}
-    .cal-zs{height:23px;width:24px}
   }
 
   /* ---------- 인쇄: 새 장식은 종이에서 걷어낸다 ---------- */
@@ -4134,7 +4038,7 @@
     orderBusy: false, orderDirty: false, orderManual: false, siteFilter: 'all',
     quickDel: null, partnerTask: null, photoTask: null, taskDrag: null, suppressTaskClick: false, pdfBusy: false,
     partnerAsBusy: null,
-    calMonth: null, calSel: null, calView: 'month', calSite: 'all', calZoom: false, calScale: 1,
+    calMonth: null, calSel: null, calView: 'month', calSite: 'all',
     optOpen: false, menuOpen: false, allOpen: false, pv: null, mailKind: 'schedule',
     edCalMonth: null, edCalFor: null,
     inlineField: null, inlineDraft: null,
@@ -4148,9 +4052,6 @@
     contactConfirmDel: null, contactBusy: false, taskMenuId: null, taskMenuDel: null,
     matSort: 'pop', libSort: 'pop', libSub: '', matSeries: '', libBrand: '', libSeries: '', slotMenu: null, spaceMenu: null, finMenuBusy: false
   };
-  /* v38.15 — 달력 배율은 이 기기에 남겨 둔다. */
-  state.calScale = readCalScale();
-
   var refreshTimer = null;
   var autoTimer = null;
 
@@ -10563,7 +10464,7 @@
     var content = document.querySelector('.main .content');
     if (!content) return '<div class="pv-sheet pv-sheet-flow">인쇄할 화면이 없어요.</div>';
     var clone = content.cloneNode(true);
-    var kill = '.addcard,.foot-tools,.icon-btn,.task-acts,.cal-nav,.cal-today,.cal-seg,.cal-zoom,.az-bar,.ag-filters,.modetabs,.syncbar,.notice,.share-row,.btn,.linkbtn,.jump,.si-copy,.si-copyall,.si-acts,.si-form';
+    var kill = '.addcard,.foot-tools,.icon-btn,.task-acts,.cal-nav,.cal-today,.cal-seg,.ag-filters,.modetabs,.syncbar,.notice,.share-row,.btn,.linkbtn,.jump,.si-copy,.si-copyall,.si-acts,.si-form';
     Array.prototype.forEach.call(clone.querySelectorAll(kill), function(n){ if (n.parentNode) n.parentNode.removeChild(n); });
     Array.prototype.forEach.call(clone.querySelectorAll('[id]'), function(n){ n.removeAttribute('id'); });
     Array.prototype.forEach.call(clone.querySelectorAll('input,textarea,select'), function(n){
@@ -12150,28 +12051,6 @@
   }
 
   /* 보고 있는 달 안에서 고른 날짜 — 달을 넘기면 그 달 1일(이번 달이면 오늘)로 돌아간다. */
-  /* v38.15 — 달력 배율. 확대(전체 화면)와 별개로 글자·칸 크기를 80%~140%에서 조절한다.
-     PC는 Ctrl/⌘ + 마우스 휠, 모바일은 달력 머리의 −/+ 로 바꾼다. 기기에 남겨 둔다. */
-  var CAL_SCALE_KEY = 'hhauz:cal-scale';
-  function readCalScale(){
-    try {
-      var v = Number(localStorage.getItem(CAL_SCALE_KEY));
-      if (v >= 0.8 && v <= 1.45) return v;
-    } catch(e){}
-    return 1;
-  }
-  function writeCalScale(v){
-    try { localStorage.setItem(CAL_SCALE_KEY, String(v)); } catch(e){}
-  }
-  function calScaleBy(delta){
-    var v = Math.round((Number(state.calScale || 1) + delta) * 100) / 100;
-    v = Math.min(1.4, Math.max(0.8, v));
-    if (v === state.calScale) return;
-    state.calScale = v;
-    writeCalScale(v);
-    renderView();
-  }
-
   function calSelDate(){
     var anchor = calAnchor(), am = fmtDate(anchor).slice(0, 7), today = todayStr();
     if (state.calSel && String(state.calSel).slice(0, 7) === am) return state.calSel;
@@ -12205,150 +12084,52 @@
     return text + ' · ' + durDays(a, b) + '일';
   }
 
-  /* 확대 보기 한 날짜 안의 공정 한 줄 — 현장·공정·내용·상태·담당자까지. */
-  function calZoomEvHTML(r){
-    var t = r.task, w = calWorker(t);
-    var memo = String(t.memo || '').trim();
-    var period = calPeriod(t);
-    return '<div class="zc-ev ' + calColorClass(r.site) + '">'
-      + '<div class="zc-ev-h">' + (calOneSite() ? '' : '<span class="zc-site">' + esc(r.site.name) + '</span>')
-      +   '<span class="badge ' + r.stt.key + '">' + r.stt.label + '</span></div>'
-      + '<b class="zc-task">' + esc(t.name) + '</b>'
-      + (memo ? '<p class="zc-memo">' + esc(memo) + '</p>' : '')
-      + '<div class="zc-meta"><span>' + esc(period) + '</span>'
-      +   (w.name ? '<span class="who">' + esc(w.name) + '</span>' : '')
-      +   (w.phone ? '<a href="' + esc(telHref(w.phone)) + '">' + esc(w.phone) + '</a>' : '') + '</div>'
-      + '</div>';
+  /* v38.16 — 달력 칸에 공정을 그대로 보여 준다.
+     공정 하나가 한 줄 칩이고, 그 날 겹친 공정 수만큼 칸이 아래로 늘어난다(숨김·+N 없음).
+     현장 구분은 칩 왼쪽 색기둥이 맡고, 누르면 아래 목록에서 현장·기간·담당까지 펼친다. */
+  function calChipHTML(r, dateStr){
+    var t = r.task;
+    var tip = r.site.name + ' · ' + (t.name || '') + (calPeriod(t) ? ' · ' + calPeriod(t) : '');
+    var cls = 'cal-chip ' + calColorClass(r.site) + (r.stt.key === 'done' ? ' done' : '');
+    return '<span class="' + cls + '" title="' + esc(tip) + '"><b>' + esc(t.name) + '</b></span>';
   }
 
-  /* v38.4 — 한 주 안에서 이어지는 공정은 가로 막대로 쭉 잇는다.
-     주 단위로 레인(층)을 먼저 정해 두면, 월~일 칸이 서로 다른 높이여도 같은 공정의 막대가 같은 층에 놓인다. */
-  var CAL_MAX_LANES = 3;
-  function calTaskKey(site, task){ return site.id + '|' + task.id; }
-  function calWeekLanes(weekStart, weekEnd){
-    var items = [], sites = calSites();
-    for (var i = 0; i < sites.length; i++){
-      var list = loadTasks(sites[i].id) || [];
-      for (var j = 0; j < list.length; j++){
-        var t = list[j] || {};
-        var a = t.start || t.end, b = t.end || t.start;
-        if (!a || !b) continue;
-        if (a > weekEnd || b < weekStart) continue;
-        items.push({ key: calTaskKey(sites[i], t), a: a, b: b, name: String(t.name || '') });
-      }
-    }
-    items.sort(function(x, y){
-      if (x.a !== y.a) return x.a < y.a ? -1 : 1;
-      if (x.name !== y.name) return x.name < y.name ? -1 : 1;
-      return x.key < y.key ? -1 : (x.key > y.key ? 1 : 0);
-    });
-    var laneEnds = [], lane = {};
-    for (var k = 0; k < items.length; k++){
-      var it = items[k], placed = -1;
-      for (var l = 0; l < laneEnds.length; l++){
-        if (laneEnds[l] < it.a){ placed = l; break; }
-      }
-      if (placed < 0){ placed = laneEnds.length; laneEnds.push(it.b); }
-      else laneEnds[placed] = it.b;
-      lane[it.key] = placed;
-    }
-    return { start: weekStart, end: weekEnd, lane: lane, lanes: Math.min(laneEnds.length, CAL_MAX_LANES) };
-  }
-
-  function calDayHTML(dateStr, zoom, ctx){
+  function calDayHTML(dateStr){
     var d = toDate(dateStr);
     if (!d) return '';
     var rows = calRows(dateStr);
-    var seen = {}, sites = [];
-    for (var i = 0; i < rows.length; i++){
-      var sid = rows[i].site.id;
-      if (!seen[sid]){ seen[sid] = 1; sites.push(rows[i].site); }
-    }
     var wd = d.getDay(), hol = holidayName(dateStr);
     var cls = 'cal-d' + (wd === 0 ? ' sun' : (wd === 6 ? ' sat' : '')) + (hol ? ' hol' : '')
-      + (dateStr === todayStr() ? ' today' : '') + (dateStr === calSelDate() ? ' sel' : '')
-      + (zoom ? ' zc' : '');
+      + (dateStr === todayStr() ? ' today' : '') + (dateStr === calSelDate() ? ' sel' : '');
     var label = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + CAL_WD[wd] + '요일'
       + (hol ? ' ' + hol : '') + ', 공정 ' + rows.length + '건';
 
-    var body = '';
-    if (zoom){
-      var evs = '';
-      for (var zi = 0; zi < rows.length; zi++) evs += calZoomEvHTML(rows[zi]);
-      body = '<span class="cz-evs">' + (rows.length ? evs : '<span class="cz-none">일정 없음</span>') + '</span>';
-    } else {
-      /* 주 단위 연속 막대 — 이 칸에 걸친 공정마다 레인 위치에 막대 한 조각을 놓는다.
-         주가 바뀌면(월요일 칸) 왼쪽이 둥글고, 금요일/주 끝에서 오른쪽이 둥글어진다. */
-      var oneSite2 = calOneSite();
-      var laneRows = [], hidden = 0;
-      if (ctx){
-        for (var ri = 0; ri < rows.length; ri++){
-          var rt = rows[ri].task, rs = rows[ri].site;
-          var key = calTaskKey(rs, rt);
-          var li2 = ctx.lane[key];
-          if (li2 == null || li2 >= CAL_MAX_LANES){ hidden++; continue; }
-          var ta = rt.start || rt.end, tb = rt.end || rt.start;
-          if (!ta || !tb){ hidden++; continue; }
-          var segA = ta > ctx.start ? ta : ctx.start;
-          var segB = tb < ctx.end ? tb : ctx.end;
-          laneRows.push({
-            lane: li2,
-            cls: calColorClass(rs),
-            st: segA === dateStr,
-            en: segB === dateStr,
-            label: oneSite2 ? String(rt.name || '') : (String(rt.name || '')),
-            title: rs.name + ' · ' + (rt.name || '')
-          });
-        }
-      } else {
-        hidden = rows.length;
-      }
-      laneRows.sort(function(x, y){ return x.lane - y.lane; });
-      var lanesHTML = '';
-      for (var lr = 0; lr < laneRows.length; lr++){
-        var L = laneRows[lr];
-        lanesHTML += '<span class="cal-bar ' + L.cls + (L.st ? ' st' : '') + (L.en ? ' en' : '') + '"'
-          + ' style="grid-row:' + (L.lane + 1) + '" title="' + esc(L.title) + '">'
-          + (L.st ? '<b>' + esc(L.label) + '</b>' : '') + '</span>';
-      }
-      var moreHTML = hidden > 0 ? '<span class="cal-more">+' + hidden + '</span>' : '';
-      body = lanesHTML || moreHTML ? '<span class="cal-lanes"' + (ctx && ctx.lanes ? ' style="grid-template-rows:repeat(' + ctx.lanes + ',auto)"' : '') + '>' + lanesHTML + moreHTML + '</span>' : '';
-    }
+    var chips = '';
+    for (var i = 0; i < rows.length; i++) chips += calChipHTML(rows[i], dateStr);
 
     var inner = '<span class="dn">' + d.getDate() + '</span>'
       + (hol ? '<span class="cal-hol">' + esc(hol) + '</span>' : '')
       + (rows.length > 1 ? '<span class="cal-cn">' + rows.length + '</span>' : '')
-      + body;
+      + (chips ? '<span class="cal-chips">' + chips + '</span>' : '');
 
-    /* 확대 칸은 담당자 전화 링크를 품으므로 버튼이 아닌 역할 버튼으로 그린다. */
-    if (zoom){
-      return '<div class="' + cls + '" role="button" tabindex="0" data-act="cal-day" data-date="' + dateStr + '"'
-        + ' title="' + esc(label) + '" aria-label="' + esc(label) + '">' + inner + '</div>';
-    }
     return '<button type="button" class="' + cls + '" data-act="cal-day" data-date="' + dateStr + '"'
       + ' title="' + esc(label) + '" aria-label="' + esc(label) + '">' + inner + '</button>';
   }
 
-  function calMonthHTML(anchor, zoom){
+  function calMonthHTML(anchor){
     var y = anchor.getFullYear(), m = anchor.getMonth();
     var first = new Date(y, m, 1);
     var days = new Date(y, m + 1, 0).getDate();
     var lead = first.getDay();
     var total = Math.ceil((lead + days) / 7) * 7;
-    var html = '<div class="cal-grid' + (zoom ? ' zoom' : '') + '">';
+    var html = '<div class="cal-grid">';
     for (var w = 0; w < 7; w++){
       html += '<span class="cal-w' + (w === 0 ? ' sun' : (w === 6 ? ' sat' : '')) + '">' + CAL_WD[w] + '</span>';
     }
-    var weekCtx = null;
     for (var i = 0; i < total; i++){
       var n = i - lead + 1;
-      if (i % 7 === 0){
-        var wStart = fmtDate(new Date(y, m, n));
-        var wEnd = fmtDate(new Date(y, m, n + 6));
-        weekCtx = zoom ? null : calWeekLanes(wStart, wEnd);
-      }
       html += (n >= 1 && n <= days)
-        ? calDayHTML(fmtDate(new Date(y, m, n)), zoom, weekCtx)
+        ? calDayHTML(fmtDate(new Date(y, m, n)))
         : '<span class="cal-d out" aria-hidden="true"></span>';
     }
     return html + '</div>';
@@ -12368,10 +12149,10 @@
       + '</div>';
   }
 
-  function calWeekHTML(selDate, zoom){
+  function calWeekHTML(selDate){
     var sel = toDate(selDate) || new Date();
     var start = addDays(selDate, -sel.getDay());
-    var html = '<div class="wk-list' + (zoom ? ' zoom' : '') + '">';
+    var html = '<div class="wk-list">';
     for (var i = 0; i < 7; i++){
       var ds = addDays(start, i), d = toDate(ds), rows = calRows(ds), hol = holidayName(ds);
       var wd = d.getDay();
@@ -12491,31 +12272,22 @@
     var dayLabel = (sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 (' + CAL_WD[sd.getDay()] + ')';
     var scopeText = state.siteFilter === 'done' ? '완료한 현장만'
       : (state.siteFilter === 'active' ? '진행 중인 현장만' : '전체 현장');
-    var zoom = !!state.calZoom;
 
     var listHTML = rows.length
       ? rows.map(dayRowHTML).join('')
       : '<p class="dl-empty">이 날은 잡힌 공정이 없어요</p>';
 
-    var agendaHtml = '<section class="agenda' + (zoom ? ' zoomed' : '') + (calOneSite() ? ' one-site' : '') + '">'
+    var agendaHtml = '<section class="agenda' + (calOneSite() ? ' one-site' : '') + '">'
       + '<div class="ag-head"><div><h2>' + (oneSite ? '현장일정' : '전체일정') + '</h2><p>'
       +   (state.sites.length
           ? (oneSite ? esc(oneSite.name) + ' · ' : '') + '현장 ' + calSites().length + '곳 · ' + (anchor.getMonth() + 1) + '월 공정 ' + month.n + '개 · ' + scopeText
           : '아직 등록된 현장이 없어요')
       + '</p></div></div>'
-      /* v38.11 — 인쇄·PDF는 달력 머리의 `확대 · 인쇄 · PDF 저장` 한 줄로 통일했다. */
-      + '<div class="az-bar"><b>확대 보기</b>'
-      +   '<div class="az-legend">'
-      +     '<span><i class="i-sun"></i>일·공휴일</span>'
-      +     '<span><i class="i-sat"></i>토요일</span>'
-      +   '</div>'
-      +   '<button type="button" class="az-close" data-act="cal-zoom">축소</button>'
-      + '</div>'
       + '<div class="ag-filters">' + filters + '</div>'
       + (state.sites.length ? '<div class="ag-sitechips" role="group" aria-label="현장 선택">' + siteChips + '</div>' : '')
       + '<div class="ag-brief">' + briefHTML('오늘', '오늘은', today) + briefHTML('내일', '내일은', addDays(today, 1)) + '</div>'
       + '<div class="ag-print-head"><b>' + (oneSite ? esc(oneSite.name) : '전체 현장') + '</b><span>' + esc(title) + ' · 공정 달력</span></div>'
-      + '<div class="cal"' + ((state.calScale && state.calScale !== 1) ? ' style="zoom:' + state.calScale + '"' : '') + '>'
+      + '<div class="cal">'
       +   '<div class="cal-head">'
       +     '<button type="button" class="cal-nav" data-act="cal-nav" data-dir="-1" aria-label="' + (isWeek ? '이전 주' : '이전 달') + '">‹</button>'
       +     '<span class="cal-title">' + title + '</span>'
@@ -12525,17 +12297,12 @@
       +       '<button type="button" data-act="cal-view" data-view="month" class="' + (isWeek ? '' : 'on') + '" aria-pressed="' + (isWeek ? 'false' : 'true') + '">월간</button>'
       +       '<button type="button" data-act="cal-view" data-view="week" class="' + (isWeek ? 'on' : '') + '" aria-pressed="' + (isWeek ? 'true' : 'false') + '">주간</button>'
       +     '</div>'
-      +     '<button type="button" class="cal-zoom' + (zoom ? ' on' : '') + '" data-act="cal-zoom" aria-pressed="' + (zoom ? 'true' : 'false') + '"'
-      +       ' title="' + (zoom ? '원래 크기로 보기' : '달력을 화면 가득 크게 보기') + '">' + (zoom ? '축소' : '확대') + '</button>'
-      +     '<div class="cal-scale" role="group" aria-label="달력 배율">'
-      +       '<button type="button" class="cal-zs" data-act="cal-scale-out" aria-label="달력 글자 작게" title="달력 작게">−</button>'
-      +       '<span class="cal-zs-v" aria-live="polite">' + Math.round((state.calScale || 1) * 100) + '%</span>'
-      +       '<button type="button" class="cal-zs" data-act="cal-scale-in" aria-label="달력 글자 크게" title="달력 크게">+</button>'
-      +     '</div>'
-      +     '<button type="button" class="cal-print" data-act="print" title="달력 인쇄">인쇄</button>'
-      +     '<button type="button" class="cal-pdf" data-act="pdf-save" title="달력을 PDF로 저장">PDF 저장</button>'
+      +     '<span class="cal-tools">'
+      +       '<button type="button" class="cal-print" data-act="print" title="달력 인쇄">인쇄</button>'
+      +       '<button type="button" class="cal-pdf" data-act="pdf-save" title="달력을 PDF로 저장">PDF 저장</button>'
+      +     '</span>'
       +   '</div>'
-      +   (isWeek ? calWeekHTML(sel, zoom) : calMonthHTML(anchor, zoom))
+      +   (isWeek ? calWeekHTML(sel) : calMonthHTML(anchor))
       + '</div>'
       + '<div class="daylist">'
       +   '<div class="dl-head' + (selHol ? ' hol' : '') + '"><b>' + dayLabel + '</b>'
@@ -12555,17 +12322,6 @@
         : '');
     /* 전체일정으로 넘어갈 때도 paintView 를 지난다 — 작성 중이던 값이 초안에 남아 돌아왔을 때 살아난다. */
     paintView(view, agendaHtml);
-  }
-
-  /* 확대 보기에서 날짜를 누르면 화면을 다시 그리지 않고 선택 표시만 옮긴다(스크롤 위치 유지). */
-  function syncCalDaySel(dateStr){
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) return;
-    var view = document.getElementById('view');
-    if (!view) return;
-    var on = view.querySelectorAll('.cal-d.sel, .wk-row.sel');
-    for (var i = 0; i < on.length; i++) on[i].classList.remove('sel');
-    var next = view.querySelectorAll('.cal-d[data-date="' + dateStr + '"], .wk-row[data-date="' + dateStr + '"]');
-    for (var j = 0; j < next.length; j++) next[j].classList.add('sel');
   }
 
   function calNav(dir){
@@ -12901,11 +12657,6 @@
        (예전에는 그릴 때마다 무조건 false 로 풀어서, 폴링이 한 번만 돌아도 입력 보호가 꺼졌다) */
     var payFocus = document.activeElement;
     state.payEditing = !!(payFocus && payFocus.closest && payFocus.closest('form[data-form="payments"]') && isTypingElement(payFocus));
-
-    /* 확대 보기는 관리자 전체일정 탭에서만 유지된다. */
-    if (state.tab !== 'agenda' || PARTNER_MODE || CLIENT_MODE || !state.canEdit) state.calZoom = false;
-    /* 현장일정·전체일정 모두 같은 달력이라 확대 상태를 그대로 쓴다. */
-    document.body.classList.toggle('cal-zoomed', !!state.calZoom);
 
     if (!state.loaded && state.failed){
       view.innerHTML = '<div class="empty">'
@@ -18594,7 +18345,6 @@
     state.payEditing = false;
     state.tab = 'home';
     state.subTab = 'tasks';
-    state.calZoom = false;
     state.inlineField = null;
     inlineDraftClear();
     resetAsEdit();
@@ -19976,7 +19726,6 @@
         var scope = el.getAttribute('data-scope') === 'all' ? 'all' : 'site';
         state.tab = 'agenda';
         state.calSite = scope === 'all' ? 'all' : (state.currentId || 'all');
-        state.calZoom = false;
         state.calMonth = null;
         render();
         window.scrollTo({ top: 0 });
@@ -20431,17 +20180,10 @@
         state.calView = el.getAttribute('data-view') === 'week' ? 'week' : 'month';
         renderView();
         break;
-      case 'cal-zoom':
-        state.calZoom = !state.calZoom;
-        renderView();
-        break;
-      case 'cal-scale-in': calScaleBy(0.1); break;
-      case 'cal-scale-out': calScaleBy(-0.1); break;
       case 'cal-day': {
         var pickedDate = el.getAttribute('data-date');
         if (!pickedDate) break;
         state.calSel = pickedDate;
-        if (state.calZoom){ syncCalDaySel(pickedDate); break; }
         renderView();
         break;
       }
@@ -21344,15 +21086,6 @@
       }
     }
 
-    /* v38.15 — PC: 달력 위에서 Ctrl/⌘ + 휠로 배율을 바꾼다(브라우저 확대 대신). */
-    document.addEventListener('wheel', function(e){
-      if (!e.ctrlKey && !e.metaKey) return;
-      var calEl = e.target && e.target.closest ? e.target.closest('.cal') : null;
-      if (!calEl) return;
-      e.preventDefault();
-      calScaleBy(e.deltaY < 0 ? 0.1 : -0.1);
-    }, { passive: false });
-
     /* v38.15 — 창 크기 변경: 한 프레임에 한 번만 그리고, 썸네일 표시 갱신은 조금 미뤄 한 번만.
        (전에는 resize 이벤트마다 썸네일 전체를 다시 그려 사진 많은 현장에서 창을 끌면 버벅였다) */
     var resizeTick = 0, thumbTimer = null;
@@ -21442,7 +21175,6 @@
       var signOv = document.getElementById('signOverlay');
       if (signOv && !signOv.hidden){ closeSign(); return; }
       if (overlay && !overlay.hidden){ closeModal(); return; }
-      if (state.calZoom){ state.calZoom = false; renderView(); return; }
       if (state.editingTask){ closeEditor(); }
     });
 
