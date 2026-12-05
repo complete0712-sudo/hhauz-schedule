@@ -2750,7 +2750,7 @@
   .mat-row:active{background:var(--bg-2)}
   .mat-row.on{background:var(--bronze-soft)}
   /* v38.8 자재 고르기 — 기본은 큰 사진 2열 카드(노션 갤러리형). 리스트로 바꿔 볼 수 있다. */
-  .mat-view{display:flex;justify-content:flex-end;gap:4px;margin:-2px 0 8px}
+  .mat-view{display:flex;justify-content:flex-start;gap:4px;margin:-2px 0 8px}
   .mat-view button{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:#fff;
     font-size:11px;font-weight:800;color:var(--sub);display:inline-flex;align-items:center;gap:4px}
   .mat-view button.on{background:#111827;border-color:#111827;color:#fff}
@@ -2772,6 +2772,15 @@
     display:-webkit-box;max-height:33px;overflow:hidden;word-break:keep-all;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .mat-card .mcard-sp{font-size:10.5px;font-weight:650;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mat-card .mat-own{position:absolute;right:7px;top:7px}
+  /* v38.10 — 인기 근거가 있는 자재만. 사진 왼쪽 위 `인기 3위`, 오른쪽 위 `리뷰 120`. 근거 없으면 아무것도 붙이지 않는다. */
+  .mat-card .mcard-pop{position:absolute;left:7px;top:7px;z-index:2;padding:3px 7px;border-radius:7px;line-height:1.1;
+    background:rgba(17,24,39,.84);color:#fff;font-size:9.5px;font-weight:850;letter-spacing:-.01em}
+  .mat-card .mcard-rev{position:absolute;right:7px;top:7px;z-index:2;padding:3px 6px;border-radius:7px;line-height:1.1;
+    background:rgba(255,255,255,.94);color:#5B6169;font-size:9.5px;font-weight:800;border:1px solid rgba(17,24,39,.07)}
+  .mat-pop-mini{flex:0 0 auto;align-self:center;font-size:9.5px;font-weight:850;color:var(--bronze-ink);
+    background:var(--bronze-soft);border-radius:5px;padding:1px 5px}
+  .matprev-src{font-size:11.5px;font-weight:700;color:var(--sub);line-height:1.45;margin-top:3px}
+  .mat-view .mat-sortsep{flex:1 1 auto}
   .mat-more-wrap{margin:10px 0}
   @media (min-width:900px){ .mat-more-wrap .btn{max-width:420px;margin:0 auto;display:block} }
   .mat-sw{width:42px;height:42px;flex:0 0 auto;border-radius:9px;border:1px solid var(--line);background:#fff;
@@ -3696,7 +3705,8 @@
     asDraft: {}, asFocus: null,
     draw: null, siOpen: false, clientTab: 'tasks',
     contacts: null, contactLoaded: false, contactEdit: null, contactFilter: 'all',
-    contactConfirmDel: null, contactBusy: false, taskMenuId: null, taskMenuDel: null
+    contactConfirmDel: null, contactBusy: false, taskMenuId: null, taskMenuDel: null,
+    matSort: 'pop', libSort: 'pop'
   };
   var refreshTimer = null;
   var autoTimer = null;
@@ -4037,7 +4047,7 @@
      슬롯 하나를 고르면 두 문서에 동시에 반영된다(같은 site.proposal 을 읽는다).
      저장은 현장 데이터(site.proposal) 한 곳 — 현장·공정·정산 데이터는 건드리지 않는다. */
 
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=8993';
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=19217';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   var MAT_CATS = [
@@ -4158,9 +4168,16 @@
       source: String(raw.source_url || raw.sourceUrl || ''),
       custom: !!custom
     };
+    /* v38.10 — 다나와 인기순위·리뷰 수. 없으면 0으로 두고 화면에서 절대 `인기`를 붙이지 않는다. */
+    var pop = parseInt(raw.pop_rank, 10);
+    var rev = parseInt(raw.review_count, 10);
+    m.pop = (isFinite(pop) && pop > 0) ? pop : 0;
+    m.reviews = (isFinite(rev) && rev > 0) ? rev : 0;
+    m.popSource = String(raw.pop_source || raw.popSource || '');
     if (!m.brand && !m.name && !m.model) return null;
-    /* 검색용 글자 — 5,800종을 검색어마다 다시 만들지 않고 한 번만 만들어 둔다. */
+    /* 검색·정렬용 글자 — 2만 종을 검색어마다 다시 만들지 않고 한 번만 만들어 둔다. */
     m._hay = [m.brand, m.name, m.model, m.spec, m.categoryLabel, m.subType, m.note, String(raw.color_name || '')].join(' ').toLowerCase();
+    m._name = String(m.name || m.model || '').toLowerCase();
     return m;
   }
   /* 사진 — 앱에 올린 사진 id(32자)면 /api/photo 로, http 주소면 그대로. */
@@ -4198,6 +4215,21 @@
       + '</span>';
   }
   /* 큰 사진 카드(그리드) — 브랜드 · 제품명 2줄 · 모델/규격 1줄. */
+  /* 인기 표기 — pop_rank(다나와 순위)가 있는 자재만. `인기` 뱃지에 순위를 붙이고, 20위 밖은 숫자를 접는다. */
+  function matPopBadge(m){
+    if (!m || !m.pop) return '';
+    return '인기' + (m.pop <= 20 ? ' ' + m.pop + '위' : '');
+  }
+  function matReviewText(n){
+    try { return Number(n).toLocaleString('ko-KR'); } catch(e){ return String(n); }
+  }
+  function matPopSourceLine(m){
+    var src = String((m && m.popSource) || '').replace(/\s*\(검색어:\s*([^)]*)\)\s*/, ' · $1').trim();
+    var parts = [src || '다나와'];      /* 출처는 무엇이든 남긴다 */
+    if (m.pop) parts.push('인기 ' + m.pop + '위');
+    if (m.reviews) parts.push('리뷰 ' + matReviewText(m.reviews) + '건');
+    return parts.join(' · ');
+  }
   function matCardHTML(m, on, act){
     var src = matImageSrc(m.image);
     var color = String(m.color || '');
@@ -4209,6 +4241,8 @@
       + '<span class="mcard-img imgbox' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
       +   '<span class="sw-fb">' + fb + '</span>'
       +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '')
+      +   (m.pop ? '<span class="mcard-pop">' + esc(matPopBadge(m)) + '</span>' : '')
+      +   (m.reviews >= 10 ? '<span class="mcard-rev">리뷰 ' + esc(matReviewText(m.reviews)) + '</span>' : '')
       + '</span>'
       + '<span class="mcard-meta">'
       +   (m.brand ? '<span class="mcard-br">' + esc(m.brand) + '</span>' : '')
@@ -4220,9 +4254,14 @@
   }
   function matViewToggleHTML(kind){
     var mode = (kind === 'lib' ? state.libView : state.matView) || 'grid';
+    /* v38.10 — 기본은 인기순(객관 근거 있는 자재 먼저). 이름순으로 바꿔 볼 수 있다. */
+    var sortMode = (kind === 'lib' ? state.libSort : state.matSort) || 'pop';
     var grid = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>';
     var list = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
     return '<div class="mat-view" data-kind="' + kind + '">'
+      + '<button type="button" class="' + (sortMode === 'pop' ? 'on' : '') + '" data-act="mat-sort" data-kind="' + kind + '" data-sort="pop">인기순</button>'
+      + '<button type="button" class="' + (sortMode === 'name' ? 'on' : '') + '" data-act="mat-sort" data-kind="' + kind + '" data-sort="name">이름순</button>'
+      + '<span class="mat-sortsep"></span>'
       + '<button type="button" class="' + (mode === 'grid' ? 'on' : '') + '" data-act="mat-view" data-kind="' + kind + '" data-view="grid">' + grid + '그리드</button>'
       + '<button type="button" class="' + (mode === 'list' ? 'on' : '') + '" data-act="mat-view" data-kind="' + kind + '" data-view="list">' + list + '리스트</button>'
       + '</div>';
@@ -4230,7 +4269,31 @@
   function matHay(m){
     return m._hay || [m.brand, m.name, m.model, m.spec, m.categoryLabel, m.subType, m.note].join(' ').toLowerCase();
   }
-  function matFilter(list, q, cat, brand, sub, exactSub, subs){
+  /* 정렬 — 기본 `인기순`: 근거 있는 순위(1위부터) → 리뷰 많은 순 → 사진 있는 제품 → 이름순.
+     `이름순`은 사진·인기와 무관하게 이름 가나다순. `none`은 브랜드 칩 집계용(정렬 생략). */
+  var MAT_COLL = (typeof Intl !== 'undefined' && Intl.Collator) ? new Intl.Collator('ko') : null;
+  function matNameCmp(a, b){
+    var x = a._name || '', y = b._name || '';
+    return MAT_COLL ? MAT_COLL.compare(x, y) : (x < y ? -1 : (x > y ? 1 : 0));
+  }
+  function matTier(m){ return m.pop ? 0 : ((m.reviews || 0) >= 10 ? 1 : 2); }
+  function matSortRows(out, mode){
+    if (mode === 'none') return out;
+    out.sort(function(a, b){
+      if (mode !== 'name'){
+        /* 내가 직접 넣은 자재는 항상 맨 앞 — 방금 추가한 자재를 찾아 헤매지 않게. */
+        if (!!a.custom !== !!b.custom) return a.custom ? -1 : 1;
+        var ta = matTier(a), tb = matTier(b);
+        if (ta !== tb) return ta - tb;
+        if (ta === 0 && a.pop !== b.pop) return a.pop - b.pop;
+        if (ta < 2 && (a.reviews || 0) !== (b.reviews || 0)) return (b.reviews || 0) - (a.reviews || 0);
+      }
+      if (mode !== 'name' && (a.image ? 0 : 1) !== (b.image ? 0 : 1)) return (a.image ? 0 : 1) - (b.image ? 0 : 1);
+      return matNameCmp(a, b) || (a.id < b.id ? -1 : (a.id > b.id ? 1 : 0));
+    });
+    return out;
+  }
+  function matFilter(list, q, cat, brand, sub, exactSub, subs, sortMode){
     var out = [];
     var tokens = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
     for (var i = 0; i < list.length; i++){
@@ -4253,9 +4316,7 @@
       }
       out.push(m);
     }
-    /* 사진이 있는 자재를 먼저 — 큰 사진 갤러리에서 빈 카드가 앞줄을 차지하지 않게. */
-    out.sort(function(a, b){ return (a.image ? 0 : 1) - (b.image ? 0 : 1); });
-    return out;
+    return matSortRows(out, sortMode || 'pop');
   }
 
   /* 지금 걸러진 목록에서 많이 나오는 브랜드 — 시트의 빠른 브랜드 칩. */
@@ -4793,7 +4854,7 @@
     body.innerHTML = html;
   }
   function matBrandChipsHTML(){
-    var base = matFilter(matAll(), state.matQuery, state.matCat || 'all', '', state.matSub || '', state.matSubExact, state.matSubs);
+    var base = matFilter(matAll(), state.matQuery, state.matCat || 'all', '', state.matSub || '', state.matSubExact, state.matSubs, 'none');
     var brands = topBrands(base, 8);
     if (state.matBrand && brands.indexOf(state.matBrand) < 0) brands.unshift(state.matBrand);
     if (!brands.length) return '';
@@ -4806,7 +4867,7 @@
   function matPickListHTML(){
     if (!state.matLoaded && !matAll().length) return '<div class="mat-empty">자재 목록을 불러오는 중…</div>';
     var cat = (state.matPick && state.matPick.mode === 'grout' && (!state.matCat || state.matCat === 'all')) ? 'all' : (state.matCat || 'all');
-    var list = matFilter(matAll(), state.matQuery, cat, state.matBrand || '', state.matSub || '', state.matSubExact, state.matSubs);
+    var list = matFilter(matAll(), state.matQuery, cat, state.matBrand || '', state.matSub || '', state.matSubExact, state.matSubs, state.matSort || 'pop');
     if (!list.length) return '<div class="mat-empty">' + (matAll().length ? '찾는 자재가 없어요.' : '자재 목록을 불러오지 못했어요.')
       + '<br>아래 <b>직접 입력</b>으로 지금 고른 자재를 그대로 적어 넣을 수 있어요.</div>';
     var cur = pickSlotMaterial();
@@ -4826,8 +4887,10 @@
             + '<span class="mat-main">'
             +   (m.brand ? '<span class="mat-br">' + esc(m.brand) + '</span>' : '')
             +   '<span class="mat-nm">' + esc(m.name || m.model) + '</span>'
-            +   '<span class="mat-sp">' + esc([m.model, m.spec].filter(Boolean).join(' · ') || m.subType || m.categoryLabel) + '</span>'
+            +   '<span class="mat-sp">' + esc([m.model, m.spec].filter(Boolean).join(' · ') || m.subType || m.categoryLabel)
+            +     (m.reviews >= 10 ? ' · 리뷰 ' + esc(matReviewText(m.reviews)) : '') + '</span>'
             + '</span>'
+            + (m.pop ? '<span class="mat-pop-mini">' + esc(matPopBadge(m)) + '</span>' : '')
             + (m.custom ? '<span class="mat-own">직접</span>' : '')
             + '</button>';
         }).join('');
@@ -4943,6 +5006,7 @@
       +   (m.brand ? '<span class="mat-br">' + esc(m.brand) + '</span>' : '')
       +   '<b>' + esc(m.name || m.model) + '</b>'
       +   '<span class="mat-sp">' + esc([m.model, m.spec].filter(Boolean).join(' · ') || m.categoryLabel) + '</span>'
+      +   (m.pop ? '<span class="matprev-src">' + esc(matPopSourceLine(m)) + '</span>' : '')
       + '</div>';
     var ov = document.getElementById('matPreview');
     if (ov) ov.hidden = false;
@@ -4963,7 +5027,7 @@
     var q = state.libQuery || '';
     var cat = state.libCat || 'all';
     var all = matAll();
-    var rows = matFilter(all, q, cat);
+    var rows = matFilter(all, q, cat, '', '', false, null, state.libSort || 'pop');
     var formOpen = !!state.matCustomForm;
     var html = '<section class="fincard">'
       + '<div class="fin-head"><b>자재 라이브러리</b>'
@@ -5002,8 +5066,10 @@
             + '<span class="mat-main">'
             +   (m.brand ? '<span class="mat-br">' + esc(m.brand) + '</span>' : '')
             +   '<span class="mat-nm">' + esc(m.name || m.model) + '</span>'
-            +   '<span class="mat-sp">' + esc([m.model, m.spec].filter(Boolean).join(' · ') || m.subType || '') + '</span>'
+            +   '<span class="mat-sp">' + esc([m.model, m.spec].filter(Boolean).join(' · ') || m.subType || '')
+            +     (m.reviews >= 10 ? ' · 리뷰 ' + esc(matReviewText(m.reviews)) : '') + '</span>'
             + '</span>'
+            + (m.pop ? '<span class="mat-pop-mini">' + esc(matPopBadge(m)) + '</span>' : '')
             + (m.custom
               ? '<span class="mat-own">직접</span>'
               : '<span class="mat-own mat-cat-tag" style="background:#F1F3F6;color:#6B7280">' + esc(m.categoryLabel) + '</span>');
@@ -18356,6 +18422,20 @@
         state.matShown = MAT_PAGE;
         renderMatSheet();
         break;
+      case 'mat-sort': {
+        var sortKind = el.getAttribute('data-kind') || 'mat';
+        var sortVal = el.getAttribute('data-sort') === 'name' ? 'name' : 'pop';
+        if (sortKind === 'lib'){
+          state.libSort = sortVal;
+          state.libShown = MAT_PAGE;
+          render();
+        } else {
+          state.matSort = sortVal;
+          state.matShown = MAT_PAGE;
+          renderMatSheet();
+        }
+        break;
+      }
       case 'mat-view':
         if ((el.getAttribute('data-kind') || 'mat') === 'lib'){
           state.libView = el.getAttribute('data-view') === 'list' ? 'list' : 'grid';
@@ -18385,7 +18465,7 @@
       case 'lib-more': {
         state.libShown = (state.libShown || MAT_PAGE) + MAT_PAGE * 2;
         var lbox = document.getElementById('libList');
-        if (lbox) lbox.innerHTML = matLibListHTML(matFilter(matAll(), state.libQuery || '', state.libCat || 'all'));
+        if (lbox) lbox.innerHTML = matLibListHTML(matFilter(matAll(), state.libQuery || '', state.libCat || 'all', '', '', false, null, state.libSort || 'pop'));
         break;
       }
       case 'lib-cat':
@@ -19550,7 +19630,7 @@
         state.libQuery = t.value;
         state.libShown = MAT_PAGE;
         var lb = document.getElementById('libList');
-        if (lb) lb.innerHTML = matLibListHTML(matFilter(matAll(), state.libQuery, state.libCat || 'all'));
+        if (lb) lb.innerHTML = matLibListHTML(matFilter(matAll(), state.libQuery, state.libCat || 'all', '', '', false, null, state.libSort || 'pop'));
       } else if (t.getAttribute && t.getAttribute('data-budget')){
         queueBudgetSave(t.getAttribute('data-budget'), t.value);
       } else if (t.getAttribute && t.getAttribute('data-prop') === 'check'){
