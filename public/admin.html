@@ -2474,9 +2474,9 @@
   .crow:first-child{border-top:0}
   .crow:active{background:var(--bg-2)}
   .crow .c-main{flex:1 1 auto;min-width:0}
-  .crow .c-name{font-size:13px;font-weight:800;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crow .c-name{display:block;font-size:13px;font-weight:800;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .crow .c-name em{font-style:normal;font-weight:700;color:var(--sub);margin-left:5px}
-  .crow .c-sub{margin-top:2px;font-size:11px;font-weight:700;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crow .c-sub{display:block;margin-top:2px;font-size:11px;font-weight:700;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .crow .c-right{flex:0 0 auto;text-align:right}
   .crow .c-v{font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
   .crow .c-v.due{color:var(--danger)}
@@ -10376,7 +10376,7 @@
       { act: 'edit', icon: 'edit', label: '공정수정', sub: '공정명 · 시작일 · 종료일' },
       { act: 'partner', icon: 'worker', label: '시공담당자정보', sub: [t.workerName, t.workerTitle, t.workerPhone].filter(Boolean).join(' ') || '업체 · 담당자 · 작업지시서' },
       { act: 'photos', icon: 'photo', label: '마감사진 관리', sub: pcount ? pcount + '장' : '아직 없음' },
-      { act: 'task-insert', icon: 'plus', label: '아래에 공정 추가', sub: '이 공정 바루 뒤에' },
+      { act: 'task-insert', icon: 'plus', label: '아래에 공정 추가', sub: '이 공정 바로 뒤에' },
       { act: 'task-menu-del', icon: 'trash', label: askDel ? '정말 삭제할까요?' : '공정 삭제', sub: askDel ? '한 번 더 누르면 지워집니다' : '되돌릴 수 없어요', danger: true }
     ];
     list.innerHTML = rows.map(function(r){
@@ -13257,7 +13257,7 @@
       : '<p class="fin-empty">아직 등록된 현장이 없어요.</p>';
 
     var html = '<section class="fincard">'
-      +   '<div class="fin-head"><b>사업 전체 손익</b><span class="tag">관리자 전용</span>'
+      +   '<div class="fin-head"><b>모든 현장 합산</b><span class="tag">관리자 전용</span>'
       +     '<span class="ac-status">' + state.sites.length + '개 현장 · 지출 ' + t.count + '건</span></div>'
       +   '<div class="fin-grid">'
       +     fstatHTML('rev', '총 매출', moneyText(t.revenue) + '<i>원</i>')
@@ -13632,7 +13632,8 @@
     if (site){
       var fin = financeOf(site);
       html += '<section class="fincard">'
-        + '<div class="fin-head"><b>계약매출 · ' + esc(site.name) + '</b></div>'
+        + '<div class="fin-head"><b>계약매출 · ' + esc(site.name) + '</b>'
+        +   '<button type="button" class="btn primary sm" data-act="exp-add" data-proof="tax" style="margin-left:auto">+ 지출 입력</button></div>'
         + '<form data-form="contract" data-site-id="' + esc(site.id) + '" novalidate>'
         +   '<label class="field"><span>총 계약금액 <em>입력하면 이 금액을 매출로 씀</em></span>'
         +     '<span class="moneywrap"><input name="contractTotal" inputmode="numeric" autocomplete="off" value="'
