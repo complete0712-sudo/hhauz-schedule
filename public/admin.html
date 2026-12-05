@@ -4530,7 +4530,7 @@
   }
   function matBrandChipsHTML(){
     var base = matFilter(matAll(), state.matQuery, state.matCat || 'all', '', state.matSub || '', state.matSubExact);
-    var brands = topBrands(base, 6);
+    var brands = topBrands(base, 8);
     if (state.matBrand && brands.indexOf(state.matBrand) < 0) brands.unshift(state.matBrand);
     if (!brands.length) return '';
     var html = '<button type="button" class="' + (!state.matBrand ? 'on' : '') + '" data-act="mat-brand" data-brand="">전체 브랜드</button>';
