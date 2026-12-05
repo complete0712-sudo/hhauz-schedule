@@ -4148,6 +4148,8 @@
       }
       out.push(m);
     }
+    /* 사진이 있는 자재를 먼저 — 큰 사진 갤러리에서 빈 카드가 앞줄을 차지하지 않게. */
+    out.sort(function(a, b){ return (a.image ? 0 : 1) - (b.image ? 0 : 1); });
     return out;
   }
 
