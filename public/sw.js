@@ -20,8 +20,10 @@
  * v38.6: 홈 카테고리의 `공정추가` 타일 삭제, 홈에서 연 모든 화면을 같은 방식으로 닫기
  *   (위 손잡이 바를 아래로 당기기 · 휴대폰 뒤로가기 · 우측 상단 X → 홈), `공정표로 돌아가기`를
  *   `홈으로 돌아가기`로, `회사 관리`에 `거래처 · 담당자`·`미수금 · AS` 추가. 화면 캐시만 올린다.
+ * v38.7: 자재 라이브러리(`public/data/materials-catalog.json` 정적 카탈로그 + `hhauz:materials-custom`),
+ *   공간별 마감재 리스트(site.proposal), HHAUZ 고객 제안서 13장·A4 가로 인쇄. 화면 캐시만 올린다.
  */
-const CACHE = 'hhauz-schedule-v38.6';
+const CACHE = 'hhauz-schedule-v38.7';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -41,6 +43,23 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
+
+  /* v38.7 — 자료 파일(자재 카탈로그 5,800종)은 캐시 먼저. 5MB를 페이지를 열 때마다 다시 받지 않는다.
+     뒤에서 조용히 새 판을 받아 두고, 다음에 열 때 바뀐 사본을 쓴다(파일 이름에 판 번호를 붙여 무효화). */
+  if (url.pathname.startsWith('/data/')) {
+    e.respondWith(
+      caches.open(CACHE).then((c) => c.match(req).then((hit) => {
+        const net = fetch(req)
+          .then((res) => {
+            if (res && res.ok) c.put(req, res.clone());
+            return res;
+          })
+          .catch(() => hit);
+        return hit || net;
+      }))
+    );
+    return;
+  }
 
   /* 화면(HTML)은 항상 네트워크에서 먼저 받는다. 오프라인일 때만 마지막 사본을 쓴다. */
   e.respondWith(

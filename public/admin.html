@@ -2688,6 +2688,226 @@
   .as-tools .as-tip{flex:1 1 100%;font-size:10.5px;line-height:1.4;color:var(--faint);margin-top:2px}
 
 
+  /* ===== v38.7 — 자재 라이브러리 · 마감재 리스트 · 고객 제안서 =====
+     자재 고르는 시트 · 공간별 마감재 줄 · A4 가로 제안서 13장을 모두 같은 결(순백 블록 ·
+     얇은 보더 · Lucide 1.6px)로 그린다. 인쇄는 @media print 에서 화면 장식을 모두 걷어낸다. */
+  .mat-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 4px}
+  .mat-tools .btn{flex:0 0 auto}
+  .mat-tools .mt-note{font-size:10.5px;font-weight:700;color:var(--faint);margin-right:auto}
+  .mat-search{position:relative;margin:8px 0}
+  .mat-search svg{position:absolute;left:12px;top:12px;width:16px;height:16px;color:var(--faint);pointer-events:none}
+  .mat-search input{width:100%;height:40px;border-radius:11px;border:1px solid var(--line-strong);
+    background:#fff;padding:0 12px 0 36px;font-size:13px;font-weight:650;color:var(--ink)}
+  .mat-search input::placeholder{color:#A7AEB8;font-weight:600}
+  .mat-row{display:flex;align-items:center;gap:10px;width:100%;padding:9px 2px;border:0;border-top:1px solid var(--line);
+    background:none;text-align:left;color:var(--ink)}
+  .mat-row:first-child{border-top:0}
+  .mat-row:active{background:var(--bg-2)}
+  .mat-row.on{background:var(--bronze-soft)}
+  .mat-sw{width:42px;height:42px;flex:0 0 auto;border-radius:9px;border:1px solid var(--line);background:#fff;
+    overflow:hidden;display:grid;place-items:center;font-size:10px;font-weight:800;color:#A7AEB8;letter-spacing:0}
+  .mat-sw img{width:100%;height:100%;object-fit:cover;display:block}
+  .mat-sw.noimg{background:var(--bg-2)}
+  .mat-main{flex:1 1 auto;min-width:0;display:grid;gap:1px}
+  .mat-br{font-size:10.5px;font-weight:800;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mat-nm{font-size:13px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mat-sp{font-size:10.5px;font-weight:650;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mat-own{flex:0 0 auto;font-size:10px;font-weight:800;color:var(--bronze-ink);background:var(--bronze-soft);border-radius:6px;padding:2px 5px}
+  /* 좁은 화면에서는 분류 꼬리표를 접어 이름·규격이 잘리지 않게 한다(분류는 위 칩으로 고른다). */
+  @media (max-width:560px){ .mat-cat-tag{display:none} }
+  .mat-sw .sw-fb{font-size:11px;color:#6B7280}
+  .mat-empty{padding:22px 4px;font-size:12px;font-weight:650;color:var(--faint);line-height:1.55;text-align:center}
+  /* 사진이 안 열려도 깨진 아이콘 대신 색 스와치·글자가 남는다 — 사진은 그 위에 얹는다. */
+  .mat-sw,.fr-sw,.pp-bx,.pp-lsw,.pp-grsw,.fp-sw{position:relative}
+  .imgbox .sw-fb{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-weight:800;
+    color:inherit;letter-spacing:0;text-align:center;line-height:1.15;padding:2px;z-index:0}
+  .imgbox img{position:relative;z-index:1}
+  .pp-bx.imgbox .sw-fb{font-size:2.5mm;font-weight:700;color:inherit;padding:1mm}
+  .pp-lsw.imgbox .sw-fb{font-size:2.6mm;font-weight:700}
+  .pp-grsw.imgbox .sw-fb{font-size:2.2mm}
+  .mat-note{font-size:11px;font-weight:650;color:var(--faint);line-height:1.5;margin-top:8px}
+  .mat-sheet{max-width:520px}
+  .ms-head{display:flex;flex-direction:column;gap:2px;margin:0 0 4px}
+  .ms-head b{font-size:15.5px;font-weight:850;letter-spacing:-.03em}
+  .ms-head span{font-size:11.5px;font-weight:700;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ms-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .ms-acts .btn{flex:1 1 auto;min-width:0}
+  .ms-list{max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .mat-form{margin-top:10px}
+
+  /* ---- 마감재 리스트 ---- */
+  .fin-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .fin-tools .grow{flex:1 1 auto;min-width:80px}
+  .fin-sum{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:11px;font-weight:750;color:var(--faint);margin:2px 2px 8px}
+  .fin-sum b{font-size:12px;font-weight:850;color:var(--ink);font-variant-numeric:tabular-nums}
+  .fin-sec{margin-bottom:8px}
+  .fin-sec-h{display:flex;align-items:center;gap:8px;padding:2px 2px 4px}
+  .fin-sec-h b{font-size:13.5px;font-weight:850;letter-spacing:-.03em}
+  .fin-sec-h em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--faint)}
+  .fin-sec-h span{font-size:10.5px;font-weight:750;color:var(--faint);margin-left:auto;font-variant-numeric:tabular-nums}
+  .finrow{display:flex;align-items:center;gap:9px;width:100%;padding:9px 2px;border:0;border-top:1px solid var(--line);
+    background:none;text-align:left;color:var(--ink)}
+  .finrow:first-of-type{border-top:0}
+  .finrow:active{background:var(--bg-2)}
+  .fr-k{flex:0 0 86px;font-size:11px;font-weight:750;color:var(--sub);line-height:1.35;word-break:keep-all}
+  .fr-v{flex:1 1 auto;min-width:0;display:grid;gap:1px}
+  .fr-b{font-size:12.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fr-b.todo{color:var(--faint);font-weight:750}
+  .fr-m{font-size:10.5px;font-weight:650;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fr-sw{width:34px;height:34px;flex:0 0 auto;border-radius:8px;border:1px solid var(--line);overflow:hidden;
+    display:grid;place-items:center;background:#fff;font-size:9px;font-weight:800;color:#A7AEB8}
+  .fr-sw img{width:100%;height:100%;object-fit:cover;display:block}
+  .fr-sw.noimg{background:var(--bg-2)}
+  .chip{flex:0 0 auto;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;
+    font-size:10px;font-weight:800;letter-spacing:-.01em}
+  .chip.st-fixed{background:var(--sage-soft);color:var(--sage)}
+  .chip.st-todo{background:var(--bg-2);color:var(--faint)}
+  .gr-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:9px 2px;border-top:1px solid var(--line)}
+  .gr-row:first-of-type{border-top:0}
+  .gr-row .gr-f{display:grid;gap:3px;min-width:0}
+  .gr-row .gr-f > span{font-size:10px;font-weight:800;color:var(--faint)}
+  .gr-row .gr-f input{height:34px;border-radius:9px;border:1px solid var(--line-strong);background:#fff;
+    padding:0 9px;font-size:12px;font-weight:650;color:var(--ink);min-width:0}
+  .gr-row .gr-mat{grid-column:1 / -1;display:flex;align-items:center;gap:8px;width:100%;padding:8px;
+    border:1px solid var(--line);border-radius:10px;background:#fff;text-align:left;color:var(--ink)}
+  .gr-row .gr-del{grid-column:1 / -1;justify-self:end;font-size:11px;font-weight:750;color:var(--danger);
+    background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:0}
+
+  /* ---- 인쇄용 표(화면에서는 숨김) ---- */
+  .fin-paper{display:none}
+
+  /* ================= 고객 제안서 — A4 가로 13장 ================= */
+  .pp-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .pp-tools .grow{flex:1 1 auto;min-width:60px}
+  .pp-zoom{display:inline-flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:2px}
+  .pp-zoom button{height:28px;min-width:30px;padding:0 8px;border:0;border-radius:8px;background:none;
+    font-size:11.5px;font-weight:800;color:var(--sub)}
+  .pp-zoom button.on{background:#111827;color:#fff}
+  .pp-note{font-size:11px;font-weight:650;color:var(--faint);line-height:1.55;margin:0 2px 10px}
+  .pp-wrap{width:100%;overflow:auto;-webkit-overflow-scrolling:touch;background:#E9EBEF;border-radius:12px;padding:10px}
+  .pp-stack{transform-origin:top left;will-change:transform;width:297mm}
+  .pp-page{width:297mm;height:210mm;background:#fff;box-sizing:border-box;padding:12mm 15mm 8mm;
+    display:flex;flex-direction:column;position:relative;margin:0 0 10px;overflow:hidden;
+    box-shadow:0 6px 18px -14px rgba(17,24,39,.35);font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;
+    color:#111827;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pp-page:last-child{margin-bottom:0}
+  .pp-head{flex:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:10mm;
+    padding-bottom:2.6mm;border-bottom:.25mm solid #D1D5DB}
+  .pp-h1{font-size:8mm;font-weight:850;letter-spacing:-.06em;line-height:1;margin:0}
+  .pp-en{display:block;margin-top:1.8mm;font-size:2.4mm;font-weight:750;letter-spacing:.22em;color:#8A919C}
+  .pp-logo{display:flex;flex-direction:column;align-items:flex-end;gap:.5mm;flex:0 0 auto}
+  .pp-logo b{font-size:4.4mm;font-weight:850;letter-spacing:.13em;line-height:1}
+  .pp-logo i{font-style:normal;font-size:2.1mm;font-weight:750;letter-spacing:.26em;color:#8A919C}
+  .pp-body{flex:1 1 auto;min-height:0;display:flex;gap:8mm;padding-top:6mm}
+  .pp-visual{flex:0 0 96mm;display:flex;flex-direction:column;min-height:0}
+  .pp-page[data-layout="wide"] .pp-visual{flex:1 1 auto}
+  .pp-vimg{flex:1 1 auto;min-height:0;background:#F1F2F4;overflow:hidden;display:grid;place-items:center;position:relative}
+  .pp-vimg img{width:100%;height:100%;object-fit:cover;display:block}
+  .pp-vph{display:grid;gap:1.4mm;justify-items:center;color:#8A919C;font-size:2.9mm;font-weight:700;text-align:center;line-height:1.3}
+  .pp-vph b{font-size:4mm;color:#6B7280;font-weight:800}
+  .pp-vnote{flex:0 0 auto;margin-top:1.5mm;font-size:2.3mm;line-height:1.4;color:#8A919C;font-weight:600}
+  .pp-right{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4.5mm}
+  .pp-sect{display:flex;flex-direction:column;min-height:0}
+  .pp-sect > h3{display:flex;align-items:center;gap:2.4mm;font-size:2.45mm;font-weight:800;letter-spacing:.2em;color:#8A919C;margin:0 0 2.4mm}
+  .pp-sect > h3::after{content:'';flex:1 1 auto;height:.22mm;background:#E5E7EB}
+  .pp-grid{display:grid;gap:2.6mm 3mm}
+  .pp-grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pp-grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pp-grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pp-grid.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .pp-box{display:flex;flex-direction:column;gap:1.2mm;padding:0;border:0;background:none;text-align:left;color:inherit;min-width:0}
+  .pp-bx{width:100%;height:22mm;border:.22mm solid #D1D5DB;background:#F7F7F8;display:grid;place-items:center;
+    overflow:hidden;color:#9AA1AB;font-size:2.5mm;font-weight:700;text-align:center;padding:1mm;line-height:1.25;word-break:keep-all}
+  .pp-bx img{width:100%;height:100%;object-fit:cover;display:block}
+  .pp-bn{display:-webkit-box;font-size:2.85mm;font-weight:800;letter-spacing:-.01em;line-height:1.25;color:#111827;
+    max-height:7.2mm;overflow:hidden;word-break:keep-all;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .pp-bm{display:block;font-size:2.45mm;font-weight:650;color:#4B5563;line-height:1.25;max-height:6.2mm;overflow:hidden}
+  .pp-bs{display:inline-block;margin-top:.6mm;font-size:2.1mm;font-weight:800;color:#B45309;letter-spacing:.04em}
+  .pp-page[data-layout="stack"] .pp-grid.palette .pp-bx{height:20mm}
+  .pp-page[data-layout="stack"] .pp-grid.prods .pp-bx{height:18mm}
+  .pp-page[data-layout="wide"] .pp-grid.palette .pp-bx{height:32mm}
+  .pp-page[data-layout="wide"] .pp-grid.prods .pp-bx{height:26mm}
+  .pp-prods{flex:0 0 auto;padding-top:4mm}
+  .pp-prods > .pp-sect > h3{margin-bottom:2.2mm}
+  .pp-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:6mm;
+    margin-top:4mm;padding-top:2.2mm;border-top:.22mm solid #D1D5DB;
+    font-size:2.25mm;font-weight:700;letter-spacing:.14em;color:#8A919C}
+  .pp-foot b{font-variant-numeric:tabular-nums;letter-spacing:.1em;font-weight:800}
+  /* 표지 */
+  .pp-cover{padding:12mm 15mm 8mm}
+  .pp-cover .pp-rule{flex:0 0 auto;height:.22mm;background:#D1D5DB;margin-bottom:32mm}
+  .pp-cover-mid{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:13mm;padding-bottom:16mm}
+  .pp-cover .pp-logo{align-items:flex-start}
+  .pp-cover .pp-logo b{font-size:7mm;letter-spacing:.16em}
+  .pp-cover .pp-logo i{font-size:2.6mm;letter-spacing:.34em}
+  .pp-cover-title{display:flex;align-items:baseline;gap:4mm}
+  .pp-cover-title h1{font-size:14mm;font-weight:850;letter-spacing:-.055em;line-height:1;margin:0;color:#6B6259}
+  .pp-cover-title span{font-size:2.8mm;font-weight:700;letter-spacing:.24em;color:#8A919C;border-left:.22mm solid #D1D5DB;padding-left:4mm}
+  .pp-cover-meta{display:flex;flex-direction:column;gap:1.6mm;font-size:3.2mm;font-weight:750;color:#4B5563}
+  .pp-cover-meta b{font-size:3.6mm;font-weight:850;color:#111827;letter-spacing:-.02em}
+  /* 리스트 페이지 */
+  .pp-listbox{flex:1 1 auto;min-height:0;padding-top:7mm}
+  .pp-listgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7mm 12mm;align-content:start}
+  .pp-litem{display:flex;gap:4mm;padding-bottom:3.6mm;border-bottom:.22mm solid #E5E7EB;min-width:0}
+  .pp-lsw{width:25mm;height:25mm;flex:0 0 auto;border:.22mm solid #D1D5DB;background:#F7F7F8;display:grid;
+    place-items:center;overflow:hidden;color:#9AA1AB;font-size:2.6mm;font-weight:700;text-align:center;padding:1mm}
+  .pp-lsw img{width:100%;height:100%;object-fit:cover;display:block}
+  .pp-lmain{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:.9mm}
+  .pp-luse{font-size:2.5mm;font-weight:750;color:#8A919C;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pp-lnm{display:-webkit-box;font-size:4.6mm;font-weight:850;color:#4B5563;letter-spacing:-.02em;line-height:1.15;
+    max-height:11mm;overflow:hidden;word-break:keep-all;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .pp-lspec{font-size:2.7mm;font-weight:650;color:#4B5563;line-height:1.3;max-height:7mm;overflow:hidden}
+  .pp-lplace{font-size:2.5mm;font-weight:700;color:#8A919C;line-height:1.3;max-height:6mm;overflow:hidden}
+  /* 줄눈 · 케라폭시 */
+  .pp-grout{flex:1 1 auto;min-height:0;padding-top:8mm}
+  .pp-grhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:6mm;
+    padding-bottom:2mm;border-bottom:.22mm solid #D1D5DB;font-size:2.6mm;font-weight:800;color:#8A919C;letter-spacing:.06em}
+  .pp-grrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:6mm;align-items:center;
+    padding:4mm 0;border-bottom:.22mm solid #E5E7EB;min-height:16mm}
+  .pp-grsw{width:16mm;height:16mm;flex:0 0 auto;border:.22mm solid #D1D5DB;background:#F7F7F8;overflow:hidden;
+    display:grid;place-items:center;color:#9AA1AB;font-size:2.2mm;text-align:center;padding:.6mm}
+  .pp-grsw img{width:100%;height:100%;object-fit:cover;display:block}
+  .pp-grplace{display:flex;align-items:center;gap:3mm;min-width:0}
+  .pp-grplace span{font-size:2.9mm;font-weight:750;color:#111827;line-height:1.25}
+  .pp-grcolor{display:flex;align-items:baseline;gap:2.4mm;min-width:0;padding:0;border:0;background:none;text-align:left;font:inherit;color:inherit}
+  .pp-grmodel{font-size:2.4mm;font-weight:700;color:#8A919C}
+  .pp-grcolor span{font-size:3.4mm;font-weight:850;color:#4B5563;letter-spacing:-.01em;line-height:1.2}
+  .pp-grcrit{font-size:2.6mm;font-weight:650;color:#4B5563;line-height:1.35}
+  .pp-pin{background:none;border:0;border-bottom:.2mm dashed #C9CFD8;padding:0;font:inherit;color:inherit;text-align:left;width:100%;min-width:0}
+  .pp-pin::placeholder{color:#B6BCC5;font-weight:600}
+  /* 마지막 체크 페이지 */
+  .pp-check{flex:1 1 auto;min-height:0;padding-top:2mm}
+  .pp-check textarea{width:100%;height:100%;min-height:120mm;border:0;background:none;resize:none;outline:none;
+    font-family:inherit;font-size:3.1mm;font-weight:600;line-height:1.75;color:#111827;padding:0}
+  .pp-check textarea::placeholder{color:#B6BCC5;font-weight:600}
+
+  /* ---- 제안서 인쇄 / 마감재 리스트 인쇄 ---- */
+  @media print{
+    body.print-proposal,body.print-finish{background:#fff!important}
+    body.print-proposal .app,body.print-finish .app{display:block!important;min-height:0!important}
+    body.print-proposal .sidebar,body.print-proposal .topbar,body.print-proposal .chips-wrap,
+    body.print-proposal .notice,body.print-proposal .syncbar,body.print-proposal .tabbar,
+    body.print-proposal .all-sheet,body.print-proposal .winbar,body.print-proposal .pp-tools,
+    body.print-proposal .pp-note,body.print-finish .sidebar,body.print-finish .topbar,
+    body.print-finish .chips-wrap,body.print-finish .notice,body.print-finish .syncbar,
+    body.print-finish .tabbar,body.print-finish .all-sheet,body.print-finish .winbar,
+    body.print-finish .fin-live,body.print-finish .fin-tools,body.print-finish .fin-sum{display:none!important}
+    body.print-proposal .main,body.print-finish .main{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
+    body.print-proposal .content,body.print-finish .content{display:block!important;margin:0!important;padding:0!important;
+      background:#fff!important;max-width:none!important}
+    body.print-proposal #view,body.print-finish #view{margin:0!important;padding:0!important;max-width:none!important}
+    body.print-proposal .pp-wrap{overflow:visible!important;height:auto!important;background:#fff!important;
+      border-radius:0!important;padding:0!important}
+    body.print-proposal .pp-stack{transform:none!important;width:auto!important;height:auto!important}
+    body.print-proposal .pp-page{box-shadow:none!important;border:0!important;margin:0!important;
+      page-break-after:always;break-after:page;width:297mm;height:210mm}
+    body.print-proposal .pp-page:last-child{page-break-after:auto;break-after:auto}
+    body.print-finish .fin-paper{display:block!important;padding:0!important}
+    body.print-finish .fin-paper table{page-break-inside:auto}
+    body.print-finish .fin-paper tr{page-break-inside:avoid;break-inside:avoid}
+    body.print-finish .fin-paper thead{display:table-header-group}
+  }
+
   @media (orientation:landscape) and (max-height:540px){
     .tasks.cols1{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
@@ -3188,6 +3408,24 @@
 <input type="file" id="asPhotoInput" accept="image/*" multiple hidden>
 <input type="file" id="asDoneInput" accept="image/*" multiple hidden>
 
+<!-- v38.7 — 자재 고르기. 마감재·제품·줄눈 슬롯을 누르면 이 시트가 열린다.
+     자재 라이브러리(정적 카탈로그 + 직접 추가분)를 검색·분류로 좁혀 고르면
+     제안서와 마감재 리스트 양쪽에 그 자재의 사진·브랜드·제품명·모델명·규격이 함께 들어간다. -->
+<div class="overlay" id="matOverlay" hidden>
+  <div class="sheet mat-sheet" role="dialog" aria-modal="true" aria-labelledby="matSheetTitle">
+    <div class="grab"></div>
+    <div class="pv-head">
+      <h2 id="matSheetTitle">자재 고르기</h2>
+      <span class="pv-task" id="matSheetSub"></span>
+      <button type="button" class="pv-close" data-act="mat-close" aria-label="자재 고르기 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="matSheetBody"></div>
+  </div>
+</div>
+<input type="file" id="propImgInput" accept="image/*" hidden>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden>
   <span class="toast-msg"></span>
   <button type="button" class="toast-action" hidden></button>
@@ -3584,7 +3822,7 @@
     if (f.siteId && f.siteId !== state.currentId){ clearDraft(); return; }
     var site = currentSite();
     var changed = false;
-    if (state.canEdit && (f.tab === 'finance' || f.tab === 'agenda' || f.tab === 'schedule' || f.tab === 'home' || f.tab === 'company' || f.tab === 'contacts' || f.tab === 'unpaid') && f.tab !== state.tab){ state.tab = f.tab; changed = true; }
+    if (state.canEdit && (f.tab === 'finance' || f.tab === 'agenda' || f.tab === 'schedule' || f.tab === 'home' || f.tab === 'company' || f.tab === 'contacts' || f.tab === 'unpaid' || f.tab === 'materials' || f.tab === 'finish' || f.tab === 'proposal') && f.tab !== state.tab){ state.tab = f.tab; changed = true; }
     if (state.canEdit && f.subTab && f.subTab !== state.subTab){ state.subTab = f.subTab; changed = true; }
     if (!state.canEdit && f.clientTab && f.clientTab !== state.clientTab){ state.clientTab = f.clientTab; changed = true; }
     /* 되살릴 대상이 아직 있는지 확인한다 — 사라진 항목을 가리키면 폼이 영영 열린 채로 남는다. */
@@ -3635,6 +3873,1192 @@
     var d = readDraft();
     if (d) applyDraftForms(d, view);
     if (snap) restoreEditSnapshot(snap);
+  }
+
+  /* ================= v38.7 — 자재 라이브러리 · 마감재 리스트 · 고객 제안서 =================
+     세 화면이 한 몸으로 움직인다.
+       · 자재 라이브러리 — 기본 카탈로그(정적 JSON) + 직접 추가분(Redis). 검색·10분류 필터.
+       · 마감재 리스트 — 공간별 슬롯(벽지·마루·타일·필름 …)을 눌러 자재를 고르면 확정/미정으로 관리.
+       · 고객 제안서 — 같은 슬롯에서 A4 가로 13장(표지 + 공간 7 + 자재/줄눈/제품/가전/체크)을 자동으로 그린다.
+     슬롯 하나를 고르면 두 문서에 동시에 반영된다(같은 site.proposal 을 읽는다).
+     저장은 현장 데이터(site.proposal) 한 곳 — 현장·공정·정산 데이터는 건드리지 않는다. */
+
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=6977';
+  var MAT_PAGE = 48;
+  var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
+  var MAT_CATS = [
+    ['wallpaper', '벽지·도배'],
+    ['flooring', '바닥재·마루'],
+    ['film', '인테리어필름'],
+    ['tile', '타일'],
+    ['grout', '줄눈·케라폭시'],
+    ['bath', '욕실 도기·수전'],
+    ['kitchen', '주방 싱크·후드'],
+    ['hardware', '도어·하드웨어'],
+    ['lighting', '전기·스위치·조명'],
+    ['appliance', '빌트인 가전·시스템에어컨']
+  ];
+
+  /* 제안서 공간·슬롯 구성 — 사용자가 준 13장 참고 양식의 순서를 그대로 따르되 브랜드는 하우즈.
+     kind: palette(자재) / product(제품·가전). layout: stack(세로 사진) / wide(가로 사진). */
+  var PROP_SPACES = [
+    { key: 'entry', ko: '현관', en: 'ENTRANCE', foot: 'ENTRANCE INTERIOR PROPOSAL', layout: 'stack',
+      palette: [['film', '현관 필름'], ['tile', '바닥 타일'], ['furn1', '가구 필름'], ['furn2', '가구 필름 (선택사항)']],
+      products: [['door', '중문'], ['lock', '도어락'], ['wallpad', '월패드']] },
+    { key: 'living', ko: '거실', en: 'LIVING ROOM', foot: 'LIVING ROOM INTERIOR PROPOSAL', layout: 'wide',
+      palette: [['wallpaper', '벽지'], ['flooring', '마루'], ['trim', '걸레받이·몰딩'], ['film', '문·문틀 필름 / 가구 필름']],
+      products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
+    { key: 'kitchen', ko: '주방', en: 'KITCHEN', foot: 'KITCHEN INTERIOR PROPOSAL', layout: 'stack',
+      palette: [['walltile', '주방 벽 타일'], ['top', '주방 상판'], ['furn1', '가구 필름'], ['furn2', '가구 필름 / 마루']],
+      products: [['sink', '싱크볼'], ['faucet', '주방수전'], ['hood', '후드'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
+    { key: 'bath', ko: '욕실', en: 'BATHROOM', foot: 'BATHROOM INTERIOR PROPOSAL', layout: 'stack',
+      palette: [['tile1', '타일'], ['tile2', '타일 / 필름'], ['film', '문·문틀 필름']],
+      products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
+    { key: 'master', ko: '안방', en: 'MASTER BEDROOM', foot: 'MASTER BEDROOM INTERIOR PROPOSAL', layout: 'wide',
+      palette: [['wallpaper', '벽지'], ['flooring', '마루'], ['trim', '걸레받이·몰딩'], ['film', '가구 필름']],
+      products: [['switch', '스위치'], ['outlet', '콘센트'], ['handle', '방문 손잡이'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
+    { key: 'small', ko: '작은방', en: 'ROOM', foot: 'ROOM INTERIOR PROPOSAL', layout: 'wide',
+      palette: [['wallpaper', '벽지'], ['flooring', '마루'], ['trim', '걸레받이·몰딩'], ['film', '가구 필름']],
+      products: [['switch', '스위치'], ['outlet', '콘센트'], ['handle', '방문 손잡이'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
+    { key: 'balcony', ko: '발코니', en: 'BALCONY', foot: 'BALCONY INTERIOR PROPOSAL', layout: 'stack',
+      palette: [['tile', '타일'], ['paint', '도장'], ['turning', '터닝도어 (선택사항)']],
+      products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3']] }
+  ];
+
+  function propSpaceOf(key){
+    for (var i = 0; i < PROP_SPACES.length; i++) if (PROP_SPACES[i].key === key) return PROP_SPACES[i];
+    return null;
+  }
+  function propSlotDef(spaceKey, itemKey){
+    var sp = propSpaceOf(spaceKey);
+    if (!sp) return null;
+    var i;
+    for (i = 0; i < sp.palette.length; i++) if (sp.palette[i][0] === itemKey) return { space: sp, label: sp.palette[i][1], kind: 'palette' };
+    for (i = 0; i < sp.products.length; i++) if (sp.products[i][0] === itemKey) return { space: sp, label: sp.products[i][1], kind: 'product' };
+    return null;
+  }
+  function propSlotKey(spaceKey, itemKey){ return spaceKey + '.' + itemKey; }
+
+  /* ---------- 자재 정규화 · 검색 ---------- */
+  function matCatLabel(key){
+    for (var i = 0; i < MAT_CATS.length; i++) if (MAT_CATS[i][0] === key) return MAT_CATS[i][1];
+    return '기타';
+  }
+  function normMat(raw, custom){
+    if (!raw || typeof raw !== 'object') return null;
+    var cat = String(raw.category || '');
+    var m = {
+      id: String(raw.id || ''),
+      category: cat,
+      categoryLabel: String(raw.category_label || raw.categoryLabel || (cat ? matCatLabel(cat) : '')),
+      subType: String(raw.sub_type || raw.subType || ''),
+      brand: String(raw.brand || ''),
+      name: String(raw.name || ''),
+      model: String(raw.model || ''),
+      spec: String(raw.spec || ''),
+      color: String(raw.color_hex || raw.color || ''),
+      image: String(raw.image || raw.image_url || raw.thumb || ''),
+      note: String(raw.note || ''),
+      source: String(raw.source_url || raw.sourceUrl || ''),
+      custom: !!custom
+    };
+    if (!m.brand && !m.name && !m.model) return null;
+    /* 검색용 글자 — 5,800종을 검색어마다 다시 만들지 않고 한 번만 만들어 둔다. */
+    m._hay = [m.brand, m.name, m.model, m.spec, m.categoryLabel, m.subType, m.note, String(raw.color_name || '')].join(' ').toLowerCase();
+    return m;
+  }
+  /* 사진 — 앱에 올린 사진 id(32자)면 /api/photo 로, http 주소면 그대로. */
+  function matImageSrc(v){
+    var s = String(v == null ? '' : v).trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) return s;
+    if (/^[0-9a-f-]{20,64}$/i.test(s)) return '/api/photo?id=' + s;
+    return '';
+  }
+  function matTitle(m){
+    if (!m) return '';
+    return [m.brand, m.name].filter(Boolean).join(' ') || m.model || '';
+  }
+  /* 대표 색이 어두우면 그 위 글자를 흰색으로 — 갈색 필름·검정 도어 위에서도 읽히게. */
+  function isDarkColor(hex){
+    var h = String(hex || '').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return false;
+    var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) < 150;
+  }
+  function matSwatchHTML(m, cls){
+    var k = cls || 'mat-sw';
+    var src = m ? matImageSrc(m.image) : '';
+    var color = m ? String(m.color || '') : '';
+    var hex = (color && /^#[0-9a-fA-F]{3,8}$/.test(color)) ? color : '';
+    var fb = m && m.categoryLabel ? esc(m.categoryLabel.slice(0, 2)) : '—';
+    var style = hex ? ' style="background:' + esc(hex) + ';color:' + (isDarkColor(hex) ? '#FFFFFF' : '#8A919C') + '"' : '';
+    /* 사진이 안 열려도 깨진 아이콘 대신 색 스와치·글자가 보인다(아래 형제 레이어). */
+    return '<span class="' + k + ' imgbox' + (src ? '' : ' noimg') + '"' + style + '>'
+      + '<span class="sw-fb">' + fb + '</span>'
+      + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '')
+      + '</span>';
+  }
+  function matHay(m){
+    return m._hay || [m.brand, m.name, m.model, m.spec, m.categoryLabel, m.subType, m.note].join(' ').toLowerCase();
+  }
+  function matFilter(list, q, cat){
+    var out = [];
+    var tokens = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
+    for (var i = 0; i < list.length; i++){
+      var m = list[i];
+      if (cat && cat !== 'all' && m.category !== cat) continue;
+      if (tokens.length){
+        var hay = matHay(m);
+        var miss = false;
+        for (var t = 0; t < tokens.length; t++){ if (hay.indexOf(tokens[t]) < 0){ miss = true; break; } }
+        if (miss) continue;
+      }
+      out.push(m);
+    }
+    return out;
+  }
+
+  /* ---------- 카탈로그 · 직접 추가분 불러오기 ---------- */
+  function readMatCache(){
+    try {
+      var raw = localStorage.getItem(MAT_CACHE_KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list.map(function(x){ return normMat(x, true); }).filter(Boolean) : [];
+    } catch(e){ return []; }
+  }
+  function writeMatCache(list){
+    try { localStorage.setItem(MAT_CACHE_KEY, JSON.stringify(list || [])); } catch(e){}
+  }
+  function matAll(){
+    var custom = Array.isArray(state.matCustom) ? state.matCustom : [];
+    var base = Array.isArray(state.matBase) ? state.matBase : [];
+    if (state.matAllCache && state.matAllCache.n === custom.length + base.length) return state.matAllCache.list;
+    var out = [];
+    for (var i = 0; i < custom.length; i++) out.push(custom[i]);
+    for (var j = 0; j < base.length; j++) out.push(base[j]);
+    state.matAllCache = { n: out.length, list: out };
+    return out;
+  }
+  function matById(id){
+    if (!id) return null;
+    var all = matAll();
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+  function loadMaterials(force){
+    if (state.matLoaded && !force) return Promise.resolve();
+    if (state.matLoading) return state.matLoading;
+    if (!Array.isArray(state.matCustom)) state.matCustom = readMatCache();
+    state.matLoading = (async function(){
+      /* 기본 카탈로그 — 정적 파일. 1,000종이 되어도 Redis 를 쓰지 않는다. */
+      try {
+        var res = await fetch(MAT_JSON_URL, { cache: 'no-store' });
+        if (res && res.ok){
+          var data = await res.json();
+          var arr = Array.isArray(data) ? data : ((data && Array.isArray(data.items)) ? data.items : []);
+          state.matBase = arr.map(function(x){ return normMat(x, false); }).filter(Boolean);
+          state.matAllCache = null;
+        } else {
+          state.matBase = Array.isArray(state.matBase) ? state.matBase : [];
+        }
+      } catch(e){
+        state.matBase = Array.isArray(state.matBase) ? state.matBase : [];
+      }
+      /* 직접 추가분 — 작은 Redis 키(관리자만). 실패하면 이 기기에 남은 사본을 쓴다. */
+      if (state.canEdit && state.token){
+        try {
+          var r2 = await fetch('/api/materials', {
+            headers: { 'Authorization': 'Bearer ' + state.token }, cache: 'no-store'
+          });
+          var b2 = null;
+          try { b2 = await r2.json(); } catch(e){}
+          if (r2.ok && b2 && b2.ok && Array.isArray(b2.materials)){
+            state.matCustom = b2.materials.map(function(x){ return normMat(x, true); }).filter(Boolean);
+            state.matAllCache = null;
+            writeMatCache(state.matCustom);
+          }
+        } catch(e){}
+      }
+      state.matLoaded = true;
+      state.matLoading = null;
+    })();
+    return state.matLoading;
+  }
+
+  /* ---------- 제안/마감 데이터 (site.proposal) ---------- */
+  function emptyProposal(){
+    return { updatedAt: '', images: {}, slots: {}, grout: [],
+      extras: { materials: [], products: [], appliances: [] }, check: '' };
+  }
+  function proposalOf(site){
+    var out = emptyProposal();
+    var p = (site && site.proposal && typeof site.proposal === 'object') ? site.proposal : null;
+    if (!p) return out;
+    if (p.images && typeof p.images === 'object'){
+      for (var k in p.images) if (has(p.images, k) && typeof p.images[k] === 'string') out.images[k] = p.images[k];
+    }
+    if (p.slots && typeof p.slots === 'object'){
+      for (var s in p.slots) if (has(p.slots, s) && p.slots[s] && typeof p.slots[s] === 'object') out.slots[s] = p.slots[s];
+    }
+    if (Array.isArray(p.grout)) out.grout = p.grout.map(function(g){ return Object.assign({}, g); });
+    if (p.extras && typeof p.extras === 'object'){
+      ['materials', 'products', 'appliances'].forEach(function(k){
+        if (Array.isArray(p.extras[k])) out.extras[k] = p.extras[k].map(function(e){ return Object.assign({}, e); });
+      });
+    }
+    if (typeof p.check === 'string') out.check = p.check;
+    return out;
+  }
+  function propSlotOf(p, spaceKey, itemKey){
+    var v = p.slots[propSlotKey(spaceKey, itemKey)];
+    return (v && typeof v === 'object') ? v : null;
+  }
+  function snapshotOf(m){
+    return {
+      materialId: m.id || '',
+      category: m.category || '',
+      categoryLabel: m.categoryLabel || '',
+      brand: m.brand || '',
+      name: m.name || '',
+      model: m.model || '',
+      spec: m.spec || '',
+      image: m.image || '',
+      color: m.color || '',
+      memo: '',
+      status: 'fixed'
+    };
+  }
+
+  var propSaveTimer = null;
+  function saveProposal(p, okMsg){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var payload = Object.assign({}, p, { updatedAt: nowIso() });
+    site.proposal = payload;            /* 화면은 바로 반영하고, 서버 저장은 뒤따른다 */
+    return mutate({ action: 'save-proposal', siteId: site.id, proposal: payload }, okMsg);
+  }
+  /* 글자를 칠 때처럼 화면을 다시 그리면 안 되는 저장 — 서버 응답만 조용히 반영한다. */
+  function saveProposalQuiet(p){
+    var site = currentSite();
+    if (!site || !state.canEdit) return Promise.resolve();
+    var payload = Object.assign({}, p, { updatedAt: nowIso() });
+    site.proposal = payload;
+    return apiPost({ action: 'save-proposal', siteId: site.id, proposal: payload })
+      .then(function(body){ if (body) applyServerState(body); })
+      .catch(function(err){ toast((err && err.message) || '저장하지 못했어요'); });
+  }
+  function queueProposalSave(p, ms){
+    clearTimeout(propSaveTimer);
+    propSaveTimer = setTimeout(function(){ saveProposalQuiet(p); }, typeof ms === 'number' ? ms : 700);
+  }
+  function setSlotMaterial(spaceKey, itemKey, mat){
+    var site = currentSite();
+    if (!site) return;
+    var p = proposalOf(site);
+    p.slots[propSlotKey(spaceKey, itemKey)] = snapshotOf(mat);
+    saveProposal(p);
+  }
+  function clearSlot(spaceKey, itemKey){
+    var site = currentSite();
+    if (!site) return;
+    var p = proposalOf(site);
+    delete p.slots[propSlotKey(spaceKey, itemKey)];
+    saveProposal(p, '선택을 지웠어요');
+  }
+  function setSlotStatus(spaceKey, itemKey, status){
+    var site = currentSite();
+    if (!site) return;
+    var p = proposalOf(site);
+    var key = propSlotKey(spaceKey, itemKey);
+    if (!p.slots[key]) return;
+    p.slots[key] = Object.assign({}, p.slots[key], { status: status });
+    saveProposal(p);
+  }
+  function setSpaceImage(spaceKey, img){
+    var site = currentSite();
+    if (!site) return;
+    var p = proposalOf(site);
+    if (img) p.images[spaceKey] = img; else delete p.images[spaceKey];
+    saveProposal(p, img ? '대표 이미지를 넣었어요' : '대표 이미지를 지웠어요');
+  }
+
+  /* 줄눈 · 케라폭시 */
+  function groutOf(p){ return Array.isArray(p.grout) ? p.grout : []; }
+  function addGroutRow(){
+    var site = currentSite();
+    if (!site) return;
+    var p = proposalOf(site);
+    if (p.grout.length >= 20){ toast('줄눈 항목은 20개까지예요'); return; }
+    p.grout.push({ id: uid('gr'), place: '', criteria: '', material: null, status: 'todo' });
+    saveProposal(p);
+  }
+  function updateGroutRow(id, patch){
+    var site = currentSite();
+    if (!site) return;
+    var p = proposalOf(site);
+    for (var i = 0; i < p.grout.length; i++){
+      if (p.grout[i].id === id){ p.grout[i] = Object.assign({}, p.grout[i], patch); break; }
+    }
+    queueProposalSave(p, 500);
+  }
+  function deleteGroutRow(id){
+    var site = currentSite();
+    if (!site) return;
+    var p = proposalOf(site);
+    p.grout = p.grout.filter(function(g){ return g.id !== id; });
+    saveProposal(p);
+  }
+
+  /* 리스트 추가 항목(자재·제품·가전) */
+  function addExtraItem(listKey, mat){
+    var site = currentSite();
+    if (!site || !mat) return;
+    var p = proposalOf(site);
+    var arr = p.extras[listKey] || (p.extras[listKey] = []);
+    if (arr.length >= 30){ toast('추가 항목은 목록마다 30개까지예요'); return; }
+    arr.push(Object.assign({ id: uid('ex'), usage: mat.categoryLabel || '', place: '' }, snapshotOf(mat)));
+    saveProposal(p);
+  }
+  function deleteExtraItem(listKey, id){
+    var site = currentSite();
+    if (!site) return;
+    var p = proposalOf(site);
+    p.extras[listKey] = (p.extras[listKey] || []).filter(function(e){ return e.id !== id; });
+    saveProposal(p);
+  }
+  /* 선택한 슬롯들을 자재·제품·가전 리스트로 집계한다(같은 자재는 한 줄로 합치고 적용 위치를 모은다).
+     제품 슬롯에 고른 자재의 분류가 '빌트인 가전'이면 가전 리스트로 간다. */
+  function matKeyOf(m){
+    if (!m) return '';
+    return String(m.materialId || '') || [m.brand || '', m.name || '', m.model || ''].join('|');
+  }
+  function propListItems(p, listKey){
+    var order = [];
+    var map = {};
+    function put(m, usage, place, status, extraId){
+      if (!m) return;
+      var key = (listKey + '#' + matKeyOf(m)).toLowerCase();
+      var it = map[key];
+      if (!it){
+        it = {
+          key: key,
+          mat: { brand: m.brand || '', name: m.name || '', model: m.model || '', spec: m.spec || '',
+            image: m.image || '', color: m.color || '', category: m.category || '', categoryLabel: m.categoryLabel || '' },
+          usages: [], places: [], status: status || 'fixed', extraId: extraId || '', todoCount: 0
+        };
+        map[key] = it;
+        order.push(it);
+      }
+      if (usage && it.usages.indexOf(usage) < 0) it.usages.push(usage);
+      if (place && it.places.indexOf(place) < 0) it.places.push(place);
+      if (status === 'todo') it.todoCount++;
+      return it;
+    }
+    var i, j;
+    for (i = 0; i < PROP_SPACES.length; i++){
+      var sp = PROP_SPACES[i];
+      var slots = (sp.palette || []).map(function(x){ return { k: x[0], label: x[1], kind: 'palette' }; })
+        .concat((sp.products || []).map(function(x){ return { k: x[0], label: x[1], kind: 'product' }; }));
+      for (j = 0; j < slots.length; j++){
+        var sl = slots[j];
+        var v = propSlotOf(p, sp.key, sl.k);
+        if (!v) continue;
+        var isAppliance = (v.category === 'appliance');
+        if (listKey === 'appliances'){ if (!isAppliance && sl.kind !== 'product') continue; if (!isAppliance) continue; }
+        else if (listKey === 'products'){ if (sl.kind !== 'product' || isAppliance) continue; }
+        else { if (sl.kind !== 'palette' || isAppliance) continue; }
+        var useLabel = /^제품\s*\d$/.test(sl.label) ? (v.categoryLabel || sl.label) : sl.label;
+        put(v, useLabel, sp.ko, v.status);
+      }
+    }
+    var extras = (p.extras && Array.isArray(p.extras[listKey])) ? p.extras[listKey] : [];
+    for (i = 0; i < extras.length; i++){
+      var e = extras[i];
+      put(e, e.usage || e.categoryLabel || '추가 항목', e.place || '', e.status || 'fixed', e.id);
+    }
+    return order;
+  }
+
+  /* ---------- 자재 고르기 시트 ---------- */
+  function openMatPicker(cfg){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+    state.matPick = cfg;
+    state.matQuery = '';
+    state.matCat = 'all';
+    state.matShown = MAT_PAGE;
+    state.matCustomForm = null;
+    var ov = document.getElementById('matOverlay');
+    if (!ov) return;
+    renderMatSheet();
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+    if (!state.matLoaded) loadMaterials().then(function(){ if (state.matPick) renderMatSheet(); });
+  }
+  function closeMatPicker(){
+    var ov = document.getElementById('matOverlay');
+    if (!ov || ov.hidden) return;
+    ov.hidden = true;
+    state.matPick = null;
+    state.matCustomForm = null;
+    if (!document.querySelector('.overlay:not([hidden]), .pv-overlay:not([hidden])')) document.body.classList.remove('modal-open');
+  }
+  function pickSlotMaterial(){
+    var pick = state.matPick;
+    if (!pick) return null;
+    if (pick.mode === 'slot') return propSlotOf(proposalOf(currentSite()), pick.space, pick.item);
+    if (pick.mode === 'grout'){
+      var gs = groutOf(proposalOf(currentSite()));
+      for (var i = 0; i < gs.length; i++) if (gs[i].id === pick.groutId) return gs[i].material || null;
+      return null;
+    }
+    return null;
+  }
+  function pickTitle(){
+    var pick = state.matPick;
+    if (!pick) return '자재 고르기';
+    if (pick.mode === 'slot'){
+      var d = propSlotDef(pick.space, pick.item);
+      return d ? (d.space.ko + ' · ' + d.label) : '자재 고르기';
+    }
+    if (pick.mode === 'grout') return '줄눈 · 케라폭시';
+    if (pick.mode === 'extra') return (pick.listKey === 'materials' ? '자재' : (pick.listKey === 'products' ? '제품' : '가전')) + ' 추가';
+    return '자재 고르기';
+  }
+  function renderMatSheet(){
+    var body = document.getElementById('matSheetBody');
+    if (!body || !state.matPick) return;
+    var titleEl = document.getElementById('matSheetTitle');
+    var subEl = document.getElementById('matSheetSub');
+    var cur = pickSlotMaterial();
+    if (titleEl) titleEl.textContent = pickTitle();
+    if (subEl) subEl.textContent = cur ? matTitle(cur) : '아직 정하지 않았어요';
+    var html = '<div class="mat-search">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>'
+      + '<input id="matQuery" type="search" autocomplete="off" enterkeyhint="search" placeholder="브랜드 · 제품명 · 모델명 · 규격 검색" value="' + esc(state.matQuery || '') + '">'
+      + '</div>';
+    var chips = '<button type="button" class="' + ((state.matCat || 'all') === 'all' ? 'on' : '') + '" data-act="mat-cat" data-cat="all">전체</button>';
+    for (var i = 0; i < MAT_CATS.length; i++){
+      chips += '<button type="button" class="' + (state.matCat === MAT_CATS[i][0] ? 'on' : '') + '" data-act="mat-cat" data-cat="' + MAT_CATS[i][0] + '">' + esc(MAT_CATS[i][1]) + '</button>';
+    }
+    html += '<div class="cfilter">' + chips + '</div>';
+    html += '<div class="ms-list" id="matPickList">' + matPickListHTML() + '</div>';
+    var acts = '<button type="button" class="btn sm" data-act="mat-custom-new">직접 입력</button>';
+    if (state.matPick.mode === 'slot'){
+      if (cur) acts += '<button type="button" class="btn sm" data-act="mat-todo">' + (cur.status === 'todo' ? '확정으로' : '미정으로') + '</button>';
+      acts += '<button type="button" class="btn sm ghost" data-act="mat-clear">선택 해제</button>';
+    } else if (state.matPick.mode === 'grout'){
+      acts += '<button type="button" class="btn sm ghost" data-act="mat-clear">선택 해제</button>';
+    }
+    html += '<div class="ms-acts">' + acts + '</div>';
+    if (state.matCustomForm) html += materialCustomFormHTML();
+    body.innerHTML = html;
+  }
+  function matPickListHTML(){
+    if (!state.matLoaded && !matAll().length) return '<div class="mat-empty">자재 목록을 불러오는 중…</div>';
+    var cat = (state.matPick && state.matPick.mode === 'grout' && (!state.matCat || state.matCat === 'all')) ? 'all' : (state.matCat || 'all');
+    var list = matFilter(matAll(), state.matQuery, cat);
+    if (!list.length) return '<div class="mat-empty">' + (matAll().length ? '찾는 자재가 없어요.' : '자재 목록을 불러오지 못했어요.')
+      + '<br>아래 <b>직접 입력</b>으로 지금 고른 자재를 그대로 적어 넣을 수 있어요.</div>';
+    var cur = pickSlotMaterial();
+    var curKey = cur ? matKeyOf(cur) : '';
+    var limit = state.matShown || MAT_PAGE;
+    var shown = list.slice(0, limit);
+    var html = shown.map(function(m){
+      var on = curKey && matKeyOf(m) === curKey;
+      return '<button type="button" class="mat-row' + (on ? ' on' : '') + '" data-act="mat-pick" data-id="' + esc(m.id) + '">'
+        + matSwatchHTML(m)
+        + '<span class="mat-main">'
+        +   (m.brand ? '<span class="mat-br">' + esc(m.brand) + '</span>' : '')
+        +   '<span class="mat-nm">' + esc(m.name || m.model) + '</span>'
+        +   '<span class="mat-sp">' + esc([m.model, m.spec].filter(Boolean).join(' · ') || m.subType || m.categoryLabel) + '</span>'
+        + '</span>'
+        + (m.custom ? '<span class="mat-own">직접</span>' : '')
+        + '</button>';
+    }).join('');
+    if (list.length > shown.length){
+      html += '<button type="button" class="btn sm ghost wide" style="margin:8px 0" data-act="mat-more">더 보기 · 남은 ' + (list.length - shown.length) + '종</button>';
+    } else if (list.length > MAT_PAGE){
+      html += '<p class="mat-note">' + list.length + '종 모두 보이는 중' + (state.matCat && state.matCat !== 'all' ? ' · ' + esc(matCatLabel(state.matCat)) : '') + '</p>';
+    }
+    return html;
+  }
+  function materialCustomFormHTML(){
+    var isLib = state.matCustomForm === 'lib';
+    var d = state.matEditDraft || {};
+    var cats = MAT_CATS.map(function(c){
+      return '<option value="' + c[0] + '"' + ((d.category || '') === c[0] ? ' selected' : '') + '>' + esc(c[1]) + '</option>';
+    }).join('');
+    return '<div class="cform mat-form">'
+      + '<form data-form="material" data-lib="' + (isLib ? '1' : '0') + '" data-id="' + esc(d.id || '') + '" novalidate>'
+      +   '<div class="two">'
+      +     '<label class="field"><span>분류</span><select name="category">' + cats + '</select></label>'
+      +     '<label class="field"><span>브랜드</span><input name="brand" maxlength="40" value="' + esc(d.brand || '') + '" placeholder="예: LX하우시스" autocomplete="off"></label>'
+      +   '</div>'
+      +   '<label class="field"><span>제품명</span><input name="name" maxlength="60" value="' + esc(d.name || '') + '" placeholder="예: 디아망 회벽 화이트" autocomplete="off"></label>'
+      +   '<div class="two">'
+      +     '<label class="field"><span>모델명 · 품번</span><input name="model" maxlength="40" value="' + esc(d.model || '') + '" placeholder="예: PR002-01" autocomplete="off"></label>'
+      +     '<label class="field"><span>규격</span><input name="spec" maxlength="80" value="' + esc(d.spec || '') + '" placeholder="예: 106cm × 15.5m" autocomplete="off"></label>'
+      +   '</div>'
+      +   '<div class="two">'
+      +     '<label class="field"><span>대표 색상 <em>선택 · #RRGGBB</em></span><input name="color" maxlength="16" value="' + esc(d.color || '') + '" placeholder="예: #F5F3EE" autocomplete="off"></label>'
+      +     '<label class="field"><span>사진 주소 <em>선택</em></span><input name="image" maxlength="300" value="' + esc(d.image || '') + '" placeholder="https://…" autocomplete="off"></label>'
+      +   '</div>'
+      +   '<p class="err" hidden></p>'
+      +   '<div class="cform-actions">'
+      +     '<button type="submit" class="btn primary sm">' + (isLib ? (d.id ? '수정 저장' : '라이브러리에 추가') : '이 자재로 넣기') + '</button>'
+      +     '<button type="button" class="btn ghost sm" data-act="mat-custom-cancel">취소</button>'
+      +   '</div>'
+      + '</form>'
+      + (isLib && d.id ? '<div class="cdel"><button type="button" class="linkbtn" data-act="lib-del" data-id="' + esc(d.id) + '">이 자재 삭제</button></div>' : '')
+      + '</div>';
+  }
+  /* 직접 입력 — 라이브러리에 넣지 않고 지금 슬롯에만 적어 넣는다(수동 입력). */
+  function submitCustomMaterial(form){
+    var v = function(n){ var el = form.elements[n]; return el ? String(el.value || '').replace(/\s+/g, ' ').trim() : ''; };
+    var cat = v('category');
+    var m = { id: '', category: cat, categoryLabel: matCatLabel(cat), brand: v('brand'), name: v('name'),
+      model: v('model'), spec: v('spec'), color: v('color'), image: v('image') };
+    if (!m.brand && !m.name && !m.model){
+      var err = form.querySelector('.err');
+      if (err){ err.textContent = '브랜드 · 제품명 · 모델명 중 하나는 넣어 주세요.'; err.hidden = false; }
+      return;
+    }
+    state.matCustomForm = null;
+    state.matEditDraft = null;
+    applyPickedMaterial(m);
+  }
+
+  function applyPickedMaterial(mat){
+    var pick = state.matPick;
+    if (!pick || !mat) return;    if (pick.mode === 'slot'){
+      setSlotMaterial(pick.space, pick.item, mat);
+      closeMatPicker();
+      toast(mat.brand ? (mat.brand + (mat.name ? ' ' + mat.name : '')) + ' 넣었어요' : '자재를 넣었어요');
+      return;
+    }
+    if (pick.mode === 'grout'){
+      var site = currentSite();
+      var p = proposalOf(site);
+      for (var i = 0; i < p.grout.length; i++){
+        if (p.grout[i].id === pick.groutId){
+          p.grout[i] = Object.assign({}, p.grout[i], { material: snapshotOf(mat), status: 'fixed' });
+          break;
+        }
+      }
+      saveProposal(p);
+      closeMatPicker();
+      return;
+    }
+    if (pick.mode === 'extra'){
+      addExtraItem(pick.listKey, mat);
+      closeMatPicker();
+      toast('목록에 추가했어요');
+    }
+  }
+
+  /* ---------- 자재 라이브러리 화면 ---------- */
+  function renderMaterialsView(view){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE){
+      view.innerHTML = '<div class="empty"><h2>관리자만 볼 수 있어요</h2></div>';
+      return;
+    }
+    var base = Array.isArray(state.matBase) ? state.matBase : [];
+    var custom = Array.isArray(state.matCustom) ? state.matCustom : [];
+    var q = state.libQuery || '';
+    var cat = state.libCat || 'all';
+    var all = matAll();
+    var rows = matFilter(all, q, cat);
+    var formOpen = !!state.matCustomForm;
+    var html = '<section class="fincard">'
+      + '<div class="fin-head"><b>자재 라이브러리</b>'
+      +   '<span class="ac-note">' + all.length + '종 · 기본 ' + base.length + ' · 직접 ' + custom.length + '</span>'
+      +   '<button type="button" class="btn sm ' + (formOpen ? 'ghost' : 'primary') + '" data-act="' + (formOpen ? 'mat-custom-cancel' : 'lib-new') + '" style="margin-left:auto">'
+      +   (formOpen ? '닫기' : '자재 추가') + '</button></div>';
+    if (formOpen) html += materialCustomFormHTML();
+    html += '<div class="mat-search">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>'
+      + '<input id="libQuery" type="search" autocomplete="off" enterkeyhint="search" placeholder="브랜드 · 제품명 · 모델명 · 규격 검색" value="' + esc(q) + '">'
+      + '</div>';
+    var chips = '<button type="button" class="' + (cat === 'all' ? 'on' : '') + '" data-act="lib-cat" data-cat="all">전체 ' + all.length + '</button>';
+    for (var i = 0; i < MAT_CATS.length; i++){
+      var n = all.filter(function(m){ return m.category === MAT_CATS[i][0]; }).length;
+      chips += '<button type="button" class="' + (cat === MAT_CATS[i][0] ? 'on' : '') + '" data-act="lib-cat" data-cat="' + MAT_CATS[i][0] + '">' + esc(MAT_CATS[i][1]) + ' ' + n + '</button>';
+    }
+    html += '<div class="cfilter">' + chips + '</div>';
+    html += '<div id="libList">' + matLibListHTML(rows) + '</div>';
+    html += '</section>';
+    paintView(view, html);
+    if (!state.matLoaded) loadMaterials().then(function(){ if (state.tab === 'materials') render(); });
+  }
+  function matLibListHTML(rows){
+    if (!state.matLoaded && !rows.length) return '<div class="mat-empty">자재 목록을 불러오는 중…</div>';
+    if (!rows.length) return '<div class="mat-empty">찾는 자재가 없어요.<br>검색어를 지우거나 <b>자재 추가</b>로 직접 넣어 주세요.</div>';
+    var limit = state.libShown || MAT_PAGE;
+    var shown = rows.slice(0, limit);
+    var html = shown.map(function(m){
+      var inner = matSwatchHTML(m)
+        + '<span class="mat-main">'
+        +   (m.brand ? '<span class="mat-br">' + esc(m.brand) + '</span>' : '')
+        +   '<span class="mat-nm">' + esc(m.name || m.model) + '</span>'
+        +   '<span class="mat-sp">' + esc([m.model, m.spec].filter(Boolean).join(' · ') || m.subType || '') + '</span>'
+        + '</span>'
+        + (m.custom
+          ? '<span class="mat-own">직접</span>'
+          : '<span class="mat-own mat-cat-tag" style="background:#F1F3F6;color:#6B7280">' + esc(m.categoryLabel) + '</span>');
+      if (m.custom){
+        return '<button type="button" class="mat-row" data-act="lib-edit" data-id="' + esc(m.id) + '">' + inner + '</button>';
+      }
+      return '<div class="mat-row">' + inner + '</div>';
+    }).join('');
+    if (rows.length > shown.length){
+      html += '<button type="button" class="btn sm ghost wide" style="margin:8px 0" data-act="lib-more">더 보기 · 남은 ' + (rows.length - shown.length) + '종</button>'
+        + '<p class="mat-note">' + rows.length + '종 중 ' + shown.length + '종 표시 · 검색어로 좁혀도 빠릅니다.</p>';
+    }
+    return html;
+  }
+  async function saveLibraryMaterial(form){
+    var v = function(n){ var el = form.elements[n]; return el ? String(el.value || '').replace(/\s+/g, ' ').trim() : ''; };
+    var m = {
+      id: form.getAttribute('data-id') || '',
+      category: v('category'),
+      brand: v('brand'),
+      name: v('name'),
+      model: v('model'),
+      spec: v('spec'),
+      color: v('color'),
+      image: v('image')
+    };
+    if (!m.brand && !m.name && !m.model){
+      var err = form.querySelector('.err');
+      if (err){ err.textContent = '브랜드 · 제품명 · 모델명 중 하나는 넣어 주세요.'; err.hidden = false; }
+      return;
+    }
+    if (state.libBusy) return;
+    state.libBusy = true;
+    try {
+      var body = await apiPost({ action: 'save', material: m }, '/api/materials');
+      if (body && Array.isArray(body.materials)){
+        state.matCustom = body.materials.map(function(x){ return normMat(x, true); }).filter(Boolean);
+        state.matAllCache = null;
+        writeMatCache(state.matCustom);
+      }
+      state.matCustomForm = null;
+      state.matEditDraft = null;
+      state.libQuery = '';   /* 방금 넣은 자재가 목록에 바로 보이게 검색어를 푼다 */
+      state.libShown = MAT_PAGE;
+      toast(m.id ? '자재를 수정했어요' : '자재를 추가했어요');
+      render();
+    } catch(err){
+      var e = form.querySelector('.err');
+      if (e){ e.textContent = err.message || '서버에 저장하지 못했어요'; e.hidden = false; }
+    }
+    state.libBusy = false;
+  }
+  async function deleteLibraryMaterial(id){
+    var m = matById(id);
+    if (!m) return;
+    if (!window.confirm('「' + matTitle(m) + '」 자재를 라이브러리에서 지울까요?\n이미 제안서에 넣은 자재는 그대로 남습니다.')) return;
+    try {
+      var body = await apiPost({ action: 'delete', id: id }, '/api/materials');
+      if (body && Array.isArray(body.materials)){
+        state.matCustom = body.materials.map(function(x){ return normMat(x, true); }).filter(Boolean);
+        state.matAllCache = null;
+        writeMatCache(state.matCustom);
+      }
+      state.matCustomForm = null;
+      state.matEditDraft = null;
+      toast('자재를 지웠어요');
+      render();
+    } catch(err){ toast(err.message || '지우지 못했어요'); }
+  }
+
+  /* ---------- 마감재 리스트 화면 ---------- */
+  function finStatusOf(v){ return (v && v.status === 'todo') ? 'todo' : (v ? 'fixed' : 'todo'); }
+  function finSlotRowHTML(space, item){
+    var p = proposalOf(currentSite());
+    var v = propSlotOf(p, space.key, item[0]);
+    var st = finStatusOf(v);
+    return '<button type="button" class="finrow" data-act="mat-open" data-space="' + esc(space.key) + '" data-item="' + esc(item[0]) + '">'
+      + '<span class="fr-k">' + esc(item[1]) + '</span>'
+      + '<span class="fr-v">'
+      +   (v ? '<b class="fr-b">' + esc(matTitle(v) || v.model) + '</b>'
+            : '<b class="fr-b todo">미정</b>')
+      +   '<small class="fr-m">' + esc(v ? ([v.model, v.spec].filter(Boolean).join(' · ') || '눌러서 수정') : '눌러서 자재를 고르세요') + '</small>'
+      + '</span>'
+      + (v ? matSwatchHTML(v, 'fr-sw') : '<span class="fr-sw noimg">—</span>')
+      + '<span class="chip st-' + st + '">' + (st === 'fixed' ? '확정' : '미정') + '</span>'
+      + '</button>';
+  }
+  function renderFinishView(view){
+    var site = currentSite();
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE){
+      view.innerHTML = '<div class="empty"><h2>관리자만 볼 수 있어요</h2></div>';
+      return;
+    }
+    if (!site){
+      view.innerHTML = '<div class="empty"><h2>현장을 먼저 골라 주세요</h2><p>마감재 리스트는 현장마다 따로 저장됩니다.</p></div>';
+      return;
+    }
+    var p = proposalOf(site);
+    var total = 0, fixed = 0;
+    PROP_SPACES.forEach(function(sp){
+      sp.palette.concat(sp.products).forEach(function(it){
+        total++;
+        var v = propSlotOf(p, sp.key, it[0]);
+        if (v && v.status !== 'todo') fixed++;
+      });
+    });
+    var html = '<section class="fincard">'
+      + '<div class="fin-head"><b>' + esc(site.name) + ' 마감재</b>'
+      +   '<span class="ac-note">' + esc(site.pyeong || '') + '</span></div>'
+      + '<div class="fin-tools">'
+      +   '<button type="button" class="btn sm primary" data-act="prop-open-finish"><span>고객 제안서 보기</span></button>'
+      +   '<button type="button" class="btn sm" data-act="fin-print">PDF · 인쇄</button>'
+      + '</div>'
+      + '<div class="fin-sum">'
+      +   '<span>확정 <b>' + fixed + '</b> / ' + total + '</span>'
+      +   '<span>미정 <b>' + (total - fixed) + '</b></span>'
+      +   '<span>줄눈 <b>' + groutOf(p).length + '</b></span>'
+      + '</div>'
+      + '<p class="mat-note">슬롯을 누르면 자재 라이브러리에서 골라 넣을 수 있어요. 고른 자재는 고객 제안서에 그대로 들어갑니다. 상담 중 못 정한 항목은 <b>미정</b>으로 두고 나중에 채우세요.</p>'
+      + '</section>';
+
+    PROP_SPACES.forEach(function(sp){
+      var items = sp.palette.concat(sp.products);
+      var f = 0;
+      items.forEach(function(it){ var v = propSlotOf(p, sp.key, it[0]); if (v && v.status !== 'todo') f++; });
+      var img = p.images[sp.key] ? matImageSrc(p.images[sp.key]) : '';
+      html += '<section class="fincard fin-sec">'
+        + '<div class="fin-sec-h"><b>' + esc(sp.ko) + '</b><em>' + esc(sp.en) + '</em><span>확정 ' + f + ' / ' + items.length + '</span></div>'
+        + '<div class="fin-tools">'
+        +   '<button type="button" class="btn sm ghost" data-act="prop-img" data-space="' + esc(sp.key) + '">' + (img ? '대표 이미지 바꾸기' : '대표 이미지 넣기') + '</button>'
+        +   (img ? '<button type="button" class="btn sm ghost" data-act="prop-img-clear" data-space="' + esc(sp.key) + '">이미지 지우기</button>' : '')
+        + '</div>'
+        + sp.palette.map(function(it){ return finSlotRowHTML(sp, it); }).join('')
+        + sp.products.map(function(it){ return finSlotRowHTML(sp, it); }).join('')
+        + '</section>';
+    });
+
+    /* 줄눈 · 케라폭시 */
+    var gs = groutOf(p);
+    html += '<section class="fincard fin-sec">'
+      + '<div class="fin-sec-h"><b>줄눈 · 케라폭시</b><em>GROUT / KERAPOXY</em><span>' + gs.length + '곳</span></div>'
+      + '<div class="fin-tools"><button type="button" class="btn sm" data-act="grout-add">+ 줄눈 항목</button></div>'
+      + (gs.length ? gs.map(function(g){
+          return '<div class="gr-row">'
+            + '<label class="gr-f"><span>적용 위치</span><input data-grout="place" data-id="' + esc(g.id) + '" maxlength="40" value="' + esc(g.place || '') + '" placeholder="예: 욕실 벽 타일" autocomplete="off"></label>'
+            + '<label class="gr-f"><span>적용 기준</span><input data-grout="criteria" data-id="' + esc(g.id) + '" maxlength="120" value="' + esc(g.criteria || '') + '" placeholder="예: 2mm · 동일 색" autocomplete="off"></label>'
+            + '<button type="button" class="gr-mat" data-act="mat-open" data-mode="grout" data-grout="' + esc(g.id) + '">'
+            +   (g.material ? matSwatchHTML(g.material, 'fr-sw') : '<span class="fr-sw noimg">—</span>')
+            +   '<span class="fr-v"><b class="fr-b' + (g.material ? '' : ' todo') + '">' + esc(g.material ? (matTitle(g.material) || g.material.model) : '선정 색상 · 자재 고르기') + '</b>'
+            +   '<small class="fr-m">' + esc(g.material ? ([g.material.model, g.material.spec].filter(Boolean).join(' · ') || g.material.categoryLabel) : '눌러서 고르세요') + '</small></span>'
+            + '</button>'
+            + '<button type="button" class="gr-del" data-act="grout-del" data-id="' + esc(g.id) + '">이 줄 삭제</button>'
+            + '</div>';
+        }).join('') : '<p class="mat-note">아직 줄눈 항목이 없어요. <b>+ 줄눈 항목</b>으로 적용 위치와 색을 적어 두세요.</p>')
+      + '</section>';
+
+    /* 추가 항목(자재·제품·가전) */
+    ['materials', 'products', 'appliances'].forEach(function(listKey){
+      var label = listKey === 'materials' ? '자재' : (listKey === 'products' ? '제품' : '가전');
+      var ex = (p.extras && p.extras[listKey]) ? p.extras[listKey] : [];
+      html += '<section class="fincard fin-sec">'
+        + '<div class="fin-sec-h"><b>' + label + ' 리스트 추가 항목</b><span>' + ex.length + '개</span></div>'
+        + '<div class="fin-tools"><button type="button" class="btn sm ghost" data-act="mat-extra" data-list="' + listKey + '">+ ' + label + ' 추가</button></div>'
+        + (ex.length ? ex.map(function(e){
+            return '<div class="finrow">'
+              + '<span class="fr-k">' + esc(e.usage || e.categoryLabel || '추가') + '</span>'
+              + '<span class="fr-v"><b class="fr-b">' + esc(matTitle(e) || e.model) + '</b>'
+              + '<small class="fr-m">' + esc([e.model, e.spec].filter(Boolean).join(' · ') || e.place || '') + '</small></span>'
+              + matSwatchHTML(e, 'fr-sw')
+              + '<span class="chip st-fixed">추가</span>'
+              + '<button type="button" class="gr-del" style="grid-column:auto" data-act="mat-extra-del" data-list="' + listKey + '" data-id="' + esc(e.id) + '">삭제</button>'
+              + '</div>';
+          }).join('') : '<p class="mat-note">제안서 뒤쪽 리스트에만 넣고 싶은 항목을 여기서 더할 수 있어요.</p>')
+        + '</section>';
+    });
+
+    /* 화면용 목록과 인쇄용 A4 표를 나눠 담는다 — 인쇄에서는 목록(.fin-live)을 걷어낸다. */
+    paintView(view, '<div class="fin-live">' + html + '</div>' + finishPaperHTML(site, p));
+  }
+  function finishPaperRows(p){
+    var groups = [];
+    PROP_SPACES.forEach(function(sp){
+      var rows = [];
+      sp.palette.concat(sp.products).forEach(function(it){
+        rows.push({ label: it[1], v: propSlotOf(p, sp.key, it[0]) });
+      });
+      groups.push({ title: sp.ko, rows: rows });
+    });
+    if (groutOf(p).length){
+      groups.push({ title: '줄눈 · 케라폭시', rows: groutOf(p).map(function(g){
+        return { label: g.place || '줄눈', v: g.material, criteria: g.criteria || '', status: g.status };
+      }) });
+    }
+    ['materials', 'products', 'appliances'].forEach(function(listKey){
+      var ex = (p.extras && p.extras[listKey]) ? p.extras[listKey] : [];
+      if (!ex.length) return;
+      groups.push({ title: listKey === 'materials' ? '자재 추가' : (listKey === 'products' ? '제품 추가' : '가전 추가'),
+        rows: ex.map(function(e){ return { label: e.usage || e.categoryLabel || '추가', v: e, status: e.status }; }) });
+    });
+    return groups;
+  }
+  function finishPaperHTML(site, p){
+    var groups = finishPaperRows(p);
+    var today = new Date();
+    var dateText = today.getFullYear() + '.' + pad2(today.getMonth() + 1) + '.' + pad2(today.getDate());
+    var body = '';
+    groups.forEach(function(g){
+      g.rows.forEach(function(r, i){
+        var v = r.v;
+        var st = (r.status === 'todo' || !v || v.status === 'todo') ? '미정' : '확정';
+        body += '<tr' + (i === 0 ? ' class="grp"' : '') + '>'
+          + '<td class="sp">' + (i === 0 ? esc(g.title) : '') + '</td>'
+          + '<td>' + esc(r.label) + '</td>'
+          + '<td>' + esc(v ? v.brand : '') + '</td>'
+          + '<td>' + esc(v ? (v.name || '') : '') + (v && v.model ? '<br><span class="sub">' + esc(v.model) + '</span>' : '') + '</td>'
+          + '<td>' + esc(v ? [v.spec, r.criteria].filter(Boolean).join(' · ') : (r.criteria || '')) + '</td>'
+          + '<td class="ph">' + (v ? matSwatchHTML(v, 'fp-sw') : '') + '</td>'
+          + '<td class="st">' + st + '</td>'
+          + '</tr>';
+      });
+    });
+    var count = 0;
+    groups.forEach(function(g){ count += g.rows.length; });
+    return '<div class="fin-paper">'
+      + '<div class="fp-head">'
+      +   '<div class="fp-logo"><b>HHAUZ</b><span>하우즈(주)</span></div>'
+      +   '<span class="fp-kind">FINISH SCHEDULE</span>'
+      + '</div>'
+      + '<h1 class="fp-title">공간별 마감재 리스트</h1>'
+      + '<p class="fp-meta">' + esc(site.name) + (site.pyeong ? ' · ' + esc(site.pyeong) : '') + ' / ' + dateText + ' / 자재 ' + count + '개</p>'
+      + '<table class="fp-table"><colgroup><col style="width:16mm"><col style="width:42mm"><col style="width:34mm"><col style="width:78mm"><col style="width:67mm"><col style="width:20mm"><col style="width:14mm"></colgroup><thead><tr>'
+      +   '<th class="sp">공간</th><th>품목/위치</th><th>브랜드</th><th>제품명 · 모델</th><th>규격 / 옵션</th><th class="ph">자재 사진</th><th class="st">상태</th>'
+      + '</tr></thead><tbody>' + body + '</tbody></table>'
+      + '<p class="fp-note">본 화면은 실제 제품과 다소 차이가 있을 수 있으니 반드시 상담 후 선택 부탁드립니다.</p>'
+      + '<div class="fp-foot"><span>HHAUZ / MATERIAL LIBRARY</span><b>하우즈(주)</b></div>'
+      + '</div>';
+  }
+
+  /* ---------- 고객 제안서 화면 ---------- */
+  function renderProposalView(view){
+    var site = currentSite();
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE){
+      view.innerHTML = '<div class="empty"><h2>관리자만 볼 수 있어요</h2></div>';
+      return;
+    }
+    if (!site){
+      view.innerHTML = '<div class="empty"><h2>현장을 먼저 골라 주세요</h2><p>제안서는 현장마다 따로 저장됩니다.</p></div>';
+      return;
+    }
+    var pages = propDocPages(site);
+    var html = '<div class="pp-tools">'
+      + '<button type="button" class="btn sm primary" data-act="prop-print">PDF · 인쇄</button>'
+      + '<button type="button" class="btn sm" data-act="finish-open">마감재 고치기</button>'
+      + '<span class="grow"></span>'
+      + '<span class="pp-zoom">'
+      +   '<button type="button" data-act="prop-zoom" data-z="out">−</button>'
+      +   '<button type="button" class="' + (!state.ppZoom ? 'on' : '') + '" data-act="prop-zoom" data-z="fit">맞춤</button>'
+      +   '<button type="button" data-act="prop-zoom" data-z="in">+</button>'
+      + '</span>'
+      + '</div>'
+      + '<p class="pp-note">' + pages.length + '장 · A4 가로. 자재 칸을 누르면 그 자리에서 자재를 바꿀 수 있고, 왼쪽 사진 칸을 누르면 렌더링 이미지를 넣을 수 있어요. PDF · 인쇄는 이 배치 그대로 나옵니다.</p>'
+      + '<div class="pp-wrap" id="ppWrap"><div class="pp-stack" id="ppStack">'
+      + pages.map(function(pg){ return propPageHTML(pg, site); }).join('')
+      + '</div></div>';
+    paintView(view, html);
+    fitProposalPages();
+  }
+  function propPageNoHTML(pg){
+    return '<footer class="pp-foot"><span>| ' + esc(pg.foot || 'INTERIOR PROPOSAL') + '</span><b>' + pad2(pg.no) + ' / ' + pad2(pg.total) + '</b></footer>';
+  }
+  function propLogoHTML(){
+    return '<div class="pp-logo"><b>HHAUZ</b><i>하우즈(주)</i></div>';
+  }
+  function propBoxHTML(spaceKey, item, v){
+    var label = item[1];
+    var st = (v && v.status === 'todo') ? 'todo' : (v ? 'fixed' : '');
+    var fb = v ? (matTitle(v) || v.model || label) : label;
+    var src = v ? matImageSrc(v.image) : '';
+    var hex = (v && v.color && /^#[0-9a-fA-F]{3,8}$/.test(v.color)) ? v.color : '';
+    var style = hex ? ' style="background:' + esc(hex) + ';color:' + (isDarkColor(hex) ? '#FFFFFF' : '#4B5563') + '"' : '';
+    return '<button type="button" class="pp-box" data-act="mat-open" data-space="' + esc(spaceKey) + '" data-item="' + esc(item[0]) + '">'
+      + '<span class="pp-bx imgbox' + (v ? '' : ' noimg') + '"' + style + '>'
+      +   '<span class="sw-fb">' + esc(fb) + '</span>'
+      +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '')
+      + '</span>'
+      + '<b class="pp-bn">' + esc(fb) + '</b>'
+      + '<small class="pp-bm">' + esc(v ? ([v.model, v.spec].filter(Boolean).join(' · ') || v.categoryLabel || '') : '모델명') + '</small>'
+      + (st === 'todo' ? '<em class="pp-bs">미정</em>' : '')
+      + '</button>';
+  }
+  function propVisualHTML(site, space, p, isWide){
+    var img = p.images[space.key] ? matImageSrc(p.images[space.key]) : '';
+    var size = isWide ? '3910 × 2460 px' : (space.key === 'bath' || space.key === 'balcony' ? '2400 × 3000 px' : '2304 × 4096 px');
+    return '<button type="button" class="pp-visual" data-act="prop-img" data-space="' + esc(space.key) + '">'
+      + '<span class="pp-vimg">'
+      +   (img ? '<img src="' + esc(img) + '" alt="">' : '<span class="pp-vph"><span>렌더링 · 시안 이미지</span><b>' + esc(size) + '</b><span>눌러서 넣기</span></span>')
+      + '</span>'
+      + '<span class="pp-vnote">본 이미지는 이해를 돕기 위한 예시이며, 실제 시공 결과는 색상·질감·형태 등에 차이가 있을 수 있습니다.</span>'
+      + '</button>';
+  }
+  function propSpacePageHTML(pg, site, p){
+    var sp = pg.space;
+    var wide = sp.layout === 'wide';
+    var paletteGrid = wide ? 'g2' : ('g' + Math.min(4, Math.max(2, sp.palette.length)));
+    var palHTML = '<div class="pp-sect"><h3>MATERIAL PALETTE</h3><div class="pp-grid palette ' + paletteGrid + '">'
+      + sp.palette.map(function(it){ return propBoxHTML(sp.key, it, propSlotOf(p, sp.key, it[0])); }).join('')
+      + '</div></div>';
+    var prodHTML = '<div class="pp-sect"><h3>KEY PRODUCTS</h3><div class="pp-grid prods g' + Math.min(6, Math.max(3, sp.products.length)) + '">'
+      + sp.products.map(function(it){ return propBoxHTML(sp.key, it, propSlotOf(p, sp.key, it[0])); }).join('')
+      + '</div></div>';
+    var body;
+    if (wide){
+      body = '<div class="pp-body">' + propVisualHTML(site, sp, p, true)
+        + '<div class="pp-right">' + palHTML + '</div></div>'
+        + '<div class="pp-prods">' + prodHTML + '</div>';
+    } else {
+      body = '<div class="pp-body">' + propVisualHTML(site, sp, p, false)
+        + '<div class="pp-right">' + palHTML + prodHTML + '</div></div>';
+    }
+    return '<section class="pp-page pp-space" data-layout="' + (wide ? 'wide' : 'stack') + '" data-space="' + esc(sp.key) + '">'
+      + '<header class="pp-head"><div><h1 class="pp-h1">' + esc(sp.ko) + '</h1><span class="pp-en">' + esc(sp.en) + '</span></div>' + propLogoHTML() + '</header>'
+      + body
+      + propPageNoHTML({ no: pg.no, total: pg.total, foot: sp.foot })
+      + '</section>';
+  }
+  function propCoverHTML(pg, site){
+    var today = new Date();
+    var dateText = today.getFullYear() + '.' + pad2(today.getMonth() + 1) + '.' + pad2(today.getDate());
+    var who = [site.managerName, site.managerTitle].filter(Boolean).join(' ');
+    return '<section class="pp-page pp-cover">'
+      + '<div class="pp-rule"></div>'
+      + '<div class="pp-cover-mid">'
+      +   '<div class="pp-logo"><b>HHAUZ</b><i>하우즈(주)</i></div>'
+      +   '<div class="pp-cover-title"><h1>인테리어 제안서</h1><span>고객용</span></div>'
+      +   '<div class="pp-cover-meta">'
+      +     '<b>' + esc(site.name) + '</b>'
+      +     '<span>' + esc([site.pyeong, site.viewPin || site.unit].filter(Boolean).join(' · ')) + '</span>'
+      +     '<span>' + dateText + (who ? ' · ' + esc(who) : '') + '</span>'
+      +   '</div>'
+      + '</div>'
+      + propPageNoHTML({ no: pg.no, total: pg.total, foot: 'INTERIOR PROPOSAL' })
+      + '</section>';
+  }
+  function propListPageHTML(pg, site){
+    var items = pg.items || [];
+    var cards = [];
+    var i;
+    for (i = 0; i < Math.max(pg.part === 0 ? 6 : items.length, items.length); i++){
+      var it = items[i];
+      if (!it){
+        cards.push('<div class="pp-litem" style="opacity:.45"><span class="pp-lsw">미정</span>'
+          + '<span class="pp-lmain"><span class="pp-luse">용도 · ' + (pg.kind === 'materials' ? '자재명' : (pg.kind === 'products' ? '제품명' : '가전명')) + '</span>'
+          + '<b class="pp-lnm">—</b><span class="pp-lspec">규격</span><span class="pp-lplace">적용 위치</span></span></div>');
+        continue;
+      }
+      var src = matImageSrc(it.mat.image);
+      var hex = (it.mat.color && /^#[0-9a-fA-F]{3,8}$/.test(it.mat.color)) ? it.mat.color : '';
+      var fb = it.mat.categoryLabel ? it.mat.categoryLabel.slice(0, 2) : '—';
+      var sw = '<span class="pp-lsw imgbox"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
+        + '<span class="sw-fb">' + esc(fb) + '</span>'
+        + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '') + '</span>';
+      cards.push('<div class="pp-litem">'
+        + sw
+        + '<span class="pp-lmain">'
+        +   '<span class="pp-luse">' + esc(it.usages.slice(0, 3).join(' · ') || it.mat.categoryLabel || '') + (it.todoCount && it.todoCount >= (it.usages.length || 1) ? ' · 미정' : '') + '</span>'
+        +   '<b class="pp-lnm">' + esc(matTitle(it.mat) || it.mat.model) + '</b>'
+        +   '<span class="pp-lspec">' + esc(it.mat.spec || it.mat.model || '') + '</span>'
+        +   '<span class="pp-lplace">적용 위치 · ' + esc(it.places.join(' · ') || site.name) + '</span>'
+        + '</span>'
+        + '<button type="button" class="pp-xonly" data-act="prop-extra-del" data-list="' + esc(pg.kind) + '" data-id="' + esc(it.extraId) + '"' + (it.extraId ? '' : ' hidden') + ' aria-label="추가 항목 삭제">×</button>'
+        + '</div>');
+    }
+    var title = pg.title + ' ' + pad2(pg.part + 1);
+    return '<section class="pp-page pp-list" data-list="' + esc(pg.kind) + '">'
+      + '<header class="pp-head"><div><h1 class="pp-h1">' + esc(title) + '</h1><span class="pp-en">' + esc(pg.en) + '</span></div>' + propLogoHTML() + '</header>'
+      + '<div class="pp-listbox"><div class="pp-listgrid">' + cards.join('') + '</div>'
+      +   '<button type="button" class="pp-addbtn" data-act="mat-extra" data-list="' + esc(pg.kind) + '">+ ' + esc(pg.title.replace(' 리스트', '')) + ' 추가</button>'
+      + '</div>'
+      + propPageNoHTML({ no: pg.no, total: pg.total, foot: (pg.kind === 'materials' ? 'MATERIAL' : (pg.kind === 'products' ? 'PRODUCT' : 'APPLIANCES')) + ' INTERIOR PROPOSAL' })
+      + '</section>';
+  }
+  function propGroutPageHTML(pg, site, p){
+    var rows = groutOf(p);
+    var list = [];
+    var i;
+    for (i = 0; i < Math.max(rows.length ? rows.length : 4, rows.length); i++){
+      var g = rows[i];
+      if (!g){
+        list.push('<div class="pp-grrow" style="opacity:.45"><span class="pp-grplace"><span>적용 위치</span></span>'
+          + '<span class="pp-grcolor"><span class="pp-grsw">—</span><span style="color:#9AA1AB;font-weight:700">선정 색상</span></span>'
+          + '<span class="pp-grcrit">—</span></div>');
+        continue;
+      }
+      var m = g.material;
+      var src = m ? matImageSrc(m.image) : '';
+      var hex = (m && m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
+      var fb = m && m.categoryLabel ? m.categoryLabel.slice(0, 2) : '—';
+      var sw = '<span class="pp-grsw imgbox"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
+        + '<span class="sw-fb">' + esc(fb) + '</span>'
+        + (src ? '<img src="' + esc(src) + '" alt="">' : '') + '</span>';
+      var num = (i + 1 < 10 ? '0' : '') + (i + 1);
+      list.push('<div class="pp-grrow">'
+        + '<span class="pp-grplace">' + sw
+        +   '<input class="pp-pin" data-grout="place" data-id="' + esc(g.id) + '" value="' + esc(g.place || '') + '" placeholder="적용 위치" maxlength="40">'
+        + '</span>'
+        + '<button type="button" class="pp-grcolor" data-act="mat-open" data-mode="grout" data-grout="' + esc(g.id) + '">'
+        +   '<span>' + esc(m ? (m.name || m.model) : '선정 색상') + '</span>'
+        +   (m && m.model ? '<span class="pp-grmodel">' + esc(m.model) + '</span>' : '') + '</button>'
+        + '<span class="pp-grcrit"><input class="pp-pin" data-grout="criteria" data-id="' + esc(g.id) + '" value="' + esc(g.criteria || '') + '" placeholder="적용 기준 · 예: 2mm · 동일 색" maxlength="120"></span>'
+        + '</div>');
+    }
+    return '<section class="pp-page pp-groutpage">'
+      + '<header class="pp-head"><div><h1 class="pp-h1">줄눈 · 케라폭시</h1><span class="pp-en">GROUT / KERAPOXY</span></div>' + propLogoHTML() + '</header>'
+      + '<div class="pp-grout"><div class="pp-grhead"><span>적용 위치</span><span>선정 색상</span><span>적용 기준</span></div>'
+      +   list.join('')
+      +   '<button type="button" class="pp-addbtn" data-act="grout-add">+ 줄눈 항목</button>'
+      + '</div>'
+      + propPageNoHTML({ no: pg.no, total: pg.total, foot: 'MATERIAL INTERIOR PROPOSAL' })
+      + '</section>';
+  }
+  function propCheckPageHTML(pg, site, p){
+    return '<section class="pp-page pp-checkpage">'
+      + '<header class="pp-head">'
+      +   '<div><span class="pp-en" style="margin-top:0">SELECTION / CHECK</span></div>' + propLogoHTML() + '</header>'
+      + '<div class="pp-check"><textarea data-prop="check" maxlength="2000" placeholder="확정된 내용과 확인할 내용을 적어 주세요. (예: 주방 상판 샘플 확정 / 욕실 타일 2차 방문 시 결정)">' + esc(p.check || '') + '</textarea></div>'
+      + propPageNoHTML({ no: pg.no, total: pg.total, foot: 'INTERIOR PROPOSAL' })
+      + '</section>';
+  }
+  function propPageHTML(pg, site){
+    var p = proposalOf(site);
+    if (pg.type === 'cover') return propCoverHTML(pg, site);
+    if (pg.type === 'space') return propSpacePageHTML(pg, site, p);
+    if (pg.type === 'list') return propListPageHTML(pg, site);
+    if (pg.type === 'grout') return propGroutPageHTML(pg, site, p);
+    return propCheckPageHTML(pg, site, p);
+  }
+  function propDocPages(site){
+    var p = proposalOf(site);
+    var pages = [{ type: 'cover' }];
+    PROP_SPACES.forEach(function(sp){ pages.push({ type: 'space', space: sp }); });
+    function chunks(items){ var out = []; for (var i = 0; i < items.length; i += 6) out.push(items.slice(i, i + 6)); if (!out.length) out.push([]); return out; }
+    chunks(propListItems(p, 'materials')).forEach(function(items, i){
+      pages.push({ type: 'list', kind: 'materials', title: '자재 리스트', en: 'MATERIAL LIST', items: items, part: i });
+    });
+    pages.push({ type: 'grout' });
+    chunks(propListItems(p, 'products')).forEach(function(items, i){
+      pages.push({ type: 'list', kind: 'products', title: '제품 리스트', en: 'PRODUCT LIST', items: items, part: i });
+    });
+    chunks(propListItems(p, 'appliances')).forEach(function(items, i){
+      pages.push({ type: 'list', kind: 'appliances', title: '가전 리스트', en: 'APPLIANCES', items: items, part: i });
+    });
+    pages.push({ type: 'check' });
+    pages.forEach(function(pg, i){ pg.no = i + 1; pg.total = pages.length; });
+    return pages;
+  }
+  function fitProposalPages(){
+    var wrap = document.getElementById('ppWrap');
+    var stack = document.getElementById('ppStack');
+    if (!wrap || !stack) return;
+    stack.style.transform = 'none';
+    wrap.style.height = '';
+    var baseW = stack.offsetWidth || 1123;
+    var baseH = stack.offsetHeight || 0;
+    var avail = wrap.clientWidth - 20;
+    if (avail <= 0 || baseH <= 0){ return; }
+    var scale = state.ppZoom ? Number(state.ppZoom) : Math.min(1, avail / baseW);
+    if (!(scale > 0)) scale = 1;
+    scale = Math.min(2, Math.max(0.15, scale));
+    stack.style.transform = 'scale(' + scale + ')';
+    wrap.style.height = Math.round(baseH * scale + 20) + 'px';
+  }
+  function setProposalZoom(step){
+    var stack = document.getElementById('ppStack');
+    if (!stack) return;
+    var wrap = document.getElementById('ppWrap');
+    stack.style.transform = 'none';
+    var baseW = stack.offsetWidth || 1123;
+    var cur = state.ppZoom ? Number(state.ppZoom) : Math.min(1, ((wrap ? wrap.clientWidth : 390) - 20) / baseW);
+    if (step === 'fit') state.ppZoom = 0;
+    else if (step === 'in') state.ppZoom = Math.min(2, Math.round((cur + 0.1) * 10) / 10);
+    else state.ppZoom = Math.max(0.2, Math.round((cur - 0.1) * 10) / 10);
+    render();
+  }
+  function printDoc(kind){
+    var st = document.getElementById('printPageStyle');
+    if (!st){ st = document.createElement('style'); st.id = 'printPageStyle'; document.head.appendChild(st); }
+    st.textContent = kind === 'finish' ? '@page{size:A4 landscape;margin:10mm}' : '@page{size:A4 landscape;margin:0}';
+    document.body.classList.remove('print-proposal', 'print-finish');
+    document.body.classList.add(kind === 'finish' ? 'print-finish' : 'print-proposal');
+    setTimeout(function(){ try { window.print(); } catch(e){} }, 160);
+  }
+
+  /* ---------- 제안서 이미지 넣기 ---------- */
+  function pickProposalImage(spaceKey){
+    if (!state.canEdit) return;
+    state.propImgSpace = spaceKey;
+    var input = document.getElementById('propImgInput');
+    if (!input) return;
+    input.value = '';
+    input.click();
+  }
+  async function onProposalImagePicked(input){
+    var spaceKey = state.propImgSpace;
+    var files = input.files || [];
+    input.value = '';
+    if (!spaceKey || !files.length) return;
+    if (state.propImgBusy) return;
+    state.propImgBusy = true;
+    try {
+      toast('이미지를 올리는 중…', null, 20000);
+      var dataUrl = await compressImage(files[0], 1600, 0.82);
+      var res = await apiPost({ action: 'upload', data: dataUrl }, '/api/photo');
+      if (res && res.id){
+        setSpaceImage(spaceKey, res.id);
+        toast('대표 이미지를 넣었어요');
+      }
+    } catch(err){
+      toast(err.message || '이미지를 넣지 못했어요', null, 4200);
+    }
+    state.propImgBusy = false;
+  }
+
+  /* ---------- 마감재 표 인쇄 스타일(화면 밖) ---------- */
+  function injectFinishPaperStyle(){
+    if (document.getElementById('finPaperStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'finPaperStyle';
+    st.textContent = ''
+      + '.fin-paper{background:#fff;color:#111827;width:100%;box-sizing:border-box;padding:0;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+      + '.fin-paper .fp-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:3mm}'
+      + '.fin-paper .fp-logo{display:flex;flex-direction:column;gap:.4mm}'
+      + '.fin-paper .fp-logo b{font-size:6mm;font-weight:850;letter-spacing:.16em;line-height:1;color:#5B4A3F}'
+      + '.fin-paper .fp-logo span{font-size:2.2mm;font-weight:750;letter-spacing:.32em;color:#8A919C}'
+      + '.fin-paper .fp-kind{font-size:2.5mm;font-weight:750;letter-spacing:.22em;color:#8A919C}'
+      + '.fin-paper .fp-title{font-size:9mm;font-weight:850;letter-spacing:-.05em;color:#7A4B3A;margin:2mm 0 2mm}'
+      + '.fin-paper .fp-meta{font-size:2.9mm;font-weight:700;color:#6B7280;margin-bottom:4mm}'
+      + '.fin-paper table.fp-table{width:100%;border-collapse:collapse;table-layout:fixed}'
+      + '.fin-paper .fp-table th{border:.2mm solid #D8DCE2;background:#F4F1EA;padding:1.6mm 1.8mm;font-size:2.6mm;font-weight:800;color:#374151;text-align:left}'
+      + '.fin-paper .fp-table td{border:.2mm solid #E1E4E9;padding:1.5mm 1.8mm;font-size:2.5mm;font-weight:650;color:#111827;vertical-align:middle;word-break:break-word;line-height:1.35}'
+      + '.fin-paper .fp-table td.sp{font-weight:850;font-size:2.8mm;color:#4B5563;vertical-align:top;background:#FCFCFD}'
+      + '.fin-paper .fp-table tr.grp td{border-top:.45mm solid #C9CFD8}'
+      + '.fin-paper .fp-table td.st{text-align:center;font-weight:800;font-size:2.5mm}'
+      + '.fin-paper .fp-table td.ph{text-align:center}'
+      + '.fin-paper .fp-table th.sp{width:16mm}.fin-paper .fp-table th.ph{width:20mm}.fin-paper .fp-table th.st{width:14mm}'
+      + '.fin-paper .sub{font-size:2.2mm;font-weight:600;color:#6B7280}'
+      + '.fin-paper .fp-sw{display:inline-block;width:14mm;height:10mm;border:.2mm solid #D1D5DB;background:#F7F7F8;overflow:hidden;vertical-align:middle}'
+      + '.fin-paper .fp-sw img{width:100%;height:100%;object-fit:cover;display:block}'
+      + '.fin-paper .fp-note{margin-top:4mm;font-size:2.4mm;font-weight:600;color:#8A919C}'
+      + '.fin-paper .fp-foot{display:flex;justify-content:space-between;margin-top:3mm;padding-top:2mm;border-top:.2mm solid #D1D5DB;font-size:2.2mm;font-weight:700;letter-spacing:.16em;color:#8A919C}'
+      + '.pp-xonly{position:absolute;right:0;top:0;width:18px;height:18px;border:0;border-radius:50%;background:#EEF1F5;color:#6B7280;font-size:12px;line-height:1;display:grid;place-items:center;padding:0}'
+      + '.pp-addbtn{margin-top:3mm;height:8mm;padding:0 4mm;border:.22mm dashed #C9CFD8;background:none;border-radius:2mm;font-size:2.6mm;font-weight:750;color:#6B7280}'
+      + '.pp-listgrid .pp-litem{position:relative}'
+      + '@media screen{.pp-addbtn,.pp-xonly{display:none!important}}'
+      + '@media print{.pp-addbtn,.pp-xonly{display:none!important}.pp-pin{border-bottom:0!important}.pp-pin::placeholder{color:transparent}}';
+    document.head.appendChild(st);
   }
 
   /* ================= utils ================= */
@@ -3939,7 +5363,9 @@
         changes: Array.isArray(s.changes) ? s.changes : [],
         asRequests: Array.isArray(s.asRequests) ? s.asRequests : [],
         finance: (s.finance && typeof s.finance === 'object') ? s.finance : { contractTotal: 0, expenses: [] },
-        contracts: Array.isArray(s.contracts) ? s.contracts : []
+        contracts: Array.isArray(s.contracts) ? s.contracts : [],
+        /* v38.7 — 제안서 · 마감재 (관리자 응답에만 실린다) */
+        proposal: (s.proposal && typeof s.proposal === 'object') ? s.proposal : null
       });
     }
     state.sites = sites;
@@ -4976,7 +6402,10 @@
     mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
     users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
-    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>'
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
+    finish: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>',
+    proposal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18"/><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4"/><path d="m9 21 3-3 3 3"/></svg>',
+    library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 9-9c0 2.2-1.8 3.5-3.5 3.5H16a2 2 0 0 0-1.4 3.4c.5.6.4 1.6-.3 2.1-.7.5-1.5 0-2.3 0z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8.5" r="1"/></svg>'
   };
 
   var TABBAR_DEFS = [
@@ -5131,6 +6560,9 @@
     if (state.tab === 'company') return '사업 전체 손익';
     if (state.tab === 'contacts') return '거래처 · 담당자';
     if (state.tab === 'unpaid') return '미수금 · AS';
+    if (state.tab === 'materials') return '자재 라이브러리';
+    if (state.tab === 'finish') return '마감재 리스트';
+    if (state.tab === 'proposal') return '고객 제안서';
     return '홈';
   }
   function winBarHTML(){
@@ -5515,12 +6947,8 @@
     }
     var html = '';
     if (admin){
-      var tab = state.tab === 'finance' ? 'finance'
-        : (state.tab === 'agenda' ? 'agenda'
-          : (state.tab === 'home' ? 'home'
-            : (state.tab === 'company' ? 'company'
-              : (state.tab === 'contacts' ? 'contacts'
-                : (state.tab === 'unpaid' ? 'unpaid' : 'schedule')))));
+      var tab = ['finance', 'agenda', 'home', 'company', 'contacts', 'unpaid', 'materials', 'finish', 'proposal'].indexOf(state.tab) >= 0
+        ? state.tab : 'schedule';
       if (state.tab !== tab) state.tab = tab;
       /* v37.7 — 관리자 화면의 상단 2줄 탭은 화면에서 걷어냈다(위쪽 공간 확보).
          같은 전환은 우측 하단 `메뉴 · 공정표` 플로팅 버튼이 맡는다(renderMenuFab). */
@@ -9465,10 +10893,15 @@
         { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true },
         { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance' }
       ] },
+      { title: '제안 · 마감', items: [
+        { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true },
+        { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', site: true }
+      ] },
       { title: '회사 관리', items: [
         { label: '사업 전체 손익', icon: 'chart', act: 'tab', tab: 'company' },
         { label: '거래처 · 담당자', icon: 'users', act: 'tab', tab: 'contacts' },
         { label: '미수금 · AS', icon: 'inbox', act: 'tab', tab: 'unpaid' },
+        { label: '자재 라이브러리', icon: 'library', act: 'tab', tab: 'materials' },
         { label: '전체일정', icon: 'calendar', act: 'home-agenda', scope: 'all' }
       ] },
       { title: '출력 · 문서', items: [
@@ -9544,6 +10977,27 @@
     /* 회사 관리 — 전체 미수금 · AS 현황 (v38.6) */
     if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'unpaid'){
       renderUnpaidView(view);
+      return;
+    }
+
+    /* v38.7 — 회사 관리 · 자재 라이브러리 */
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'materials'){
+      injectFinishPaperStyle();
+      renderMaterialsView(view);
+      return;
+    }
+
+    /* v38.7 — 제안 · 마감 · 마감재 리스트 */
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'finish'){
+      injectFinishPaperStyle();
+      renderFinishView(view);
+      return;
+    }
+
+    /* v38.7 — 제안 · 마감 · 고객 제안서 */
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'proposal'){
+      injectFinishPaperStyle();
+      renderProposalView(view);
       return;
     }
 
@@ -16010,13 +17464,135 @@
         window.scrollTo({ top: 0 });
         break;
       }
+      /* ---- v38.7 — 자재 라이브러리 · 마감재 · 제안서 ---- */
+      case 'mat-open': {
+        var mo = el.getAttribute('data-mode') || 'slot';
+        if (mo === 'grout'){
+          openMatPicker({ mode: 'grout', groutId: el.getAttribute('data-grout') || '' });
+        } else {
+          openMatPicker({ mode: 'slot', space: el.getAttribute('data-space') || '', item: el.getAttribute('data-item') || '' });
+        }
+        break;
+      }
+      case 'mat-close':
+        closeMatPicker();
+        break;
+      case 'mat-cat':
+        state.matCat = el.getAttribute('data-cat') || 'all';
+        state.matShown = MAT_PAGE;
+        renderMatSheet();
+        break;
+      case 'mat-more':
+        state.matShown = (state.matShown || MAT_PAGE) + MAT_PAGE * 2;
+        renderMatSheet();
+        break;
+      case 'lib-more': {
+        state.libShown = (state.libShown || MAT_PAGE) + MAT_PAGE * 2;
+        var lbox = document.getElementById('libList');
+        if (lbox) lbox.innerHTML = matLibListHTML(matFilter(matAll(), state.libQuery || '', state.libCat || 'all'));
+        break;
+      }
+      case 'lib-cat':
+        state.libCat = el.getAttribute('data-cat') || 'all';
+        state.libShown = MAT_PAGE;
+        render();
+        break;
+      case 'mat-pick':
+        applyPickedMaterial(matById(el.getAttribute('data-id') || ''));
+        break;
+      case 'mat-clear': {
+        var pick = state.matPick;
+        if (!pick) break;
+        if (pick.mode === 'slot'){ closeMatPicker(); clearSlot(pick.space, pick.item); }
+        else if (pick.mode === 'grout'){
+          var gs = groutOf(proposalOf(currentSite()));
+          for (var gi = 0; gi < gs.length; gi++) if (gs[gi].id === pick.groutId){ updateGroutRow(pick.groutId, { material: null, status: 'todo' }); break; }
+          closeMatPicker();
+        }
+        break;
+      }
+      case 'mat-todo': {
+        var pk = state.matPick;
+        if (!pk || pk.mode !== 'slot') break;
+        var cur = propSlotOf(proposalOf(currentSite()), pk.space, pk.item);
+        closeMatPicker();
+        if (cur) setSlotStatus(pk.space, pk.item, cur.status === 'todo' ? 'fixed' : 'todo');
+        break;
+      }
+      case 'mat-custom-new':
+        state.matCustomForm = 'pick';
+        state.matEditDraft = {};
+        renderMatSheet();
+        break;
+      case 'mat-custom-cancel':
+        state.matCustomForm = null;
+        state.matEditDraft = null;
+        if (state.tab === 'materials' || state.tab === 'finish' || state.tab === 'proposal') render();
+        else if (state.matPick) renderMatSheet();
+        break;
+      case 'lib-new':
+        state.matCustomForm = 'lib';
+        state.matEditDraft = {};
+        render();
+        break;
+      case 'lib-edit': {
+        var lm = matById(el.getAttribute('data-id') || '');
+        if (!lm || !lm.custom) break;
+        state.matCustomForm = 'lib';
+        state.matEditDraft = lm;
+        render();
+        break;
+      }
+      case 'lib-del':
+        deleteLibraryMaterial(el.getAttribute('data-id') || '');
+        break;
+      case 'grout-add':
+        addGroutRow();
+        break;
+      case 'grout-del':
+        deleteGroutRow(el.getAttribute('data-id') || '');
+        break;
+      case 'mat-extra': {
+        var listKey = el.getAttribute('data-list') || 'materials';
+        openMatPicker({ mode: 'extra', listKey: listKey });
+        break;
+      }
+      case 'mat-extra-del':
+      case 'prop-extra-del': {
+        var id = el.getAttribute('data-id') || '';
+        var lk = el.getAttribute('data-list') || 'materials';
+        if (id) deleteExtraItem(lk, id);
+        break;
+      }
+      case 'prop-img':
+        pickProposalImage(el.getAttribute('data-space') || '');
+        break;
+      case 'prop-img-clear':
+        setSpaceImage(el.getAttribute('data-space') || '', null);
+        break;
+      case 'prop-print':
+        printDoc('proposal');
+        break;
+      case 'fin-print':
+        printDoc('finish');
+        break;
+      case 'prop-zoom':
+        setProposalZoom(el.getAttribute('data-z') || 'fit');
+        break;
+      case 'prop-open-finish':
+      case 'finish-open':
+        state.tab = 'finish';
+        render();
+        window.scrollTo({ top: 0 });
+        break;
       case 'all-close':
         closeAllSheet();
         break;
       case 'tab': {
         var wantTab = el.getAttribute('data-tab');
         var nextTab = (wantTab === 'finance' || wantTab === 'agenda' || wantTab === 'home' || wantTab === 'company'
-          || wantTab === 'contacts' || wantTab === 'unpaid') ? wantTab : 'schedule';
+          || wantTab === 'contacts' || wantTab === 'unpaid' || wantTab === 'materials' || wantTab === 'finish'
+          || wantTab === 'proposal') ? wantTab : 'schedule';
         if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) nextTab = 'schedule';
         var backToTasks = nextTab === 'schedule' && normSubTab(state.subTab) !== 'tasks';
         if (state.tab !== nextTab || backToTasks){
@@ -16679,6 +18255,12 @@
       submitContactForm(form);
       return;
     }
+    if (form.getAttribute('data-form') === 'material'){
+      e.preventDefault();
+      if (form.getAttribute('data-lib') === '1') saveLibraryMaterial(form);
+      else submitCustomMaterial(form);
+      return;
+    }
     if (form.getAttribute('data-form') === 'tag'){
       e.preventDefault();
       var textEl = form.elements.text;
@@ -16976,6 +18558,57 @@
         onPhotoPicked(photoInput);
       });
     }
+
+    /* v38.7 — 제안서 대표 이미지 · 자재 검색 · 줄눈 입력 · 체크 메모 */
+    var propImgInput = document.getElementById('propImgInput');
+    if (propImgInput){
+      propImgInput.addEventListener('change', function(){ onProposalImagePicked(propImgInput); });
+    }
+    document.addEventListener('input', function(e){
+      var t = e.target;
+      if (!t || !t.getAttribute) return;
+      if (t.id === 'matQuery'){
+        state.matQuery = t.value;
+        state.matShown = MAT_PAGE;
+        var box = document.getElementById('matPickList');
+        if (box){ box.innerHTML = matPickListHTML(); box.scrollTop = 0; }
+      } else if (t.id === 'libQuery'){
+        state.libQuery = t.value;
+        state.libShown = MAT_PAGE;
+        var lb = document.getElementById('libList');
+        if (lb) lb.innerHTML = matLibListHTML(matFilter(matAll(), state.libQuery, state.libCat || 'all'));
+      } else if (t.getAttribute && t.getAttribute('data-prop') === 'check'){
+        var st0 = currentSite();
+        if (st0){
+          var pp = proposalOf(st0);
+          pp.check = String(t.value || '').slice(0, 2000);
+          queueProposalSave(pp, 900);
+        }
+      }
+    });
+    document.addEventListener('change', function(e){
+      var t = e.target;
+      if (!t || !t.getAttribute) return;
+      var field = t.getAttribute('data-grout');
+      if (field && t.getAttribute('data-id') && (field === 'place' || field === 'criteria')){
+        var patch = {};
+        patch[field] = String(t.value || '').slice(0, field === 'place' ? 40 : 120);
+        updateGroutRow(t.getAttribute('data-id'), patch);
+      }
+    });
+    window.addEventListener('afterprint', function(){
+      document.body.classList.remove('print-proposal', 'print-finish');
+    });
+    window.addEventListener('resize', function(){
+      if (state.tab === 'proposal') fitProposalPages();
+    });
+    /* 외부 자재 사진 URL 이 막혀 있거나 만료되면 깨진 아이콘 대신 아래 스와치·글자를 보여 준다. */
+    document.addEventListener('error', function(e){
+      var t = e.target;
+      if (t && t.tagName === 'IMG' && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('imgbox')){
+        t.style.display = 'none';
+      }
+    }, true);
 
     var expReceiptInput = document.getElementById('expReceiptInput');
     if (expReceiptInput){

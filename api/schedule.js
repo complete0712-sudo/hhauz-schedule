@@ -1123,6 +1123,140 @@ function cleanTask(raw, index) {
   };
 }
 
+/* ================= v38.7 — 제안서 · 마감재 (site.proposal) =================
+   현장 하나에 딸린 제안 데이터. 공간별 슬롯에 고른 자재의 스냅샷(브랜드·제품명·모델·규격·이미지)을
+   그대로 담는다 — 자재 라이브러리(정적 카탈로그)가 나중에 바뀌어도 이미 낸 제안서는 그대로 남는다.
+   고객·시공자 응답에는 싣지 않는다(관리자 전용, sanitize 에서 isEditor 일 때만). */
+const PROP_LIMITS = {
+  spaces: 12,
+  slots: 120,
+  slotKey: 40,
+  brand: 40,
+  name: 60,
+  model: 40,
+  spec: 80,
+  image: 320,
+  color: 16,
+  category: 24,
+  categoryLabel: 24,
+  memo: 120,
+  grout: 24,
+  groutPlace: 40,
+  groutCriteria: 120,
+  extrasPerList: 40,
+  extraUsage: 40,
+  extraPlace: 60,
+  check: 2000
+};
+const PROP_STATUS = ['fixed', 'todo'];
+
+function cleanPropText(v, max) {
+  return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
+}
+/* 이미지 — 앱이 올린 사진 id(32자 hex) 또는 카탈로그의 http(s) 주소 하나만 받는다. */
+function cleanPropImage(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  if (/^[0-9a-f-]{20,64}$/i.test(s)) return s;
+  if (/^https?:\/\/[^\s]{4,300}$/i.test(s)) return s.slice(0, PROP_LIMITS.image);
+  return '';
+}
+function cleanProposalSlot(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const brand = cleanPropText(raw.brand, PROP_LIMITS.brand);
+  const name = cleanPropText(raw.name, PROP_LIMITS.name);
+  const model = cleanPropText(raw.model, PROP_LIMITS.model);
+  const spec = cleanPropText(raw.spec, PROP_LIMITS.spec);
+  const status = PROP_STATUS.indexOf(raw.status) >= 0 ? raw.status : 'fixed';
+  const out = {
+    materialId: cleanPropText(raw.materialId, 48),
+    category: cleanPropText(raw.category, PROP_LIMITS.category),
+    categoryLabel: cleanPropText(raw.categoryLabel, PROP_LIMITS.categoryLabel),
+    brand, name, model, spec,
+    image: cleanPropImage(raw.image),
+    color: cleanPropText(raw.color, PROP_LIMITS.color),
+    memo: cleanPropText(raw.memo, PROP_LIMITS.memo),
+    status
+  };
+  /* 아무것도 고르지 않은 슬롯은 저장하지 않는다 — 목록이 부풀지 않게. */
+  if (!brand && !name && !model && !spec && !out.image && !out.materialId) return null;
+  return out;
+}
+function cleanProposal(raw) {
+  const src = (raw && typeof raw === 'object') ? raw : {};
+  /* 공간별 대표 이미지 — { 공간키: 사진 id 또는 주소 } */
+  const images = {};
+  const rawImages = (src.images && typeof src.images === 'object') ? src.images : {};
+  let nImg = 0;
+  for (const k of Object.keys(rawImages)) {
+    if (nImg >= PROP_LIMITS.spaces) break;
+    const key = cleanPropText(k, PROP_LIMITS.slotKey);
+    const url = cleanPropImage(rawImages[k]);
+    if (!key || !url) continue;
+    images[key] = url;
+    nImg++;
+  }
+  /* 슬롯 — 키는 `공간.항목` (예: living.wallpaper) */
+  const slots = {};
+  const rawSlots = (src.slots && typeof src.slots === 'object') ? src.slots : {};
+  let nSlot = 0;
+  for (const k of Object.keys(rawSlots)) {
+    if (nSlot >= PROP_LIMITS.slots) break;
+    const key = cleanPropText(k, PROP_LIMITS.slotKey);
+    if (!key) continue;
+    const s = cleanProposalSlot(rawSlots[k]);
+    if (!s) continue;
+    slots[key] = s;
+    nSlot++;
+  }
+  /* 줄눈·케라폭시 — 적용 위치별 한 줄 */
+  const grout = [];
+  for (const g of Array.isArray(src.grout) ? src.grout : []) {
+    if (grout.length >= PROP_LIMITS.grout) break;
+    if (!g || typeof g !== 'object') continue;
+    const place = cleanPropText(g.place, PROP_LIMITS.groutPlace);
+    const mat = cleanProposalSlot(g.material);
+    const criteria = cleanPropText(g.criteria, PROP_LIMITS.groutCriteria);
+    /* 빈 줄도 남긴다 — 화면에서 `+ 줄눈 항목`으로 방금 연 줄을 저장 전에 지워 버리지 않게. */
+    grout.push({
+      id: cleanPropText(g.id, 40) || ('gr_' + grout.length),
+      place, criteria,
+      material: mat,
+      status: PROP_STATUS.indexOf(g.status) >= 0 ? g.status : (mat ? 'fixed' : 'todo')
+    });
+  }
+  /* 자재·제품·가전 리스트에 직접 더한 항목 */
+  const extras = {};
+  for (const listKey of ['materials', 'products', 'appliances']) {
+    const out = [];
+    const arr = (src.extras && Array.isArray(src.extras[listKey])) ? src.extras[listKey] : [];
+    for (const e of arr) {
+      if (out.length >= PROP_LIMITS.extrasPerList) break;
+      if (!e || typeof e !== 'object') continue;
+      const mat = cleanProposalSlot(e);
+      if (!mat) continue;
+      out.push({
+        id: cleanPropText(e.id, 40) || ('ex_' + out.length),
+        usage: cleanPropText(e.usage, PROP_LIMITS.extraUsage),
+        place: cleanPropText(e.place, PROP_LIMITS.extraPlace),
+        materialId: mat.materialId, category: mat.category, categoryLabel: mat.categoryLabel,
+        brand: mat.brand, name: mat.name, model: mat.model, spec: mat.spec,
+        image: mat.image, color: mat.color,
+        status: PROP_STATUS.indexOf(e.status) >= 0 ? e.status : 'fixed'
+      });
+    }
+    extras[listKey] = out;
+  }
+  return {
+    updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt.slice(0, 40) : nowIso(),
+    images,
+    slots,
+    grout,
+    extras,
+    check: String(src.check == null ? '' : src.check).slice(0, PROP_LIMITS.check)
+  };
+}
+
 function cleanSite(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const name = cleanText(raw.name, LIMITS.name);
@@ -1166,6 +1300,8 @@ function cleanSite(raw) {
     /* 추가공사·변경(고객 서명 포함) · AS·하자 접수 — 현장에 종속된 기록. */
     changes: cleanChangeList(raw.changes),
     asRequests: cleanAsList(raw.asRequests),
+    /* v38.7 — 제안서 · 마감재 리스트. 관리자 응답에만 실린다. */
+    proposal: cleanProposal(raw.proposal),
     tasks
   };
 }
@@ -1677,6 +1813,8 @@ function sanitizeSiteForClient(site, isEditor, siteTokens) {
     out.contracts = site.contracts || [];
     /* 계약 총액·지출 내역 — 관리자에게만. 고객·시공자 응답에는 이 키가 아예 없다. */
     out.finance = site.finance || cleanFinance(null);
+    /* 제안서 · 마감재 — 관리자에게만(고객·시공자 응답에는 이 키가 아예 없다). */
+    out.proposal = site.proposal || cleanProposal(null);
   } else if (clientPay) {
     /* 고객에게는 날짜·입금여부만. 금액(amount)·메모(memo)·계약서는 미포함. */
     out.payments = clientPay;
@@ -2612,6 +2750,19 @@ async function handle(req, res) {
       ok: true, rotate: 'client', siteId: site.id, siteName: site.name,
       clientKey: site.clientKey, previousKey: prev, rotatedAt: site.clientKeyRotatedAt
     });
+  }
+
+  /* v38.7 — 제안서 · 마감재 리스트 저장.
+     현장 한 곳의 proposal 만 통째로 갈아 끼운다(현장·공정·정산 데이터는 건드리지 않는다). */
+  if (action === 'save-proposal') {
+    const site = findSite(doc, cleanId(body.siteId));
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    const proposal = cleanProposal(body.proposal);
+    proposal.updatedAt = nowIso();
+    site.proposal = proposal;
+    site.updatedAt = nowIso();
+    await writeDoc(doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
   }
 
   if (action === 'save-payments') {
