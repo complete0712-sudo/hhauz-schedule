@@ -530,6 +530,42 @@
   .ed-dayrow .btn{height:30px;padding:0 11px;font-size:11.5px;flex:0 0 auto}
   .ed-daynote{font-size:10.5px;line-height:1.45;color:var(--faint)}
   .field input.flash{border-color:var(--bronze);background:var(--bronze-soft);transition:background .2s,border-color .2s}
+  /* v38.13 — 공정수정: 자주 쓰는 공정·기간 칩, 앞뒤 일정 관계, 담당 빠른 선택 */
+  .ed-sec{margin:0 0 12px}
+  .ed-sec > span{display:block;font-size:11.5px;font-weight:750;color:var(--sub);margin-bottom:6px}
+  .ed-sec > span em{font-style:normal;font-weight:600;color:var(--faint);margin-left:2px}
+  .ed-chips{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 3px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .ed-chips::-webkit-scrollbar{display:none}
+  .ed-chip{flex:0 0 auto;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);font-size:12.5px;font-weight:750;white-space:nowrap;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:5px}
+  .ed-chip.on{background:var(--bronze-soft);border-color:var(--bronze);color:var(--bronze-ink)}
+  .ed-chip:active{background:var(--bg-2)}
+  .ed-chip em{font-style:normal;font-size:10.5px;font-weight:850;color:var(--bronze);letter-spacing:0}
+  .ed-rel{display:flex;gap:6px;flex-wrap:wrap;margin:-1px 0 12px}
+  .ed-rel span{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:9px;background:var(--bg-2);color:var(--sub);font-size:11.5px;font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .ed-rel span b{color:var(--ink);font-weight:800}
+  .ed-rel span.warn{background:#FFF4E0;color:#7A4A00}
+  .ed-rel span.warn b{color:#7A4A00}
+  .ed-rel span.even{background:var(--bronze-soft);color:var(--bronze-ink)}
+  .ed-rel span.even b{color:var(--bronze-ink)}
+  .ed-actions .btn.danger{color:var(--danger);border-color:rgba(162,69,47,.24);margin-left:auto}
+  .ed-actions .btn.danger.on{background:var(--danger);border-color:transparent;color:#fff}
+  .editor textarea[name="memo"]{min-height:64px}
+  /* 공정명을 누르면 바로 추가되는 `빠른 추가` 줄 */
+  .quickadd{display:flex;align-items:flex-start;gap:8px;margin:12px 0 8px}
+  .quickadd-t{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--faint);padding-top:8px;letter-spacing:-.01em}
+  .quickadd .ed-chips{flex:1 1 auto;min-width:0}
+  @media (max-width:560px){
+    .editor{padding:14px 13px 16px}
+    .editor .field input{height:46px}
+    .editor .field textarea{min-height:80px}
+    .editor .btn{height:44px;padding:0 14px;font-size:13px}
+    .editor .btn.sm{height:44px}
+    .ed-actions{gap:7px}
+    .ed-actions .btn.primary{flex:1 1 auto}
+    .ed-chip{height:40px;padding:0 14px;font-size:13px}
+    .quickadd{gap:6px;margin-top:14px}
+    .quickadd-t{padding-top:11px}
+  }
 
   .addr-sheet{width:100%;max-width:560px;height:86vh;height:86dvh;max-height:86dvh;display:flex;flex-direction:column;padding:8px 12px 12px}
   .addr-head{display:flex;align-items:center;gap:8px;margin:2px 4px 8px}
@@ -2712,6 +2748,8 @@
   .amrow .am-arrow{flex:0 0 auto;color:#B6BCC5}
   .amrow .am-arrow svg{width:15px;height:15px;display:block}
   .amrow.danger .am-ic{background:#FBEDEB;color:#C2372B}
+  .amrow:disabled{opacity:.42}
+  .amrow:disabled:active{background:none}
   .amrow.danger .am-t b{color:#C2372B}
   .amrow.danger.confirm{background:#C2372B}
   .amrow.danger.confirm .am-ic{background:rgba(255,255,255,.18);color:#fff}
@@ -3820,6 +3858,29 @@
   };
   var refreshTimer = null;
   var autoTimer = null;
+
+  /* v38.13 — 스크롤하는 손가락이 버튼을 눌러 버리는 일 막기.
+     손가락이 닿은 뒤 28px 넘게 움직였고 그 뒤 200ms 안이면 `누름`으로 치지 않는다. */
+  var tapGuard = { x: 0, y: 0, moved: false, at: 0 };
+  function tapGuardStart(e){
+    var pt = e.touches && e.touches[0];
+    if (!pt) return;
+    tapGuard.x = pt.clientX;
+    tapGuard.y = pt.clientY;
+    tapGuard.moved = false;
+    tapGuard.at = 0;
+  }
+  function tapGuardMove(e){
+    var pt = e.touches && e.touches[0];
+    if (!pt) return;
+    if (Math.abs(pt.clientY - tapGuard.y) > 28 || Math.abs(pt.clientX - tapGuard.x) > 28){
+      tapGuard.moved = true;
+      tapGuard.at = Date.now();
+    }
+  }
+  function tapGuardBlocked(){
+    return tapGuard.moved && (Date.now() - tapGuard.at) < 200;
+  }
 
   /* ================= 작성 중 보호 (v35) =================
      관리자 화면에서 무언가를 쓰고 있는 동안에는 폴링·창 복귀·포커스·다른 곳의 저장 때문에
@@ -9217,6 +9278,7 @@
     }
     state.edCalMonth = date.slice(0, 7);
     edCalRender(form);
+    edRelRender(form);
   }
 
   function edCalNav(el){
@@ -9230,28 +9292,172 @@
   }
 
   function applySameDayTask(el){
+    /* v38.13 — 기간 칩 `당일`과 같은 동작. */
+    edSetDuration(el, 1);
+  }
+
+  /* ================= v38.13 — 공정 편집 입력 도우미 =================
+     공정명·기간·담당을 칩으로 채우고(키보드 입력 최소화), 앞뒤 공정과의 일정 관계
+     (겹침·연속·며칠 쉼)를 그 자리에서 보여 준다. 날짜를 고치면 바로 다시 계산한다. */
+
+  /* 자주 쓰는 공정명 — 지금까지 쓴 이름(많이 쓴 순) + 기본 공정. 따로 설정하지 않아도 학습된다. */
+  var TASK_NAME_PRESETS = ['철거', '설비', '전기', '목공', '타일', '필름', '도배', '마루', '가구', '준공청소'];
+  function taskNameDirectory(){
+    var out = [], seen = {};
+    var push = function(name){
+      var n = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+      if (!n) return;
+      var k = n.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(n);
+    };
+    var counts = {}, order = [];
+    for (var s = 0; s < state.sites.length; s++){
+      var list = loadTasks(state.sites[s].id) || [];
+      for (var j = 0; j < list.length; j++){
+        var nm = String((list[j] || {}).name || '').replace(/\s+/g, ' ').trim();
+        if (!nm || nm === '새 공정' || nm.length > 20) continue;
+        if (!has(counts, nm)) order.push(nm);
+        counts[nm] = (counts[nm] || 0) + 1;
+      }
+    }
+    order.sort(function(a, b){ return counts[b] - counts[a]; });
+    for (var o = 0; o < order.length && o < 8; o++) push(order[o]);
+    for (var i = 0; i < TASK_NAME_PRESETS.length; i++) push(TASK_NAME_PRESETS[i]);
+    return out.slice(0, 14);
+  }
+  /* v38.13 — 공정명을 누르면 그 이름으로 바로 하나 추가된다(날짜는 마지막 공정 다음 날·오늘). */
+  function taskQuickAddHTML(){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return '';
+    var site = currentSite();
+    if (!site) return '';
+    var names = taskNameDirectory().slice(0, 8);
+    if (!names.length) return '';
+    return '<div class="quickadd">'
+      + '<span class="quickadd-t">빠른 추가</span>'
+      + '<div class="ed-chips">' + names.map(function(n){
+          return '<button type="button" class="ed-chip" data-act="task-quick-add" data-name="' + esc(n) + '">' + esc(n) + '</button>';
+        }).join('') + '</div>'
+      + '</div>';
+  }
+
+  function taskNameChipsHTML(current){
+    var dir = taskNameDirectory();
+    if (!dir.length) return '';
+    var cur = String(current || '').trim();
+    return '<div class="ed-sec"><span>자주 쓰는 공정</span><div class="ed-chips">'
+      + dir.map(function(n){
+          return '<button type="button" class="ed-chip' + (n === cur ? ' on' : '') + '" data-act="pick-task-name" data-name="' + esc(n) + '">' + esc(n) + '</button>';
+        }).join('')
+      + '</div></div>';
+  }
+  /* 담당 — 자주 쓴 업체·성함·연락처를 한 번에 채운다. */
+  function edWorkerQuickHTML(){
+    var dir = workerDirectory().slice(0, 8);
+    if (!dir.length) return '';
+    return '<div class="ed-chips">' + dir.map(function(w){
+      var label = [w.name, w.title].filter(Boolean).join(' ') || w.phone;
+      var tr = tradeOfWorker(w);
+      return '<button type="button" class="ed-chip" data-act="pick-worker" data-name="' + esc(w.name) + '"'
+        + ' data-title="' + esc(w.title) + '" data-phone="' + esc(w.phone) + '">'
+        + (tr ? '<em>' + esc(tr) + '</em>' : '') + esc(label) + '</button>';
+    }).join('') + '</div>';
+  }
+  /* 기간 칩 — 시작일에서 1·2·3·5일. 이미 그 기간이면 칩이 켜져 있다. */
+  function edDurHTML(start, end){
+    var n = (toDate(start) && toDate(end)) ? durDays(start, end) : 0;
+    var list = [1, 2, 3, 5];
+    if (n && list.indexOf(n) < 0){ list.push(n); list.sort(function(a, b){ return a - b; }); }
+    return '<div class="ed-sec"><span>기간</span><div class="ed-chips">'
+      + list.map(function(d){
+          return '<button type="button" class="ed-chip' + (d === n ? ' on' : '') + '" data-act="ed-dur" data-days="' + d + '">'
+            + (d === 1 ? '당일' : d + '일') + '</button>';
+        }).join('')
+      + '</div></div>';
+  }
+  function edMarkDur(form){
+    if (!form || !form.elements) return;
+    var sEl = form.elements.start, eEl = form.elements.end;
+    var n = (sEl && eEl && toDate(sEl.value) && toDate(eEl.value)) ? durDays(sEl.value, eEl.value) : 0;
+    var chips = form.querySelectorAll('.ed-chip[data-days]');
+    for (var i = 0; i < chips.length; i++){
+      chips[i].classList.toggle('on', Number(chips[i].getAttribute('data-days')) === n);
+    }
+  }
+  /* 앞뒤 공정과의 관계 — 겹침 / 연속 / 며칠 쉼. */
+  function edRelInner(id, start, end){
+    var site = currentSite();
+    if (!site || !id) return '';
+    var tasks = loadTasks(site.id);
+    var idx = findTask(tasks, id);
+    if (idx < 0) return '';
+    var prev = tasks[idx - 1] || null, next = tasks[idx + 1] || null;
+    var s = String(start || ''), e = String(end || '') || s;
+    var out = '';
+    var chip = function(cls, html){ return '<span class="' + cls + '">' + html + '</span>'; };
+    if (!prev){
+      out += chip('', '첫 공정');
+    } else if (!prev.end || !s){
+      out += chip('', '앞 <b>' + esc(prev.name || '공정') + '</b>');
+    } else {
+      var pg = daysBetween(toDate(prev.end), toDate(s));
+      if (pg <= 0) out += chip('warn', '앞 <b>' + esc(prev.name || '공정') + '</b> ' + fmtShort(prev.end) + ' 종료 · <b>' + (1 - pg) + '일 겹침</b>');
+      else if (pg === 1) out += chip('even', '앞 <b>' + esc(prev.name || '공정') + '</b> ' + fmtShort(prev.end) + ' 종료 · <b>연속</b>');
+      else out += chip('', '앞 <b>' + esc(prev.name || '공정') + '</b> ' + fmtShort(prev.end) + ' 종료 · ' + (pg - 1) + '일 쉼');
+    }
+    if (!next){
+      out += chip('', '마지막 공정');
+    } else if (!next.start || !e){
+      out += chip('', '뒤 <b>' + esc(next.name || '공정') + '</b>');
+    } else {
+      var ng = daysBetween(toDate(e), toDate(next.start));
+      if (ng <= 0) out += chip('warn', '뒤 <b>' + esc(next.name || '공정') + '</b> ' + fmtShort(next.start) + ' 시작 · <b>' + (1 - ng) + '일 겹침</b>');
+      else if (ng === 1) out += chip('even', '뒤 <b>' + esc(next.name || '공정') + '</b> ' + fmtShort(next.start) + ' 시작 · <b>연속</b>');
+      else out += chip('', '뒤 <b>' + esc(next.name || '공정') + '</b> ' + fmtShort(next.start) + ' 시작 · ' + (ng - 1) + '일 쉼');
+    }
+    return out;
+  }
+  function edRelRender(form){
+    if (!form || !form.elements) return;
+    var box = form.querySelector('[data-rel]');
+    if (box) box.innerHTML = edRelInner(form.getAttribute('data-id'),
+      form.elements.start ? form.elements.start.value : '',
+      form.elements.end ? form.elements.end.value : '');
+    edMarkDur(form);
+  }
+  /* 기간 칩 — 시작일에서 N일(당일 포함)로 종료일을 맞춘다. */
+  function edSetDuration(el, days){
     var form = el && el.closest ? el.closest('form[data-form="task"]') : null;
     if (!form || !form.elements) return;
-    var startEl = form.elements.start;
-    var endEl = form.elements.end;
-    if (!startEl || !endEl) return;
-    var start = String(startEl.value || '');
-    if (!start){
-      start = todayStr();
-      startEl.value = start;
-    }
-    endEl.value = start;
-    state.edCalMonth = start.slice(0, 7);
+    var n = clamp(Number(days) || 1, 1, 60);
+    var sEl = form.elements.start, eEl = form.elements.end;
+    if (!sEl || !eEl) return;
+    if (!toDate(sEl.value)) sEl.value = todayStr();
+    eEl.value = addDays(sEl.value, n - 1);
+    state.edCalMonth = sEl.value.slice(0, 7);
     edCalRender(form);
+    edRelRender(form);
     try {
-      startEl.classList.add('flash');
-      endEl.classList.add('flash');
-      setTimeout(function(){
-        startEl.classList.remove('flash');
-        endEl.classList.remove('flash');
-      }, 900);
+      sEl.classList.add('flash'); eEl.classList.add('flash');
+      setTimeout(function(){ sEl.classList.remove('flash'); eEl.classList.remove('flash'); }, 900);
     } catch(e){}
-    toast('종료일을 ' + fmtFull(start) + ' 하루로 맞췄어요', null, 2200);
+    toast((n === 1 ? '당일' : n + '일') + ' 일정으로 맞췄어요', null, 1600);
+  }
+  /* 시작일을 옮기면 종료일도 따라 옮긴다(기간 유지). 비었거나 앞서면 같은 날로 맞춘다. */
+  function edFitEnd(form, prevStart){
+    if (!form || !form.elements) return false;
+    var sEl = form.elements.start, eEl = form.elements.end;
+    if (!sEl || !eEl) return false;
+    var sv = String(sEl.value || ''), ev = String(eEl.value || '');
+    if (!toDate(sv)) return false;
+    var span = (toDate(prevStart) && toDate(ev)) ? durDays(prevStart, ev) : 0;
+    var want = sv;
+    if (span > 1) want = addDays(sv, span - 1);
+    else if (toDate(ev) && ev > sv) want = ev;
+    if (want === ev) return false;
+    eEl.value = want;
+    return true;
   }
 
   function editorHTML(t, order, total){
@@ -9268,24 +9474,35 @@
         + '</div></div>';
     }
 
+    /* v38.13 — 한 자리에서 공정명·담당·메모까지 고친다. 저장·취소는 아래 한 줄에 모은다. */
     return '<div class="editor" data-id="' + esc(t.id) + '">' + head
       + '<form data-form="task" data-id="' + esc(t.id) + '" novalidate>'
-      +   '<label class="field"><span>공정명</span><input name="name" value="' + esc(t.name) + '" autocomplete="off"></label>'
+      +   '<label class="field"><span>공정명</span><input name="name" value="' + esc(t.name) + '" autocomplete="off" enterkeyhint="done"></label>'
+      +   taskNameChipsHTML(t.name)
       +   '<div class="two">'
       +     '<label class="field"><span>시작일</span><input type="date" name="start" value="' + esc(t.start || '') + '"></label>'
       +     '<label class="field"><span>종료일</span><input type="date" name="end" value="' + esc(t.end || '') + '"></label>'
       +   '</div>'
-      /* v37.7 — 달력 한 판에서 시작일·종료일을 연달아 고른다(범위가 칠해진다). */
-      +   edCalBlockHTML(t.start || '', t.end || '', t.id)
-      /* v37.5 — 하루에 끝나는 공정은 버튼 한 번으로 시작일=종료일. */
-      +   '<div class="ed-dayrow">'
-      +     '<button type="button" class="btn ghost sm" data-act="task-same-day">당일시공</button>'
-      +     '<span class="ed-daynote">시작일과 같은 날로 종료일을 맞춰요</span>'
+      +   edDurHTML(t.start || '', t.end || '')
+      +   '<div class="ed-rel" data-rel>' + edRelInner(t.id, t.start || '', t.end || '') + '</div>'
+      +   '<div class="ed-sec" style="margin-top:12px"><span>시공 담당 <em>선택</em></span>'
+      +     '<label class="field"><span>업체명</span><input name="workerName" value="' + esc(t.workerName || '') + '" placeholder="예: ○○목공" autocomplete="off"></label>'
+      +     edWorkerQuickHTML()
+      +     '<div class="two">'
+      +       '<label class="field"><span>성함 <em>선택</em></span><input name="workerTitle" value="' + esc(t.workerTitle || '') + '" placeholder="예: 김반장" autocomplete="off"></label>'
+      +       '<label class="field"><span>연락처 <em>선택</em></span><input name="workerPhone" type="tel" inputmode="tel" value="' + esc(t.workerPhone || '') + '" placeholder="010-0000-0000" autocomplete="off"></label>'
+      +     '</div>'
       +   '</div>'
+      +   '<label class="field"><span>메모 <em>선택</em></span><textarea name="memo" rows="2" placeholder="현장에서 필요한 한 줄" autocomplete="off">' + esc(t.memo || '') + '</textarea></label>'
       +   '<div class="ed-actions">'
       +     '<button type="submit" class="btn primary sm">저장</button>'
       +     '<button type="button" class="btn ghost sm" data-act="cancel-edit">취소</button>'
+      +     '<button type="button" class="btn ghost sm" data-act="task-copy" data-id="' + esc(t.id) + '">복사</button>'
+      +     '<button type="button" class="btn ghost sm danger' + (state.quickDel === t.id ? ' on' : '') + '" data-act="ask-del-task" data-id="' + esc(t.id) + '">삭제</button>'
       +   '</div>'
+      /* v37.7 — 달력 한 판에서 시작일·종료일을 연달아 고른다(범위가 칠해진다).
+         v38.13 — 빠른 편집(이름·날짜·담당·메모)을 위로 올리고 달력은 보조 도구로 아래에 둔다. */
+      +   edCalBlockHTML(t.start || '', t.end || '', t.id)
       +   '<p class="err" hidden></p>'
       + '</form></div>';
   }
@@ -12522,6 +12739,7 @@
       }
 
       if (state.canEdit && state.filter !== 'done'){
+        html += taskQuickAddHTML();
         html += '<button type="button" class="addcard" data-act="add-task">+ 공정 추가</button>';
       }
     }
@@ -13227,6 +13445,9 @@
     worker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><path d="M14 6a6 6 0 0 1 6 6v3"/></svg>',
     photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>',
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7 7.6 20h8.8L17.5 7"/></svg>'
   };
 
@@ -13246,18 +13467,23 @@
     if (!info){ list.innerHTML = ''; return; }
     var t = info.task;
     var pcount = Array.isArray(t.photos) ? t.photos.length : 0;
+    var total = loadTasks(info.site.id).length;
     if (title) title.textContent = pad2(info.idx + 1) + '  ' + (t.name || '');
     var askDel = state.taskMenuDel === t.id;
+    /* v38.13 — 복사 · 위/아래 이동을 같은 시트에 둔다(카드에는 ⋮ 하나만). */
     var rows = [
-      { act: 'edit', icon: 'edit', label: '공정수정', sub: '공정명 · 시작일 · 종료일' },
+      { act: 'edit', icon: 'edit', label: '공정수정', sub: '공정명 · 날짜 · 담당 · 메모' },
+      { act: 'task-copy', icon: 'copy', label: '복사해서 아래에 추가', sub: '날짜·담당·메모 그대로' },
       { act: 'partner', icon: 'worker', label: '시공담당자정보', sub: [t.workerName, t.workerTitle, t.workerPhone].filter(Boolean).join(' ') || '업체 · 담당자 · 작업지시서' },
       { act: 'photos', icon: 'photo', label: '마감사진 관리', sub: pcount ? pcount + '장' : '아직 없음' },
+      { act: 'move-up', icon: 'up', label: '위로 이동', sub: info.idx > 0 ? '바로 위 공정과 자리를 바꿔요' : '이미 맨 위예요', disabled: info.idx <= 0 },
+      { act: 'move-down', icon: 'down', label: '아래로 이동', sub: info.idx < total - 1 ? '바로 아래 공정과 자리를 바꿔요' : '이미 맨 아래예요', disabled: info.idx >= total - 1 },
       { act: 'task-insert', icon: 'plus', label: '아래에 공정 추가', sub: '이 공정 바로 뒤에' },
       { act: 'task-menu-del', icon: 'trash', label: askDel ? '정말 삭제할까요?' : '공정 삭제', sub: askDel ? '한 번 더 누르면 지워집니다' : '되돌릴 수 없어요', danger: true }
     ];
     list.innerHTML = rows.map(function(r){
       return '<button type="button" class="amrow' + (r.danger ? ' danger' : '') + (askDel && r.danger ? ' confirm' : '') + '"'
-        + ' data-act="' + r.act + '" data-id="' + esc(t.id) + '">'
+        + ' data-act="' + r.act + '" data-id="' + esc(t.id) + '"' + (r.disabled ? ' disabled aria-disabled="true"' : '') + '>'
         + '<span class="am-ic" aria-hidden="true">' + (AM_ICON[r.icon] || '') + '</span>'
         + '<span class="am-t"><b>' + esc(r.label) + '</b><em>' + esc(r.sub) + '</em></span>'
         + '<span class="am-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span>'
@@ -17064,8 +17290,8 @@
     var base = todayStr();
     if (toDate(site.start) && toDate(base) < toDate(site.start)) base = site.start;
     if (toDate(site.end) && toDate(base) > toDate(site.end)) base = site.end;
-    var end = addDays(base, 1);
-    if (toDate(site.end) && toDate(end) > toDate(site.end)) end = site.end;
+    /* v38.13 — 새 공정은 하루짜리로 시작하고, 날짜는 지금 바로 고칠 수 있게 편집기가 열린다. */
+    var end = base;
 
     var task = {
       id: uid('t'), name: '새 공정', start: base, end: end,
@@ -17097,15 +17323,18 @@
     var idx = findTask(list, id);
     if (idx < 0) return;
 
-    var name = form.elements.name.value.trim();
+    var name = form.elements.name.value.trim().slice(0, 80);
     var start = form.elements.start.value || todayStr();
     var end = form.elements.end.value || start;
-    /* 메모·담당·시공담당자정보는 이 폼에서 다루지 않는다 — 저장할 때 기존 값을 그대로 살린다. */
+    /* v38.13 — 공정명·날짜·담당·메모를 이 폼에서 한 번에 고친다. 주소록·사진 등 나머지는 그대로 살린다. */
     var assignee = String(list[idx].assignee || '');
-    var workerName = String(list[idx].workerName || '');
-    var workerTitle = String(list[idx].workerTitle || '');
-    var workerPhone = String(list[idx].workerPhone || '');
-    var memo = String(list[idx].memo || '');
+    var val = function(field, fallback){
+      return form.elements[field] ? String(form.elements[field].value || '') : String(fallback || '');
+    };
+    var workerName = val('workerName', list[idx].workerName).replace(/\s+/g, ' ').trim().slice(0, 40);
+    var workerTitle = val('workerTitle', list[idx].workerTitle).replace(/\s+/g, ' ').trim().slice(0, 20);
+    var workerPhone = val('workerPhone', list[idx].workerPhone).replace(/\s+/g, ' ').trim().slice(0, 30);
+    var memo = val('memo', list[idx].memo).trim().slice(0, 500);
     var errEl = form.querySelector('.err');
 
     if (!name){
@@ -17114,6 +17343,7 @@
       return;
     }
 
+    var prevWorker = String(list[idx].workerName || '').trim();
     var fixed = false;
     if (end < start){ end = start; fixed = true; }
 
@@ -17134,9 +17364,12 @@
     state.editingTask = null;
     state.confirmDeleteTask = null;
     render();
+    /* 새로 적은 업체명은 `자주 쓰는 담당`에 바로 올린다(다음부터 칩으로 채운다). */
+    if (workerName && workerName !== prevWorker) rememberVendor(workerName);
     toast(fixed ? '종료일을 시작일에 맞춰 저장했어요' : '공정을 저장했어요');
   }
 
+  /* v38.13 — 위/아래로 한 칸 옮기기. 편집기를 열어 둔 채로 옮기면 그 편집기를 그대로 유지한다. */
   async function moveTask(id, dir){
     var site = currentSite();
     if (!site || !state.canEdit) return;
@@ -17149,8 +17382,7 @@
     tasks[to] = tmp;
     var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks }, null);
     if (!body) return;
-    state.editingTask = id;
-    render();
+    toast(dir < 0 ? '공정을 한 칸 위로 옮겼어요' : '공정을 한 칸 아래로 옮겼어요');
   }
 
   /* 공정 행에서 바로 ↑↓ — 편집기를 열지 않고 순서만 저장 */
@@ -17171,7 +17403,8 @@
     toast('공정 순서를 옮겼어요');
   }
 
-  /* 공정 바로 아래에 새 공정을 끼워 넣고 편집기를 연다 */
+  /* 공정 바로 아래에 새 공정을 끼워 넣고 편집기를 연다.
+     v38.13 — 날짜는 직전 공정 다음 날(이미 지났으면 오늘)로 잡고, 하루짜리로 시작한다. */
   async function insertTaskAfter(id){
     var site = currentSite();
     if (!site || !state.canEdit) return;
@@ -17179,10 +17412,12 @@
     var idx = findTask(tasks, id);
     if (idx < 0) idx = tasks.length - 1;
     var src = tasks[idx] || {};
-    var base = toDate(src.start) ? src.start : todayStr();
-    var end = toDate(src.end) ? src.end : base;
+    var base = toDate(src.end) ? addDays(src.end, 1) : todayStr();
+    if (toDate(base) && toDate(base) < toDate(todayStr())) base = todayStr();
+    if (toDate(site.start) && toDate(base) < toDate(site.start)) base = site.start;
+    if (toDate(site.end) && toDate(base) > toDate(site.end)) base = site.end;
     var task = {
-      id: uid('t'), name: '새 공정', start: base, end: end,
+      id: uid('t'), name: '새 공정', start: base, end: base,
       assignee: '', memo: '', photos: [], workOrders: [], woPublic: true, tags: {},
       done: false, doneAt: null
     };
@@ -17193,6 +17428,71 @@
     state.focusEditor = true;
     render();
     toast('공정을 끼워 넣었어요 · 이름을 적어 주세요');
+  }
+
+  /* v38.13 — 기존 공정 복사: 날짜·공정명·담당·메모를 그대로 이어받고 새 id 를 준다.
+     사진·작업지시서·주석은 복사하지 않는다(같은 사진이 두 공정에 겹치지 않게). */
+  async function copyTask(id, openEditor){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var tasks = loadTasks(site.id).slice();
+    var idx = findTask(tasks, id);
+    if (idx < 0) return;
+    var src = tasks[idx] || {};
+    var base = toDate(src.start) ? src.start : todayStr();
+    var task = {
+      id: uid('t'), name: String(src.name || '새 공정'),
+      start: base, end: toDate(src.end) ? src.end : base,
+      assignee: String(src.assignee || ''),
+      workerName: String(src.workerName || ''), workerTitle: String(src.workerTitle || ''), workerPhone: String(src.workerPhone || ''),
+      memo: String(src.memo || ''),
+      photos: [], workOrders: [], woPublic: src.woPublic !== false, tags: {},
+      done: false, doneAt: null
+    };
+    tasks.splice(idx + 1, 0, task);
+    state.editingTask = openEditor ? task.id : null;
+    state.focusEditor = !!openEditor;
+    state.confirmDeleteTask = null;
+    var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks }, null);
+    if (!body) return;
+    toast('공정을 복사했어요 · 날짜와 이름만 확인해 주세요');
+  }
+
+  /* v38.13 — 공정명 칩을 누르면 그 이름으로 바로 하나 추가한다(지난번 같은 공정의 담당을 이어받는다). */
+  async function quickAddTask(name){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var nm = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!nm) return;
+    var tasks = loadTasks(site.id).slice();
+    var last = tasks.length ? tasks[tasks.length - 1] : null;
+    var same = null;
+    for (var i = tasks.length - 1; i >= 0; i--){
+      if (String((tasks[i] || {}).name || '').trim() === nm){ same = tasks[i]; break; }
+    }
+    var base = (last && toDate(last.end)) ? addDays(last.end, 1) : todayStr();
+    if (toDate(base) && toDate(base) < toDate(todayStr())) base = todayStr();
+    if (toDate(site.start) && toDate(base) < toDate(site.start)) base = site.start;
+    if (toDate(site.end) && toDate(base) > toDate(site.end)) base = site.end;
+    var task = {
+      id: uid('t'), name: nm, start: base, end: base,
+      assignee: '', memo: '', photos: [], workOrders: [], woPublic: true, tags: {},
+      done: false, doneAt: null
+    };
+    if (same){
+      task.workerName = String(same.workerName || '');
+      task.workerTitle = String(same.workerTitle || '');
+      task.workerPhone = String(same.workerPhone || '');
+    }
+    tasks.push(task);
+    state.filter = 'all';
+    persistFilter();
+    var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks }, null);
+    if (!body) return;
+    toast('`' + nm + '` 공정을 추가했어요 · ' + fmtShort(base), {
+      label: '되돌리기',
+      fn: function(){ deleteTask(task.id); }
+    });
   }
 
   /* ================= 공정 순서 — 350ms 꾹 누른 뒤 드래그 ================= */
@@ -19042,6 +19342,9 @@
     var act = el.getAttribute('data-act');
     var id = el.getAttribute('data-id');
 
+    /* v38.13 — 스크롤하던 손가락이 삭제·복사 같은 버튼을 눌러 버리는 일 방지. */
+    if (tapGuardBlocked() && ['task-del', 'task-menu-del', 'confirm-del-task', 'task-copy', 'ask-del-task'].indexOf(act) >= 0) return;
+
     /* 추가옵션 메뉴에서 하나를 고르면 메뉴는 바로 접힌다. */
     if (state.optOpen && act !== 'opt-toggle' && act !== 'opt-close' && el.closest && el.closest('.optfab-menu')) closeOptFab();
     /* 화면 메뉴에서 하나를 고르면 메뉴는 바로 접힌다. */
@@ -19795,6 +20098,19 @@
       case 'task-same-day':
         applySameDayTask(el);
         break;
+      case 'ed-dur':
+        edSetDuration(el, el.getAttribute('data-days'));
+        break;
+      case 'pick-task-name': {
+        var tnForm = el.closest ? el.closest('form[data-form="task"]') : null;
+        if (!tnForm || !tnForm.elements.name) break;
+        tnForm.elements.name.value = el.getAttribute('data-name') || '';
+        var tnChips = tnForm.querySelectorAll('.ed-chip[data-act="pick-task-name"]');
+        for (var tc = 0; tc < tnChips.length; tc++) tnChips[tc].classList.toggle('on', tnChips[tc] === el);
+        break;
+      }
+      case 'task-copy': copyTask(id, false); break;
+      case 'task-quick-add': quickAddTask(el.getAttribute('data-name')); break;
       case 'edcal-day':
         edCalPick(el);
         break;
@@ -20890,16 +21206,47 @@
     document.addEventListener('input', inlineDraftListen);
     document.addEventListener('change', inlineDraftListen);
 
-    /* 공정 폼의 날짜를 직접 입력해도 달력의 범위 표시가 따라간다. */
+    /* 공정 폼의 날짜를 직접 입력해도 달력의 범위 표시·앞뒤 일정 관계·기간 칩이 따라간다.
+       v38.13 — 시작일을 옮기면 종료일도 같은 기간만큼 따라 옮긴다. */
     var edCalListen = function(e){
       var el = e.target;
       if (!el || !el.name || (el.name !== 'start' && el.name !== 'end')) return;
       var form = el.closest ? el.closest('form[data-form="task"]') : null;
       if (!form) return;
+      if (e.type === 'change' && el.name === 'start'){
+        if (edFitEnd(form, form.getAttribute('data-prev-start') || '')) toast('시작일에 맞춰 종료일도 옮겼어요', null, 2000);
+      }
       state.edCalMonth = null;
       edCalRender(form);
+      edRelRender(form);
     };
     document.addEventListener('change', edCalListen);
+    document.addEventListener('input', edCalListen);
+    /* 시작일을 만지기 전 값을 기억해 두고(기간 유지 계산용), 초점이 오면 칸을 화면 가운데로 올린다. */
+    document.addEventListener('focusin', function(e){
+      var el = e.target;
+      if (!el || !el.closest) return;
+      var form = el.closest('form[data-form="task"]');
+      if (!form) return;
+      if (el.name === 'start') form.setAttribute('data-prev-start', el.value || '');
+      /* v38.13 — 폰 가상 키보드에 입력칸이 가리지 않게. */
+      if (!el.closest('.editor') || !isTypingElement(el)) return;
+      setTimeout(function(){
+        if (document.activeElement !== el) return;
+        try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(err){}
+      }, 320);
+    });
+    /* 키보드가 올라오거나 내려가 화면 높이가 바뀌면 지금 치는 칸을 다시 가운데로. */
+    if (window.visualViewport){
+      window.visualViewport.addEventListener('resize', function(){
+        var el = document.activeElement;
+        if (!el || !el.closest || !el.closest('.editor')) return;
+        try { el.scrollIntoView({ block: 'center' }); } catch(err){}
+      });
+    }
+    /* 스크롤 중 오탭 방지용 — 손가락이 얼마나 움직였는지만 센다. */
+    document.addEventListener('touchstart', tapGuardStart, { passive: true });
+    document.addEventListener('touchmove', tapGuardMove, { passive: true });
 
     /* 어떤 폼이든 입력이 생기면 그 폼의 초안을 남긴다 — 페이지가 다시 열려도 살아나게. */
     var draftListen = function(e){
