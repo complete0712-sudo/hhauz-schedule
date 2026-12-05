@@ -2773,6 +2773,11 @@
   .gr-row .gr-del{grid-column:1 / -1;justify-self:end;font-size:11px;font-weight:750;color:var(--danger);
     background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:0}
 
+  .pimg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:52vh;overflow:auto;padding:1px}
+  .pimg{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--bg-2);padding:0}
+  .pimg img{width:100%;height:100%;object-fit:cover;display:block}
+  .pimg.on{border-color:#111827;box-shadow:0 0 0 2px #111827 inset}
+
   /* ---- 인쇄용 표(화면에서는 숨김) ---- */
   .fin-paper{display:none}
 
@@ -4331,6 +4336,24 @@
     if (!body || !state.matPick) return;
     var titleEl = document.getElementById('matSheetTitle');
     var subEl = document.getElementById('matSheetSub');
+    if (state.matPick.mode === 'img'){
+      if (titleEl) titleEl.textContent = '대표 이미지';
+      if (subEl) subEl.textContent = state.matPick.title || '';
+      var photos = sitePhotos();
+      var cur = proposalOf(currentSite()).images[state.matPick.space] || '';
+      body.innerHTML = (photos.length
+        ? '<p class="mat-note" style="margin:0 0 8px">이 현장에 올린 사진에서 고르거나, 기기에서 새로 올릴 수 있어요.</p>'
+          + '<div class="pimg-grid">' + photos.slice(0, 40).map(function(ph){
+              return '<button type="button" class="pimg' + (cur === ph.id ? ' on' : '') + '" data-act="prop-img-pick" data-id="' + esc(ph.id) + '">'
+                + '<img src="/api/photo?id=' + esc(ph.id) + '" alt="" loading="lazy"></button>';
+            }).join('') + '</div>'
+        : '<p class="mat-note" style="margin:0 0 8px">아직 이 현장에 올린 사진이 없어요. 기기에서 렌더링·시안 이미지를 올려 주세요.</p>')
+        + '<div class="ms-acts">'
+        +   '<button type="button" class="btn sm primary" data-act="prop-img-upload">기기에서 사진 올리기</button>'
+        +   (cur ? '<button type="button" class="btn sm ghost" data-act="prop-img-clear" data-space="' + esc(state.matPick.space) + '">이미지 지우기</button>' : '')
+        + '</div>';
+      return;
+    }
     var cur = pickSlotMaterial();
     if (titleEl) titleEl.textContent = pickTitle();
     if (subEl) subEl.textContent = cur ? matTitle(cur) : '아직 정하지 않았어요';
@@ -4996,7 +5019,30 @@
     setTimeout(function(){ try { window.print(); } catch(e){} }, 160);
   }
 
-  /* ---------- 제안서 이미지 넣기 ---------- */
+  /* ---------- 제안서 이미지 넣기 ----------
+     왼쪽 사진 칸을 누르면 ① 기기에서 올리기 ② 이 현장에 이미 올린 사진에서 고르기 중에 고른다. */
+  function openProposalImageSheet(spaceKey){
+    if (!state.canEdit) return;
+    var sp = propSpaceOf(spaceKey);
+    state.matPick = { mode: 'img', space: spaceKey, title: sp ? sp.ko + ' 대표 이미지' : '대표 이미지' };
+    state.matCustomForm = null;
+    var ov = document.getElementById('matOverlay');
+    if (!ov) return;
+    renderMatSheet();
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+  function sitePhotos(){
+    var site = currentSite();
+    if (!site) return [];
+    var tasks = loadTasks(site.id) || [];
+    var out = [];
+    for (var i = 0; i < tasks.length; i++){
+      var ps = Array.isArray(tasks[i].photos) ? tasks[i].photos : [];
+      for (var j = 0; j < ps.length; j++) out.push({ id: ps[j], task: tasks[i].name || '' });
+    }
+    return out;
+  }
   function pickProposalImage(spaceKey){
     if (!state.canEdit) return;
     state.propImgSpace = spaceKey;
@@ -17565,11 +17611,27 @@
         break;
       }
       case 'prop-img':
-        pickProposalImage(el.getAttribute('data-space') || '');
+        openProposalImageSheet(el.getAttribute('data-space') || '');
         break;
-      case 'prop-img-clear':
-        setSpaceImage(el.getAttribute('data-space') || '', null);
+      case 'prop-img-upload': {
+        var upSpace = state.matPick ? state.matPick.space : '';
+        closeMatPicker();
+        pickProposalImage(upSpace);
         break;
+      }
+      case 'prop-img-pick': {
+        var imgSpace = state.matPick ? state.matPick.space : '';
+        var imgId = el.getAttribute('data-id') || '';
+        closeMatPicker();
+        if (imgSpace && imgId) setSpaceImage(imgSpace, imgId);
+        break;
+      }
+      case 'prop-img-clear': {
+        var clSpace = el.getAttribute('data-space') || (state.matPick ? state.matPick.space : '');
+        closeMatPicker();
+        setSpaceImage(clSpace, null);
+        break;
+      }
       case 'prop-print':
         printDoc('proposal');
         break;
