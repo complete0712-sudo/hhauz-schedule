@@ -2924,6 +2924,13 @@
     max-height:7.2mm;overflow:hidden;word-break:keep-all;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .pp-bm{display:block;font-size:2.45mm;font-weight:650;color:#4B5563;line-height:1.25;max-height:6.2mm;overflow:hidden}
   .pp-bs{display:inline-block;margin-top:.6mm;font-size:2.1mm;font-weight:800;color:#B45309;letter-spacing:.04em}
+  /* v38.9 — 공통 마감표 페이지: 사진 칸 없이 3열로 폭을 살린다. */
+  .pp-body.common{padding-top:8mm}
+  .pp-body.common .pp-right{width:100%}
+  .pp-body.common .pp-grid.palette{grid-template-columns:repeat(3,minmax(0,1fr));gap:5mm}
+  .pp-body.common .pp-grid.palette .pp-bx{height:34mm}
+  .pp-body.common .pp-bn{font-size:6mm}
+  .pp-body.common .pp-bm{font-size:3.6mm}
   .pp-page[data-layout="stack"] .pp-grid.palette .pp-bx{height:20mm}
   .pp-page[data-layout="stack"] .pp-grid.prods .pp-bx{height:18mm}
   .pp-page[data-layout="wide"] .pp-grid.palette .pp-bx{height:32mm}
@@ -5393,7 +5400,10 @@
       + sp.products.map(function(it){ return propBoxHTML(sp.key, it, propSlotOf(p, sp.key, it[0])); }).join('')
       + '</div></div>';
     var body;
-    if (wide){
+    if (sp.key === 'common'){
+      /* 공통은 공간 사진이 없는 구역 — 큰 렌더링 칸 없이 마감표만 폭 넓게. */
+      body = '<div class="pp-body common"><div class="pp-right">' + palHTML + '</div></div>';
+    } else if (wide){
       body = '<div class="pp-body">' + propVisualHTML(site, sp, p, true)
         + '<div class="pp-right">' + palHTML + '</div></div>'
         + '<div class="pp-prods">' + prodHTML + '</div>';
