@@ -1145,7 +1145,7 @@ function cleanTask(raw, index) {
    그대로 담는다 — 자재 라이브러리(정적 카탈로그)가 나중에 바뀌어도 이미 낸 제안서는 그대로 남는다.
    고객·시공자 응답에는 싣지 않는다(관리자 전용, sanitize 에서 isEditor 일 때만). */
 const PROP_LIMITS = {
-  spaces: 12,
+  spaces: 16,
   slots: 120,
   slotKey: 40,
   brand: 40,
@@ -1166,6 +1166,8 @@ const PROP_LIMITS = {
   /* v38.9 — 구역별 수기 항목(공간 8 × 12개) */
   manualPerSpace: 12,
   manualLabel: 30,
+  /* v38.11 — 구역 슬롯 구성(공간 12 × 24줄) */
+  slotRows: 24,
   check: 2000
 };
 const PROP_STATUS = ['fixed', 'todo'];
@@ -1302,10 +1304,51 @@ function cleanProposal(raw) {
     }
     if (rows.length){ manual[key] = rows; nManualSpace++; }
   }
+  /* v38.11 — 현장별 구역 목록(추가·이름·삭제). [{ k, ko, en, foot, template }] */
+  const spaces = [];
+  for (const sp of Array.isArray(src.spaces) ? src.spaces : []) {
+    if (spaces.length >= PROP_LIMITS.spaces) break;
+    if (!sp || typeof sp !== 'object') continue;
+    const k = cleanPropText(sp.k, PROP_LIMITS.slotKey);
+    const ko = cleanPropText(sp.ko, 20);
+    if (!k || !ko) continue;
+    spaces.push({
+      k, ko,
+      en: cleanPropText(sp.en, 30),
+      foot: cleanPropText(sp.foot, 60),
+      template: cleanPropText(sp.template, 20)
+    });
+  }
+  /* v38.11 — 구역 슬롯 구성(이름 수정·삭제·추가). { 공간키: [{ k, label, kind, custom }] } */
+  const layout = {};
+  const rawLayout = (src.layout && typeof src.layout === 'object') ? src.layout : {};
+  let nLayoutSpace = 0;
+  for (const k of Object.keys(rawLayout)) {
+    if (nLayoutSpace >= PROP_LIMITS.spaces) break;
+    const key = cleanPropText(k, PROP_LIMITS.slotKey);
+    const arr = Array.isArray(rawLayout[k]) ? rawLayout[k] : [];
+    if (!key || !arr.length) continue;
+    const rows = [];
+    for (const e of arr) {
+      if (rows.length >= PROP_LIMITS.slotRows) break;
+      if (!e || typeof e !== 'object') continue;
+      const sk = cleanPropText(e.k, PROP_LIMITS.slotKey);
+      if (!sk) continue;
+      rows.push({
+        k: sk,
+        label: cleanPropText(e.label, PROP_LIMITS.manualLabel) || sk,
+        kind: e.kind === 'product' ? 'product' : 'palette',
+        custom: e.custom === true
+      });
+    }
+    if (rows.length){ layout[key] = rows; nLayoutSpace++; }
+  }
   return {
     updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt.slice(0, 40) : nowIso(),
     images,
     slots,
+    spaces,
+    layout,
     grout,
     extras,
     manual,
