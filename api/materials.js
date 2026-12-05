@@ -1,21 +1,27 @@
-// 하우즈 현장공정표 — 자재 라이브러리(직접 추가분) API (v38.7)
+// 하우즈 현장공정표 — 자재 라이브러리 API (v38.17 · 마감재 DB 2.1)
 //
-// GET  /api/materials                       : 앱에서 직접 추가·수정한 자재 목록 (관리자 토큰)
+// GET  /api/materials                       : 직접 추가분 + 기본 카탈로그 관리자 오버라이드 (관리자 토큰)
 // POST /api/materials {action:'save',   material:{id?, category, subType, brand, name, model, spec, color, image, note, sourceUrl}}
 //                                            : 추가(id 없음) · 수정(id 있음)
-// POST /api/materials {action:'delete', id}  : 삭제
+// POST /api/materials {action:'delete', id}  : 직접 추가분 삭제
+// POST /api/materials {action:'override', id, patch:{…}}       : 기본 카탈로그 13,277종 관리자 수정·검수
+// POST /api/materials {action:'override-clear', id}           : 오버라이드 지우고 원본으로
 //
-// 기본 내장 카탈로그(1,000종+)는 `public/data/materials-catalog.json` 정적 파일로 서빙한다 —
-// Redis 용량을 쓰지 않고, 1,000종으로 늘어나도 파일만 갈아 끼우면 된다.
-// 이 API 는 그 위에 얹는 **직접 추가분만** 작은 Redis 키 `hhauz:materials-custom` 에 저장한다
-// (hhauz:contacts · hhauz:workers:* 와 같은 방식). 현장·공정·정산 데이터는 건드리지 않는다.
+// 저장 키
+//   · 기본 내장 카탈로그(13,277종)는 `public/data/materials-catalog.json` 정적 파일 — Redis 를 쓰지 않는다.
+//   · `hhauz:materials-custom`    : 앱에서 직접 추가한 자재(작은 목록).
+//   · `hhauz:materials-overrides` : 기본 카탈로그 제품별 관리자 수정분(바뀐 필드만 id → patch).
+//     원본 JSON 파일은 건드리지 않으므로 잘못 고쳐도 `원본으로` 한 번이면 되돌아간다.
+// hhauz:contacts · hhauz:workers:* 와 같은 방식이며 현장·공정·정산 데이터는 건드리지 않는다.
 // 고객·시공자에게는 이 목록도, 이 API 도 열리지 않는다(401).
 
 import { prepareAuth, verifyAdminToken } from '../lib/auth.js';
 import { readKey, writeKey, deleteKey, incrCounter } from '../lib/store.js';
 
 const KEY = 'hhauz:materials-custom';
+const OVR = 'hhauz:materials-overrides';
 const MAX_ITEMS = 400;
+const MAX_OVR = 2000;
 const MAX_ID = 48;
 const MAX_BRAND = 40;
 const MAX_NAME = 60;
@@ -26,22 +32,27 @@ const MAX_COLOR = 16;
 const MAX_IMAGE = 320;
 const MAX_NOTE = 160;
 const MAX_SOURCE = 300;
+const MAX_OVR_NOTE = 200;
 const RATE_MAX = 120;
 const RATE_WINDOW_S = 600;
 
-/* 10개 공정 분류 — 앱의 필터와 같은 키·이름을 쓴다. */
+/* 11개 대분류 — 앱의 필터와 같은 키·이름을 쓴다. */
 const CATEGORIES = {
   wallpaper: '벽지·도배',
   flooring: '바닥재·마루',
   film: '인테리어필름',
+  furniture_film: '가구필름·도어',
+  hardware: '도어·하드웨어',
   tile: '타일',
-  grout: '줄눈·케라폭시',
   bath: '욕실 도기·수전',
   kitchen: '주방 싱크·후드·상판',
-  hardware: '도어·하드웨어',
   lighting: '전기·스위치·조명',
-  appliance: '빌트인 가전·시스템에어컨'
+  appliance: '빌트인 가전·시스템에어컨',
+  grout: '줄눈·케라폭시'
 };
+
+/* 검수상태 — 엑셀 정비본과 같은 세 값만 받는다. */
+const REVIEW_STATUS = ['검수대기', '확인완료', '수정필요'];
 
 function send(res, status, body) {
   res.statusCode = status;
@@ -84,6 +95,13 @@ function cleanImage(v) {
   return '';
 }
 
+function cleanUrl(v, max) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  if (!/^https?:\/\/[^\s]{4,400}$/i.test(s)) return '';
+  return s.slice(0, max);
+}
+
 function cleanMaterial(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const category = CATEGORIES[raw.category] ? raw.category : '';
@@ -106,6 +124,52 @@ function cleanMaterial(raw) {
   /* 브랜드·제품명·모델 중 하나는 있어야 한다. */
   if (!m.brand && !m.name && !m.model) return null;
   return m;
+}
+
+/* 기본 카탈로그 제품에 덮어쓸 수 있는 필드만 — 원본 JSON 과 같은 키 이름을 쓴다. */
+function cleanOverridePatch(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const out = {};
+  const text = (k, max) => {
+    if (raw[k] == null) return;
+    out[k] = cleanText(raw[k], max);
+  };
+  text('brand', MAX_BRAND);
+  text('name', MAX_NAME);
+  text('model', MAX_MODEL);
+  text('spec', MAX_SPEC);
+  text('series', MAX_SUBTYPE);
+  text('sub_type', MAX_SUBTYPE);
+  text('color_name', MAX_COLOR);
+  text('note', MAX_NOTE);
+  text('review_note', MAX_OVR_NOTE);
+  if (raw.color_hex != null) out.color_hex = cleanText(raw.color_hex, MAX_COLOR);
+  if (raw.image_url != null) out.image_url = cleanImage(raw.image_url);
+  if (raw.source_url != null) out.source_url = cleanUrl(raw.source_url, MAX_SOURCE);
+  if (raw.category != null && CATEGORIES[raw.category]) {
+    out.category = raw.category;
+    out.category_label = CATEGORIES[raw.category];
+  }
+  if (raw.review_status != null) {
+    out.review_status = REVIEW_STATUS.indexOf(raw.review_status) >= 0 ? raw.review_status : '검수대기';
+  }
+  if (raw.disabled != null) out.disabled = !!raw.disabled;
+  out.at = new Date().toISOString();
+  return out;
+}
+
+/* 파생 상태(이미지·출처·규격·코드·시리즈 보유 여부)는 저장하지 않고 읽을 때 다시 계산한다. */
+function deriveStatus(o, base) {
+  const has = (v) => !!String(v == null ? '' : v).trim();
+  o.img_status = has(o.image_url) ? '보유' : '누락';
+  o.source_status = has(o.source_url) ? '보유' : '누락';
+  o.spec_status = has(o.spec) ? '보유' : '누락';
+  o.code_status = has(o.model) ? '보유' : '누락';
+  o.series_status = has(o.series) ? '보유' : '누락';
+  const fields = [o.brand, o.name, o.category_label || base.category_label, o.model, o.spec, o.source_url, o.image_url];
+  const filled = fields.filter(has).length;
+  o.completeness = Math.round((filled / fields.length) * 1000) / 1000;
+  return o;
 }
 
 async function readMaterials() {
@@ -146,6 +210,45 @@ async function writeMaterials(list) {
   return out;
 }
 
+async function readOverrides() {
+  try {
+    const raw = await readKey(OVR);
+    if (!raw) return {};
+    const obj = JSON.parse(raw);
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {};
+    const out = {};
+    let n = 0;
+    for (const id of Object.keys(obj)) {
+      if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id)) continue;
+      const p = cleanOverridePatch(obj[id]);
+      if (!p) continue;
+      delete p.at;
+      if (!Object.keys(p).length) continue;
+      out[id] = p;
+      if (++n >= MAX_OVR) break;
+    }
+    return out;
+  } catch (e) {}
+  return {};
+}
+
+async function writeOverrides(obj) {
+  const clean = {};
+  let n = 0;
+  for (const id of Object.keys(obj || {})) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id)) continue;
+    const p = cleanOverridePatch(obj[id]);
+    if (!p) continue;
+    delete p.at;
+    if (!Object.keys(p).length) continue;
+    clean[id] = p;
+    if (++n >= MAX_OVR) break;
+  }
+  if (n) await writeKey(OVR, JSON.stringify(clean));
+  else await deleteKey(OVR);
+  return clean;
+}
+
 function newId() {
   return 'mt_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
@@ -159,7 +262,13 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'GET') {
-      return send(res, 200, { ok: true, materials: await readMaterials(), categories: CATEGORIES });
+      return send(res, 200, {
+        ok: true,
+        materials: await readMaterials(),
+        overrides: await readOverrides(),
+        categories: CATEGORIES,
+        reviewStatus: REVIEW_STATUS
+      });
     }
     if (req.method !== 'POST') return send(res, 405, { ok: false, error: '지원하지 않는 요청입니다.' });
 
@@ -184,14 +293,55 @@ export default async function handler(req, res) {
       const saved = Object.assign({}, incoming, { id });
       if (idx >= 0) list[idx] = saved; else list.unshift(saved);
       const materials = await writeMaterials(list);
-      return send(res, 200, { ok: true, materials, material: saved });
+      return send(res, 200, { ok: true, materials, material: saved, overrides: await readOverrides() });
     }
 
     if (action === 'delete') {
       const id = cleanText(body.id, MAX_ID);
       if (!id) return send(res, 400, { ok: false, error: '지울 자재를 찾지 못했어요.' });
       const materials = await writeMaterials((await readMaterials()).filter((m) => m.id !== id));
-      return send(res, 200, { ok: true, materials, id });
+      return send(res, 200, { ok: true, materials, id, overrides: await readOverrides() });
+    }
+
+    /* 기본 카탈로그 13,277종 관리자 수정/검수 */
+    if (action === 'override') {
+      const id = cleanText(body.id, 64);
+      if (!id || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id)) {
+        return send(res, 400, { ok: false, error: '고칠 제품을 찾지 못했어요.' });
+      }
+      if (body.patch != null && (typeof body.patch !== 'object' || Array.isArray(body.patch))) {
+        return send(res, 400, { ok: false, error: '수정 내용을 읽지 못했어요.' });
+      }
+      const all = await readOverrides();
+      const patch = cleanOverridePatch(body.patch || {});
+      if (!patch) return send(res, 400, { ok: false, error: '수정 내용을 읽지 못했어요.' });
+      delete patch.at;
+      const merged = Object.assign({}, all[id] || {}, patch);
+      /* 빈 값으로 되돌린 필드는 오버라이드에서 지운다(원본이 다시 보이게). */
+      for (const k of Object.keys(merged)) {
+        if (merged[k] === '' && (k === 'brand' || k === 'name' || k === 'model' || k === 'spec' ||
+          k === 'series' || k === 'note' || k === 'image_url' || k === 'source_url' ||
+          k === 'color_hex' || k === 'color_name' || k === 'sub_type' || k === 'review_note')) {
+          delete merged[k];
+        }
+      }
+      /* 상태 필드는 원본과 같은 값이면 남길 필요가 없다. */
+      if (merged.review_status === '검수대기') delete merged.review_status;
+      if (merged.disabled === false) delete merged.disabled;
+      if (Object.keys(merged).length) all[id] = merged; else delete all[id];
+      const overrides = await writeOverrides(all);
+      const saved = overrides[id] || {};
+      const base = { category_label: '' };
+      return send(res, 200, { ok: true, id, overrides, override: deriveStatus(Object.assign({}, merged, { disabled: !!merged.disabled }), base) });
+    }
+
+    if (action === 'override-clear') {
+      const id = cleanText(body.id, 64);
+      if (!id) return send(res, 400, { ok: false, error: '되돌릴 제품을 찾지 못했어요.' });
+      const all = await readOverrides();
+      delete all[id];
+      const overrides = await writeOverrides(all);
+      return send(res, 200, { ok: true, id, overrides });
     }
 
     return send(res, 400, { ok: false, error: '알 수 없는 요청이에요.' });
