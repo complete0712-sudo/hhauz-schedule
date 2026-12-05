@@ -2466,6 +2466,8 @@
   .winbar .wx svg{width:13px;height:13px;display:block}
   .winbar .wx:active{background:var(--bg-2)}
   body.win-view #view{will-change:transform}
+  /* 창을 열면 설치 안내 띠는 접는다 — 홈에서만 보이게 해 창마다 위 여백을 줄인다. */
+  body.win-view .notice{display:none}
   body.win-dragging,body.win-dragging #view{transition:none}
 
   /* ===== v38.6 — 거래처 · 담당자 / 전체 미수금 · AS ===== */
