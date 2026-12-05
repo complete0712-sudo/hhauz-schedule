@@ -550,6 +550,15 @@
   .ed-actions .btn.danger{color:var(--danger);border-color:rgba(162,69,47,.24);margin-left:auto}
   .ed-actions .btn.danger.on{background:var(--danger);border-color:transparent;color:#fff}
   .editor textarea[name="memo"]{min-height:64px}
+  /* 접히는 구역 — 시공 담당은 지금 값을 한 줄로 보이고, 고칠 때만 펼친다. */
+  .ed-fold{margin:2px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+  .ed-fold > summary{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;cursor:pointer;list-style:none;font-size:12.5px;font-weight:800;color:var(--sub)}
+  .ed-fold > summary::-webkit-details-marker{display:none}
+  .ed-fold > summary em{font-style:normal;font-weight:700;color:var(--faint);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .ed-fold > summary::after{content:'펼치기';margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:800;color:var(--bronze-ink)}
+  .ed-fold[open] > summary::after{content:'접기'}
+  .ed-fold[open] > summary{border-bottom:1px solid var(--line);border-radius:12px 12px 0 0}
+  .ed-fold-body{padding:12px 12px 2px}
   /* 공정명을 누르면 바로 추가되는 `빠른 추가` 줄 */
   .quickadd{display:flex;align-items:flex-start;gap:8px;margin:12px 0 8px}
   .quickadd-t{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--faint);padding-top:8px;letter-spacing:-.01em}
@@ -9485,14 +9494,17 @@
       +   '</div>'
       +   edDurHTML(t.start || '', t.end || '')
       +   '<div class="ed-rel" data-rel>' + edRelInner(t.id, t.start || '', t.end || '') + '</div>'
-      +   '<div class="ed-sec" style="margin-top:12px"><span>시공 담당 <em>선택</em></span>'
-      +     '<label class="field"><span>업체명</span><input name="workerName" value="' + esc(t.workerName || '') + '" placeholder="예: ○○목공" autocomplete="off"></label>'
-      +     edWorkerQuickHTML()
-      +     '<div class="two">'
-      +       '<label class="field"><span>성함 <em>선택</em></span><input name="workerTitle" value="' + esc(t.workerTitle || '') + '" placeholder="예: 김반장" autocomplete="off"></label>'
-      +       '<label class="field"><span>연락처 <em>선택</em></span><input name="workerPhone" type="tel" inputmode="tel" value="' + esc(t.workerPhone || '') + '" placeholder="010-0000-0000" autocomplete="off"></label>'
+      +   '<details class="ed-fold">'
+      +     '<summary><span>시공 담당</span><em>' + esc([t.workerName, t.workerTitle].filter(Boolean).join(' ') || '선택') + '</em></summary>'
+      +     '<div class="ed-fold-body">'
+      +       '<label class="field"><span>업체명</span><input name="workerName" value="' + esc(t.workerName || '') + '" placeholder="예: ○○목공" autocomplete="off"></label>'
+      +       edWorkerQuickHTML()
+      +       '<div class="two">'
+      +         '<label class="field"><span>성함 <em>선택</em></span><input name="workerTitle" value="' + esc(t.workerTitle || '') + '" placeholder="예: 김반장" autocomplete="off"></label>'
+      +         '<label class="field"><span>연락처 <em>선택</em></span><input name="workerPhone" type="tel" inputmode="tel" value="' + esc(t.workerPhone || '') + '" placeholder="010-0000-0000" autocomplete="off"></label>'
+      +       '</div>'
       +     '</div>'
-      +   '</div>'
+      +   '</details>'
       +   '<label class="field"><span>메모 <em>선택</em></span><textarea name="memo" rows="2" placeholder="현장에서 필요한 한 줄" autocomplete="off">' + esc(t.memo || '') + '</textarea></label>'
       +   '<div class="ed-actions">'
       +     '<button type="submit" class="btn primary sm">저장</button>'
