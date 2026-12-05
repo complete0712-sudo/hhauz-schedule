@@ -5131,7 +5131,7 @@
     return '<div class="cfilter subrow">' + html + '</div>';
   }
   function matBrandChipsHTML(){    var base = matFilter(matAll(), state.matQuery, state.matCat || 'all', '', state.matSub || '', state.matSubExact, state.matSubs, 'none');
-    var brands = orderBrands(topBrands(base, 8), state.matSub || '');
+    var brands = brandsWithPriority(base, state.matSub || '', 8);
     if (state.matBrand && brands.indexOf(state.matBrand) < 0) brands.unshift(state.matBrand);
     if (!brands.length) return '';
     var html = '<button type="button" class="' + (!state.matBrand ? 'on' : '') + '" data-act="mat-brand" data-brand="">전체 브랜드</button>';
@@ -5142,6 +5142,16 @@
   }
   /* v38.11 — 세라믹 상판은 거래처가 정해져 있다: 안토니·티앤피·윤현상재·인피니티를 칩 맨 앞에. */
   var BRAND_PRIORITY = { '세라믹': ['안토니', '티앤피', '윤현상재', '인피니티'] };
+  /* 우선 브랜드는 목록에 없더라도 앞에 세운다(세라믹 4사 등). */
+  function brandsWithPriority(list, sub, n){
+    var top = topBrands(list, n || 8);
+    var pri = BRAND_PRIORITY[sub || ''] || [];
+    pri.forEach(function(b){
+      if (top.indexOf(b) >= 0) return;
+      for (var i = 0; i < list.length; i++) if (list[i].brand === b){ top.push(b); break; }
+    });
+    return orderBrands(top, sub);
+  }
   function orderBrands(brands, sub){
     var pri = BRAND_PRIORITY[sub || ''];
     if (!pri || !pri.length) return brands;
@@ -5358,7 +5368,7 @@
     }
     html += '<div class="cfilter">' + chips + '</div>';
     html += matSubChipsHTML('lib');
-    var libBrands = orderBrands(topBrands(matFilter(all, q, cat, '', state.libSub || '', false, null, 'none'), 8), state.libSub || '');
+    var libBrands = brandsWithPriority(matFilter(all, q, cat, '', state.libSub || '', false, null, 'none'), state.libSub || '', 8);
     if (state.libBrand && libBrands.indexOf(state.libBrand) < 0) libBrands.unshift(state.libBrand);
     if (libBrands.length){
       var brow = '<button type="button" class="' + (!state.libBrand ? 'on' : '') + '" data-act="lib-brand" data-brand="">전체 브랜드</button>';
