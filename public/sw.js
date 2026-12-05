@@ -24,8 +24,11 @@
  *   현관 월패드·가구필름(선택) 삭제, 거실 문틀·문짝 추가, 제안서 A4 가로 1장 고정. 화면 캐시만 올린다.
  * v38.7: 자재 라이브러리(`public/data/materials-catalog.json` 정적 카탈로그 + `hhauz:materials-custom`),
  *   공간별 마감재 리스트(site.proposal), HHAUZ 고객 제안서 13장·A4 가로 인쇄. 화면 캐시만 올린다.
+ * v38.9: 자재 8,993종(상판 940종 병합 · 공간 연출컷 정리), 마감재 리스트 `공통` 구역 + 구역별 수기 항목,
+ *   손익정산 공정별 예상 원가 vs 실제 지출, 홈 고객·거래처 관리 묶음, 화면·창·탭 전체를
+ *   한 줄기 히스토리 스택으로(휴대폰 뒤로가기가 맨 위 한 겹씩 닫는다). 화면 캐시만 올린다.
  */
-const CACHE = 'hhauz-schedule-v38.8';
+const CACHE = 'hhauz-schedule-v38.9';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

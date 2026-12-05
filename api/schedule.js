@@ -352,7 +352,24 @@ function cleanFinance(raw) {
     const c = cleanExpense(e);
     if (c && !seen.has(c.id)) { seen.add(c.id); expenses.push(c); }
   }
-  return { contractTotal: cleanExpenseAmount(o.contractTotal), expenses };
+  /* v38.9 — 공정별 예상 원가(실행예산). { 공정명: 금액 } — 없는 현장도 그대로 호환된다. */
+  return { contractTotal: cleanExpenseAmount(o.contractTotal), expenses, budgetByTask: cleanBudgetByTask(o.budgetByTask) };
+}
+
+/* 공정명 → 예상 원가. 이름은 40자, 줄 수는 공정 한도(60)까지만 받는다. 0 은 지운 것으로 본다. */
+function cleanBudgetByTask(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  let n = 0;
+  for (const k of Object.keys(raw)) {
+    if (n >= LIMITS.tasks) break;
+    const key = cleanText(k, LIMITS.expenseCategory);
+    const val = cleanExpenseAmount(raw[k]);
+    if (!key || !val) continue;
+    out[key] = val;
+    n++;
+  }
+  return out;
 }
 
 function isoText(value, fallback) {
@@ -1146,6 +1163,9 @@ const PROP_LIMITS = {
   extrasPerList: 40,
   extraUsage: 40,
   extraPlace: 60,
+  /* v38.9 — 구역별 수기 항목(공간 8 × 12개) */
+  manualPerSpace: 12,
+  manualLabel: 30,
   check: 2000
 };
 const PROP_STATUS = ['fixed', 'todo'];
@@ -1247,12 +1267,48 @@ function cleanProposal(raw) {
     }
     extras[listKey] = out;
   }
+  /* v38.9 — 구역별 수기 항목 { 공간키: [{ id, label, brand, name, model, spec, memo, color, image, status }] }.
+     카탈로그에 없는 자재를 직접 적는 자리라 브랜드·제품명·규격·메모가 모두 비어 있으면 저장하지 않는다. */
+  const manual = {};
+  const rawManual = (src.manual && typeof src.manual === 'object') ? src.manual : {};
+  let nManualSpace = 0;
+  for (const k of Object.keys(rawManual)) {
+    if (nManualSpace >= PROP_LIMITS.spaces) break;
+    const key = cleanPropText(k, PROP_LIMITS.slotKey);
+    const arr = Array.isArray(rawManual[k]) ? rawManual[k] : [];
+    if (!key || !arr.length) continue;
+    const rows = [];
+    for (const e of arr) {
+      if (rows.length >= PROP_LIMITS.manualPerSpace) break;
+      if (!e || typeof e !== 'object') continue;
+      const mat = cleanProposalSlot(e);
+      const label = cleanPropText(e.label, PROP_LIMITS.manualLabel);
+      if (!mat && !label) continue;
+      rows.push({
+        id: cleanPropText(e.id, 40) || ('mn_' + rows.length),
+        label,
+        materialId: mat ? mat.materialId : '',
+        category: mat ? mat.category : '',
+        categoryLabel: mat ? mat.categoryLabel : '',
+        brand: mat ? mat.brand : '',
+        name: mat ? mat.name : '',
+        model: mat ? mat.model : '',
+        spec: mat ? mat.spec : '',
+        image: mat ? mat.image : '',
+        color: mat ? mat.color : '',
+        memo: cleanPropText(e.memo, PROP_LIMITS.memo),
+        status: PROP_STATUS.indexOf(e.status) >= 0 ? e.status : 'fixed'
+      });
+    }
+    if (rows.length){ manual[key] = rows; nManualSpace++; }
+  }
   return {
     updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt.slice(0, 40) : nowIso(),
     images,
     slots,
     grout,
     extras,
+    manual,
     check: String(src.check == null ? '' : src.check).slice(0, PROP_LIMITS.check)
   };
 }
@@ -2812,10 +2868,15 @@ async function handle(req, res) {
     return send(res, 200, publicDoc(doc, pin, true, null));
   }
 
-  /* ================= 추가공사·변경 (관리자) ================= */
+  /* ================= 추가공사·변경 (관리자 전용) =================
+     등록·수정·삭제는 관리자만. 고객은 `approve-change-order`(손가락 서명)만 할 수 있다.
+     위쪽 관리자 게이트에서 이미 401 로 막지만, 두 액션은 여기서도 한 번 더 확인한다. */
 
   /* 항목 등록·수정 — 고객이 서명한 항목은 잠겨 있어 수정하지 않는다. */
   if (action === 'save-change') {
+    if (!(editorAuth.isEditor || verifyAdminToken(body.token))) {
+      return send(res, 401, { ok: false, error: '추가공사는 관리자만 등록·수정할 수 있습니다.' });
+    }
     const siteId = cleanId(body.siteId);
     const incoming = (body.change && typeof body.change === 'object') ? body.change : {};
     const title = cleanText(incoming.title, LIMITS.changeTitle);
@@ -2884,6 +2945,9 @@ async function handle(req, res) {
 
   /* 항목 삭제 — 서명된 항목은 지우지 않는다(합의 기록 보존). */
   if (action === 'delete-change') {
+    if (!(editorAuth.isEditor || verifyAdminToken(body.token))) {
+      return send(res, 401, { ok: false, error: '추가공사는 관리자만 삭제할 수 있습니다.' });
+    }
     const siteId = cleanId(body.siteId);
     const changeId = cleanId(body.changeId || body.id);
     const s0 = findSite(doc, siteId);
@@ -3125,6 +3189,31 @@ async function handle(req, res) {
     }
     const out = publicDoc(result.doc, pin, true, null);
     out.expenseId = expId;
+    return send(res, 200, out);
+  }
+
+  /* 공정별 예상 원가 — 보낸 map 으로 통째로 바꾼다(작은 표라 한 번에 저장). */
+  if (action === 'save-budget') {
+    const siteId = cleanId(body.siteId);
+    if (!siteId) return send(res, 400, { ok: false, error: '현장 정보가 올바르지 않습니다.' });
+    const next = cleanBudgetByTask(body.budgetByTask);
+    const result = await editFinance(siteId, function(site) {
+      const f = site.finance || cleanFinance(null);
+      f.budgetByTask = next;
+      site.finance = f;
+      return null;
+    }, function(fin) {
+      const a = fin.budgetByTask || {};
+      const keys = Object.keys(next);
+      if (keys.length !== Object.keys(a).length) return false;
+      for (const k of keys) if (a[k] !== next[k]) return false;
+      return true;
+    });
+    if (result.status !== 200) {
+      return send(res, result.status, { ok: false, error: result.error || '예상 원가를 저장하지 못했습니다.' });
+    }
+    const out = publicDoc(result.doc, pin, true, null);
+    out.budgetByTask = result.finance.budgetByTask || {};
     return send(res, 200, out);
   }
 

@@ -1083,6 +1083,35 @@
   .fin-head .ac-note{margin-left:auto}
   .fin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   @media (min-width:700px){.fin-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  /* v38.9 — 공정별 예상 원가 표 (예상 | 실제 | 차액) */
+  .fin-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fin-seg{margin-top:9px}
+  .fin-seg button{height:26px}
+  .btable{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card,#fff)}
+  .bhead,.brow{display:grid;grid-template-columns:minmax(72px,1.1fr) minmax(96px,1.15fr) minmax(76px,1fr) minmax(78px,1fr);
+    gap:6px;align-items:center;padding:8px 10px;font-size:12.5px}
+  .bhead{background:var(--bg-2);color:var(--muted);font-weight:800;font-size:11px;letter-spacing:.02em}
+  .brow{border-top:1px solid var(--line)}
+  .bname{font-weight:750;color:var(--ink);min-width:0;word-break:keep-all;line-height:1.3}
+  .bname em{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:6px;background:var(--bg-2);
+    color:var(--muted);font-size:9.5px;font-style:normal;font-weight:800;vertical-align:1px}
+  .bname em.u{background:#FDF0EE;color:#B4523F;margin:0 5px 0 0}
+  .binput{display:flex;align-items:center;gap:3px}
+  .binput input{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--bg);
+    padding:6px 7px;font:inherit;font-size:12.5px;font-weight:750;color:var(--ink);text-align:right}
+  .binput input:focus{outline:0;border-color:#B9A48C}
+  .binput i{font-style:normal;font-size:11px;color:var(--muted)}
+  .bnote{font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.3}
+  .bact{font-size:12.5px;font-weight:750;color:var(--ink);text-align:right}
+  .bact em{display:block;font-style:normal;font-size:10px;font-weight:600;color:var(--muted)}
+  .bdiff{font-size:12px;font-weight:800;text-align:right}
+  .bdiff.room{color:#2C7A5B}
+  .bdiff.over{color:#B4523F}
+  .bdiff em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted)}
+  .brow.unlinked .bact{color:var(--muted)}
+  @media (max-width:420px){
+    .bhead,.brow{grid-template-columns:minmax(58px,1fr) minmax(84px,1fr) minmax(66px,.9fr) minmax(66px,.9fr);padding:7px 8px;gap:5px;font-size:12px}
+  }
   .fin-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fstat{background:var(--bg);border-radius:12px;padding:9px 10px;min-width:0}
   .fstat span{display:block;font-size:10.5px;font-weight:750;color:var(--faint)}
@@ -2392,6 +2421,11 @@
   .tbtn.on .tl{font-weight:700}
   .tbtn.on .ti{color:#111827}
   .tbtn:active .ti{transform:scale(.92)}
+  /* v38.9 — 하단 바 푸시알람 칸: 켜져 있으면 점을 찍어 상태를 보인다. */
+  .tbtn.push .ti{position:relative}
+  .tbtn.push.pushon .ti::after{content:'';position:absolute;top:-1px;right:-2px;width:6px;height:6px;border-radius:50%;background:#8A6A4F}
+  .tbtn.push.pushon{color:#5B4A3F}
+  .tbtn.push.pushon .tl{color:#5B4A3F;font-weight:700}
 
   body.has-tabbar .content{padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px))}
   /* 모바일 보기(폰 폭 한 줄)에서는 앱 폭에 맞춰 탭 바도 같이 좁힌다. */
@@ -2794,6 +2828,19 @@
     background:none;text-align:left;color:var(--ink)}
   .finrow:first-of-type{border-top:0}
   .finrow:active{background:var(--bg-2)}
+  /* v38.9 — 수기 항목 줄 · 구역별 `+ 항목 추가 (수기)` */
+  .finrow.manual .fr-k{color:var(--ink)}
+  .finrow.manual .fr-main{display:flex;align-items:center;gap:9px;flex:1 1 auto;min-width:0;background:none;border:0;color:inherit;text-align:left;font:inherit;padding:0;cursor:pointer}
+  .finrow.manual .fr-main:active{opacity:.7}
+  .finrow .fr-del{flex:0 0 auto;border:0;background:none;color:var(--muted);font-size:12px;font-weight:700;padding:4px 2px;cursor:pointer}
+  .chip.st-manual{background:#EEF1F5;color:#5B6472}
+  .pp-bs.manual{background:rgba(91,100,114,.10);color:#5B6472;border-color:rgba(91,100,114,.22)}
+  .manual-picked{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 10px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2)}
+  .manual-picked[hidden]{display:none}
+  .manual-picked .mp-k{font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--muted)}
+  .manual-picked b{font-size:13px;font-weight:800;color:var(--ink)}
+  .manual-picked small{font-size:11.5px;color:var(--muted)}
+  .manual-picked .linkbtn{margin-left:auto}
   .fr-k{flex:0 0 78px;font-size:11px;font-weight:750;color:var(--sub);line-height:1.35;word-break:keep-all}
   .fr-go{flex:1 1 auto;text-align:right;font-size:11.5px;font-weight:750;color:#A7AEB8;letter-spacing:-.01em}
   .fr-arrow{flex:0 0 auto;color:#C3C9D1;font-size:15px;line-height:1;font-weight:700}
@@ -3491,6 +3538,41 @@
   </div>
 </div>
 
+<!-- v38.9 — 구역별 수기 항목. 카탈로그에 없는 자재를 항목명·브랜드·제품명·규격·메모로 직접 적는다.
+     `카탈로그에서 고르기`로 사진·모델명을 채워 넣을 수도 있다. -->
+<div class="overlay" id="manualOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
+    <div class="grab"></div>
+    <div class="pv-head">
+      <h2 id="manualTitle">항목 추가 (수기)</h2>
+      <span class="pv-task" id="manualSub"></span>
+      <button type="button" class="pv-close" data-act="manual-close" aria-label="수기 항목 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form data-form="manual" novalidate>
+      <label class="field"><span>항목명</span>
+        <input name="label" maxlength="30" placeholder="예: 중문 손잡이 · 폐기물 처리" autocomplete="off">
+      </label>
+      <div class="two">
+        <label class="field"><span>브랜드</span><input name="brand" maxlength="40" placeholder="예: 예림창호" autocomplete="off"></label>
+        <label class="field"><span>제품명</span><input name="name" maxlength="60" placeholder="예: 슬림 중문" autocomplete="off"></label>
+      </div>
+      <div class="two">
+        <label class="field"><span>규격</span><input name="spec" maxlength="80" placeholder="예: 2400 × 2100" autocomplete="off"></label>
+        <label class="field"><span>메모 <em>선택</em></span><input name="memo" maxlength="120" placeholder="예: 시공 전 실측" autocomplete="off"></label>
+      </div>
+      <div class="manual-picked" hidden></div>
+      <p class="err" hidden></p>
+      <div class="ed-actions">
+        <button type="submit" class="btn primary sm">저장</button>
+        <button type="button" class="btn sm" data-act="manual-from-catalog">카탈로그에서 고르기</button>
+        <button type="button" class="btn ghost sm" data-act="manual-del" hidden>이 항목 삭제</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden>
   <span class="toast-msg"></span>
   <button type="button" class="toast-action" hidden></button>
@@ -3948,7 +4030,7 @@
      슬롯 하나를 고르면 두 문서에 동시에 반영된다(같은 site.proposal 을 읽는다).
      저장은 현장 데이터(site.proposal) 한 곳 — 현장·공정·정산 데이터는 건드리지 않는다. */
 
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=8056';
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=8993';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   var MAT_CATS = [
@@ -3959,7 +4041,7 @@
     ['tile', '타일'],
     ['grout', '줄눈·케라폭시'],
     ['bath', '욕실 도기·수전'],
-    ['kitchen', '주방 싱크·후드'],
+    ['kitchen', '주방 싱크·후드·상판'],
     ['hardware', '도어·하드웨어'],
     ['lighting', '전기·스위치·조명'],
     ['appliance', '빌트인 가전·시스템에어컨']
@@ -3968,23 +4050,28 @@
   /* 제안서 공간·슬롯 구성 — 사용자가 준 13장 참고 양식의 순서를 그대로 따르되 브랜드는 하우즈.
      kind: palette(자재) / product(제품·가전). layout: stack(세로 사진) / wide(가로 사진). */
   var PROP_SPACES = [
+    /* v38.9 — 맨 첫 구역 `공통`. 도배·마루·몰딩·문틀·문짝·에어컨은 집 전체에 한 번만 쓰는 자재라
+       다른 구역에서 걷어 내고 여기 한 곳에 모았다(대표이미지 없음 — 공간 사진이 없는 구역이다). */
+    { key: 'common', ko: '공통', en: 'COMMON', foot: 'COMMON FINISH SCHEDULE', layout: 'stack',
+      palette: [['wallpaper', '도배'], ['flooring', '마루'], ['trim', '몰딩 · 걸레받이'], ['doorframe', '문틀'], ['doorleaf', '문짝'], ['aircon', '에어컨']],
+      products: [] },
     { key: 'entry', ko: '현관', en: 'ENTRANCE', foot: 'ENTRANCE INTERIOR PROPOSAL', layout: 'stack',
       palette: [['film', '현관 필름'], ['tile', '바닥 타일'], ['furn1', '가구 필름']],
       products: [['door', '중문'], ['lock', '도어락']] },
     { key: 'living', ko: '거실', en: 'LIVING ROOM', foot: 'LIVING ROOM INTERIOR PROPOSAL', layout: 'wide',
-      palette: [['wallpaper', '벽지'], ['flooring', '마루'], ['trim', '걸레받이·몰딩'], ['film', '가구 필름'], ['doorframe', '문틀'], ['doorleaf', '문짝']],
+      palette: [['film', '가구 필름']],
       products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
     { key: 'kitchen', ko: '주방', en: 'KITCHEN', foot: 'KITCHEN INTERIOR PROPOSAL', layout: 'stack',
-      palette: [['walltile', '주방 벽 타일'], ['top', '주방 상판'], ['furn1', '가구 필름'], ['furn2', '가구 필름 / 마루']],
+      palette: [['walltile', '주방 벽 타일'], ['ct1', '인조대리석'], ['ct2', '칸스톤'], ['ct3', '세라믹'], ['furn1', '가구 필름'], ['furn2', '가구 필름 / 마루']],
       products: [['sink', '싱크볼'], ['faucet', '주방수전'], ['hood', '후드'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
     { key: 'bath', ko: '욕실', en: 'BATHROOM', foot: 'BATHROOM INTERIOR PROPOSAL', layout: 'stack',
       palette: [['tile1', '타일'], ['tile2', '타일 / 필름'], ['film', '문·문틀 필름']],
       products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
     { key: 'master', ko: '안방', en: 'MASTER BEDROOM', foot: 'MASTER BEDROOM INTERIOR PROPOSAL', layout: 'wide',
-      palette: [['wallpaper', '벽지'], ['flooring', '마루'], ['trim', '걸레받이·몰딩'], ['film', '가구 필름']],
+      palette: [['film', '가구 필름']],
       products: [['switch', '스위치'], ['outlet', '콘센트'], ['handle', '방문 손잡이'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
     { key: 'small', ko: '작은방', en: 'ROOM', foot: 'ROOM INTERIOR PROPOSAL', layout: 'wide',
-      palette: [['wallpaper', '벽지'], ['flooring', '마루'], ['trim', '걸레받이·몰딩'], ['film', '가구 필름']],
+      palette: [['film', '가구 필름']],
       products: [['switch', '스위치'], ['outlet', '콘센트'], ['handle', '방문 손잡이'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
     { key: 'balcony', ko: '발코니', en: 'BALCONY', foot: 'BALCONY INTERIOR PROPOSAL', layout: 'stack',
       palette: [['tile', '타일'], ['paint', '도장'], ['turning', '터닝도어 (선택사항)']],
@@ -3998,7 +4085,14 @@
     wallpaper: { cat: 'wallpaper' }, flooring: { cat: 'flooring' }, film: { cat: 'film' },
     furn1: { cat: 'furniture_film' }, furn2: { cat: 'furniture_film' },
     tile: { cat: 'tile' }, tile1: { cat: 'tile' }, tile2: { cat: 'tile' }, walltile: { cat: 'tile' },
-    paint: { cat: 'wallpaper' }, trim: { cat: 'hardware', sub: '걸레받이·몰딩', exact: true }, top: { cat: 'kitchen' },
+    paint: { cat: 'wallpaper' }, trim: { cat: 'hardware', sub: '걸레받이·몰딩', exact: true },
+    /* v38.9 — 주방 상판은 재료별로 바로 뜬다(인조대리석 · 칸스톤 · 세라믹). */
+    ct1: { cat: 'kitchen', sub: '인조대리석', exact: true },
+    ct2: { cat: 'kitchen', sub: '칸스톤', exact: true },
+    ct3: { cat: 'kitchen', sub: '세라믹', exact: true },
+    top: { cat: 'kitchen', subs: ['인조대리석', '칸스톤', '세라믹'], exact: true },
+    /* v38.9 — 공통 구역의 에어컨(빌트인 가전·시스템에어컨 안에서 '에어컨'이 들어간 것만). */
+    aircon: { cat: 'appliance', sub: '에어컨' },
     turning: { cat: 'hardware' },
     doorframe: { cat: 'hardware', sub: '문틀', exact: true }, doorleaf: { cat: 'hardware', sub: '문짝·도어', exact: true },
     door: { cat: 'hardware', sub: '중문', exact: true }, lock: { cat: 'hardware', sub: '도어락' },
@@ -4129,14 +4223,18 @@
   function matHay(m){
     return m._hay || [m.brand, m.name, m.model, m.spec, m.categoryLabel, m.subType, m.note].join(' ').toLowerCase();
   }
-  function matFilter(list, q, cat, brand, sub, exactSub){
+  function matFilter(list, q, cat, brand, sub, exactSub, subs){
     var out = [];
     var tokens = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
     for (var i = 0; i < list.length; i++){
       var m = list[i];
       if (cat && cat !== 'all' && m.category !== cat) continue;
       if (brand && m.brand !== brand) continue;
-      if (sub){
+      if (Array.isArray(subs) && subs.length){
+        var hit = false;
+        for (var si = 0; si < subs.length; si++) if (String(m.subType || '') === subs[si]){ hit = true; break; }
+        if (!hit) continue;
+      } else if (sub){
         var st = String(m.subType || '').toLowerCase(), sv = String(sub).toLowerCase();
         if (exactSub ? st !== sv : st.indexOf(sv) < 0) continue;
       }
@@ -4236,7 +4334,7 @@
   /* ---------- 제안/마감 데이터 (site.proposal) ---------- */
   function emptyProposal(){
     return { updatedAt: '', images: {}, slots: {}, grout: [],
-      extras: { materials: [], products: [], appliances: [] }, check: '' };
+      extras: { materials: [], products: [], appliances: [] }, manual: {}, check: '' };
   }
   function proposalOf(site){
     var out = emptyProposal();
@@ -4249,6 +4347,13 @@
       for (var s in p.slots) if (has(p.slots, s) && p.slots[s] && typeof p.slots[s] === 'object') out.slots[s] = p.slots[s];
     }
     if (Array.isArray(p.grout)) out.grout = p.grout.map(function(g){ return Object.assign({}, g); });
+    /* v38.9 — 구역별 수기 항목 { 공간키: [항목…] } */
+    if (p.manual && typeof p.manual === 'object'){
+      for (var mk in p.manual){
+        if (!has(p.manual, mk) || !Array.isArray(p.manual[mk])) continue;
+        out.manual[mk] = p.manual[mk].filter(function(x){ return x && typeof x === 'object'; }).map(function(x){ return Object.assign({}, x); });
+      }
+    }
     if (p.extras && typeof p.extras === 'object'){
       ['materials', 'products', 'appliances'].forEach(function(k){
         if (Array.isArray(p.extras[k])) out.extras[k] = p.extras[k].map(function(e){ return Object.assign({}, e); });
@@ -4328,6 +4433,134 @@
     var p = proposalOf(site);
     if (img) p.images[spaceKey] = img; else delete p.images[spaceKey];
     saveProposal(p, img ? '대표 이미지를 넣었어요' : '대표 이미지를 지웠어요');
+  }
+
+  /* ---------- v38.9 구역별 수기 항목 ----------
+     카탈로그에 없는 자재·자재명이 다른 현장 자재를 구역마다 한 줄씩 직접 적는다.
+     저장은 site.proposal.manual[공간키] 한 곳 — 제안서 그 구역 페이지와 마감재 표에 함께 들어간다. */
+  var MANUAL_MAX = 12;
+  function manualOf(p, spaceKey){
+    var arr = (p && p.manual) ? p.manual[spaceKey] : null;
+    return Array.isArray(arr) ? arr : [];
+  }
+  function manualNorm(d){
+    return {
+      id: d.id || '',
+      label: String(d.label || '').replace(/\s+/g, ' ').trim().slice(0, 30),
+      brand: String(d.brand || '').replace(/\s+/g, ' ').trim().slice(0, 40),
+      name: String(d.name || '').replace(/\s+/g, ' ').trim().slice(0, 60),
+      model: String(d.model || '').replace(/\s+/g, ' ').trim().slice(0, 40),
+      spec: String(d.spec || '').replace(/\s+/g, ' ').trim().slice(0, 80),
+      memo: String(d.memo || '').replace(/\s+/g, ' ').trim().slice(0, 120),
+      color: String(d.color || '').trim().slice(0, 16),
+      image: String(d.image || '').trim().slice(0, 300),
+      status: d.status === 'todo' ? 'todo' : 'fixed'
+    };
+  }
+  function manualSave(spaceKey, item, okMsg){
+    var site = currentSite();
+    if (!site) return false;
+    var p = proposalOf(site);
+    var arr = manualOf(p, spaceKey).slice();
+    var it = manualNorm(item);
+    if (!it.label && !it.brand && !it.name && !it.model && !it.spec) return false;
+    var at = -1;
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === it.id){ at = i; break; }
+    if (at >= 0){
+      arr[at] = Object.assign({}, arr[at], it);
+    } else {
+      if (arr.length >= MANUAL_MAX){ toast('구역마다 수기 항목은 ' + MANUAL_MAX + '개까지예요'); return false; }
+      it.id = 'mn_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      arr.push(it);
+    }
+    p.manual[spaceKey] = arr;
+    saveProposal(p, okMsg || '항목을 저장했어요');
+    return true;
+  }
+  function manualDelete(spaceKey, id){
+    var site = currentSite();
+    if (!site || !id) return;
+    var p = proposalOf(site);
+    p.manual[spaceKey] = manualOf(p, spaceKey).filter(function(x){ return x.id !== id; });
+    if (!p.manual[spaceKey].length) delete p.manual[spaceKey];
+    saveProposal(p, '수기 항목을 지웠어요');
+  }
+  function manualTitle(m){
+    return [m.brand, m.name].filter(Boolean).join(' ') || m.label || m.model || '수기 항목';
+  }
+  function openManualForm(spaceKey, id){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+    var site = currentSite();
+    if (!site) return;
+    var sp = propSpaceOf(spaceKey);
+    var p = proposalOf(site);
+    var found = null;
+    var arr = manualOf(p, spaceKey);
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id){ found = arr[i]; break; }
+    state.manualEdit = { space: spaceKey, id: found ? found.id : '' };
+    state.manualDraft = found ? Object.assign({}, found) : { id: '', label: '', brand: '', name: '', model: '', spec: '', memo: '', color: '', image: '' };
+    var ov = document.getElementById('manualOverlay');
+    if (!ov) return;
+    renderManualForm();
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+    var first = ov.querySelector('input[name="label"]');
+    if (first && first.focus) setTimeout(function(){ try { first.focus(); } catch(e){} }, 60);
+    return sp;
+  }
+  function closeManualForm(){
+    var ov = document.getElementById('manualOverlay');
+    if (ov && !ov.hidden) ov.hidden = true;
+    state.manualEdit = null;
+    state.manualDraft = null;
+    if (!document.querySelector('.overlay:not([hidden]), .pv-overlay:not([hidden]), .sheetwrap:not([hidden])')) document.body.classList.remove('modal-open');
+  }
+  function manualField(ov, name){
+    var el = ov ? ov.querySelector('[name="' + name + '"]') : null;
+    return el ? el : null;
+  }
+  function renderManualForm(){
+    var ov = document.getElementById('manualOverlay');
+    if (!ov) return;
+    var d = state.manualDraft || {};
+    var sp = propSpaceOf((state.manualEdit && state.manualEdit.space) || '');
+    var t = document.getElementById('manualTitle');
+    var sub = document.getElementById('manualSub');
+    if (t) t.textContent = state.manualEdit && state.manualEdit.id ? '항목 수정' : '항목 추가 (수기)';
+    if (sub) sub.textContent = sp ? sp.ko : '';
+    ['label', 'brand', 'name', 'model', 'spec', 'memo'].forEach(function(k){
+      var el = manualField(ov, k);
+      if (el) el.value = d[k] || '';
+    });
+    var del = ov.querySelector('[data-act="manual-del"]');
+    if (del) del.hidden = !(state.manualEdit && state.manualEdit.id);
+    var picked = ov.querySelector('.manual-picked');
+    if (picked){
+      picked.hidden = !(d.brand || d.name || d.model || d.spec || d.image);
+      picked.innerHTML = (d.brand || d.name || d.model || d.spec)
+        ? '<span class="mp-k">카탈로그</span><b>' + esc(matTitle(d) || d.model) + '</b>'
+          + '<small>' + esc([d.model, d.spec].filter(Boolean).join(' · ')) + '</small>'
+          + '<button type="button" class="linkbtn" data-act="manual-unpick">빼기</button>'
+        : '';
+    }
+  }
+  function submitManualForm(form){
+    if (!form) return;
+    var v = function(n){ var el = form.elements[n]; return el ? String(el.value || '') : ''; };
+    var space = state.manualEdit ? state.manualEdit.space : '';
+    var d = Object.assign({}, state.manualDraft || {}, {
+      label: v('label'), brand: v('brand'), name: v('name'), model: v('model'),
+      spec: v('spec'), memo: v('memo')
+    });
+    if (!d.label && !d.brand && !d.name && !d.model && !d.spec){
+      var err = form.querySelector('.err');
+      if (err){ err.textContent = '항목명이나 브랜드·제품명 중 하나는 적어 주세요.'; err.hidden = false; }
+      return;
+    }
+    if (!d.label) d.label = d.name || d.brand || '수기 항목';
+    if (manualSave(space, d, state.manualEdit && state.manualEdit.id ? '항목을 수정했어요' : '항목을 추가했어요')){
+      closeManualForm();
+    }
   }
 
   /* 줄눈 · 케라폭시 */
@@ -4436,6 +4669,7 @@
     var slotFilter = cfg.mode === 'slot' ? slotDefaultFilter(cfg.space, cfg.item) : { cat: (cfg.mode === 'grout' ? 'grout' : 'all') };
     state.matCat = slotFilter.cat || 'all';
     state.matSub = slotFilter.sub || '';
+    state.matSubs = Array.isArray(slotFilter.subs) ? slotFilter.subs.slice() : null;
     state.matSubExact = !!slotFilter.exact;
     state.matBrand = '';
     state.matShown = MAT_PAGE;
@@ -4453,7 +4687,7 @@
     ov.hidden = true;
     state.matPick = null;
     state.matCustomForm = null;
-    if (!document.querySelector('.overlay:not([hidden]), .pv-overlay:not([hidden])')) document.body.classList.remove('modal-open');
+    if (!document.querySelector('.overlay:not([hidden]), .pv-overlay:not([hidden]), .sheetwrap:not([hidden])')) document.body.classList.remove('modal-open');
   }
   function pickSlotMaterial(){
     var pick = state.matPick;
@@ -4513,7 +4747,10 @@
     }
     html += matViewToggleHTML('mat');
     html += '<div class="cfilter">' + chips + '</div>';
-    if (state.matSub){
+    if (state.matSubs && state.matSubs.length){
+      html += '<div class="cfilter subrow"><button type="button" class="on" data-act="mat-sub" data-sub="">' + esc(state.matSubs.join(' · ')) + '만</button>'
+        + '<button type="button" data-act="mat-sub" data-sub="">전체 분류</button></div>';
+    } else if (state.matSub){
       html += '<div class="cfilter subrow"><button type="button" class="on" data-act="mat-sub" data-sub="' + esc(state.matSub) + '">' + esc(state.matSub) + '만</button>'
         + '<button type="button" data-act="mat-sub" data-sub="">전체 분류</button></div>';
     }
@@ -4531,7 +4768,7 @@
     body.innerHTML = html;
   }
   function matBrandChipsHTML(){
-    var base = matFilter(matAll(), state.matQuery, state.matCat || 'all', '', state.matSub || '', state.matSubExact);
+    var base = matFilter(matAll(), state.matQuery, state.matCat || 'all', '', state.matSub || '', state.matSubExact, state.matSubs);
     var brands = topBrands(base, 8);
     if (state.matBrand && brands.indexOf(state.matBrand) < 0) brands.unshift(state.matBrand);
     if (!brands.length) return '';
@@ -4544,7 +4781,7 @@
   function matPickListHTML(){
     if (!state.matLoaded && !matAll().length) return '<div class="mat-empty">자재 목록을 불러오는 중…</div>';
     var cat = (state.matPick && state.matPick.mode === 'grout' && (!state.matCat || state.matCat === 'all')) ? 'all' : (state.matCat || 'all');
-    var list = matFilter(matAll(), state.matQuery, cat, state.matBrand || '', state.matSub || '', state.matSubExact);
+    var list = matFilter(matAll(), state.matQuery, cat, state.matBrand || '', state.matSub || '', state.matSubExact, state.matSubs);
     if (!list.length) return '<div class="mat-empty">' + (matAll().length ? '찾는 자재가 없어요.' : '자재 목록을 불러오지 못했어요.')
       + '<br>아래 <b>직접 입력</b>으로 지금 고른 자재를 그대로 적어 넣을 수 있어요.</div>';
     var cur = pickSlotMaterial();
@@ -4647,6 +4884,21 @@
       addExtraItem(pick.listKey, mat);
       closeMatPicker();
       toast('목록에 추가했어요');
+      return;
+    }
+    /* 수기 항목 작성 중 `카탈로그에서 고르기` — 고른 자재의 브랜드·제품명·규격·사진만 폼에 채운다. */
+    if (pick.mode === 'manual'){
+      var d = state.manualDraft || {};
+      d.brand = mat.brand || '';
+      d.name = mat.name || '';
+      d.model = mat.model || '';
+      d.spec = mat.spec || '';
+      d.color = mat.color || '';
+      d.image = mat.image || '';
+      if (!d.label) d.label = mat.categoryLabel || '항목';
+      state.manualDraft = d;
+      closeMatPicker();
+      renderManualForm();
     }
   }
 
@@ -4822,6 +5074,26 @@
       + '<span class="fr-arrow" aria-hidden="true">›</span>'
       + '</button>';
   }
+  function finManualRowHTML(spaceKey, m){
+    var sw = (m.image || m.color) ? matSwatchHTML(m, 'fr-sw') : '<span class="fr-sw noimg">직접</span>';
+    return '<div class="finrow manual" data-space="' + esc(spaceKey) + '" data-id="' + esc(m.id) + '">'
+      + '<button type="button" class="fr-main" data-act="manual-open" data-space="' + esc(spaceKey) + '" data-id="' + esc(m.id) + '">'
+      +   '<span class="fr-k">' + esc(m.label || '수기 항목') + '</span>'
+      +   sw
+      +   '<span class="fr-v">'
+      +     '<b class="fr-b">' + esc(manualTitle(m)) + '</b>'
+      +     '<small class="fr-m">' + esc([m.model, m.spec, m.memo].filter(Boolean).join(' · ') || '직접 입력') + '</small>'
+      +   '</span>'
+      +   '<span class="chip st-manual">수기</span>'
+      + '</button>'
+      + '<button type="button" class="fr-del" data-act="manual-del-row" data-space="' + esc(spaceKey) + '" data-id="' + esc(m.id) + '">삭제</button>'
+      + '</div>';
+  }
+  /* 지금 보이는 구역 — 아직 고르지 않았으면 `공통` 한 구역부터. */
+  function finSpaceCurrent(){
+    if (state.finSpace === undefined || state.finSpace === null) return 'common';
+    return String(state.finSpace || '');
+  }
   function renderFinishView(view){
     var site = currentSite();
     if (!state.canEdit || PARTNER_MODE || CLIENT_MODE){
@@ -4833,14 +5105,17 @@
       return;
     }
     var p = proposalOf(site);
-    var total = 0, fixed = 0;
+    var total = 0, fixed = 0, manualTotal = 0;
     PROP_SPACES.forEach(function(sp){
       sp.palette.concat(sp.products).forEach(function(it){
         total++;
         var v = propSlotOf(p, sp.key, it[0]);
         if (v && v.status !== 'todo') fixed++;
       });
+      manualTotal += manualOf(p, sp.key).length;
     });
+    total += manualTotal;
+    fixed += manualTotal;
     var html = '<section class="fincard">'
       + '<div class="fin-head"><b>' + esc(site.name) + ' 마감재</b>'
       +   '<span class="ac-note">' + esc(site.pyeong || '') + '</span></div>'
@@ -4857,12 +5132,14 @@
       + '</section>';
 
     /* 공간 빠른 이동 · 미정만 보기 — 스크롤해도 위에 붙어 있는다. */
-    var onlySpace = state.finSpace || '';
+    /* v38.9 — 기본은 `공통` 한 구역만. 칩을 누르면 그 구역 하나만, `전체`만 모두 펼친다. */
+    var onlySpace = finSpaceCurrent();
     var onlyTodo = !!state.finTodoOnly;
-    var navChips = '<button type="button" class="' + (!onlySpace ? 'on' : '') + '" data-act="fin-space" data-space="">전체</button>';
+    var navChips = '';
     PROP_SPACES.forEach(function(sp){
       navChips += '<button type="button" class="' + (onlySpace === sp.key ? 'on' : '') + '" data-act="fin-space" data-space="' + esc(sp.key) + '">' + esc(sp.ko) + '</button>';
     });
+    navChips += '<button type="button" class="' + (!onlySpace ? 'on' : '') + '" data-act="fin-space" data-space="">전체</button>';
     html += '<div class="fin-nav" id="finNav">'
       + '<div class="cfilter fin-navscroll">' + navChips + '</div>'
       + '<button type="button" class="todofilter' + (onlyTodo ? ' on' : '') + '" data-act="fin-todo" aria-pressed="' + (onlyTodo ? 'true' : 'false') + '">미정만</button>'
@@ -4871,6 +5148,7 @@
     PROP_SPACES.forEach(function(sp){
       if (onlySpace && onlySpace !== sp.key) return;
       var items = sp.palette.concat(sp.products);
+      var manuals = manualOf(p, sp.key);
       var f = 0;
       var rows = [];
       items.forEach(function(it){
@@ -4879,13 +5157,21 @@
         if (onlyTodo && v && v.status !== 'todo') return;
         rows.push(finSlotRowHTML(sp, it));
       });
-      if (!rows.length) return;
-      var img = p.images[sp.key] ? matImageSrc(p.images[sp.key]) : '';
-      html += '<section class="fincard fin-sec" id="fin-' + esc(sp.key) + '">'
-        + '<div class="fin-sec-h"><b>' + esc(sp.ko) + '</b><em>' + esc(sp.en) + '</em><span>확정 ' + f + ' / ' + items.length + '</span></div>'
+      manuals.forEach(function(m){
+        f++;
+        if (onlyTodo) return;
+        rows.push(finManualRowHTML(sp.key, m));
+      });
+      var isCommon = sp.key === 'common';
+      if (!rows.length && !isCommon) return;
+      var img = (!isCommon && p.images[sp.key]) ? matImageSrc(p.images[sp.key]) : '';
+      html += '<section class="fincard fin-sec' + (isCommon ? ' fin-sec-common' : '') + '" id="fin-' + esc(sp.key) + '">'
+        + '<div class="fin-sec-h"><b>' + esc(sp.ko) + '</b><em>' + esc(sp.en) + '</em><span>확정 ' + f + ' / ' + (items.length + manuals.length) + '</span></div>'
         + '<div class="fin-tools">'
-        +   '<button type="button" class="btn sm ghost" data-act="prop-img" data-space="' + esc(sp.key) + '">' + (img ? '대표 이미지 바꾸기' : '대표 이미지 넣기') + '</button>'
+        /* 공통 구역은 공간 사진이 없는 구역이라 대표이미지를 넣지 않는다. */
+        +   (isCommon ? '' : '<button type="button" class="btn sm ghost" data-act="prop-img" data-space="' + esc(sp.key) + '">' + (img ? '대표 이미지 바꾸기' : '대표 이미지 넣기') + '</button>')
         +   (img ? '<button type="button" class="btn sm ghost" data-act="prop-img-clear" data-space="' + esc(sp.key) + '">이미지 지우기</button>' : '')
+        +   '<button type="button" class="btn sm ghost" data-act="manual-open" data-space="' + esc(sp.key) + '">+ 항목 추가 (수기)</button>'
         + '</div>'
         + rows.join('')
         + '</section>';
@@ -4943,6 +5229,10 @@
       sp.palette.concat(sp.products).forEach(function(it){
         rows.push({ label: it[1], v: propSlotOf(p, sp.key, it[0]) });
       });
+      /* v38.9 — 구역별 수기 항목도 같은 표에 한 줄씩. */
+      manualOf(p, sp.key).forEach(function(m){
+        rows.push({ label: m.label || '수기 항목', v: m, memo: m.memo || '', manual: true });
+      });
       groups.push({ title: sp.ko, rows: rows });
     });
     if (groutOf(p).length){
@@ -4972,7 +5262,7 @@
           + '<td>' + esc(r.label) + '</td>'
           + '<td>' + esc(v ? v.brand : '') + '</td>'
           + '<td>' + esc(v ? (v.name || '') : '') + (v && v.model ? '<br><span class="sub">' + esc(v.model) + '</span>' : '') + '</td>'
-          + '<td>' + esc(v ? [v.spec, r.criteria].filter(Boolean).join(' · ') : (r.criteria || '')) + '</td>'
+          + '<td>' + esc(v ? [v.spec, r.criteria, r.memo].filter(Boolean).join(' · ') : (r.criteria || '')) + '</td>'
           + '<td class="ph">' + (v ? matSwatchHTML(v, 'fp-sw') : '') + '</td>'
           + '<td class="st">' + st + '</td>'
           + '</tr>';
@@ -5057,14 +5347,31 @@
       + '<span class="pp-vnote">본 이미지는 이해를 돕기 위한 예시이며, 실제 시공 결과는 색상·질감·형태 등에 차이가 있을 수 있습니다.</span>'
       + '</button>';
   }
+  function propManualBoxHTML(spaceKey, m){
+    var src = matImageSrc(m.image);
+    var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
+    var fb = m.label || m.name || '수기';
+    return '<button type="button" class="pp-box manual" data-act="manual-open" data-space="' + esc(spaceKey) + '" data-id="' + esc(m.id) + '">'
+      + '<span class="pp-bx imgbox' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + ';color:' + (isDarkColor(hex) ? '#FFFFFF' : '#4B5563') + '"' : '') + '>'
+      +   '<span class="sw-fb">' + esc(fb) + '</span>'
+      +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '')
+      + '</span>'
+      + '<b class="pp-bn">' + esc(manualTitle(m)) + '</b>'
+      + '<small class="pp-bm">' + esc([m.spec, m.memo].filter(Boolean).join(' · ') || m.label || '직접 입력') + '</small>'
+      + '<em class="pp-bs manual">수기</em>'
+      + '</button>';
+  }
   function propSpacePageHTML(pg, site, p){
     var sp = pg.space;
     var wide = sp.layout === 'wide';
-    var paletteGrid = wide ? 'g2' : ('g' + Math.min(4, Math.max(2, sp.palette.length)));
+    var manuals = manualOf(p, sp.key);
+    var palCount = sp.palette.length + manuals.length;
+    var paletteGrid = wide ? 'g2' : ('g' + Math.min(4, Math.max(2, palCount)));
     var palHTML = '<div class="pp-sect"><h3>MATERIAL PALETTE</h3><div class="pp-grid palette ' + paletteGrid + '">'
       + sp.palette.map(function(it){ return propBoxHTML(sp.key, it, propSlotOf(p, sp.key, it[0])); }).join('')
+      + manuals.map(function(m){ return propManualBoxHTML(sp.key, m); }).join('')
       + '</div></div>';
-    var prodHTML = '<div class="pp-sect"><h3>KEY PRODUCTS</h3><div class="pp-grid prods g' + Math.min(6, Math.max(3, sp.products.length)) + '">'
+    var prodHTML = (!sp.products || !sp.products.length) ? '' : '<div class="pp-sect"><h3>KEY PRODUCTS</h3><div class="pp-grid prods g' + Math.min(6, Math.max(3, sp.products.length)) + '">'
       + sp.products.map(function(it){ return propBoxHTML(sp.key, it, propSlotOf(p, sp.key, it[0])); }).join('')
       + '</div></div>';
     var body;
@@ -6417,6 +6724,8 @@
   function pushPillHTML(){
     var role = pushRole();
     if (!role) return '';
+    /* v38.9 — 관리자 화면의 알림 토글은 하단 바 `푸시알람`이 맡는다(헤더 중복 제거). */
+    if (role === 'admin') return '';
     /* 현장을 아직 열지 않은 고객 첫 화면에서는 알림 버튼을 두지 않는다 — 현장을 열면 그때 나온다. */
     if (role !== 'admin' && !state.currentId) return '';
     var on = pushUI.state === 'on';
@@ -6684,12 +6993,14 @@
     library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 9-9c0 2.2-1.8 3.5-3.5 3.5H16a2 2 0 0 0-1.4 3.4c.5.6.4 1.6-.3 2.1-.7.5-1.5 0-2.3 0z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8.5" r="1"/></svg>'
   };
 
+  /* v38.9 — 하단 고정 바 5칸: 홈 · 현장등록 · 공정표 · 푸시알람 · 설정.
+     현장 등록은 여기서만, 알림은 여기서 바로 켜고 끈다(상단 알약은 고객·시공자 화면에만 남긴다). */
   var TABBAR_DEFS = [
     { nav: 'home', label: '홈', icon: 'home' },
+    { nav: 'newsite', label: '현장등록', icon: 'plus' },
     { nav: 'schedule', label: '공정표', icon: 'schedule' },
-    { nav: 'as', label: '하자접수', icon: 'tool' },
-    { nav: 'finance', label: '손익정산', icon: 'chart' },
-    { nav: 'all', label: '전체', icon: 'menu' }
+    { nav: 'push', label: '푸시알람', icon: 'bell' },
+    { nav: 'settings', label: '설정', icon: 'gear' }
   ];
 
   /* 관리자 화면에서만 — 고객·시공자 화면은 예전 그대로 둔다(하단 도구 버튼 유지). */
@@ -6697,14 +7008,10 @@
     return !!state.canEdit && !PARTNER_MODE && !CLIENT_MODE && !!state.loaded;
   }
   function tabBarActive(){
-    if (state.allOpen) return 'all';
     if (state.tab === 'home') return 'home';
-    if (state.tab === 'finance') return 'finance';
-    if (state.tab === 'schedule'){
-      var sub = normSubTab(state.subTab);
-      if (sub === 'tasks') return 'schedule';
-      if (sub === 'as') return 'as';
-    }
+    /* 공정표의 다섯 하위 화면(공정표·하자접수·추가견적·입금일정·계약서)은 모두 `공정표` 칸이 켜진다.
+       손익정산·전체일정·회사 관리·문서 화면은 홈에서 연 창이라 하단 바는 아무것도 켜지 않는다. */
+    if (state.tab === 'schedule') return 'schedule';
     return '';
   }
   function renderTabBar(){
@@ -6720,12 +7027,15 @@
       return;
     }
     var on = tabBarActive();
+    var pushOn = pushUI.state === 'on';
     box.innerHTML = TABBAR_DEFS.map(function(d){
       var active = on === d.nav;
-      return '<button type="button" class="tbtn' + (active ? ' on' : '') + '" data-act="tabbar" data-nav="' + d.nav + '"'
+      var extra = (d.nav === 'push') ? (' push' + (pushOn ? ' pushon' : '')) : '';
+      return '<button type="button" class="tbtn' + (active ? ' on' : '') + extra + '" data-act="tabbar" data-nav="' + d.nav + '"'
+        + (d.nav === 'push' ? ' aria-pressed="' + (pushOn ? 'true' : 'false') + '"' : '')
         + (active ? ' aria-current="true"' : '') + '>'
         + '<span class="ti" aria-hidden="true">' + (UI_ICON[d.icon] || '') + '</span>'
-        + '<span class="tl">' + d.label + '</span></button>';
+        + '<span class="tl">' + (d.nav === 'push' ? (pushOn ? '알람켜짐' : '알람꺼짐') : d.label) + '</span></button>';
     }).join('');
   }
 
@@ -6782,7 +7092,11 @@
   /* 하단 탭 바에서 화면을 고른다. */
   function navTabBar(nav){
     if (PARTNER_MODE || CLIENT_MODE || !state.canEdit) return;
+    /* v38.9 — 하단 바의 현장등록·푸시알람·설정은 창을 연다(창은 히스토리 한 칸으로 쌓여 뒤로가기로 닫힌다). */
     if (nav === 'all'){ openAllSheet(); return; }
+    if (nav === 'newsite'){ openSiteModal(null); return; }
+    if (nav === 'push'){ onPushToggle(); return; }
+    if (nav === 'settings'){ openSettings(); return; }
     closeAllSheet(true);
     var nextTab = (nav === 'home') ? 'home' : (nav === 'finance' ? 'finance' : 'schedule');
     var nextSub = nav === 'as' ? 'as' : 'tasks';
@@ -6820,7 +7134,58 @@
        ③ 우측 상단 X 버튼
      창이 열릴 때 히스토리 한 칸을 쌓고, 홈으로 돌아오면 그 칸을 걷어 낸다.
      모달 창(.overlay)은 그 위에 또 한 칸을 쌓으므로 뒤로가기는 늘 맨 위 창 하나만 닫는다. */
-  var winDepth = 0, winBackSkip = 0, winBackSkipAt = 0, winDrag = null;
+  /* v38.9 — 홈을 바탕(0층)으로, 화면(탭)과 창(모달)을 한 줄기 히스토리 스택에 쌓는다.
+       navStack   : 홈 위에 열린 화면들 [{ key, tab, subTab, sub, unpaidFocus }]
+       modalStack : 그 위에 겹쳐 열린 창들(.overlay · .pv-overlay · .sheetwrap)
+     뒤로가기는 늘 맨 위 한 겹만 닫는다 — 창 → 화면 → 홈 순서.
+     앱이 스스로 history 를 움직인 직후(histGuard)의 popstate 는 우리가 만든 것이라 무시한다. */
+  var navStack = [];
+  var navRestoring = false;
+  var histGuardAt = 0;
+  var histReplacePending = false;
+  var winDrag = null;
+
+  function histGuard(ms){ histGuardAt = Date.now() + (ms || 700); }
+  function histPush(state){
+    try {
+      if (histReplacePending){ histReplacePending = false; history.replaceState(state, ''); }
+      else history.pushState(state, '');
+    } catch(e){}
+  }
+  function navKeyOf(){
+    var tab = state.tab || 'home';
+    if (tab === 'home') return 'home';
+    if (tab === 'schedule') return 'schedule:' + normSubTab(state.subTab);
+    if (tab === 'unpaid') return 'unpaid:' + (state.unpaidFocus === 'as' ? 'as' : 'due');
+    return tab;
+  }
+  function navEntry(){
+    return { key: navKeyOf(), tab: state.tab || 'home', subTab: state.subTab || '',
+      sub: state.sub || '', unpaidFocus: state.unpaidFocus || '' };
+  }
+  /* 홈으로 — 남은 화면 칸을 한꺼번에 걷어 낸다(X·당겨 닫기·탭 바 홈). */
+  function navTrimToHome(){
+    var n = navStack.length;
+    navStack = [];
+    if (n > 0){
+      histGuard();
+      try { history.go(-n); } catch(e){}
+    }
+  }
+  function navRestore(entry){
+    if (!entry) return;
+    navRestoring = true;
+    state.tab = entry.tab || 'home';
+    if (state.tab === 'schedule') state.subTab = entry.subTab || 'tasks';
+    if (state.tab === 'unpaid') state.unpaidFocus = entry.unpaidFocus === 'as' ? 'as' : 'due';
+    state.pv = null;
+    state.finEdit = null;
+    state.confirmDelExpense = null;
+    state.confirmDeleteDoc = null;
+    render();
+    window.scrollTo({ top: 0 });
+    navRestoring = false;
+  }
 
   function winBarOn(){
     return !!state.canEdit && !PARTNER_MODE && !CLIENT_MODE && !!state.loaded && state.tab !== 'home';
@@ -6856,6 +7221,7 @@
     closeAllSheet(true);
     closeOptFab();
     closeMenuFab();
+    navTrimToHome();
     render();
     window.scrollTo({ top: 0 });
   }
@@ -6867,18 +7233,21 @@
     view.style.opacity = '';
     document.body.classList.remove('win-dragging');
   }
-  /* render() 끝에서 — 지금 화면이 창이면 히스토리 한 칸을 쌓고, 홈이면 걷어 낸다. */
+  /* render() 끝에서 — 지금 화면이 홈 위에 열린 화면이면 히스토리 한 칸을 쌓는다.
+     같은 화면을 다시 그리는 것(폴링·입력)은 칸을 늘리지 않는다(key 비교). */
   function syncWinHistory(){
     var on = winBarOn();
     document.body.classList.toggle('win-view', on);
-    if (on && winDepth === 0){
-      try { history.pushState({ hhauzWin: 1 }, ''); winDepth = 1; } catch(e){ winDepth = 0; }
-    } else if (!on && winDepth === 1){
-      winDepth = 0;
-      winBackSkip++;
-      winBackSkipAt = Date.now();
-      try { history.back(); } catch(e){ winBackSkip = Math.max(0, winBackSkip - 1); }
+    if (navRestoring){ navRestoring = false; return; }
+    var key = navKeyOf();
+    if (!on || key === 'home'){
+      if (navStack.length) navStack = [];
+      return;
     }
+    var top = navStack.length ? navStack[navStack.length - 1] : null;
+    if (top && top.key === key) return;
+    navStack.push(navEntry());
+    histPush({ hhauzWin: 1, hhauzNav: navStack.length });
   }
 
   /* --- 손잡이 바를 아래로 당겨 닫기 (모바일 터치) --- */
@@ -6949,7 +7318,7 @@
         맨 위에 열린 창 하나만 닫는다(겹쳐 열렸으면 한 번에 하나씩).
      2) 창 상단 손잡이·머리(바디가 맨 위 scrollTop<=0)를 70px 넘게 아래로 당기면
         손가락을 따라 내려오다 닫힌다 — 본문 스크롤과는 섞이지 않는다. */
-  var MODAL_SEL = '.overlay, .pv-overlay';
+  var MODAL_SEL = '.overlay, .pv-overlay, .sheetwrap';
   var MODAL_CLOSER = {
     overlay: 'close-modal', settingsOverlay: 'settings-close',
     psOverlay: 'ps-close', cfOverlay: 'cf-close', addrOverlay: 'addr-close',
@@ -6957,10 +7326,11 @@
     partnerOverlay: 'close-partner', photoOverlay: 'close-photos',
     zipOverlay: 'close-zip', delOverlay: 'cancel-del-site', signOverlay: 'sig-cancel',
     lightbox: 'lb-close', docOverlay: 'doc-close', pvOverlay: 'pv-close',
-    mailOverlay: 'mail-close', taskMenuOverlay: 'task-menu-close', matPreview: 'mat-preview-close'
+    mailOverlay: 'mail-close', taskMenuOverlay: 'task-menu-close', matPreview: 'mat-preview-close',
+    /* v38.9 — 아래에서 올라오는 `전체` 시트도 같은 규칙(뒤로가기로 닫힘)을 따른다. */
+    allSheet: 'all-close'
   };
   var modalStack = [];
-  var modalBackSkip = 0, modalBackSkipAt = 0;
   var modalSwipe = null;
 
   function modalRoots(){
@@ -6996,7 +7366,7 @@
     if (modalIndex(root) >= 0) return;
     modalReset(root);
     modalStack.push(root);
-    try { history.pushState({ hhauzModal: root.id || 'modal' }, ''); } catch(e){}
+    histPush({ hhauzModal: root.id || 'modal' });
   }
   function modalRemove(root){
     var i = modalIndex(root);
@@ -7032,9 +7402,10 @@
     var i = modalIndex(root);
     if (i < 0) return;
     if (i !== modalStack.length - 1) return;   /* 겹친 창의 아래쪽이 닫히면 히스토리는 관찰자가 맞춘다 */
-    modalBackSkip++;
-    modalBackSkipAt = Date.now();
-    try { history.back(); } catch(e){ modalBackSkip = Math.max(0, modalBackSkip - 1); }
+    /* `전체` 시트에서 항목을 골라 닫은 경우 — 그 히스토리 칸은 다음 화면(또는 창)이 물려받는다. */
+    if (histReplacePending) return;
+    histGuard();
+    try { history.back(); } catch(e){}
   }
   function modalObserve(records){
     for (var i = 0; i < records.length; i++){
@@ -7054,42 +7425,46 @@
     }
   }
   window.addEventListener('popstate', function(){
-    /* 창을 앱 안에서 닫아 히스토리를 한 칸 직접 걷어 낸 경우(창 닫기·홈으로)는 무시한다. */
-    if (winBackSkip > 0 && Date.now() - winBackSkipAt < 1500){
-      winBackSkip--;
-      return;
-    }
-    winBackSkip = 0;
-    if (modalBackSkip > 0 && Date.now() - modalBackSkipAt < 1500){
-      modalBackSkip--;
-      return;
-    }
-    modalBackSkip = 0;
-    /* 지금 히스토리 칸에 해당하는 창 수 — 그보다 위에 열린 창을 하나씩 닫는다. */
-    var depth = 0;
+    /* 앱이 직접 history.back()/go() 로 걷어 낸 칸은 우리 몫이라 건너뛴다. */
+    if (Date.now() < histGuardAt) return;
     var st = null;
     try { st = history.state; } catch(e){ st = null; }
+    /* 1) 창(모달) — 지금 히스토리 칸에 해당하는 창까지만 남기고 위에서부터 하나씩 닫는다. */
+    var want = 0;
     if (st && st.hhauzModal){
       for (var i = 0; i < modalStack.length; i++){
-        if (modalStack[i].id === st.hhauzModal){ depth = i + 1; break; }
+        if (modalStack[i].id === st.hhauzModal){ want = i + 1; break; }
       }
     }
-    while (modalStack.length > depth){
+    while (modalStack.length > want){
       var top = modalStack[modalStack.length - 1];
       modalRemove(top);
       modalRequestClose(top, true);
       modalReset(top);
     }
-    /* 맨 위 모달을 닫았으면 거기서 멈춘다 — 창은 다음 뒤로가기에서 닫힌다. */
-    if (depth > 0 || (st && st.hhauzModal)) return;
-    /* v38.6 — 홈에서 연 화면(창)이 열려 있는데 창의 히스토리 칸보다 더 뒤로 갔다면 홈으로. */
-    if (winDepth === 1 && winBarOn() && !st){
-      winDepth = 0;
-      state.tab = 'home';
-      closeAllSheet(true);
-      render();
-      window.scrollTo({ top: 0 });
+    /* 맨 위 창을 닫았으면 거기서 멈춘다 — 화면은 다음 뒤로가기에서 닫힌다. */
+    if (modalStack.length) return;
+    /* 2) 화면(탭·창) — 히스토리 칸 수만큼 남기고 그 화면으로 되돌린다. */
+    var target = (st && st.hhauzNav) ? Number(st.hhauzNav) : 0;
+    if (!(target >= 0)) target = 0;
+    if (target > navStack.length) target = navStack.length;
+    while (navStack.length > target) navStack.pop();
+    if (target === 0){
+      if (state.tab !== 'home'){
+        navRestoring = true;
+        state.tab = 'home';
+        state.pv = null;
+        closeAllSheet(true);
+        closeOptFab();
+        closeMenuFab();
+        render();
+        window.scrollTo({ top: 0 });
+        navRestoring = false;
+      }
+      return;
     }
+    var entry = navStack[target - 1];
+    if (entry && entry.key !== navKeyOf()) navRestore(entry);
   });
 
   /* --- 아래로 당겨 닫기 (모바일 터치) --- */
@@ -7187,6 +7562,8 @@
   }
 
   function renderTools(){
+    /* v38.9 — 하단 바의 `푸시알람` 칸도 같은 상태를 보여 준다. */
+    if (typeof renderTabBar === 'function') { try { renderTabBar(); } catch(e){} }
     var top = document.getElementById('topTools');
     var side = document.getElementById('sideTools');
     var html = toolsHTML();
@@ -7370,7 +7747,8 @@
     var acts = document.getElementById('sitebarActs');
     if (!acts) return;
     if (PARTNER_MODE || !state.sites.length || !state.canEdit){ acts.innerHTML = ''; return; }
-    acts.innerHTML = '<button type="button" class="btn siteact" data-act="new-site">+ 새 현장</button>';
+    /* v38.9 — 새 현장은 하단 바 `현장등록`에서만. 칩 줄에서는 뺐다. */
+    acts.innerHTML = '';
   }
 
   function renderChips(){
@@ -10949,6 +11327,12 @@
           ? (oneSite ? esc(oneSite.name) + ' · ' : '') + '현장 ' + calSites().length + '곳 · ' + (anchor.getMonth() + 1) + '월 공정 ' + month.n + '개 · ' + scopeText
           : '아직 등록된 현장이 없어요')
       + '</p></div></div>'
+      /* v38.9 — 전체일정의 인쇄·2달 인쇄·PDF 저장은 이 화면 안에 둔다(아래 시트를 없앴다). */
+      + '<div class="fin-tools ag-tools">'
+      +   '<button type="button" class="btn sm ghost" data-act="print">인쇄</button>'
+      +   '<button type="button" class="btn sm ghost" data-act="print-2m">2달 인쇄</button>'
+      +   '<button type="button" class="btn sm ghost" data-act="pdf-save">PDF 저장</button>'
+      + '</div>'
       + '<div class="az-bar"><b>확대 보기</b>'
       +   '<div class="az-legend">'
       +     '<span><i class="i-sun"></i>일·공휴일</span>'
@@ -11050,6 +11434,7 @@
       + (t.sub ? ' data-sub="' + t.sub + '"' : '')
       + (t.tab ? ' data-tab="' + t.tab + '"' : '')
       + (t.scope ? ' data-scope="' + t.scope + '"' : '')
+      + (t.focus ? ' data-focus="' + t.focus + '"' : '')
       + (t.tile ? ' data-tile="' + t.tile + '"' : '')
       + (off ? ' disabled aria-disabled="true"' : '');
     var badge = (t.badge && t.badge > 0) ? '<span class="hn">' + (t.badge > 99 ? '99+' : t.badge) + '</span>' : '';
@@ -11096,7 +11481,6 @@
       return '<div class="hsum"><div class="hsum-empty">'
         + '<div><b>아직 현장이 없어요</b>'
         + '<p>단지명과 공사 기간만 넣으면 표준 11공정이 자동으로 짜여요.</p></div>'
-        + '<button type="button" class="hsum-more" data-act="new-site">+ 새 현장</button>'
         + '</div></div>';
     }
     var tasks = loadTasks(site.id);
@@ -11152,16 +11536,23 @@
     var badges = tabBadges(site);
     var hasSite = !!site;
     var pushOn = pushUI.state === 'on';
+    /* v38.9 — 고객 관리 · 거래처 관리 두 묶음을 새로 두고, 흩어져 있던 발송·제안·AS 타일을 모았다. */
     var groups = [
       { title: '공정 · 현장', items: [
         { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks' },
         { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true },
-        { label: '하자접수', icon: 'tool', act: 'subtab', sub: 'as', badge: badges.asOpen, site: true },
         { label: '현장정보', icon: 'sitecard', act: 'edit-site', site: true }
       ] },
-      { title: '발송 · 공유', items: [
+      { title: '고객 관리', items: [
         { label: '고객발송', icon: 'send', act: 'share-site', site: true },
-        { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true }
+        { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true },
+        { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', site: true }
+      ] },
+      { title: '거래처 관리', items: [
+        { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true },
+        { label: '하자접수', icon: 'tool', act: 'subtab', sub: 'as', badge: badges.asOpen, site: true },
+        { label: 'AS', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'as', badge: badges.asOpen },
+        { label: '거래처 · 담당자', icon: 'users', act: 'tab', tab: 'contacts' }
       ] },
       { title: '계약 · 정산', items: [
         { label: '계약서', icon: 'contract', act: 'subtab', sub: 'contract', site: true },
@@ -11169,14 +11560,9 @@
         { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true },
         { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance' }
       ] },
-      { title: '제안 · 마감', items: [
-        { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true },
-        { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', site: true }
-      ] },
       { title: '회사 관리', items: [
         { label: '사업 전체 손익', icon: 'chart', act: 'tab', tab: 'company' },
-        { label: '거래처 · 담당자', icon: 'users', act: 'tab', tab: 'contacts' },
-        { label: '미수금 · AS', icon: 'inbox', act: 'tab', tab: 'unpaid' },
+        { label: '미수금', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'due' },
         { label: '자재 라이브러리', icon: 'library', act: 'tab', tab: 'materials' },
         { label: '전체일정', icon: 'calendar', act: 'home-agenda', scope: 'all' }
       ] },
@@ -14423,6 +14809,7 @@
     return {
       expenses: list,
       contractTotal: contractTotal,
+      budgetByTask: (f.budgetByTask && typeof f.budgetByTask === 'object') ? f.budgetByTask : {},
       revenueAuto: !(contractTotal > 0),
       payTotal: payTotal,
       baseRevenue: baseRevenue,
@@ -15332,6 +15719,8 @@
         + '</button>';
     }).join('') : '<p class="c-empty">처리하지 않은 하자 접수가 없어요.</p>';
 
+    /* v38.9 — 홈의 `미수금` 타일은 미수금만, `AS` 타일은 AS 만 연다(같은 화면의 두 탭). */
+    var focus = state.unpaidFocus === 'as' ? 'as' : 'due';
     var html = '<section class="fincard">'
       +   '<div class="fin-head"><b>한눈에</b><span class="ac-status">' + state.sites.length + '개 현장</span></div>'
       +   '<div class="fin-grid">'
@@ -15340,16 +15729,172 @@
       +     fstatHTML('', '전체 계약', moneyText(t.total) + '<i>원</i>')
       +     fstatHTML(asOpen ? 'loss' : 'profit', 'AS 미완료', asOpen + '<i>건</i>', asOpen ? '처리 필요' : '모두 완료')
       +   '</div>'
+      +   '<div class="seg fin-seg" role="group" aria-label="미수금 · AS">'
+      +     '<button type="button" class="' + (focus === 'due' ? 'on' : '') + '" data-act="unpaid-focus" data-focus="due" aria-pressed="' + (focus === 'due' ? 'true' : 'false') + '">미수금</button>'
+      +     '<button type="button" class="' + (focus === 'as' ? 'on' : '') + '" data-act="unpaid-focus" data-focus="as" aria-pressed="' + (focus === 'as' ? 'true' : 'false') + '">AS</button>'
+      +   '</div>'
       + '</section>'
-      + '<section class="fincard">'
-      +   '<div class="fin-head"><b>미수금</b><span class="ac-note">입금 예정일 순 · 누르면 입금일정</span></div>'
-      +   dueHTML
-      + '</section>'
-      + '<section class="fincard">'
-      +   '<div class="fin-head"><b>AS 접수 · 미완료</b><span class="ac-note">누르면 하자접수</span></div>'
-      +   asHTML
-      + '</section>';
+      + (focus === 'as'
+        ? '<section class="fincard">'
+          +   '<div class="fin-head"><b>AS 접수 · 미완료</b><span class="ac-note">누르면 하자접수</span></div>'
+          +   asHTML
+          + '</section>'
+        : '<section class="fincard">'
+          +   '<div class="fin-head"><b>미수금</b><span class="ac-note">입금 예정일 순 · 누르면 입금일정</span></div>'
+          +   dueHTML
+          + '</section>');
     paintView(view, html);
+  }
+
+  /* ---------- v38.9 공정별 예상 원가 vs 실제 지출 ----------
+     공정 이름을 열쇠로 예상 원가를 한 줄씩 적고, 이미 기록한 지출을 공정명으로 이어 붙여
+     `예상 원가 | 실제 지출 | 차액`을 한 표에서 본다. 어느 공정에서 마진이 남고 초과되는지 바로 보인다.
+     지출의 `공종/항목`(category)이 공정명과 같거나 한쪽이 다른 쪽을 품으면 그 공정에 붙는다. */
+  function budgetKey(t){
+    return String(t || '').replace(/[\s·ㆍ,.()\/\-]/g, '').toLowerCase();
+  }
+  function budgetMatchTask(tasks, category){
+    var c = budgetKey(category);
+    if (!c) return '';
+    for (var i = 0; i < tasks.length; i++){
+      var k = budgetKey(tasks[i]);
+      if (!k) continue;
+      if (c === k) return tasks[i];
+    }
+    for (var j = 0; j < tasks.length; j++){
+      var k2 = budgetKey(tasks[j]);
+      if (k2 && (c.indexOf(k2) >= 0 || k2.indexOf(c) >= 0)) return tasks[j];
+    }
+    return '';
+  }
+  function budgetPlan(site, fin){
+    var tasks = [];
+    var list = loadTasks(site.id);
+    for (var i = 0; i < list.length; i++){
+      var nm = String((list[i] && list[i].name) || '').trim();
+      if (nm && tasks.indexOf(nm) < 0) tasks.push(nm);
+    }
+    var budget = fin.budgetByTask || {};
+    var extra = [];
+    for (var k in budget) if (has(budget, k) && tasks.indexOf(k) < 0) extra.push(k);
+    extra.sort(function(a, b){ return a.localeCompare(b, 'ko'); });
+    var names = tasks.concat(extra);
+    var spend = {}, counts = {};
+    var unlinked = 0, unlinkedCount = 0;
+    for (var e = 0; e < fin.expenses.length; e++){
+      var ex = fin.expenses[e] || {};
+      var hit = budgetMatchTask(names, ex.category);
+      var amt = Number(ex.supplyAmount) || 0;
+      if (hit){ spend[hit] = (spend[hit] || 0) + amt; counts[hit] = (counts[hit] || 0) + 1; }
+      else { unlinked += amt; unlinkedCount++; }
+    }
+    var rows = names.map(function(n){
+      var b = Number(budget[n]) || 0;
+      var a = Number(spend[n]) || 0;
+      return { name: n, budget: b, actual: a, count: counts[n] || 0, extra: tasks.indexOf(n) < 0 };
+    });
+    var totalBudget = 0, totalActual = 0;
+    for (var r = 0; r < rows.length; r++){ totalBudget += rows[r].budget; totalActual += rows[r].actual; }
+    return { rows: rows, totalBudget: totalBudget, totalActual: totalActual + unlinked,
+      unlinked: unlinked, unlinkedCount: unlinkedCount, matched: totalActual,
+      expectMargin: fin.revenue - totalBudget, hasBudget: totalBudget > 0 };
+  }
+  function budgetRowHTML(r){
+    var diff = r.budget - r.actual;
+    var hasB = r.budget > 0;
+    var cls = !hasB ? '' : (diff < 0 ? 'over' : 'room');
+    return '<div class="brow' + (r.extra ? ' extra' : '') + '" data-brow="' + esc(r.name) + '">'
+      + '<span class="bname">' + esc(r.name) + (r.extra ? '<em>직접</em>' : '') + '</span>'
+      + '<label class="binput"><input data-budget="' + esc(r.name) + '" inputmode="numeric" autocomplete="off" value="'
+      +   (r.budget ? esc(moneyText(r.budget)) : '') + '" placeholder="0"><i>원</i></label>'
+      + '<span class="bact">' + (r.actual ? moneyText(r.actual) + '원' : '—') + (r.count ? '<em>' + r.count + '건</em>' : '') + '</span>'
+      + '<span class="bdiff ' + cls + '">' + (!hasB ? '<em>예상 없음</em>' : (diff < 0 ? '초과 ' : '여유 ') + moneyText(Math.abs(diff)) + '원') + '</span>'
+      + '</div>';
+  }
+  function budgetHTML(site, fin){
+    var plan = budgetPlan(site, fin);
+    var rowsHTML = plan.rows.length
+      ? plan.rows.map(budgetRowHTML).join('')
+      : '<p class="fin-empty">아직 공정이 없어요. 공정표에 공정을 먼저 넣으면 여기에 한 줄씩 생깁니다.</p>';
+    if (plan.unlinkedCount){
+      rowsHTML += '<div class="brow unlinked">'
+        + '<span class="bname"><em class="u">미연결</em>공정명이 다른 지출</span>'
+        + '<span class="binput"><span class="bnote">' + plan.unlinkedCount + '건 · 공정명을 맞추면 자동으로 붙습니다</span></span>'
+        + '<span class="bact">' + moneyText(plan.unlinked) + '원</span>'
+        + '<span class="bdiff"><em>—</em></span>'
+        + '</div>';
+    }
+    return '<section class="fincard" id="finBudget">'
+      + '<div class="fin-head"><b>공정별 예상 원가</b><span class="ac-note">실행예산 · 누르면 적고 나가면 저장</span></div>'
+      + '<div class="fin-grid three">'
+      +   fstatHTML('', '총 예상 원가', moneyText(plan.totalBudget) + '<i>원</i>')
+      +   fstatHTML('', '현재 실제 지출', moneyText(plan.totalActual) + '<i>원</i>')
+      +   fstatHTML(plan.hasBudget ? (plan.expectMargin >= 0 ? 'profit' : 'loss') : '', '예상 잔여 마진',
+          plan.hasBudget ? moneyText(plan.expectMargin) + '<i>원</i>' : '—',
+          plan.hasBudget ? '매출 ' + moneyText(fin.revenue) + '원 − 예상 원가' : '예상 원가를 적으면 계산됩니다')
+      + '</div>'
+      + '<div class="btable">'
+      +   '<div class="bhead"><span>공정</span><span>예상 원가</span><span>실제 지출</span><span>차액</span></div>'
+      +   rowsHTML
+      + '</div>'
+      + '<p class="fin-note">지출의 <b>공종/항목</b>이 공정명과 같으면 그 공정에 자동으로 붙습니다. 예: 공정 <b>철거</b> ↔ 지출 <b>철거</b>.</p>'
+      + '</section>';
+  }
+  var budgetTimer = null;
+  function queueBudgetSave(name, value){
+    var site = currentSite();
+    if (!site) return;
+    var fin = financeOf(site);
+    var map = {};
+    for (var k in fin.budgetByTask) if (has(fin.budgetByTask, k)) map[k] = Number(fin.budgetByTask[k]) || 0;
+    var n = moneyValue(value);
+    if (n) map[name] = n; else delete map[name];
+    if (!site.finance) site.finance = { contractTotal: 0, expenses: [] };
+    site.finance.budgetByTask = map;
+    clearTimeout(budgetTimer);
+    budgetTimer = setTimeout(function(){ saveBudgetQuiet(site, map); }, 600);
+  }
+  function saveBudgetQuiet(site, map){
+    if (!state.canEdit || !site) return Promise.resolve();
+    return apiPost({ action: 'save-budget', siteId: site.id, budgetByTask: map })
+      .then(function(body){ if (body) applyServerState(body); refreshBudgetSummary(); })
+      .catch(function(err){ toast((err && err.message) || '예상 원가를 저장하지 못했어요'); });
+  }
+  /* 값이 바뀌면 위 요약 3칸만 다시 계산한다(입력 중 화면을 갈아 끼우지 않게). */
+  function refreshBudgetSummary(){
+    var site = currentSite();
+    var card = document.getElementById('finBudget');
+    if (!site || !card) return;
+    var fin = financeOf(site);
+    var plan = budgetPlan(site, fin);
+    /* 줄별 차액도 그 자리에서 다시 계산 — 입력 중 화면을 갈아 끼우지 않는다. */
+    for (var ri = 0; ri < plan.rows.length; ri++){
+      var r = plan.rows[ri];
+      var row = card.querySelector('.brow[data-brow="' + (window.CSS && CSS.escape ? CSS.escape(r.name) : r.name) + '"]');
+      if (!row) continue;
+      var dcell = row.querySelector('.bdiff');
+      if (!dcell) continue;
+      var diff = r.budget - r.actual;
+      var hasB = r.budget > 0;
+      dcell.className = 'bdiff' + (!hasB ? '' : (diff < 0 ? ' over' : ' room'));
+      dcell.innerHTML = !hasB ? '<em>예상 없음</em>' : ((diff < 0 ? '초과 ' : '여유 ') + moneyText(Math.abs(diff)) + '원');
+      var acell = row.querySelector('.bact');
+      if (acell) acell.innerHTML = (r.actual ? moneyText(r.actual) + '원' : '—') + (r.count ? '<em>' + r.count + '건</em>' : '');
+    }
+    var cells = card.querySelectorAll('.fin-grid.three .fstat');
+    if (cells && cells.length >= 3){
+      var vals = [moneyText(plan.totalBudget) + '<i>원</i>', moneyText(plan.totalActual) + '<i>원</i>',
+        plan.hasBudget ? moneyText(plan.expectMargin) + '<i>원</i>' : '—'];
+      var mins = ['', '', plan.hasBudget ? '매출 ' + moneyText(fin.revenue) + '원 − 예상 원가' : '예상 원가를 적으면 계산됩니다'];
+      for (var ci = 0; ci < 3; ci++){
+        var b = cells[ci].querySelector('b');
+        if (b) b.innerHTML = vals[ci];
+        var mi = cells[ci].querySelector('.mini');
+        if (mi) mi.textContent = mins[ci];
+      }
+      cells[2].classList.toggle('profit', plan.hasBudget && plan.expectMargin >= 0);
+      cells[2].classList.toggle('loss', plan.hasBudget && plan.expectMargin < 0);
+    }
   }
 
   function renderFinanceView(view){
@@ -15382,6 +15927,9 @@
         + '<p class="fin-note">기본 계약은 <b>' + (fin.revenueAuto ? '가계약금+착수금+중도금+잔금 자동 합계' : '직접 입력한 계약 총액') + '</b>입니다'
         +   ' · 가계약금·착수금·중도금·잔금 합계 <b>' + moneyText(fin.payTotal) + '원</b>은 공정표 탭의 <b>정산 · 계약서</b> 카드에서 입력합니다.</p>'
         + '</section>';
+
+      /* v38.9 — 공정별 예상 원가 vs 실제 지출 */
+      html += budgetHTML(site, fin);
 
       html += '<section class="fincard">'
         + '<div class="fin-head"><b>지출 요약</b><span class="ac-note">' + fin.expenses.length + '건</span></div>'
@@ -17643,8 +18191,19 @@
     if (state.optOpen && act !== 'opt-toggle' && act !== 'opt-close' && el.closest && el.closest('.optfab-menu')) closeOptFab();
     /* 화면 메뉴에서 하나를 고르면 메뉴는 바로 접힌다. */
     if (state.menuOpen && act !== 'menu-toggle' && act !== 'opt-close' && el.closest && el.closest('.menufab-menu')) closeMenuFab();
-    /* `전체` 시트에서 하나를 고르면 시트는 바로 접힌다. */
-    if (state.allOpen && act !== 'all-close' && el.closest && el.closest('#allSheet')) closeAllSheet();
+    /* `전체` 시트에서 하나를 고르면 시트는 바로 접힌다.
+       이때 시트의 히스토리 칸은 지우지 않고, 이어서 열리는 화면·창이 그 칸을 물려받는다
+       (replaceState) — 골랐더니 뒤로가기가 홈으로 튀는 일이 없다. */
+    if (state.allOpen && act !== 'all-close' && el.closest && el.closest('#allSheet')){
+      histReplacePending = true;
+      closeAllSheet();
+      setTimeout(function(){
+        if (!histReplacePending) return;
+        histReplacePending = false;
+        histGuard();
+        try { history.back(); } catch(e){}
+      }, 200);
+    }
     /* 공정 `⋮` 메뉴에서 하나를 고르면 시트는 접힌다(삭제 확인 단계는 시트 안에서). */
     if (act !== 'task-menu-close' && act !== 'task-menu-del' && el.closest && el.closest('#taskMenuOverlay')) closeTaskMenu();
 
@@ -17756,12 +18315,14 @@
       case 'mat-cat':
         state.matCat = el.getAttribute('data-cat') || 'all';
         state.matSub = '';
+        state.matSubs = null;
         state.matBrand = '';
         state.matShown = MAT_PAGE;
         renderMatSheet();
         break;
       case 'mat-sub':
         state.matSub = el.getAttribute('data-sub') || '';
+        state.matSubs = null;
         state.matSubExact = false;
         state.matBrand = '';
         state.matShown = MAT_PAGE;
@@ -17893,6 +18454,35 @@
         setSpaceImage(clSpace, null);
         break;
       }
+      /* ---- v38.9 구역별 수기 항목 ---- */
+      case 'manual-open':
+        openManualForm(el.getAttribute('data-space') || '', el.getAttribute('data-id') || '');
+        break;
+      case 'manual-close':
+        closeManualForm();
+        break;
+      case 'manual-del':
+        if (state.manualEdit && state.manualEdit.id){
+          manualDelete(state.manualEdit.space, state.manualEdit.id);
+          closeManualForm();
+        }
+        break;
+      case 'manual-del-row':
+        manualDelete(el.getAttribute('data-space') || '', el.getAttribute('data-id') || '');
+        break;
+      case 'manual-from-catalog':
+        if (state.manualEdit){
+          openMatPicker({ mode: 'manual', space: state.manualEdit.space });
+        }
+        break;
+      case 'manual-unpick':
+        if (state.manualDraft){
+          state.manualDraft.brand = ''; state.manualDraft.name = '';
+          state.manualDraft.model = ''; state.manualDraft.spec = '';
+          state.manualDraft.color = ''; state.manualDraft.image = '';
+          renderManualForm();
+        }
+        break;
       case 'prop-print':
         printDoc('proposal');
         break;
@@ -17904,11 +18494,16 @@
         break;
       case 'fin-space': {
         var fsp = el.getAttribute('data-space') || '';
-        state.finSpace = (fsp && fsp === state.finSpace) ? '' : fsp;
+        state.finSpace = (fsp && fsp === finSpaceCurrent()) ? '' : fsp;
         render();
         window.scrollTo({ top: 0 });
         break;
       }
+      case 'unpaid-focus':
+        state.unpaidFocus = el.getAttribute('data-focus') === 'as' ? 'as' : 'due';
+        render();
+        window.scrollTo({ top: 0 });
+        break;
       case 'fin-todo':
         state.finTodoOnly = !state.finTodoOnly;
         render();
@@ -17923,6 +18518,9 @@
       case 'all-close':
         closeAllSheet();
         break;
+      case 'all-open':
+        openAllSheet();
+        break;
       case 'tab': {
         var wantTab = el.getAttribute('data-tab');
         var nextTab = (wantTab === 'finance' || wantTab === 'agenda' || wantTab === 'home' || wantTab === 'company'
@@ -17930,7 +18528,9 @@
           || wantTab === 'proposal') ? wantTab : 'schedule';
         if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) nextTab = 'schedule';
         var backToTasks = nextTab === 'schedule' && normSubTab(state.subTab) !== 'tasks';
-        if (state.tab !== nextTab || backToTasks){
+        var wantFocus = el.getAttribute('data-focus') || '';
+        if (nextTab === 'unpaid' && wantFocus) state.unpaidFocus = wantFocus === 'as' ? 'as' : 'due';
+        if (state.tab !== nextTab || backToTasks || (nextTab === 'unpaid' && wantFocus)){
           state.tab = nextTab;
           if (nextTab === 'schedule') state.subTab = 'tasks';
           state.finEdit = null;
@@ -18298,13 +18898,13 @@
         if (rf){ rf.value = ''; rf.click(); }
         break;
       case 'chg-add':
-        if (!state.canEdit) break;
+        if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) break;
         state.changeEdit = 'new';
         state.confirmDelChange = null;
         render();
         break;
       case 'chg-edit':
-        if (!state.canEdit || !id) break;
+        if (!state.canEdit || PARTNER_MODE || CLIENT_MODE || !id) break;
         state.changeEdit = id;
         state.confirmDelChange = null;
         render();
@@ -18313,15 +18913,21 @@
         state.changeEdit = null;
         render();
         break;
+      /* 추가공사 수정·삭제는 관리자 화면에서만 — 고객·시공자 화면에는 버튼도 없고 동작도 막는다. */
       case 'chg-del-ask':
+        if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) break;
         state.confirmDelChange = id;
         render();
         break;
       case 'chg-del-cancel':
+        if (!state.canEdit) break;
         state.confirmDelChange = null;
         render();
         break;
-      case 'chg-del-confirm': deleteChange(id); break;
+      case 'chg-del-confirm':
+        if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) break;
+        deleteChange(id);
+        break;
       case 'sign-open': openSign(id); break;
       case 'sig-cancel': closeSign(); break;
       case 'sig-clear': clearSignPad(); break;
@@ -18594,6 +19200,11 @@
       e.preventDefault();
       if (form.getAttribute('data-lib') === '1') saveLibraryMaterial(form);
       else submitCustomMaterial(form);
+      return;
+    }
+    if (form.getAttribute('data-form') === 'manual'){
+      e.preventDefault();
+      submitManualForm(form);
       return;
     }
     if (form.getAttribute('data-form') === 'tag'){
@@ -18912,6 +19523,8 @@
         state.libShown = MAT_PAGE;
         var lb = document.getElementById('libList');
         if (lb) lb.innerHTML = matLibListHTML(matFilter(matAll(), state.libQuery, state.libCat || 'all'));
+      } else if (t.getAttribute && t.getAttribute('data-budget')){
+        queueBudgetSave(t.getAttribute('data-budget'), t.value);
       } else if (t.getAttribute && t.getAttribute('data-prop') === 'check'){
         var st0 = currentSite();
         if (st0){
