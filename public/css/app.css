@@ -4709,6 +4709,9 @@
     @media (min-width:900px){
       html:not([data-view="mobile"]) .hm{max-width:820px; margin:0 auto}
     }
+    /* 관리자 전용 표시는 경고색이 아니라 베이지로 */
+    .ac-head .tag,.fin-head .tag{background:var(--bronze-soft); color:var(--bronze-ink)}
   }
+
 
 

@@ -621,8 +621,7 @@
       { title: '회사 관리', items: [
         { label: '사업 전체 손익', icon: 'chart', act: 'tab', tab: 'company' },
         { label: '미수금', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'due' },
-        { label: '전체일정', icon: 'calendar', act: 'home-agenda', scope: 'all' },
-        { label: '현장정보', icon: 'sitecard', act: 'edit-site' }
+        { label: '전체일정', icon: 'calendar', act: 'home-agenda', scope: 'all' }
       ] },
       { title: '문서 · 시스템', items: [
         { label: 'PDF 저장', icon: 'pdf', act: 'pdf-save' },
