@@ -101,8 +101,9 @@
  * v38.37: 로딩창 속도 여유롭게(3초) + 착지할 때마다 `>_<` 아파하는 표정.
  * v38.38: 밀려서 불규칙 물리 바운스로 통통톡 자리잡는 로딩 모션.
  * v38.39: 로딩창 캐릭터 중앙 착지 후 충분히 보이도록 유지 시간 조정.
+ * v38.40: 모바일 폭 기준 통통 바운스 범위 조정 + CSS 캐시 쿼리 + 새로고침 시 스플래시 재표시.
  */
-const CACHE = 'hhauz-schedule-v38.39';
+const CACHE = 'hhauz-schedule-v38.40';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

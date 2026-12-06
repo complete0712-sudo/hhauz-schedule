@@ -3081,7 +3081,6 @@
       var sp = document.getElementById('hhauzSplash');
       if (!sp) return;
       if (PARTNER_MODE || CLIENT_MODE) return;
-      try { if (sessionStorage.getItem('hhauz:splash-seen') === '1') return; } catch(e){}
       sp.hidden = false;
       var spDone = false;
       var spStart = Date.now();

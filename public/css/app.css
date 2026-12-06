@@ -4183,25 +4183,25 @@
     100%{transform:scaleX(1);opacity:1}
   }
   @keyframes spEnter{
-    0%{opacity:0;transform:translate(-290px,-68px) rotate(18deg) scale(.92)}
-    12%{opacity:1;transform:translate(-195px,-96px) rotate(26deg) scale(.96)}
-    26%{opacity:1;transform:translate(-118px,0px) rotate(-14deg) scaleX(1.24) scaleY(.74)}
-    39%{opacity:1;transform:translate(-66px,-82px) rotate(16deg) scaleX(.9) scaleY(1.1)}
-    53%{opacity:1;transform:translate(-24px,0px) rotate(12deg) scaleX(1.18) scaleY(.8)}
-    63%{opacity:1;transform:translate(8px,-42px) rotate(-10deg) scaleX(.95) scaleY(1.06)}
-    74%{opacity:1;transform:translate(16px,0px) rotate(-8deg) scaleX(1.12) scaleY(.86)}
-    82%{opacity:1;transform:translate(5px,-16px) rotate(5deg) scaleX(.98) scaleY(1.03)}
+    0%{opacity:0;transform:translate(-165px,-56px) rotate(18deg) scale(.92)}
+    12%{opacity:1;transform:translate(-120px,-82px) rotate(24deg) scale(.96)}
+    26%{opacity:1;transform:translate(-76px,0px) rotate(-14deg) scaleX(1.24) scaleY(.74)}
+    39%{opacity:1;transform:translate(-44px,-74px) rotate(16deg) scaleX(.9) scaleY(1.1)}
+    53%{opacity:1;transform:translate(-16px,0px) rotate(12deg) scaleX(1.18) scaleY(.8)}
+    63%{opacity:1;transform:translate(8px,-38px) rotate(-10deg) scaleX(.95) scaleY(1.06)}
+    74%{opacity:1;transform:translate(14px,0px) rotate(-8deg) scaleX(1.12) scaleY(.86)}
+    82%{opacity:1;transform:translate(4px,-15px) rotate(5deg) scaleX(.98) scaleY(1.03)}
     89%{opacity:1;transform:translate(-3px,0px) rotate(4deg) scaleX(1.07) scaleY(.92)}
-    95%{opacity:1;transform:translate(0px,-5px) rotate(-2deg) scale(1)}
+    95%{opacity:1;transform:translate(0px,-4px) rotate(-2deg) scale(1)}
     100%{opacity:1;transform:translate(0px,0px) rotate(0deg) scale(1)}
   }
   @keyframes spShadowIn{
-    0%{opacity:0;transform:translateX(-160px) scaleX(.5)}
-    26%{opacity:.28;transform:translateX(-118px) scaleX(1.25)}
-    39%{opacity:.1;transform:translateX(-66px) scaleX(.55)}
-    53%{opacity:.26;transform:translateX(-24px) scaleX(1.15)}
+    0%{opacity:0;transform:translateX(-110px) scaleX(.5)}
+    26%{opacity:.28;transform:translateX(-76px) scaleX(1.25)}
+    39%{opacity:.1;transform:translateX(-44px) scaleX(.55)}
+    53%{opacity:.26;transform:translateX(-16px) scaleX(1.15)}
     63%{opacity:.12;transform:translateX(8px) scaleX(.65)}
-    74%{opacity:.24;transform:translateX(16px) scaleX(1.08)}
+    74%{opacity:.24;transform:translateX(14px) scaleX(1.08)}
     89%{opacity:.22;transform:translateX(-3px) scaleX(1.04)}
     100%{opacity:.2;transform:translateX(0px) scaleX(1)}
   }
