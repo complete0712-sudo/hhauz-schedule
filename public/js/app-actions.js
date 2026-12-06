@@ -565,8 +565,8 @@
         +   '<span class="c-name">' + esc(r.site.name) + '</span>'
         +   '<span class="c-sub">추가공사 · ' + esc(r.c.title) + ' · 입금 확인 전</span>'
         + '</span>'
-        + '<span class="c-right" style="display:flex;align-items:center;gap:8px;flex-shrink:0">'
-        +   '<span class="c-v due">' + moneyText(r.c.amount) + '원</span>'
+        + '<span class="c-right" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0;flex-wrap:wrap;max-width:58%">'
+        +   '<span class="c-v due" style="white-space:nowrap">' + moneyText(r.c.amount) + '원</span>'
         +   '<button type="button" class="btn primary sm" data-act="chg-paid-quick" data-site="' + esc(r.site.id) + '" data-id="' + esc(r.c.id) + '">입금 확인</button>'
         + '</span>'
         + '</div>';
