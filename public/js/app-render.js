@@ -4495,7 +4495,6 @@
       +   (a.location ? '<span class="as-loc">' + esc(a.location) + '</span>' : '')
       +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
       + asMetaHTML(a, true)
-      + asSmsButtonHTML(site, a)
       + '<label class="as-pick"><span>공종</span><select data-act="as-process" data-id="' + esc(a.id) + '" aria-label="하자 공종 지정">'
       +   '<option value=""' + (!a.process ? ' selected' : '') + '>공정 선택 안 함</option>'
       +   asProcessOptions(site).map(function(n){
@@ -4575,11 +4574,12 @@
               + '</div>';
           }
         }
-        html += '<div class="as-notify">'
-          + '<div class="as-notify-t"><b>접수 완료</b><span>' + esc([na.location, na.process ? normProcName(na.process) : ''].filter(Boolean).join(' · ')) + '</span></div>'
-          + notifyBody
-          + '<button type="button" class="as-notify-x" data-act="as-notify-close" aria-label="안내 닫기">×</button>'
-          + '</div>';
+        html += '<div class="overlay as-notify-ov" data-act="as-notify-bg">'
+          + '<div class="sheet as-notify-modal" role="dialog" aria-modal="true">'
+          +   '<div class="as-notify-t"><b>접수 완료</b><span>' + esc([na.location, na.process ? normProcName(na.process) : ''].filter(Boolean).join(' · ')) + '</span></div>'
+          +   notifyBody
+          +   '<button type="button" class="as-notify-x" data-act="as-notify-close" aria-label="안내 닫기">×</button>'
+          + '</div></div>';
       }
     }
     if (state.asForm){
