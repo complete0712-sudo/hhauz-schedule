@@ -3177,6 +3177,10 @@
         state.asNotifyStep = 'manual';
         render();
         break;
+      case 'as-toggle':
+        state.asOpenId = (state.asOpenId === id) ? null : id;
+        render();
+        break;
       case 'as-ask-yes':
         state.asAskPrompt = false;
         state.asForm = true;

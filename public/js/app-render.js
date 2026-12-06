@@ -4591,12 +4591,26 @@
         + '</div>'
         + '</div>';
     }
-    return '<div class="asitem' + (a.status === 'done' ? ' done' : '') + (a.hold ? ' is-hold' : '') + '">'
-      + '<div class="asitem-top">' + asStatusHTML(a)
-      +   (a.hold ? '<span class="as-hold-badge">보류</span>' : '')
-      +   asProcHTML(a)
-      +   (a.location ? '<span class="as-loc">' + esc(a.location) + '</span>' : '')
-      +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
+    var expanded = state.asOpenId === a.id;
+    var procLbl = a.process ? normProcName(a.process) : '공종미정';
+    var sumTxt = [a.location, a.symptom].filter(Boolean).join(' · ') || '내용 없음';
+    var dateShort = a.createdAt ? fmtShort(String(a.createdAt).slice(0, 10)) : '';
+    var rowHead = '<button type="button" class="as-row-btn' + (expanded ? ' open' : '') + '" data-act="as-toggle" data-id="' + esc(a.id) + '" aria-expanded="' + (expanded ? 'true' : 'false') + '">'
+      + asStatusHTML(a)
+      + (a.hold ? '<span class="as-hold-badge">보류</span>' : '')
+      + '<span class="as-row-proc">' + esc(procLbl) + '</span>'
+      + '<span class="as-row-sum">' + esc(sumTxt) + '</span>'
+      + (dateShort ? '<span class="as-row-date">' + esc(dateShort) + '</span>' : '')
+      + '<span class="as-row-chev" aria-hidden="true">' + (expanded ? '▴' : '▾') + '</span>'
+      + '</button>';
+    if (!expanded){
+      return '<div class="asitem compact' + (a.status === 'done' ? ' done' : '') + (a.hold ? ' is-hold' : '') + '">'
+        + rowHead
+        + '</div>';
+    }
+    return '<div class="asitem expanded' + (a.status === 'done' ? ' done' : '') + (a.hold ? ' is-hold' : '') + '">'
+      + rowHead
+      + '<div class="asitem-body">'
       + asMetaHTML(a, true)
       + '<label class="as-pick"><span>공종</span><select data-act="as-process" data-id="' + esc(a.id) + '" aria-label="하자 공종 지정">'
       +   '<option value=""' + (!a.process ? ' selected' : '') + '>공정 선택 안 함</option>'
@@ -4616,6 +4630,7 @@
       + '<div class="as-acts-row" style="margin-top:8px">'
       +   (a.donePhotos && a.donePhotos.length >= 5 ? '' : '<button type="button" class="btn sm" data-act="as-done-add" data-id="' + esc(a.id) + '">+ 완료 사진 첨부</button>')
       +   '<button type="button" class="btn ghost sm danger-ink" data-act="as-del-ask" data-id="' + esc(a.id) + '" style="margin-left:auto">삭제</button>'
+      + '</div>'
       + '</div>'
       + '</div>';
   }
