@@ -1553,6 +1553,11 @@ function cleanSite(raw) {
     /* 담당자 이름·직책 — 전화번호와 함께 `이름 직책 · 010-…` 로 보인다(모두 선택). */
     managerName: cleanText(raw.managerName, LIMITS.managerName),
     managerTitle: cleanText(raw.managerTitle, LIMITS.managerTitle),
+    clientName: cleanText(raw.clientName, 40),
+    clientPhone: cleanText(raw.clientPhone, 32),
+    clientMoveIn: cleanText(raw.clientMoveIn, 20),
+    clientFamily: cleanText(raw.clientFamily, 80),
+    clientMemo: cleanText(raw.clientMemo, 500),
     /* 시공자 전용 링크 키 — 관리자만 받는다. 없으면 관리자 화면에서 백필한다. */
     partnerKey: (typeof raw.partnerKey === 'string' && PARTNER_KEY_RE.test(raw.partnerKey)) ? raw.partnerKey : '',
     /* 고객 전용 링크 키 — 관리자만 받는다. 없으면 읽을 때 백필한다. */
@@ -2987,6 +2992,11 @@ async function handle(req, res) {
     if (typeof incoming.managerPhone === 'string') site.managerPhone = cleanText(incoming.managerPhone, LIMITS.managerPhone);
     if (typeof incoming.managerName === 'string') site.managerName = cleanText(incoming.managerName, LIMITS.managerName);
     if (typeof incoming.managerTitle === 'string') site.managerTitle = cleanText(incoming.managerTitle, LIMITS.managerTitle);
+    if (typeof incoming.clientName === 'string') site.clientName = cleanText(incoming.clientName, 40);
+    if (typeof incoming.clientPhone === 'string') site.clientPhone = cleanText(incoming.clientPhone, 32);
+    if (typeof incoming.clientMoveIn === 'string') site.clientMoveIn = cleanText(incoming.clientMoveIn, 20);
+    if (typeof incoming.clientFamily === 'string') site.clientFamily = cleanText(incoming.clientFamily, 80);
+    if (typeof incoming.clientMemo === 'string') site.clientMemo = cleanText(incoming.clientMemo, 500);
     if (!site.partnerKey) site.partnerKey = newPartnerKey();
     if (!site.clientKey) site.clientKey = newClientKey();
     await writeDoc(doc);

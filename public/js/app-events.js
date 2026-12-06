@@ -2840,6 +2840,8 @@
             state.tab = pTab;
             render();
             window.scrollTo({ top: 0 });
+          } else if (pAct === 'client-info'){
+            if (typeof openClientInfoModal === 'function') openClientInfoModal(currentSite() || state.sites[0] || null);
           }
         };
         if (pSub === 'as' && pAsForm && state.canEdit && !CLIENT_MODE && !PARTNER_MODE){
@@ -3191,6 +3193,48 @@
         break;
       case 'as-modal-noop':
         break;
+      case 'client-info': {
+        openClientInfoModal(currentSite() || state.sites[0] || null);
+        break;
+      }
+      case 'client-info-close': {
+        var cp0 = document.getElementById('asNotifyPortal');
+        if (cp0) cp0.innerHTML = '';
+        break;
+      }
+      case 'client-info-save': {
+        var cp1 = document.getElementById('asNotifyPortal');
+        if (!cp1) break;
+        var csid = el.getAttribute('data-id') || '';
+        var csite = (state.sites || []).filter(function(x){ return x.id === csid; })[0];
+        if (!csite) break;
+        var gv = function(n){ var inp = cp1.querySelector('[name="' + n + '"]'); return inp ? String(inp.value || '').trim() : ''; };
+        var patchSite = {
+          id: csite.id,
+          name: csite.name || '',
+          pyeong: csite.pyeong || '',
+          address: gv('address'),
+          start: csite.start || '',
+          end: csite.end || '',
+          viewPin: csite.viewPin || '',
+          lobbyPin: csite.lobbyPin || '',
+          doorPin: csite.doorPin || '',
+          managerPhone: csite.managerPhone || '',
+          managerName: csite.managerName || '',
+          managerTitle: csite.managerTitle || '',
+          clientName: gv('clientName'),
+          clientPhone: gv('clientPhone'),
+          clientMoveIn: gv('clientMoveIn'),
+          clientFamily: gv('clientFamily'),
+          clientMemo: gv('clientMemo')
+        };
+        el.disabled = true;
+        mutate({ action: 'update-site', site: patchSite }, '고객정보를 저장했어요').then(function(ok){
+          el.disabled = false;
+          if (ok && cp1) cp1.innerHTML = '';
+        });
+        break;
+      }
       case 'as-proc-sheet': {
         var ps = currentSite();
         var inp = document.getElementById('asProcInput');
@@ -6106,6 +6150,57 @@
   }
 
   var pendingHomePickTile = null;
+  function openClientInfoModal(site){
+    if (!site){ toast('먼저 현장을 선택해 주세요'); return; }
+    var p0 = document.getElementById('asNotifyPortal');
+    var had = !!(p0 && p0.innerHTML && p0.innerHTML.trim());
+    if (!p0){ p0 = document.createElement('div'); p0.id = 'asNotifyPortal'; document.body.appendChild(p0); }
+    var cPhone = String(site.clientPhone || '').trim();
+    var cDigits = cPhone.replace(/[^0-9]/g, '');
+    p0.innerHTML = '<div class="as-notify-ov" data-act="client-info-close">'
+      + '<div class="as-notify-modal as-detail-modal hd-modal" data-act="as-modal-noop" role="dialog" aria-modal="true">'
+      +   '<div class="hd-wrap">'
+      +     '<div class="hd-head">'
+      +       '<h2>고객정보 입력</h2>'
+      +       '<button type="button" class="hd-x" data-act="client-info-close" aria-label="닫기">×</button>'
+      +     '</div>'
+      +     '<div class="hd-sub">'
+      +       '<span>현장명 : <b>' + esc(site.name || '') + '</b>' + (site.pyeong ? ' · ' + esc(site.pyeong) : '') + '</span>'
+      +       '<span>자동 연동</span>'
+      +     '</div>'
+      +     '<div class="as-form" style="margin-top:4px">'
+      +       '<label class="field"><span>현장 주소 <em>현장 정보 자동 불러오기</em></span>'
+      +         '<input name="address" maxlength="120" value="' + esc(site.address || '') + '" placeholder="예: 하남시 망월동 1234-5 101동 1203호"></label>'
+      +       '<div class="two">'
+      +         '<label class="field"><span>고객 성함</span>'
+      +           '<input name="clientName" maxlength="40" value="' + esc(site.clientName || '') + '" placeholder="예: 홍길동"></label>'
+      +         '<label class="field"><span>입주 예정일</span>'
+      +           '<input type="date" name="clientMoveIn" value="' + esc(site.clientMoveIn || '') + '"></label>'
+      +       '</div>'
+      +       '<div class="field"><span>고객 연락처</span>'
+      +         '<div style="display:flex;gap:6px;align-items:center">'
+      +           '<input type="tel" inputmode="tel" name="clientPhone" maxlength="32" value="' + esc(cPhone) + '" placeholder="010-0000-0000" style="flex:1">'
+      +           (cDigits.length >= 9 ? '<a class="hd-btn-call" href="tel:' + esc(cDigits) + '">전화</a><a class="hd-btn-sms" href="sms:' + esc(cDigits) + '">문자</a>' : '')
+      +         '</div>'
+      +       '</div>'
+      +       '<label class="field"><span>가족 · 거주 형태</span>'
+      +         '<input name="clientFamily" maxlength="80" value="' + esc(site.clientFamily || '') + '" placeholder="예: 부부 + 초등학생 2명 / 반려견 1마리"></label>'
+      +       '<label class="field"><span>상담 · 특이 메모</span>'
+      +         '<textarea name="clientMemo" rows="3" maxlength="500" placeholder="예: 주방 대면형 희망, 우드톤 선호, 주말 오후 미팅 가능">' + esc(site.clientMemo || '') + '</textarea></label>'
+      +     '</div>'
+      +     '<div class="hd-foot" style="margin-top:6px">'
+      +       '<button type="button" class="hd-foot-done" data-act="client-info-save" data-id="' + esc(site.id) + '">저장하기</button>'
+      +       '<button type="button" class="btn ghost" style="height:42px;border-radius:11px" data-act="client-info-close">닫기</button>'
+      +     '</div>'
+      +   '</div>'
+      + '</div></div>';
+    if (!had){
+      try {
+        var curSt = history.state || {};
+        if (!curSt.hhauzPortal) history.pushState(Object.assign({}, curSt, { hhauzPortal: 'client' }), '', location.href);
+      } catch(e){}
+    }
+  }
   function closeHomeSitePicker(){
     pendingHomePickTile = null;
     var ov = document.getElementById('homeSitePickOverlay');

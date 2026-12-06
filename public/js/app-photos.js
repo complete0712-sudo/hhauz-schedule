@@ -721,6 +721,7 @@
         { label: 'AS접수', icon: 'tool', act: 'subtab', sub: 'as', asForm: true, badge: badges.asOpen, site: true, pickSite: true }
       ] },
       { title: '고객 관리', items: [
+        { label: '고객정보 입력', icon: 'users', act: 'client-info', site: true, pickSite: true },
         { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true, pickSite: true },
         { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', site: true, pickSite: true }
       ] },
