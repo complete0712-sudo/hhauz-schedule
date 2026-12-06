@@ -727,7 +727,6 @@
       { title: '발송 · 공유', items: [
         { label: '고객발송', icon: 'send', act: 'share-site', site: true, pickSite: true },
         { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true, pickSite: true },
-        { label: 'PDF/인쇄', icon: 'print', act: 'tabbar-print-open' },
         { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true }
       ] },
       { title: '회사 관리', items: [
