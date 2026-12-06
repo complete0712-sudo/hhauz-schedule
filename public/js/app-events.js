@@ -2978,6 +2978,14 @@
         break;
       case 'as-photo': openAsPhoto(el.getAttribute('data-photo'), el.getAttribute('data-name')); break;
       case 'as-status': setAsStatus(id, el.getAttribute('data-status')); break;
+      case 'as-sms-send': {
+        var curS = currentSite();
+        var curAs = curS && typeof asOf === 'function' ? asOf(curS).filter(function(x){ return x.id === id; })[0] : null;
+        if (curAs && curAs.status === 'received' && typeof setAsStatus === 'function'){
+          setAsStatus(id, 'assigned');
+        }
+        break;
+      }
       case 'as-del-ask': state.confirmDelAs = id; render(); break;
       case 'as-del-cancel': state.confirmDelAs = null; render(); break;
       case 'as-del-confirm': deleteAsRequest(id); break;

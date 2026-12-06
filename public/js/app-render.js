@@ -4442,9 +4442,11 @@
   function asSmsButtonHTML(site, a, cls){
     var c = asNotifyContact(site, a.process);
     if (!c || !c.phone) return '';
-    var who = [c.company, c.name].filter(Boolean).join(' ');
+    var co = String(c.company || '').trim();
+    var nm = String(c.name || '').trim();
+    var who = (co && nm && co !== nm) ? (co + ' ' + nm) : (co || nm);
     var href = smsHref([String(c.phone).replace(/[^0-9]/g, '')], asSmsBody(site, a, c));
-    return '<a class="as-sms' + (cls ? ' ' + cls : '') + '" href="' + esc(href) + '"'
+    return '<a class="as-sms' + (cls ? ' ' + cls : '') + '" href="' + esc(href) + '" data-act="as-sms-send" data-id="' + esc(a.id) + '"'
       + ' aria-label="' + esc((who || '담당') + '에게 문자 보내기') + '">'
       + '<span class="as-sms-ic" aria-hidden="true">📱</span>'
       + '<span>' + esc(who || '담당 기사') + ' 문자 보내기</span></a>';
