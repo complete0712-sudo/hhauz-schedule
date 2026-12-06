@@ -2608,6 +2608,10 @@
       +     '<button type="button" class="btn sm' + (pc ? ' primary' : '') + '" data-act="set-view" data-view="pc" aria-pressed="' + (pc ? 'true' : 'false') + '">PC 보기</button>'
       +   '</div></div>';
     if (state.canEdit && !PARTNER_MODE && !CLIENT_MODE){
+      html += '<div class="set-sec"><b>자재 · 데이터</b><p>전체 자재 카탈로그를 조회하고 검색합니다.</p>'
+        + '<div class="set-list">'
+        +   '<button type="button" data-act="open-materials-from-settings">자재 라이브러리 열기</button>'
+        + '</div></div>';
       html += '<div class="set-sec"><b>백업</b><p>현장·전체 자료를 파일로 내려받거나 되돌립니다.</p>'
         + '<div class="set-list">'
         +   '<button type="button" data-act="zip-backup">현장 백업 (ZIP)</button>'

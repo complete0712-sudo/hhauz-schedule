@@ -2380,6 +2380,12 @@
       case 'mail-go':
         openMailApp();
         break;
+      case 'open-materials-from-settings':
+        closeSettings();
+        state.tab = 'materials';
+        render();
+        window.scrollTo({ top: 0 });
+        break;
       case 'open-worker-contacts':
         openWorkerContactsPicker(el);
         break;

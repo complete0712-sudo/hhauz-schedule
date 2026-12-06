@@ -709,8 +709,7 @@
       finance: { title: '손익 관리', items: [
         { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance', pickSite: true },
         { label: '사업 전체 손익', icon: 'chart', act: 'tab', tab: 'company' },
-        { label: '미수금', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'due' },
-        { label: '자재 라이브러리', icon: 'library', act: 'tab', tab: 'materials' }
+        { label: '미수금', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'due' }
       ] }
     };
     window.__hhauzHomeTileHTML = homeTileHTML;
