@@ -357,17 +357,17 @@
 
   /* 하단 탭 바에서 화면을 고른다. */
   function openTabPrintPrompt(){
-    var ov = document.getElementById('homeSitePickOverlay');
+    var ov = document.getElementById('tabPrintOverlay');
     if (!ov){
       ov = document.createElement('div');
-      ov.id = 'homeSitePickOverlay';
+      ov.id = 'tabPrintOverlay';
       ov.className = 'overlay';
       ov.hidden = true;
       document.body.appendChild(ov);
     }
     ov.innerHTML = '<div class="sheet hsp-sheet" style="max-width:360px">'
       + '<div class="sh-head"><h3>인쇄 / PDF 저장</h3>'
-      + '<button type="button" class="x" data-act="home-site-pick-close" aria-label="닫기">×</button></div>'
+      + '<button type="button" class="x" data-act="tabbar-print-close" aria-label="닫기">×</button></div>'
       + '<div class="sh-body" style="padding:14px 18px 18px">'
       + '<p style="margin:0 0 6px;font-size:14.5px;font-weight:700;color:var(--ink)">해당 화면을 인쇄 / PDF로 저장합니다.</p>'
       + '<p style="margin:0 0 16px;font-size:12px;color:var(--ink-3);line-height:1.45">현재 보고 계신 화면을 인쇄하거나 PDF 파일로 저장할 수 있어요.</p>'

@@ -2386,14 +2386,24 @@
       case 'pick-contact-worker':
         applyContactWorker(el);
         break;
+      case 'tabbar-print-close':
+        var tpv = document.getElementById('tabPrintOverlay');
+        if (tpv) tpv.hidden = true;
+        break;
+      case 'worker-contacts-close':
+        var wcv = document.getElementById('workerContactsOverlay');
+        if (wcv) wcv.hidden = true;
+        break;
       case 'tabbar-do-pdf':
-        closeHomeSitePicker();
+        var tpv1 = document.getElementById('tabPrintOverlay');
+        if (tpv1) tpv1.hidden = true;
         if (!homeLeaveToSchedule()) break;
         if (state.tab === 'agenda') openPrintPreview({ months: state.pv && state.pv.months === 1 ? 1 : 2 });
         else savePagePdf();
         break;
       case 'tabbar-do-print':
-        closeHomeSitePicker();
+        var tpv2 = document.getElementById('tabPrintOverlay');
+        if (tpv2) tpv2.hidden = true;
         if (!homeLeaveToSchedule()) break;
         openPrintPreview();
         break;
@@ -5711,10 +5721,10 @@
       if (tradeMatch(all[i].trade, taskName)) matched.push(all[i]);
       else others.push(all[i]);
     }
-    var ov = document.getElementById('homeSitePickOverlay');
+    var ov = document.getElementById('workerContactsOverlay');
     if (!ov){
       ov = document.createElement('div');
-      ov.id = 'homeSitePickOverlay';
+      ov.id = 'workerContactsOverlay';
       ov.className = 'overlay';
       ov.hidden = true;
       document.body.appendChild(ov);
@@ -5747,7 +5757,7 @@
     }
     ov.innerHTML = '<div class="sheet hsp-sheet" style="max-width:400px">'
       + '<div class="sh-head"><h3>시공 담당 불러오기' + (taskName ? ' · ' + esc(taskName) : '') + '</h3>'
-      + '<button type="button" class="x" data-act="home-site-pick-close" aria-label="닫기">×</button></div>'
+      + '<button type="button" class="x" data-act="worker-contacts-close" aria-label="닫기">×</button></div>'
       + '<div class="sh-body" style="padding:10px 16px 18px;max-height:70vh;overflow-y:auto">' + bodyHTML + '</div>'
       + '</div>';
     ov.hidden = false;
@@ -5765,7 +5775,8 @@
       var fold = form.querySelector('.ed-fold summary em');
       if (fold) fold.textContent = [wname, wtitle].filter(Boolean).join(' ') || '선택';
     }
-    closeHomeSitePicker();
+    var wcv = document.getElementById('workerContactsOverlay');
+    if (wcv) wcv.hidden = true;
   }
   function openHomeSitePicker(tileEl){
     pendingHomePickTile = tileEl;
