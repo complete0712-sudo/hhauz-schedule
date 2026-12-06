@@ -1062,7 +1062,7 @@
         render();
         break;
       case 'contact-kind':
-        state.contactKind = id || 'all';
+        state.contactKind = (state.contactKind === id) ? 'all' : (id || 'all');
         render();
         break;
       /* 공정 입력(시공담당자정보)에서 거래처 칩을 누르면 업체명·성함·연락처를 채운다. */
