@@ -117,8 +117,9 @@
  * v38.53: 현장일정·전체일정 달력 공종별 고유 색상 및 일정 기간 연속 막대 표시
  * v38.54: 마감재리스트 확인 필요 표시·필터·통계 제거
  * v38.55: 홈 배너·대표 썸네일 연동 저장을 단일 요청으로 통합
+ * v38.56: 달력 공종명 줄바꿈(잘림 제거) 및 연속 막대 매일 칸 공종명 표시
  */
-const CACHE = 'hhauz-schedule-v38.55';
+const CACHE = 'hhauz-schedule-v38.56';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

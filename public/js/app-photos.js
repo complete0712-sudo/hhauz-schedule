@@ -184,11 +184,15 @@
           + (sg.contL ? ' cont-l' : '')
           + (sg.contR ? ' cont-r' : '')
           + (stt.key === 'done' ? ' done' : '');
+        var segCells = '';
+        for (var sc = 0; sc < sg.span; sc++){
+          segCells += '<span class="cal-span-c' + (sc > 0 ? ' is-cont' : '') + '"><b>' + esc(barTitle) + '</b></span>';
+        }
         barsHtml += '<button type="button" class="' + bCls + '"'
-          + ' style="grid-column:' + (sg.sCol + 1) + ' / span ' + sg.span + ';grid-row:' + (lane + 1) + ';' + calTaskStyle(tk) + '"'
+          + ' style="grid-column:' + (sg.sCol + 1) + ' / span ' + sg.span + ';grid-row:' + (lane + 1) + ';--cols:' + sg.span + ';' + calTaskStyle(tk) + '"'
           + ' data-act="cal-day" data-date="' + sg.pickDate + '"'
           + ' title="' + esc(tip) + '">'
-          + '<b>' + esc(barTitle) + '</b></button>';
+          + segCells + '</button>';
       }
 
       html += '<div class="cal-week">'
