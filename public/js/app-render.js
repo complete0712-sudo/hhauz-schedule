@@ -4716,11 +4716,12 @@
             askText = '등록된 작업자가 없어요';
           }
           notifyBody = '<p class="as-notify-q">' + askText + '</p>'
-            + '<div class="as-notify-yn">'
-            +   '<button type="button" class="btn as-kakao-btn" data-act="as-kakao-share" data-id="' + esc(na.id) + '" style="justify-content:center">'
-            +     '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.84 5.31 4.62 6.74-.2.74-.73 2.68-.84 3.1-.13.52.19.51.4.37.17-.11 2.63-1.78 3.69-2.5.69.1 1.4.15 2.13.15 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>'
-            +     '<span>카톡보내기</span></button>'
-            +   '<button type="button" class="btn primary" data-act="as-notify-yes" data-id="' + esc(na.id) + '">문자보내기</button>'
+            + '<div class="as-notify-yn" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">'
+            +   '<button type="button" class="btn as-kakao-btn" data-act="as-kakao-share" data-id="' + esc(na.id) + '" style="justify-content:center;padding:0 6px;font-size:12.5px">'
+            +     '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.84 5.31 4.62 6.74-.2.74-.73 2.68-.84 3.1-.13.52.19.51.4.37.17-.11 2.63-1.78 3.69-2.5.69.1 1.4.15 2.13.15 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>'
+            +     '<span>카톡발송</span></button>'
+            +   '<button type="button" class="btn primary" data-act="as-notify-yes" data-id="' + esc(na.id) + '" style="padding:0 6px;font-size:12.5px">문자발송</button>'
+            +   '<button type="button" class="btn ghost" data-act="as-notify-no" data-id="' + esc(na.id) + '" style="padding:0 6px;font-size:12.5px">직접입력</button>'
             + '</div>'
             + '<div style="margin-top:8px"><button type="button" class="linkbtn" data-act="as-notify-hold" data-id="' + esc(na.id) + '" style="font-size:12px;color:#8B8175">보류하기</button></div>';
         } else if (step === 'manual'){
