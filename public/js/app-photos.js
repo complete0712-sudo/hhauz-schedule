@@ -710,7 +710,9 @@
         { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance', pickSite: true },
         { label: '사업 전체 손익', icon: 'chart', act: 'tab', tab: 'company' },
         { label: '미수금', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'due' },
-        { label: '자재 라이브러리', icon: 'library', act: 'tab', tab: 'materials' },
+        { label: '자재 라이브러리', icon: 'library', act: 'tab', tab: 'materials' }
+      ] },
+      schedule: { title: '일정 관리', items: [
         { label: '전체일정', icon: 'calendar', act: 'home-agenda', scope: 'all' }
       ] }
     };
@@ -736,7 +738,8 @@
       { title: '회사 관리', items: [
         { label: '거래처 관리', icon: 'users', act: 'home-subgrp', grp: 'vendors', badge: badges.asOpen },
         { label: '계약 · 정산', icon: 'contract', act: 'home-subgrp', grp: 'contract', badge: badges.chgWait },
-        { label: '회계 · 정산', icon: 'chart', act: 'home-subgrp', grp: 'finance' }
+        { label: '회계 · 정산', icon: 'chart', act: 'home-subgrp', grp: 'finance' },
+        { label: '일정 관리', icon: 'calendar', act: 'home-subgrp', grp: 'schedule' }
       ] }
     ];
 
