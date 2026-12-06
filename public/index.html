@@ -99,7 +99,7 @@
   .brandline .title{font-size:16px;font-weight:800;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .brandline{min-width:0;overflow:hidden}
   .tb-tools{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-  .chips-wrap{padding:12px 18px 2px}
+  .chips-wrap{padding:12px 18px 2px;position:sticky;top:0;z-index:30;background:var(--bg)}
   .chips-wrap[hidden]{display:none}
   .sitefilter{display:flex;gap:6px;margin-bottom:7px;flex-wrap:nowrap}
   .sitefilter[hidden]{display:none}
@@ -2613,7 +2613,7 @@
   .syncbar[hidden]{display:none!important}
   /* 위 필터 줄과 겹쳐 잘려 보이지 않게 — 본문은 헤더 바로 아래에서 시작한다. */
   body:not(.client-mode):not(.partner-mode) .chips-wrap .sitefilter{display:none}
-  body:not(.client-mode):not(.partner-mode) .chips-wrap{padding:8px 16px 6px;background:#fff;border-bottom:1px solid #EAECEF}
+  body:not(.client-mode):not(.partner-mode) .chips-wrap{padding:8px 16px 6px;background:#fff;border-bottom:1px solid #EAECEF;position:sticky;top:0;z-index:30}
   body:not(.client-mode):not(.partner-mode) .site-chip{height:30px;max-width:52vw;padding:0 11px;font-size:11.5px;gap:5px;
     background:#F4F5F7;border-color:#EAECEF}
   body:not(.client-mode):not(.partner-mode) .site-chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -4173,6 +4173,7 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="grab"></div>
     <h2 id="sheetTitle">새 현장</h2>
+    <div id="siteQuickSwitch" hidden style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px"></div>
     <form id="siteForm" novalidate onsubmit="return false;">
       <input type="hidden" name="id" value="">
       <label class="field"><span>아파트명</span>
@@ -14641,7 +14642,7 @@
       { title: '공정 · 현장', items: [
         { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks' },
         { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true },
-        { label: '현장정보', icon: 'sitecard', act: 'edit-site', site: true }
+        { label: '현장선택/정보', icon: 'sitecard', act: 'edit-site' }
       ] },
       { title: '고객 관리', items: [
         { label: '고객발송', icon: 'send', act: 'share-site', site: true },
@@ -14676,7 +14677,7 @@
         { label: '상세 설정', icon: 'gear', act: 'settings-open' }
       ] }
     ];
-    var html = '<div class="home">' + homeSummaryHTML(site);
+    var html = '<div class="home">';
     for (var g = 0; g < groups.length; g++){
       var grp = groups[g];
       html += '<section class="hcat"><h3>' + grp.title + '</h3><div class="hgrid">'
@@ -20202,7 +20203,20 @@
       var linkBtns = linkRow.querySelectorAll('[data-act="rotate-partner"],[data-act="rotate-client"]');
       for (var li = 0; li < linkBtns.length; li++) linkBtns[li].setAttribute('data-id', site ? site.id : '');
     }
-    document.getElementById('sheetTitle').textContent = site ? '현장 수정' : '새 현장';
+    var qsw = document.getElementById('siteQuickSwitch');
+    if (qsw){
+      if (site && state.sites.length){
+        qsw.hidden = false;
+        qsw.innerHTML = state.sites.map(function(st){
+          var active = st.id === site.id;
+          return '<button type="button" class="btn sm ' + (active ? 'primary' : 'ghost') + '" data-act="pick-site-in-modal" data-id="' + esc(st.id) + '">' + esc(st.name) + '</button>';
+        }).join('');
+      } else {
+        qsw.hidden = true;
+        qsw.innerHTML = '';
+      }
+    }
+    document.getElementById('sheetTitle').textContent = site ? '현장선택/정보' : '새 현장';
     document.getElementById('siteSubmit').textContent = site ? '저장' : '현장 만들기';
     var delRow = document.getElementById('siteDelRow');
     if (delRow) delRow.hidden = !site;
@@ -23241,7 +23255,15 @@
           selectSite(id);
         }
         break;
-      case 'edit-site': openSiteModal(currentSite()); break;
+      case 'edit-site': openSiteModal(currentSite() || state.sites[0] || null); break;
+      case 'pick-site-in-modal': {
+        var pid = el.getAttribute('data-id') || '';
+        if (pid){
+          selectSite(pid);
+          openSiteModal(currentSite());
+        }
+        break;
+      }
       case 'ask-del-site': {
         state.editingTask = null;
         state.confirmDeleteTask = null;
