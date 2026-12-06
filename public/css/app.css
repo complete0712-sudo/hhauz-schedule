@@ -4742,5 +4742,27 @@
     .ac-head .tag,.fin-head .tag{background:var(--bronze-soft); color:var(--bronze-ink)}
   }
 
+  /* --- v38.61 현장선택/정보 시트 한 페이지 콤팩트 레이아웃 --- */
+  .site-sheet{padding:10px 14px 14px!important}
+  .site-sheet .grab{margin-bottom:6px}
+  .site-sheet h2{font-size:15.5px;margin:0 0 6px}
+  .site-sheet #siteQuickSwitch .btn.sm{height:27px;padding:0 9px;font-size:11px;border-radius:999px}
+  .site-sheet #siteForm{display:grid;gap:6px}
+  .site-sheet .field{gap:2px;margin:0}
+  .site-sheet .field > span{font-size:10.5px;line-height:1.2}
+  .site-sheet .field > span em{font-size:9.5px}
+  .site-sheet .field input{height:33px;min-height:33px;padding:0 9px;font-size:12px;border-radius:8px}
+  .site-sheet .addrbtn{height:33px;padding:0 10px;font-size:11px;border-radius:8px}
+  .site-sheet .two{gap:6px}
+  .site-sheet .hint{font-size:10px;line-height:1.3;margin:0}
+  .site-sheet .linksfield .set-row{gap:6px}
+  .site-sheet .linksfield .btn.sm{height:29px;font-size:11px;padding:0 10px}
+  .site-sheet .sheet-actions{margin-top:4px;gap:6px}
+  .site-sheet .sheet-actions .btn{height:36px;font-size:12.5px}
+  .site-sheet .sheet-info{margin-top:4px}
+  .site-sheet .sheet-info .btn.sm{height:30px;font-size:11px}
+  .site-sheet .sheet-del{margin-top:2px}
+  .site-sheet .sheet-del .linkbtn{font-size:11px;padding:4px 8px}
+
 
 

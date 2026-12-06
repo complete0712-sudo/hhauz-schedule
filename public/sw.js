@@ -122,8 +122,9 @@
  * v38.58: 홈 배너 안내 문구 2줄 제거
  * v38.59: 링크 미리보기(OG 카드 4종) 일러스트를 선 집 캐릭터로 통일
  * v38.60: 공정 관리 메뉴에서 위로 이동·아래로 이동·복사해서 아래에 추가 제거
+ * v38.61: 현장선택/정보 창 콤팩트 레이아웃(한 화면 맞춤)
  */
-const CACHE = 'hhauz-schedule-v38.60';
+const CACHE = 'hhauz-schedule-v38.61';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
