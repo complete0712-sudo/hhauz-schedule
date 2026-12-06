@@ -2726,6 +2726,9 @@
     return state.finClosed[k] !== true;
   }
   function renderFinishView(view){
+    /* v38.47 — 마감재 화면은 app-finish.js 의 새 시안 화면이 그린다.
+       (옛 화면 코드는 그대로 남겨 두어, 새 파일을 못 받은 기기에서도 화면이 뜨게 한다.) */
+    if (typeof fxRenderFinish === 'function'){ fxRenderFinish(view); return; }
     var site = currentSite();
     if (!state.canEdit || PARTNER_MODE || CLIENT_MODE){
       view.innerHTML = '<div class="empty"><h2>관리자만 볼 수 있어요</h2></div>';

@@ -1724,6 +1724,70 @@
       case 'prop-print':
         openPrintPreview({ mode: 'proposal' });
         break;
+      /* ---- v38.47 마감재 화면(시안 개편): 현장 전환 · 메뉴 · 알약/타일/상태 필터 · 검색 ---- */
+      case 'fx-site': fxTogglePanel('site'); break;
+      case 'fx-menu': fxTogglePanel('menu'); break;
+      case 'fx-pick-site': {
+        var fxId = el.getAttribute('data-id') || '';
+        if (fxId){
+          selectSite(fxId);
+          state.tab = 'finish';
+          state.finFocus = '';
+          state.finQ = '';
+          state.finItem = '';
+          state.finStatus = '';
+          state.finSpace = '';
+        }
+        fxClosePanels();
+        render();
+        window.scrollTo({ top: 0 });
+        break;
+      }
+      case 'fx-scope': {
+        var fxSc = el.getAttribute('data-scope');
+        state.finSpace = (fxSc === 'common' || fxSc === '__indiv') ? fxSc : '';
+        state.finItem = '';
+        render();
+        window.scrollTo({ top: 0 });
+        break;
+      }
+      case 'fx-item':
+        state.finItem = el.getAttribute('data-item') || '';
+        render();
+        window.scrollTo({ top: 0 });
+        break;
+      /* 수기 항목 ⋯ 메뉴 — 수정 · 삭제 */
+      case 'fx-mmenu': {
+        var fxm = el.getAttribute('data-id') || '';
+        state.fxMMenu = state.fxMMenu === fxm ? '' : fxm;
+        state.slotMenu = null;
+        render();
+        break;
+      }
+      case 'fx-filter':
+        state.finFilterOpen = !state.finFilterOpen;
+        render();
+        break;
+      case 'fx-st':
+        state.finStatus = el.getAttribute('data-st') || '';
+        render();
+        break;
+      case 'fx-search':
+        state.finSearch = !state.finSearch;
+        if (!state.finSearch) state.finQ = '';
+        render();
+        break;
+      case 'fx-tail':
+        state.finTailOpen = state.finTailOpen === false;
+        render();
+        break;
+      case 'fx-scroll': {
+        var fxTo = el.getAttribute('data-to') || '';
+        fxClosePanels();
+        var fxEl = document.getElementById(fxTo);
+        if (fxEl){ try { fxEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){ fxEl.scrollIntoView(); } }
+        break;
+      }
       case 'fin-print':
         openPrintPreview({ mode: 'finish' });
         break;
@@ -2001,6 +2065,7 @@
       case 'slot-menu': {
         var mk = (el.getAttribute('data-space') || '') + '.' + (el.getAttribute('data-item') || '');
         state.slotMenu = state.slotMenu === mk ? null : mk;
+        state.fxMMenu = '';
         render();
         break;
       }
@@ -3065,7 +3130,10 @@
     /* 작업지시서 메모 — 입력이 멈추면 자동 저장 */
     document.addEventListener('input', function(e){
       var el = e.target;
-      if (el && el.getAttribute && el.getAttribute('data-act') === 'wo-memo') scheduleMemoSave(el);
+      if (!el || !el.getAttribute) return;
+      if (el.getAttribute('data-act') === 'wo-memo') scheduleMemoSave(el);
+      /* v38.47 — 마감재 검색은 목록만 다시 그린다(입력 커서·글자를 잃지 않게). */
+      if (el.getAttribute('data-act') === 'fin-q'){ state.finQ = el.value; if (typeof fxPaintList === 'function') fxPaintList(); }
     });
     document.addEventListener('focusout', function(e){
       var el = e.target;

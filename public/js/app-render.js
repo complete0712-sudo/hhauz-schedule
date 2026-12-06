@@ -11,6 +11,9 @@
     document.body.classList.toggle('client-mode', !PARTNER_MODE && !state.canEdit);
     /* 전체일정 탭에서는 인쇄·PDF 때 달력만 남긴다. */
     document.body.classList.toggle('print-agenda', state.tab === 'agenda' && !PARTNER_MODE);
+    /* v38.47 — 마감재 화면은 자체 헤더를 쓰므로 상단 브랜드 바·현장 칩 줄을 접는다. */
+    document.body.classList.toggle('fin-page',
+      state.tab === 'finish' && !PARTNER_MODE && !CLIENT_MODE && !!state.canEdit);
     ensureSiteOrder();
     renderTools();
     renderSidebar();
@@ -453,6 +456,8 @@
   }
 
   function winBarOn(){
+    /* v38.47 — 마감재 화면은 화면 안에 자체 헤더(뒤로 · 현장명 · 알림 · 메뉴)가 있어 창 머리를 두지 않는다. */
+    if (state.tab === 'finish') return false;
     return !!state.canEdit && !PARTNER_MODE && !CLIENT_MODE && !!state.loaded && state.tab !== 'home';
   }
   function winTitle(){
