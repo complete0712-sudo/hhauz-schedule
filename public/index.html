@@ -2937,6 +2937,7 @@
   .fg-head em.todo{color:#9A6A17}
   .fg-head em.empty{color:#A7AEB8}
   .fin-grp.closed .fg-body{display:none}
+  .fr-tags{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:2px}
   .fst{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 6px;border-radius:6px;
     font-size:9.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
   .fst .fic{display:grid;place-items:center}
@@ -2969,6 +2970,7 @@
   .fa-main b{font-size:12.5px;font-weight:850;letter-spacing:-.02em}
   .fa-main small{flex:1 1 100%;font-size:10.5px;font-weight:650;color:var(--sub);white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis}
+  .fa-main small.fa-cur{color:#8A5A17;font-weight:750}
   .fa-badge{font-size:9px;font-weight:850;color:#4A5563;background:#F1F3F6;border-radius:5px;padding:1px 5px}
   .fa-badge.add{background:var(--bronze-soft);color:var(--bronze-ink)}
   .fa-acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
@@ -5301,11 +5303,11 @@
     var l = p && p.layout ? p.layout[sp.key] : null;
     if (Array.isArray(l) && l.length){
       return l.filter(function(x){ return x && x.k; }).map(function(x){
-        return [String(x.k), String(x.label || x.k), x.kind === 'product' ? 'product' : 'palette', x.custom ? 1 : 0];
+        return [String(x.k), String(x.label || x.k), x.kind === 'product' ? 'product' : 'palette', x.custom ? 1 : 0, x.renamed ? 1 : 0];
       });
     }
-    return sp.palette.map(function(a){ return [a[0], a[1], 'palette', 0]; })
-      .concat((sp.products || []).map(function(a){ return [a[0], a[1], 'product', 0]; }));
+    return sp.palette.map(function(a){ return [a[0], a[1], 'palette', 0, 0]; })
+      .concat((sp.products || []).map(function(a){ return [a[0], a[1], 'product', 0, 0]; }));
   }
   /* v38.19 — 저장된 구성(현장별)에 아직 없는 새 기본 항목을 뒤에 붙인다.
      현장에서 지운 항목(p.itemOff)과 관리자가 숨긴 항목(on:false)은 붙이지 않는다.
@@ -5316,17 +5318,23 @@
     var cat = finCatalog(finKindOfSpace(sp));
     var hidden = {}, seen = {}, out = [];
     cat.forEach(function(it){ if (it.on === false && it.k) hidden[it.k] = 1; });
+    var defs = {};
+    cat.forEach(function(it){ if (it.k) defs[it.k] = it; });
     base.forEach(function(x){
       var k = String(x[0]);
       seen[k] = 1;
       if (hidden[k] || off.indexOf(k) >= 0) return;
+      /* 관리자가 이름·종류를 바꾼 항목은 저장된 구성보다 그 값을 먼저 따른다.
+         현장에서 직접 이름을 바꾼 항목(x[4]=renamed)만 현장 이름을 그대로 쓴다. */
+      var d = defs[k];
+      if (d && !x[4]){ out.push([k, d.label, d.mk === 'product' ? 'product' : 'palette', x[3], 0]); return; }
       out.push(x);
     });
     cat.forEach(function(it){
       if (it.on === false || !it.k) return;
       if (seen[it.k]) return;
       if (off.indexOf(it.k) >= 0) return;
-      out.push([it.k, it.label, it.mk === 'product' ? 'product' : 'palette', it.added ? 1 : 0]);
+      out.push([it.k, it.label, it.mk === 'product' ? 'product' : 'palette', it.added ? 1 : 0, 0]);
     });
     return out;
   }
@@ -5334,7 +5342,9 @@
   function slotsProductsOf(p, sp){ return slotsOf(p, sp).filter(function(x){ return x[2] === 'product'; }); }
   function ensureLayout(p, sp){
     if (!Array.isArray(p.layout[sp.key]) || !p.layout[sp.key].length){
-      p.layout[sp.key] = slotsOf(p, sp).map(function(x){ return { k: x[0], label: x[1], kind: x[2], custom: !!x[3] }; });
+      p.layout[sp.key] = slotsOf(p, sp).map(function(x){
+        return { k: x[0], label: x[1], kind: x[2], custom: !!x[3], renamed: !!x[4] };
+      });
     }
     return p.layout[sp.key];
   }
@@ -7186,6 +7196,13 @@
     manual: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 6.5 3 3"/></svg>'
   };
   function finIco(k){ return '<i class="fic" aria-hidden="true">' + (FIN_ICO[k] || '') + '</i>'; }
+  /* 브랜드가 제품명 앞에 그대로 또 들어간 자재(예: `예림 예림 FDP-406S`)는 한 번만 쓴다. */
+  function finMatName(v){
+    if (!v) return '';
+    var b = String(v.brand || ''), n = String(v.name || '');
+    if (b && n && n.toLowerCase().indexOf(b.toLowerCase()) === 0) return n;
+    return [b, n].filter(Boolean).join(' ') || String(v.model || '');
+  }
   function finStateChip(st){
     if (st === 'fixed') return '<span class="fst done">' + finIco('check') + '선택 완료</span>';
     if (st === 'todo') return '<span class="fst todo">' + finIco('todo') + '미정</span>';
@@ -7210,11 +7227,10 @@
         + '<span class="fr-k">' + esc(item[1]) + '</span>'
         + matSwatchHTML(v, 'fr-sw')
         + '<span class="fr-v">'
-        +   '<b class="fr-b">' + esc(matTitle(v) || v.model) + '</b>'
-        +   '<small class="fr-m">' + esc([v.model, v.spec].filter(Boolean).join(' · ') || v.categoryLabel || '') + '</small>'
+        +   '<b class="fr-b">' + esc(finMatName(v) || v.model) + '</b>'
+        +   '<small class="fr-m">' + esc([v.model, v.spec, v.colorName].filter(Boolean).join(' · ') || v.categoryLabel || '') + '</small>'
+        +   '<span class="fr-tags">' + finStateChip(st) + commonSlotChipHTML(p, space.key, item[0]) + '</span>'
         + '</span>'
-        + commonSlotChipHTML(p, space.key, item[0])
-        + finStateChip(st)
         + '<span class="fr-arrow" aria-hidden="true">›</span>'
         + '</button>';
     var menu = state.slotMenu === rowKey
@@ -7487,14 +7503,23 @@
     var h = '<div class="fa-tabs">' + tabs + '</div>'
       + '<p class="fa-note"><b>' + esc(FIN_KIND_SPACES[kind] || FIN_KIND_LABEL[kind]) + '</b>에 함께 적용됩니다. 현장마다 이름·순서를 따로 바꾸려면 마감재 리스트의 <b>⋯</b>에서 하세요.</p>'
       + '<div class="fa-list">';
+    var site0 = currentSite();
+    var p0 = site0 ? proposalOf(site0) : null;
+    var spOfKind = null;
+    if (p0){
+      var sps0 = spacesOf(p0);
+      for (var si = 0; si < sps0.length; si++) if (finKindOfSpace(sps0[si]) === kind){ spOfKind = sps0[si]; break; }
+    }
     list.forEach(function(it){
       var on = it.on !== false;
       var ftext = (it.f && it.f.length) ? finLinkText(it.f) : '연결된 분류 없음 · 전체에서 찾기';
+      var cur0 = (spOfKind && p0) ? propSlotOf(p0, spOfKind.key, it.k) : null;
       h += '<div class="fa-row' + (on ? '' : ' off') + '">'
         + '<div class="fa-main"><b>' + esc(it.label) + '</b>'
         +   '<span class="fa-badge">' + (it.mk === 'product' ? '제품' : '자재') + '</span>'
         +   (it.added ? '<span class="fa-badge add">추가</span>' : '')
         +   '<small>' + esc(it.g) + ' · ' + esc(ftext) + '</small>'
+        +   '<small class="fa-cur">' + (spOfKind ? ('이 현장 · ' + esc(spOfKind.ko) + ' · ' + (cur0 ? esc(finMatName(cur0) || cur0.model) : '미선택')) : '') + '</small>'
         + '</div>'
         + '<div class="fa-acts">'
         +   '<button type="button" data-act="fa-up" data-k="' + esc(it.k) + '" aria-label="위로">↑</button>'
@@ -7503,6 +7528,10 @@
         +   '<button type="button" data-act="fa-group" data-k="' + esc(it.k) + '">그룹</button>'
         +   '<button type="button" data-act="fa-cat" data-k="' + esc(it.k) + '">분류</button>'
         +   '<button type="button" data-act="fa-toggle" data-k="' + esc(it.k) + '">' + (on ? '중지' : '복구') + '</button>'
+        +   (spOfKind
+            ? '<button type="button" data-act="fa-link" data-k="' + esc(it.k) + '">' + (cur0 ? '제품 변경' : '제품 연결') + '</button>'
+              + (cur0 ? '<button type="button" class="del" data-act="fa-unlink" data-k="' + esc(it.k) + '">연결 해제</button>' : '')
+            : '<button type="button" disabled title="이 현장에 ' + esc(FIN_KIND_LABEL[kind] || '') + ' 공간이 없어요">공간 없음</button>')
         +   (it.added ? '<button type="button" class="del" data-act="fa-del" data-k="' + esc(it.k) + '">삭제</button>' : '')
         + '</div>'
         + ((state.faCat && state.faCat.k === it.k) ? finCatEditorHTML(it) : '')
@@ -7617,9 +7646,11 @@
         if (key === spaceKey + '.' + itemKey) continue;
         if (propSlotOf(p, sp.key, slots[j][0])) continue;
         var ff = finFiltersOf(sp, slots[j][0]);
-        var ok = !ff.f.length ? true : ff.f.some(function(f){ return matLinkMatch(full, f); });
+        /* 연결 분류가 있는 항목만 — 필터 없는 `제품 1` 같은 칸에 마감재가 들어가지 않게. */
+        var ok = ff.f.length && ff.f.some(function(f){ return matLinkMatch(full, f); });
         if (!ok) continue;
         cands.push({ key: key, space: sp.ko, label: slots[j][1] });
+        if (cands.length >= 40) break;
       }
     }
     if (!cands.length){ toast('같은 분류를 쓰는 빈 항목이 없어요'); return; }
@@ -22193,6 +22224,35 @@
         }).catch(function(err){ finFaBusy(false); toast((err && err.message) || '지우지 못했어요'); renderFinAdmin(); });
         break;
       }
+      case 'fa-link':
+      case 'fa-unlink': {
+        var kL = el.getAttribute('data-k') || '';
+        var kindL = state.faKind;
+        var siteL = currentSite();
+        if (!siteL) break;
+        var pL = proposalOf(siteL);
+        var spsL = spacesOf(pL);
+        var spL = null, iL;
+        for (iL = 0; iL < spsL.length; iL++) if (finKindOfSpace(spsL[iL]) === kindL){ spL = spsL[iL]; break; }
+        if (!spL){ toast('이 현장에는 ' + (FIN_KIND_LABEL[kindL] || '') + ' 공간이 없어요. 먼저 공간을 추가해 주세요'); break; }
+        if (act === 'fa-unlink'){
+          if (!window.confirm('이 항목의 제품 연결을 해제할까요?\n다른 공간의 같은 항목은 그대로 둡니다.')) break;
+          var lkU = commonLinkedItem(pL, spL.key, kL);
+          closeFinAdmin();
+          state.finSpace = spL.key;
+          state.finFocus = spL.key + '.' + kL;
+          render();
+          if (lkU && lkU.active !== false) openCommonScope({ mode: 'slot', itemId: lkU.id, space: spL.key, mat: null });
+          else clearSlot(spL.key, kL);
+          break;
+        }
+        closeFinAdmin();
+        state.finSpace = spL.key;
+        state.finFocus = spL.key + '.' + kL;
+        render();
+        openMatPicker({ mode: 'slot', space: spL.key, item: kL });
+        break;
+      }
       case 'fa-add-new':
         state.faAdd = true;
         state.faCat = null;
@@ -22255,7 +22315,7 @@
         if (next == null) break;
         next = String(next).replace(/\s+/g, ' ').trim().slice(0, 30);
         if (!next){ toast('이름을 비울 수 없어요'); render(); break; }
-        for (var lj = 0; lj < lay.length; lj++) if (lay[lj].k === rit) lay[lj].label = next;
+        for (var lj = 0; lj < lay.length; lj++) if (lay[lj].k === rit){ lay[lj].label = next; lay[lj].renamed = true; }
         pp.layout[rsp] = lay;
         saveProposal(pp, '이름을 바꿨어요');
         render();

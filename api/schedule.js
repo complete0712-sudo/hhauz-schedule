@@ -1462,7 +1462,9 @@ function cleanProposal(raw) {
         k: sk,
         label: cleanPropText(e.label, PROP_LIMITS.manualLabel) || sk,
         kind: e.kind === 'product' ? 'product' : 'palette',
-        custom: e.custom === true
+        custom: e.custom === true,
+        /* v38.19 — 현장에서 직접 이름을 바꾼 항목 표시(관리자 이름 변경이 덮지 않게). */
+        renamed: e.renamed === true
       });
     }
     if (rows.length){ layout[key] = rows; nLayoutSpace++; }
