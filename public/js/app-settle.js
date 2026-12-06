@@ -1614,17 +1614,34 @@
     return t;
   }
 
-  /* 목표 마진 20% · 목표 지출 한도(80%) · 한도 대비 여유(또는 초과) */
-  function targetHTML(revenue, spend){
+  /* 목표 마진 %(기본 20%) · 목표 지출 한도 · 한도 대비 여유(또는 초과) — % 직접 수정 가능 */
+  function getMarginPct(scope, siteId){
+    var key = scope === 'company' ? 'hhauz:margin-pct:company' : ('hhauz:margin-pct:site:' + (siteId || 'default'));
+    try {
+      var v = localStorage.getItem(key);
+      if (v !== null && v !== '' && !isNaN(Number(v))) return Math.max(0, Math.min(99, Number(v)));
+    } catch(e){}
+    return 20;
+  }
+  function setMarginPct(scope, siteId, pct){
+    var n = Math.max(0, Math.min(99, Number(pct)));
+    if (isNaN(n)) n = 20;
+    var key = scope === 'company' ? 'hhauz:margin-pct:company' : ('hhauz:margin-pct:site:' + (siteId || 'default'));
+    try { localStorage.setItem(key, String(n)); } catch(e){}
+    return n;
+  }
+  function targetHTML(revenue, spend, pct, scope, siteId){
+    var p = (pct != null && !isNaN(Number(pct))) ? Math.max(0, Math.min(99, Number(pct))) : getMarginPct(scope || 'site', siteId);
     var rev = Math.max(0, Number(revenue) || 0);
-    var goal = Math.round(rev * TARGET_MARGIN);
-    var limit = Math.round(rev * TARGET_SPEND_RATIO);
+    var goal = Math.round(rev * (p / 100));
+    var limitPct = Math.round((100 - p) * 10) / 10;
+    var limit = Math.round(rev * ((100 - p) / 100));
     var room = limit - (Number(spend) || 0);
     var over = room < 0;
-    return '<div class="fin-target">'
-      + '<div><span>목표 마진 20%</span><b>' + moneyText(goal) + '<i>원</i></b></div>'
-      + '<div><span>지출 한도(80%)</span><b>' + moneyText(limit) + '<i>원</i></b></div>'
-      + '<div class="' + (over ? 'over' : 'room') + '"><span>' + (over ? '한도 초과' : '지출 여유') + '</span><b>'
+    return '<div class="fin-target" data-target-rev="' + rev + '" data-target-spend="' + (Number(spend) || 0) + '" data-target-scope="' + esc(scope || 'site') + '" data-target-site="' + esc(siteId || '') + '">'
+      + '<div><span class="ft-pct-lbl">목표 마진 <input type="number" class="ft-pct-in" data-act="target-margin-input" min="0" max="99" step="0.5" value="' + p + '" aria-label="목표 이윤율">%</span><b class="ft-goal">' + moneyText(goal) + '<i>원</i></b></div>'
+      + '<div><span class="ft-lim-lbl">지출 한도(' + limitPct + '%)</span><b class="ft-lim">' + moneyText(limit) + '<i>원</i></b></div>'
+      + '<div class="ft-room-box ' + (over ? 'over' : 'room') + '"><span class="ft-room-lbl">' + (over ? '한도 초과' : '지출 여유') + '</span><b class="ft-room">'
       + (over ? '-' : '') + moneyText(Math.abs(room)) + '<i>원</i></b></div>'
       + '</div>';
   }

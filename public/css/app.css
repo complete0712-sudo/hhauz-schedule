@@ -4850,6 +4850,19 @@
   .wc-top{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--ink)}
   .wc-tr{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(122,94,66,.12);color:var(--bronze-d)}
   .wc-sub{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+  /* --- v38.96 손익 목표 이윤 % 직접 수정 + 사업 전체 손익 기간 필터 & 현장 체크 --- */
+  .ft-pct-lbl{display:inline-flex;align-items:center;gap:4px}
+  .ft-pct-in{width:46px;height:24px;padding:0 4px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px;font-weight:700;text-align:center;color:var(--ink)}
+  .cp-period-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+  .cp-yr{display:inline-flex;align-items:center;gap:4px;background:#FAF8F4;border:1px solid var(--line);border-radius:999px;padding:2px 6px;font-size:12px;font-weight:700}
+  .cp-yr-btn{border:0;background:transparent;font-size:15px;line-height:1;padding:2px 5px;cursor:pointer;color:var(--ink-2)}
+  .cp-pchips{display:flex;gap:4px;flex-wrap:wrap}
+  .bizrow2-wrap{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+  .bizrow2-wrap:last-child{border-bottom:0}
+  .bizrow2-wrap.unchecked{opacity:.48}
+  .bizrow2-wrap .bizrow2{flex:1;min-width:0;border-bottom:0}
+  .bz-chk-lbl{display:flex;align-items:center;justify-content:center;padding:8px 0 8px 4px;cursor:pointer}
+  .bz-chk{width:17px;height:17px;accent-color:var(--bronze);cursor:pointer}
 
 
 

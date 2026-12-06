@@ -629,11 +629,12 @@
   function closeModalForNav(ovId){
     var ov = document.getElementById(ovId);
     if (!ov || ov.hidden) return;
+    var wasInStack = modalIndex(ov) >= 0;
     ov.__hhauzSoft = true;
     ov.hidden = true;
     if (typeof modalRemove === 'function') modalRemove(ov);
     if (typeof modalReset === 'function') modalReset(ov);
-    histReplacePending = true;
+    if (wasInStack) histReplacePending = true;
   }
   var modalStack = [];
   var modalSwipe = null;
@@ -847,6 +848,19 @@
       for (var i = 0; i < roots.length; i++){
         mo.observe(roots[i], { attributes: true, attributeFilter: ['hidden'] });
       }
+      var bodyMo = new MutationObserver(function(recs){
+        for (var r = 0; r < recs.length; r++){
+          var added = recs[r].addedNodes || [];
+          for (var a = 0; a < added.length; a++){
+            var nd = added[a];
+            if (nd && nd.nodeType === 1 && nd.matches && nd.matches(MODAL_SEL)){
+              mo.observe(nd, { attributes: true, attributeFilter: ['hidden'] });
+              if (!nd.hidden && modalIndex(nd) < 0) modalPush(nd);
+            }
+          }
+        }
+      });
+      bodyMo.observe(document.body, { childList: true });
     }
     document.addEventListener('touchstart', modalSwipeStart, { passive: true });
     document.addEventListener('touchmove', modalSwipeMove, { passive: false });
@@ -3019,6 +3033,7 @@
     state.pv = { mode: mode, months: months, zoom: 1, fit: true, portrait: (mode === 'sch' || mode === 'flow') };
     var ov = document.getElementById('pvOverlay');
     if (!ov) return;
+    histReplacePending = false;
     ov.hidden = false;
     document.body.classList.add('modal-open');
     pvRender();

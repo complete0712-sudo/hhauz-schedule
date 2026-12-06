@@ -160,32 +160,112 @@
 
   /* ===== 사업 전체 손익 (회사 관리) =====
      모든 현장 합산 매출·지출·순수익 + 미수금 + 현장별 비교. `손익정산` 탭은 현장별만 본다. */
+  function companyPeriodRange(year, period){
+    var y = Number(year) || new Date().getFullYear();
+    if (period === 'year') return { start: y + '-01-01', end: y + '-12-31' };
+    if (period === 'q1') return { start: y + '-01-01', end: y + '-03-31' };
+    if (period === 'q2') return { start: y + '-04-01', end: y + '-06-30' };
+    if (period === 'q3') return { start: y + '-07-01', end: y + '-09-30' };
+    if (period === 'q4') return { start: y + '-10-01', end: y + '-12-31' };
+    return null;
+  }
+  function siteMatchesPeriod(site, range){
+    if (!range) return true;
+    var s = String(site.start || '').slice(0, 10);
+    var e = String(site.end || '').slice(0, 10) || s;
+    if (s && e) return !(e < range.start || s > range.end);
+    var exps = expensesOf(site);
+    for (var i = 0; i < exps.length; i++){
+      var d = String(exps[i].date || '').slice(0, 10);
+      if (d && d >= range.start && d <= range.end) return true;
+    }
+    var cr = String(site.createdAt || '').slice(0, 10);
+    if (cr && cr >= range.start && cr <= range.end) return true;
+    return false;
+  }
   function renderCompanyView(view){
     if (!state.canEdit || PARTNER_MODE || CLIENT_MODE){
       view.innerHTML = '<div class="empty"><h2>관리자만 볼 수 있어요</h2></div>';
       return;
     }
-    var t = financeTotals();
-    var u = unpaidTotals();
-    var rows = state.sites.map(function(s){
+    var curYear = state.companyYear || new Date().getFullYear();
+    var curPeriod = state.companyPeriod || 'all';
+    state.companyYear = curYear;
+    state.companyPeriod = curPeriod;
+    if (!state.companyUnchecked) state.companyUnchecked = {};
+
+    var range = companyPeriodRange(curYear, curPeriod);
+    var periodSites = state.sites.filter(function(s){ return siteMatchesPeriod(s, range); });
+    var checkedSites = periodSites.filter(function(s){ return !state.companyUnchecked[s.id]; });
+
+    /* 체크된 현장들만 합산 */
+    var t = {
+      revenue: 0, baseRevenue: 0, changeTotal: 0, changeCount: 0,
+      changePendingTotal: 0, changePendingCount: 0,
+      spend: 0, vat: 0, withholdingTax: 0, netPaid: 0, count: 0, profit: 0, margin: 0
+    };
+    var u = { due: 0, paid: 0, dueSites: 0 };
+    var rows = periodSites.map(function(s){
       var f = financeOf(s), un = unpaidOf(s);
-      return { site: s, f: f, u: un };
+      var checked = !state.companyUnchecked[s.id];
+      if (checked){
+        t.revenue += f.revenue;
+        t.baseRevenue += f.baseRevenue;
+        t.changeTotal += f.changeTotal;
+        t.changeCount += f.changeCount;
+        t.changePendingTotal += f.changePendingTotal;
+        t.changePendingCount += f.changePendingCount;
+        t.spend += f.spend;
+        t.vat += f.vat;
+        t.withholdingTax += f.withholdingTax;
+        t.netPaid += f.netPaid;
+        t.count += f.expenses.length;
+        u.due += un.due;
+        u.paid += un.paid;
+        if (un.due > 0) u.dueSites++;
+      }
+      return { site: s, f: f, u: un, checked: checked };
     }).sort(function(a, b){ return b.f.profit - a.f.profit; });
+    t.profit = t.revenue - t.spend;
+    t.margin = t.revenue > 0 ? Math.round((t.profit / t.revenue) * 1000) / 10 : 0;
+
+    var pDefs = [
+      ['all', '전체'], ['year', curYear + '년'], ['q1', '1분기'], ['q2', '2분기'], ['q3', '3분기'], ['q4', '4분기']
+    ];
+    var periodBar = '<div class="cp-period-bar">'
+      + '<div class="cp-yr">'
+      +   '<button type="button" class="cp-yr-btn" data-act="company-year" data-dir="-1" aria-label="이전 연도">‹</button>'
+      +   '<span>' + curYear + '년</span>'
+      +   '<button type="button" class="cp-yr-btn" data-act="company-year" data-dir="1" aria-label="다음 연도">›</button>'
+      + '</div>'
+      + '<div class="cp-pchips">'
+      + pDefs.map(function(d){
+          return '<button type="button" class="ed-chip' + (curPeriod === d[0] ? ' on' : '') + '" data-act="company-period" data-period="' + d[0] + '">' + d[1] + '</button>';
+        }).join('')
+      + '</div></div>';
+
+    var allChecked = periodSites.length > 0 && checkedSites.length === periodSites.length;
     var listHTML = rows.length
       ? rows.map(function(r){
-          return '<button type="button" class="bizrow2" data-act="open-site" data-id="' + esc(r.site.id) + '">'
-            + '<span class="bz-n">' + esc(r.site.name) + '</span>'
-            + '<span class="bz-m">매출 ' + moneyText(r.f.revenue) + ' · 지출 ' + moneyText(r.f.spend)
-            +   (r.u.due ? ' · 미수 ' + moneyText(r.u.due) : '') + '</span>'
-            + '<span class="bz-v ' + (r.f.profit >= 0 ? 'profit' : 'loss') + '">' + (r.f.profit >= 0 ? '+' : '-') + moneyText(Math.abs(r.f.profit)) + '원</span>'
-            + '<span class="bz-p">' + pctText(r.f.margin) + '</span>'
-            + '</button>';
+          return '<div class="bizrow2-wrap' + (r.checked ? '' : ' unchecked') + '">'
+            + '<label class="bz-chk-lbl" aria-label="' + esc(r.site.name) + ' 합산 포함">'
+            +   '<input type="checkbox" class="bz-chk" data-act="company-site-toggle" data-id="' + esc(r.site.id) + '"' + (r.checked ? ' checked' : '') + '>'
+            + '</label>'
+            + '<button type="button" class="bizrow2" data-act="open-site" data-id="' + esc(r.site.id) + '">'
+            +   '<span class="bz-n">' + esc(r.site.name) + '</span>'
+            +   '<span class="bz-m">매출 ' + moneyText(r.f.revenue) + ' · 지출 ' + moneyText(r.f.spend)
+            +     (r.u.due ? ' · 미수 ' + moneyText(r.u.due) : '') + '</span>'
+            +   '<span class="bz-v ' + (r.f.profit >= 0 ? 'profit' : 'loss') + '">' + (r.f.profit >= 0 ? '+' : '-') + moneyText(Math.abs(r.f.profit)) + '원</span>'
+            +   '<span class="bz-p">' + pctText(r.f.margin) + '</span>'
+            + '</button></div>';
         }).join('')
-      : '<p class="fin-empty">아직 등록된 현장이 없어요.</p>';
+      : '<p class="fin-empty">선택한 기간에 해당하는 현장이 없어요.</p>';
 
+    var cpPct = getMarginPct('company');
     var html = '<section class="fincard">'
-      +   '<div class="fin-head"><b>모든 현장 합산</b><span class="tag">관리자 전용</span>'
-      +     '<span class="ac-status">' + state.sites.length + '개 현장 · 지출 ' + t.count + '건</span></div>'
+      +   '<div class="fin-head"><b>사업 전체 손익</b><span class="tag">관리자 전용</span>'
+      +     '<span class="ac-status">선택 ' + checkedSites.length + '/' + periodSites.length + '개 현장 · 지출 ' + t.count + '건</span></div>'
+      +   periodBar
       +   '<div class="fin-grid">'
       +     fstatHTML('rev', '총 매출', moneyText(t.revenue) + '<i>원</i>')
       +     fstatHTML('', '총 지출 (세전)', moneyText(t.spend) + '<i>원</i>')
@@ -201,10 +281,11 @@
       +     (t.changePendingCount ? ' · 서명 대기 <b>' + t.changePendingCount + '건 ' + moneyText(t.changePendingTotal) + '원</b>은 예상에만 반영' : '')
       +     '<br>지출은 세전 <b>' + moneyText(t.spend) + '원</b> 기준 — 부가세 매입 <b>' + moneyText(t.vat) + '원</b> · '
       +     '원천세 <b>' + moneyText(t.withholdingTax) + '원</b> · 부가세 포함 실지출 <b>' + moneyText(t.netPaid) + '원</b></p>'
-      +   targetHTML(t.revenue, t.spend)
+      +   targetHTML(t.revenue, t.spend, cpPct, 'company')
       + '</section>'
-      + '<section class="fincard"><div class="fin-head"><b>현장별 비교</b>'
-      +   '<span class="ac-note">누르면 그 현장 손익정산으로</span></div>'
+      + '<section class="fincard"><div class="fin-head"><b>현장별 비교 (체크 시 합산 반영)</b>'
+      +   (periodSites.length ? '<button type="button" class="btn ghost sm" data-act="company-toggle-all" style="margin-left:auto">' + (allChecked ? '전체 해제' : '전체 선택') + '</button>' : '')
+      +   '</div>'
       +   '<div class="bizlist">' + listHTML + '</div>'
       + '</section>';
     paintView(view, html);
@@ -886,7 +967,7 @@
         +   fstatHTML(fin.profit >= 0 ? 'profit' : 'loss', '순이익', moneyText(fin.profit) + '<i>원</i>')
         +   fstatHTML(fin.margin >= 0 ? 'profit' : 'loss', '마진율', pctText(fin.margin), '매출 ' + moneyText(fin.revenue) + '원 기준')
         + '</div>'
-        + targetHTML(fin.revenue, fin.spend)
+        + targetHTML(fin.revenue, fin.spend, getMarginPct('site', site.id), 'site', site.id)
         + '</section>';
 
       html += '<section class="fincard">'

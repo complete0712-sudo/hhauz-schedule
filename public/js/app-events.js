@@ -2401,6 +2401,29 @@
       case 'pick-contact-supplier':
         applySupplierContact(el);
         break;
+      case 'company-period':
+        state.companyPeriod = el.getAttribute('data-period') || 'all';
+        render();
+        break;
+      case 'company-year':
+        state.companyYear = (state.companyYear || new Date().getFullYear()) + Number(el.getAttribute('data-dir') || 0);
+        if (state.companyPeriod === 'all') state.companyPeriod = 'year';
+        render();
+        break;
+      case 'company-toggle-all': {
+        var curYear = state.companyYear || new Date().getFullYear();
+        var curPeriod = state.companyPeriod || 'all';
+        var range = typeof companyPeriodRange === 'function' ? companyPeriodRange(curYear, curPeriod) : null;
+        var pSites = state.sites.filter(function(s){ return typeof siteMatchesPeriod === 'function' ? siteMatchesPeriod(s, range) : true; });
+        if (!state.companyUnchecked) state.companyUnchecked = {};
+        var allOn = pSites.length > 0 && pSites.every(function(s){ return !state.companyUnchecked[s.id]; });
+        for (var ci = 0; ci < pSites.length; ci++){
+          if (allOn) state.companyUnchecked[pSites[ci].id] = 1;
+          else delete state.companyUnchecked[pSites[ci].id];
+        }
+        render();
+        break;
+      }
       case 'tabbar-print-open':
         if (typeof openTabPrintPrompt === 'function') openTabPrintPrompt();
         break;
