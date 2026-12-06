@@ -4667,7 +4667,20 @@
         var contacts = asNotifyContacts(site, na.process);
         var notifyBody = '';
         if (step === 'ask'){
-          notifyBody = '<p class="as-notify-q">해당 현장의 작업자에게<br>문자를 발송할까요?</p>'
+          var askText = '해당 현장의 작업자에게<br>문자를 발송할까요?';
+          if (contacts.length === 1){
+            var c0 = contacts[0];
+            var co0 = String(c0.company || '').trim();
+            var nm0 = String(c0.name || '').trim();
+            var who0 = (co0 && nm0 && co0 !== nm0) ? (co0 + ' ' + nm0) : (co0 || nm0 || '담당 작업자');
+            var ph0 = c0.phone ? (' (' + esc(c0.phone) + ')') : '';
+            askText = '<b>' + esc(who0) + '</b>' + ph0 + '<br>위 담당자에게 문자를 발송할까요?';
+          } else if (contacts.length > 1){
+            askText = '등록된 담당자 ' + contacts.length + '명이 있어요.<br>문자를 발송할까요?';
+          } else {
+            askText = '해당 공종에 등록된 작업자가 없어요.<br>번호를 직접 입력해 발송할까요?';
+          }
+          notifyBody = '<p class="as-notify-q">' + askText + '</p>'
             + '<div class="as-notify-yn">'
             +   '<button type="button" class="btn primary" data-act="as-notify-yes" data-id="' + esc(na.id) + '">예</button>'
             +   '<button type="button" class="btn ghost" data-act="as-notify-no" data-id="' + esc(na.id) + '">아니오</button>'

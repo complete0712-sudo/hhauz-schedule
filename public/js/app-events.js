@@ -3159,7 +3159,7 @@
         var ns = currentSite();
         var na2 = ns && typeof asOf === 'function' ? asOf(ns).filter(function(x){ return x.id === id; })[0] : null;
         var contacts2 = (na2 && typeof asNotifyContacts === 'function') ? asNotifyContacts(ns, na2.process) : [];
-        if (contacts2.length === 1 && contacts2[0].fromSite && contacts2[0].phone){
+        if (contacts2.length === 1 && contacts2[0].phone){
           var digits3 = String(contacts2[0].phone).replace(/[^0-9]/g, '');
           var body3 = typeof asSmsBody === 'function' ? asSmsBody(ns, na2, contacts2[0]) : '';
           var href3 = smsHref([digits3], body3);
