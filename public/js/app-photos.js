@@ -718,10 +718,10 @@
         { label: '거래처 · 담당자', icon: 'users', act: 'tab', tab: 'contacts' }
       ] },
       { title: '계약 · 정산', items: [
-        { label: '계약서', icon: 'contract', act: 'subtab', sub: 'contract', site: true },
-        { label: '추가견적', icon: 'fileplus', act: 'subtab', sub: 'changes', badge: badges.chgWait, site: true },
-        { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true },
-        { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance' }
+        { label: '계약서', icon: 'contract', act: 'subtab', sub: 'contract', site: true, pickSite: true },
+        { label: '추가견적', icon: 'fileplus', act: 'subtab', sub: 'changes', badge: badges.chgWait, site: true, pickSite: true },
+        { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true, pickSite: true },
+        { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance', pickSite: true }
       ] },
       { title: '회사 관리', items: [
         { label: '사업 전체 손익', icon: 'chart', act: 'tab', tab: 'company' },
