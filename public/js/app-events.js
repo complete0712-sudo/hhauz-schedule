@@ -3953,6 +3953,12 @@
       else if (act === 'tag-status') setTagStatus(t.getAttribute('data-tag'), t.value);
       else if (act === 'agenda-site'){ state.calSite = t.value || 'all'; renderView(); }
       else if (act === 'as-process'){ setAsProcess(t.getAttribute('data-id'), t.value); }
+      else if (act === 'as-form-process'){
+        var box = document.getElementById('asProcHint');
+        if (box && typeof asProcessHintHTML === 'function'){
+          box.innerHTML = asProcessHintHTML(currentSite(), t.value);
+        }
+      }
     });
 
     /* 전체 백업(ZIP) 복구 파일 선택 */

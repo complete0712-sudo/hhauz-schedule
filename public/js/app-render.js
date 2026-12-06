@@ -4126,7 +4126,7 @@
   }
 
   /* 공정 선택지 — 현재 현장에 투입된 공정만 공정 일정(start/end) 순으로 반환 (등록 공정이 없을 때만 기본 목록) */
-  function asProcessOptions(site){
+  function asProcessEntries(site){
     var seen = {}, out = [];
     var tasks = (site ? loadTasks(site.id) : []).slice();
     tasks.sort(function(a, b){
@@ -4136,17 +4136,54 @@
       return 0;
     });
     for (var j = 0; j < tasks.length; j++){
-      var nm = String((tasks[j] && tasks[j].name) || '').trim();
+      var tk = tasks[j];
+      var nm = String((tk && tk.name) || '').trim();
       if (!nm || seen[nm]) continue;
-      seen[nm] = 1; out.push(nm);
+      seen[nm] = 1;
+      var meta = [];
+      if (tk.start) meta.push(fmtShort(tk.start));
+      if (tk.workerName) meta.push(String(tk.workerName).trim());
+      out.push({
+        name: nm,
+        label: meta.length ? (nm + ' (' + meta.join(' · ') + ')') : nm,
+        start: tk.start || '',
+        end: tk.end || '',
+        workerName: String(tk.workerName || '').trim(),
+        workerPhone: String(tk.workerPhone || '').trim(),
+        fromSite: true
+      });
     }
     if (!out.length){
       for (var i = 0; i < AS_PROCESS_DEFAULT.length; i++){
         var dnm = String(AS_PROCESS_DEFAULT[i] || '').trim();
-        if (dnm && !seen[dnm]){ seen[dnm] = 1; out.push(dnm); }
+        if (dnm && !seen[dnm]){
+          seen[dnm] = 1;
+          out.push({ name: dnm, label: dnm, start: '', end: '', workerName: '', workerPhone: '', fromSite: false });
+        }
       }
     }
     return out;
+  }
+
+  function asProcessOptions(site){
+    return asProcessEntries(site).map(function(it){ return it.name; });
+  }
+
+  function asProcessHintHTML(site, procName){
+    var p = String(procName || '').trim();
+    if (!p) return '';
+    var entries = asProcessEntries(site);
+    var hit = null;
+    for (var i = 0; i < entries.length; i++){
+      if (entries[i].name === p || normProcName(entries[i].name) === normProcName(p)){ hit = entries[i]; break; }
+    }
+    if (!hit || !hit.fromSite) return '';
+    var parts = [];
+    if (hit.start) parts.push('일정 ' + fmtShort(hit.start) + (hit.end && hit.end !== hit.start ? '~' + fmtShort(hit.end) : ''));
+    if (hit.workerName) parts.push('담당 ' + hit.workerName + (hit.workerPhone ? ' ' + hit.workerPhone : ''));
+    else parts.push('공정표 작업자 미배정');
+    return '<div class="as-proc-hint" style="margin-top:5px;padding:6px 10px;border-radius:9px;background:#F3EDE2;color:#5D4730;font-size:11.5px;font-weight:750">'
+      + '현장 공정 인식 · ' + esc(parts.join(' · ')) + '</div>';
   }
 
   function asWantText(a){
@@ -4297,8 +4334,9 @@
     var submitLabel = adminForm ? '하자 등록하기' : 'AS 접수하기';
     var d = asDraftFor(site);
     var val = function(name){ return esc(asFieldValue(site, name)); };
-    var procOpts = asProcessOptions(site).map(function(n){
-      return '<option value="' + esc(n) + '"' + asSelected(asFieldValue(site, 'process'), n) + '>' + esc(n) + '</option>';
+    var curProc = asFieldValue(site, 'process');
+    var procOpts = asProcessEntries(site).map(function(it){
+      return '<option value="' + esc(it.name) + '"' + asSelected(curProc, it.name) + '>' + esc(it.label) + '</option>';
     }).join('');
     return '<form class="as-form" data-form="as" data-site-id="' + esc(site.id) + '" novalidate>'
       + '<div class="field" style="gap:6px"><span>사진 <em>선택 · 최대 5장</em></span>'
@@ -4308,7 +4346,8 @@
       + '<label class="field"><span>위치 <em>필수</em></span>'
       +   '<input name="location" maxlength="80" autocomplete="off" value="' + val('location') + '" placeholder="예: 안방 / 거실 베란다 / 주방 싱크대"></label>'
       + '<label class="field"><span>공종 <em>어느 공종의 하자인지 선택</em></span>'
-      +   '<select name="process"><option value=""' + asSelected(asFieldValue(site, 'process'), '') + '>공종 선택</option>' + procOpts + '</select></label>'
+      +   '<select name="process" data-act="as-form-process"><option value=""' + asSelected(curProc, '') + '>공종 선택</option>' + procOpts + '</select>'
+      +   '<div id="asProcHint">' + asProcessHintHTML(site, curProc) + '</div></label>'
       + '<label class="field"><span>세부내용 <em>필수</em></span>'
       +   '<textarea name="symptom" rows="3" maxlength="1000" placeholder="예: 도어가 덜컥거리고 경첩이 헐거워졌어요">' + val('symptom') + '</textarea></label>'
       + '<label class="field"><span>고객 입주 여부</span>'
