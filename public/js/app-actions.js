@@ -1408,12 +1408,15 @@
     tasks.push(task);
     state.filter = 'all';
     persistFilter();
+    state.editingTask = task.id;
     var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks }, null);
     if (!body) return;
-    toast('`' + nm + '` 공정을 추가했어요 · ' + fmtShort(base), {
-      label: '되돌리기',
-      fn: function(){ deleteTask(task.id); }
-    });
+    state.editingTask = task.id;
+    render();
+    setTimeout(function(){
+      var ed = document.querySelector('.editor[data-id="' + task.id + '"]');
+      if (ed && ed.scrollIntoView) ed.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 40);
   }
 
   /* ================= 공정 순서 — 350ms 꾹 누른 뒤 드래그 ================= */

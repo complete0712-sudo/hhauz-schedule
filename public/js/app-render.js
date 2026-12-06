@@ -2000,16 +2000,19 @@
     for (var i = 0; i < TASK_NAME_PRESETS.length; i++) push(TASK_NAME_PRESETS[i]);
     return out.slice(0, 14);
   }
-  /* v38.13 — 공정명을 누르면 그 이름으로 바로 하나 추가된다(날짜는 마지막 공정 다음 날·오늘). */
+  /* v38.78 — 기본 주거 인테리어 공정 시공 순서대로 나열 · 누르면 해당 공정명으로 공정 수정 창이 열린다. */
+  var QUICK_ADD_ORDER = [
+    '철거', '설비', '창호(샷시)', '목공', '전기·조명',
+    '욕실방수·타일', '타일', '도장·탄성', '필름', '도배',
+    '마루·장판', '가구(싱크·붙박이)', '중문', '입주청소'
+  ];
   function taskQuickAddHTML(){
     if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return '';
     var site = currentSite();
     if (!site) return '';
-    var names = taskNameDirectory().slice(0, 8);
-    if (!names.length) return '';
     return '<div class="quickadd">'
-      + '<span class="quickadd-t">빠른 추가</span>'
-      + '<div class="ed-chips">' + names.map(function(n){
+      + '<span class="quickadd-t">빠른 추가 (시공 순서)</span>'
+      + '<div class="ed-chips">' + QUICK_ADD_ORDER.map(function(n){
           return '<button type="button" class="ed-chip" data-act="task-quick-add" data-name="' + esc(n) + '">' + esc(n) + '</button>';
         }).join('') + '</div>'
       + '</div>';
