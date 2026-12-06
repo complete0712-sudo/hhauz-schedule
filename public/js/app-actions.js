@@ -1810,6 +1810,61 @@
     return !el || el.hidden;
   }
 
+  var SITE_WIZ_TITLES = [
+    '',
+    '어느 현장인가요?',
+    '어디에 있나요?',
+    '언제 공사하나요?',
+    '출입 비번과 담당자를 알려주세요'
+  ];
+  function setSiteWizStep(step){
+    var form = document.getElementById('siteForm');
+    if (!form) return;
+    var bar = document.getElementById('siteWizBar');
+    var prevBtn = document.getElementById('sitePrevBtn');
+    var cancelBtn = document.getElementById('siteCancelBtn');
+    var nextBtn = document.getElementById('siteNextBtn');
+    var subBtn = document.getElementById('siteSubmit');
+    var errEl = document.getElementById('siteErr');
+    if (errEl){ errEl.hidden = true; errEl.textContent = ''; }
+    if (!step){
+      form.classList.remove('wiz-mode');
+      form.removeAttribute('data-wiz-step');
+      if (bar) bar.hidden = true;
+      var all = form.querySelectorAll('.sg-sec');
+      for (var i = 0; i < all.length; i++) all[i].hidden = false;
+      if (prevBtn) prevBtn.hidden = true;
+      if (cancelBtn) cancelBtn.hidden = false;
+      if (nextBtn) nextBtn.hidden = true;
+      if (subBtn) subBtn.hidden = false;
+      return;
+    }
+    var s = Math.max(1, Math.min(4, Number(step) || 1));
+    form.classList.add('wiz-mode');
+    form.setAttribute('data-wiz-step', String(s));
+    if (bar){
+      bar.hidden = false;
+      var bEl = document.getElementById('swbBadge');
+      var tEl = document.getElementById('swbTitle');
+      var fEl = document.getElementById('swbFill');
+      if (bEl) bEl.textContent = s + ' / 4';
+      if (tEl) tEl.textContent = SITE_WIZ_TITLES[s] || '';
+      if (fEl) fEl.style.width = (s * 25) + '%';
+    }
+    var secs = form.querySelectorAll('.sg-sec');
+    for (var j = 0; j < secs.length; j++){
+      secs[j].hidden = Number(secs[j].getAttribute('data-step')) !== s;
+    }
+    if (prevBtn) prevBtn.hidden = (s === 1);
+    if (cancelBtn) cancelBtn.hidden = (s !== 1);
+    if (nextBtn) nextBtn.hidden = (s === 4);
+    if (subBtn) subBtn.hidden = (s !== 4);
+    setTimeout(function(){
+      var curSec = form.querySelector('.sg-sec[data-step="' + s + '"]');
+      var inp = curSec && curSec.querySelector('input:not([type="hidden"])');
+      if (inp && s === 1) inp.focus();
+    }, 60);
+  }
   function openSiteModal(site){
     if (!state.canEdit){
       toast('먼저 관리자 로그인을 해 주세요', 'err');
@@ -1855,6 +1910,7 @@
       if (form.elements.managerPhone) form.elements.managerPhone.value = '';
     }
     /* v37 — 공유 링크 재발급은 이미 있는 현장에서만(새 현장은 저장할 때 키가 생긴다). */
+    setSiteWizStep(site ? 0 : 1);
     var linkRow = document.getElementById('linkMgrRow');
     if (linkRow){
       linkRow.hidden = !site;

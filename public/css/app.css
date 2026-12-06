@@ -4879,6 +4879,19 @@
   .site-sheet .field input{height:31px;font-size:11.5px;padding:0 7px}
   .site-sheet .addrbtn{height:31px;padding:0 8px;font-size:11px}
   .site-sheet .sheet-actions{margin-top:6px}
+  /* --- v38.99 현장등록 회원가입식 1~4단계 위저드 --- */
+  .site-wiz-bar{margin:2px 0 12px}
+  .swb-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .swb-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--bronze);color:#fff;font-size:11px;font-weight:700}
+  .swb-q{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+  .swb-track{height:4px;border-radius:999px;background:#EFECE6;overflow:hidden}
+  .swb-fill{height:100%;background:var(--bronze);border-radius:999px;transition:width .25s ease}
+  #siteForm.wiz-mode .sg-sec{padding:12px 11px;margin-bottom:10px;border-radius:12px}
+  #siteForm.wiz-mode .sg-step{display:none}
+  #siteForm.wiz-mode .field>span{font-size:12px;margin-bottom:5px}
+  #siteForm.wiz-mode .field input{height:40px;font-size:13.5px;padding:0 10px}
+  #siteForm.wiz-mode .addrbtn{height:40px;padding:0 12px;font-size:12.5px}
+  #siteForm.wiz-mode .two,#siteForm.wiz-mode .three{grid-template-columns:1fr;gap:10px}
 
 
 

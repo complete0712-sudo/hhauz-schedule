@@ -2711,6 +2711,24 @@
       case 'login': openLogin(); break;
       case 'logout': logout(); break;
       case 'new-site': openSiteModal(null); break;
+      case 'site-wiz-prev': {
+        var f0 = document.getElementById('siteForm');
+        var cur0 = Number(f0 && f0.getAttribute('data-wiz-step') || 1);
+        if (typeof setSiteWizStep === 'function') setSiteWizStep(Math.max(1, cur0 - 1));
+        break;
+      }
+      case 'site-wiz-next': {
+        var f1 = document.getElementById('siteForm');
+        var cur1 = Number(f1 && f1.getAttribute('data-wiz-step') || 1);
+        if (cur1 === 1 && f1 && !String(f1.elements.name.value || '').trim()){
+          var se = document.getElementById('siteErr');
+          if (se){ se.textContent = '아파트 · 건물명을 먼저 입력해 주세요.'; se.hidden = false; }
+          f1.elements.name.focus();
+          break;
+        }
+        if (typeof setSiteWizStep === 'function') setSiteWizStep(Math.min(4, cur1 + 1));
+        break;
+      }
       case 'submit-site': submitSite(document.getElementById('siteForm')); break;
       case 'hm-open-site':
         /* v38.49 — 홈의 프로젝트 카드/현장 칩: 그 현장을 골라 공정표 첫 화면으로 바로 들어간다. */
