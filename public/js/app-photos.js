@@ -1871,11 +1871,8 @@
        v38.14 — 지연된 공정에는 `오늘부터 다시 잡기`를 함께 둔다(기간은 그대로, 날짜만 오늘로). */
     var rows = [
       { act: 'edit', icon: 'edit', label: '공정수정', sub: '공정명 · 날짜 · 담당 · 메모' },
-      { act: 'task-copy', icon: 'copy', label: '복사해서 아래에 추가', sub: '날짜·담당·메모 그대로' },
       { act: 'partner', icon: 'worker', label: '시공담당자정보', sub: [t.workerName, t.workerTitle, t.workerPhone].filter(Boolean).join(' ') || '업체 · 담당자 · 작업지시서' },
       { act: 'photos', icon: 'photo', label: '마감사진 관리', sub: pcount ? pcount + '장' : '아직 없음' },
-      { act: 'move-up', icon: 'up', label: '위로 이동', sub: info.idx > 0 ? '바로 위 공정과 자리를 바꿔요' : '이미 맨 위예요', disabled: info.idx <= 0 },
-      { act: 'move-down', icon: 'down', label: '아래로 이동', sub: info.idx < total - 1 ? '바로 아래 공정과 자리를 바꿔요' : '이미 맨 아래예요', disabled: info.idx >= total - 1 },
       { act: 'task-insert', icon: 'plus', label: '아래에 공정 추가', sub: '이 공정 바로 뒤에' },
       { act: 'task-menu-del', icon: 'trash', label: askDel ? '정말 삭제할까요?' : '공정 삭제', sub: askDel ? '한 번 더 누르면 지워집니다' : '되돌릴 수 없어요', danger: true }
     ];
