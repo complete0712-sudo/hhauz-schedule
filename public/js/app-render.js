@@ -248,6 +248,7 @@
     pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>',
     print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>',
     bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></svg>',
+    bellOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/><line x1="3" y1="3" x2="21" y2="21" stroke-width="2"/></svg>',
     spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
     logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>',
     sitecard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><path d="M16 10h2M16 14h2"/></svg>',
@@ -900,9 +901,10 @@
     /* v38.49 — 홈 상단은 시안처럼 `HHAUZ` + 알림 벨. 벨은 지금 기기의 푸시 알람을 켜고 끈다. */
     var homeAdmin = !!state.canEdit && !PARTNER_MODE && !CLIENT_MODE && state.tab === 'home' && !!state.loaded;
     if (homeAdmin){
-      html = '<button type="button" class="icon-btn hm-bell' + (pushUI.state === 'on' ? ' on' : '') + '"'
-        + ' data-act="push-toggle" aria-pressed="' + (pushUI.state === 'on' ? 'true' : 'false') + '"'
-        + ' aria-label="알림" title="' + (pushUI.state === 'on' ? '알림 켜짐' : '알림 켜기') + '">' + UI_ICON.bell + '</button>' + html;
+      var bellOn = pushUI.state === 'on';
+      html = '<button type="button" class="icon-btn hm-bell' + (bellOn ? ' on' : '') + '"'
+        + ' data-act="push-toggle" aria-pressed="' + (bellOn ? 'true' : 'false') + '"'
+        + ' aria-label="알림" title="' + (bellOn ? '알림 켜짐' : '알림 꺼짐 (눌러서 켜기)') + '">' + (bellOn ? UI_ICON.bell : UI_ICON.bellOff) + '</button>' + html;
     }
     if (top) top.innerHTML = html;
     if (side) side.innerHTML = html;

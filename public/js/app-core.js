@@ -4842,8 +4842,8 @@
     if (role !== 'admin' && !state.currentId) return '';
     var on = pushUI.state === 'on';
     var label = role === 'admin'
-      ? (on ? '🔔 알람켜짐' : '🔔 알람꺼짐')
-      : (on ? '🔔 진행 알림 받는 중' : '🔔 진행 알림 받기');
+      ? (on ? '🔔 알람켜짐' : '🔕 알람꺼짐')
+      : (on ? '🔔 진행 알림 받는 중' : '🔕 알림 꺼짐 (눌러서 켜기)');
     var html = '<button type="button" class="pill pushpill' + (on ? ' on' : '') + '" data-act="push-toggle"'
       + ' aria-pressed="' + (on ? 'true' : 'false') + '"'
       + (pushUI.busy ? ' disabled' : '')
