@@ -704,7 +704,6 @@
     window.__hhauzCompanyGroups = {
       vendors: { title: '거래처 관리', items: [
         { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true },
-        { label: '하자접수', icon: 'tool', act: 'subtab', sub: 'as', badge: badges.asOpen, site: true },
         { label: 'AS', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'as', badge: badges.asOpen },
         { label: '거래처 · 담당자', icon: 'users', act: 'tab', tab: 'contacts' }
       ] },
@@ -726,7 +725,8 @@
       { title: '공정 · 현장', items: [
         { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks', pickSite: true },
         { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true, pickSite: true },
-        { label: '현장선택/정보', icon: 'sitecard', act: 'edit-site', pickSite: true }
+        { label: '현장선택/정보', icon: 'sitecard', act: 'edit-site', pickSite: true },
+        { label: '하자접수', icon: 'tool', act: 'subtab', sub: 'as', badge: badges.asOpen, site: true, pickSite: true }
       ] },
       { title: '고객 관리', items: [
         { label: '고객발송', icon: 'send', act: 'share-site', site: true, pickSite: true },
