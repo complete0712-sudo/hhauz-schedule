@@ -4525,25 +4525,16 @@
       + cardSmsHtml
       + '<div class="as-tools"><div class="as-status" role="group" aria-label="AS 진행 상태">' + seg + '</div>'
       +   '<span class="as-tip">접수됨은 시공자 화면에 숨김 · 시공자 전달부터 노출</span>'
-      +   '<button type="button" class="as-more-btn' + (moreOpen ? ' on' : '') + '" data-act="as-more" data-id="' + esc(a.id) + '"'
-      +     ' aria-label="AS 관리 메뉴" aria-expanded="' + (moreOpen ? 'true' : 'false') + '">'
-      +     '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button>'
       + '</div>'
-      + '<div class="as-more"' + (moreOpen ? '' : ' hidden') + '>'
-      +   '<div class="as-acts-row">'
-      +     '<button type="button" class="btn ghost sm" data-act="as-edit" data-id="' + esc(a.id) + '">공정 · 내용 수정</button>'
-      +     (confirming
+      + (a.donePhotos && a.donePhotos.length ? '<div class="as-done-wrap" style="margin-top:6px"><div class="as-done-lbl">처리 완료 사진 · ' + a.donePhotos.length + '장' + (a.doneAt ? ' <span class="as-done-at">' + esc(fmtStamp(a.doneAt)) + '</span>' : '') + '</div>' + asPhotosHTML(a.donePhotos, '완료 사진') + '</div>' : '')
+      + '<div class="as-acts-row" style="margin-top:8px">'
+      +   (a.donePhotos && a.donePhotos.length >= 5 ? '' : '<button type="button" class="btn sm" data-act="as-done-add" data-id="' + esc(a.id) + '">+ 완료 사진 첨부</button>')
+      +   (confirming
             ? '<span class="docconfirm" style="margin-left:auto"><button type="button" class="btn danger sm" data-act="as-del-confirm" data-id="' + esc(a.id) + '">삭제</button>'
               + '<button type="button" class="btn ghost sm" data-act="as-del-cancel">취소</button></span>'
             : '<button type="button" class="btn ghost sm danger-ink" data-act="as-del-ask" data-id="' + esc(a.id) + '" style="margin-left:auto">삭제</button>')
-      +   '</div>'
-      +   '<label class="field" style="margin-top:9px"><span>관리자 메모 <em>시공자에게 보이지 않아요</em></span>'
-      +     '<textarea class="as-memo" data-act="as-memo" data-id="' + esc(a.id) + '" rows="2" maxlength="600" placeholder="예: 12/5 오전 방문 예정">' + esc(a.memo || '') + '</textarea></label>'
-      +   '<div class="as-done-wrap"><div class="as-done-lbl">처리 완료 사진' + (a.donePhotos && a.donePhotos.length ? ' · ' + a.donePhotos.length + '장' : '') + (a.doneAt ? ' <span class="as-done-at">' + esc(fmtStamp(a.doneAt)) + '</span>' : '') + '</div>'
-      +     (a.donePhotos && a.donePhotos.length ? asPhotosHTML(a.donePhotos, '완료 사진') : '<p class="as-prog">처리 완료 사진을 올려 두면 고객·시공자 화면에 함께 보입니다.</p>')
-      +     (a.donePhotos && a.donePhotos.length >= 5 ? '' : '<div class="chg-acts" style="margin-top:6px"><button type="button" class="btn sm" data-act="as-done-add" data-id="' + esc(a.id) + '">+ 완료 사진 첨부</button></div>')
-      +   '</div>'
-      + '</div></div>';
+      + '</div>'
+      + '</div>';
   }
 
   function asAdminHTML(site){
