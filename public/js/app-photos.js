@@ -1235,41 +1235,104 @@
       + '</div>';
   }
 
-  function compressImage(file, maxSize, quality){
+  var _heicLoader = null;
+  function ensureHeic2Any(){
+    if (window.heic2any) return Promise.resolve(window.heic2any);
+    if (_heicLoader) return _heicLoader;
+    _heicLoader = new Promise(function(resolve, reject){
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+      s.async = true;
+      s.onload = function(){
+        if (window.heic2any) resolve(window.heic2any);
+        else { _heicLoader = null; reject(new Error('heic2any load failed')); }
+      };
+      s.onerror = function(){ _heicLoader = null; reject(new Error('heic2any script error')); };
+      document.head.appendChild(s);
+    });
+    return _heicLoader;
+  }
+
+  function drawToJpegDataUrl(srcObj, w, h, maxSize, quality){
+    var max = maxSize || 1000;
+    var q = quality || 0.78;
+    if (!w || !h) throw apiError('사진 크기를 읽지 못했어요');
+    var scale = Math.min(1, max / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * scale));
+    var ch = Math.max(1, Math.round(h * scale));
+    var canvas = document.createElement('canvas');
+    canvas.width = cw;
+    canvas.height = ch;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(srcObj, 0, 0, cw, ch);
+    return canvas.toDataURL('image/jpeg', q);
+  }
+
+  function decodeViaImageUrl(srcUrl, maxSize, quality){
     return new Promise(function(resolve, reject){
-      var url = null;
-      try { url = URL.createObjectURL(file); } catch(e){ reject(apiError('사진을 읽지 못했어요')); return; }
       var img = new Image();
       img.onload = function(){
         try {
-          var max = maxSize || 1000;
-          var q = quality || 0.78;
           var w = img.naturalWidth || img.width;
           var h = img.naturalHeight || img.height;
-          if (!w || !h) { URL.revokeObjectURL(url); reject(apiError('사진 크기를 읽지 못했어요')); return; }
-          var scale = Math.min(1, max / Math.max(w, h));
-          var cw = Math.max(1, Math.round(w * scale));
-          var ch = Math.max(1, Math.round(h * scale));
-          var canvas = document.createElement('canvas');
-          canvas.width = cw;
-          canvas.height = ch;
-          var ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, cw, ch);
-          ctx.drawImage(img, 0, 0, cw, ch);
-          var out = canvas.toDataURL('image/jpeg', q);
-          URL.revokeObjectURL(url);
-          resolve(out);
+          resolve(drawToJpegDataUrl(img, w, h, maxSize, quality));
         } catch(err){
-          URL.revokeObjectURL(url);
-          reject(apiError('사진을 변환하지 못했어요'));
+          reject(err);
         }
       };
-      img.onerror = function(){
-        URL.revokeObjectURL(url);
-        reject(apiError('이 사진 형식은 브라우저에서 열 수 없어요. JPG로 저장해서 올려 주세요.'));
-      };
-      img.src = url;
+      img.onerror = function(){ reject(new Error('img decode error')); };
+      img.src = srcUrl;
+    });
+  }
+
+  function decodeFileToJpeg(file, maxSize, quality){
+    var tryBitmap = (typeof createImageBitmap === 'function')
+      ? createImageBitmap(file).then(function(bmp){
+          try {
+            var out = drawToJpegDataUrl(bmp, bmp.width, bmp.height, maxSize, quality);
+            if (bmp.close) bmp.close();
+            return out;
+          } catch(e){
+            if (bmp && bmp.close) bmp.close();
+            throw e;
+          }
+        })
+      : Promise.reject(new Error('no createImageBitmap'));
+
+    return tryBitmap.catch(function(){
+      var blobUrl = null;
+      try { blobUrl = URL.createObjectURL(file); } catch(e){}
+      if (!blobUrl) return Promise.reject(new Error('no blob url'));
+      return decodeViaImageUrl(blobUrl, maxSize, quality).finally(function(){
+        try { URL.revokeObjectURL(blobUrl); } catch(e){}
+      });
+    }).catch(function(){
+      return new Promise(function(resolve, reject){
+        try {
+          var fr = new FileReader();
+          fr.onload = function(){
+            decodeViaImageUrl(String(fr.result || ''), maxSize, quality).then(resolve, reject);
+          };
+          fr.onerror = function(){ reject(new Error('filereader error')); };
+          fr.readAsDataURL(file);
+        } catch(e){ reject(e); }
+      });
+    });
+  }
+
+  function compressImage(file, maxSize, quality){
+    return decodeFileToJpeg(file, maxSize, quality).catch(function(){
+      return ensureHeic2Any().then(function(heic2any){
+        return heic2any({ blob: file, toType: 'image/jpeg', quality: 0.85 });
+      }).then(function(res){
+        var jpegBlob = Array.isArray(res) ? res[0] : res;
+        if (!jpegBlob) throw new Error('empty heic result');
+        return decodeFileToJpeg(jpegBlob, maxSize, quality);
+      });
+    }).catch(function(){
+      throw apiError('이 사진 형식은 브라우저에서 열 수 없어요. JPG로 저장해서 올려 주세요.');
     });
   }
 
