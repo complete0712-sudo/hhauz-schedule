@@ -4140,15 +4140,11 @@
       var nm = String((tk && tk.name) || '').trim();
       if (!nm || seen[nm]) continue;
       seen[nm] = 1;
-      var meta = [];
-      if (tk.start) meta.push(fmtShort(tk.start));
-      if (tk.workerName) meta.push(String(tk.workerName).trim());
+      var wnm = String(tk.workerName || '').trim();
       out.push({
         name: nm,
-        label: meta.length ? (nm + ' (' + meta.join(' · ') + ')') : nm,
-        start: tk.start || '',
-        end: tk.end || '',
-        workerName: String(tk.workerName || '').trim(),
+        label: wnm ? (nm + ' (' + wnm + ')') : nm,
+        workerName: wnm,
         workerPhone: String(tk.workerPhone || '').trim(),
         fromSite: true
       });
@@ -4178,12 +4174,11 @@
       if (entries[i].name === p || normProcName(entries[i].name) === normProcName(p)){ hit = entries[i]; break; }
     }
     if (!hit || !hit.fromSite) return '';
-    var parts = [];
-    if (hit.start) parts.push('일정 ' + fmtShort(hit.start) + (hit.end && hit.end !== hit.start ? '~' + fmtShort(hit.end) : ''));
-    if (hit.workerName) parts.push('담당 ' + hit.workerName + (hit.workerPhone ? ' ' + hit.workerPhone : ''));
-    else parts.push('공정표 작업자 미배정');
+    var txt = hit.workerName
+      ? ('담당 ' + hit.workerName + (hit.workerPhone ? ' ' + hit.workerPhone : ''))
+      : '공정표 작업자 미배정';
     return '<div class="as-proc-hint" style="margin-top:5px;padding:6px 10px;border-radius:9px;background:#F3EDE2;color:#5D4730;font-size:11.5px;font-weight:750">'
-      + '현장 공정 인식 · ' + esc(parts.join(' · ')) + '</div>';
+      + '현장 공정 인식 · ' + esc(txt) + '</div>';
   }
 
   function asWantText(a){
