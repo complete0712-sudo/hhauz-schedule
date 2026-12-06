@@ -416,7 +416,7 @@
       }).join('') + '</span>';
     }
     var hasCert = !!(c.bizCert && c.bizCert.id);
-    return '<div class="crow-wrap"><button type="button" class="crow" data-act="contact-edit" data-id="' + esc(c.id) + '">'
+    return '<div class="crow-wrap"><button type="button" class="crow" data-act="contact-view" data-id="' + esc(c.id) + '">'
       + '<span class="c-main">'
       +   '<span class="c-name"><span class="c-kind ' + (isMat ? 'mat' : 'pt') + '">' + (isMat ? '자재납품' : '시공협력') + '</span>' + esc(c.company || c.name) + (c.company && c.name ? '<em>' + esc(c.name) + '</em>' : '') + '</span>'
       +   '<span class="c-sub">' + esc(sub || (isMat ? '자재납품업체' : '시공협력업체')) + '</span>'
@@ -431,6 +431,68 @@
       + (hasCert ? '<button type="button" class="c-cert-btn" data-act="contact-cert-open" data-id="' + esc(c.id) + '">📄 사업자등록증</button>' : '')
       + '</div>';
   }
+
+  window.openContactInfoModal = function(id){
+    var list = state.contacts || [];
+    var c = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) { c = list[i]; break; }
+    if (!c) return;
+    var isMat = c.kind === 'material';
+    var title = c.company || c.name || '거래처 정보';
+    var subName = (c.company && c.name) ? (c.name + (c.role ? ' · ' + c.role : '')) : (c.role || '');
+    var phoneStr = c.phone ? telDisplay(c.phone) : '';
+    var digits = String(c.phone || '').replace(/[^0-9]/g, '');
+    var assigned = !isMat ? contactAssignedRows(c) : [];
+    var hasCert = !!(c.bizCert && c.bizCert.id);
+    var rows = '';
+    if (c.trade) rows += '<div class="ci-row"><span>공종</span><b>' + esc(c.trade) + '</b></div>';
+    if (subName) rows += '<div class="ci-row"><span>담당자</span><b>' + esc(subName) + '</b></div>';
+    if (phoneStr) rows += '<div class="ci-row"><span>연락처</span><b>' + esc(phoneStr) + '</b></div>';
+    if (assigned.length){
+      rows += '<div class="ci-row"><span>투입 현장</span><b>' + assigned.map(function(a){
+        return esc(a.site) + ' (' + esc(a.task) + (a.date ? ' · ' + esc(a.date) : '') + ')';
+      }).join('<br>') + '</b></div>';
+    }
+    var quickBtns = '';
+    if (digits.length >= 9){
+      quickBtns += '<div class="ci-quick">'
+        + '<a class="btn sm ghost" href="tel:' + esc(digits) + '">전화 걸기</a>'
+        + '<a class="btn sm ghost" href="sms:' + esc(digits) + '">문자 보내기</a>'
+        + '</div>';
+    }
+    if (hasCert){
+      quickBtns += '<div class="ci-quick" style="margin-top:6px"><button type="button" class="btn sm ghost" id="ciCertBtn" style="width:100%;justify-content:center">📄 사업자등록증 보기</button></div>';
+    }
+    var p = document.getElementById('contactInfoPortal');
+    if (!p){ p = document.createElement('div'); p.id = 'contactInfoPortal'; document.body.appendChild(p); }
+    p.innerHTML = '<div class="as-notify-ov" id="ciOverlay">'
+      + '<div class="as-notify-modal ci-modal" role="dialog" aria-modal="true">'
+      +   '<button type="button" class="as-notify-x" id="ciXBtn" aria-label="닫기">×</button>'
+      +   '<div class="as-notify-k">' + (isMat ? '자재납품업체' : '시공협력업체') + '</div>'
+      +   '<div class="ci-title">' + esc(title) + '</div>'
+      +   (rows ? '<div class="ci-rows">' + rows + '</div>' : '')
+      +   quickBtns
+      +   '<div class="as-notify-yn" style="margin-top:14px">'
+      +     '<button type="button" class="btn primary" id="ciEditBtn">수정하기</button>'
+      +     '<button type="button" class="btn ghost" id="ciCloseBtn">닫기</button>'
+      +   '</div>'
+      + '</div></div>';
+    var closeIt = function(){ var px = document.getElementById('contactInfoPortal'); if (px) px.remove(); };
+    document.getElementById('ciOverlay').onclick = function(ev){ if (ev.target.id === 'ciOverlay') closeIt(); };
+    document.getElementById('ciXBtn').onclick = closeIt;
+    document.getElementById('ciCloseBtn').onclick = closeIt;
+    document.getElementById('ciEditBtn').onclick = function(){
+      closeIt();
+      state.contactEdit = c.id;
+      state.contactConfirmDel = null;
+      render();
+    };
+    var certBtn = document.getElementById('ciCertBtn');
+    if (certBtn) certBtn.onclick = function(){
+      closeIt();
+      if (typeof openContactCert === 'function') openContactCert(c.id);
+    };
+  };
 
   function contactFormHTML(c){
     var isNew = !c;

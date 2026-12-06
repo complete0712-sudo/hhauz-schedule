@@ -1045,7 +1045,12 @@
         var ctNew = document.querySelector('#view form[data-form="contact"] input[name="company"]');
         if (ctNew) setTimeout(function(){ try { ctNew.focus(); } catch(e){} }, 60);
         break;
+      case 'contact-view':
+        if (typeof window.openContactInfoModal === 'function') window.openContactInfoModal(id);
+        break;
       case 'contact-edit':
+        var cp0 = document.getElementById('contactInfoPortal');
+        if (cp0) cp0.remove();
         state.contactEdit = id || null;
         state.contactConfirmDel = null;
         render();

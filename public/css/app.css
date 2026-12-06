@@ -5084,6 +5084,15 @@
   }
   .tbtn.anim-bell-on .ti,.hm-hbtn.anim-bell-on svg,.fx-hbtn.anim-bell-on svg{animation:bellRingSmooth .52s cubic-bezier(.22,1,.36,1);transform-origin:50% 20%}
   .tbtn.anim-bell-off .ti,.hm-hbtn.anim-bell-off svg,.fx-hbtn.anim-bell-off svg{animation:bellMuteSmooth .36s cubic-bezier(.22,1,.36,1)}
+  .ci-modal{text-align:left;max-width:360px}
+  .ci-modal .as-notify-k{text-align:center}
+  .ci-title{margin:6px 0 12px;font-size:17px;font-weight:850;color:var(--ink);text-align:center}
+  .ci-rows{background:#F7F4EE;border:1px solid #EAE3D5;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+  .ci-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:12.5px}
+  .ci-row span{color:#6E6559;font-weight:700;flex:0 0 auto}
+  .ci-row b{color:#1C1B18;font-weight:750;text-align:right;word-break:break-word}
+  .ci-quick{display:flex;gap:8px;margin-top:10px}
+  .ci-quick .btn{flex:1;justify-content:center;height:38px;border-radius:10px}
   @media (max-width:700px){
     .ascard{margin-top:6px;padding:12px 11px;border-radius:12px}
     .ascard .ac-head{margin-bottom:6px;gap:6px}
