@@ -4330,9 +4330,14 @@
     var d = asDraftFor(site);
     var val = function(name){ return esc(asFieldValue(site, name)); };
     var curProc = asFieldValue(site, 'process');
-    var procOpts = asProcessEntries(site).map(function(it){
-      return '<option value="' + esc(it.name) + '"' + asSelected(curProc, it.name) + '>' + esc(it.label) + '</option>';
-    }).join('');
+    var entries = asProcessEntries(site);
+    var curEntry = null;
+    for (var pei = 0; pei < entries.length; pei++){
+      if (entries[pei].name === curProc){ curEntry = entries[pei]; break; }
+    }
+    var triggerLabel = curEntry
+      ? ('<b>' + esc(curEntry.name) + '</b>' + (curEntry.workerName ? '<em>' + esc(curEntry.workerName) + '</em>' : ''))
+      : '<span class="ph">공종 선택</span>';
     return '<form class="as-form" data-form="as" data-site-id="' + esc(site.id) + '" novalidate>'
       + '<div class="field" style="gap:6px"><span>사진 <em>선택 · 최대 5장</em></span>'
       +   '<div class="chg-acts" style="margin-top:0"><button type="button" class="btn sm" data-act="as-pick">📷 사진 첨부</button>'
@@ -4340,9 +4345,13 @@
       +   '<div class="as-thumbs" id="asThumbs">' + asThumbHTML() + '</div></div>'
       + '<label class="field"><span>위치 <em>필수</em></span>'
       +   '<input name="location" maxlength="80" autocomplete="off" value="' + val('location') + '" placeholder="예: 안방 / 거실 베란다 / 주방 싱크대"></label>'
-      + '<label class="field"><span>공종 <em>어느 공종의 하자인지 선택</em></span>'
-      +   '<select name="process" data-act="as-form-process"><option value=""' + asSelected(curProc, '') + '>공종 선택</option>' + procOpts + '</select>'
-      +   '<div id="asProcHint">' + asProcessHintHTML(site, curProc) + '</div></label>'
+      + '<div class="field"><span>공종 <em>어느 공종의 하자인지 선택</em></span>'
+      +   '<input type="hidden" name="process" id="asProcInput" value="' + esc(curProc) + '">'
+      +   '<button type="button" class="h-select-btn" id="asProcTrigger" data-act="as-proc-sheet">'
+      +     '<span class="h-select-val">' + triggerLabel + '</span>'
+      +     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>'
+      +   '</button>'
+      +   '<div id="asProcHint">' + asProcessHintHTML(site, curProc) + '</div></div>'
       + '<label class="field"><span>세부내용 <em>필수</em></span>'
       +   '<textarea name="symptom" rows="3" maxlength="1000" placeholder="예: 도어가 덜컥거리고 경첩이 헐거워졌어요">' + val('symptom') + '</textarea></label>'
       + '<label class="field"><span>고객 입주 여부</span>'

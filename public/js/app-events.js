@@ -3187,6 +3187,59 @@
         break;
       case 'as-modal-noop':
         break;
+      case 'as-proc-sheet': {
+        var ps = currentSite();
+        var inp = document.getElementById('asProcInput');
+        var cur = inp ? inp.value : '';
+        var entries = typeof asProcessEntries === 'function' ? asProcessEntries(ps) : [];
+        var p0 = document.getElementById('asNotifyPortal');
+        if (!p0){ p0 = document.createElement('div'); p0.id = 'asNotifyPortal'; document.body.appendChild(p0); }
+        var cards = entries.map(function(it){
+          var on = cur === it.name;
+          return '<button type="button" class="h-trade-card' + (on ? ' on' : '') + '" data-act="as-proc-pick" data-val="' + esc(it.name) + '" data-worker="' + esc(it.workerName || '') + '">'
+            + '<span class="h-trade-nm">' + esc(it.name) + '</span>'
+            + '<span class="h-trade-wk">' + esc(it.workerName || '담당자 미배정') + '</span>'
+            + '</button>';
+        }).join('');
+        p0.innerHTML = '<div class="as-notify-ov h-sheet-ov" data-act="as-proc-sheet-close">'
+          + '<div class="h-trade-sheet" data-act="as-modal-noop" role="dialog" aria-modal="true">'
+          +   '<div class="h-trade-head">'
+          +     '<div><span class="h-trade-eyebrow">HHAUZ · SELECT TRADE</span><b>공종 선택</b></div>'
+          +     '<button type="button" class="h-trade-x" data-act="as-proc-sheet-close" aria-label="닫기">×</button>'
+          +   '</div>'
+          +   '<div class="h-trade-grid">'
+          +     '<button type="button" class="h-trade-card muted' + (!cur ? ' on' : '') + '" data-act="as-proc-pick" data-val="" data-worker="">'
+          +       '<span class="h-trade-nm">선택 안 함</span><span class="h-trade-wk">공종 미지정</span>'
+          +     '</button>'
+          +     cards
+          +   '</div>'
+          + '</div></div>';
+        break;
+      }
+      case 'as-proc-sheet-close': {
+        var p1 = document.getElementById('asNotifyPortal');
+        if (p1) p1.innerHTML = '';
+        break;
+      }
+      case 'as-proc-pick': {
+        var valPicked = el.getAttribute('data-val') || '';
+        var wkPicked = el.getAttribute('data-worker') || '';
+        var inp2 = document.getElementById('asProcInput');
+        if (inp2) inp2.value = valPicked;
+        var trig = document.querySelector('#asProcTrigger .h-select-val');
+        if (trig){
+          trig.innerHTML = valPicked
+            ? ('<b>' + esc(valPicked) + '</b>' + (wkPicked ? '<em>' + esc(wkPicked) + '</em>' : ''))
+            : '<span class="ph">공종 선택</span>';
+        }
+        var hintBox = document.getElementById('asProcHint');
+        if (hintBox && typeof asProcessHintHTML === 'function'){
+          hintBox.innerHTML = asProcessHintHTML(currentSite(), valPicked);
+        }
+        var p2 = document.getElementById('asNotifyPortal');
+        if (p2) p2.innerHTML = '';
+        break;
+      }
       case 'as-row-sms': {
         var rs = currentSite();
         var ra = rs && typeof asOf === 'function' ? asOf(rs).filter(function(x){ return x.id === id; })[0] : null;
