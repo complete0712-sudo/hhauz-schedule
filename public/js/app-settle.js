@@ -1122,8 +1122,14 @@
       html += payRowHTML(rows[i]);
     }
 
-    html += '<div class="paysum">' + paySumInner(p) + '</div>'
-      + '<label class="switchrow">'
+    html += '<div class="paysum">' + paySumInner(p) + '</div>';
+    /* 추가공사 몫은 입금일정 줄을 만들지 않는다 — 미수금에만 함께 보여 주고, 확정은 추가공사 카드에서. */
+    var chgU = changeUnpaidOf(site);
+    if (chgU.count){
+      html += '<div class="paychg"><b>추가공사 미입금 ' + chgU.count + '건 · ' + moneyText(chgU.due) + '원</b>'
+        + '<span>추가공사 카드의 <em>입금 확인</em>을 누르면 이 금액이 미수금에서 빠집니다. 계약·중도·잔금 금액은 그대로입니다.</span></div>';
+    }
+    html += '<label class="switchrow">'
       +   '<span class="sw' + (p.showDatesToClient ? ' on' : '') + '"><input type="checkbox" name="showDatesToClient"' + (p.showDatesToClient ? ' checked' : '') + '><i></i></span>'
       +   '<span class="swtext"><b>고객 화면에 입금 예정일 표시</b><em>날짜와 입금 여부만 보입니다. 금액·메모는 고객 화면에 절대 표시되지 않습니다.</em></span>'
       + '</label>'
@@ -1904,7 +1910,23 @@
     return html + '</section>';
   }
 
-  /* 현장 입금 예정(미수금) — 아직 입금 체크가 안 된 금액. */
+  /* 현장 입금 예정(미수금) — 아직 입금 체크가 안 된 금액.
+     v38.27 — 서명까지 끝난 추가공사 금액 중 `입금 확인`이 안 된 몫도 미수금에 함께 잡는다.
+     추가공사는 매출(revenueBox)에서 이미 `합의 추가공사`로 따로 잡히고, 입금일정 줄을 만들지 않으므로
+     같은 돈이 두 번 계산되는 일이 없다. */
+  function changeUnpaidOf(site){
+    var list = (site && Array.isArray(site.changes)) ? site.changes : [];
+    var due = 0, count = 0, items = [];
+    for (var i = 0; i < list.length; i++){
+      var c = list[i] || {};
+      if (c.approved !== true || c.paid === true) continue;
+      var amt = Number(c.amount) || 0;
+      if (amt <= 0) continue;
+      due += amt; count++;
+      items.push({ id: c.id, title: c.title || '추가공사', amount: amt });
+    }
+    return { due: due, count: count, items: items };
+  }
   function unpaidOf(site){
     var rows = payRows(sitePayments(site));
     var due = 0, paid = 0;
@@ -1912,13 +1934,15 @@
       var a = Number(rows[i].item && rows[i].item.amount) || 0;
       if (rows[i].item && rows[i].item.paid) paid += a; else due += a;
     }
-    return { due: due, paid: paid, total: due + paid };
+    var chg = changeUnpaidOf(site);
+    return { due: due + chg.due, paid: paid, total: due + paid + chg.due, chgDue: chg.due, chgCount: chg.count };
   }
   function unpaidTotals(){
-    var t = { due: 0, paid: 0, total: 0, sites: 0, dueSites: 0 };
+    var t = { due: 0, paid: 0, total: 0, sites: 0, dueSites: 0, chgDue: 0, chgCount: 0 };
     for (var i = 0; i < state.sites.length; i++){
       var u = unpaidOf(state.sites[i]);
       t.due += u.due; t.paid += u.paid; t.total += u.total;
+      t.chgDue += u.chgDue || 0; t.chgCount += u.chgCount || 0;
       t.sites++;
       if (u.due > 0) t.dueSites++;
     }

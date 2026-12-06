@@ -3206,6 +3206,8 @@
     var html = '<div class="chg-meta"><span>등록 ' + fmtFull(c.date) + '</span>'
       + '<span>' + (c.vatIncluded !== false ? '부가세 포함' : '부가세 별도') + '</span>';
     if (c.approved) html += '<span>' + esc(c.approvedBy || '고객') + ' 서명 · ' + esc(fmtStamp(c.approvedAt)) + '</span>';
+    /* v38.27 — 합의된 추가공사 금액이 통장에 들어왔는지도 한 줄로 남긴다(미수금 계산에 쓰인다). */
+    if (c.approved) html += '<span class="chg-paid">' + (c.paid ? '입금 확인 · ' + esc(fmtStamp(c.paidAt)) : '입금 확인 전') + '</span>';
     html += '</div>';
     return html;
   }
@@ -3266,7 +3268,10 @@
           + changeSigHTML(c)
           + '<div class="chg-acts">'
           +   (c.approved
-              ? '<span class="hint" style="margin:0;padding:5px 9px">서명으로 확정된 항목입니다 · 수정·삭제 불가</span>'
+              ? '<span class="hint" style="margin:0;padding:5px 9px">서명 확정 · 수정 불가</span>'
+                + (c.paid
+                  ? '<button type="button" class="btn ghost sm" data-act="chg-paid" data-id="' + esc(c.id) + '" data-paid="0">입금 확인 취소</button>'
+                  : '<button type="button" class="btn primary sm" data-act="chg-paid" data-id="' + esc(c.id) + '" data-paid="1">입금 확인</button>')
               : (confirming
                 ? '<button type="button" class="btn danger sm" data-act="chg-del-confirm" data-id="' + esc(c.id) + '">삭제</button>'
                   + '<button type="button" class="btn ghost sm" data-act="chg-del-cancel">취소</button>'
@@ -3334,6 +3339,19 @@
     var body = await mutate({ action: 'delete-change', siteId: site.id, changeId: id }, '추가공사를 삭제했어요');
     if (!body) return;
     state.confirmDelChange = null;
+    render();
+  }
+
+  /* v38.27 — 합의된 추가공사의 입금 확인. 미수금(추가공사 몫)에서 빼고 넣는 용도다.
+     현장을 인자로 받는 경우(회사 관리 > 미수금 화면)와 지금 보고 있는 현장을 쓰는 경우 둘 다 있다. */
+  async function setChangePaid(changeId, paid, siteId){
+    var site = siteId ? siteById(siteId) : currentSite();
+    if (!site || !state.canEdit || !changeId) return;
+    var body = await mutate(
+      { action: 'set-change-paid', siteId: site.id, changeId: changeId, paid: paid === true },
+      paid === true ? '추가공사 입금을 확인했어요' : '추가공사 입금 확인을 취소했어요'
+    );
+    if (!body) return;
     render();
   }
 

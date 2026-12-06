@@ -2569,6 +2569,15 @@
         if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) break;
         deleteChange(id);
         break;
+      /* v38.27 — 합의된 추가공사의 입금 확인(미수금에서 빼기/되돌리기). */
+      case 'chg-paid':
+        if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) break;
+        setChangePaid(id, el.getAttribute('data-paid') === '1');
+        break;
+      case 'chg-paid-quick':
+        if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) break;
+        setChangePaid(id, true, el.getAttribute('data-site') || '');
+        break;
       case 'sign-open': openSign(id); break;
       case 'sig-cancel': closeSign(); break;
       case 'sig-clear': clearSignPad(); break;

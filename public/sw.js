@@ -80,8 +80,11 @@
  * v38.26: 화면 파일 분리 — 한 파일(1.4MB)이던 index.html 을 `public/css/app.css` + `public/js/app-core·render·photos·
  *   settle·actions·events.js` 6장으로 나눴다. 세 화면(/·/admin·/partner)이 같은 자산을 함께 쓰고, 페이지를 열 때마다
  *   다시 받지 않는다(HTML 은 그대로 no-store, 자산은 캐시된 사본을 쓴다). 화면 동작은 그대로. 화면 캐시만 올린다.
+ * v38.27: 추가공사 서명 완료 → 미수금 자동 반영 — 합의된 추가공사 중 `입금 확인`이 안 된 금액을
+ *   회사 관리 `미수금`과 입금일정 화면에 함께 잡고(계약·중도·잔금 줄은 그대로, 매출은 이미 합의 금액),
+ *   추가공사 카드에서 `입금 확인`/`취소` 한 번으로 미수금에서 빼고 되돌린다. 화면 캐시만 올린다.
  */
-const CACHE = 'hhauz-schedule-v38.26';
+const CACHE = 'hhauz-schedule-v38.27';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

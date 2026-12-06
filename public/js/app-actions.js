@@ -511,7 +511,7 @@
       return;
     }
     var t = unpaidTotals();
-    var dueRows = [], asAllRows = [], asOpen = 0;
+    var dueRows = [], asAllRows = [], asOpen = 0, chgRows = [];
     for (var i = 0; i < state.sites.length; i++){
       var site = state.sites[i];
       var rows = payRows(sitePayments(site));
@@ -521,6 +521,9 @@
         if (!amt || it.paid) continue;
         dueRows.push({ site: site, label: rows[j].label, amount: amt, date: it.date || '' });
       }
+      /* v38.27 — 서명은 끝났지만 입금 확인이 안 된 추가공사 몫. */
+      var chgU = changeUnpaidOf(site);
+      for (var ci = 0; ci < chgU.items.length; ci++) chgRows.push({ site: site, c: chgU.items[ci] });
       var list = asOf(site);
       for (var k = 0; k < list.length; k++){
         var a = list[k] || {};
@@ -554,6 +557,20 @@
         + '<span class="c-more" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span>'
         + '</button>';
     }).join('') : '<p class="c-empty">미수금이 없어요 — 모든 현장의 입금이 완료됐습니다.</p>';
+
+    /* v38.27 — 추가공사 미수금. 합의(서명)된 금액 중 입금 확인이 안 된 것만 모아 한 번에 확인할 수 있게 한다. */
+    var chgDueHTML = chgRows.length ? chgRows.map(function(r){
+      return '<div class="crow" style="padding:10px 4px;cursor:default">'
+        + '<span class="c-main" style="min-width:0">'
+        +   '<span class="c-name">' + esc(r.site.name) + '</span>'
+        +   '<span class="c-sub">추가공사 · ' + esc(r.c.title) + ' · 입금 확인 전</span>'
+        + '</span>'
+        + '<span class="c-right" style="display:flex;align-items:center;gap:8px;flex-shrink:0">'
+        +   '<span class="c-v due">' + moneyText(r.c.amount) + '원</span>'
+        +   '<button type="button" class="btn primary sm" data-act="chg-paid-quick" data-site="' + esc(r.site.id) + '" data-id="' + esc(r.c.id) + '">입금 확인</button>'
+        + '</span>'
+        + '</div>';
+    }).join('') : '';
 
     var asSiteHTML = asAllRows.length ? asAllRows.map(function(r){
       var a = r.a;
@@ -598,15 +615,22 @@
       : '<section class="fincard">'
         +   '<div class="fin-head"><b>한눈에</b><span class="ac-status">' + state.sites.length + '개 현장</span></div>'
         +   '<div class="fin-grid">'
-        +     fstatHTML('loss', '미수금 합계', moneyText(t.due) + '<i>원</i>', t.dueSites + '개 현장')
+        +     fstatHTML('loss', '미수금 합계', moneyText(t.due) + '<i>원</i>',
+              t.dueSites + '개 현장' + (t.chgCount ? ' · 추가공사 ' + t.chgCount + '건 포함' : ''))
         +     fstatHTML('rev', '입금 완료', moneyText(t.paid) + '<i>원</i>')
-        +     fstatHTML('', '전체 계약', moneyText(t.total) + '<i>원</i>')
+        +     fstatHTML('', '전체 계약', moneyText(t.total) + '<i>원</i>', t.chgCount ? '기본 + 추가공사' : '')
         +   '</div>'
         + '</section>'
         + '<section class="fincard">'
         +   '<div class="fin-head"><b>미수금</b><span class="ac-note">입금 예정일 순 · 누르면 입금일정</span></div>'
         +   dueHTML
-        + '</section>';
+        + '</section>'
+        + (chgDueHTML
+          ? '<section class="fincard">'
+            +   '<div class="fin-head"><b>추가공사 미수금</b><span class="ac-note">서명 완료 · 입금 확인 전</span></div>'
+            +   chgDueHTML
+            + '</section>'
+          : '');
     paintView(view, html);
   }
 

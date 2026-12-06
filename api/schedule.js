@@ -396,6 +396,9 @@ function cleanChange(raw) {
   if (!title) return null;
   const sig = raw.approved === true ? cleanPhotoId(raw.sig) : '';
   const approved = raw.approved === true && !!sig;
+  /* v38.27 — 서명까지 끝난 항목의 입금 확인(돈이 들어왔는지)만 따로 표시한다.
+     미수금(추가공사 몫) 계산에만 쓰이고, 계약·중도·잔금 입금일정 금액은 건드리지 않는다. */
+  const paid = approved && raw.paid === true;
   return {
     id: cleanId(raw.id) || newId('chg'),
     title,
@@ -409,7 +412,9 @@ function cleanChange(raw) {
     approved,
     approvedBy: approved ? cleanText(raw.approvedBy, LIMITS.changeBy) : '',
     approvedAt: approved ? isoText(raw.approvedAt, null) : null,
-    sig: approved ? sig : ''
+    sig: approved ? sig : '',
+    paid,
+    paidAt: paid ? isoText(raw.paidAt, null) : null
   };
 }
 
@@ -3191,6 +3196,31 @@ async function handle(req, res) {
     s0.updatedAt = nowIso();
     await writeDoc(doc);
     await pruneFiles(beforeFiles, doc);
+    const out = publicDoc(doc, pin, true, null);
+    out.changeId = changeId;
+    return send(res, 200, out);
+  }
+
+  /* 추가공사 입금 확인 — 서명(합의)된 항목의 돈이 들어왔는지만 표시한다.
+     매출은 이미 합의 금액으로 잡혀 있으므로 여기서는 미수금에서 빼는 역할만 한다.
+     (계약·중도·잔금 입금일정에는 아무 줄도 만들지 않는다 — 같은 돈이 두 번 잡히지 않게) */
+  if (action === 'set-change-paid') {
+    if (!(editorAuth.isEditor || verifyAdminToken(body.token))) {
+      return send(res, 401, { ok: false, error: '추가공사 입금 확인은 관리자만 바꿀 수 있습니다.' });
+    }
+    const siteId = cleanId(body.siteId);
+    const changeId = cleanId(body.changeId || body.id);
+    const s0 = findSite(doc, siteId);
+    if (!s0) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    const target = (s0.changes || []).find((c) => c.id === changeId) || null;
+    if (!target) return send(res, 404, { ok: false, error: '추가공사 항목을 찾지 못했습니다.' });
+    if (!target.approved) return send(res, 400, { ok: false, error: '고객 서명이 끝난 항목만 입금 확인할 수 있습니다.' });
+    target.paid = body.paid === true;
+    target.paidAt = target.paid ? nowIso() : null;
+    target.updatedAt = nowIso();
+    s0.sample = false;
+    s0.updatedAt = nowIso();
+    await writeDoc(doc);
     const out = publicDoc(doc, pin, true, null);
     out.changeId = changeId;
     return send(res, 200, out);
