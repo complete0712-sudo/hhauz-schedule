@@ -4320,7 +4320,7 @@
       var q = p.get('q');
       if (q && q.indexOf('~') >= 0){
         var parts = q.split('~');
-        if (parts[0] && parts[1]) return { site: parts[0], key: parts[1], trade: parts[2] || '' };
+        if (parts[0] && parts[1]) return { site: parts[0], key: parts[1], trade: parts[2] || '', onlyAs: parts[3] === 'as' };
       }
       var site = p.get('site') || p.get('s');
       var key = p.get('k') || p.get('key');
@@ -4338,6 +4338,7 @@
   })();
   var PARTNER_PATH = location.pathname.replace(/\/+$/, '') === '/partner';
   var PARTNER_MODE = !!PARTNER || PARTNER_PATH;
+  var PARTNER_ONLY_AS = !!(PARTNER && PARTNER.onlyAs);
   /*
    * 고객 전용 링크 — ?c=<clientKey>. 그 현장 하나만 열린다.
    * 목록·새 현장·관리자 UI 없이 바로 그 집 화면이다.

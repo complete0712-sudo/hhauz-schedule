@@ -4509,22 +4509,25 @@
   function asPartnerUrl(site, process){
     if (!site || !site.partnerKey) return '';
     var proc = process ? normProcName(process) : '';
-    var payload = site.id + '~' + site.partnerKey + (proc ? '~' + proc : '');
+    var payload = site.id + '~' + site.partnerKey + '~' + proc + '~as';
     return APP_URL + '/partner?q=' + encodeURIComponent(payload);
   }
   function asSmsBody(site, a, contact){
-    var lines = ['[하우즈 AS 접수] ' + (site && site.name ? site.name : '') + (a.process ? ' · ' + normProcName(a.process) : '')];
+    var siteLabel = (site && site.name ? site.name : '') + (site && site.address ? ' (' + site.address + ')' : '');
+    var lines = ['[하우즈 AS 요청] ' + siteLabel];
+    if (a.process) lines.push('공종: ' + normProcName(a.process));
     if (a.location) lines.push('위치: ' + a.location);
     if (a.symptom) lines.push('내용: ' + String(a.symptom).slice(0, 140));
+    if (a.note) lines.push('특이사항: ' + String(a.note).slice(0, 100));
     if (a.wantDate) lines.push('희망일: ' + a.wantDate + (a.wantTime ? ' ' + a.wantTime : ''));
     if (Array.isArray(a.photos) && a.photos.length){
-      lines.push('사진(' + a.photos.length + '장):');
+      lines.push('하자 사진(' + a.photos.length + '장):');
       for (var pi = 0; pi < a.photos.length; pi++){
         lines.push(APP_URL + photoUrl(a.photos[pi]));
       }
     }
     var url = asPartnerUrl(site, a.process);
-    if (url) lines.push('시공자 화면: ' + url);
+    if (url) lines.push('하자 페이지: ' + url);
     return lines.join('\n');
   }
   function asSmsButtonHTML(site, a, cls){

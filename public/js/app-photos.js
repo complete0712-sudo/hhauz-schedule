@@ -1056,8 +1056,9 @@
     }
 
     if (PARTNER_MODE){
-      html += partnerCopyHTML(site);
+      if (!PARTNER_ONLY_AS) html += partnerCopyHTML(site);
       html += asPartnerHTML(site);
+      if (PARTNER_ONLY_AS) showTasks = false;
     } else if (isAdmin){
       if (sub === 'as') html += asAdminHTML(site);
       else if (sub === 'changes') html += changesAdminHTML(site);
