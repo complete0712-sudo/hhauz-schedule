@@ -5986,7 +5986,7 @@
           + '<button type="button" class="hsp-card-go" data-act="home-site-pick-go" data-id="' + esc(s.id) + '">'
           + '<div class="hsp-thumb"><img data-site-cover="' + esc(s.id) + '" src="' + esc(imgSrc) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
           + (s.id === curId ? '<span class="hsp-now">현재</span>' : '')
-          + '<span class="hsp-pct">' + pct + '%</span></div>'
+          + '</div>'
           + '<div class="hsp-body">'
           +   '<strong class="hsp-nm">' + esc(s.name) + '</strong>'
           +   (s.pyeong ? '<span class="hsp-sub">' + esc(s.pyeong) + '</span>' : '')
