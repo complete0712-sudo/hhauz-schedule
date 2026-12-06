@@ -465,6 +465,8 @@ function cleanAsRequest(raw) {
     customerPhone: cleanText(raw.customerPhone, LIMITS.asPhone),
     sharePhoneWithWorker: raw.sharePhoneWithWorker === true,
     memo: cleanText(raw.memo, LIMITS.asMemo),
+    hold: raw.hold === true,
+    directPhone: cleanText(raw.directPhone, LIMITS.asPhone),
     partnerVisible: raw.partnerVisible === true,
     createdAt: isoText(raw.createdAt),
     updatedAt: isoText(raw.updatedAt),
@@ -3280,6 +3282,8 @@ async function handle(req, res) {
     const hasNote = typeof body.note === 'string';
     const hasPhone = typeof body.customerPhone === 'string';
     const hasShare = typeof body.sharePhoneWithWorker === 'boolean';
+    const hasHold = typeof body.hold === 'boolean';
+    const hasDirectPhone = typeof body.directPhone === 'string';
     const hasPhotos = Array.isArray(body.photos);
     const nextLocation = hasLocation ? cleanText(body.location, LIMITS.asLocation) : '';
     if (hasLocation && !nextLocation) return send(res, 400, { ok: false, error: '위치를 입력해 주세요.' });
@@ -3304,7 +3308,10 @@ async function handle(req, res) {
         req.status = wantsStatus;
         req.doneAt = wantsStatus === 'done' ? (req.doneAt || nowIso()) : null;
         req.partnerVisible = wantsStatus !== 'received';
+        if (wantsStatus !== 'received') req.hold = false;
       }
+      if (hasHold) req.hold = body.hold === true;
+      if (hasDirectPhone) req.directPhone = cleanText(body.directPhone, LIMITS.asPhone);
       if (hasVisible) req.partnerVisible = body.partnerVisible === true;
       if (hasMemo) req.memo = cleanText(body.memo, LIMITS.asMemo);
       /* 하자 공정 — 관리자가 나중에라도 어느 공정인지 표시할 수 있다. */

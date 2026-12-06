@@ -2804,16 +2804,15 @@
         if (pAct === 'subtab' && pSub){
           if (state.tab !== 'schedule') state.tab = 'schedule';
           state.subTab = pSub;
-          /* 홈의 `하자접수` 타일로 들어오면 목록이 아니라 새 접수 작성 화면을 바로 연다.
-             고객·시공자 화면에는 절대 적용하지 않는다(관리자 편집 화면에서만). */
+          /* 홈의 `AS접수` 타일로 들어오면 먼저 `A/S 접수하시겠습니까?` 팝업을 띄운다. */
           if (pSub === 'as' && pAsForm && state.canEdit && !CLIENT_MODE && !PARTNER_MODE){
-            state.asForm = true;
+            state.asAskPrompt = true;
+            state.asForm = false;
             state.asEdit = null;
             state.asMore = null;
-            if (typeof asDraftClear === 'function') asDraftClear();
-            if (typeof clearAsFiles === 'function') clearAsFiles();
           } else if (pSub !== 'as'){
             state.asForm = false;
+            state.asAskPrompt = false;
           }
           render();
           window.scrollTo({ top: 0 });
@@ -2981,15 +2980,19 @@
       case 'as-sms-send': {
         var curS = currentSite();
         var curAs = curS && typeof asOf === 'function' ? asOf(curS).filter(function(x){ return x.id === id; })[0] : null;
-        if (curAs && curAs.status === 'received' && typeof setAsStatus === 'function'){
-          setAsStatus(id, 'assigned');
+        if (curAs){
+          if (curAs.status === 'received' && typeof setAsStatus === 'function') setAsStatus(id, 'assigned');
+          else if (curAs.hold && typeof window.setAsHold === 'function') window.setAsHold(id, false);
         }
+        state.asNotifyId = null;
+        state.asNotifyStep = null;
         break;
       }
       case 'as-sms-direct': {
         var box = el.closest ? el.closest('.as-sms-direct') : null;
         var inp = box ? box.querySelector('.as-sms-tel') : null;
-        var digits = String((inp && inp.value) || '').replace(/[^0-9]/g, '');
+        var rawVal = String((inp && inp.value) || '').trim();
+        var digits = rawVal.replace(/[^0-9]/g, '');
         if (digits.length < 9){
           toast('전화번호를 정확히 입력해 주세요', 'err');
           if (inp) inp.focus();
@@ -3000,9 +3003,13 @@
         if (!curAs2) break;
         var bodyTxt = typeof asSmsBody === 'function' ? asSmsBody(curS2, curAs2, null) : '';
         var href2 = smsHref([digits], bodyTxt);
-        if (curAs2.status === 'received' && typeof setAsStatus === 'function'){
+        if (typeof window.saveAsDirectPhone === 'function'){
+          window.saveAsDirectPhone(id, rawVal, curAs2.status === 'received');
+        } else if (curAs2.status === 'received' && typeof setAsStatus === 'function'){
           setAsStatus(id, 'assigned');
         }
+        state.asNotifyId = null;
+        state.asNotifyStep = null;
         window.location.href = href2;
         break;
       }
@@ -3115,6 +3122,25 @@
       }
       case 'as-notify-no':
         state.asNotifyStep = 'manual';
+        render();
+        break;
+      case 'as-ask-yes':
+        state.asAskPrompt = false;
+        state.asForm = true;
+        state.asEdit = null;
+        state.asMore = null;
+        if (typeof asDraftClear === 'function') asDraftClear();
+        if (typeof clearAsFiles === 'function') clearAsFiles();
+        render();
+        break;
+      case 'as-ask-no':
+        state.asAskPrompt = false;
+        render();
+        break;
+      case 'as-notify-hold':
+        if (id && typeof window.setAsHold === 'function') window.setAsHold(id, true);
+        state.asNotifyId = null;
+        state.asNotifyStep = null;
         render();
         break;
       case 'as-notify-close':

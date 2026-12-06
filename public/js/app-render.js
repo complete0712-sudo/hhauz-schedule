@@ -132,7 +132,7 @@
      항목은 기존과 똑같이 data-act="tab" · data-act="subtab" 을 쓰므로 탭 전환 함수·상태·테스트가 그대로 산다. */
   var MENU_SUB = [
     { key: 'tasks', label: '공정표' },
-    { key: 'as', label: '하자접수', badge: 'asOpen' },
+    { key: 'as', label: 'AS접수', badge: 'asOpen' },
     { key: 'changes', label: '추가견적', badge: 'chgWait' },
     { key: 'payment', label: '입금일정' },
     { key: 'contract', label: '계약서' }
@@ -978,7 +978,7 @@
         + '<button type="button" class="ctab' + (ctab === 'tasks' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'tasks' ? 'true' : 'false') + '" data-act="ctab" data-ctab="tasks"><span class="ctl">공정표</span></button>'
         + '<button type="button" class="ctab' + (ctab === 'pay' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'pay' ? 'true' : 'false') + '" data-act="ctab" data-ctab="pay"><span class="ctl">입금일정</span>'
         +   (payLeft ? '<span class="cn">' + payLeft + '</span>' : '') + '</button>'
-        + '<button type="button" class="ctab' + (ctab === 'as' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'as' ? 'true' : 'false') + '" data-act="ctab" data-ctab="as"><span class="ctl">하자접수</span>'
+        + '<button type="button" class="ctab' + (ctab === 'as' ? ' on' : '') + '" role="tab" aria-selected="' + (ctab === 'as' ? 'true' : 'false') + '" data-act="ctab" data-ctab="as"><span class="ctl">AS접수</span>'
         +   (cb.asOpen ? '<span class="cn">' + cb.asOpen + '</span>' : '') + '</button>'
         + '</div></div>';
     }
@@ -4488,8 +4488,27 @@
         + ' data-act="as-status" data-id="' + esc(a.id) + '" data-status="' + k + '"'
         + ' aria-pressed="' + (a.status === k ? 'true' : 'false') + '">' + AS_STATUS_LABEL[k] + '</button>';
     });
-    return '<div class="asitem' + (a.status === 'done' ? ' done' : '') + '">'
+    var directSaved = String(a.directPhone || '').trim();
+    var directDigits = directSaved.replace(/[^0-9]/g, '');
+    var cardSmsHtml = '';
+    if (a.status !== 'done'){
+      var savedBtn = '';
+      if (directDigits.length >= 9){
+        var bodySaved = typeof asSmsBody === 'function' ? asSmsBody(site, a, null) : '';
+        savedBtn = '<a class="as-sms wide" href="' + esc(smsHref([directDigits], bodySaved)) + '" data-act="as-sms-send" data-id="' + esc(a.id) + '" style="margin-bottom:6px">'
+          + '<span>등록 번호(' + esc(directSaved) + ')로 문자 보내기</span></a>';
+      }
+      cardSmsHtml = '<div class="as-card-sms">'
+        + savedBtn
+        + '<div class="as-sms-direct">'
+        +   '<input type="tel" inputmode="tel" class="as-sms-tel" value="' + esc(directSaved) + '" placeholder="담당자 번호 직접 등록 (010-0000-0000)" aria-label="문자 보낼 번호 직접 등록">'
+        +   '<button type="button" class="btn sm primary" data-act="as-sms-direct" data-id="' + esc(a.id) + '">문자</button>'
+        + '</div>'
+        + '</div>';
+    }
+    return '<div class="asitem' + (a.status === 'done' ? ' done' : '') + (a.hold ? ' is-hold' : '') + '">'
       + '<div class="asitem-top">' + asStatusHTML(a)
+      +   (a.hold ? '<span class="as-hold-badge">보류</span>' : '')
       +   asProcHTML(a)
       +   (a.location ? '<span class="as-loc">' + esc(a.location) + '</span>' : '')
       +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
@@ -4503,6 +4522,7 @@
       + (a.symptom ? '<p class="as-sym">' + esc(a.symptom) + '</p>' : '')
       + asNoteHTML(a)
       + asPhotosHTML(a.photos, '접수 사진')
+      + cardSmsHtml
       + '<div class="as-tools"><div class="as-status" role="group" aria-label="AS 진행 상태">' + seg + '</div>'
       +   '<span class="as-tip">접수됨은 시공자 화면에 숨김 · 시공자 전달부터 노출</span>'
       +   '<button type="button" class="as-more-btn' + (moreOpen ? ' on' : '') + '" data-act="as-more" data-id="' + esc(a.id) + '"'
@@ -4534,7 +4554,20 @@
       + '<span class="ac-note">' + (list.length ? '진행 ' + open + '건 · 완료 ' + done + '건' : '접수된 AS가 없어요') + '</span></div>';
     /* 방금 접수한 건 — 화면 전체를 덮는 포털(#asNotifyPortal)로 중앙 팝업 표시 */
     var notifyOverlayHtml = '';
-    if (state.asNotifyId){
+    if (state.asAskPrompt && !state.asNotifyId){
+      notifyOverlayHtml = '<div class="as-notify-ov" data-act="as-ask-no">'
+        + '<div class="as-notify-modal" role="dialog" aria-modal="true">'
+        +   '<button type="button" class="as-notify-x" data-act="as-ask-no" aria-label="안내 닫기">×</button>'
+        +   '<div class="as-notify-badge" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>'
+        +   '<div class="as-notify-k">AS 접수</div>'
+        +   (site && site.name ? '<div class="as-notify-loc">' + esc(site.name) + '</div>' : '')
+        +   '<p class="as-notify-q">A/S 접수하시겠습니까?</p>'
+        +   '<div class="as-notify-yn">'
+        +     '<button type="button" class="btn primary" data-act="as-ask-yes">예</button>'
+        +     '<button type="button" class="btn ghost" data-act="as-ask-no">아니오</button>'
+        +   '</div>'
+        + '</div></div>';
+    } else if (state.asNotifyId){
       var na = null;
       for (var ni = 0; ni < list.length; ni++) if (list[ni].id === state.asNotifyId) na = list[ni];
       if (na){
@@ -4554,7 +4587,7 @@
             +   '<button type="button" class="btn primary" data-act="as-sms-direct" data-id="' + esc(na.id) + '">문자</button>'
             + '</div>'
             + '<div class="as-notify-yn" style="margin-top:10px">'
-            +   '<button type="button" class="btn ghost" data-act="as-notify-close">보류하기</button>'
+            +   '<button type="button" class="btn ghost" data-act="as-notify-hold" data-id="' + esc(na.id) + '">보류하기</button>'
             + '</div>';
         } else {
           if (contacts.length){
@@ -4884,6 +4917,21 @@
     toast(status === 'done' ? '처리 완료로 바꿨어요 · 고객·시공자 화면에도 표시됩니다'
       : (status === 'assigned' ? '시공자에게 전달했어요 · 시공자 화면에 보입니다' : '접수됨으로 되돌렸어요 · 시공자 화면에서 숨겼어요'));
   }
+
+  window.setAsHold = async function(id, hold){
+    var site = currentSite();
+    if (!site || !state.canEdit || !id) return;
+    var body = await mutate({ action: 'update-as-request', siteId: site.id, requestId: id, hold: !!hold }, hold ? '보류 상태로 표시했어요' : null);
+    if (!body) return;
+  };
+
+  window.saveAsDirectPhone = async function(id, phone, andAssign){
+    var site = currentSite();
+    if (!site || !state.canEdit || !id) return;
+    var payload = { action: 'update-as-request', siteId: site.id, requestId: id, directPhone: String(phone || '').trim(), hold: false };
+    if (andAssign) payload.status = 'assigned';
+    await mutate(payload, null);
+  };
 
   async function saveAsMemo(id, value){
     var site = currentSite();

@@ -306,7 +306,7 @@
   /* v38.49 — 공정표·하자접수·추가견적·입금일정·계약서를 한 줄 세그먼트로 오간다. */
   function adminSegHTML(sub){
     var defs = [
-      ['tasks', '공정표'], ['as', '하자접수'], ['changes', '추가견적'], ['payment', '입금일정'], ['contract', '계약서']
+      ['tasks', '공정표'], ['as', 'AS접수'], ['changes', '추가견적'], ['payment', '입금일정'], ['contract', '계약서']
     ];
     return '<div class="seg-adm" role="tablist" aria-label="현장 화면 전환">'
       + defs.map(function(d){
@@ -718,7 +718,7 @@
         { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks', pickSite: true },
         { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true, pickSite: true },
         { label: '현장선택/정보', icon: 'sitecard', act: 'edit-site', pickSite: true },
-        { label: '하자접수', icon: 'tool', act: 'subtab', sub: 'as', asForm: true, badge: badges.asOpen, site: true, pickSite: true }
+        { label: 'AS접수', icon: 'tool', act: 'subtab', sub: 'as', asForm: true, badge: badges.asOpen, site: true, pickSite: true }
       ] },
       { title: '고객 관리', items: [
         { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true, pickSite: true },
