@@ -4437,6 +4437,7 @@
     var i;
     var total = all.length;
     var img = 0, spec = 0, code = 0, series = 0, src = 0, dup = 0, todo = 0, done = 0, fix = 0, off = 0, sum = 0;
+    var vok = 0, vrt = 0, vrest = 0;
     var groups = {};
     for (i = 0; i < total; i++){
       var m = all[i];
@@ -4450,12 +4451,16 @@
       else if (m.reviewStatus === '수정필요') fix++;
       else if (m.reviewStatus === '검수대기') todo++;
       if (m.disabled) off++;
+      /* v38.32 — DB 3.0 자료 확인 축(검증 완료 / 유통 확인 / 그 외). 수동 검수 표시와는 다른 축이라 함께 보여 준다. */
+      if (m.verifyStatus === '검증 완료') vok++;
+      else if (m.verifyStatus === '유통 확인') vrt++;
+      else if (m.verifyStatus) vrest++;
       sum += (m.completeness || 0);
     }
     var avg = total ? Math.round((sum / total) * 1000) / 10 : 0;
     var box = function(n, label, cls){ return '<div class="mqbox' + (cls ? ' ' + cls : '') + '"><b>' + n.toLocaleString('ko-KR') + '</b><span>' + esc(label) + '</span></div>'; };
     var mineN = (state.matOverrides && typeof state.matOverrides === 'object') ? Object.keys(state.matOverrides).length : 0;
-    var html = '<div class="msec-h"><b>데이터 품질</b><span>2.1 정비본 · 완성률 ' + avg + '% · 중복 후보 ' + Object.keys(groups).length + '그룹 · 내가 고친 제품 ' + mineN + '</span></div>'
+    var html = '<div class="msec-h"><b>데이터 품질</b><span>3.0 정비본 · 완성률 ' + avg + '% · 중복 후보 ' + Object.keys(groups).length + '그룹 · 내가 고친 제품 ' + mineN + '</span></div>'
       + '<div class="mq">'
       +   box(total, '전체 제품')
       +   box(img, '이미지 누락', img ? 'warn' : 'good')
@@ -4469,7 +4474,8 @@
       +   box(fix, '수정필요', fix ? 'warn' : '')
       +   box(off, '비활성')
       +   box((state.matOverrides && typeof state.matOverrides === 'object' ? Object.keys(state.matOverrides).length : 0), '내가 고친 제품')
-      + '</div>';
+      + '</div>'
+      + '<p class="mat-note" style="margin:6px 0 0">자료 확인 — 검증 완료 <b>' + vok.toLocaleString('ko-KR') + '</b> · 유통 확인 <b>' + vrt.toLocaleString('ko-KR') + '</b> · 그 외 ' + vrest.toLocaleString('ko-KR') + '</p>';
     /* v40 — 검수 5상태 + 누락 5종을 한 벌로. (중복 후보는 API 로 고칠 수 없어 읽기 전용) */
     var filters = [['', '전체'], ['todo', '검수대기 ' + todo], ['done', '확인완료 ' + done], ['fix', '수정필요 ' + fix],
       ['off', '비활성 ' + off], ['dup', '중복 후보 ' + dup]];
@@ -5007,6 +5013,7 @@
     var inCmp = matCompareHas(m.id);
     var chips = '';
     chips += mat4VerifyChip(m);
+    if (m.override && m.reviewStatus === '확인완료') chips += '<span class="m4-chip ok">검수 완료</span>';
     if (m.subMat) chips += '<span class="m4-chip sub">부자재</span>';
     if (m.override) chips += '<span class="m4-chip own">수정됨</span>';
     /* 광고·로고 이미지로 걸러 낸 항목은 사진이 있어도 화면에는 스와치를 보여 준다 — 칩도 같이 맞춘다. */
