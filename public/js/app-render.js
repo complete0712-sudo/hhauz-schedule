@@ -2790,7 +2790,7 @@
     var tab = state.tab || 'schedule';
     if (tab === 'schedule'){
       var sub = normSubTab(state.subTab);
-      if (sub === 'as') return 'AS · 하자 관리';
+      if (sub === 'as') return 'AS 접수';
       if (sub === 'changes') return '추가공사 · 변경';
       if (sub === 'payment') return '입금일정';
       if (sub === 'contract') return '계약서';
@@ -4552,7 +4552,7 @@
     var list = asOf(site);
     var open = 0, done = 0;
     for (var i = 0; i < list.length; i++){ if (list[i].status === 'done') done++; else open++; }
-    var html = '<section class="ascard" id="sec-as"><div class="as-head"><b>AS · 하자 관리</b><span class="tag">관리자 전용</span>'
+    var html = '<section class="ascard" id="sec-as"><div class="as-head"><b>AS 접수</b><span class="tag">관리자 전용</span>'
       + '<span class="ac-note">' + (list.length ? '진행 ' + open + '건 · 완료 ' + done + '건' : '접수된 AS가 없어요') + '</span></div>';
     /* 방금 접수한 건 / 진입 / 삭제 확인 — 화면 전체를 덮는 포털(#asNotifyPortal)로 중앙 팝업 표시 */
     var notifyOverlayHtml = '';

@@ -1377,7 +1377,14 @@
 
   /* --- 계약서 파일 --- */
   function isPdfFile(f){ return !!(f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''))); }
-  function isImageFile(f){ return !!(f && /^image\/(jpeg|png|webp|jpg)$/i.test(f.type || '')); }
+  function isImageFile(f){
+    if (!f) return false;
+    var t = String(f.type || '').toLowerCase();
+    if (t.indexOf('image/') === 0) return true;
+    var n = String(f.name || '').toLowerCase();
+    if (/\.(jpe?g|png|webp|heic|heif|gif|bmp|avif)$/i.test(n)) return true;
+    return !t && (f.size || 0) > 0;
+  }
   function readAsDataUrl(file){
     return new Promise(function(resolve, reject){
       try {

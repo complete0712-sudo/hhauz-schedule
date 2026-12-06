@@ -5092,6 +5092,7 @@
   .ci-row span{color:#6E6559;font-weight:700;flex:0 0 auto}
   .ci-row b{color:#1C1B18;font-weight:750;text-align:right;word-break:break-word}
   .ci-quick{display:flex;gap:8px;margin-top:10px}
+  .sr-file-input{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
   .ci-quick .btn{flex:1;justify-content:center;height:38px;border-radius:10px}
   @media (max-width:700px){
     .ascard{margin-top:6px;padding:12px 11px;border-radius:12px}
