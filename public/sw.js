@@ -129,8 +129,9 @@
  * v38.65: 계약·정산 카테고리(계약서·추가견적·입금일정·손익정산)도 대표 이미지 현장 선택 적용
  * v38.66: 홈 화면 5개 섹션 통합 (회사 관리 안에 거래처 관리·계약 정산·회계 정산 허브)
  * v38.67: 하자접수를 공정·현장 카테고리로 이동
+ * v38.68: 거래처 관리 내 AS 메뉴명을 AS 처리현황으로 변경
  */
-const CACHE = 'hhauz-schedule-v38.67';
+const CACHE = 'hhauz-schedule-v38.68';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

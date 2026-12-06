@@ -704,7 +704,7 @@
     window.__hhauzCompanyGroups = {
       vendors: { title: '거래처 관리', items: [
         { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true },
-        { label: 'AS', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'as', badge: badges.asOpen },
+        { label: 'AS 처리현황', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'as', badge: badges.asOpen },
         { label: '거래처 · 담당자', icon: 'users', act: 'tab', tab: 'contacts' }
       ] },
       contract: { title: '계약 · 정산', items: [
