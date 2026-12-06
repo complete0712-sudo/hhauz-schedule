@@ -3208,7 +3208,7 @@ async function handle(req, res) {
     if (!s0) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
     const target = (s0.changes || []).find((c) => c.id === changeId) || null;
     if (!target) return send(res, 404, { ok: false, error: '추가공사 항목을 찾지 못했습니다.' });
-    if (target.approved) {
+    if (target.approved && !body.force) {
       return send(res, 400, { ok: false, error: '고객이 서명한 항목은 삭제할 수 없습니다.' });
     }
     s0.changes = (s0.changes || []).filter((c) => c.id !== changeId);
