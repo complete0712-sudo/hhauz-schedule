@@ -2439,8 +2439,7 @@
         if (typeof closeModalForNav === 'function') closeModalForNav('tabPrintOverlay');
         else { var tpv1 = document.getElementById('tabPrintOverlay'); if (tpv1) tpv1.hidden = true; }
         if (!homeLeaveToSchedule()) break;
-        if (state.tab === 'agenda') openPrintPreview({ months: state.pv && state.pv.months === 1 ? 1 : 2 });
-        else savePagePdf();
+        savePagePdf();
         break;
       case 'tabbar-do-print':
         if (typeof closeModalForNav === 'function') closeModalForNav('tabPrintOverlay');
@@ -2461,8 +2460,7 @@
       case 'pdf-save':
         closeOptFab();
         if (!homeLeaveToSchedule()) break;
-        if (state.tab === 'agenda') openPrintPreview({ months: state.pv && state.pv.months === 1 ? 1 : 2 });
-        else savePagePdf();
+        savePagePdf();
         break;
       case 'opt-toggle':
         toggleOptFab();
@@ -2500,6 +2498,7 @@
         if (state.tab !== 'schedule' || state.subTab !== nextSub){
           state.tab = 'schedule';
           state.subTab = nextSub;
+          if (nextSub !== 'as') state.asForm = false;
           state.confirmDeleteDoc = null;
           state.finEdit = null;
           state.confirmDelExpense = null;
@@ -2761,6 +2760,7 @@
         var pSub = pending ? pending.getAttribute('data-sub') : '';
         var pTab = pending ? pending.getAttribute('data-tab') : '';
         var pScope = pending ? pending.getAttribute('data-scope') : '';
+        var pAsForm = pending ? pending.getAttribute('data-as-form') === '1' : false;
         pendingHomePickTile = null;
         if (typeof closeModalForNav === 'function') closeModalForNav('homeSitePickOverlay');
         else closeHomeSitePicker();
@@ -2768,6 +2768,17 @@
         if (pAct === 'subtab' && pSub){
           if (state.tab !== 'schedule') state.tab = 'schedule';
           state.subTab = pSub;
+          /* 홈의 `하자접수` 타일로 들어오면 목록이 아니라 새 접수 작성 화면을 바로 연다.
+             고객·시공자 화면에는 절대 적용하지 않는다(관리자 편집 화면에서만). */
+          if (pSub === 'as' && pAsForm && state.canEdit && !CLIENT_MODE && !PARTNER_MODE){
+            state.asForm = true;
+            state.asEdit = null;
+            state.asMore = null;
+            if (typeof asDraftClear === 'function') asDraftClear();
+            if (typeof clearAsFiles === 'function') clearAsFiles();
+          } else if (pSub !== 'as'){
+            state.asForm = false;
+          }
           render();
           window.scrollTo({ top: 0 });
         } else if (pAct === 'home-agenda'){
@@ -3016,6 +3027,14 @@
       case 'photo-upload-retry': retryTaskPhotoUpload(id); break;
       case 'partner-photo-add': partnerPickPhoto(id); break;
       case 'partner-as-status': partnerSetAsStatus(id, el.getAttribute('data-status')); break;
+      case 'partner-as-trade':
+        state.partnerAsTrade = el.getAttribute('data-trade') || 'all';
+        renderView();
+        break;
+      case 'as-notify-close':
+        state.asNotifyId = null;
+        render();
+        break;
       case 'photo-remove': removePhoto(id, el.getAttribute('data-photo')); break;
       case 'wo-open': openWorkOrderViewer(id, el.getAttribute('data-file')); break;
       case 'wo-add': pickWorkOrder(id); break;

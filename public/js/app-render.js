@@ -366,15 +366,21 @@
       ov.hidden = true;
       document.body.appendChild(ov);
     }
+    var onHome = state.tab === 'home';
     ov.innerHTML = '<div class="sheet hsp-sheet" style="max-width:360px">'
       + '<div class="sh-head"><h3>인쇄 / PDF 저장</h3>'
       + '<button type="button" class="x" data-act="tabbar-print-close" aria-label="닫기">×</button></div>'
       + '<div class="sh-body" style="padding:14px 18px 18px">'
-      + '<p style="margin:0 0 6px;font-size:14.5px;font-weight:700;color:var(--ink)">해당 화면을 인쇄 / PDF로 저장합니다.</p>'
-      + '<p style="margin:0 0 16px;font-size:12px;color:var(--ink-3);line-height:1.45">현재 보고 계신 화면을 인쇄하거나 PDF 파일로 저장할 수 있어요.</p>'
+      + '<p style="margin:0 0 6px;font-size:14.5px;font-weight:700;color:var(--ink)">'
+      +   esc(pvScreenLabel()) + ' 화면을 인쇄 / PDF로 저장합니다.</p>'
+      + '<p style="margin:0 0 16px;font-size:12px;color:var(--ink-3);line-height:1.45">'
+      +   (onHome
+          ? '홈에서는 지금 선택한 현장의 <b>공정표</b>를 인쇄합니다. 다른 화면을 인쇄하려면 그 화면으로 먼저 이동해 주세요.'
+          : 'PDF 저장은 지금 화면 그대로 파일로 바로 저장하고, 인쇄는 A4 미리보기를 먼저 엽니다.')
+      + '</p>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
       + '<button type="button" class="btn primary" data-act="tabbar-do-pdf">PDF 저장</button>'
-      + '<button type="button" class="btn ghost" data-act="tabbar-do-print">인쇄하기</button>'
+      + '<button type="button" class="btn ghost" data-act="tabbar-do-print">인쇄 미리보기</button>'
       + '</div></div></div>';
     ov.hidden = false;
   }
@@ -2758,92 +2764,55 @@
     return pdfLibLoading[key];
   }
 
-  function pdfFileName(){
-    var site = currentSite();
-    var base = site ? String(site.name || '현장') : '하우즈';
-    var mode = state.tab === 'agenda' ? '전체일정' : (state.tab === 'finance' ? '손익정산' : '공정표');
-    var safe = base.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || '현장';
-    return safe + '-' + mode + '-' + todayStr() + '.pdf';
-  }
-
-  async function savePagePdf(){
-    if (state.pdfBusy) return;
-    state.pdfBusy = true;
-    var fileName = pdfFileName();
-    var cleanup = function(){ document.body.classList.remove('pdf-export'); };
-    try {
-      toast('PDF로 저장하는 중…', null, 20000);
-      await Promise.all([loadPdfScript('html2canvas'), loadPdfScript('jspdf')]);
-      if (!window.html2canvas || !(window.jspdf && window.jspdf.jsPDF)) throw apiError('PDF 도구를 불러오지 못했어요');
-
-      var target = document.querySelector('.main .content') || document.getElementById('view');
-      if (!target) throw apiError('저장할 화면을 찾지 못했어요');
-      document.body.classList.add('pdf-export');
-      window.scrollTo(0, 0);
-      await new Promise(function(r){ setTimeout(r, 120); });
-
-      /* 전체일정은 가로 A4에 달력이 넓게 들어가도록 1200px 폭으로 한 번 펴서 찍는다. */
-      var landscape = state.tab === 'agenda';
-      var canvas = await window.html2canvas(target, {
-        backgroundColor: '#ffffff', scale: Math.min(2, window.devicePixelRatio >= 2 ? 1.6 : 2),
-        useCORS: true, logging: false, scrollX: 0, scrollY: 0,
-        windowWidth: landscape ? 1200 : Math.max(target.scrollWidth, document.documentElement.clientWidth),
-        windowHeight: landscape ? 1800 : Math.max(target.scrollHeight, document.documentElement.clientHeight)
-      });
-      cleanup();
-
-      /* A4 — 위아래 여백 8mm. 전체일정(가로)은 여러 장으로 자르지 않고
-         비율을 지킨 채 한 장에 축소해 넣는다(fit-to-page). 나머지 화면은 세로로 잘라 여러 장. */
-      var JsPDF = window.jspdf.jsPDF;
-      var pdf = new JsPDF({ orientation: landscape ? 'landscape' : 'portrait', unit: 'mm', format: 'a4', compress: true });
-      var margin = 8;
-      var pageW = landscape ? 297 : 210;
-      var pageH = landscape ? 210 : 297;
-      var imgW = pageW - margin * 2;
-      var imgH = pageH - margin * 2;
-      var y = 0, first = true, pages = 0;
-      if (landscape){
-        /* 한 장에 맞춰 축소 — 가로·세로 중 더 빡빡한 쪽에 맞추고 가운데 정렬 */
-        var k = Math.min(imgW / canvas.width, imgH / canvas.height);
-        var fitW = canvas.width * k, fitH = canvas.height * k;
-        pdf.addImage(canvas.toDataURL('image/jpeg', 0.94), 'JPEG',
-          margin + (imgW - fitW) / 2, margin + (imgH - fitH) / 2, fitW, fitH);
-        pages = 1;
-      } else {
-        var sliceH = Math.max(1, Math.floor(canvas.width * (imgH / imgW)));
-        while (y < canvas.height){
-          var h = Math.min(sliceH, canvas.height - y);
-          var part = document.createElement('canvas');
-          part.width = canvas.width;
-          part.height = h;
-          var ctx = part.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, part.width, part.height);
-          ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
-          if (!first) pdf.addPage();
-          pdf.addImage(part.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, imgW, h * imgW / canvas.width);
-          first = false;
-          pages++;
-          y += h;
-        }
-      }
-      window.__pdfInfo = { canvasW: canvas.width, canvasH: canvas.height, pages: pages, landscape: landscape };
-      pdf.save(fileName);
-      toast('PDF로 저장했어요 · ' + fileName, null, 4200);
-    } catch(err){
-      cleanup();
-      toast((err && err.message ? err.message : 'PDF 저장을 못 했어요') + ' · 인쇄 창으로 열게요', null, 4200);
-      setTimeout(function(){ try { window.print(); } catch(e){} }, 500);
-    } finally {
-      state.pdfBusy = false;
+  /* 지금 보고 있는 화면의 이름 — 인쇄 시트 머리와 PDF 파일 이름에 함께 쓴다. */
+  function pvScreenLabel(){
+    var tab = state.tab || 'schedule';
+    if (tab === 'schedule'){
+      var sub = normSubTab(state.subTab);
+      if (sub === 'as') return 'AS · 하자 관리';
+      if (sub === 'changes') return '추가공사 · 변경';
+      if (sub === 'payment') return '입금일정';
+      if (sub === 'contract') return '계약서';
+      return '공정표';
     }
+    if (tab === 'agenda') return '전체일정';
+    if (tab === 'finish') return '마감재 리스트';
+    if (tab === 'proposal') return '고객 제안서';
+    if (tab === 'finance') return '현장별 손익';
+    if (tab === 'company') return '사업 전체 손익';
+    if (tab === 'contacts') return '거래처 · 담당자';
+    if (tab === 'unpaid') return '미수금 · AS 현황';
+    if (tab === 'materials') return '자재 라이브러리';
+    return '화면 인쇄';
+  }
+  function pvFileLabel(){
+    return pvScreenLabel().replace(/[\\/:*?"<>|·]/g, ' ').replace(/\s+/g, '').trim() || '화면';
+  }
+  function pdfFileName(){
+    var tab = state.tab || 'schedule';
+    var base = '하우즈';
+    if (tab === 'agenda'){
+      var ag = pvSiteForAgenda();
+      base = ag ? String(ag.name || '현장') : '전체현장';
+    } else if (tab === 'company' || tab === 'contacts' || tab === 'unpaid' || tab === 'materials'){
+      base = '하우즈';
+    } else {
+      var site = currentSite();
+      base = site ? String(site.name || '현장') : '하우즈';
+    }
+    var safe = base.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || '현장';
+    return safe + '-' + pvFileLabel() + '-' + todayStr() + '.pdf';
   }
 
   /* ================= 인쇄 미리보기 =================
      인쇄를 누르면 OS 인쇄 창 전에 실제 A4 배치를 보여 준다.
-     전체일정은 현재 월 + 다음 월(2달)을 A4 가로 한 장에 담고, 확대·축소하며 확인한 뒤
-     인쇄하거나 PDF로 저장한다. 시트는 mm 단위로 A4에 딱 맞춰 그리므로 페이지가 나뉘지 않는다. */
+     · 전체일정  : 현재 월 + 다음 월을 A4 가로 한 장에 담는다(연속 막대·색상·날짜).
+     · 공정표    : 세로 A4 한 장(공정·기간·상태·시공담당·자재납품).
+     · 그 밖 화면: 지금 화면을 A4 세로 문서로 옮겨 담고, 내용이 길면 페이지를 나눈다.
+     미리보기·인쇄·PDF 저장이 모두 같은 시트를 쓰므로 셋의 결과가 어긋나지 않는다. */
   var PV_STEP = 0.15, PV_MIN = 0.25, PV_MAX = 2.5;
+  var PV_MM_PX = 96 / 25.4;
+  var PV_COMPANY_PERIOD = { all: '전체 기간', year: '년', q1: '1분기', q2: '2분기', q3: '3분기', q4: '4분기' };
 
   function pvSiteForAgenda(){
     if (!state.calSite || state.calSite === 'all') return null;
@@ -2870,38 +2839,132 @@
     if (head.length >= 2 && head.length <= 9) return head;
     return s.slice(0, 8) + '…';
   }
+  function pvCompanyPeriodText(){
+    var y = state.companyYear || new Date().getFullYear();
+    var p = state.companyPeriod || 'all';
+    if (p === 'all') return '전체 기간';
+    if (p === 'year') return y + '년';
+    return y + '년 ' + (PV_COMPANY_PERIOD[p] || '');
+  }
 
-  /* 한 달치 달력 — 칸마다 공정 라벨(단일 현장이면 현장명 없이 공정명만). */
+  /* 인쇄 시트의 옅은 색 — html2canvas 가 color-mix() 를 못 읽어 직접 섞는다. */
+  function pvHex6(hex){
+    var h = String(hex || '').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    return /^[0-9a-fA-F]{6}$/.test(h) ? h : '8A6A45';
+  }
+  function pvTint(hex, a){
+    var h = pvHex6(hex);
+    var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    var f = 1 - a;
+    return 'rgb(' + Math.round(r * a + 255 * f) + ',' + Math.round(g * a + 255 * f) + ',' + Math.round(b * a + 255 * f) + ')';
+  }
+  function pvAlpha(hex, a){
+    var h = pvHex6(hex);
+    return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16) + ',' + a + ')';
+  }
+
+  /* ---------- 전체일정 — 한 달치 달력(연속 막대) ---------- */
+  /* 공정 하나가 시작일~종료일에 걸친 막대 하나다. 주 단위로 잘라 이어 붙이고,
+     겹치면 아래 줄(lane)로 내려 서로 가리지 않는다(화면 달력과 같은 규칙). */
   function pvMonthGridHTML(anchor, opts){
+    opts = opts || {};
     var y = anchor.getFullYear(), m = anchor.getMonth();
-    var first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate(), lead = first.getDay();
-    var weekRows = Math.ceil((lead + days) / 7);
-    /* 2달을 나란히 놓을 때는 두 달의 줄 수를 맞춰야 칸 경계가 가지런하다. */
-    var total = (opts.rows || weekRows) * 7;
-    var max = opts.compact ? 3 : 4;
-    /* 2달짜리는 칸이 좁아 현장명을 넣으면 둘 다 잘린다 — 현장 구분은 위 범례가 맡는다. */
-    var withSite = !!opts.showSite && !opts.compact;
-    var html = '<div class="pv-grid">';
+    var days = new Date(y, m + 1, 0).getDate();
+    var lead = new Date(y, m, 1).getDay();
+    var weeks = opts.rows || Math.ceil((lead + days) / 7);
+    var sites = calSites();
+    var oneSite = sites.length === 1;
+    var monthStart = fmtDate(new Date(y, m, 1)), monthEnd = fmtDate(new Date(y, m, days));
+    var all = [];
+    for (var si = 0; si < sites.length; si++){
+      var s = sites[si], list = loadTasks(s.id) || [];
+      for (var ti = 0; ti < list.length; ti++){
+        var t = list[ti] || {};
+        var a = t.start || t.end, b = t.end || t.start;
+        if (!a || !b) continue;
+        if (b < a){ var tmp = a; a = b; b = tmp; }
+        if (b < monthStart || a > monthEnd) continue;
+        all.push({ site: s, task: t, a: a, b: b, stt: taskStatus(t) });
+      }
+    }
+    var maxLanes = opts.compact ? 4 : 5;
+    var laneStep = opts.compact ? 3.9 : 5.4;   /* mm */
+    var barH = opts.compact ? 3.3 : 4.5;       /* mm */
+
+    var html = '<div class="pv-cal' + (opts.compact ? ' compact' : '') + '">';
+    html += '<div class="pv-wrow">';
     for (var w = 0; w < 7; w++){
       html += '<span class="pv-w' + (w === 0 ? ' sun' : (w === 6 ? ' sat' : '')) + '">' + CAL_WD[w] + '</span>';
     }
-    for (var i = 0; i < total; i++){
-      var n = i - lead + 1;
-      if (n < 1 || n > days){ html += '<span class="pv-d out"></span>'; continue; }
-      var d = new Date(y, m, n), ds = fmtDate(d), wd = d.getDay(), hol = holidayName(ds), rows = calRows(ds);
-      var labs = '';
-      for (var li = 0; li < Math.min(max, rows.length); li++){
-        var r = rows[li];
-        labs += '<span class="pv-lab ' + calColorClass(r.site) + '"><i></i>'
-          + (withSite ? '<em>' + esc(pvShortName(r.site.name)) + '</em>' : '')
-          + '<b>' + esc(r.task.name) + '</b></span>';
+    html += '</div>';
+
+    for (var wk = 0; wk < weeks; wk++){
+      var dates = [], cells = '';
+      var wStart = '', wEnd = '';
+      for (var c = 0; c < 7; c++){
+        var idx = wk * 7 + c, n = idx - lead + 1;
+        if (n >= 1 && n <= days){
+          var ds = fmtDate(new Date(y, m, n)), d = new Date(y, m, n);
+          dates.push(ds);
+          if (!wStart) wStart = ds;
+          wEnd = ds;
+          var wd = d.getDay(), hol = holidayName(ds);
+          cells += '<div class="pv-day' + (wd === 0 ? ' sun' : (wd === 6 ? ' sat' : '')) + (hol ? ' hol' : '') + (ds === todayStr() ? ' today' : '') + '">'
+            + '<span class="dn">' + n + '</span>'
+            + (hol ? '<span class="pv-hol">' + esc(hol) + '</span>' : '')
+            + '</div>';
+        } else {
+          dates.push('');
+          cells += '<div class="pv-day out"></div>';
+        }
       }
-      if (rows.length > max) labs += '<span class="pv-lab more">+' + (rows.length - max) + '건</span>';
-      html += '<span class="pv-d' + (wd === 0 ? ' sun' : (wd === 6 ? ' sat' : '')) + (hol ? ' hol' : '') + '">'
-        + '<span class="dn">' + n + '</span>'
-        + (hol ? '<span class="pv-hol">' + esc(hol) + '</span>' : '')
-        + (labs ? '<span class="pv-labs">' + labs + '</span>' : '')
-        + '</span>';
+
+      var segs = [];
+      if (wStart && wEnd){
+        for (var k = 0; k < all.length; k++){
+          var item = all[k];
+          if (item.a > wEnd || item.b < wStart) continue;
+          var sDate = item.a < wStart ? wStart : item.a;
+          var eDate = item.b > wEnd ? wEnd : item.b;
+          var sCol = dates.indexOf(sDate), eCol = dates.indexOf(eDate);
+          if (sCol < 0 || eCol < 0 || eCol < sCol) continue;
+          segs.push({ item: item, sCol: sCol, eCol: eCol, span: eCol - sCol + 1,
+            contL: item.a < wStart, contR: item.b > wEnd });
+        }
+        segs.sort(function(x, z){
+          if (x.sCol !== z.sCol) return x.sCol - z.sCol;
+          return z.span - x.span;
+        });
+      }
+
+      var laneEnds = [], bars = '', hidden = 0;
+      for (var q = 0; q < segs.length; q++){
+        var sg = segs[q], lane = -1;
+        for (var li = 0; li < laneEnds.length; li++){
+          if (laneEnds[li] < sg.sCol){ lane = li; break; }
+        }
+        if (lane < 0){ lane = laneEnds.length; laneEnds.push(-1); }
+        laneEnds[lane] = sg.eCol;
+        if (lane >= maxLanes){ hidden++; continue; }
+        var tk = sg.item.task, stt = sg.item.stt;
+        var tcol = calTaskColor(tk);
+        var label = '<b>' + esc(tk.name || '') + '</b>' + (oneSite ? '' : '<em>' + esc(pvShortName(sg.item.site.name)) + '</em>');
+        /* 칸 위치는 %·mm로 직접 잡는다 — 그리드 계산은 인쇄(PDF)에서 어긋나기 쉽다. */
+        bars += '<div class="pv-bar' + (stt.key === 'done' ? ' done' : '') + '"'
+          + ' style="left:' + (sg.sCol / 7 * 100).toFixed(4) + '%;width:' + (sg.span / 7 * 100).toFixed(4) + '%;'
+          + 'top:' + (lane * laneStep).toFixed(2) + 'mm;height:' + barH + 'mm;'
+          + 'background:' + pvTint(tcol, stt.key === 'done' ? 0.08 : 0.18) + ';border-left-color:' + tcol + '">'
+          + '<span class="pv-bc">' + label + '</span></div>';
+      }
+      if (hidden){
+        bars += '<div class="pv-bar more"><span class="pv-bc"><b>+ 이 주에 ' + hidden + '건 더</b></span></div>';
+      }
+
+      html += '<div class="pv-week">'
+        + '<div class="pv-days">' + cells + '</div>'
+        + '<div class="pv-bars">' + bars + '</div>'
+        + '</div>';
     }
     return html + '</div>';
   }
@@ -2909,7 +2972,7 @@
   function pvCalendarHTML(months){
     var anchor = calAnchor();
     var oneSite = pvSiteForAgenda();
-    var showSite = !oneSite;
+    var sites = calSites();
     var weekRows = 0;
     for (var ri = 0; ri < months; ri++){
       var rd = new Date(anchor.getFullYear(), anchor.getMonth() + ri, 1);
@@ -2923,7 +2986,7 @@
       inner += '<div class="pv-month">'
         + '<div class="pv-mtitle"><b>' + (d.getMonth() + 1) + '월</b><span>' + d.getFullYear() + '</span>'
         +   '<em>공정 ' + st.n + '개 · 현장 ' + st.sites + '곳</em></div>'
-        + pvMonthGridHTML(d, { compact: months > 1, showSite: showSite, rows: weekRows })
+        + pvMonthGridHTML(d, { compact: months > 1, rows: weekRows })
         + '</div>';
     }
     return '<div class="pv-sheet pv-sheet-cal">'
@@ -2933,40 +2996,90 @@
       +   '</div>'
       +   '<div class="pv-range">' + esc(pvRangeText(months, anchor)) + ' · 공정 달력</div>'
       + '</div>'
-      + (showSite ? pvLegendHTML() : '')
+      + (sites.length > 1 ? pvTaskLegendHTML(months, sites) : '')
       + '<div class="pv-months ' + (months > 1 ? 'two' : 'one') + '">' + inner + '</div>'
       + '<div class="pv-sheet-foot"><span>하우즈 · hhauz-schedule.vercel.app</span><span>' + pvStampLabel() + ' 기준</span></div>'
       + '</div>';
   }
 
-  /* 전체 현장 인쇄 — 어느 색이 어느 현장인지 시트 위에 범례로 적는다. */
-  function pvLegendHTML(){
-    var sites = calSites();
-    if (sites.length < 2) return '';
-    var items = sites.slice(0, 8).map(function(s){
-      return '<span><i class="' + calColorClass(s) + '"></i>' + esc(pvShortName(s.name)) + '</span>';
+  /* 막대 색은 공정 이름이 정한다(화면 달력과 같은 색 규칙). 범례도 공정 기준. */
+  function pvTaskLegendHTML(months, sites){
+    var anchor = calAnchor(), seen = {}, order = [];
+    for (var i = 0; i < months; i++){
+      var d = new Date(anchor.getFullYear(), anchor.getMonth() + i, 1);
+      var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      for (var n = 1; n <= last; n++){
+        var rows = calRows(fmtDate(new Date(d.getFullYear(), d.getMonth(), n)));
+        for (var r = 0; r < rows.length; r++){
+          var nm = String(rows[r].task.name || '').trim();
+          if (!nm || seen[nm]) continue;
+          seen[nm] = 1; order.push(nm);
+        }
+      }
+    }
+    if (!order.length) return '';
+    var shown = order.slice(0, 10).map(function(nm){
+      return '<span><i style="background:' + calTaskColor({ name: nm }) + '"></i>' + esc(nm) + '</span>';
     }).join('');
-    return '<div class="pv-legend">' + items + '</div>';
+    if (order.length > 10) shown += '<span class="pv-lg-more">외 ' + (order.length - 10) + '</span>';
+    return '<div class="pv-legend pv-legend-task">' + shown + '</div>';
   }
 
-  /* 현장 공정표 — 세로 A4 한 장(공정·기간·상태·담당). */
+  /* ---------- 공정표 — 세로 A4 한 장 ---------- */
+  function pvScheduleFiltered(tasks){
+    var f = state.filter || 'all';
+    if (f === 'all') return tasks;
+    return tasks.filter(function(tk){
+      if (f === 'done') return tk.done === true;
+      if (f === 'late') return !tk.done && !!tk.end && todayStr() > tk.end;
+      if (f === 'ready') return !tk.done && !!tk.start && todayStr() < tk.start;
+      if (f === 'undated') return !tk.done && !tk.start && !tk.end;
+      if (f === 'now'){
+        var live = !tk.done;
+        var crossing = !!(tk.start && tk.end && tk.start <= todayStr() && todayStr() <= tk.end);
+        return live || crossing;
+      }
+      return true;
+    });
+  }
+  function pvFilterLabel(){
+    var f = state.filter || 'all';
+    return { all: '', now: '오늘·진행중', done: '완료', late: '지연', ready: '예정', undated: '날짜 미정' }[f] || '';
+  }
+
   function pvScheduleHTML(){
     var site = currentSite();
     if (!site) return '<div class="pv-sheet pv-sheet-sch"><div class="pv-sch-empty">인쇄할 현장을 먼저 골라 주세요.</div></div>';
-    var tasks = loadTasks(site.id) || [];
-    var st = stats(site, tasks);
+    var allTasks = loadTasks(site.id) || [];
+    var tasks = pvScheduleFiltered(allTasks).slice().sort(function(a, b){
+      var sa = a.start || a.end || '9999-12-31';
+      var sb = b.start || b.end || '9999-12-31';
+      if (sa !== sb) return sa < sb ? -1 : 1;
+      return 0;
+    });
+    var st = stats(site, allTasks);
     var rows = tasks.map(function(t, i){
       var s = taskStatus(t), who = calWorker(t);
       var per = (t.start || t.end) ? (fmtShort(t.start) + ' – ' + fmtShort(t.end) + ' · ' + durDays(t.start, t.end) + '일') : '기간 미정';
       var memo = String(t.memo || '').trim();
+      var supplier = [t.supplierName, t.supplierTitle].filter(Boolean).join(' ');
+      var supCell = '<span class="pv-dim">—</span>';
+      if (supplier || t.supplierPhone){
+        supCell = '<b>' + esc(supplier || '자재납품') + '</b>'
+          + (t.supplierPhone ? '<span class="pv-sch-memo">' + esc(telDisplay(t.supplierPhone)) + '</span>' : '');
+      }
       return '<tr>'
         + '<td class="n">' + pad2(i + 1) + '</td>'
         + '<td class="nm">' + esc(t.name) + (memo ? '<span class="pv-sch-memo">' + esc(memo.length > 90 ? memo.slice(0, 90) + '…' : memo) + '</span>' : '') + '</td>'
         + '<td class="per">' + esc(per) + '</td>'
         + '<td class="st"><span class="stb ' + s.key + '">' + s.label + '</span></td>'
-        + '<td class="wk">' + esc([who.name, who.phone].filter(Boolean).join(' · ')) + '</td>'
+        + '<td class="wk">' + (who.name || who.phone
+            ? '<b>' + esc(who.name || '') + '</b>' + (who.phone ? '<span class="pv-sch-memo">' + esc(telDisplay(who.phone)) + '</span>' : '')
+            : '<span class="pv-dim">—</span>') + '</td>'
+        + '<td class="sup">' + supCell + '</td>'
         + '</tr>';
     }).join('');
+    var filterNote = pvFilterLabel();
     return '<div class="pv-sheet pv-sheet-sch">'
       + '<div class="pv-sheet-head">'
       +   '<div class="pv-brand"><span class="mk">HHAUZ</span><b>' + esc(site.name) + '</b>'
@@ -2978,39 +3091,258 @@
       +   '<div><span>완료</span><b>' + st.done + ' / ' + st.total + '</b></div>'
       +   '<div><span>' + esc(st.dd.label) + '</span><b>' + esc(st.dd.value) + '</b></div>'
       +   '<div><span>오늘 공정</span><b>' + st.todayCount + '</b></div>'
+      +   (filterNote ? '<div><span>표시</span><b>' + esc(filterNote) + ' ' + tasks.length + '개</b></div>' : '')
       + '</div>'
       + (tasks.length
-          ? '<table class="pv-sch-table"><thead><tr><th>#</th><th>공정</th><th>기간</th><th>상태</th><th>담당</th></tr></thead><tbody>' + rows + '</tbody></table>'
-          : '<p class="pv-sch-empty">등록된 공정이 없어요.</p>')
+          ? '<table class="pv-sch-table"><thead><tr><th class="n">#</th><th class="nm">공정</th><th class="per">기간</th><th class="st">상태</th><th class="wk">시공담당</th><th class="sup">자재납품</th></tr></thead><tbody>' + rows + '</tbody></table>'
+          : '<p class="pv-sch-empty">' + (allTasks.length ? '이 조건에 해당하는 공정이 없어요.' : '등록된 공정이 없어요.') + '</p>')
       + '<div class="pv-sheet-foot" style="margin-top:auto"><span>하우즈 · hhauz-schedule.vercel.app</span><span>' + pvStampLabel() + ' 기준</span></div>'
       + '</div>';
   }
 
-  /* 그 외 탭(하자·정산·계약서 등) — 지금 화면을 A4 폭으로 옮겨 담는다. */
-  function pvFlowHTML(){
-    var content = document.querySelector('.main .content');
-    if (!content) return '<div class="pv-sheet pv-sheet-flow">인쇄할 화면이 없어요.</div>';
+
+  /* ---------- 자재 라이브러리 — 지금 걸러진 목록을 표로 ---------- */
+  function pvMaterialsHTML(){
+    var rows = (typeof matRows === 'function') ? matRows('lib') : [];
+    var s = (typeof matKindState === 'function') ? matKindState('lib') : {};
+    var list = rows.slice(0, 200);
+    var filt = [];
+    if (s && s.q) filt.push('검색 “' + s.q + '”');
+    if (s && s.cat && s.cat !== 'all') filt.push('분류 ' + s.cat);
+    var body = '';
+    for (var i = 0; i < list.length; i++){
+      var m = list[i];
+      var p = (typeof matNameParts === 'function') ? matNameParts(m) : { brand: m.brand || '', name: m.name || '' };
+      body += '<tr>'
+        + '<td class="c">' + esc(m.categoryLabel || m.category || '') + '</td>'
+        + '<td class="b">' + esc(p.brand || '') + (m.series ? '<span class="pv-sch-memo">' + esc(m.series) + '</span>' : '') + '</td>'
+        + '<td class="nm">' + esc(p.name || m.model || '') + '</td>'
+        + '<td class="md">' + esc([m.model, m.spec].filter(Boolean).join(' · ')) + '</td>'
+        + '<td class="sp">' + esc([m.colorName || '', m.material || ''].filter(Boolean).join(' · ')) + '</td>'
+        + '</tr>';
+    }
+    return '<div class="pv-sheet pv-sheet-flow">'
+      + '<div class="pv-fhead"><div class="pv-brand"><span class="mk">HHAUZ</span><b>자재 라이브러리</b></div>'
+      +   '<div class="pv-fmeta"><b>' + esc(filt.join(' · ') || '전체') + '</b><span>' + pvStampLabel() + ' 기준' + (rows.length ? ' · ' + rows.length.toLocaleString('ko-KR') + '종 중 ' + list.length + '종' : '') + '</span></div></div>'
+      + '<div class="pv-fbody">'
+      + (list.length
+          ? '<table class="pv-mat-table"><thead><tr><th class="c">분류</th><th class="b">브랜드</th><th class="nm">제품</th><th class="md">모델 · 규격</th><th class="sp">색 · 재질</th></tr></thead><tbody>' + body + '</tbody></table>'
+          : '<p class="pv-flow-empty">' + (rows.length ? '조건에 맞는 자재가 없어요.' : '자재 목록을 아직 불러오지 못했어요. 화면에서 목록을 연 뒤 다시 인쇄해 주세요.') + '</p>')
+      + '</div>'
+      + '<div class="pv-ffoot"><span>하우즈 · hhauz-schedule.vercel.app</span><span class="pv-fpnum"></span></div>'
+      + '</div>';
+  }
+
+  /* ---------- 그 밖 화면 — 화면을 A4 문서로 옮겨 담는다 ---------- */
+  function pvFlowMetaHTML(){
+    var tab = state.tab || 'schedule';
+    var site = currentSite();
+    var who = '';
+    if (tab === 'company' || tab === 'contacts' || tab === 'unpaid') who = '전체 현장';
+    else if (tab === 'finance' || tab === 'finish' || tab === 'proposal' || tab === 'agenda'){
+      who = [site && site.name, site && site.pyeong].filter(Boolean).join(' · ');
+    } else if (site){
+      who = [site.name, site.pyeong].filter(Boolean).join(' · ');
+    }
+    var when = tab === 'company' ? pvCompanyPeriodText() : (pvStampLabel() + ' 기준');
+    return '<div class="pv-fmeta">' + (who ? '<b>' + esc(who) + '</b>' : '') + '<span>' + esc(when) + '</span></div>';
+  }
+
+  /* 화면을 그대로 옮기되, 손으로 누르는 것(버튼·입력칸·스위치·필터)은 걷어 낸다.
+     입력값은 글자로 바꿔 남기고, 체크박스는 ✓/빈칸으로 그린다. */
+  function pvFlowCleanHTML(){
+    var content = document.querySelector('.main .content') || document.getElementById('view');
+    if (!content) return '<p class="pv-flow-empty">인쇄할 화면이 없어요.</p>';
     var clone = content.cloneNode(true);
-    var kill = '.addcard,.foot-tools,.icon-btn,.task-acts,.cal-nav,.cal-today,.cal-seg,.ag-filters,.modetabs,.syncbar,.notice,.share-row,.btn,.linkbtn,.jump,.si-copy,.si-copyall,.si-acts,.si-form';
-    Array.prototype.forEach.call(clone.querySelectorAll(kill), function(n){ if (n.parentNode) n.parentNode.removeChild(n); });
-    Array.prototype.forEach.call(clone.querySelectorAll('[id]'), function(n){ n.removeAttribute('id'); });
+    var kill = '.winbar,.addcard,.foot-tools,.foot,.icon-btn,.ic-btn,.task-acts,.cal-nav,.cal-today,.cal-seg,'
+      + '.ag-filters,.modetabs,.syncbar,.notice,.share-row,.btn,.linkbtn,.jump,.si-copy,.si-copyall,.si-acts,.si-form,'
+      + '.cf-banner,.cf-open,.adminsub,.as-tools,.as-more,.as-more-btn,.as-status,.as-pick,.as-tip,'
+      + '.doc-pv-head,.doc-pv-loading,.doc-pv-title,.switchrow,.payadd,.paydel,.ac-status,.expadds,.ex-acts,.ex-cmp,.c-more,.pcall-go,.toolbar,.empty-filter,.sortbtn,.ed-actions,.fin-live,.fin-tools,.fx-tools,.as-sms,.as-notify,'
+      + '.m4-more,.sugg,.suggs,.empty-cta,.hint,.fin-target-note,.pv-none,.cfilter,.cp-period-bar,form[data-form="contract"]';
+    Array.prototype.forEach.call(clone.querySelectorAll(kill), function(n){
+      if (n.parentNode) n.parentNode.removeChild(n);
+    });
     Array.prototype.forEach.call(clone.querySelectorAll('input,textarea,select'), function(n){
-      var v = (n.tagName === 'SELECT')
-        ? (n.options && n.options[n.selectedIndex] ? n.options[n.selectedIndex].text : '')
-        : (n.value || n.getAttribute('placeholder') || '');
+      var tag = n.tagName;
+      var cls = (n.className && typeof n.className === 'string') ? n.className : '';
+      if (tag === 'INPUT' && (n.type === 'hidden' || n.type === 'file')){ n.remove(); return; }
+      if (tag === 'INPUT' && (n.type === 'checkbox' || n.type === 'radio')){
+        var chk = document.createElement('span');
+        chk.className = 'pv-chk' + (n.checked ? ' on' : '');
+        chk.textContent = n.checked ? '✓' : '';
+        if (n.parentNode) n.parentNode.replaceChild(chk, n);
+        return;
+      }
+      var v;
+      if (tag === 'SELECT') v = (n.options && n.selectedIndex >= 0) ? String(n.options[n.selectedIndex].text || '') : '';
+      else v = String(n.value == null ? '' : n.value);
+      if (n.type === 'date' && v) v = v.replace(/-/g, '.');
+      if (!v && /pay-memo/.test(cls)){ n.remove(); return; }
       var sp = document.createElement('span');
-      sp.className = 'pv-flow-v';
-      sp.textContent = v;
+      if (/pay-memo/.test(cls)){
+        sp.className = 'pv-flow-memo';
+        sp.textContent = '메모 · ' + v;
+      } else {
+        sp.className = 'pv-flow-v' + (v ? '' : ' empty');
+        sp.textContent = v;
+        /* 금액칸이 비어 있으면 '원'만 남지 않게 한 줄로 '—'를 둔다. */
+        if (!v && n.parentNode && n.parentNode.classList && n.parentNode.classList.contains('moneywrap')){
+          var em = n.parentNode.querySelector('em');
+          if (em && em.parentNode) em.parentNode.removeChild(em);
+          sp.className = 'pv-flow-v dim';
+          sp.textContent = '—';
+        }
+      }
       if (n.parentNode) n.parentNode.replaceChild(sp, n);
     });
-    return '<div class="pv-sheet pv-sheet-flow">' + clone.innerHTML + '</div>';
+    /* 미리보기가 비어 있는 계약서 카드(불러오기 전·PDF)는 인쇄지에서 뺀다. */
+    Array.prototype.forEach.call(clone.querySelectorAll('.doc-pv-card'), function(card){
+      if (!card.querySelector('img') && card.parentNode) card.parentNode.removeChild(card);
+    });
+    /* PDF 계약서는 인쇄에 iframe 이 찍히지 않는다 — 안내 줄로 바꾼다(사진 계약서는 그대로). */
+    Array.prototype.forEach.call(clone.querySelectorAll('.ac-note,.fin-note'), function(n){
+      if (/누르면|입력하면|자동 저장|눌러|다시 열|저장돼요/.test(n.textContent || '')) n.remove();
+    });
+    Array.prototype.forEach.call(clone.querySelectorAll('iframe'), function(n){
+      var note = document.createElement('p');
+      note.className = 'pv-flow-note';
+      note.textContent = 'PDF 계약서 · 화면에서 [보기]로 확인할 수 있어요.';
+      if (n.parentNode) n.parentNode.replaceChild(note, n);
+    });
+    /* 비어 버린 카드(남은 제목뿐)는 인쇄지에서 지운다. */
+    Array.prototype.forEach.call(clone.querySelectorAll('section'), function(sec){
+      var rich = sec.querySelector('table,tr,img,.crow,.asitem,.exp,.docrow,.payrow,.brow,.bz-chk,.pv-chk,.pv-flow-v,.doclist,.as-list,.bizlist,.mboard');
+      if (!rich && sec.textContent.replace(/\s+/g, '').length < 24 && sec.parentNode) sec.parentNode.removeChild(sec);
+    });
+    return clone.innerHTML;
+  }
+
+  function pvFlowHTML(){
+    return '<div class="pv-sheet pv-sheet-flow">'
+      + '<div class="pv-fhead"><div class="pv-brand"><span class="mk">HHAUZ</span><b>' + esc(pvScreenLabel()) + '</b></div>' + pvFlowMetaHTML() + '</div>'
+      + '<div class="pv-fbody">' + pvFlowCleanHTML() + '</div>'
+      + '<div class="pv-ffoot"><span>하우즈 · hhauz-schedule.vercel.app</span><span class="pv-fpnum"></span></div>'
+      + '</div>';
+  }
+
+  /* 긴 화면을 A4 세로 페이지로 나눈다. 카드(block)는 가능한 한 쪼개지 않고 통째로 다음 장으로 넘기고,
+     카드 하나가 한 장보다 크면 그 안의 줄 단위로 나눈다. */
+  function pvPaginateFlow(doc){
+    var src = doc.querySelector('.pv-sheet-flow');
+    if (!src) return;
+    var fbody = src.querySelector('.pv-fbody');
+    if (!fbody) return;
+    var headHTML = src.querySelector('.pv-fhead') ? src.querySelector('.pv-fhead').outerHTML : '';
+    var footHTML = src.querySelector('.pv-ffoot') ? src.querySelector('.pv-ffoot').outerHTML : '';
+    var pages = [], curBody = null;
+
+    function newPage(){
+      var page = document.createElement('div');
+      page.className = 'pv-sheet pv-sheet-flow pv-page';
+      page.innerHTML = headHTML + '<div class="pv-fbody"></div>' + footHTML;
+      doc.appendChild(page);
+      pages.push(page);
+      curBody = page.querySelector('.pv-fbody');
+      return curBody;
+    }
+    function full(){ return curBody && curBody.scrollHeight > curBody.clientHeight + 1; }
+
+    function splitChildren(node, depth){
+      var shell = node.cloneNode(false);
+      curBody.appendChild(shell);
+      var kids = Array.prototype.slice.call(node.children);
+      var placed = 0;
+      for (var i = 0; i < kids.length; i++){
+        var kid = kids[i];
+        shell.appendChild(kid);
+        if (full()){
+          shell.removeChild(kid);
+          if (!placed){
+            if (shell.parentNode) shell.parentNode.removeChild(shell);
+            return place(kid, depth + 1);
+          }
+          newPage();
+          shell = node.cloneNode(false);
+          curBody.appendChild(shell);
+          shell.appendChild(kid);
+          placed = 0;
+        }
+        placed++;
+      }
+      return true;
+    }
+    /* 표는 줄 경계에서 나누고, 페이지마다 머리행(thead)을 다시 붙인다. */
+    function placeTable(table){
+      var head = table.querySelector('thead');
+      var body = table.querySelector('tbody');
+      if (!body) return false;
+      var rows = Array.prototype.slice.call(body.children);
+      var shell = table.cloneNode(false);
+      if (head) shell.appendChild(head.cloneNode(true));
+      var tbody = document.createElement('tbody');
+      shell.appendChild(tbody);
+      curBody.appendChild(shell);
+      var placed = 0;
+      for (var i = 0; i < rows.length; i++){
+        tbody.appendChild(rows[i]);
+        if (full()){
+          tbody.removeChild(rows[i]);
+          if (!placed){
+            tbody.appendChild(rows[i]);   /* 한 줄이 한 장보다 큼 — 그대로 둔다 */
+          } else {
+            newPage();
+            shell = table.cloneNode(false);
+            if (head) shell.appendChild(head.cloneNode(true));
+            tbody = document.createElement('tbody');
+            shell.appendChild(tbody);
+            curBody.appendChild(shell);
+            tbody.appendChild(rows[i]);
+          }
+          placed = 0;
+        }
+        placed++;
+      }
+      return true;
+    }
+    function place(node, depth){
+      if (!curBody) newPage();
+      if (node.tagName === 'TABLE') return placeTable(node);
+      curBody.appendChild(node);
+      if (!full()) return true;
+      curBody.removeChild(node);
+      if (!curBody.children.length){
+        if (depth < 2 && node.children && node.children.length > 1) return splitChildren(node, depth);
+        curBody.appendChild(node);
+        newPage();
+        return true;
+      }
+      newPage();
+      curBody.appendChild(node);
+      if (full()){
+        curBody.removeChild(node);
+        if (depth < 2 && node.children && node.children.length > 1) return splitChildren(node, depth);
+        curBody.appendChild(node);
+        newPage();
+      }
+      return true;
+    }
+
+    var blocks = Array.prototype.slice.call(fbody.children);
+    for (var i = 0; i < blocks.length; i++) place(blocks[i], 0);
+    if (src.parentNode) src.parentNode.removeChild(src);
+    if (!pages.length) newPage();
+    for (var p = 0; p < pages.length; p++){
+      var num = pages[p].querySelector('.pv-fpnum');
+      if (num) num.textContent = (p + 1) + ' / ' + pages.length;
+    }
+    doc.setAttribute('data-pages', String(pages.length));
   }
 
   function pvFinishHTML(){
     var site = currentSite();
     if (!site) return '<div class="pv-sheet pv-sheet-flow">현장을 먼저 골라 주세요.</div>';
     var raw = finishPaperHTML(site, proposalOf(site));
-    return '<div class="pv-sheet pv-sheet-flow" style="width:297mm;min-height:210mm;padding:10mm;background:#fff;box-sizing:border-box">' + raw + '</div>';
+    return '<div class="pv-sheet pv-sheet-flow pv-sheet-fin" style="width:297mm;min-height:210mm;padding:10mm;background:#fff;box-sizing:border-box">' + raw + '</div>';
   }
 
   function pvProposalHTML(){
@@ -3037,15 +3369,45 @@
     if (state.tab === 'agenda') return 'cal';
     if (state.tab === 'finish') return 'finish';
     if (state.tab === 'proposal') return 'proposal';
+    if (state.tab === 'materials') return 'mat';
     if (state.tab === 'schedule' && normSubTab(state.subTab) === 'tasks' && currentSite()) return 'sch';
     return 'flow';
+  }
+
+  function pvSheetHTML(mode, months){
+    if (mode === 'cal') return pvCalendarHTML(months);
+    if (mode === 'sch') return pvScheduleHTML();
+    if (mode === 'finish') return pvFinishHTML();
+    if (mode === 'proposal') return pvProposalHTML();
+    if (mode === 'mat') return pvMaterialsHTML();
+    return pvFlowHTML();
+  }
+
+  /* 미리보기·인쇄·PDF가 함께 쓰는 문서 한 벌.
+     페이지 나눔은 실제 배치(높이)를 재야 하므로, 화면에 붙인 뒤에 만든다. */
+  function pvBuildDoc(parent, mode, months){
+    var doc = document.createElement('div');
+    doc.className = 'pv-doc' + (mode === 'cal' || mode === 'finish' || mode === 'proposal' ? ' pv-doc-land' : '');
+    if (parent) parent.appendChild(doc);
+    doc.innerHTML = pvSheetHTML(mode, months);
+    if (mode === 'flow' || mode === 'mat') pvPaginateFlow(doc);
+    if (mode === 'finish'){
+      var fp = doc.querySelector('.fin-paper');
+      if (fp) fp.style.display = 'block';
+    }
+    return doc;
+  }
+
+  function pvPagesHTML(){
+    var docEl = document.querySelector('#pvStage .pv-doc');
+    return docEl;
   }
 
   function openPrintPreview(opts){
     opts = opts || {};
     var mode = opts.mode || pvModeForTab();
     var months = mode === 'cal' ? (opts.months === 1 ? 1 : 2) : 1;
-    state.pv = { mode: mode, months: months, zoom: 1, fit: true, portrait: (mode === 'sch' || mode === 'flow') };
+    state.pv = { mode: mode, months: months, zoom: 1, fit: true, portrait: (mode === 'sch' || mode === 'flow' || mode === 'mat') };
     var ov = document.getElementById('pvOverlay');
     if (!ov) return;
     histReplacePending = false;
@@ -3071,14 +3433,8 @@
     var stage = document.getElementById('pvStage');
     var pv = state.pv;
     if (!stage || !pv) return;
-    stage.innerHTML = pv.mode === 'cal' ? pvCalendarHTML(pv.months)
-      : (pv.mode === 'sch' ? pvScheduleHTML()
-      : (pv.mode === 'finish' ? pvFinishHTML()
-      : (pv.mode === 'proposal' ? pvProposalHTML() : pvFlowHTML())));
-    if (pv.mode === 'finish'){
-      var fp = stage.querySelector('.fin-paper');
-      if (fp) fp.style.display = 'block';
-    }
+    stage.innerHTML = '';
+    var docEl = pvBuildDoc(stage, pv.mode, pv.months);
     var seg = document.getElementById('pvSeg');
     if (seg){
       seg.classList.toggle('on', pv.mode === 'cal');
@@ -3091,9 +3447,13 @@
       else if (pv.mode === 'sch') sub.textContent = 'A4 세로 · 공정표 1장';
       else if (pv.mode === 'finish') sub.textContent = 'A4 가로 · 마감재 리스트';
       else if (pv.mode === 'proposal'){
-        var cnt = stage.querySelectorAll('.pp-page').length || 1;
-        sub.textContent = 'A4 가로 · 고객 제안서 ' + cnt + '장';
-      } else sub.textContent = 'A4 세로 · 화면 인쇄';
+        var cntP = docEl.querySelectorAll('.pp-page').length || 1;
+        sub.textContent = 'A4 가로 · 고객 제안서 ' + cntP + '장';
+      } else if (pv.mode === 'mat') sub.textContent = 'A4 세로 · 자재 목록';
+      else {
+        var n = docEl.getAttribute('data-pages') || 1;
+        sub.textContent = 'A4 세로 · ' + n + '장';
+      }
     }
     pvApplyZoom(true);
   }
@@ -3102,14 +3462,13 @@
   function pvApplyZoom(refit){
     var pv = state.pv;
     if (!pv) return;
-    var sheet = document.querySelector('#pvStage .pv-sheet');
+    var docEl = document.querySelector('#pvStage .pv-doc');
     var frame = document.getElementById('pvFrame');
     var vpEl = document.getElementById('pvViewport');
-    if (!sheet || !frame || !vpEl) return;
-    sheet.style.transform = 'none';
-    var w = sheet.offsetWidth || (pv.portrait ? 794 : 1123);
-    var h = sheet.offsetHeight || w;
-    if (pv.mode === 'flow') h = sheet.scrollHeight || h;
+    if (!docEl || !frame || !vpEl) return;
+    docEl.style.transform = 'none';
+    var w = docEl.offsetWidth || (pv.portrait ? 794 : 1123);
+    var h = docEl.offsetHeight || w;
     if (refit && pv.fit){
       var cs = getComputedStyle(vpEl) || {};
       var padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
@@ -3117,10 +3476,9 @@
     }
     var z = clamp(pv.zoom, PV_MIN, PV_MAX);
     pv.zoom = z;
-    sheet.style.transform = 'scale(' + z + ')';
+    docEl.style.transform = 'scale(' + z + ')';
     frame.style.width = Math.round(w * z) + 'px';
     frame.style.height = Math.round(h * z) + 'px';
-    /* 화면보다 작으면 세로 가운데에 (넘치면 0 — 스크롤로 다 볼 수 있게). */
     frame.style.marginTop = Math.max(0, Math.round((vpEl.clientHeight - h * z) / 2)) + 'px';
     var pct = document.getElementById('pvPct');
     if (pct) pct.textContent = Math.round(z * 100) + '%';
@@ -3146,14 +3504,13 @@
     if (vpEl) vpEl.scrollTop = 0;
   }
 
-  /* 인쇄 — 시트를 인쇄 전용 루트로 옮겨 하나만, A4 여백 0으로 내보낸다. */
+  /* 인쇄 — 문서를 인쇄 전용 루트로 옮겨 시트만, 시트가 잡은 여백 그대로 내보낸다. */
   function pvPreparePrint(){
     var stage = document.getElementById('pvStage');
     var root = document.getElementById('pvPrintRoot');
-    if (!stage || !root) return false;
-    var sheet = stage.querySelector('.pv-sheet');
-    if (!sheet) return false;
-    var clone = sheet.cloneNode(true);
+    var docEl = stage ? stage.querySelector('.pv-doc') : null;
+    if (!docEl || !root) return false;
+    var clone = docEl.cloneNode(true);
     clone.style.transform = '';
     root.innerHTML = '';
     root.appendChild(clone);
@@ -3161,9 +3518,9 @@
     var st = document.getElementById('printPageStyle');
     if (!st){ st = document.createElement('style'); st.id = 'printPageStyle'; document.head.appendChild(st); }
     var pv = state.pv || {};
-    st.textContent = pv.portrait ? '@page{size:A4 portrait;margin:0}' : '@page{size:A4 landscape;margin:0}';
+    st.textContent = '@page{size:A4 ' + (pv.portrait ? 'portrait' : 'landscape') + ';margin:0}';
     document.body.classList.add('pv-printing');
-    window.__pvInfo = { mode: pv.mode, months: pv.months, portrait: !!pv.portrait, pages: 1 };
+    window.__pvInfo = { mode: pv.mode, months: pv.months, portrait: !!pv.portrait, pages: clone.querySelectorAll('.pv-page').length || 1 };
     var done = false;
     var finish = function(){
       if (done) return;
@@ -3188,56 +3545,143 @@
   }
   window.__pvPreparePrint = pvPreparePrint;
 
-  /* 미리보기 PDF — 시트를 그대로 한 장으로 담는다. */
-  async function pvSavePdf(){
+  /* ================= PDF 저장 =================
+     미리보기와 똑같은 시트를 그대로 담는다.
+     · 화면 문서(flow) : 페이지마다 한 장
+     · 전체일정·공정표·제안서 : 시트 한 장 = PDF 한 장
+     · 마감재 리스트 : 표 줄 경계에서 나눠 여러 장(줄이 잘리지 않게) */
+  function pvCanvasOpts(el){
+    return {
+      backgroundColor: '#ffffff', scale: 2, useCORS: true, logging: false,
+      scrollX: 0, scrollY: 0,
+      windowWidth: Math.max(el.scrollWidth || 0, document.documentElement.clientWidth || 0, 1280),
+      windowHeight: Math.max(el.scrollHeight || 0, document.documentElement.clientHeight || 0, 1400)
+    };
+  }
+
+  /* 마감재처럼 세로로 긴 가로 시트 — 표 줄 경계에서 자른다. */
+  function pvSliceTallCanvas(canvas, sheetEl, pageW, pageH){
+    var parts = [];
+    var scale = canvas.width / Math.max(1, sheetEl.offsetWidth);
+    var pageCssH = pageH * PV_MM_PX;
+    var totalCss = sheetEl.offsetHeight;
+    var rows = Array.prototype.slice.call(sheetEl.querySelectorAll('tr'));
+    var sr = sheetEl.getBoundingClientRect();
+    var tops = rows.map(function(tr){
+      var r = tr.getBoundingClientRect();
+      return { top: r.top - sr.top, bottom: r.bottom - sr.top };
+    });
+    var y = 0;
+    while (y < totalCss - 2){
+      var ideal = y + pageCssH;
+      var cut = Math.min(totalCss, ideal);
+      if (ideal < totalCss){
+        var best = 0;
+        for (var i = 0; i < tops.length; i++){
+          if (tops[i].top > y + pageCssH * 0.25 && tops[i].top < ideal && tops[i].top > best) best = tops[i].top;
+        }
+        if (best) cut = best;
+      }
+      var yPx = Math.round(y * scale), hPx = Math.max(1, Math.round((cut - y) * scale));
+      var part = document.createElement('canvas');
+      part.width = canvas.width;
+      part.height = hPx;
+      var ctx = part.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, part.width, part.height);
+      ctx.drawImage(canvas, 0, yPx, canvas.width, hPx, 0, 0, canvas.width, hPx);
+      parts.push({ data: part.toDataURL('image/jpeg', 0.93), h: (cut - y) / PV_MM_PX });
+      y = cut;
+      if (parts.length > 30) break;
+    }
+    return parts;
+  }
+
+  async function pvExportPdf(docEl, mode){
+    var landscape = (mode === 'cal' || mode === 'finish' || mode === 'proposal');
+    var JsPDF = window.jspdf.jsPDF;
+    var pdf = new JsPDF({ orientation: landscape ? 'landscape' : 'portrait', unit: 'mm', format: 'a4', compress: true });
+    var pageW = landscape ? 297 : 210, pageH = landscape ? 210 : 297;
+    var targets;
+    if (mode === 'flow' || mode === 'mat') targets = Array.prototype.slice.call(docEl.querySelectorAll('.pv-page'));
+    else if (mode === 'proposal') targets = Array.prototype.slice.call(docEl.querySelectorAll('.pp-page'));
+    else {
+      var sh = docEl.querySelector('.pv-sheet');
+      targets = sh ? [sh] : [];
+    }
+    if (!targets.length) throw apiError('저장할 화면이 없어요');
+    var first = true, total = 0;
+    for (var i = 0; i < targets.length; i++){
+      var el = targets[i];
+      var canvas = await window.html2canvas(el, pvCanvasOpts(el));
+      if (mode === 'finish' && el.offsetHeight > pageH * PV_MM_PX * 1.02){
+        var parts = pvSliceTallCanvas(canvas, el, pageW, pageH);
+        for (var s = 0; s < parts.length; s++){
+          if (!first) pdf.addPage();
+          first = false;
+          pdf.addImage(parts[s].data, 'JPEG', 0, 0, pageW, parts[s].h);
+          total++;
+        }
+        continue;
+      }
+      if (!first) pdf.addPage();
+      first = false;
+      var k = Math.min(pageW / canvas.width, pageH / canvas.height);
+      var w = canvas.width * k, h = canvas.height * k;
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.94), 'JPEG', (pageW - w) / 2, (pageH - h) / 2, w, h);
+      total++;
+    }
+    window.__pdfInfo = { mode: mode, pages: total, landscape: landscape };
+    return pdf;
+  }
+
+  /* 탭 바의 `PDF 저장` — 미리보기를 열지 않고도 지금 화면과 똑같은 PDF를 만든다. */
+  async function savePagePdf(){
     if (state.pdfBusy) return;
-    var sheet = document.querySelector('#pvStage .pv-sheet');
-    if (!sheet) return;
-    var pv = state.pv || {};
     state.pdfBusy = true;
-    var prevTransform = sheet.style.transform;
+    var mode = pvModeForTab();
+    var months = mode === 'cal' ? (state.pv && state.pv.months === 1 ? 1 : 2) : 1;
+    var host = null;
     try {
       toast('PDF로 저장하는 중…', null, 20000);
       await Promise.all([loadPdfScript('html2canvas'), loadPdfScript('jspdf')]);
       if (!window.html2canvas || !(window.jspdf && window.jspdf.jsPDF)) throw apiError('PDF 도구를 불러오지 못했어요');
-      sheet.style.transform = 'none';
-      var landscape = !pv.portrait;
-      var JsPDF = window.jspdf.jsPDF;
-      var pdf = new JsPDF({ orientation: landscape ? 'landscape' : 'portrait', unit: 'mm', format: 'a4', compress: true });
-      var pageW = landscape ? 297 : 210, pageH = landscape ? 210 : 297;
-      var propPages = (pv.mode === 'proposal') ? sheet.querySelectorAll('.pp-page') : null;
-      if (propPages && propPages.length){
-        for (var pi = 0; pi < propPages.length; pi++){
-          if (pi > 0) pdf.addPage();
-          var pc = await window.html2canvas(propPages[pi], {
-            backgroundColor: '#ffffff', scale: 2, useCORS: true, logging: false,
-            scrollX: 0, scrollY: 0,
-            windowWidth: Math.max(1280, document.documentElement.clientWidth || 0),
-            windowHeight: Math.max(1400, document.documentElement.clientHeight || 0)
-          });
-          var pk = Math.min(pageW / pc.width, pageH / pc.height);
-          var pw = pc.width * pk, ph = pc.height * pk;
-          pdf.addImage(pc.toDataURL('image/jpeg', 0.94), 'JPEG', (pageW - pw) / 2, (pageH - ph) / 2, pw, ph);
-        }
-        sheet.style.transform = prevTransform;
-        window.__pdfInfo = { pages: propPages.length, landscape: landscape, preview: true };
-      } else {
-        var canvas = await window.html2canvas(sheet, {
-          backgroundColor: '#ffffff', scale: 2, useCORS: true, logging: false,
-          scrollX: 0, scrollY: 0,
-          windowWidth: Math.max(1280, document.documentElement.clientWidth || 0),
-          windowHeight: Math.max(1400, document.documentElement.clientHeight || 0)
-        });
-        sheet.style.transform = prevTransform;
-        var k = Math.min(pageW / canvas.width, pageH / canvas.height);
-        var w = canvas.width * k, h = canvas.height * k;
-        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (pageW - w) / 2, (pageH - h) / 2, w, h);
-        window.__pdfInfo = { canvasW: canvas.width, canvasH: canvas.height, pages: 1, landscape: landscape, preview: true };
-      }
+      host = document.createElement('div');
+      host.className = 'pv-offscreen';
+      document.body.appendChild(host);
+      var docEl = pvBuildDoc(host, mode, months);
+      await new Promise(function(r){ setTimeout(r, 80); });
+      var pdf = await pvExportPdf(docEl, mode);
       pdf.save(pdfFileName());
       toast('PDF로 저장했어요 · ' + pdfFileName(), null, 4200);
     } catch(err){
-      sheet.style.transform = prevTransform;
+      toast((err && err.message ? err.message : 'PDF 저장을 못 했어요') + ' · 인쇄 창으로 열게요', null, 4200);
+      setTimeout(function(){ try { window.print(); } catch(e){} }, 500);
+    } finally {
+      if (host && host.parentNode) host.parentNode.removeChild(host);
+      state.pdfBusy = false;
+    }
+  }
+
+  /* 미리보기 안 `PDF 저장` — 지금 보고 있는 그 시트를 저장한다. */
+  async function pvSavePdf(){
+    if (state.pdfBusy) return;
+    var pv = state.pv || {};
+    var docEl = document.querySelector('#pvStage .pv-doc');
+    if (!docEl) return;
+    state.pdfBusy = true;
+    var prevTransform = docEl.style.transform;
+    try {
+      toast('PDF로 저장하는 중…', null, 20000);
+      await Promise.all([loadPdfScript('html2canvas'), loadPdfScript('jspdf')]);
+      if (!window.html2canvas || !(window.jspdf && window.jspdf.jsPDF)) throw apiError('PDF 도구를 불러오지 못했어요');
+      docEl.style.transform = 'none';
+      var pdf = await pvExportPdf(docEl, pv.mode || 'flow');
+      docEl.style.transform = prevTransform;
+      pdf.save(pdfFileName());
+      toast('PDF로 저장했어요 · ' + pdfFileName(), null, 4200);
+    } catch(err){
+      docEl.style.transform = prevTransform;
       toast((err && err.message ? err.message : 'PDF 저장을 못 했어요') + ' · 인쇄 창으로 열게요', null, 4200);
       setTimeout(function(){ try { window.print(); } catch(e){} }, 500);
     } finally {
@@ -3951,6 +4395,55 @@
       + '</div></form></div>';
   }
 
+  /* 하자 공종에 맞는 시공협력업체(없으면 그 공정 담당)를 찾는다.
+     등록된 거래처 번호로 문자를 보내 바로 알리는 데 쓴다. */
+  function asNotifyContact(site, process){
+    var proc = String(process || '').trim();
+    if (!proc) return null;
+    var list = (typeof contactsForSite === 'function') ? contactsForSite(site && site.id) : [];
+    var i, c;
+    for (i = 0; i < list.length; i++){
+      c = list[i];
+      if (!c || c.kind === 'material' || !c.phone) continue;
+      if (c.trade && tradeMatchesTask(c.trade, proc)) return { company: c.company, name: c.name, phone: c.phone, trade: c.trade };
+    }
+    if (site){
+      var tasks = loadTasks(site.id) || [];
+      for (i = 0; i < tasks.length; i++){
+        var t = tasks[i] || {};
+        if (!t.workerPhone) continue;
+        if (t.name && tradeMatchesTask(proc, t.name)){
+          return { company: t.workerName, name: t.workerTitle, phone: t.workerPhone, trade: t.name };
+        }
+      }
+    }
+    return null;
+  }
+  function asPartnerUrl(site, process){
+    if (!site || !site.partnerKey) return '';
+    return APP_URL + '/partner?site=' + encodeURIComponent(site.id) + '&k=' + encodeURIComponent(site.partnerKey)
+      + (process ? '&trade=' + encodeURIComponent(normProcName(process)) : '');
+  }
+  function asSmsBody(site, a, contact){
+    var lines = ['[하우즈 AS 접수] ' + (site && site.name ? site.name : '') + (a.process ? ' · ' + normProcName(a.process) : '')];
+    if (a.location) lines.push('위치: ' + a.location);
+    if (a.symptom) lines.push('내용: ' + String(a.symptom).slice(0, 140));
+    if (a.wantDate) lines.push('희망일: ' + a.wantDate + (a.wantTime ? ' ' + a.wantTime : ''));
+    var url = asPartnerUrl(site, a.process);
+    if (url) lines.push('시공자 화면: ' + url);
+    return lines.join('\n');
+  }
+  function asSmsButtonHTML(site, a, cls){
+    var c = asNotifyContact(site, a.process);
+    if (!c || !c.phone) return '';
+    var who = [c.company, c.name].filter(Boolean).join(' ');
+    var href = smsHref([String(c.phone).replace(/[^0-9]/g, '')], asSmsBody(site, a, c));
+    return '<a class="as-sms' + (cls ? ' ' + cls : '') + '" href="' + esc(href) + '"'
+      + ' aria-label="' + esc((who || '담당') + '에게 문자 보내기') + '">'
+      + '<span class="as-sms-ic" aria-hidden="true">📱</span>'
+      + '<span>' + esc(who || '담당 기사') + ' 문자 보내기</span></a>';
+  }
+
   function asAdminItemHTML(site, a){
     if (state.asEdit === a.id) return asEditFormHTML(site, a);
     var confirming = state.confirmDelAs === a.id;
@@ -3967,6 +4460,7 @@
       +   (a.location ? '<span class="as-loc">' + esc(a.location) + '</span>' : '')
       +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
       + asMetaHTML(a, true)
+      + asSmsButtonHTML(site, a)
       + '<label class="as-pick"><span>공종</span><select data-act="as-process" data-id="' + esc(a.id) + '" aria-label="하자 공종 지정">'
       +   '<option value=""' + (!a.process ? ' selected' : '') + '>공정 선택 안 함</option>'
       +   asProcessOptions(site).map(function(n){
@@ -4005,6 +4499,21 @@
     for (var i = 0; i < list.length; i++){ if (list[i].status === 'done') done++; else open++; }
     var html = '<section class="ascard" id="sec-as"><div class="as-head"><b>AS · 하자 관리</b><span class="tag">관리자 전용</span>'
       + '<span class="ac-note">' + (list.length ? '진행 ' + open + '건 · 완료 ' + done + '건' : '접수된 AS가 없어요') + '</span></div>';
+    /* 방금 접수한 건 — 담당 기사에게 문자로 바로 알리도록 안내한다. */
+    if (state.asNotifyId){
+      var na = null;
+      for (var ni = 0; ni < list.length; ni++) if (list[ni].id === state.asNotifyId) na = list[ni];
+      if (na){
+        var nc = asNotifyContact(site, na.process);
+        html += '<div class="as-notify">'
+          + '<div class="as-notify-t"><b>접수 완료</b><span>' + esc([na.location, na.process ? normProcName(na.process) : ''].filter(Boolean).join(' · ')) + '</span></div>'
+          + (nc
+              ? asSmsButtonHTML(site, na, 'wide')
+              : '<p class="as-notify-non">' + (na.process ? esc(normProcName(na.process)) + ' 공종에 등록된 거래처 연락처가 없어요. 거래처 관리에 연락처를 넣으면 문자로 알릴 수 있어요.' : '공종을 지정하면 담당 기사에게 문자로 알릴 수 있어요.') + '</p>')
+          + '<button type="button" class="as-notify-x" data-act="as-notify-close" aria-label="안내 닫기">×</button>'
+          + '</div>';
+      }
+    }
     if (state.asForm){
       html += asFormHTML(site, true);
     } else {
@@ -4059,11 +4568,51 @@
       + '</a>';
   }
 
+  /* 시공자 화면의 공종 필터 — ?trade=전기 로 들어오면 그 공종 하자만 먼저 보인다. */
+  function asTradeChips(list){
+    var seen = {}, out = [];
+    for (var i = 0; i < list.length; i++){
+      var p = String((list[i] && list[i].process) || '').trim();
+      if (!p) continue;
+      var n = normProcName(p);
+      if (!n || seen[n]) continue;
+      seen[n] = 1; out.push(n);
+    }
+    return out;
+  }
+  function asTradeHit(a, trade){
+    if (!trade || trade === 'all') return true;
+    var p = String((a && a.process) || '').trim();
+    if (!p) return false;
+    return tradeMatchesTask(trade, normProcName(p));
+  }
+
   function asPartnerHTML(site){
-    var list = asOf(site);
-    if (!list.length) return '';
+    var all = asOf(site);
+    if (!all.length) return '';
+    var cur = state.partnerAsTrade || PARTNER_TRADE || 'all';
+    state.partnerAsTrade = cur;
+    var trades = asTradeChips(all);
+    var list = all.filter(function(a){ return asTradeHit(a, cur); });
+    var chips = '';
+    if (trades.length > 1 || cur !== 'all'){
+      var mk = function(key, label, n){
+        return '<button type="button" class="as-tchip' + (cur === key ? ' on' : '') + '"'
+          + ' data-act="partner-as-trade" data-trade="' + esc(key) + '"'
+          + ' aria-pressed="' + (cur === key ? 'true' : 'false') + '">' + esc(label) + '<b>' + n + '</b></button>';
+      };
+      chips = '<div class="as-tradechips" role="group" aria-label="공종 필터">'
+        + mk('all', '전체', all.length)
+        + trades.map(function(t){
+            var n = all.filter(function(a){ return asTradeHit(a, t); }).length;
+            return mk(t, t, n);
+          }).join('')
+        + '</div>';
+    }
     var html = '<section class="ascard"><div class="as-head"><b>AS · 하자 접수</b><span class="tag">시공자용</span>'
-      + '<span class="ac-note">' + list.length + '건 · 담당자에게 전달된 건</span></div>'
+      + '<span class="ac-note">' + (cur === 'all' ? list.length + '건' : esc(cur) + ' ' + list.length + '건') + ' · 담당자에게 전달된 건</span></div>'
+      + chips
+      + (list.length ? '' : '<p class="as-empty">' + (cur === 'all' ? '아직 접수된 AS가 없어요.' : esc(cur) + ' 공종으로 접수된 하자가 없어요.') + '</p>')
       + '<div class="as-list">';
     for (var i = 0; i < list.length; i++){
       var a = list[i];
@@ -4149,6 +4698,9 @@
         var up = await apiPost({ action: 'upload-as-photo', siteId: site.id, data: dataUrl });
         if (up && up.id) ids.push(up.id);
       }
+      var before = {};
+      var beforeList = asOf(site);
+      for (var bi = 0; bi < beforeList.length; bi++) before[beforeList[bi].id] = 1;
       var body = await apiPost({ action: 'create-as-request', siteId: site.id, location: location, process: process, symptom: symptom,
         moveIn: moveIn, wantDate: wantDate, wantTime: wantTime, note: note, customerPhone: customerPhone,
         sharePhoneWithWorker: sharePhone, photos: ids });
@@ -4156,8 +4708,16 @@
       clearAsFiles();
       asDraftClear();
       state.asForm = false;
+      /* 방금 만든 접수 건 — 담당 기사에게 문자로 알릴 수 있게 표시해 둔다. */
+      var afterList = asOf(currentSite());
+      for (var ai2 = 0; ai2 < afterList.length; ai2++){
+        if (!before[afterList[ai2].id]){ state.asNotifyId = afterList[ai2].id; break; }
+      }
       render();
-      toast(state.canEdit ? '하자·AS를 등록했어요 · 아래에서 상태를 관리하세요' : 'AS 접수됐어요 · 처리 상태는 여기에서 확인하실 수 있어요');
+      var nc = state.canEdit ? asNotifyContact(currentSite(), process) : null;
+      toast(state.canEdit
+        ? (nc ? '하자·AS를 등록했어요 · ' + [nc.company, nc.name].filter(Boolean).join(' ') + '에 문자로 알려 주세요' : '하자·AS를 등록했어요 · 아래에서 상태를 관리하세요')
+        : 'AS 접수됐어요 · 처리 상태는 여기에서 확인하실 수 있어요');
     } catch(err){
       /* 접수 자체가 실패하면 방금 올린 사진은 붙을 곳이 없다 — 저장소에 남기지 않고 지운다.
          (고른 사진은 그대로 남아 있어 다시 누르면 새로 올린다) */

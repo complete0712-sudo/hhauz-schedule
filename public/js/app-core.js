@@ -90,7 +90,7 @@
     edCalMonth: null, edCalFor: null,
     inlineField: null, inlineDraft: null,
     sign: null,
-    asForm: false, asFiles: [], asBusy: false, asDoneTarget: null, asDoneBusy: false, confirmDelAs: null,
+    asForm: false, asFiles: [], asBusy: false, asDoneTarget: null, asDoneBusy: false, confirmDelAs: null, asNotifyId: null, partnerAsTrade: '',
     asEdit: null, asEditDraft: {}, asEditPhotos: [], asMore: null,
     storage: null,
     asDraft: {}, asFocus: null,
@@ -4310,6 +4310,9 @@
     return null;
   })();
   /* /partner 로 왔는데 링크 파라미터가 빠진 경우도 시공자용 화면으로 보고 안내한다. */
+  var PARTNER_TRADE = (function(){
+    try { var q = new URLSearchParams(location.search); return String(q.get('trade') || '').trim().slice(0, 40); } catch(e){ return ''; }
+  })();
   var PARTNER_PATH = location.pathname.replace(/\/+$/, '') === '/partner';
   var PARTNER_MODE = !!PARTNER || PARTNER_PATH;
   /*

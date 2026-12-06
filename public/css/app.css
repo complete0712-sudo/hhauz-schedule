@@ -237,6 +237,30 @@
 
   /* ---------- AS·하자 수집 ---------- */
   .asitem{border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:var(--bg)}
+  /* AS — 공종 필터(시공자 화면) · 담당 기사 문자 · 접수 직후 안내 */
+  .as-tradechips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin-top:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .as-tradechips::-webkit-scrollbar{display:none}
+  .as-tchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:999px;
+    border:1px solid var(--line-strong);background:var(--card);font-size:12.5px;font-weight:750;color:var(--sub);white-space:nowrap}
+  .as-tchip b{font-size:11px;font-weight:850;color:var(--faint);font-variant-numeric:tabular-nums}
+  .as-tchip.on{background:var(--ink);border-color:transparent;color:var(--on-strong)}
+  .as-tchip.on b{color:rgba(255,255,255,.72)}
+  .as-sms{display:inline-flex;align-items:center;gap:7px;margin:8px 0 2px;height:34px;padding:0 13px;border-radius:999px;
+    background:var(--bronze-soft);border:1px solid rgba(140,109,70,.28);color:var(--bronze-ink);
+    font-size:12.5px;font-weight:800;letter-spacing:-.02em;text-decoration:none;max-width:100%}
+  .as-sms span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .as-sms-ic{font-size:14px;line-height:1}
+  .as-sms:active{transform:scale(.99)}
+  .as-sms.wide{display:flex;width:100%;justify-content:center;height:40px;margin:8px 0 0}
+  .as-notify{position:relative;margin:10px 0 2px;padding:12px 40px 12px 13px;border-radius:14px;
+    background:var(--sage-soft,#EFF3EC);border:1px solid rgba(86,110,78,.24)}
+  .as-notify-t{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .as-notify-t b{font-size:13.5px;font-weight:850;color:var(--ink)}
+  .as-notify-t span{font-size:12px;font-weight:700;color:var(--sub)}
+  .as-notify-non{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--sub);font-weight:650}
+  .as-notify-x{position:absolute;top:7px;right:7px;width:26px;height:26px;border:0;border-radius:50%;
+    background:transparent;color:var(--faint);font-size:16px;line-height:1;display:grid;place-items:center}
+  .as-notify .as-sms{margin-top:8px}
   .asitem.done{border-color:rgba(122,94,66,.5);border-left:4px solid #7A5E42;background:linear-gradient(180deg,rgba(122,94,66,.10),rgba(122,94,66,.02));box-shadow:0 2px 10px rgba(122,94,66,.08)}
   .as-badge{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}
   .as-badge.received{background:#EDF1F7;color:#3E5A80}
@@ -629,8 +653,12 @@
     body.pv-printing{background:#fff!important}
     body.pv-printing > *{display:none!important}
     body.pv-printing #pvPrintRoot{display:block!important}
-    body.pv-printing #pvPrintRoot .pv-sheet{position:static!important;transform:none!important;box-shadow:none!important;margin:0!important}
+    body.pv-printing #pvPrintRoot .pv-doc{display:flex!important;flex-direction:column;gap:0!important;transform:none!important}
+    body.pv-printing #pvPrintRoot .pv-sheet{position:relative!important;transform:none!important;box-shadow:none!important;margin:0!important}
     body.pv-printing #pvPrintRoot .pv-sheet-flow{min-height:0!important;height:auto!important;overflow:visible!important}
+    body.pv-printing #pvPrintRoot .pv-page{height:297mm!important;overflow:hidden!important;
+      page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid}
+    body.pv-printing #pvPrintRoot .pv-page:last-child{page-break-after:auto;break-after:auto}
     a{color:#111!important;text-decoration:none}
   }
   .ed-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
@@ -890,7 +918,12 @@
   .pv-sheet *{box-sizing:border-box}
   .pv-sheet-cal{width:297mm;height:210mm;padding:8mm 9mm 6mm;display:flex;flex-direction:column}
   .pv-sheet-sch{width:210mm;height:297mm;padding:14mm 13mm 12mm;display:flex;flex-direction:column}
-  .pv-sheet-flow{position:relative;width:210mm;min-height:20mm;padding:12mm;display:block;overflow:hidden}
+  .pv-sheet-flow{position:relative;width:210mm;min-height:20mm;padding:12mm 12mm 10mm;display:flex;flex-direction:column;overflow:hidden}
+  .pv-page{width:210mm;height:297mm;padding:12mm 12mm 10mm}
+  .pv-doc{position:relative;display:flex;flex-direction:column;gap:9px;transform-origin:top left;width:max-content;max-width:none}
+  .pv-doc .pv-sheet{position:relative;top:auto;left:auto}
+  .pv-offscreen{position:fixed;left:-12000px;top:0;z-index:-1;pointer-events:none}
+  .pv-offscreen .pv-doc{transform:none!important}
   .pv-sheet-head{flex:0 0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:8mm;padding-bottom:2.6mm;border-bottom:.45mm solid #1b1814}
   .pv-brand .mk{display:block;font-size:6.6pt;letter-spacing:.34em;color:#8A6A45;font-weight:800;text-transform:uppercase}
   .pv-brand b{display:block;margin-top:1.2mm;font-size:14.5pt;font-weight:800;letter-spacing:-.03em;line-height:1.15}
@@ -910,25 +943,41 @@
   .pv-mtitle b{font-size:10.5pt;font-weight:800;letter-spacing:-.02em}
   .pv-mtitle span{font-size:6.8pt;font-weight:700;color:#968c7e}
   .pv-mtitle em{margin-left:auto;font-style:normal;font-size:6.6pt;font-weight:700;color:#968c7e}
-  .pv-grid{flex:1 1 auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:1fr;gap:.7mm;min-height:0}
+  .pv-cal{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;gap:.55mm}
+  .pv-wrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.6mm}
   .pv-w{text-align:center;font-size:6.4pt;font-weight:800;color:#968c7e;letter-spacing:.02em}
   .pv-w.sun{color:#BE3F2C}
   .pv-w.sat{color:#3A6690}
-  .pv-d{position:relative;display:flex;flex-direction:column;gap:.4mm;min-width:0;min-height:0;overflow:hidden;
-    border:.18mm solid #E7E1D6;border-radius:1.1mm;padding:.9mm .9mm .7mm;background:#fff}
-  .pv-d.out{border-color:transparent;background:transparent}
-  .pv-d .dn{font-size:7.2pt;font-weight:800;line-height:1;color:#181410;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-  .pv-d.sun .dn{color:#BE3F2C}
-  .pv-d.sat .dn{color:#3A6690}
-  .pv-d.hol .dn{color:#BE3F2C}
-  .pv-hol{font-size:5.4pt;font-weight:800;color:#BE3F2C;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pv-labs{display:flex;flex-direction:column;gap:.55mm;margin-top:.4mm;min-width:0;overflow:hidden}
-  .pv-lab{display:flex;align-items:flex-start;gap:.9mm;font-size:5.8pt;line-height:1.16;color:#3a352e;min-width:0}
-  .pv-lab i{width:1.05mm;height:1.05mm;min-width:1.05mm;border-radius:50%;background:var(--sc,#8A6A45);margin-top:.72mm}
-  .pv-lab b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-  .pv-lab em{font-style:normal;font-weight:600;color:#8d8478;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;max-width:46%}
-  .pv-lab.more{color:#968c7e;font-weight:800;padding-left:.2mm}
-  .pv-lab.more i{display:none}
+  .pv-week{position:relative;flex:1 1 0;min-height:0}
+  .pv-days{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.6mm}
+  .pv-day{display:flex;flex-direction:column;gap:.35mm;min-width:0;overflow:hidden;
+    border:.18mm solid #E7E1D6;border-radius:1mm;padding:.8mm .9mm .6mm;background:#fff}
+  .pv-day.out{border-color:transparent;background:transparent}
+  .pv-day.today{border-color:#C0A279;border-width:.4mm}
+  .pv-day .dn{font-size:7.2pt;font-weight:800;line-height:1;color:#181410;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .pv-day.sun .dn{color:#BE3F2C}
+  .pv-day.sat .dn{color:#3A6690}
+  .pv-day.hol .dn{color:#BE3F2C}
+  .pv-hol{font-size:5.2pt;font-weight:800;color:#BE3F2C;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 공정 막대 — 시작일~종료일을 이어 붙인 한 줄. 겹치면 아래 줄(lane)로 내려간다. */
+  .pv-bars{position:absolute;left:.6mm;right:.6mm;top:4.2mm;bottom:.8mm;z-index:2;pointer-events:none}
+  .pv-months.one .pv-bars{top:5.4mm}
+  .pv-bar{position:absolute;display:flex;align-items:center;min-width:0;overflow:hidden;
+    border-radius:.7mm;border-left:.8mm solid var(--sc,#8A6A45);background:#F4ECE0}
+  .pv-bar.done{filter:saturate(.92)}
+  .pv-bc{display:flex;align-items:center;gap:.7mm;min-width:0;padding:0 .7mm;overflow:hidden}
+  .pv-bc b{font-size:5.2pt;font-weight:750;line-height:1.1;color:#22201C;letter-spacing:-.03em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .pv-bc em{font-style:normal;font-size:4.5pt;font-weight:700;color:#8d8478;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;max-width:52%}
+  .pv-bar.done .pv-bc b{color:#6E675E}
+  .pv-cal.compact .pv-bc b{font-size:4.9pt}
+  .pv-months.one .pv-bc b{font-size:6.6pt}
+  .pv-months.one .pv-bc em{font-size:5.6pt}
+  .pv-bar.more{left:0;right:0;top:auto;bottom:0;height:3.2mm;background:#F4ECE0;border-left-color:#C9B89E}
+  .pv-bar.more .pv-bc b{color:#8b8378;font-size:4.8pt}
+  .pv-legend-task i{width:1.5mm;height:1.5mm;border-radius:.3mm}
+  .pv-legend .pv-lg-more{color:#968c7e}
   .pv-sheet-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:6mm;margin-top:2.4mm;padding-top:1.4mm;border-top:.2mm solid #E7E1D6;font-size:6.2pt;font-weight:700;color:#9a9184;letter-spacing:.01em}
   /* 공정표 시트 (세로 A4) */
   .pv-sch-stats{display:flex;gap:6mm;margin-top:5mm;padding:3mm 0;border-top:.2mm solid #E7E1D6;border-bottom:.2mm solid #E7E1D6}
@@ -938,11 +987,15 @@
   .pv-sch-table{width:100%;border-collapse:collapse;margin-top:5mm;table-layout:fixed}
   .pv-sch-table th{font-size:6.8pt;font-weight:800;color:#968c7e;text-align:left;padding:0 0 1.6mm;border-bottom:.3mm solid #1b1814;letter-spacing:.02em}
   .pv-sch-table td{font-size:8pt;padding:2.4mm 0;border-bottom:.2mm solid #E7E1D6;vertical-align:top;line-height:1.35}
-  .pv-sch-table td.n{width:9mm;font-weight:800;color:#8A6A45;font-variant-numeric:tabular-nums}
-  .pv-sch-table td.nm{font-weight:750;letter-spacing:-.02em}
-  .pv-sch-table td.per{width:46mm;color:#4d473f;font-variant-numeric:tabular-nums}
-  .pv-sch-table td.st{width:18mm}
+  .pv-sch-table td.n{width:8mm;font-weight:800;color:#8A6A45;font-variant-numeric:tabular-nums}
+  .pv-sch-table td.nm{width:45mm;font-weight:750;letter-spacing:-.02em}
+  .pv-sch-table td.per{width:34mm;color:#4d473f;font-variant-numeric:tabular-nums}
+  .pv-sch-table td.st{width:15mm}
   .pv-sch-table td.wk{width:34mm;color:#4d473f}
+  .pv-sch-table td.sup{width:42mm;color:#4d473f}
+  .pv-sch-table td.sup b{font-weight:750}
+  .pv-sch-table .pv-dim{color:#b3aa9d}
+  .pv-sch-table tr{break-inside:avoid;page-break-inside:avoid}
   .pv-sch-table .stb{display:inline-block;font-size:6.8pt;font-weight:800;padding:.6mm 1.8mm;border-radius:99px;background:#F4ECE0;color:#6B5232}
   .pv-sch-table .stb.done{background:#F3EDE3;color:#6B5233}
   .pv-sch-table .stb.late{background:#F9EBE6;color:#A2452F}
@@ -953,7 +1006,52 @@
   .pv-sheet-flow .head,.pv-sheet-flow .task,.pv-sheet-flow .bc,.pv-sheet-flow .fincard,.pv-sheet-flow .daylist,.pv-sheet-flow .revbox,.pv-sheet-flow .siteinfo{border-color:#E7E1D6!important;box-shadow:none!important;background:#fff!important}
   .pv-sheet-flow .addcard,.pv-sheet-flow .foot-tools,.pv-sheet-flow .task-acts,.pv-sheet-flow .icon-btn,.pv-sheet-flow .cal-nav,.pv-sheet-flow .cal-today,.pv-sheet-flow .cal-seg,.pv-sheet-flow .ag-filters,.pv-sheet-flow .share-row,.pv-sheet-flow .btn{display:none!important}
   .pv-sheet-flow .content,.pv-sheet-flow .app,.pv-sheet-flow .main{padding:0!important;margin:0!important;max-width:none!important}
+  .pv-sheet-flow{font-size:12px}
+  .pv-fhead{flex:0 0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;
+    padding-bottom:2.4mm;border-bottom:.45mm solid #1b1814;margin-bottom:4mm}
+  .pv-fhead .pv-brand b{margin-top:.9mm;font-size:13pt}
+  .pv-fhead .pv-brand .mk{font-size:6.2pt}
+  .pv-fmeta{text-align:right;line-height:1.4;letter-spacing:-.01em}
+  .pv-fmeta b{display:block;font-size:8.8pt;font-weight:800;color:#181410}
+  .pv-fmeta span{display:block;font-size:7pt;font-weight:700;color:#8d8478}
+  .pv-fbody{flex:1 1 auto;min-height:0;overflow:hidden}
+  .pv-ffoot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:6mm;
+    margin-top:3mm;padding-top:1.6mm;border-top:.2mm solid #E7E1D6;font-size:6.4pt;font-weight:700;color:#9a9184}
   .pv-flow-v{font-weight:700;color:#181410}
+  .pv-flow-v.dim{color:#b3aa9d;font-weight:700}
+  .pv-flow-v.empty{display:none}
+  .pv-flow-memo{display:block;font-size:7pt;font-weight:650;color:#7d7468;margin-top:.8mm}
+  .pv-flow-note{font-size:7pt;font-weight:700;color:#8b8378;margin:.6mm 0}
+  .pv-flow-empty{font-size:9pt;color:#8b8378;text-align:center;padding:8mm 0}
+  .pv-sheet-flow .pv-chk{display:inline-grid;place-items:center;width:3.2mm;height:3.2mm;margin-right:1.6mm;
+    vertical-align:-.5mm;border:.2mm solid #c6bcae;border-radius:.6mm;font-size:7pt;font-weight:800;color:#8A6A45;background:#fff}
+  .pv-sheet-flow .pv-chk.on{background:#F4ECE0;border-color:#8A6A45}
+  .pv-sheet-flow .ft-pct-lbl{white-space:nowrap;display:inline-flex;align-items:baseline;gap:.3mm}
+  .pv-sheet-flow .paygrid{grid-template-columns:1fr 1fr!important}
+  .pv-sheet-flow .moneywrap{position:static;display:inline-flex;align-items:baseline;gap:.5mm;white-space:nowrap}
+  .pv-sheet-flow .moneywrap em{position:static;right:auto;top:auto;transform:none;margin-left:.4mm}
+  .pv-sheet-flow .payswitch{background:none!important;padding:0!important;box-shadow:none!important;border:0!important;display:inline-flex;align-items:center;gap:.8mm}
+  .pv-sheet-flow .payswitch .pv-chk{margin-right:0}
+  .pv-sheet-flow .payswitch::before{display:none!important}
+  .pv-sheet-flow .payrow-head{gap:3mm}
+  .pv-sheet-flow .doc-pv-body{height:auto!important;max-height:none!important}
+  .pv-sheet-flow .doc-pv-img{width:100%;height:auto;max-height:140mm;object-fit:contain;background:#fff}
+  .pv-sheet-flow .fin-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .pv-sheet-flow .fin-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .pv-sheet-flow .proofgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .pv-sheet-flow .tasks{grid-template-columns:minmax(0,1fr)!important}
+  .pv-sheet-flow .bizrow2-wrap,.pv-sheet-flow .asitem,.pv-sheet-flow .exp,.pv-sheet-flow .payrow,
+  .pv-sheet-flow .docrow,.pv-sheet-flow .crow,.pv-sheet-flow .brow,.pv-sheet-flow .bz-chk-lbl{break-inside:avoid;page-break-inside:avoid}
+  /* 자재 라이브러리 표 */
+  .pv-mat-table{width:100%;border-collapse:collapse;table-layout:fixed}
+  .pv-mat-table th{font-size:6.8pt;font-weight:800;color:#968c7e;text-align:left;padding:0 1mm 1.6mm 0;border-bottom:.3mm solid #1b1814}
+  .pv-mat-table td{font-size:7.6pt;padding:1.8mm 1mm 1.8mm 0;border-bottom:.2mm solid #E7E1D6;vertical-align:top;line-height:1.35}
+  .pv-mat-table tr{break-inside:avoid;page-break-inside:avoid}
+  .pv-mat-table .c{width:22mm}
+  .pv-mat-table .b{width:32mm}
+  .pv-mat-table .nm{width:46mm;font-weight:750}
+  .pv-mat-table .md{width:52mm;color:#4d473f}
+  .pv-mat-table .sp{width:30mm;color:#7d7468}
 
   /* 화면 인쇄 결과를 그대로 담아 둔다 — 인쇄는 이 시트 하나만 나간다. */
   #pvPrintRoot{display:none}
