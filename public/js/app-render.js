@@ -4517,6 +4517,12 @@
     if (a.location) lines.push('위치: ' + a.location);
     if (a.symptom) lines.push('내용: ' + String(a.symptom).slice(0, 140));
     if (a.wantDate) lines.push('희망일: ' + a.wantDate + (a.wantTime ? ' ' + a.wantTime : ''));
+    if (Array.isArray(a.photos) && a.photos.length){
+      lines.push('사진(' + a.photos.length + '장):');
+      for (var pi = 0; pi < a.photos.length; pi++){
+        lines.push(APP_URL + photoUrl(a.photos[pi]));
+      }
+    }
     var url = asPartnerUrl(site, a.process);
     if (url) lines.push('시공자 화면: ' + url);
     return lines.join('\n');
@@ -4546,10 +4552,7 @@
       + '</div>';
   }
 
-  function asAdminItemHTML(site, a){
-    if (state.asEdit === a.id) return asEditFormHTML(site, a);
-    var confirming = state.confirmDelAs === a.id;
-    var moreOpen = state.asMore === a.id;
+  function asAdminDetailBodyHTML(site, a){
     var seg = '';
     ['received', 'assigned', 'done'].forEach(function(k){
       seg += '<button type="button" class="' + (a.status === k ? 'on' : '') + (k === 'done' ? ' done' : '') + '"'
@@ -4591,26 +4594,9 @@
         + '</div>'
         + '</div>';
     }
-    var expanded = state.asOpenId === a.id;
-    var procLbl = a.process ? normProcName(a.process) : '공종미정';
-    var sumTxt = [a.location, a.symptom].filter(Boolean).join(' · ') || '내용 없음';
-    var dateShort = a.createdAt ? fmtShort(String(a.createdAt).slice(0, 10)) : '';
-    var rowHead = '<button type="button" class="as-row-btn' + (expanded ? ' open' : '') + '" data-act="as-toggle" data-id="' + esc(a.id) + '" aria-expanded="' + (expanded ? 'true' : 'false') + '">'
-      + asStatusHTML(a)
-      + (a.hold ? '<span class="as-hold-badge">보류</span>' : '')
-      + '<span class="as-row-proc">' + esc(procLbl) + '</span>'
-      + '<span class="as-row-sum">' + esc(sumTxt) + '</span>'
-      + (dateShort ? '<span class="as-row-date">' + esc(dateShort) + '</span>' : '')
-      + '<span class="as-row-chev" aria-hidden="true">' + (expanded ? '▴' : '▾') + '</span>'
-      + '</button>';
-    if (!expanded){
-      return '<div class="asitem compact' + (a.status === 'done' ? ' done' : '') + (a.hold ? ' is-hold' : '') + '">'
-        + rowHead
-        + '</div>';
-    }
-    return '<div class="asitem expanded' + (a.status === 'done' ? ' done' : '') + (a.hold ? ' is-hold' : '') + '">'
-      + rowHead
-      + '<div class="asitem-body">'
+    return '<div class="as-detail-top">' + asStatusHTML(a)
+      +   (a.hold ? '<span class="as-hold-badge">보류</span>' : '')
+      +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
       + asMetaHTML(a, true)
       + '<label class="as-pick"><span>공종</span><select data-act="as-process" data-id="' + esc(a.id) + '" aria-label="하자 공종 지정">'
       +   '<option value=""' + (!a.process ? ' selected' : '') + '>공정 선택 안 함</option>'
@@ -4630,7 +4616,32 @@
       + '<div class="as-acts-row" style="margin-top:8px">'
       +   (a.donePhotos && a.donePhotos.length >= 5 ? '' : '<button type="button" class="btn sm" data-act="as-done-add" data-id="' + esc(a.id) + '">+ 완료 사진 첨부</button>')
       +   '<button type="button" class="btn ghost sm danger-ink" data-act="as-del-ask" data-id="' + esc(a.id) + '" style="margin-left:auto">삭제</button>'
-      + '</div>'
+      + '</div>';
+  }
+
+  function asAdminItemHTML(site, a){
+    if (state.asEdit === a.id) return asEditFormHTML(site, a);
+    var procLbl = a.process ? normProcName(a.process) : '공종미정';
+    var sumTxt = [a.location, a.symptom].filter(Boolean).join(' · ') || '내용 없음';
+    var photos = Array.isArray(a.photos) ? a.photos : [];
+    var thumbHtml = photos.length
+      ? '<span class="as-row-thumb"><img src="' + photoUrl(photos[0]) + '" alt="" loading="lazy">' + (photos.length > 1 ? '<em>+' + (photos.length - 1) + '</em>' : '') + '</span>'
+      : '';
+    var dateShort = a.createdAt ? fmtShort(String(a.createdAt).slice(0, 10)) : '';
+    var smsBtn = a.status !== 'done'
+      ? '<button type="button" class="as-row-sms" data-act="as-row-sms" data-id="' + esc(a.id) + '">문자</button>'
+      : '';
+    return '<div class="asitem compact' + (a.status === 'done' ? ' done' : '') + (a.hold ? ' is-hold' : '') + '">'
+      + '<div class="as-row-wrap">'
+      +   '<button type="button" class="as-row-btn" data-act="as-toggle" data-id="' + esc(a.id) + '">'
+      +     asStatusHTML(a)
+      +     (a.hold ? '<span class="as-hold-badge">보류</span>' : '')
+      +     '<span class="as-row-proc">' + esc(procLbl) + '</span>'
+      +     '<span class="as-row-sum">' + esc(sumTxt) + '</span>'
+      +     thumbHtml
+      +     (dateShort ? '<span class="as-row-date">' + esc(dateShort) + '</span>' : '')
+      +   '</button>'
+      +   smsBtn
       + '</div>'
       + '</div>';
   }
@@ -4737,6 +4748,16 @@
           +   '<div class="as-notify-k">접수 완료</div>'
           +   (locStr ? '<div class="as-notify-loc">' + esc(locStr) + '</div>' : '')
           +   notifyBody
+          + '</div></div>';
+      }
+    } else if (state.asOpenId){
+      var da = null;
+      for (var ddi = 0; ddi < list.length; ddi++) if (list[ddi].id === state.asOpenId) da = list[ddi];
+      if (da){
+        notifyOverlayHtml = '<div class="as-notify-ov" data-act="as-detail-close">'
+          + '<div class="as-notify-modal as-detail-modal" data-act="as-modal-noop" role="dialog" aria-modal="true">'
+          +   '<button type="button" class="as-notify-x" data-act="as-detail-close" aria-label="상세 닫기">×</button>'
+          +   asAdminDetailBodyHTML(site, da)
           + '</div></div>';
       }
     }

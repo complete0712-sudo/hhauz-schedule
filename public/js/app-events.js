@@ -3181,6 +3181,34 @@
         state.asOpenId = (state.asOpenId === id) ? null : id;
         render();
         break;
+      case 'as-detail-close':
+        state.asOpenId = null;
+        render();
+        break;
+      case 'as-modal-noop':
+        break;
+      case 'as-row-sms': {
+        var rs = currentSite();
+        var ra = rs && typeof asOf === 'function' ? asOf(rs).filter(function(x){ return x.id === id; })[0] : null;
+        if (!ra) break;
+        var rc = typeof asNotifyContacts === 'function' ? asNotifyContacts(rs, ra.process) : [];
+        var rPhone = (rc.length && rc[0].phone) ? rc[0].phone : (ra.directPhone || '');
+        var rDigits = String(rPhone).replace(/[^0-9]/g, '');
+        if (rDigits.length >= 9){
+          var rBody = typeof asSmsBody === 'function' ? asSmsBody(rs, ra, rc[0] || null) : '';
+          var rHref = smsHref([rDigits], rBody);
+          if (ra.status === 'received' && typeof setAsStatus === 'function') setAsStatus(id, 'assigned');
+          window.location.href = rHref;
+        } else {
+          state.asOpenId = id;
+          render();
+          setTimeout(function(){
+            var inp = document.querySelector('#asNotifyPortal .as-sms-tel');
+            if (inp) inp.focus();
+          }, 40);
+        }
+        break;
+      }
       case 'as-ask-yes':
         state.asAskPrompt = false;
         state.asForm = true;
