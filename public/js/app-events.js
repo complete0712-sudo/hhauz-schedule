@@ -3209,6 +3209,41 @@
         }
         break;
       }
+      case 'as-kakao-share': {
+        var ks = currentSite();
+        var ka = ks && typeof asOf === 'function' ? asOf(ks).filter(function(x){ return x.id === id; })[0] : null;
+        if (!ka) break;
+        var kc = typeof asNotifyContacts === 'function' ? asNotifyContacts(ks, ka.process) : [];
+        var kBody = typeof asSmsBody === 'function' ? asSmsBody(ks, ka, kc[0] || null) : '';
+        if (!kBody) break;
+        var markAssigned = function(){
+          if (ka.status === 'received' && typeof setAsStatus === 'function') setAsStatus(id, 'assigned');
+        };
+        if (navigator.share){
+          navigator.share({
+            title: '[하우즈 AS] ' + (ks && ks.name ? ks.name : ''),
+            text: kBody
+          }).then(function(){
+            markAssigned();
+          }).catch(function(err){
+            if (err && err.name === 'AbortError') return;
+            if (navigator.clipboard && navigator.clipboard.writeText){
+              navigator.clipboard.writeText(kBody).then(function(){
+                toast('내용을 복사했어요. 카톡 대화방에 붙여넣어 주세요');
+                markAssigned();
+              }).catch(function(){ toast('공유를 열지 못했어요'); });
+            }
+          });
+        } else if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(kBody).then(function(){
+            toast('내용을 복사했어요. 카톡 대화방에 붙여넣어 주세요');
+            markAssigned();
+          }).catch(function(){ toast('복사하지 못했어요'); });
+        } else {
+          toast('이 브라우저에서는 공유 기능을 지원하지 않아요');
+        }
+        break;
+      }
       case 'as-ask-yes':
         state.asAskPrompt = false;
         state.asForm = true;

@@ -4594,6 +4594,7 @@
         + '<div class="as-sms-direct">'
         +   '<input type="tel" inputmode="tel" class="as-sms-tel" value="' + esc(directSaved) + '" placeholder="담당자 번호 직접 등록 (010-0000-0000)" aria-label="문자 보낼 번호 직접 등록">'
         +   '<button type="button" class="btn sm primary" data-act="as-sms-direct" data-id="' + esc(a.id) + '">문자</button>'
+        +   '<button type="button" class="btn sm as-kakao-btn" data-act="as-kakao-share" data-id="' + esc(a.id) + '">카톡</button>'
         + '</div>'
         + '</div>';
     }
@@ -4633,6 +4634,7 @@
     var dateShort = a.createdAt ? fmtShort(String(a.createdAt).slice(0, 10)) : '';
     var smsBtn = a.status !== 'done'
       ? '<button type="button" class="as-row-sms" data-act="as-row-sms" data-id="' + esc(a.id) + '">문자</button>'
+        + '<button type="button" class="as-row-kakao" data-act="as-kakao-share" data-id="' + esc(a.id) + '">카톡</button>'
       : '';
     return '<div class="asitem compact' + (a.status === 'done' ? ' done' : '') + (a.hold ? ' is-hold' : '') + '">'
       + '<div class="as-row-wrap">'
