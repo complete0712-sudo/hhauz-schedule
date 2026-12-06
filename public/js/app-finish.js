@@ -44,7 +44,7 @@
   }
   function fxStatusOf(x){
     if (x.manual) return 'fixed';
-    return x.st === 'fixed' ? (x.info ? 'info' : 'fixed') : x.st;
+    return x.st;
   }
   /* 이 현장의 모든 항목을 한 줄 목록으로 — 구역 → 그룹 → 항목 순서(저장된 순서 그대로). */
   function fxRows(p){
@@ -207,7 +207,6 @@
       + '</div>'
       + '<div class="fx-prog-r">'
       +   '<div class="fx-strow"><i class="fx-dot is-done">' + fxS('check') + '</i><span>선택 완료</span><b>' + c.done + '</b></div>'
-      +   '<div class="fx-strow"><i class="fx-dot is-info">' + fxS('alert') + '</i><span>확인 필요</span><b>' + c.info + '</b></div>'
       +   '<div class="fx-strow"><i class="fx-dot is-empty">' + fxS('circle') + '</i><span>미선택</span><b>' + c.empty + '</b></div>'
       +   (c.todo ? '<div class="fx-strow"><i class="fx-dot is-todo">' + fxS('circle') + '</i><span>미정</span><b>' + c.todo + '</b></div>' : '')
       + '</div>'
@@ -238,7 +237,7 @@
   function fxStatusRowHTML(){
     if (!state.finFilterOpen) return '';
     var cur = state.finStatus || '';
-    var defs = [['', '전체'], ['empty', '미선택'], ['info', '확인 필요'], ['fixed', '선택 완료']];
+    var defs = [['', '전체'], ['empty', '미선택'], ['fixed', '선택 완료']];
     return '<div class="fx-frow" role="group" aria-label="상태 필터">'
       + defs.map(function(d){
           return '<button type="button" class="fx-fchip' + (cur === d[0] ? ' on' : '') + '" data-act="fx-st" data-st="' + d[0] + '">' + d[1] + '</button>';
@@ -255,7 +254,6 @@
   }
   function fxChip(st){
     if (st === 'fixed') return '<span class="fx-chip is-done">' + fxS('check') + '선택 완료</span>';
-    if (st === 'info') return '<span class="fx-chip is-info" title="규격·출처가 비어 있거나 임시값입니다">' + fxS('alert') + '확인 필요</span>';
     if (st === 'todo') return '<span class="fx-chip is-todo">' + fxS('circle') + '미정</span>';
     return '<span class="fx-chip is-empty">' + fxS('circle') + '미선택</span>';
   }
@@ -307,7 +305,7 @@
       metaParts = metaParts.filter(function(t){ return String(title).toLowerCase().indexOf(String(t).toLowerCase()) < 0; });
     }
     var meta = v
-      ? (metaParts.slice(0, 2).join(' · ') || [v.categoryLabel, v.spec ? specShort(v.spec) : ''].filter(Boolean).join(' · ') || '규격 확인 필요')
+      ? (metaParts.slice(0, 2).join(' · ') || [v.categoryLabel, v.spec ? specShort(v.spec) : ''].filter(Boolean).join(' · ') || v.brand || '선택됨')
       : '아직 고르지 않았어요';
     var thumb = v
       ? matSwatchHTML(v, 'fx-sw')
