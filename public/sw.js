@@ -116,8 +116,9 @@
  * v38.52: 홈 상단 배너 및 현장별 대표 썸네일 이미지 변경(미설정 시 기본 이미지 유지)
  * v38.53: 현장일정·전체일정 달력 공종별 고유 색상 및 일정 기간 연속 막대 표시
  * v38.54: 마감재리스트 확인 필요 표시·필터·통계 제거
+ * v38.55: 홈 배너·대표 썸네일 연동 저장을 단일 요청으로 통합
  */
-const CACHE = 'hhauz-schedule-v38.54';
+const CACHE = 'hhauz-schedule-v38.55';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

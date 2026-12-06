@@ -2109,22 +2109,17 @@
     return site ? siteCoverSrc(site) : (state.homeHeroImage ? matImageSrc(state.homeHeroImage) : '/img/finish-hero.jpg');
   }
   async function setHomeHeroImage(img){
-    try {
-      var res = await apiPost({ action: 'set-home-hero', imageId: img || '' });
-      if (res && res.ok) applyServerState(res, { force: true });
-      var site = currentSite();
-      if (site){
-        var p = proposalOf(site);
-        if (img) p.images.__cover = img; else delete p.images.__cover;
-        await saveProposal(p);
-      }
-      toast(img ? '배너와 대표 이미지를 바꿨어요' : '기본 이미지로 되돌렸어요');
-      render();
-      return true;
-    } catch(err){
-      toast((err && err.message) || '이미지를 저장하지 못했어요', null, 3600);
-      return false;
+    var site = currentSite();
+    var nextId = img || '';
+    state.homeHeroImage = nextId;
+    if (site){
+      var p = proposalOf(site);
+      if (nextId) p.images.__cover = nextId; else delete p.images.__cover;
     }
+    return mutate(
+      { action: 'set-home-hero', siteId: site ? site.id : '', imageId: nextId },
+      nextId ? '배너와 대표 이미지를 바꿨어요' : '기본 이미지로 되돌렸어요'
+    );
   }
   async function setSpaceImage(spaceKey, img){
     if (spaceKey === '__home_hero' || spaceKey === '__cover') return setHomeHeroImage(img);

@@ -2986,9 +2986,19 @@ async function handle(req, res) {
     return send(res, 200, publicDoc(doc, pin, true, null));
   }
 
-  /* v38.52 — 홈 화면 상단 히어로 배너 이미지 변경(비우면 기본 이미지). */
+  /* v38.55 — 홈 화면 상단 배너 + 해당 현장 대표 썸네일을 한 번에 저장(비우면 기본 이미지). */
   if (action === 'set-home-hero') {
-    doc.homeHeroImage = cleanId(body.imageId || '');
+    const imgId = cleanPhotoId(body.imageId || '') || cleanId(body.imageId || '');
+    doc.homeHeroImage = imgId;
+    const targetSite = findSite(doc, cleanId(body.siteId || ''));
+    if (targetSite) {
+      if (!targetSite.proposal || typeof targetSite.proposal !== 'object') targetSite.proposal = cleanProposal({});
+      if (!targetSite.proposal.images || typeof targetSite.proposal.images !== 'object') targetSite.proposal.images = {};
+      if (imgId) targetSite.proposal.images.__cover = imgId;
+      else delete targetSite.proposal.images.__cover;
+      targetSite.proposal.updatedAt = nowIso();
+      targetSite.updatedAt = nowIso();
+    }
     doc.updatedAt = nowIso();
     await writeDoc(doc);
     return send(res, 200, publicDoc(doc, pin, true, null));
