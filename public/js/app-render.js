@@ -4533,17 +4533,50 @@
     for (var i = 0; i < list.length; i++){ if (list[i].status === 'done') done++; else open++; }
     var html = '<section class="ascard" id="sec-as"><div class="as-head"><b>AS · 하자 관리</b><span class="tag">관리자 전용</span>'
       + '<span class="ac-note">' + (list.length ? '진행 ' + open + '건 · 완료 ' + done + '건' : '접수된 AS가 없어요') + '</span></div>';
-    /* 방금 접수한 건 — 담당 기사에게 문자로 바로 알리도록 안내한다. */
+    /* 방금 접수한 건 — 해당 현장의 작업자에게 문자를 발송할지 먼저 묻는다(예/아니오). */
     if (state.asNotifyId){
       var na = null;
       for (var ni = 0; ni < list.length; ni++) if (list[ni].id === state.asNotifyId) na = list[ni];
       if (na){
-        var nc = asNotifyContact(site, na.process);
+        var step = state.asNotifyStep || 'ask';
+        var contacts = asNotifyContacts(site, na.process);
+        var notifyBody = '';
+        if (step === 'ask'){
+          notifyBody = '<p class="as-notify-q">해당 현장의 작업자에게 문자를 발송할까요?</p>'
+            + '<div class="as-notify-yn">'
+            +   '<button type="button" class="btn primary sm" data-act="as-notify-yes" data-id="' + esc(na.id) + '">예</button>'
+            +   '<button type="button" class="btn ghost sm" data-act="as-notify-no" data-id="' + esc(na.id) + '">아니오</button>'
+            + '</div>';
+        } else if (step === 'manual'){
+          notifyBody = '<p class="as-notify-q">보내실 번호를 직접 입력해 주세요.</p>'
+            + '<div class="as-sms-direct">'
+            +   '<input type="tel" inputmode="tel" class="as-sms-tel" placeholder="직접 번호 입력 (010-0000-0000)" aria-label="문자 보낼 번호 직접 입력">'
+            +   '<button type="button" class="btn primary sm" data-act="as-sms-direct" data-id="' + esc(na.id) + '">문자</button>'
+            + '</div>';
+        } else {
+          if (contacts.length){
+            var bodyStr = asSmsBody(site, na, contacts[0]);
+            notifyBody = '<p class="as-notify-q">문자 보낼 담당자를 선택해 주세요.</p>'
+              + '<div class="as-sms-multi">' + contacts.map(function(c){
+                  var co = String(c.company || '').trim();
+                  var nm = String(c.name || '').trim();
+                  var who = (co && nm && co !== nm) ? (co + ' ' + nm) : (co || nm);
+                  var href = smsHref([String(c.phone).replace(/[^0-9]/g, '')], bodyStr);
+                  return '<a class="as-sms wide" href="' + esc(href) + '" data-act="as-sms-send" data-id="' + esc(na.id) + '">'
+                    + '<span class="as-sms-ic" aria-hidden="true">📱</span>'
+                    + '<span>' + esc(who || '담당 기사') + ' 문자 보내기</span></a>';
+                }).join('') + '</div>';
+          } else {
+            notifyBody = '<p class="as-notify-q">해당 공종에 등록된 작업자가 없어요. 번호를 직접 입력해 주세요.</p>'
+              + '<div class="as-sms-direct">'
+              +   '<input type="tel" inputmode="tel" class="as-sms-tel" placeholder="직접 번호 입력 (010-0000-0000)" aria-label="문자 보낼 번호 직접 입력">'
+              +   '<button type="button" class="btn primary sm" data-act="as-sms-direct" data-id="' + esc(na.id) + '">문자</button>'
+              + '</div>';
+          }
+        }
         html += '<div class="as-notify">'
           + '<div class="as-notify-t"><b>접수 완료</b><span>' + esc([na.location, na.process ? normProcName(na.process) : ''].filter(Boolean).join(' · ')) + '</span></div>'
-          + (nc
-              ? asSmsButtonHTML(site, na, 'wide')
-              : '<p class="as-notify-non">' + (na.process ? esc(normProcName(na.process)) + ' 공종에 등록된 거래처 연락처가 없어요. 거래처 관리에 연락처를 넣으면 문자로 알릴 수 있어요.' : '공종을 지정하면 담당 기사에게 문자로 알릴 수 있어요.') + '</p>')
+          + notifyBody
           + '<button type="button" class="as-notify-x" data-act="as-notify-close" aria-label="안내 닫기">×</button>'
           + '</div>';
       }
@@ -4745,7 +4778,7 @@
       /* 방금 만든 접수 건 — 담당 기사에게 문자로 알릴 수 있게 표시해 둔다. */
       var afterList = asOf(currentSite());
       for (var ai2 = 0; ai2 < afterList.length; ai2++){
-        if (!before[afterList[ai2].id]){ state.asNotifyId = afterList[ai2].id; break; }
+        if (!before[afterList[ai2].id]){ state.asNotifyId = afterList[ai2].id; state.asNotifyStep = 'ask'; break; }
       }
       render();
       var nc = state.canEdit ? asNotifyContact(currentSite(), process) : null;

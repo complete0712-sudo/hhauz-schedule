@@ -3095,8 +3095,31 @@
         state.partnerAsTrade = el.getAttribute('data-trade') || 'all';
         renderView();
         break;
+      case 'as-notify-yes': {
+        var ns = currentSite();
+        var na2 = ns && typeof asOf === 'function' ? asOf(ns).filter(function(x){ return x.id === id; })[0] : null;
+        var contacts2 = (na2 && typeof asNotifyContacts === 'function') ? asNotifyContacts(ns, na2.process) : [];
+        if (contacts2.length === 1 && contacts2[0].fromSite && contacts2[0].phone){
+          var digits3 = String(contacts2[0].phone).replace(/[^0-9]/g, '');
+          var body3 = typeof asSmsBody === 'function' ? asSmsBody(ns, na2, contacts2[0]) : '';
+          var href3 = smsHref([digits3], body3);
+          state.asNotifyId = null;
+          state.asNotifyStep = null;
+          if (na2.status === 'received' && typeof setAsStatus === 'function') setAsStatus(id, 'assigned');
+          window.location.href = href3;
+        } else {
+          state.asNotifyStep = 'yes';
+          render();
+        }
+        break;
+      }
+      case 'as-notify-no':
+        state.asNotifyStep = 'manual';
+        render();
+        break;
       case 'as-notify-close':
         state.asNotifyId = null;
+        state.asNotifyStep = null;
         render();
         break;
       case 'photo-remove': removePhoto(id, el.getAttribute('data-photo')); break;

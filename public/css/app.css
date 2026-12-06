@@ -5026,6 +5026,9 @@
   .as-sms-pick{display:flex;flex-direction:column;gap:6px;margin-top:6px}
   .as-sms-direct{display:flex;align-items:center;gap:6px}
   .as-sms-tel{flex:1;min-width:0;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:12px;background:#fff;color:var(--ink)}
+  .as-notify-q{margin:6px 0 8px;font-size:13px;font-weight:700;color:var(--ink)}
+  .as-notify-yn{display:flex;gap:8px}
+  .as-notify-yn .btn{flex:1;justify-content:center}
 
 
 
