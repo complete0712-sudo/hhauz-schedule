@@ -85,15 +85,116 @@
     var days = new Date(y, m + 1, 0).getDate();
     var lead = first.getDay();
     var total = Math.ceil((lead + days) / 7) * 7;
-    var html = '<div class="cal-grid">';
+    var weeks = total / 7;
+    var sites = calSites();
+    var sel = calSelDate();
+    var today = todayStr();
+
+    var allTasks = [];
+    for (var si = 0; si < sites.length; si++){
+      var s = sites[si], list = loadTasks(s.id);
+      for (var ti = 0; ti < list.length; ti++){
+        var t = list[ti] || {};
+        var a = t.start || t.end, b = t.end || t.start;
+        if (!a || !b) continue;
+        if (b < a){ var tmp = a; a = b; b = tmp; }
+        allTasks.push({ site: s, task: t, a: a, b: b, stt: taskStatus(t) });
+      }
+    }
+
+    var html = '<div class="cal-wd-row">';
     for (var w = 0; w < 7; w++){
       html += '<span class="cal-w' + (w === 0 ? ' sun' : (w === 6 ? ' sat' : '')) + '">' + CAL_WD[w] + '</span>';
     }
-    for (var i = 0; i < total; i++){
-      var n = i - lead + 1;
-      html += (n >= 1 && n <= days)
-        ? calDayHTML(fmtDate(new Date(y, m, n)))
-        : '<span class="cal-d out" aria-hidden="true"></span>';
+    html += '</div><div class="cal-weeks">';
+
+    for (var wk = 0; wk < weeks; wk++){
+      var weekDates = [];
+      var wStart = null, wEnd = null;
+      var dayCells = '';
+      for (var c = 0; c < 7; c++){
+        var idx = wk * 7 + c;
+        var n = idx - lead + 1;
+        if (n >= 1 && n <= days){
+          var ds = fmtDate(new Date(y, m, n));
+          weekDates.push(ds);
+          if (!wStart) wStart = ds;
+          wEnd = ds;
+          var d = toDate(ds);
+          var wd = d.getDay(), hol = holidayName(ds);
+          var rows = calRows(ds);
+          var cls = 'cal-d' + (wd === 0 ? ' sun' : (wd === 6 ? ' sat' : '')) + (hol ? ' hol' : '')
+            + (ds === today ? ' today' : '') + (ds === sel ? ' sel' : '');
+          var label = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + CAL_WD[wd] + '요일'
+            + (hol ? ' ' + hol : '') + ', 공정 ' + rows.length + '건';
+          dayCells += '<button type="button" class="' + cls + '" data-act="cal-day" data-date="' + ds + '"'
+            + ' title="' + esc(label) + '" aria-label="' + esc(label) + '">'
+            + '<span class="dn">' + d.getDate() + '</span>'
+            + (hol ? '<span class="cal-hol">' + esc(hol) + '</span>' : '')
+            + '</button>';
+        } else {
+          weekDates.push(null);
+          dayCells += '<span class="cal-d out" aria-hidden="true"></span>';
+        }
+      }
+
+      /* 이 주에 걸치는 공정을 시작 열·길이 순으로 배치해 서로 겹치지 않게 행(lane)에 쌓는다. */
+      var segs = [];
+      if (wStart && wEnd){
+        for (var k = 0; k < allTasks.length; k++){
+          var item = allTasks[k];
+          if (item.a <= wEnd && item.b >= wStart){
+            var sDate = item.a < wStart ? wStart : item.a;
+            var eDate = item.b > wEnd ? wEnd : item.b;
+            var sCol = weekDates.indexOf(sDate);
+            var eCol = weekDates.indexOf(eDate);
+            if (sCol < 0 || eCol < 0) continue;
+            segs.push({
+              item: item,
+              sCol: sCol,
+              eCol: eCol,
+              span: eCol - sCol + 1,
+              contL: item.a < wStart,
+              contR: item.b > wEnd,
+              pickDate: sDate
+            });
+          }
+        }
+        segs.sort(function(x, y2){
+          if (x.sCol !== y2.sCol) return x.sCol - y2.sCol;
+          return y2.span - x.span;
+        });
+      }
+
+      var laneEnds = [];
+      var barsHtml = '';
+      for (var si2 = 0; si2 < segs.length; si2++){
+        var sg = segs[si2];
+        var lane = -1;
+        for (var li = 0; li < laneEnds.length; li++){
+          if (laneEnds[li] < sg.sCol){ lane = li; break; }
+        }
+        if (lane < 0){ lane = laneEnds.length; laneEnds.push(-1); }
+        laneEnds[lane] = sg.eCol;
+        var tk = sg.item.task;
+        var stt = sg.item.stt;
+        var barTitle = (calOneSite() ? '' : sg.item.site.name + ' · ') + (tk.name || '');
+        var tip = sg.item.site.name + ' · ' + (tk.name || '') + (calPeriod(tk) ? ' · ' + calPeriod(tk) : '');
+        var bCls = 'cal-span'
+          + (sg.contL ? ' cont-l' : '')
+          + (sg.contR ? ' cont-r' : '')
+          + (stt.key === 'done' ? ' done' : '');
+        barsHtml += '<button type="button" class="' + bCls + '"'
+          + ' style="grid-column:' + (sg.sCol + 1) + ' / span ' + sg.span + ';grid-row:' + (lane + 1) + ';' + calTaskStyle(tk) + '"'
+          + ' data-act="cal-day" data-date="' + sg.pickDate + '"'
+          + ' title="' + esc(tip) + '">'
+          + '<b>' + esc(barTitle) + '</b></button>';
+      }
+
+      html += '<div class="cal-week">'
+        + '<div class="cal-week-days">' + dayCells + '</div>'
+        + (barsHtml ? '<div class="cal-week-bars">' + barsHtml + '</div>' : '')
+        + '</div>';
     }
     return html + '</div>';
   }
@@ -102,7 +203,7 @@
   function calWeekEvHTML(r){
     var t = r.task, w = calWorker(t);
     var memo = String(t.memo || '').trim();
-    return '<div class="wk-ev ' + calColorClass(r.site) + '">'
+    return '<div class="wk-ev" style="' + calTaskStyle(t) + '">'
       + '<div class="wk-ev-h">' + (calOneSite() ? '' : '<b>' + esc(r.site.name) + '</b>') + '<span class="wk-tk">' + esc(t.name) + '</span>'
       +   '<span class="badge ' + r.stt.key + '">' + r.stt.label + '</span></div>'
       + (memo ? '<div class="wk-memo">' + esc(memo) + '</div>' : '')
@@ -145,7 +246,7 @@
       : '<span>' + fmtShort(t.start) + ' – ' + fmtShort(t.end) + '</span>';
     return '<div class="ag-row" role="button" tabindex="0" data-act="agenda-go"'
       + ' data-site="' + esc(r.site.id) + '" data-id="' + esc(t.id) + '">'
-      + '<i class="ag-dot ' + calColorClass(r.site) + '"></i>'
+      + '<i class="ag-dot" style="' + calTaskStyle(t) + '"></i>'
       + '<div class="ag-main">'
       +   '<div class="ag-l1">' + (calOneSite() ? '' : '<b>' + esc(r.site.name) + '</b>') + '<i>' + esc(t.name) + '</i></div>'
       +   '<div class="ag-l2">' + sub + '</div>'
@@ -171,7 +272,7 @@
     var memo = String(t.memo || '').trim();
     return '<div class="dl-row" role="button" tabindex="0" data-act="agenda-go"'
       + ' data-site="' + esc(r.site.id) + '" data-id="' + esc(t.id) + '">'
-      + '<div class="dl-l1"><span class="dl-site"><i class="ag-dot ' + calColorClass(r.site) + '"></i>' + (calOneSite() ? '' : esc(r.site.name)) + '</span>'
+      + '<div class="dl-l1"><span class="dl-site"><i class="ag-dot" style="' + calTaskStyle(t) + '"></i>' + (calOneSite() ? '' : esc(r.site.name)) + '</span>'
       +   '<b class="dl-task">' + esc(t.name) + '</b>'
       +   '<span class="badge ' + r.stt.key + '">' + r.stt.label + '</span></div>'
       + '<div class="dl-info">' + (period ? '<span>' + esc(period) + '</span>' : '<span>기간 미정</span>')

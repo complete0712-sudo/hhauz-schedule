@@ -4523,6 +4523,39 @@
   var CAL_COLORS = 6;
   var CAL_WD = ['일', '월', '화', '수', '목', '금', '토'];
 
+  var CAL_TASK_PALETTE = [
+    '#C95B50', '#3D7EA6', '#D18B28', '#4E8C7C', '#5A76B5', '#9E6B43',
+    '#7B6EA6', '#B56584', '#6B8E4E', '#5E8B9E', '#A67C37', '#875F9A',
+    '#3B8A90', '#52876A'
+  ];
+  var CAL_TASK_RULES = [
+    [/철거|해체|폐기/, '#C95B50'],
+    [/설비|배관|방수|미장|조적/, '#3D7EA6'],
+    [/전기|조명|통신|배선/, '#D18B28'],
+    [/샷시|창호|터닝|유리|중문/, '#4E8C7C'],
+    [/에어컨|공조|환기|냉난방/, '#5A76B5'],
+    [/목공|목수|가설|석고|단열/, '#9E6B43'],
+    [/타일|석재|대리석|줄눈/, '#7B6EA6'],
+    [/필름|시트|랩핑/, '#B56584'],
+    [/도장|페인트|탄성/, '#6B8E4E'],
+    [/도배|벽지/, '#5E8B9E'],
+    [/마루|바닥|장판|데코타일/, '#A67C37'],
+    [/가구|싱크|주방|붙박이|신발장/, '#875F9A'],
+    [/금속|잡철|도어락|하드웨어/, '#3B8A90'],
+    [/청소|준공|입주|마감|검수/, '#52876A']
+  ];
+  function calTaskColor(task){
+    var nm = String((task && task.name) || '').trim();
+    for (var i = 0; i < CAL_TASK_RULES.length; i++){
+      if (CAL_TASK_RULES[i][0].test(nm)) return CAL_TASK_RULES[i][1];
+    }
+    var h = 0;
+    for (var j = 0; j < nm.length; j++) h = (h * 31 + nm.charCodeAt(j)) >>> 0;
+    return CAL_TASK_PALETTE[h % CAL_TASK_PALETTE.length];
+  }
+  function calTaskStyle(task){
+    return '--sc:' + calTaskColor(task);
+  }
   function calColorClass(site){
     var i = state.sites.indexOf(site);
     return 'sc' + ((i < 0 ? 0 : i) % CAL_COLORS);

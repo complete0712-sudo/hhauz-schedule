@@ -2101,26 +2101,33 @@
   }
   function siteCoverSrc(site){
     var p = site ? proposalOf(site) : null;
-    var id = p && p.images ? p.images.__cover : '';
+    var id = (p && p.images && p.images.__cover) ? p.images.__cover : (state.homeHeroImage || '');
     return id ? matImageSrc(id) : '/img/finish-hero.jpg';
   }
   function homeHeroSrc(){
-    return state.homeHeroImage ? matImageSrc(state.homeHeroImage) : '/img/finish-hero.jpg';
+    var site = currentSite();
+    return site ? siteCoverSrc(site) : (state.homeHeroImage ? matImageSrc(state.homeHeroImage) : '/img/finish-hero.jpg');
   }
   async function setHomeHeroImage(img){
     try {
       var res = await apiPost({ action: 'set-home-hero', imageId: img || '' });
       if (res && res.ok) applyServerState(res, { force: true });
-      toast(img ? '홈 배너 이미지를 바꿨어요' : '기본 배너 이미지로 되돌렸어요');
+      var site = currentSite();
+      if (site){
+        var p = proposalOf(site);
+        if (img) p.images.__cover = img; else delete p.images.__cover;
+        await saveProposal(p);
+      }
+      toast(img ? '배너와 대표 이미지를 바꿨어요' : '기본 이미지로 되돌렸어요');
       render();
       return true;
     } catch(err){
-      toast((err && err.message) || '홈 배너 이미지를 저장하지 못했어요', null, 3600);
+      toast((err && err.message) || '이미지를 저장하지 못했어요', null, 3600);
       return false;
     }
   }
-  function setSpaceImage(spaceKey, img){
-    if (spaceKey === '__home_hero') return setHomeHeroImage(img);
+  async function setSpaceImage(spaceKey, img){
+    if (spaceKey === '__home_hero' || spaceKey === '__cover') return setHomeHeroImage(img);
     var site = currentSite();
     if (!site) return null;
     var p = proposalOf(site);

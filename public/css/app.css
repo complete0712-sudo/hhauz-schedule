@@ -1722,6 +1722,29 @@
   .cal-seg button{border:0;background:transparent;height:25px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:750;color:var(--sub)}
   .cal-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.10)}
   .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+  .cal-wd-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-bottom:2px}
+  .cal-weeks{display:grid;gap:3px}
+  .cal-week{position:relative;min-height:64px}
+  .cal-week-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;height:100%}
+  .cal-week-days .cal-d{min-height:64px;height:100%;justify-content:flex-start}
+  .cal-week-bars{position:relative;z-index:2;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(18px,auto);gap:2px 2px;padding:22px 2px 5px;pointer-events:none}
+  .cal-week-days{position:absolute;inset:0;z-index:1}
+  .cal-span{pointer-events:auto;display:flex;align-items:center;min-width:0;height:19px;padding:0 5px;border:0;border-radius:5px;text-align:left;cursor:pointer;
+    background:color-mix(in srgb,var(--sc,var(--bronze)) 18%,#fff);
+    box-shadow:inset 3px 0 0 var(--sc,var(--bronze));overflow:hidden}
+  .cal-span.cont-l{border-top-left-radius:0;border-bottom-left-radius:0;box-shadow:none;padding-left:4px}
+  .cal-span.cont-r{border-top-right-radius:0;border-bottom-right-radius:0}
+  .cal-span b{display:block;width:100%;font-size:10px;font-weight:800;line-height:1.2;letter-spacing:-.03em;color:#22201C;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cal-span.done{background:color-mix(in srgb,var(--sc,var(--bronze)) 10%,#fff)}
+  .cal-span.done b{color:#6E675E}
+  @media (min-width:640px){
+    .cal-week{min-height:82px}
+    .cal-week-days .cal-d{min-height:82px}
+    .cal-week-bars{padding:26px 3px 6px;gap:3px 2px}
+    .cal-span{height:21px;padding:0 6px}
+    .cal-span b{font-size:10.5px}
+  }
   .cal-w{text-align:center;font-size:10px;font-weight:800;color:var(--faint);padding:1px 0 4px;letter-spacing:.02em}
   .cal-w.sun{color:var(--sun)}
   .cal-w.sat{color:var(--sat)}
