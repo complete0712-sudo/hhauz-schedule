@@ -70,7 +70,7 @@
   .sfbtn{display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:11.5px;font-weight:750;white-space:nowrap}
   .sfbtn b{font-size:10.5px;font-weight:850;color:var(--faint)}
   .sfbtn.on{background:var(--bronze);border-color:var(--bronze);color:#FFFDFA}
-  .sfbtn.on b{color:var(--bronze)}
+  .sfbtn.on b{color:#F1E2CD}
   .sfbtn.sortbtn{color:var(--bronze-ink);border-color:rgba(140,109,70,.32)}
   /* 현장 순서 — 칩을 길게 눌러 끌면 바뀐다. */
   .site-chip,.site-item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -107,7 +107,7 @@
   .site-chip .nm{overflow:hidden;text-overflow:ellipsis}
   .site-chip b{font-size:11.5px;font-weight:800;color:var(--bronze-ink)}
   .site-chip.on{background:var(--bronze);border-color:var(--bronze);color:#FFFDFA}
-  .site-chip.on b{color:var(--bronze)}
+  .site-chip.on b{color:#F1E2CD}
   .content{padding:16px 18px 120px;
     padding-bottom:calc(120px + env(safe-area-inset-bottom, 0px))}
 
