@@ -1427,6 +1427,9 @@
       case 'mat-filter-open':
         openMatFilter(el.getAttribute('data-kind') === 'lib' ? 'lib' : 'mat');
         break;
+      case 'mat-brand-open':
+        openMatFilter(el.getAttribute('data-kind') === 'lib' ? 'lib' : 'mat', 'brand');
+        break;
       case 'mat-filter-close':
         closeMatFilter();
         break;
@@ -5145,7 +5148,10 @@
     var defs = [['all', '전체'], ['recent', '최근'], ['fav', '즐겨찾기'], ['pop', '인기']];
     var html = '<div class="m4-fstrip">';
     html += '<button type="button" class="m4-fbtn' + (s.cat !== 'all' || s.sub ? ' on' : '') + '" data-act="mat-filter-open" data-kind="' + kind + '">'
-      + esc(s.sub || mat4CatName(s.cat))
+      + '분류 · ' + esc(s.sub || mat4CatName(s.cat))
+      + '<svg class="car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>';
+    html += '<button type="button" class="m4-fbtn' + (s.brand ? ' on' : '') + '" data-act="mat-brand-open" data-kind="' + kind + '">'
+      + '브랜드 · ' + esc(s.brand || '전체')
       + '<svg class="car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>';
     for (var i = 0; i < defs.length; i++){
       html += '<button type="button" class="m4-fbtn' + (s.home === defs[i][0] ? ' on' : '') + '" data-act="mat-home" data-kind="' + kind + '" data-home="' + defs[i][0] + '">' + defs[i][1]
@@ -5335,12 +5341,19 @@
       + '</div>';
     body.innerHTML = html;
   }
-  function openMatFilter(kind){
+  function openMatFilter(kind, focus){
     state.matFilterFor = kind;
     state.matFilterOpen = true;
     renderMatFilter();
     var ov = document.getElementById('matFilterOverlay');
-    if (ov){ ov.hidden = false; document.body.classList.add('modal-open'); }
+    if (ov){
+      ov.hidden = false;
+      document.body.classList.add('modal-open');
+      if (focus === 'brand'){
+        var br = ov.querySelector('.m4-brands');
+        if (br && br.scrollIntoView) setTimeout(function(){ br.scrollIntoView({ block: 'start' }); }, 30);
+      }
+    }
   }
   function closeMatFilter(){
     state.matFilterOpen = false;

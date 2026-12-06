@@ -104,8 +104,9 @@
  * v38.40: 모바일 폭 기준 통통 바운스 범위 조정 + CSS 캐시 쿼리 + 새로고침 시 스플래시 재표시.
  * v38.41: 로딩창 1.8초로 단축(가운데 안착 직후 바로 열림).
  * v38.42: 로딩창 부드럽게 3.8초로 조정.
+ * v38.43: 모바일 마감재 상단 스트립에 분류·브랜드 선택 버튼 복구 및 브랜드 바로 이동.
  */
-const CACHE = 'hhauz-schedule-v38.42';
+const CACHE = 'hhauz-schedule-v38.43';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
