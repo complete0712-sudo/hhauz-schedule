@@ -4831,7 +4831,7 @@
         } catch(e){}
         try { await sub.unsubscribe(); } catch(e){}
       }
-      pushUI.busy = false; pushUI.state = 'off'; renderTools();
+      pushUI.busy = false; pushUI.state = 'off'; window.__pushAnim = 'off'; renderTools();
       toast('알람을 껐어요');
     } catch(err){
       pushUI.busy = false; renderTools();
