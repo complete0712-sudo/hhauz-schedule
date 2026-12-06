@@ -4552,6 +4552,9 @@
             + '<div class="as-sms-direct">'
             +   '<input type="tel" inputmode="tel" class="as-sms-tel" placeholder="010-0000-0000" aria-label="문자 보낼 번호 직접 입력">'
             +   '<button type="button" class="btn primary" data-act="as-sms-direct" data-id="' + esc(na.id) + '">문자</button>'
+            + '</div>'
+            + '<div class="as-notify-yn" style="margin-top:10px">'
+            +   '<button type="button" class="btn ghost" data-act="as-notify-close">보류하기</button>'
             + '</div>';
         } else {
           if (contacts.length){
