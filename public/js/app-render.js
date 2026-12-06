@@ -4529,10 +4529,7 @@
       + (a.donePhotos && a.donePhotos.length ? '<div class="as-done-wrap" style="margin-top:6px"><div class="as-done-lbl">처리 완료 사진 · ' + a.donePhotos.length + '장' + (a.doneAt ? ' <span class="as-done-at">' + esc(fmtStamp(a.doneAt)) + '</span>' : '') + '</div>' + asPhotosHTML(a.donePhotos, '완료 사진') + '</div>' : '')
       + '<div class="as-acts-row" style="margin-top:8px">'
       +   (a.donePhotos && a.donePhotos.length >= 5 ? '' : '<button type="button" class="btn sm" data-act="as-done-add" data-id="' + esc(a.id) + '">+ 완료 사진 첨부</button>')
-      +   (confirming
-            ? '<span class="docconfirm" style="margin-left:auto"><button type="button" class="btn danger sm" data-act="as-del-confirm" data-id="' + esc(a.id) + '">삭제</button>'
-              + '<button type="button" class="btn ghost sm" data-act="as-del-cancel">취소</button></span>'
-            : '<button type="button" class="btn ghost sm danger-ink" data-act="as-del-ask" data-id="' + esc(a.id) + '" style="margin-left:auto">삭제</button>')
+      +   '<button type="button" class="btn ghost sm danger-ink" data-act="as-del-ask" data-id="' + esc(a.id) + '" style="margin-left:auto">삭제</button>'
       + '</div>'
       + '</div>';
   }
@@ -4543,9 +4540,27 @@
     for (var i = 0; i < list.length; i++){ if (list[i].status === 'done') done++; else open++; }
     var html = '<section class="ascard" id="sec-as"><div class="as-head"><b>AS · 하자 관리</b><span class="tag">관리자 전용</span>'
       + '<span class="ac-note">' + (list.length ? '진행 ' + open + '건 · 완료 ' + done + '건' : '접수된 AS가 없어요') + '</span></div>';
-    /* 방금 접수한 건 — 화면 전체를 덮는 포털(#asNotifyPortal)로 중앙 팝업 표시 */
+    /* 방금 접수한 건 / 진입 / 삭제 확인 — 화면 전체를 덮는 포털(#asNotifyPortal)로 중앙 팝업 표시 */
     var notifyOverlayHtml = '';
-    if (state.asAskPrompt && !state.asNotifyId){
+    if (state.confirmDelAs){
+      var delItem = null;
+      for (var di = 0; di < list.length; di++) if (list[di].id === state.confirmDelAs) delItem = list[di];
+      if (delItem){
+        var delLoc = [delItem.location, delItem.process ? normProcName(delItem.process) : ''].filter(Boolean).join(' · ');
+        notifyOverlayHtml = '<div class="as-notify-ov" data-act="as-del-cancel">'
+          + '<div class="as-notify-modal" role="dialog" aria-modal="true">'
+          +   '<button type="button" class="as-notify-x" data-act="as-del-cancel" aria-label="안내 닫기">×</button>'
+          +   '<div class="as-notify-badge" style="background:#FEF2F2;color:#B91C1C" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></div>'
+          +   '<div class="as-notify-k" style="color:#B91C1C">AS 삭제</div>'
+          +   (delLoc ? '<div class="as-notify-loc">' + esc(delLoc) + '</div>' : '')
+          +   '<p class="as-notify-q">삭제하시겠습니까?</p>'
+          +   '<div class="as-notify-yn">'
+          +     '<button type="button" class="btn danger" data-act="as-del-confirm" data-id="' + esc(delItem.id) + '">삭제</button>'
+          +     '<button type="button" class="btn ghost" data-act="as-del-cancel">취소</button>'
+          +   '</div>'
+          + '</div></div>';
+      }
+    } else if (state.asAskPrompt && !state.asNotifyId){
       notifyOverlayHtml = '<div class="as-notify-ov" data-act="as-ask-no">'
         + '<div class="as-notify-modal" role="dialog" aria-modal="true">'
         +   '<button type="button" class="as-notify-x" data-act="as-ask-no" aria-label="안내 닫기">×</button>'
