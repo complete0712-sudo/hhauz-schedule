@@ -123,8 +123,9 @@
  * v38.59: 링크 미리보기(OG 카드 4종) 일러스트를 선 집 캐릭터로 통일
  * v38.60: 공정 관리 메뉴에서 위로 이동·아래로 이동·복사해서 아래에 추가 제거
  * v38.61: 현장선택/정보 창 콤팩트 레이아웃(한 화면 맞춤)
+ * v38.62: 공정·현장 / 고객관리 메뉴 진입 시 대표 이미지 현장 선택 창 추가
  */
-const CACHE = 'hhauz-schedule-v38.61';
+const CACHE = 'hhauz-schedule-v38.62';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

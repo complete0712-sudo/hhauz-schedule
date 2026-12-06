@@ -957,6 +957,12 @@
     var act = el.getAttribute('data-act');
     var id = el.getAttribute('data-id');
 
+    /* v38.62 — 공정·현장 / 고객관리 타일은 먼저 대표 이미지 현장 선택 창을 띄운다. */
+    if (el.getAttribute('data-pick-site') === '1' && state.sites && state.sites.length > 0){
+      openHomeSitePicker(el);
+      return;
+    }
+
     /* v38.13 — 스크롤하던 손가락이 삭제·복사 같은 버튼을 눌러 버리는 일 방지. */
     if (tapGuardBlocked() && ['task-del', 'task-menu-del', 'confirm-del-task', 'task-copy', 'ask-del-task'].indexOf(act) >= 0) return;
 
@@ -2647,6 +2653,25 @@
           else if (state.tab === 'company') state.tab = 'finance';
           selectSite(id);
         }
+        break;
+      case 'home-site-pick-go': {
+        var pickedId = el.getAttribute('data-id') || '';
+        var pending = pendingHomePickTile;
+        closeHomeSitePicker();
+        if (pickedId) selectSite(pickedId);
+        if (pending){
+          pending.setAttribute('data-pick-site', 'skip');
+          pending.click();
+          pending.setAttribute('data-pick-site', '1');
+        }
+        break;
+      }
+      case 'home-site-pick-close':
+        closeHomeSitePicker();
+        break;
+      case 'home-site-pick-new':
+        closeHomeSitePicker();
+        openSiteModal(null);
         break;
       case 'edit-site': openSiteModal(currentSite() || state.sites[0] || null); break;
       case 'pick-site-in-modal': {
@@ -5567,6 +5592,59 @@
     state.matRowsMemo = null;
     state.matDataVer = (state.matDataVer || 0) + 1;
   }
+  var pendingHomePickTile = null;
+  function closeHomeSitePicker(){
+    pendingHomePickTile = null;
+    var ov = document.getElementById('homeSitePickOverlay');
+    if (ov) ov.hidden = true;
+  }
+  function openHomeSitePicker(tileEl){
+    pendingHomePickTile = tileEl;
+    var label = (tileEl.querySelector('.hl') ? tileEl.querySelector('.hl').textContent : '') || '메뉴';
+    var ov = document.getElementById('homeSitePickOverlay');
+    if (!ov){
+      ov = document.createElement('div');
+      ov.id = 'homeSitePickOverlay';
+      ov.className = 'overlay';
+      ov.innerHTML = '<div class="sheet hsp-sheet" role="dialog" aria-modal="true" aria-labelledby="hspTitle">'
+        + '<div class="grab"></div>'
+        + '<div class="hsp-head"><h2 id="hspTitle"></h2>'
+        + '<button type="button" class="addr-close" data-act="home-site-pick-close" aria-label="닫기">'
+        + '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+        + '<div class="hsp-grid" id="hspGrid"></div>'
+        + '<div class="hsp-foot"><button type="button" class="btn ghost sm" data-act="home-site-pick-new">+ 새 현장 추가</button>'
+        + '<button type="button" class="btn sm" data-act="home-site-pick-close">닫기</button></div>'
+        + '</div>';
+      ov.addEventListener('click', function(ev){ if (ev.target === ov) closeHomeSitePicker(); });
+      document.body.appendChild(ov);
+    }
+    var titleEl = document.getElementById('hspTitle');
+    if (titleEl) titleEl.textContent = label + ' · 현장 선택';
+    var grid = document.getElementById('hspGrid');
+    if (grid){
+      var curId = state.currentId || '';
+      var html = '';
+      for (var i = 0; i < state.sites.length; i++){
+        var s = state.sites[i];
+        var cnt = taskCountsOf(loadTasks(s.id));
+        var pct = cnt.total ? Math.round((cnt.done / cnt.total) * 100) : 0;
+        var imgSrc = siteCoverSrc(s);
+        var period = (s.start && s.end) ? (s.start.slice(5).replace('-', '.') + ' ~ ' + s.end.slice(5).replace('-', '.')) : '';
+        html += '<button type="button" class="hsp-card' + (s.id === curId ? ' on' : '') + '" data-act="home-site-pick-go" data-id="' + esc(s.id) + '">'
+          + '<div class="hsp-thumb"><img src="' + esc(imgSrc) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
+          + (s.id === curId ? '<span class="hsp-now">현재</span>' : '')
+          + '<span class="hsp-pct">' + pct + '%</span></div>'
+          + '<div class="hsp-body">'
+          +   '<strong class="hsp-nm">' + esc(s.name) + '</strong>'
+          +   (s.pyeong ? '<span class="hsp-sub">' + esc(s.pyeong) + '</span>' : '')
+          +   (period ? '<span class="hsp-dt">' + esc(period) + '</span>' : '')
+          + '</div></button>';
+      }
+      grid.innerHTML = html;
+    }
+    ov.hidden = false;
+  }
+
   if ('serviceWorker' in navigator){
     window.addEventListener('load', function(){
       /* 화면을 자동으로 새로고침하지 않는다 — 새 워커는 다음에 열 때 적용된다.

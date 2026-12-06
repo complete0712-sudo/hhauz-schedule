@@ -489,6 +489,7 @@
       + (t.scope ? ' data-scope="' + t.scope + '"' : '')
       + (t.focus ? ' data-focus="' + t.focus + '"' : '')
       + (t.tile ? ' data-tile="' + t.tile + '"' : '')
+      + (t.pickSite ? ' data-pick-site="1"' : '')
       + (off ? ' disabled aria-disabled="true"' : '');
     var badge = (t.badge && t.badge > 0) ? '<span class="hn">' + (t.badge > 99 ? '99+' : t.badge) + '</span>' : '';
     return '<button type="button" class="' + cls + '"' + attrs + '>'
@@ -701,14 +702,14 @@
     var badges = tabBadges(site);
     var moreGroups = [
       { title: '공정 · 현장', items: [
-        { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks' },
-        { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true },
-        { label: '현장선택/정보', icon: 'sitecard', act: 'edit-site' }
+        { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks', pickSite: true },
+        { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true, pickSite: true },
+        { label: '현장선택/정보', icon: 'sitecard', act: 'edit-site', pickSite: true }
       ] },
       { title: '고객 관리', items: [
-        { label: '고객발송', icon: 'send', act: 'share-site', site: true },
-        { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true },
-        { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', site: true }
+        { label: '고객발송', icon: 'send', act: 'share-site', site: true, pickSite: true },
+        { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true, pickSite: true },
+        { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', site: true, pickSite: true }
       ] },
       { title: '거래처 관리', items: [
         { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true },

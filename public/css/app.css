@@ -4764,5 +4764,24 @@
   .site-sheet .sheet-del{margin-top:2px}
   .site-sheet .sheet-del .linkbtn{font-size:11px;padding:4px 8px}
 
+  /* --- v38.62 공정·현장 / 고객관리 대표 이미지 현장 선택 모달 --- */
+  .hsp-sheet{padding:12px 14px 16px!important;max-height:86vh;display:flex;flex-direction:column}
+  .hsp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .hsp-head h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em}
+  .hsp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;overflow-y:auto;padding:2px 0 6px}
+  @media (min-width:680px){.hsp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .hsp-card{display:flex;flex-direction:column;padding:0;border:1.5px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;text-align:left;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s ease,border-color .12s ease}
+  .hsp-card:active{transform:scale(.98)}
+  .hsp-card.on{border-color:var(--bronze);box-shadow:0 0 0 2px rgba(122,94,66,.16)}
+  .hsp-thumb{position:relative;width:100%;aspect-ratio:4/3;background:var(--w-beige);overflow:hidden}
+  .hsp-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .hsp-now{position:absolute;top:7px;left:7px;padding:2px 7px;border-radius:999px;background:var(--bronze);color:#fff;font-size:10px;font-weight:800}
+  .hsp-pct{position:absolute;right:7px;bottom:7px;padding:2px 7px;border-radius:999px;background:rgba(28,27,24,.72);color:#fff;font-size:10.5px;font-weight:800;backdrop-filter:blur(4px)}
+  .hsp-body{padding:9px 10px 10px;display:grid;gap:2px}
+  .hsp-nm{font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hsp-sub{font-size:11px;font-weight:600;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hsp-dt{font-size:10.5px;font-weight:600;color:var(--faint)}
+  .hsp-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+
 
 
