@@ -3135,7 +3135,9 @@
         break;
       case 'as-ask-no':
         state.asAskPrompt = false;
+        state.tab = 'home';
         render();
+        window.scrollTo({ top: 0 });
         break;
       case 'as-notify-hold':
         if (id && typeof window.setAsHold === 'function') window.setAsHold(id, true);
