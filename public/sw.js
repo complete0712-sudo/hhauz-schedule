@@ -99,8 +99,9 @@
  * v38.35: 선으로만 그린 집 모양 캐릭터 로딩창.
  * v38.36: 바닥 선이 먼저 그어진 후 집 캐릭터가 화면 밖에서 통통 튀어 들어오는 로딩 모션.
  * v38.37: 로딩창 속도 여유롭게(3초) + 착지할 때마다 `>_<` 아파하는 표정.
+ * v38.38: 밀려서 불규칙 물리 바운스로 통통톡 자리잡는 로딩 모션.
  */
-const CACHE = 'hhauz-schedule-v38.37';
+const CACHE = 'hhauz-schedule-v38.38';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
