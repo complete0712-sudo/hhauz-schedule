@@ -2401,6 +2401,9 @@
       case 'pick-contact-supplier':
         applySupplierContact(el);
         break;
+      case 'tabbar-print-open':
+        if (typeof openTabPrintPrompt === 'function') openTabPrintPrompt();
+        break;
       case 'tabbar-print-close':
         var tpv = document.getElementById('tabPrintOverlay');
         if (tpv) tpv.hidden = true;
