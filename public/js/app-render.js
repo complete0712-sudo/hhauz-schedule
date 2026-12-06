@@ -4463,7 +4463,6 @@
       var href = smsHref([String(c.phone).replace(/[^0-9]/g, '')], body);
       return '<a class="as-sms' + (cls ? ' ' + cls : '') + '" href="' + esc(href) + '" data-act="as-sms-send" data-id="' + esc(a.id) + '"'
         + ' aria-label="' + esc((who || '담당') + '에게 문자 보내기') + '">'
-        + '<span class="as-sms-ic" aria-hidden="true">📱</span>'
         + '<span>' + esc(who || '담당 기사') + ' 문자 보내기</span></a>';
     }).join('');
     if (contacts.length && contacts[0].fromSite){
@@ -4563,7 +4562,6 @@
                   var who = (co && nm && co !== nm) ? (co + ' ' + nm) : (co || nm);
                   var href = smsHref([String(c.phone).replace(/[^0-9]/g, '')], bodyStr);
                   return '<a class="as-sms wide" href="' + esc(href) + '" data-act="as-sms-send" data-id="' + esc(na.id) + '">'
-                    + '<span class="as-sms-ic" aria-hidden="true">📱</span>'
                     + '<span>' + esc(who || '담당 기사') + ' 문자 보내기</span></a>';
                 }).join('') + '</div>';
           } else {
