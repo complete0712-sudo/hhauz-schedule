@@ -459,9 +459,6 @@
       +   '</div>'
       +   '<label class="field"><span>연락처</span><input name="phone" type="tel" inputmode="tel" maxlength="24" value="' + esc(c.phone) + '" placeholder="010-0000-0000" autocomplete="off"></label>'
       +   '<label class="field"><span>메모 <em>선택</em></span><input name="memo" maxlength="120" value="' + esc(c.memo) + '" placeholder="예: 주말 연락 가능 · 견적 단가" autocomplete="off"></label>'
-      +   '<div class="field"><span>현장 <em>고르지 않으면 모든 현장에서 불러옵니다</em></span>'
-      +     '<div class="sitechecks">' + (sites || '<span class="c-empty">등록된 현장이 없어요.</span>') + '</div>'
-      +   '</div>'
       +   '<p class="err" hidden></p>'
       +   '<div class="cform-actions">'
       +     '<button type="submit" class="btn primary sm">' + (isNew ? '추가' : '저장') + '</button>'
@@ -479,10 +476,8 @@
     }
     var all = contactsList();
     var kindFilter = (state.contactKind === 'partner' || state.contactKind === 'material') ? state.contactKind : 'all';
-    var filter = (state.contactFilter && state.contactFilter !== 'all') ? state.contactFilter : 'all';
     var rows = all.filter(function(c){
-      if (kindFilter !== 'all' && (c.kind || 'partner') !== kindFilter) return false;
-      return filter === 'all' || (c.sites || []).indexOf(filter) >= 0;
+      return kindFilter === 'all' || (c.kind || 'partner') === kindFilter;
     });
     rows.sort(function(a, b){ return String(a.company || a.name || '').localeCompare(String(b.company || b.name || ''), 'ko'); });
     var editing = state.contactEdit === 'new' ? null : (state.contactEdit ? contactById(state.contactEdit) : null);
@@ -501,21 +496,12 @@
     if (all.length){
       var ptN = all.filter(function(c){ return (c.kind || 'partner') !== 'material'; }).length;
       var matN = all.length - ptN;
-      var kindChips = '<button type="button" class="' + (kindFilter === 'all' ? 'on' : '') + '" data-act="contact-kind" data-id="all">전체 ' + all.length + '</button>'
-        + '<button type="button" class="' + (kindFilter === 'partner' ? 'on' : '') + '" data-act="contact-kind" data-id="partner">시공협력업체 ' + ptN + '</button>'
+      var kindChips = '<button type="button" class="' + (kindFilter === 'partner' ? 'on' : '') + '" data-act="contact-kind" data-id="partner">시공협력업체 ' + ptN + '</button>'
         + '<button type="button" class="' + (kindFilter === 'material' ? 'on' : '') + '" data-act="contact-kind" data-id="material">자재납품업체 ' + matN + '</button>';
-      var chips = '<button type="button" class="' + (filter === 'all' ? 'on' : '') + '" data-act="contact-filter" data-id="all">현장 전체</button>';
-      for (var i = 0; i < state.sites.length; i++){
-        var s = state.sites[i];
-        var n = all.filter(function(c){ return (c.sites || []).indexOf(s.id) >= 0; }).length;
-        chips += '<button type="button" class="' + (filter === s.id ? 'on' : '') + '" data-act="contact-filter" data-id="' + esc(s.id) + '">'
-          + esc(s.name) + (n ? ' ' + n : '') + '</button>';
-      }
       html += '<section class="fincard">'
         + '<div class="fin-head"><b>연락처</b><span class="ac-note">누르면 수정 · 삭제</span></div>'
-        + '<div class="cfilter" style="margin-bottom:6px">' + kindChips + '</div>'
-        + '<div class="cfilter">' + chips + '</div>'
-        + (rows.length ? rows.map(contactRowHTML).join('') : '<p class="c-empty">해당 조건에 맞는 거래처가 없어요.</p>')
+        + '<div class="cfilter">' + kindChips + '</div>'
+        + (rows.length ? rows.map(contactRowHTML).join('') : '<p class="c-empty">해당 구분에 맞는 거래처가 없어요.</p>')
         + '</section>';
     }
     paintView(view, html);
