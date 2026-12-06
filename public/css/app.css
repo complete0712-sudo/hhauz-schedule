@@ -5033,9 +5033,19 @@
   .site-links-fold summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--ink-2);list-style:none;padding:4px 0}
   .site-links-fold summary em{font-style:normal;font-weight:400;color:var(--ink-3);margin-left:4px;font-size:11px}
   .btn-copy-site{width:100%;justify-content:center;background:#1C1B18;color:#fff;border-color:#1C1B18;font-weight:700;font-size:13px;padding:10px 14px;border-radius:10px}
-  .as-notify-ov{z-index:130;display:flex;align-items:center;justify-content:center;padding:16px}
-  .as-notify-modal{position:relative;max-width:340px;width:100%;border-radius:16px;padding:20px 18px 18px;background:#fff;box-shadow:0 18px 44px rgba(0,0,0,.24);margin:0}
+  .as-notify-ov{position:fixed;inset:0;z-index:9999;background:rgba(24,22,19,.52);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px}
+  .as-notify-modal{position:relative;max-width:340px;width:100%;border-radius:20px;padding:26px 20px 20px;background:#fff;box-shadow:0 24px 56px rgba(24,22,19,.28);text-align:center;margin:0}
   .as-notify-modal .as-notify-x{top:12px;right:12px}
+  .as-notify-badge{width:42px;height:42px;margin:0 auto 10px;border-radius:50%;background:#F4EFE6;color:#6B5233;display:flex;align-items:center;justify-content:center}
+  .as-notify-k{font-size:12px;font-weight:800;letter-spacing:.04em;color:#6B5233}
+  .as-notify-loc{display:inline-block;margin-top:6px;padding:4px 11px;border-radius:99px;background:#F7F4EE;border:1px solid #EAE3D5;font-size:12px;font-weight:700;color:#4E4234}
+  .as-notify-modal .as-notify-q{margin:14px 0 18px;font-size:15px;font-weight:750;line-height:1.45;color:var(--ink)}
+  .as-notify-modal .as-notify-yn{display:flex;gap:8px}
+  .as-notify-modal .as-notify-yn .btn{flex:1;height:44px;border-radius:11px;font-size:14px;font-weight:700;justify-content:center}
+  .as-notify-modal .as-sms-direct{margin-top:4px}
+  .as-notify-modal .as-sms-tel{height:42px;font-size:13px;border-radius:10px}
+  .as-notify-modal .as-sms-direct .btn{height:42px;border-radius:10px;padding:0 16px}
+  .as-notify-modal .as-sms-multi{text-align:left}
   @media (max-width:700px){
     .ascard{margin-top:6px;padding:12px 11px;border-radius:12px}
     .ascard .ac-head{margin-bottom:6px;gap:6px}

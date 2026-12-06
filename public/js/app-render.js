@@ -4532,7 +4532,8 @@
     for (var i = 0; i < list.length; i++){ if (list[i].status === 'done') done++; else open++; }
     var html = '<section class="ascard" id="sec-as"><div class="as-head"><b>AS · 하자 관리</b><span class="tag">관리자 전용</span>'
       + '<span class="ac-note">' + (list.length ? '진행 ' + open + '건 · 완료 ' + done + '건' : '접수된 AS가 없어요') + '</span></div>';
-    /* 방금 접수한 건 — 해당 현장의 작업자에게 문자를 발송할지 먼저 묻는다(예/아니오). */
+    /* 방금 접수한 건 — 화면 전체를 덮는 포털(#asNotifyPortal)로 중앙 팝업 표시 */
+    var notifyOverlayHtml = '';
     if (state.asNotifyId){
       var na = null;
       for (var ni = 0; ni < list.length; ni++) if (list[ni].id === state.asNotifyId) na = list[ni];
@@ -4541,16 +4542,16 @@
         var contacts = asNotifyContacts(site, na.process);
         var notifyBody = '';
         if (step === 'ask'){
-          notifyBody = '<p class="as-notify-q">해당 현장의 작업자에게 문자를 발송할까요?</p>'
+          notifyBody = '<p class="as-notify-q">해당 현장의 작업자에게<br>문자를 발송할까요?</p>'
             + '<div class="as-notify-yn">'
-            +   '<button type="button" class="btn primary sm" data-act="as-notify-yes" data-id="' + esc(na.id) + '">예</button>'
-            +   '<button type="button" class="btn ghost sm" data-act="as-notify-no" data-id="' + esc(na.id) + '">아니오</button>'
+            +   '<button type="button" class="btn primary" data-act="as-notify-yes" data-id="' + esc(na.id) + '">예</button>'
+            +   '<button type="button" class="btn ghost" data-act="as-notify-no" data-id="' + esc(na.id) + '">아니오</button>'
             + '</div>';
         } else if (step === 'manual'){
           notifyBody = '<p class="as-notify-q">보내실 번호를 직접 입력해 주세요.</p>'
             + '<div class="as-sms-direct">'
-            +   '<input type="tel" inputmode="tel" class="as-sms-tel" placeholder="직접 번호 입력 (010-0000-0000)" aria-label="문자 보낼 번호 직접 입력">'
-            +   '<button type="button" class="btn primary sm" data-act="as-sms-direct" data-id="' + esc(na.id) + '">문자</button>'
+            +   '<input type="tel" inputmode="tel" class="as-sms-tel" placeholder="010-0000-0000" aria-label="문자 보낼 번호 직접 입력">'
+            +   '<button type="button" class="btn primary" data-act="as-sms-direct" data-id="' + esc(na.id) + '">문자</button>'
             + '</div>';
         } else {
           if (contacts.length){
@@ -4565,21 +4566,33 @@
                     + '<span>' + esc(who || '담당 기사') + ' 문자 보내기</span></a>';
                 }).join('') + '</div>';
           } else {
-            notifyBody = '<p class="as-notify-q">해당 공종에 등록된 작업자가 없어요. 번호를 직접 입력해 주세요.</p>'
+            notifyBody = '<p class="as-notify-q">해당 공종에 등록된 작업자가 없어요.<br>번호를 직접 입력해 주세요.</p>'
               + '<div class="as-sms-direct">'
-              +   '<input type="tel" inputmode="tel" class="as-sms-tel" placeholder="직접 번호 입력 (010-0000-0000)" aria-label="문자 보낼 번호 직접 입력">'
-              +   '<button type="button" class="btn primary sm" data-act="as-sms-direct" data-id="' + esc(na.id) + '">문자</button>'
+              +   '<input type="tel" inputmode="tel" class="as-sms-tel" placeholder="010-0000-0000" aria-label="문자 보낼 번호 직접 입력">'
+              +   '<button type="button" class="btn primary" data-act="as-sms-direct" data-id="' + esc(na.id) + '">문자</button>'
               + '</div>';
           }
         }
-        html += '<div class="overlay as-notify-ov" data-act="as-notify-bg">'
-          + '<div class="sheet as-notify-modal" role="dialog" aria-modal="true">'
-          +   '<div class="as-notify-t"><b>접수 완료</b><span>' + esc([na.location, na.process ? normProcName(na.process) : ''].filter(Boolean).join(' · ')) + '</span></div>'
-          +   notifyBody
+        var locStr = [na.location, na.process ? normProcName(na.process) : ''].filter(Boolean).join(' · ');
+        notifyOverlayHtml = '<div class="as-notify-ov" data-act="as-notify-bg">'
+          + '<div class="as-notify-modal" role="dialog" aria-modal="true">'
           +   '<button type="button" class="as-notify-x" data-act="as-notify-close" aria-label="안내 닫기">×</button>'
+          +   '<div class="as-notify-badge" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>'
+          +   '<div class="as-notify-k">접수 완료</div>'
+          +   (locStr ? '<div class="as-notify-loc">' + esc(locStr) + '</div>' : '')
+          +   notifyBody
           + '</div></div>';
       }
     }
+    setTimeout(function(){
+      var p = document.getElementById('asNotifyPortal');
+      if (notifyOverlayHtml){
+        if (!p){ p = document.createElement('div'); p.id = 'asNotifyPortal'; document.body.appendChild(p); }
+        p.innerHTML = notifyOverlayHtml;
+      } else if (p){
+        p.remove();
+      }
+    }, 0);
     if (state.asForm){
       html += asFormHTML(site, true);
     } else {
