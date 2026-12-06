@@ -4682,10 +4682,15 @@
       if (sheet) sheet.classList.remove('m4-sheet');
       if (titleEl) titleEl.textContent = '대표 이미지';
       if (subEl) subEl.textContent = state.matPick.title || '';
-      var photos = state.matPick.space === '__home_hero' ? [] : sitePhotos();
-      var cur0 = state.matPick.space === '__home_hero'
-        ? (state.homeHeroImage || '')
-        : (proposalOf(currentSite()).images[state.matPick.space] || '');
+      var coverTargetSite = (state.matPick.space === '__cover' || state.matPick.space === '__home_hero')
+        ? (state.coverTargetSiteId && state.coverTargetSiteId !== '__new__' ? siteById(state.coverTargetSiteId) : currentSite())
+        : currentSite();
+      var photos = (state.coverTargetSiteId === '__new__' || !coverTargetSite) ? [] : sitePhotos(coverTargetSite);
+      var cur0 = (state.matPick.space === '__cover' || state.matPick.space === '__home_hero')
+        ? (state.coverTargetSiteId === '__new__'
+            ? (state.newSiteCoverId || '')
+            : (coverTargetSite ? (proposalOf(coverTargetSite).images.__cover || '') : (state.homeHeroImage || '')))
+        : (coverTargetSite ? (proposalOf(coverTargetSite).images[state.matPick.space] || '') : '');
       body.innerHTML = (photos.length
         ? '<p class="mat-note" style="margin:0 0 8px">이 현장에 올린 사진에서 고르거나, 기기에서 새로 올릴 수 있어요.</p>'
           + '<div class="pimg-grid">' + photos.slice(0, 40).map(function(ph){

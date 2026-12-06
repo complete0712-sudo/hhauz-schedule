@@ -2994,11 +2994,11 @@ async function handle(req, res) {
     return send(res, 200, publicDoc(doc, pin, true, null));
   }
 
-  /* v38.55 — 홈 화면 상단 배너 + 해당 현장 대표 썸네일을 한 번에 저장(비우면 기본 이미지). */
+  /* 현장별 대표 이미지 독립 저장(현장 지정 시 그 현장의 __cover만 변경, 공용 homeHeroImage는 건드리지 않는다). */
   if (action === 'set-home-hero') {
     const imgId = cleanPhotoId(body.imageId || '') || cleanId(body.imageId || '');
-    doc.homeHeroImage = imgId;
-    const targetSite = findSite(doc, cleanId(body.siteId || ''));
+    const targetSiteId = cleanId(body.siteId || '');
+    const targetSite = targetSiteId ? findSite(doc, targetSiteId) : null;
     if (targetSite) {
       if (!targetSite.proposal || typeof targetSite.proposal !== 'object') targetSite.proposal = cleanProposal({});
       if (!targetSite.proposal.images || typeof targetSite.proposal.images !== 'object') targetSite.proposal.images = {};
@@ -3006,6 +3006,8 @@ async function handle(req, res) {
       else delete targetSite.proposal.images.__cover;
       targetSite.proposal.updatedAt = nowIso();
       targetSite.updatedAt = nowIso();
+    } else if (!targetSiteId) {
+      doc.homeHeroImage = imgId;
     }
     doc.updatedAt = nowIso();
     await writeDoc(doc);

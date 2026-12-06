@@ -2101,7 +2101,7 @@
   }
   function siteCoverSrc(site){
     var p = site ? proposalOf(site) : null;
-    var id = (p && p.images && p.images.__cover) ? p.images.__cover : (state.homeHeroImage || '');
+    var id = (p && p.images && p.images.__cover) ? p.images.__cover : '';
     return id ? matImageSrc(id) : '/img/finish-hero.jpg';
   }
   function homeHeroSrc(){
