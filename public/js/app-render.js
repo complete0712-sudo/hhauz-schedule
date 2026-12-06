@@ -4730,7 +4730,7 @@
       + '<button type="button" class="as-row-ico danger" data-act="as-del-ask" data-id="' + esc(a.id) + '" aria-label="삭제" title="삭제">'
       +   '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>'
       + '</button>';
-    return '<div class="asitem compact' + (a.status === 'done' ? ' done' : '') + (a.hold ? ' is-hold' : '') + '">'
+    return '<div class="asitem compact st-' + esc(a.status || 'received') + (a.status === 'done' ? ' done' : '') + (a.hold ? ' is-hold' : '') + '">'
       + '<div class="as-row-wrap">'
       +   '<button type="button" class="as-row-btn" data-act="as-toggle" data-id="' + esc(a.id) + '">'
       +     asStatusHTML(a)
@@ -4747,11 +4747,33 @@
 
   function asAdminHTML(site){
     var list = asOf(site);
-    var open = 0, done = 0;
-    for (var i = 0; i < list.length; i++){ if (list[i].status === 'done') done++; else open++; }
-    var html = '<section class="ascard" id="sec-as"><div class="as-head"><b>AS 접수</b><span class="tag">관리자 전용</span>'
-      + '<span class="ac-note">' + (list.length ? '진행 ' + open + '건 · 완료 ' + done + '건' : '접수된 AS가 없어요') + '</span></div>';
-    /* 방금 접수한 건 / 진입 / 삭제 확인 — 화면 전체를 덮는 포털(#asNotifyPortal)로 중앙 팝업 표시 */
+    var open = 0, done = 0, holdCnt = 0;
+    for (var i = 0; i < list.length; i++){
+      if (list[i].status === 'done') done++; else open++;
+      if (list[i].hold) holdCnt++;
+    }
+    var flt = state.asFilter || 'all';
+    var filtered = list.filter(function(x){
+      if (flt === 'open') return x.status !== 'done';
+      if (flt === 'done') return x.status === 'done';
+      if (flt === 'hold') return !!x.hold;
+      return true;
+    });
+    var html = '<section class="ascard ascard-clean" id="sec-as">'
+      + '<div class="as-page-head"><h2>AS 접수 관리</h2></div>'
+      + '<div class="as-filter-bar">'
+      +   '<button type="button" class="as-fchip' + (flt === 'all' ? ' on' : '') + '" data-act="as-filter" data-val="all">'
+      +     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
+      +     '<span>전체</span><em>' + list.length + '</em></button>'
+      +   '<button type="button" class="as-fchip' + (flt === 'open' ? ' on' : '') + '" data-act="as-filter" data-val="open">'
+      +     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>'
+      +     '<span>진행중</span><em>' + open + '</em></button>'
+      +   '<button type="button" class="as-fchip' + (flt === 'done' ? ' on' : '') + '" data-act="as-filter" data-val="done">'
+      +     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11.5 14.5 15.5 10"/></svg>'
+      +     '<span>완료</span><em>' + done + '</em></button>'
+      +   '<button type="button" class="as-fchip' + (flt === 'hold' ? ' on' : '') + '" data-act="as-filter" data-val="hold">'
+      +     '<span>보류</span><em>' + holdCnt + '</em></button>'
+      + '</div>';
     var notifyOverlayHtml = '';
     if (state.confirmDelAs){
       var delItem = null;
@@ -4883,13 +4905,14 @@
     if (state.asForm){
       html += asFormHTML(site, true);
     } else {
-      html += '<div class="as-tools" style="margin-top:4px"><button type="button" class="btn primary sm" data-act="as-open">+ 하자 직접 등록</button></div>';
+      html += '<button type="button" class="as-add-wide" data-act="as-open">+ 하자 직접 등록</button>';
     }
-    if (!list.length){
-      html += '<p class="as-empty">고객이 AS를 접수하면 여기에서 상태 변경·메모·완료 사진을 관리할 수 있어요.</p>';
+    html += '<div class="as-list-head"><b>접수 목록</b><span>진행 ' + open + '건 · 완료 ' + done + '건</span></div>';
+    if (!filtered.length){
+      html += '<p class="as-empty">' + (list.length ? '선택한 조건에 해당하는 AS가 없어요.' : '고객이 AS를 접수하면 여기에서 상태 변경·메모·완료 사진을 관리할 수 있어요.') + '</p>';
     } else {
       html += '<div class="as-list">';
-      for (var j = 0; j < list.length; j++) html += asAdminItemHTML(site, list[j]);
+      for (var j = 0; j < filtered.length; j++) html += asAdminItemHTML(site, filtered[j]);
       html += '</div>';
     }
     return html + '</section>';

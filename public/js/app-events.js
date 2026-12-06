@@ -3181,6 +3181,10 @@
         state.asOpenId = (state.asOpenId === id) ? null : id;
         render();
         break;
+      case 'as-filter':
+        state.asFilter = el.getAttribute('data-val') || 'all';
+        render();
+        break;
       case 'as-detail-close':
         state.asOpenId = null;
         render();
