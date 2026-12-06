@@ -2380,6 +2380,17 @@
       case 'mail-go':
         openMailApp();
         break;
+      case 'tabbar-do-pdf':
+        closeHomeSitePicker();
+        if (!homeLeaveToSchedule()) break;
+        if (state.tab === 'agenda') openPrintPreview({ months: state.pv && state.pv.months === 1 ? 1 : 2 });
+        else savePagePdf();
+        break;
+      case 'tabbar-do-print':
+        closeHomeSitePicker();
+        if (!homeLeaveToSchedule()) break;
+        openPrintPreview();
+        break;
       case 'print':
         closeOptFab();
         if (!homeLeaveToSchedule()) break;

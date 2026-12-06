@@ -265,7 +265,7 @@
      현장 등록은 여기서만, 알림은 여기서 바로 켜고 끈다(상단 알약은 고객·시공자 화면에만 남긴다). */
   var TABBAR_DEFS = [
     { nav: 'home', label: '홈', icon: 'home' },
-    { nav: 'schedule', label: '공정표', icon: 'schedule' },
+    { nav: 'printpdf', label: '인쇄/PDF', icon: 'print' },
     { nav: 'newsite', label: '현장등록', icon: 'plus', mid: true },
     { nav: 'push', label: '푸시알람', icon: 'bell' },
     { nav: 'settings', label: '설정', icon: 'gear' }
@@ -277,9 +277,6 @@
   }
   function tabBarActive(){
     if (state.tab === 'home') return 'home';
-    /* 공정표의 다섯 하위 화면(공정표·하자접수·추가견적·입금일정·계약서)은 모두 `공정표` 칸이 켜진다.
-       손익정산·전체일정·회사 관리·문서 화면은 홈에서 연 창이라 하단 바는 아무것도 켜지 않는다. */
-    if (state.tab === 'schedule') return 'schedule';
     return '';
   }
   function renderTabBar(){
@@ -359,10 +356,33 @@
   }
 
   /* 하단 탭 바에서 화면을 고른다. */
+  function openTabPrintPrompt(){
+    var ov = document.getElementById('homeSitePickOverlay');
+    if (!ov){
+      ov = document.createElement('div');
+      ov.id = 'homeSitePickOverlay';
+      ov.className = 'overlay';
+      ov.hidden = true;
+      document.body.appendChild(ov);
+    }
+    ov.innerHTML = '<div class="sheet hsp-sheet" style="max-width:360px">'
+      + '<div class="sh-head"><h3>인쇄 / PDF 저장</h3>'
+      + '<button type="button" class="x" data-act="home-site-pick-close" aria-label="닫기">×</button></div>'
+      + '<div class="sh-body" style="padding:14px 18px 18px">'
+      + '<p style="margin:0 0 6px;font-size:14.5px;font-weight:700;color:var(--ink)">해당 화면을 인쇄 / PDF로 저장합니다.</p>'
+      + '<p style="margin:0 0 16px;font-size:12px;color:var(--ink-3);line-height:1.45">현재 보고 계신 화면을 인쇄하거나 PDF 파일로 저장할 수 있어요.</p>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+      + '<button type="button" class="btn primary" data-act="tabbar-do-pdf">PDF 저장</button>'
+      + '<button type="button" class="btn ghost" data-act="tabbar-do-print">인쇄하기</button>'
+      + '</div></div></div>';
+    ov.hidden = false;
+  }
+
   function navTabBar(nav){
     if (PARTNER_MODE || CLIENT_MODE || !state.canEdit) return;
     /* v38.9 — 하단 바의 현장등록·푸시알람·설정은 창을 연다(창은 히스토리 한 칸으로 쌓여 뒤로가기로 닫힌다). */
     if (nav === 'all'){ openAllSheet(); return; }
+    if (nav === 'printpdf'){ openTabPrintPrompt(); return; }
     if (nav === 'newsite'){ openSiteModal(null); return; }
     if (nav === 'push'){ onPushToggle(); return; }
     if (nav === 'settings'){ openSettings(); return; }
