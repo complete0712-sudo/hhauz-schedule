@@ -133,8 +133,10 @@
  * v38.69: 거래처·담당자 시공협력업체/자재납품업체 구분 및 투입 현장·날짜 자동 표기
  * v38.70: 공정 수정 창 모바일 한 화면 콤팩트 레이아웃
  * v38.71: 발송·공유 카테고리 신설(고객발송·시공자발송·PDF·인쇄·이메일 통합)
+ * v38.72: 모바일 공정 수정 창이 가로 1025px로 밀리던 문제 수정(`.tasks` minmax(0,1fr) · 칩 줄 클래스),
+ *   현장정보 안내문 단어 잘림 방지, 공정표 하단 안내문은 공정표 탭에서만, 자재 '이미지 오류' 배지 23건 정리.
  */
-const CACHE = 'hhauz-schedule-v38.71';
+const CACHE = 'hhauz-schedule-v38.72';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
