@@ -3591,6 +3591,33 @@
     document.addEventListener('input', function(e){
       var t = e.target;
       if (!t || !t.getAttribute) return;
+      if (t.getAttribute('data-act') === 'target-margin-input'){
+        var box = t.closest('.fin-target');
+        if (!box) return;
+        var scope = box.getAttribute('data-target-scope') || 'site';
+        var siteId = box.getAttribute('data-target-site') || '';
+        var p = typeof setMarginPct === 'function' ? setMarginPct(scope, siteId, t.value) : Math.max(0, Math.min(99, Number(t.value) || 0));
+        var rev = Number(box.getAttribute('data-target-rev') || 0);
+        var spend = Number(box.getAttribute('data-target-spend') || 0);
+        var goal = Math.round(rev * (p / 100));
+        var limitPct = Math.round((100 - p) * 10) / 10;
+        var limit = Math.round(rev * ((100 - p) / 100));
+        var room = limit - spend;
+        var over = room < 0;
+        var gEl = box.querySelector('.ft-goal');
+        var llEl = box.querySelector('.ft-lim-lbl');
+        var lEl = box.querySelector('.ft-lim');
+        var rbEl = box.querySelector('.ft-room-box');
+        var rlEl = box.querySelector('.ft-room-lbl');
+        var rEl = box.querySelector('.ft-room');
+        if (gEl) gEl.innerHTML = moneyText(goal) + '<i>원</i>';
+        if (llEl) llEl.textContent = '지출 한도(' + limitPct + '%)';
+        if (lEl) lEl.innerHTML = moneyText(limit) + '<i>원</i>';
+        if (rbEl){ rbEl.classList.toggle('over', over); rbEl.classList.toggle('room', !over); }
+        if (rlEl) rlEl.textContent = over ? '한도 초과' : '지출 여유';
+        if (rEl) rEl.innerHTML = (over ? '-' : '') + moneyText(Math.abs(room)) + '<i>원</i>';
+        return;
+      }
       if (t.id === 'matQuery' || t.id === 'libQuery'){
         /* v40 — 120ms 디바운스: 글자마다 13,277건을 다시 거르지 않는다. */
         var qk = t.id === 'libQuery' ? 'lib' : 'mat';
@@ -3612,6 +3639,14 @@
     document.addEventListener('change', function(e){
       var t = e.target;
       if (!t || !t.getAttribute) return;
+      if (t.getAttribute('data-act') === 'company-site-toggle'){
+        var sid = t.getAttribute('data-id');
+        if (!state.companyUnchecked) state.companyUnchecked = {};
+        if (t.checked) delete state.companyUnchecked[sid];
+        else state.companyUnchecked[sid] = 1;
+        render();
+        return;
+      }
       var field = t.getAttribute('data-grout');
       if (field && t.getAttribute('data-id') && (field === 'place' || field === 'criteria')){
         var patch = {};
