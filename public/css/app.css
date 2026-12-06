@@ -5029,6 +5029,7 @@
   .as-notify-q{margin:6px 0 8px;font-size:13px;font-weight:700;color:var(--ink)}
   .as-notify-yn{display:flex;gap:8px}
   .as-notify-yn .btn{flex:1;justify-content:center}
+  body:not(.home-view){overscroll-behavior-y:contain}
 
 
 

@@ -553,14 +553,15 @@
   function winDragStart(e){
     winDrag = null;
     if (!e.touches || e.touches.length !== 1) return;
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE || !state.loaded || state.tab === 'home') return;
     var tgt = e.target;
     if (!tgt || !tgt.closest) return;
     var view = document.getElementById('view');
-    if (!view || !winBarOn()) return;
-    var onBar = !!tgt.closest('.winbar');
+    if (!view) return;
+    var onBar = !!tgt.closest('.winbar, .fx-head');
     if (!onBar){
       var sy = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-      if (sy > 2) return;
+      if (sy > 4) return;
       if (tgt.closest('input, textarea, select, label, .hscroll, .cal-grid, .pv-overlay, .overlay, .sheet')) return;
     }
     var t = e.touches[0];
