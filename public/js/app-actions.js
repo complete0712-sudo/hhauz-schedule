@@ -502,8 +502,8 @@
 
     var html = '<section class="fincard">'
       + '<div class="fin-head"><b>거래처 ' + all.length + '곳</b>'
-      +   '<button type="button" class="btn sm' + (formOpen ? ' ghost' : ' primary') + '" data-act="' + (formOpen ? 'contact-cancel' : 'contact-new') + '" style="margin-left:auto">'
-      +   (formOpen ? '닫기' : '거래처 추가') + '</button></div>';
+      +   '<button type="button" class="btn sm ghost" data-act="' + (formOpen ? 'contact-cancel' : 'contact-new') + '" style="margin-left:auto;background:#fff;color:var(--ink)">'
+      +   (formOpen ? '닫기' : '+ 거래처 추가') + '</button></div>';
     if (!all.length){
       html += '<p class="fin-note">아직 저장한 거래처가 없어요. 거래처 추가를 누르면 업체명 · 담당자 · 연락처 · 공종을 저장해 두고, 공정 입력에서 바로 불러올 수 있어요.</p>';
     }
