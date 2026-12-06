@@ -4810,5 +4810,30 @@
   .ckind-opt{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
   .ckind-opt input{width:15px;height:15px;accent-color:var(--bronze);margin:0}
 
+  /* --- v38.70 공정 수정(.editor) 모바일 한 화면 콤팩트 --- */
+  @media (max-width:700px){
+    .editor{padding:10px 12px!important;border-radius:14px}
+    .editor .ed-head{margin-bottom:6px!important}
+    .editor .ed-head h3,.editor .ed-head b{font-size:13.5px!important}
+    .editor form[data-form="task"]{display:grid;gap:5px!important}
+    .editor .field{gap:2px!important;margin:0!important}
+    .editor .field > span{font-size:10px!important;line-height:1.2}
+    .editor .field input{height:31px!important;min-height:31px!important;padding:0 8px!important;font-size:12px!important;border-radius:8px}
+    .editor .field textarea{height:38px!important;min-height:38px!important;padding:5px 8px!important;font-size:11.5px!important;line-height:1.3;border-radius:8px}
+    .editor .two{gap:6px!important}
+    .editor .tchips{display:flex;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:4px!important;padding:1px 0!important;margin:0!important}
+    .editor .tchips::-webkit-scrollbar{display:none}
+    .editor .tchips button{flex:0 0 auto;height:24px!important;padding:0 8px!important;font-size:10.5px!important}
+    .editor .ed-dur,.editor .ed-rel{gap:4px!important;font-size:10.5px!important;margin:0!important}
+    .editor .ed-dur button,.editor .ed-rel button{height:24px!important;padding:0 7px!important;font-size:10.5px!important}
+    .editor .ed-fold{margin:0!important}
+    .editor .ed-fold summary{padding:6px 9px!important;font-size:11.5px!important}
+    .editor .ed-actions{gap:5px!important;margin-top:2px!important}
+    .editor .ed-actions .btn{height:32px!important;font-size:11.5px!important;padding:0 10px!important}
+    .editor .ed-cal{padding:6px 8px!important;margin-top:2px!important}
+    .editor .ed-cal-h{margin-bottom:4px!important;font-size:11.5px!important}
+    .editor .ed-cal-g button,.editor .ed-cal-g span{height:24px!important;font-size:10.5px!important}
+  }
+
 
 

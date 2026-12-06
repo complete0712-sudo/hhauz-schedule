@@ -131,8 +131,9 @@
  * v38.67: 하자접수를 공정·현장 카테고리로 이동
  * v38.68: 거래처 관리 내 AS 메뉴명을 AS 처리현황으로 변경
  * v38.69: 거래처·담당자 시공협력업체/자재납품업체 구분 및 투입 현장·날짜 자동 표기
+ * v38.70: 공정 수정 창 모바일 한 화면 콤팩트 레이아웃
  */
-const CACHE = 'hhauz-schedule-v38.69';
+const CACHE = 'hhauz-schedule-v38.70';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
