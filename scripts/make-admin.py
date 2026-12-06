@@ -2,8 +2,10 @@
 """public/admin.html · public/partner.html 생성 스크립트 — public/index.html에서 파생.
 
 index.html(고객 링크 + ?edit=1), admin.html(/admin), partner.html(/partner)은
-같은 코드 베이스다. 차이는 <head>의 제목·OG/Twitter 메타태그와,
-관리자 화면에서 /admin 경로로 바로 로그인 창을 띄우는 한 줄뿐이다.
+같은 코드 베이스다. 화면 코드는 `public/js/app-*.js`, 스타일은 `public/css/app.css` 로
+빠져 있고 세 파일이 그것을 그대로 함께 쓴다. 따라서 이 스크립트가 바꾸는 것은
+<head>의 제목·OG/Twitter 메타태그뿐이다. (관리자 로그인 창은 app-events.js 가
+경로(/admin)로 판단해 띄우므로 페이지별 코드 치환이 필요 없다.)
 시공자용 화면은 같은 HTML을 /partner?site=…&k=… 로 열고, 화면 안에서
 PARTNER_MODE 로 보기 전용 UI만 그린다.
 
@@ -69,10 +71,6 @@ ADMIN_REPLACEMENTS = [
     (
         '<meta name="apple-mobile-web-app-title" content="현장공정표">',
         '<meta name="apple-mobile-web-app-title" content="하우즈 업무지원">',
-    ),
-    (
-        "if (params.get('edit') === '1') state.wantLogin = true;",
-        "if (params.get('edit') === '1' || location.pathname.indexOf('/admin') === 0) state.wantLogin = true;",
     ),
 ]
 

@@ -77,8 +77,11 @@
  * v38.23: 미수금(회사관리)과 AS(거래처관리) 화면 완전 분리 + `AS 접수 · 미완료` 통합.
  * v38.24: 모바일 마감재리스트(.m4-body / .m4-main) 스크롤 잠김 수정.
  * v38.25: 마감재리스트/자재 라이브러리 홈 화면 톤(웜 아이보리 바탕 + 단정한 흰 카드 + 배지/버튼 다이어트) 개편.
+ * v38.26: 화면 파일 분리 — 한 파일(1.4MB)이던 index.html 을 `public/css/app.css` + `public/js/app-core·render·photos·
+ *   settle·actions·events.js` 6장으로 나눴다. 세 화면(/·/admin·/partner)이 같은 자산을 함께 쓰고, 페이지를 열 때마다
+ *   다시 받지 않는다(HTML 은 그대로 no-store, 자산은 캐시된 사본을 쓴다). 화면 동작은 그대로. 화면 캐시만 올린다.
  */
-const CACHE = 'hhauz-schedule-v38.25';
+const CACHE = 'hhauz-schedule-v38.26';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

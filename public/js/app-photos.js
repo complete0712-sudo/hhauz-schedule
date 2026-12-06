@@ -1,0 +1,2472 @@
+/* 하우즈 현장공정표 — 사진 · 작업지시서 · 라이트박스 · 그림판
+   (public/index.html 한 파일에서 분리 · 원래 실행 순서 그대로)
+   index.html > app-core > app-render > app-photos > app-settle > app-actions > app-events 순서로 실행된다. */
+'use strict';
+
+  function calAnchor(){
+    if (state.calMonth && /^\d{4}-\d{2}$/.test(String(state.calMonth))){
+      var p = String(state.calMonth).split('-').map(Number);
+      var d = new Date(p[0], p[1] - 1, 1);
+      if (!isNaN(d.getTime())) return d;
+    }
+    var base = toDate(state.calSel) || new Date();
+    return new Date(base.getFullYear(), base.getMonth(), 1);
+  }
+
+  /* 보고 있는 달 안에서 고른 날짜 — 달을 넘기면 그 달 1일(이번 달이면 오늘)로 돌아간다. */
+  function calSelDate(){
+    var anchor = calAnchor(), am = fmtDate(anchor).slice(0, 7), today = todayStr();
+    if (state.calSel && String(state.calSel).slice(0, 7) === am) return state.calSel;
+    return today.slice(0, 7) === am ? today : fmtDate(anchor);
+  }
+
+  function calMonthStats(anchor){
+    var from = fmtDate(new Date(anchor.getFullYear(), anchor.getMonth(), 1));
+    var to = fmtDate(new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0));
+    var sites = calSites(), n = 0, ids = {};
+    for (var i = 0; i < sites.length; i++){
+      var list = loadTasks(sites[i].id);
+      for (var j = 0; j < list.length; j++){
+        var t = list[j] || {};
+        var a = t.start || t.end, b = t.end || t.start;
+        if (!a || !b) continue;
+        if (a <= to && b >= from){ n++; ids[sites[i].id] = 1; }
+      }
+    }
+    return { n: n, sites: Object.keys(ids).length };
+  }
+
+  /* 단일 현장 보기 — 달력 제목에 이미 현장명이 있으니 칸 라벨에서는 현장명을 뺀다. */
+  function calOneSite(){ return !!(state.calSite && state.calSite !== 'all'); }
+
+  /* 공정 기간 — '12.3 – 12.5 · 3일' (하루면 '12.3 · 1일') */
+  function calPeriod(t){
+    var a = t.start || t.end, b = t.end || t.start;
+    if (!a || !b) return '';
+    var text = fmtShort(a) + (a !== b ? ' – ' + fmtShort(b) : '');
+    return text + ' · ' + durDays(a, b) + '일';
+  }
+
+  /* v38.16 — 달력 칸에 공정을 그대로 보여 준다.
+     공정 하나가 한 줄 칩이고, 그 날 겹친 공정 수만큼 칸이 아래로 늘어난다(숨김·+N 없음).
+     현장 구분은 칩 왼쪽 색기둥이 맡고, 누르면 아래 목록에서 현장·기간·담당까지 펼친다. */
+  function calChipHTML(r, dateStr){
+    var t = r.task;
+    var tip = r.site.name + ' · ' + (t.name || '') + (calPeriod(t) ? ' · ' + calPeriod(t) : '');
+    var cls = 'cal-chip ' + calColorClass(r.site) + (r.stt.key === 'done' ? ' done' : '');
+    return '<span class="' + cls + '" title="' + esc(tip) + '"><b>' + esc(t.name) + '</b></span>';
+  }
+
+  function calDayHTML(dateStr){
+    var d = toDate(dateStr);
+    if (!d) return '';
+    var rows = calRows(dateStr);
+    var wd = d.getDay(), hol = holidayName(dateStr);
+    var cls = 'cal-d' + (wd === 0 ? ' sun' : (wd === 6 ? ' sat' : '')) + (hol ? ' hol' : '')
+      + (dateStr === todayStr() ? ' today' : '') + (dateStr === calSelDate() ? ' sel' : '');
+    var label = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + CAL_WD[wd] + '요일'
+      + (hol ? ' ' + hol : '') + ', 공정 ' + rows.length + '건';
+
+    var chips = '';
+    for (var i = 0; i < rows.length; i++) chips += calChipHTML(rows[i], dateStr);
+
+    var inner = '<span class="dn">' + d.getDate() + '</span>'
+      + (hol ? '<span class="cal-hol">' + esc(hol) + '</span>' : '')
+      + (rows.length > 1 ? '<span class="cal-cn">' + rows.length + '</span>' : '')
+      + (chips ? '<span class="cal-chips">' + chips + '</span>' : '');
+
+    return '<button type="button" class="' + cls + '" data-act="cal-day" data-date="' + dateStr + '"'
+      + ' title="' + esc(label) + '" aria-label="' + esc(label) + '">' + inner + '</button>';
+  }
+
+  function calMonthHTML(anchor){
+    var y = anchor.getFullYear(), m = anchor.getMonth();
+    var first = new Date(y, m, 1);
+    var days = new Date(y, m + 1, 0).getDate();
+    var lead = first.getDay();
+    var total = Math.ceil((lead + days) / 7) * 7;
+    var html = '<div class="cal-grid">';
+    for (var w = 0; w < 7; w++){
+      html += '<span class="cal-w' + (w === 0 ? ' sun' : (w === 6 ? ' sat' : '')) + '">' + CAL_WD[w] + '</span>';
+    }
+    for (var i = 0; i < total; i++){
+      var n = i - lead + 1;
+      html += (n >= 1 && n <= days)
+        ? calDayHTML(fmtDate(new Date(y, m, n)))
+        : '<span class="cal-d out" aria-hidden="true"></span>';
+    }
+    return html + '</div>';
+  }
+
+  /* 주간 보기 한 공정 — 현장·공정·상태·내용·담당자(이름 직책)·기간 */
+  function calWeekEvHTML(r){
+    var t = r.task, w = calWorker(t);
+    var memo = String(t.memo || '').trim();
+    return '<div class="wk-ev ' + calColorClass(r.site) + '">'
+      + '<div class="wk-ev-h">' + (calOneSite() ? '' : '<b>' + esc(r.site.name) + '</b>') + '<span class="wk-tk">' + esc(t.name) + '</span>'
+      +   '<span class="badge ' + r.stt.key + '">' + r.stt.label + '</span></div>'
+      + (memo ? '<div class="wk-memo">' + esc(memo) + '</div>' : '')
+      + '<div class="wk-meta"><span>' + esc(calPeriod(t)) + '</span>'
+      +   (w.name ? '<span class="who">' + esc(w.name) + '</span>' : '')
+      +   (w.phone ? '<a href="' + esc(telHref(w.phone)) + '">' + esc(w.phone) + '</a>' : '') + '</div>'
+      + '</div>';
+  }
+
+  function calWeekHTML(selDate){
+    var sel = toDate(selDate) || new Date();
+    var start = addDays(selDate, -sel.getDay());
+    var html = '<div class="wk-list">';
+    for (var i = 0; i < 7; i++){
+      var ds = addDays(start, i), d = toDate(ds), rows = calRows(ds), hol = holidayName(ds);
+      var wd = d.getDay();
+      var evs = '';
+      for (var j = 0; j < rows.length; j++) evs += calWeekEvHTML(rows[j]);
+      if (!rows.length) evs = '<span class="wk-none">일정 없음</span>';
+      var cls = 'wk-row' + (wd === 0 ? ' sun' : '') + (wd === 6 ? ' sat' : '') + (hol ? ' hol' : '')
+        + (ds === todayStr() ? ' today' : '') + (ds === selDate ? ' sel' : '');
+      var label = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + CAL_WD[wd] + '요일'
+        + (hol ? ' ' + hol : '') + ', 공정 ' + rows.length + '건';
+      html += '<div class="' + cls + '" role="button" tabindex="0" data-act="cal-day" data-date="' + ds + '"'
+        + ' title="' + esc(label) + '" aria-label="' + esc(label) + '">'
+        + '<span class="wk-d' + (wd === 0 ? ' sun' : '') + (wd === 6 ? ' sat' : '') + (hol ? ' hol' : '') + '">'
+        +   '<b>' + d.getDate() + '</b><i>' + CAL_WD[wd] + '</i>'
+        +   (hol ? '<em class="wk-hol">' + esc(hol) + '</em>' : '') + '</span>'
+        + '<span class="wk-evs">' + evs + '</span>'
+        + '</div>';
+    }
+    return html + '</div>';
+  }
+
+  function briefRowHTML(r){
+    var t = r.task, w = calWorker(t);
+    var sub = (w.name || w.phone)
+      ? (w.name ? '<b>' + esc(w.name) + '</b>' : '')
+        + (w.phone ? '<a href="' + esc(telHref(w.phone)) + '">' + esc(w.phone) + '</a>' : '')
+      : '<span>' + fmtShort(t.start) + ' – ' + fmtShort(t.end) + '</span>';
+    return '<div class="ag-row" role="button" tabindex="0" data-act="agenda-go"'
+      + ' data-site="' + esc(r.site.id) + '" data-id="' + esc(t.id) + '">'
+      + '<i class="ag-dot ' + calColorClass(r.site) + '"></i>'
+      + '<div class="ag-main">'
+      +   '<div class="ag-l1">' + (calOneSite() ? '' : '<b>' + esc(r.site.name) + '</b>') + '<i>' + esc(t.name) + '</i></div>'
+      +   '<div class="ag-l2">' + sub + '</div>'
+      + '</div>'
+      + '<span class="badge ' + r.stt.key + '">' + r.stt.label + '</span>'
+      + '</div>';
+  }
+
+  function briefHTML(label, phrase, dateStr){
+    var d = toDate(dateStr), rows = calRows(dateStr);
+    var body = rows.length
+      ? rows.map(briefRowHTML).join('')
+      : '<p class="bc-empty">' + phrase + ' 잡힌 공정이 없어요</p>';
+    return '<div class="bc"><div class="bc-head"><b>' + label + '</b>'
+      + '<span class="d">' + (d.getMonth() + 1) + '.' + d.getDate() + ' (' + CAL_WD[d.getDay()] + ')</span>'
+      + '<span class="n">' + (rows.length ? rows.length + '건' : '없음') + '</span></div>'
+      + body + '</div>';
+  }
+
+  function dayRowHTML(r){
+    var t = r.task, w = calWorker(t);
+    var period = calPeriod(t);
+    var memo = String(t.memo || '').trim();
+    return '<div class="dl-row" role="button" tabindex="0" data-act="agenda-go"'
+      + ' data-site="' + esc(r.site.id) + '" data-id="' + esc(t.id) + '">'
+      + '<div class="dl-l1"><span class="dl-site"><i class="ag-dot ' + calColorClass(r.site) + '"></i>' + (calOneSite() ? '' : esc(r.site.name)) + '</span>'
+      +   '<b class="dl-task">' + esc(t.name) + '</b>'
+      +   '<span class="badge ' + r.stt.key + '">' + r.stt.label + '</span></div>'
+      + '<div class="dl-info">' + (period ? '<span>' + esc(period) + '</span>' : '<span>기간 미정</span>')
+      +   (w.name ? '<span class="who">' + esc(w.name) + '</span>' : '')
+      +   (w.phone ? '<a href="' + esc(telHref(w.phone)) + '">' + esc(w.phone) + '</a>' : '')
+      + '</div>'
+      + (memo ? '<div class="dl-memo">' + esc(memo) + '</div>' : '')
+      + '</div>';
+  }
+
+  function renderAgendaView(view){
+    if (state.calSite !== 'all' && !state.sites.some(function(s){ return s.id === state.calSite; })){
+      state.calSite = 'all';
+    }
+    var sel = calSelDate();
+    var anchor = calAnchor();
+    var isWeek = state.calView === 'week';
+    var today = todayStr();
+
+    var counts = siteFilterCounts();
+    var defs = [
+      { key: 'all', label: '전체', n: counts.all },
+      { key: 'active', label: '진행 중', n: counts.active },
+      { key: 'done', label: '완료', n: counts.done }
+    ];
+    var filters = defs.map(function(d){
+      var on = state.siteFilter === d.key;
+      return '<button type="button" class="sfbtn' + (on ? ' on' : '') + '" data-act="agenda-filter" data-filter="' + d.key + '"'
+        + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + d.label + '<b>' + d.n + '</b></button>';
+    }).join('');
+    if (state.orderManual) filters += '<button type="button" class="sfbtn sortbtn" data-act="sort-deadline"'
+      + ' title="마감이 임박한 현장부터 다시 정렬합니다">마감순 정렬</button>';
+    /* 현장 선택 — 전체 + 현장별 칩. 한 곳만 골라 그 현장 달력만 깔끔히 볼 수 있다. */
+    var siteChips = '<button type="button" class="ag-sitechip' + (state.calSite === 'all' ? ' on' : '') + '"'
+      + ' data-act="agenda-site-chip" data-site="all" aria-pressed="' + (state.calSite === 'all' ? 'true' : 'false') + '">전체 현장<span class="n">' + state.sites.length + '</span></button>'
+      + state.sites.map(function(s){
+          var n = (loadTasks(s.id) || []).length;
+          return '<button type="button" class="ag-sitechip' + (state.calSite === s.id ? ' on' : '') + '"'
+            + ' data-act="agenda-site-chip" data-site="' + esc(s.id) + '" aria-pressed="' + (state.calSite === s.id ? 'true' : 'false') + '"'
+            + ' title="' + esc(s.name) + '">' + esc(s.name) + '<span class="n">' + n + '</span></button>';
+        }).join('');
+    var oneSite = null;
+    for (var si = 0; si < state.sites.length; si++) if (state.sites[si].id === state.calSite) oneSite = state.sites[si];
+
+    var month = calMonthStats(anchor);
+    var title;
+    if (isWeek){
+      var ws = addDays(sel, -toDate(sel).getDay());
+      var we = addDays(ws, 6);
+      var wsd = toDate(ws), wed = toDate(we);
+      title = (wsd.getMonth() + 1) + '.' + wsd.getDate() + ' – ' + (wed.getMonth() + 1) + '.' + wed.getDate();
+    } else {
+      title = anchor.getFullYear() + '년 ' + (anchor.getMonth() + 1) + '월';
+    }
+
+    var rows = calRows(sel);
+    var daySites = {};
+    for (var i = 0; i < rows.length; i++) daySites[rows[i].site.id] = 1;
+    var sd = toDate(sel);
+    var selHol = holidayName(sel);
+    var dayLabel = (sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 (' + CAL_WD[sd.getDay()] + ')';
+    var scopeText = state.siteFilter === 'done' ? '완료한 현장만'
+      : (state.siteFilter === 'active' ? '진행 중인 현장만' : '전체 현장');
+
+    var listHTML = rows.length
+      ? rows.map(dayRowHTML).join('')
+      : '<p class="dl-empty">이 날은 잡힌 공정이 없어요</p>';
+
+    var agendaHtml = '<section class="agenda' + (calOneSite() ? ' one-site' : '') + '">'
+      + '<div class="ag-head"><div><h2>' + (oneSite ? '현장일정' : '전체일정') + '</h2><p>'
+      +   (state.sites.length
+          ? (oneSite ? esc(oneSite.name) + ' · ' : '') + '현장 ' + calSites().length + '곳 · ' + (anchor.getMonth() + 1) + '월 공정 ' + month.n + '개 · ' + scopeText
+          : '아직 등록된 현장이 없어요')
+      + '</p></div></div>'
+      + '<div class="ag-filters">' + filters + '</div>'
+      + (state.sites.length ? '<div class="ag-sitechips" role="group" aria-label="현장 선택">' + siteChips + '</div>' : '')
+      + '<div class="ag-brief">' + briefHTML('오늘', '오늘은', today) + briefHTML('내일', '내일은', addDays(today, 1)) + '</div>'
+      + '<div class="ag-print-head"><b>' + (oneSite ? esc(oneSite.name) : '전체 현장') + '</b><span>' + esc(title) + ' · 공정 달력</span></div>'
+      + '<div class="cal">'
+      +   '<div class="cal-head">'
+      +     '<button type="button" class="cal-nav" data-act="cal-nav" data-dir="-1" aria-label="' + (isWeek ? '이전 주' : '이전 달') + '">‹</button>'
+      +     '<span class="cal-title">' + title + '</span>'
+      +     '<button type="button" class="cal-nav" data-act="cal-nav" data-dir="1" aria-label="' + (isWeek ? '다음 주' : '다음 달') + '">›</button>'
+      +     '<button type="button" class="cal-today" data-act="cal-today">오늘</button>'
+      +     '<div class="cal-seg" role="group" aria-label="달력 보기">'
+      +       '<button type="button" data-act="cal-view" data-view="month" class="' + (isWeek ? '' : 'on') + '" aria-pressed="' + (isWeek ? 'false' : 'true') + '">월간</button>'
+      +       '<button type="button" data-act="cal-view" data-view="week" class="' + (isWeek ? 'on' : '') + '" aria-pressed="' + (isWeek ? 'true' : 'false') + '">주간</button>'
+      +     '</div>'
+      +     '<span class="cal-tools">'
+      +       '<button type="button" class="cal-print" data-act="print" title="달력 인쇄">인쇄</button>'
+      +       '<button type="button" class="cal-pdf" data-act="pdf-save" title="달력을 PDF로 저장">PDF 저장</button>'
+      +     '</span>'
+      +   '</div>'
+      +   (isWeek ? calWeekHTML(sel) : calMonthHTML(anchor))
+      + '</div>'
+      + '<div class="daylist">'
+      +   '<div class="dl-head' + (selHol ? ' hol' : '') + '"><b>' + dayLabel + '</b>'
+      +     (selHol ? '<span class="dl-hol">' + esc(selHol) + '</span>' : '') + '<span class="d">'
+      +     (rows.length ? '현장 ' + Object.keys(daySites).length + '곳 · 공정 ' + rows.length + '개' : '공정 없음')
+      +   '</span><span class="cnt">날짜를 누르면 그 날 공정이 여기 펼쳐져요</span></div>'
+      +   listHTML
+      + '</div>'
+      + '</section>'
+      + (showBodyTools()
+        ? '<div class="foot-tools">'
+          +   '<button type="button" class="linkbtn util" data-act="print">인쇄</button>'
+          +   '<button type="button" class="linkbtn util" data-act="pdf-save">PDF 저장</button>'
+          +   '<button type="button" class="linkbtn util set" data-act="settings-open" aria-label="설정 열기">'
+          +     '<span class="gear" aria-hidden="true">⚙</span>설정</button>'
+          + '</div>'
+        : '');
+    /* 전체일정으로 넘어갈 때도 paintView 를 지난다 — 작성 중이던 값이 초안에 남아 돌아왔을 때 살아난다. */
+    paintView(view, agendaHtml);
+  }
+
+  function calNav(dir){
+    if (!dir) return;
+    var anchor = calAnchor();
+    if (state.calView === 'week'){
+      var sel = addDays(calSelDate(), dir * 7);
+      state.calSel = sel;
+      state.calMonth = sel.slice(0, 7);
+    } else {
+      var d = new Date(anchor.getFullYear(), anchor.getMonth() + dir, 1);
+      state.calMonth = fmtDate(d).slice(0, 7);
+      if (String(calSelDate()).slice(0, 7) !== state.calMonth) state.calSel = null;
+    }
+    renderView();
+  }
+
+  /* v38.14 — 고객·시공자 화면에서 공정 이름을 누르면 그 카드로 바로 내려간다. */
+  function jumpInView(taskId){
+    if (!taskId) return;
+    if (state.clientTab && state.clientTab !== 'tasks'){
+      state.clientTab = 'tasks';
+      renderTabs();
+      renderView();
+    }
+    setTimeout(function(){
+      var target = null, cards = document.querySelectorAll('#view .task');
+      for (var i = 0; i < cards.length; i++){
+        if (cards[i].getAttribute('data-id') === taskId){ target = cards[i]; break; }
+      }
+      if (!target) return;
+      if (target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.add('sec-flash');
+      setTimeout(function(){ target.classList.remove('sec-flash'); }, 1700);
+    }, 80);
+  }
+
+  /* 현장/공정을 누르면 그 현장을 선택하고 공정표 탭으로 바로 간다. */
+  function openAgendaTarget(siteId, taskId){
+    if (!siteId || !state.sites.some(function(s){ return s.id === siteId; })) return;
+    state.tab = 'schedule';
+    state.subTab = 'tasks';
+    selectSite(siteId);
+    if (!taskId) return;
+    var target = null, cards = document.querySelectorAll('#view .task');
+    for (var i = 0; i < cards.length; i++){
+      if (cards[i].getAttribute('data-id') === taskId){ target = cards[i]; break; }
+    }
+    if (!target) return;
+    setTimeout(function(){
+      if (target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.add('sec-flash');
+      setTimeout(function(){ target.classList.remove('sec-flash'); }, 1700);
+    }, 90);
+  }
+
+  /* ================= v38 홈 뷰 (관리자 첫 화면) =================
+     위: 선택한 현장의 핵심만 담은 컴팩트 요약 카드(현장명 · 평형/동호수 · D-Day · 진행률 · 지연 · 저장소).
+     아래: 오더체크처럼 성격별 카테고리(공정 · 현장 / 발송 · 공유 / 계약 · 정산 / 출력 · 문서 / 시스템 · 보안)로
+     나눈 4열 아이콘 타일 — 둥근 정사각 박스 + 라벨, 자주 쓰는 타일만 검정(#1b1a17)으로 강조. */
+  function homeTileHTML(t, off){
+    var cls = 'htile' + (t.tile ? ' tile-' + t.tile : '') + (off ? ' off' : '');
+    var attrs = ' data-act="' + t.act + '"'
+      + (t.sub ? ' data-sub="' + t.sub + '"' : '')
+      + (t.tab ? ' data-tab="' + t.tab + '"' : '')
+      + (t.scope ? ' data-scope="' + t.scope + '"' : '')
+      + (t.focus ? ' data-focus="' + t.focus + '"' : '')
+      + (t.tile ? ' data-tile="' + t.tile + '"' : '')
+      + (off ? ' disabled aria-disabled="true"' : '');
+    var badge = (t.badge && t.badge > 0) ? '<span class="hn">' + (t.badge > 99 ? '99+' : t.badge) + '</span>' : '';
+    return '<button type="button" class="' + cls + '"' + attrs + '>'
+      + '<span class="hb" aria-hidden="true">' + (UI_ICON[t.icon] || '') + badge + '</span>'
+      + '<span class="hl">' + esc(t.label) + '</span></button>';
+  }
+
+  /* 공정표 탭 맨 위 — 현장 카드 대신 진행률·필터·보기만 한 줄(현장명·D-day·공통정보는 홈과 `현장정보`에).
+     v38.6 — 위에서 네 줄을 차지하던 진행률 박스·공정 개수 줄·상태 필터·보기 토글을
+     한 블록 두 줄(진행률 + 필터/보기)로 합쳤다. 첫 화면부터 공정 리스트가 바로 보인다. */
+  /* v38.14 — 고객 화면에서 입금일정·하자접수를 볼 때의 얇은 머리.
+     공정표를 걷어내고 제목·D-day·진행률만 남겨서, 고른 내용이 첫 화면에 바로 들어오게 한다. */
+  function clientMiniHeadHTML(site, st, ctab){
+    var n = taskCountsOf(loadTasks(site.id));
+    var extra = '';
+    if (ctab === 'pay' && site.payments){
+      var rows = payRows(site.payments), left = 0;
+      for (var i = 0; i < rows.length; i++){
+        var it = rows[i].item || {};
+        if (it.date && !it.paid) left++;
+      }
+      if (left) extra = '<span>남은 입금 <b>' + left + '건</b></span>';
+    }
+    if (ctab === 'as' && n.total){
+      var asOpen = 0, list = asOf(site);
+      for (var j = 0; j < list.length; j++) if (list[j].status !== 'done') asOpen++;
+      if (asOpen) extra = '<span>처리 중 <b>' + asOpen + '건</b></span>';
+    }
+    return '<section class="head cmini">'
+      + '<div class="cmini-top">'
+      +   '<div class="cmini-id">'
+      +     '<div class="cmini-k"><i></i>우리 집 공사 매거진</div>'
+      +     '<h1>' + esc(site.name) + '</h1>'
+      +   '</div>'
+      +   '<div class="cmini-dd"><b>' + esc(st.dd.value) + '</b><span>' + esc(st.dd.label) + '</span></div>'
+      + '</div>'
+      + '<div class="cmini-bar"><span style="width:' + st.pct + '%"></span></div>'
+      + '<div class="cmini-facts"><span>진행 <b>' + st.pct + '%</b></span><span>완료 <b>' + st.done + '/' + st.total + '</b></span>' + extra + '</div>'
+      + '</section>';
+  }
+
+  /* v38.14 — 공정표 머리의 상태 요약: 완료 · 진행 중 · 예정 · 지연 · 일정 미정.
+     카드의 배지와 같은 기준(taskStatus)을 써서 화면과 숫자가 어긋나지 않게 한다. */
+  function taskCountsOf(tasks){
+    var c = { total: (tasks || []).length, done: 0, now: 0, late: 0, ready: 0, undated: 0, today: 0, lateNames: [], todayRows: [], nextRow: null };
+    var today = todayStr();
+    for (var i = 0; i < (tasks || []).length; i++){
+      var t = tasks[i] || {};
+      if (t.done){ c.done++; continue; }
+      var hasStart = !!t.start, hasEnd = !!t.end;
+      if (!hasStart && !hasEnd){ c.undated++; continue; }
+      if (hasEnd && today > t.end){
+        c.late++;
+        c.lateNames.push({ id: t.id, name: t.name || '공정', days: daysBetween(toDate(t.end), toDate(today)) });
+        continue;
+      }
+      if (hasStart && today < t.start){ c.ready++; continue; }
+      c.now++;
+      if (hasStart && hasEnd && t.start <= today && today <= t.end){ c.today++; c.todayRows.push(t); }
+    }
+    /* 다음 공정 — 아직 안 끝난 공정 중 오늘 뒤에 시작하는 가장 이른 것(목록 순서와 무관). */
+    for (var j = 0; j < (tasks || []).length; j++){
+      var nx = tasks[j] || {};
+      if (nx.done || !nx.start || nx.start <= today) continue;
+      if (!c.nextRow || nx.start < c.nextRow.start) c.nextRow = nx;
+    }
+    return c;
+  }
+
+  /* v38.14 — 진행률을 상태별로 나눠 그린다(완료 초록 · 진행 중 황동 · 지연 빨강 · 예정 회색).
+     줄 아래 상태 칩을 누르면 그 상태만 걸러 보고, 지연은 이름과 날짜까지 바로 보인다. */
+  function schedHeadHTML(site, st, tasks){
+    var c = taskCols();
+    var n = taskCountsOf(tasks);
+    var f = ['now', 'ready', 'done', 'late', 'undated'].indexOf(state.filter) >= 0 ? state.filter : 'all';
+    var total = n.total || 1;
+    var seg = function(key, cls){
+      var v = n[key] || 0;
+      return v ? '<i class="' + cls + '" style="width:' + (v / total * 100).toFixed(2) + '%"></i>' : '';
+    };
+    var chip = function(key, label, num, cls){
+      var on = f === key;
+      return '<button type="button" class="stc' + (cls ? ' ' + cls : '') + (on ? ' on' : '') + '" data-act="filter" data-filter="' + key + '"'
+        + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + label + ' <b>' + num + '</b></button>';
+    };
+    var chips = chip('all', '전체', n.total)
+      + (n.now ? chip('now', '진행 중', n.now) : '')
+      + (n.ready ? chip('ready', '예정', n.ready) : '')
+      + (n.done ? chip('done', '완료', n.done) : '')
+      + (n.late ? chip('late', '지연', n.late, 'late') : '')
+      + (n.undated ? chip('undated', '일정 미정', n.undated) : '');
+    var lateNames = '';
+    if (n.late){
+      lateNames = '<button type="button" class="st-late" data-act="filter" data-filter="late"'
+        + ' aria-label="지연된 공정만 보기">'
+        + '<em>지연 ' + n.late + '</em>'
+        + '<span>' + n.lateNames.slice(0, 2).map(function(x){ return esc(x.name) + ' ' + x.days + '일'; }).join(' · ')
+        +   (n.lateNames.length > 2 ? ' 외 ' + (n.lateNames.length - 2) : '') + '</span>'
+        + '<i class="go" aria-hidden="true">›</i></button>';
+    }
+    return '<section class="schedtop">'
+      + '<div class="st-row">'
+      +   '<div class="st-prog"><b>' + st.pct + '<i>%</i></b>'
+      +     '<span>완료 <b>' + n.done + '/' + n.total + '</b></span>'
+      +     (n.now ? '<span>진행 <b>' + n.now + '</b></span>' : '')
+      +     (n.late ? '<span class="late">지연 <b>' + n.late + '</b></span>' : '')
+      +   '</div>'
+      +   '<div class="st-tools">'
+      +     '<button type="button" class="st-cols" data-act="task-cols" data-cols="' + (c === '1' ? '2' : '1') + '"'
+      +       ' aria-label="' + (c === '1' ? '간편보기로 바꾸기' : '사진 보기로 바꾸기') + '" title="' + (c === '1' ? '간편보기' : '사진 보기') + '">'
+      +       (c === '1'
+            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>'
+            : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>')
+      +     '</button>'
+      +   '</div>'
+      + '</div>'
+      + '<div class="st-bar seg" role="img" aria-label="완료 ' + n.done + ' · 진행 중 ' + n.now + ' · 지연 ' + n.late + ' · 예정 ' + n.ready + '">'
+      +   seg('done', 'done') + seg('now', 'now') + seg('late', 'late') + seg('ready', 'ready')
+      + '</div>'
+      + '<div class="st-chips" role="group" aria-label="공정 상태별 보기">' + chips + '</div>'
+      + lateNames
+      + '</section>';
+  }
+
+  /* v38.14 — 홈 요약 아래 `오늘` 한 줄: 오늘 하는 공정 이름을 그대로 보여 주고, 누르면 그 공정으로 간다. */
+  function homeTodayHTML(cnt){
+    if (!cnt || !cnt.total) return '';
+    if (cnt.todayRows.length){
+      var chips = cnt.todayRows.slice(0, 3).map(function(t){
+        return '<button type="button" class="ht-chip now" data-act="jump-task" data-id="' + esc(t.id) + '">' + esc(t.name) + '<i>' + fmtShort(t.end) + '까지</i></button>';
+      }).join('');
+      return '<div class="hsum-today"><div class="ht-k">오늘 진행 중</div><div class="ht-list">' + chips + '</div></div>';
+    }
+    if (cnt.nextRow){
+      return '<div class="hsum-today"><div class="ht-k">다음 공정</div><div class="ht-list">'
+        + '<button type="button" class="ht-chip" data-act="jump-task" data-id="' + esc(cnt.nextRow.id) + '">' + esc(cnt.nextRow.name)
+        + '<i>' + fmtShort(cnt.nextRow.start) + ' 시작</i></button></div></div>';
+    }
+    if (cnt.total && cnt.done === cnt.total) return '<div class="hsum-today"><span class="ht-empty">모든 공정이 끝났어요. 마감사진을 확인해 보세요.</span></div>';
+    return '';
+  }
+
+  function homeSummaryHTML(site){
+    if (!site){
+      return '<div class="hsum"><div class="hsum-empty">'
+        + '<div><b>아직 현장이 없어요</b>'
+        + '<p>단지명과 공사 기간만 넣으면 표준 11공정이 자동으로 짜여요.</p></div>'
+        + '</div></div>';
+    }
+    var tasks = loadTasks(site.id);
+    var st = stats(site, tasks);
+    var cnt = taskCountsOf(tasks);
+    var n = fileCountOf(site);
+    var html = '<div class="hsum">'
+      + '<div class="hsum-top">'
+      +   '<div class="hsum-id">'
+      +     '<div class="hsum-tags">'
+      +       (site.pyeong ? '<span class="hsum-tag">' + esc(site.pyeong) + '</span>' : '')
+      +       ((site.unit || site.viewPin) && String(site.name || '').indexOf(String(site.unit || site.viewPin)) < 0 ? '<span class="hsum-tag unit">' + esc(site.unit || site.viewPin) + '</span>' : '')
+      +       (site.sample ? '<span class="hsum-tag">예시</span>' : '')
+      +       (siteIsDone(site) ? '<span class="hsum-tag done">완료</span>' : '')
+      +     '</div>'
+      +     '<h1>' + esc(site.name) + '</h1>'
+      +     '<p class="hsum-period">' + periodText(site) + '</p>'
+      +   '</div>'
+      +   '<div class="hsum-dd"><b>' + esc(st.dd.value) + '</b><span>' + esc(st.dd.label) + '</span></div>'
+      + '</div>'
+      + '<div class="hsum-bar"><span style="width:' + st.pct + '%"></span></div>'
+      + '<div class="hsum-facts">'
+      +   '<span><em>진행</em><b>' + st.pct + '%</b></span>'
+      +   '<span><em>완료</em><b>' + st.done + '/' + st.total + '</b></span>'
+      +   (cnt.now ? '<span><em>진행 중</em><b>' + cnt.now + '</b></span>' : '')
+      +   (cnt.ready ? '<span><em>예정</em><b>' + cnt.ready + '</b></span>' : '')
+      +   (cnt.late ? '<span class="late"><em>지연</em><b>' + cnt.late + '</b></span>' : '')
+      + '</div>'
+      + homeTodayHTML(cnt)
+      + (cnt.late ? '<p class="hsum-warn"><i></i>지연된 공정 ' + cnt.late + '개 — '
+          + cnt.lateNames.slice(0, 2).map(function(x){ return esc(x.name) + ' ' + x.days + '일'; }).join(' · ')
+          + (cnt.lateNames.length > 2 ? ' 외 ' + (cnt.lateNames.length - 2) : '') + '</p>' : '');
+    var stg = state.storage;
+    var usage = '';
+    if (stg && stg.limit > 0){
+      var mb = stg.bytes / (1024 * 1024);
+      var used = Math.round((stg.bytes / stg.limit) * 1000) / 10;
+      usage = '<span class="usage ' + (used >= 90 ? 'hot' : (used >= 75 ? 'warn' : '')) + '">저장소 '
+        + mb.toFixed(1) + ' MB / 250 MB · ' + used + '%</span>';
+    }
+    html += '<div class="hsum-foot">'
+      +   '<span>사진 ' + n.photos + '</span><span>계약서 ' + n.contracts + '</span><span>지시서 ' + n.workOrders + '</span>'
+      +   usage
+      + '</div>';
+    if (stg && stg.limit > 0 && (stg.bytes / stg.limit) >= 0.75){
+      var pctNow = Math.round((stg.bytes / stg.limit) * 1000) / 10;
+      html += '<p class="hsum-warn"><i></i>저장 공간이 ' + pctNow + '% 찼어요 — 완료된 현장은 ZIP 백업 후 삭제를 권장합니다</p>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderHomeView(view){
+    document.body.classList.add('home-view');
+    var site = currentSite();
+    var badges = tabBadges(site);
+    var hasSite = !!site;
+    var pushOn = pushUI.state === 'on';
+    /* v38.9 — 고객 관리 · 거래처 관리 두 묶음을 새로 두고, 흩어져 있던 발송·제안·AS 타일을 모았다. */
+    var groups = [
+      { title: '공정 · 현장', items: [
+        { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks' },
+        { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true },
+        { label: '현장선택/정보', icon: 'sitecard', act: 'edit-site' }
+      ] },
+      { title: '고객 관리', items: [
+        { label: '고객발송', icon: 'send', act: 'share-site', site: true },
+        { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true },
+        { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', site: true }
+      ] },
+      { title: '거래처 관리', items: [
+        { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true },
+        { label: '하자접수', icon: 'tool', act: 'subtab', sub: 'as', badge: badges.asOpen, site: true },
+        { label: 'AS', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'as', badge: badges.asOpen },
+        { label: '거래처 · 담당자', icon: 'users', act: 'tab', tab: 'contacts' }
+      ] },
+      { title: '계약 · 정산', items: [
+        { label: '계약서', icon: 'contract', act: 'subtab', sub: 'contract', site: true },
+        { label: '추가견적', icon: 'fileplus', act: 'subtab', sub: 'changes', badge: badges.chgWait, site: true },
+        { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true },
+        { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance' }
+      ] },
+      { title: '회사 관리', items: [
+        { label: '사업 전체 손익', icon: 'chart', act: 'tab', tab: 'company' },
+        { label: '미수금', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'due' },
+        { label: '자재 라이브러리', icon: 'library', act: 'tab', tab: 'materials' },
+        { label: '전체일정', icon: 'calendar', act: 'home-agenda', scope: 'all' }
+      ] },
+      { title: '출력 · 문서', items: [
+        { label: 'PDF 저장', icon: 'pdf', act: 'pdf-save' },
+        { label: '인쇄', icon: 'print', act: 'print' },
+        { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true }
+      ] },
+      { title: '시스템 · 보안', items: [
+        { label: '푸시 알람', icon: 'bell', act: 'push-toggle', tile: 'push', on: pushOn },
+        { label: '상세 설정', icon: 'gear', act: 'settings-open' }
+      ] }
+    ];
+    var html = '<div class="home">';
+    for (var g = 0; g < groups.length; g++){
+      var grp = groups[g];
+      html += '<section class="hcat"><h3>' + grp.title + '</h3><div class="hgrid">'
+        + grp.items.map(function(t){ return homeTileHTML(t, !hasSite && t.site); }).join('')
+        + '</div></section>';
+    }
+    html += '</div>';
+    paintView(view, html);
+    syncHomePushTile();
+  }
+
+  function renderView(){
+    /* 홈에서만 흰 블록·연회색 바탕(오더체크식). 다른 화면은 기존 크림 톤 그대로. */
+    document.body.classList.toggle('home-view',
+      state.tab === 'home' && !PARTNER_MODE && !CLIENT_MODE && !!state.canEdit);
+    /* v40 — 자재 라이브러리는 화면 전체를 쓰는 3단 작업 공간이다(사이드바·사이트 칩 접음). */
+    document.body.classList.toggle('mat-ws',
+      state.tab === 'materials' && !PARTNER_MODE && !CLIENT_MODE && !!state.canEdit);
+    var view = document.getElementById('view');
+    if (!view) return;
+    /* 정산 폼은 화면과 함께 새로 그려진다 — 지금 커서가 그 폼 안에 있을 때만 '입력 중'으로 본다.
+       (예전에는 그릴 때마다 무조건 false 로 풀어서, 폴링이 한 번만 돌아도 입력 보호가 꺼졌다) */
+    var payFocus = document.activeElement;
+    state.payEditing = !!(payFocus && payFocus.closest && payFocus.closest('form[data-form="payments"]') && isTypingElement(payFocus));
+
+    if (!state.loaded && state.failed){
+      view.innerHTML = '<div class="empty">'
+        + '<div class="empty-emoji">' + (PARTNER_MODE ? '🔗' : '📶') + '</div>'
+        + '<h2>' + (PARTNER_MODE ? '시공자용 링크를 열지 못했어요' : '현장 정보를 불러오지 못했어요') + '</h2>'
+        + '<p>' + esc(state.failMessage || '잠시 후 다시 시도해 주세요.') + '</p>'
+        + '<button type="button" class="btn primary" data-act="refresh">다시 시도</button>'
+        + '</div>';
+      return;
+    }
+
+    if (!state.loaded){
+      view.innerHTML = '<div class="loading"><span class="spinner"></span><span>현장 공정표를 불러오는 중…</span></div>';
+      return;
+    }
+
+    /* 홈 — 관리자 첫 화면 (v38). 현장 요약 + 카테고리별 아이콘 타일 */
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'home'){
+      renderHomeView(view);
+      return;
+    }
+
+    /* 회사 관리 — 사업 전체 손익 (관리자 전용, v38.2) */
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'company'){
+      renderCompanyView(view);
+      return;
+    }
+
+    /* 회사 관리 — 거래처 · 담당자 관리 (v38.6) */
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'contacts'){
+      renderContactsView(view);
+      return;
+    }
+
+    /* 회사 관리 — 전체 미수금 · AS 현황 (v38.6) */
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'unpaid'){
+      renderUnpaidView(view);
+      return;
+    }
+
+    /* v38.7 — 회사 관리 · 자재 라이브러리 */
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'materials'){
+      injectFinishPaperStyle();
+      renderMaterialsView(view);
+      return;
+    }
+
+    /* v38.7 — 제안 · 마감 · 마감재 리스트 */
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'finish'){
+      injectFinishPaperStyle();
+      renderFinishView(view);
+      return;
+    }
+
+    /* v38.7 — 제안 · 마감 · 고객 제안서 */
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'proposal'){
+      injectFinishPaperStyle();
+      renderProposalView(view);
+      return;
+    }
+
+    /* 손익정산 탭 — 현장별 손익 (관리자 전용 화면) */
+    if (!PARTNER_MODE && state.canEdit && state.tab === 'finance'){
+      renderFinanceView(view);
+      return;
+    }
+
+    /* 전체일정 탭 — 관리자 전용 통합 캘린더 */
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'agenda'){
+      renderAgendaView(view);
+      return;
+    }
+
+    var site = currentSite();
+    if (!site){
+      if (PARTNER_MODE){
+        view.innerHTML = '<div class="empty">'
+          + '<div class="empty-emoji">🔗</div>'
+          + '<h2>현장을 찾지 못했어요</h2>'
+          + '<p>링크가 만료되었거나 주소가 빠진 것 같아요.<br>담당자에게 시공자용 링크를 다시 받아 주세요.</p>'
+          + '</div>';
+        return;
+      }
+      if (!state.canEdit){
+        var lookHtml = '<section class="head hero look">'
+          + '<div class="hero-eyebrow"><i></i>우리 집 공사 매거진</div>'
+          + '<div class="look-mark" aria-hidden="true">🏠</div>'
+          + '<h1 class="look-title">내 현장 공정표 보기</h1>'
+          + '<p class="look-desc">안내받으신 <b>아파트명</b>과 <b>동·호수</b>를 넣으면<br>우리 집 공사 일정과 마감사진을 바로 볼 수 있어요.</p>'
+          + '<form class="lookupform" data-form="lookup-site" onsubmit="return false;">'
+          +   '<label class="field"><span>아파트명</span><input name="siteName" autocomplete="off" placeholder="예: 미사강변 센트럴자이" required></label>'
+          +   '<label class="field"><span>동·호수 <em>안내받으신 경우</em></span><input name="pin" autocomplete="off" placeholder="예: 101동 1204호"></label>'
+          +   '<button type="submit" class="btn primary look-submit">내 현장 보기</button>'
+          + '</form>'
+          + '<p class="look-foot">공사가 끝난 뒤에도 마감사진과 하자 접수를 이 링크에서 볼 수 있어요.</p>'
+          + '</section>';
+        paintView(view, lookHtml);
+        return;
+      }
+      view.innerHTML = '<div class="empty">'
+        + '<div class="empty-emoji">🏗️</div>'
+        + '<h2>' + (state.canEdit ? '현장을 하나 만들어 볼까요?' : '아직 공정표가 없어요') + '</h2>'
+        + '<p>' + (state.canEdit
+            ? '단지명과 공사 기간만 넣으면<br>표준 인테리어 11공정이 자동으로 짜여요.'
+            : '현장 공정표가 등록되면 이 링크에서 바로 볼 수 있어요.') + '</p>'
+        + (state.canEdit ? '<button type="button" class="btn primary" data-act="new-site">+ 새 현장 만들기</button>' : '')
+        + '</div>';
+      return;
+    }
+
+    var tasks = loadTasks(site.id);
+    var st = stats(site, tasks);
+
+    var asList = asOf(site), asOpen = 0;
+    for (var ai = 0; ai < asList.length; ai++) if (asList[ai].status !== 'done') asOpen++;
+    var chgList0 = changesOf(site), chgWait = 0;
+    for (var ci = 0; ci < chgList0.length; ci++) if (!chgList0[ci].approved) chgWait++;
+
+    /* 관리자 화면은 상단 탭에서 고른 뷰(공정표·하자·추가견적·정산·계약서) 하나만 보여 준다. */
+    var isAdmin = !!state.canEdit && !PARTNER_MODE;
+    var sub = isAdmin ? normSubTab(state.subTab) : 'tasks';
+    if (isAdmin) state.subTab = sub;
+    var showTasks = !isAdmin || sub === 'tasks';
+
+    /* ---- 히어로 요약 — 현장명·동호수·진행률·D-day를 한 카드에 ---- */
+    var isClientView = !state.canEdit && !PARTNER_MODE;
+    var todayStr0 = todayStr();
+    /* 고객 화면 — 지금 고른 탭(공정표·입금일정·하자접수)을 먼저 정해 두고 머리를 거기에 맞게 그린다. */
+    var ctab = 'tasks';
+    if (isClientView){
+      ctab = (state.clientTab === 'pay' || state.clientTab === 'as') ? state.clientTab : 'tasks';
+      state.clientTab = ctab;
+      /* 관리자에서 고른 필터(지연·예정)가 고객 화면까지 넘어오지 않게 고객 기준으로 되돌린다. */
+      if (['all', 'now', 'done'].indexOf(state.filter) < 0) state.filter = 'all';
+    }
+    var heroFacts = '';
+    if (PARTNER_MODE){
+      heroFacts = '<span><em>공정</em><b>' + st.total + '</b>개</span>'
+        + '<span><em>완료</em><b>' + st.done + '</b>개</span>'
+        + '<span><em>오늘</em><b>' + st.todayCount + '</b>건</span>';
+    } else {
+      heroFacts = '<span><em>완료</em><b>' + st.done + '</b>/' + st.total + '</span>'
+        + '<span><em>오늘</em><b>' + st.todayCount + '</b>건</span>'
+        + (st.late ? '<span><em>지연</em><b>' + st.late + '</b>건</span>' : '');
+    }
+    var heroEyebrow = PARTNER_MODE
+      ? '<i></i>시공 현장'
+      : (isClientView ? '<i></i>우리 집 공사 매거진' : '<i></i>현장 공정표');
+    /* 고객 화면 — 오늘 하는 공정과 다음 공정을 히어로에 나란히 강조한다.
+       (전에는 둘 중 하나만 보여서, 오늘 공정이 있으면 다음 공정은 안 보였다) */
+    var heroToday = '';
+    if (isClientView){
+      var nowRows = [], nextRow = null;
+      for (var hi = 0; hi < tasks.length; hi++){
+        var ht = tasks[hi];
+        if (ht.done) continue;
+        if (ht.start && ht.end && ht.start <= todayStr0 && todayStr0 <= ht.end){ nowRows.push(ht); continue; }
+        if (!nextRow && ht.start && ht.start >= todayStr0) nextRow = ht;
+      }
+      var htChip = function(x, cls){
+        return '<button type="button" class="ht-chip' + (cls ? ' ' + cls : '') + '" data-act="jump-task" data-id="' + esc(x.id) + '">'
+          + esc(x.name) + '<i>' + fmtShort(x.end) + '까지</i></button>';
+      };
+      var parts = '';
+      if (nowRows.length){
+        parts += '<div class="ht-k">오늘 진행 중</div><div class="ht-list">'
+          + nowRows.slice(0, 3).map(function(x){ return htChip(x, 'now'); }).join('')
+          + (nowRows.length > 3 ? '<span class="ht-chip">외 ' + (nowRows.length - 3) + '</span>' : '')
+          + '</div>';
+      }
+      if (nextRow){
+        parts += '<div class="ht-sub"><div class="ht-k next">다음 공정</div>'
+          + '<div class="ht-list"><button type="button" class="ht-chip" data-act="jump-task" data-id="' + esc(nextRow.id) + '">'
+          + esc(nextRow.name) + '<i>' + fmtShort(nextRow.start) + ' 시작</i></button></div></div>';
+      }
+      if (!parts){
+        parts = '<span class="ht-empty">' + (st.total ? '모든 공정이 끝났어요. 마감사진을 확인해 보세요.' : '공정이 등록되면 여기에서 바로 보여요.') + '</span>';
+      }
+      heroToday = '<div class="hero-today">' + parts + '</div>';
+    }
+
+    /* v38.2 — 관리자 `공정표` 탭은 공정표만 보이게 한다(큰 현장 카드·공통정보 바는 홈/현장정보로).
+       고객·시공자 화면은 예전 정보 노출 그대로. */
+    var leanSchedule = !!isAdmin && !CLIENT_MODE && !PARTNER_MODE;
+
+    /* 시공자 화면 — 현장에 도착해 제일 먼저 누르는 담당자 전화 버튼을 맨 위에 크게 하나 둔다. */
+    var heroHTML = '<section class="head hero">'
+      + '<div class="head-top">'
+      +   '<div class="hero-eyebrow">' + heroEyebrow + '</div>'
+      +   '<div class="hero-top">'
+      +     '<div class="hero-id">'
+      +       '<div class="tags">'
+      +         (site.pyeong ? '<span class="tag">' + esc(site.pyeong) + '</span>' : '')
+      +         (site.sample ? '<span class="tag sample">예시</span>' : '')
+      +         (PARTNER_MODE ? '<span class="tag">시공자용</span>' : '')
+      +         (site.locked ? '<span class="tag">🔒 동·호수 확인</span>' : ((site.unit || site.viewPin) && String(site.name || '').indexOf(String(site.unit || site.viewPin)) < 0 ? '<span class="tag unit">' + esc(site.unit || site.viewPin) + '</span>' : ''))
+      +         (isClientView ? '<span class="tag sample">보기 전용</span>' : '')
+      +       '</div>'
+      +       '<h1>' + esc(site.name) + '</h1>'
+      +       '<p class="period">' + periodText(site) + '</p>'
+      +     '</div>'
+      +     '<div class="hero-side">'
+      +       (state.canEdit
+            ? '<div class="head-actions">'
+              + '<button type="button" class="icon-btn" data-act="edit-site" aria-label="현장 수정">' + ICON_PENCIL + '</button>'
+              + '<button type="button" class="icon-btn" data-act="ask-del-site" aria-label="현장 삭제">' + ICON_TRASH + '</button>'
+              + '</div>'
+            : '')
+      +       '<div class="hero-dday"><b>' + esc(st.dd.value) + '</b><span>' + esc(st.dd.label) + '</span></div>'
+      +     '</div>'
+      +   '</div>'
+      +   (showTasks
+          ? '<div class="hero-progress">'
+            + '<div class="hp-row"><span class="k">전체 진행률</span>'
+            +   '<span class="v">' + st.pct + '<i>%</i></span></div>'
+            + '<div class="bar"><span style="width:' + st.pct + '%"></span></div>'
+            + '<div class="hero-facts">' + heroFacts + '</div>'
+            + '</div>'
+          : '')
+      +   heroToday
+      +   (isClientView ? siteInfoHTML(site) : '')
+      +   (st.late && PARTNER_MODE ? '<p class="warn">예정일이 지난 공정 ' + st.late + '개가 있어요. 새 일정은 담당자가 다시 잡습니다.</p>' : '')
+      +   (st.late && !isClientView && !PARTNER_MODE ? '<p class="warn">지연된 공정 ' + st.late + '개가 있어요. 날짜를 다시 잡아 주세요.</p>' : '')
+      +   (st.late && isClientView ? '<p class="hero-hint">예정일이 지난 공정이 <b>' + st.late + '개</b> 있어요. 새 일정이 정해지면 바로 반영됩니다.</p>' : '')
+      +   (site.sample && state.canEdit ? '<p class="hint">예시 현장이에요. 공정을 눌러 완료 표시를 해 보고, 필요 없으면 삭제하고 새 현장을 만들어 보세요.</p>' : '')
+      +   (state.canEdit ? storageHTML(site) : '')
+      + '</div>'
+      + '</section>';
+
+    /* v38.2 — 관리자 `공정표` 탭은 공정표만(현장 카드·공통정보 바 없이 진행률 한 줄).
+       v38.14 — 고객 화면에서 입금일정·하자접수를 고르면 진행률·정보 카드를 접고 얇은 머리만 남긴다. */
+    var html = (PARTNER_MODE ? partnerCallHTML(site) : '')
+      + ((isClientView && ctab !== 'tasks') ? clientMiniHeadHTML(site, st, ctab) : (leanSchedule ? '' : heroHTML))
+      + ((leanSchedule && sub === 'tasks') ? schedHeadHTML(site, st, tasks) : '')
+      + (isAdmin && sub === 'tasks' && !leanSchedule ? siteInfoHTML(site) : '');
+
+    if (site.locked){
+      html += '<section class="head" style="margin-top:14px;text-align:center;padding:28px 18px">'
+        + '<div class="lockmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>'
+        + '<h2 style="font-size:17px;font-weight:800;margin-bottom:6px">이 현장은 열람 비밀번호가 걸려 있어요</h2>'
+        + '<p style="font-size:13px;color:var(--sub);margin-bottom:16px">안내받으신 현장 비밀번호를 입력하면 공정표와 마감사진을 볼 수 있어요.</p>'
+        + '<form data-form="unlock-site" data-site-id="' + esc(site.id) + '" style="max-width:260px;margin:0 auto;display:grid;gap:8px" onsubmit="return false;">'
+        +   '<input name="pin" type="password" autocomplete="off" placeholder="현장 비밀번호 입력" style="height:44px;border-radius:12px;border:1px solid var(--line-strong);padding:0 14px;text-align:center;font-size:16px;background:var(--bg)">'
+        +   '<button type="submit" class="btn primary" style="height:44px">현장 열기</button>'
+        + '</form>'
+        + '</section>';
+      paintView(view, html);
+      return;
+    }
+
+    if (PARTNER_MODE){
+      html += partnerCopyHTML(site);
+      html += asPartnerHTML(site);
+    } else if (isAdmin){
+      if (sub === 'as') html += asAdminHTML(site);
+      else if (sub === 'changes') html += changesAdminHTML(site);
+      else if (sub === 'payment') html += paymentsCardHTML(site);
+      else if (sub === 'contract') html += contractCardHTML(site);
+    } else {
+      /* 고객 화면 — 3탭은 위 고정 탭 독(#modetabs)에서 그린다. 본문에는 탭을 두지 않는다. */
+      var asOpenCount = 0;
+      for (var aci = 0; aci < asList.length; aci++) if (asList[aci].status !== 'done') asOpenCount++;
+      var payHtml = site.payments ? clientPaymentsHTML(site.payments) : '';
+      if (ctab === 'pay'){
+        html += payHtml || '<div class="ctab-empty"><b>아직 등록된 입금 일정이 없어요</b><span>계약금·중도금·잔금 일정이 등록되면 여기에서 날짜와 입금 여부를 확인하실 수 있어요.</span></div>';
+      } else if (ctab === 'as'){
+        html += asCardHTML(site);
+      } else {
+        if (chgList0.length) html += changesCardHTML(site);
+      }
+      showTasks = showTasks && ctab === 'tasks';
+    }
+
+    var rows = tasks.map(function(t, i){ return { t: t, i: i }; }).filter(function(row){
+      var tk = row.t;
+      if (state.filter === 'done') return tk.done === true;
+      if (state.filter === 'late') return !tk.done && !!tk.end && todayStr() > tk.end;
+      if (state.filter === 'ready') return !tk.done && !!tk.start && todayStr() < tk.start;
+      if (state.filter === 'undated') return !tk.done && !tk.start && !tk.end;
+      if (state.filter === 'now'){
+        /* 오늘·진행중 — 오늘 날짜에 걸친 공정이거나 아직 끝나지 않은 공정.
+           (오늘 시작한 완료 건처럼 '오늘 걸친' 공정도 함께 보여 준다) */
+        var live = !tk.done;
+        var crossing = !!(tk.start && tk.end && tk.start <= todayStr() && todayStr() <= tk.end);
+        return live || crossing;
+      }
+      return true;
+    });
+
+    if (showTasks && !leanSchedule){
+      html += '<div class="toolbar">'
+        + '<div class="tb-left">공정 <b>' + st.total + '</b>개 · 완료 <b>' + st.done + '</b>개</div>'
+        + '<div class="tb-right">'
+        +   (state.canEdit ? '<button type="button" class="linkbtn" data-act="sort-date">날짜순</button>' : '')
+        +   '<div class="seg filter" role="group" aria-label="공정 필터">'
+        +     '<button type="button" class="' + (state.filter === 'all' ? 'on' : '') + '" data-act="filter" data-filter="all" aria-pressed="' + (state.filter === 'all' ? 'true' : 'false') + '">전체</button>'
+        +     '<button type="button" class="' + (state.filter === 'now' ? 'on' : '') + '" data-act="filter" data-filter="now" aria-pressed="' + (state.filter === 'now' ? 'true' : 'false') + '">오늘·진행중</button>'
+        +     '<button type="button" class="' + (state.filter === 'done' ? 'on' : '') + '" data-act="filter" data-filter="done" aria-pressed="' + (state.filter === 'done' ? 'true' : 'false') + '">완료</button>'
+        +   '</div>'
+        + '</div>'
+        + '</div>';
+    }
+
+    if (showTasks){
+      if (rows.length){
+        if (!leanSchedule && !isClientView) html += colsBarHTML();
+        html += '<div class="tasks ' + taskColsClass() + '">' + rows.map(function(row){
+          return taskHTML(site, row.t, row.i, tasks.length);
+        }).join('') + '</div>';
+      } else {
+        html += '<div class="empty-filter">'
+          + '<b>해당 조건의 공정이 없어요</b>'
+          + '<span>' + (state.filter === 'done'
+            ? '아직 완료한 공정이 없어요. 공정을 끝내면 여기 모입니다.'
+            : (state.filter === 'now'
+              ? '오늘 걸친 공정도, 남은 공정도 없어요. 전체에서 지난 공정을 볼 수 있어요.'
+              : (state.filter === 'late'
+                ? '지연된 공정이 없어요. 일정대로 가고 있어요.'
+                : (state.filter === 'ready'
+                  ? '아직 시작 전인 공정이 없어요.'
+                  : (state.filter === 'undated'
+                    ? '일정이 비어 있는 공정이 없어요.'
+                    : '아직 등록된 공정이 없어요.'))))) + '</span>'
+          + '</div>';
+      }
+
+      if (state.canEdit && state.filter !== 'done'){
+        html += taskQuickAddHTML();
+        html += '<button type="button" class="addcard" data-act="add-task">+ 공정 추가</button>';
+      }
+    }
+
+    if (isAdmin && sub !== 'tasks'){
+      html += '<div class="subback"><button type="button" class="linkbtn" data-act="go-home">← 홈으로 돌아가기</button></div>';
+    }
+    /* 시공자 화면 — 상세 정보는 공정 아래에 두고, 맨 위는 원터치 복사 카드가 맡는다. */
+    if (PARTNER_MODE && sub === 'tasks'){
+      html += '<div class="si-block"><div class="si-cap">현장 정보 전체</div>' + siteInfoHTML(site) + '</div>';
+    }
+
+    html += '<p class="foot">' + (PARTNER_MODE
+        ? '마감사진 올리기와 하자 처리 완료는 이 화면에서 바로 저장됩니다. 일정·작업지시서는 담당자가 올린 그대로 보입니다.'
+        : (state.canEdit
+          ? '완료 표시와 일정 수정은 누르는 즉시 서버에 저장되고, 이 링크를 보는 화면에도 반영돼요.'
+          : '이 화면은 보기 전용입니다. 사진을 크게 열면 그림·글자를 남길 수 있어요.')) + '</p>';
+
+    /* 현장 하단 보조 도구 — 관리자 화면에서는 `+ 추가옵션` 메뉴로 모았고, 고객·시공자 화면에만 남긴다. */
+    if (showBodyTools()){
+      html += '<div class="foot-tools">'
+        + '<button type="button" class="linkbtn util" data-act="print">인쇄</button>'
+        + '<button type="button" class="linkbtn util" data-act="pdf-save">PDF 저장</button>'
+        + '<button type="button" class="linkbtn util set" data-act="settings-open" aria-label="설정 열기">'
+        +   '<span class="gear" aria-hidden="true">⚙</span>설정</button>'
+        + '</div>';
+    }
+
+    /* 새로 그리는 화면의 입력값을 기준선으로 잡고, 그 전에 잡아 둔 작성 중 값을 되돌린다. */
+    paintView(view, html);
+
+    if (state.focusEditor){
+      state.focusEditor = false;
+      var input = view.querySelector('.editor input[name="name"]');
+      if (input){
+        var card = input.closest('.editor');
+        if (card && card.scrollIntoView) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        input.focus();
+        try { input.setSelectionRange(0, input.value.length); } catch(e){}
+      }
+    }
+  }
+
+  /* ================= photos ================= */
+  function photoUrl(id){ return '/api/photo?id=' + encodeURIComponent(id); }
+  function fileUrl(kind, id){
+    return kind === 'workorder'
+      ? '/api/photo?kind=workorder&id=' + encodeURIComponent(id)
+      : photoUrl(id);
+  }
+
+  function tagsOf(t, fileId){
+    var map = (t && t.tags) || {};
+    var list = map[fileId];
+    return Array.isArray(list) ? list : [];
+  }
+  function tagCountHTML(t, fileId){
+    var n = tagsOf(t, fileId).length;
+    return n ? '<span class="tagcount">🏷 ' + n + '</span>' : '';
+  }
+
+  function photosHTML(t){
+    var photos = Array.isArray(t.photos) ? t.photos : [];
+    if (!photos.length) return '';
+    var cells = photos.map(function(pid, i){
+      return '<button type="button" class="photo" data-act="photo" data-id="' + esc(t.id) + '" data-index="' + i + '" aria-label="마감사진 ' + (i + 1) + ' 크게 보기">'
+        + '<img src="' + photoUrl(pid) + '" alt="' + esc(t.name) + ' 마감사진 ' + (i + 1) + '" loading="lazy" decoding="async">'
+        + tagCountHTML(t, pid)
+        + '</button>';
+    }).join('');
+    return '<div class="photos">' + cells + '</div>';
+  }
+
+  /* 작업지시서가 붙은 공정 — 카드에서 바로 이름을 눌러 연다. */
+  function workOrdersHTML(t){
+    var wos = Array.isArray(t.workOrders) ? t.workOrders : [];
+    var memo = typeof t.workOrderMemo === 'string' ? t.workOrderMemo.trim() : '';
+    if (!wos.length && !memo) return '';
+    var chips = wos.map(function(w, i){
+      var isPdf = w.type === 'application/pdf';
+      var n = tagsOf(t, w.id).length;
+      return '<button type="button" class="wochip' + (isPdf ? ' pdf' : '') + '" data-act="wo-open" data-id="' + esc(t.id) + '" data-file="' + esc(w.id) + '"'
+        + ' aria-label="작업지시서 ' + esc(w.name || (i + 1)) + ' 열기">'
+        + '<span class="k">' + (isPdf ? 'PDF' : 'IMG') + '</span>'
+        + '<b>' + esc(w.name || ('작업지시서 ' + (i + 1))) + '</b>'
+        + (n ? '<span class="cnt">🏷 ' + n + '</span>' : '')
+        + '</button>';
+    }).join('');
+    var memoHtml = memo
+      ? '<div class="womemo"><span class="womemo-k">작업지시 메모</span>'
+        + '<div class="womemo-text">' + esc(memo) + '</div>'
+        + (memo.length > 140 ? '<button type="button" class="womemo-more" data-act="wo-memo-more">더보기</button>' : '')
+        + '</div>'
+      : '';
+    return '<div class="wos">'
+      + (wos.length ? '<span class="wos-head">작업지시서</span>' + chips : '')
+      + memoHtml
+      + '</div>';
+  }
+
+  function compressImage(file, maxSize, quality){
+    return new Promise(function(resolve, reject){
+      var url = null;
+      try { url = URL.createObjectURL(file); } catch(e){ reject(apiError('사진을 읽지 못했어요')); return; }
+      var img = new Image();
+      img.onload = function(){
+        try {
+          var max = maxSize || 1000;
+          var q = quality || 0.78;
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (!w || !h) { URL.revokeObjectURL(url); reject(apiError('사진 크기를 읽지 못했어요')); return; }
+          var scale = Math.min(1, max / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * scale));
+          var ch = Math.max(1, Math.round(h * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = cw;
+          canvas.height = ch;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var out = canvas.toDataURL('image/jpeg', q);
+          URL.revokeObjectURL(url);
+          resolve(out);
+        } catch(err){
+          URL.revokeObjectURL(url);
+          reject(apiError('사진을 변환하지 못했어요'));
+        }
+      };
+      img.onerror = function(){
+        URL.revokeObjectURL(url);
+        reject(apiError('이 사진 형식은 브라우저에서 열 수 없어요. JPG로 저장해서 올려 주세요.'));
+      };
+      img.src = url;
+    });
+  }
+
+  function pickPhoto(taskId){
+    if (!state.canEdit || state.photoBusy) return;
+    var input = document.getElementById('photoInput');
+    if (!input) return;
+    state.photoTaskId = taskId;
+    input.value = '';
+    input.click();
+  }
+
+  async function onPhotoPicked(input){
+    if (!state.canEdit || state.photoBusy) return;
+    var taskId = state.photoTaskId;
+    var site = currentSite();
+    if (!site || !taskId) return;
+
+    var files = [];
+    var picked = input.files || [];
+    for (var i = 0; i < picked.length; i++) files.push(picked[i]);
+    input.value = '';
+    if (!files.length) return;
+
+    var list0 = loadTasks(site.id);
+    var idx0 = findTask(list0, taskId);
+    if (idx0 < 0) return;
+    var have = (list0[idx0].photos || []).length;
+    var room = 20 - have;
+    if (room <= 0){ toast('사진은 공정당 20장까지예요'); return; }
+    var pickedList = files.slice(0, room);
+    if (files.length > room) toast('20장까지만 저장돼요. 앞의 ' + room + '장만 올렸어요');
+    uploadTaskPhotos(taskId, pickedList);
+  }
+
+  /* ------------------------------------------------------------------
+     v38.12 — 마감사진 올리기
+      ① 한 장씩 압축→업로드하고 성공한 것부터 모아 한 번에 공정에 붙인다(왕복·rev 증가·고객 알림을 아낀다).
+      ② 중간에 실패하면 성공한 사진은 그대로 살리고, 실패한 파일은 기억해 두었다가 `다시 시도`로 이어 올린다.
+         (조용히 사라지거나 `올리는 중`에서 멈추지 않는다)
+      ③ 사진은 올라갔는데 공정에 붙이는 저장이 실패하면 그 id 를 이 기기에 남겨 두고, 화면에 `저장 대기` 로 띄운다.
+         다음 저장이나 새로고침 뒤에 자동으로 한 번 더 붙인다.
+     ------------------------------------------------------------------ */
+  var PHOTO_PENDING_KEY = 'hhauz:photo-pending';
+  function readPhotoPending(){
+    try {
+      var v = JSON.parse(localStorage.getItem(PHOTO_PENDING_KEY) || '{}');
+      return (v && typeof v === 'object') ? v : {};
+    } catch(e){ return {}; }
+  }
+  function writePhotoPending(map){
+    state.photoPending = map;
+    try { localStorage.setItem(PHOTO_PENDING_KEY, JSON.stringify(map)); } catch(e){}
+  }
+  function pendingFor(siteId, taskId){
+    var map = readPhotoPending();
+    var key = siteId + ':' + taskId;
+    var item = map[key];
+    return (item && Array.isArray(item.photoIds) && item.photoIds.length) ? item : null;
+  }
+  function queuePendingPhotos(siteId, taskId, ids){
+    if (!siteId || !taskId || !ids || !ids.length) return;
+    var map = readPhotoPending();
+    var key = siteId + ':' + taskId;
+    var cur = (map[key] && Array.isArray(map[key].photoIds)) ? map[key].photoIds : [];
+    map[key] = { siteId: siteId, taskId: taskId, photoIds: cur.concat(ids).filter(function(v, i, a){ return a.indexOf(v) === i; }).slice(0, 20), at: nowIso() };
+    writePhotoPending(map);
+  }
+  function clearPendingPhotos(siteId, taskId, ids){
+    var map = readPhotoPending();
+    var key = siteId + ':' + taskId;
+    if (!map[key]) return;
+    if (Array.isArray(ids) && ids.length){
+      var rest = (map[key].photoIds || []).filter(function(id){ return ids.indexOf(id) < 0; });
+      if (rest.length) map[key] = Object.assign({}, map[key], { photoIds: rest });
+      else delete map[key];
+    } else delete map[key];
+    writePhotoPending(map);
+  }
+
+  async function uploadTaskPhotos(taskId, files){
+    var site = currentSite();
+    if (!site || !state.canEdit || !taskId || state.photoBusy || !files || !files.length) return;
+    var added = [];
+    var failedFiles = [];
+    var lastErr = null;
+    state.photoBusy = true;
+    state.saving++;
+    renderSync();
+    try {
+      for (var k = 0; k < files.length; k++){
+        toast('마감사진 올리는 중… ' + (k + 1) + '/' + files.length, null, 20000);
+        try {
+          var dataUrl = await compressImage(files[k]);
+          var res = await apiPost({ action: 'upload', data: dataUrl }, '/api/photo');
+          if (!res || !res.id) throw apiError('사진을 저장하지 못했어요');
+          added.push(res.id);
+        } catch(err){
+          lastErr = err;
+          for (var r = k; r < files.length; r++) failedFiles.push(files[r]);
+          break;
+        }
+      }
+    } finally {
+      state.saving--;
+      state.photoBusy = false;
+    }
+    state.photoRetry = failedFiles.length ? { taskId: taskId, files: failedFiles } : null;
+
+    var siteId = site.id;
+    if (added.length){
+      var linked = await linkTaskPhotos(siteId, taskId, added);
+      if (!linked) queuePendingPhotos(siteId, taskId, added);
+    }
+    if (state.photoTask === taskId) renderPhotoBody();
+    else if (added.length) state.editingTask = taskId;
+    render();
+
+    if (failedFiles.length){
+      toast((lastErr && lastErr.message ? lastErr.message : '사진을 올리지 못했어요') + ' · ' + failedFiles.length + '장 남았어요',
+        { label: '다시 시도', fn: function(){ retryTaskPhotoUpload(taskId); } }, 6000);
+      return;
+    }
+    toast(added.length + '장 첨부했어요' + (pendingFor(siteId, taskId) ? ' · 저장이 늦어지면 자동으로 다시 붙여요' : ''));
+  }
+
+  /* 사진 id 들을 공정에 붙이고, 서버 응답에 그대로 들어왔는지 확인한다. */
+  async function linkTaskPhotos(siteId, taskId, ids){
+    var tasks = loadTasks(siteId).slice();
+    var j = findTask(tasks, taskId);
+    if (j < 0) return false;
+    var have = Array.isArray(tasks[j].photos) ? tasks[j].photos.slice() : [];
+    var pushed = [];
+    for (var i = 0; i < ids.length; i++){
+      if (have.indexOf(ids[i]) >= 0) pushed.push(ids[i]);
+      else if (have.length < 20){ have.push(ids[i]); pushed.push(ids[i]); }
+    }
+    /* 20장을 넘어 붙일 수 없는 몇 장은 대기열에서 빼 둔다(영원히 다시 시도하지 않게). */
+    var overflow = ids.filter(function(id){ return pushed.indexOf(id) < 0; });
+    if (!pushed.length){ clearPendingPhotos(siteId, taskId, overflow); return true; }
+    tasks[j] = Object.assign({}, tasks[j], { photos: have });
+    var body = await mutate({ action: 'save-tasks', siteId: siteId, tasks: tasks }, null);
+    if (!body) return false;
+    var now = loadTasks(siteId);
+    var at = findTask(now, taskId);
+    var saved = at >= 0 && Array.isArray(now[at].photos) ? now[at].photos : [];
+    clearPendingPhotos(siteId, taskId, overflow);
+    for (var q = 0; q < pushed.length; q++) if (saved.indexOf(pushed[q]) < 0) return false;
+    clearPendingPhotos(siteId, taskId, pushed);
+    return true;
+  }
+
+  function retryTaskPhotoUpload(taskId){
+    var r = state.photoRetry;
+    if (!r || r.taskId !== taskId || !r.files.length) return;
+    var files = r.files.slice();
+    state.photoRetry = null;
+    uploadTaskPhotos(taskId, files);
+  }
+
+  /* 사진은 올라갔는데 공정에 못 붙은 것 — 화면의 `다시 붙이기` 와 새로고침 뒤 자동 시도가 같은 곳을 쓴다. */
+  async function retryPendingPhotos(siteId, taskId){
+    var item = pendingFor(siteId, taskId);
+    if (!item || state.saving > 0) return false;
+    toast('사진 ' + item.photoIds.length + '장을 다시 붙이는 중…', null, 8000);
+    var ok = await linkTaskPhotos(siteId, taskId, item.photoIds);
+    if (ok) toast('사진 ' + item.photoIds.length + '장을 저장했어요');
+    if (state.photoTask === taskId) renderPhotoBody();
+    render();
+    return ok;
+  }
+
+  /* 새로고침·앱 재실행 뒤 — 서버에 붙지 못한 사진이 남아 있으면 한 번만 조용히 이어 붙인다. */
+  async function resumePendingPhotos(){
+    if (!state.canEdit) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    var map = readPhotoPending();
+    var todo = [];
+    for (var key in map){
+      if (!has(map, key)) continue;
+      var item = map[key];
+      if (!item || !item.siteId || !item.taskId || !Array.isArray(item.photoIds) || !item.photoIds.length){ delete map[key]; continue; }
+      if (findTask(loadTasks(item.siteId), item.taskId) < 0){ delete map[key]; continue; }
+      todo.push(item);
+    }
+    writePhotoPending(map);
+    for (var i = 0; i < todo.length; i++) await retryPendingPhotos(todo[i].siteId, todo[i].taskId);
+  }
+
+  /* ================= 시공자(반장님) 쓰기 =================
+     시공자용 링크로 연 화면에서 현장에서 바로 하는 두 가지 — 마감사진 올리기와 하자 처리 완료.
+     일반 업로드와 같은 압축·용량 제한을 그대로 쓰고, 서버가 현장 범위를 확인한 뒤에만 저장한다. */
+  function partnerPickPhoto(taskId){
+    if (!PARTNER_MODE || state.photoBusy) return;
+    var input = document.getElementById('photoInput');
+    if (!input) return;
+    state.photoTaskId = taskId;
+    input.value = '';
+    input.click();
+  }
+
+  async function onPartnerPhotoPicked(input){
+    if (!PARTNER_MODE || state.photoBusy) return;
+    var taskId = state.photoTaskId;
+    var site = currentSite();
+    if (!site || !taskId || !PARTNER) return;
+    var files = [];
+    var picked = input.files || [];
+    for (var i = 0; i < picked.length; i++) files.push(picked[i]);
+    input.value = '';
+    if (!files.length) return;
+
+    var list0 = loadTasks(site.id);
+    var idx0 = findTask(list0, taskId);
+    if (idx0 < 0){ toast('공정을 찾지 못했어요. 새로고침 후 다시 시도해 주세요'); return; }
+    var room = 20 - (list0[idx0].photos || []).length;
+    if (room <= 0){ toast('마감사진은 공정당 20장까지예요'); return; }
+    var use = files.slice(0, room);
+    if (files.length > room) toast('20장까지만 저장돼요. 앞의 ' + room + '장만 올렸어요');
+
+    state.photoBusy = true;
+    state.saving++;
+    render();
+    var added = 0;
+    var failed = 0;
+    var lastErr = null;
+    for (var k = 0; k < use.length; k++){
+      toast('마감사진 올리는 중… ' + (k + 1) + '/' + use.length, null, 20000);
+      try {
+        var dataUrl = await compressImage(use[k]);
+        var up = await apiPost({ action: 'upload', data: dataUrl }, '/api/photo');
+        if (!up || !up.id) throw apiError('사진을 올리지 못했어요');
+        /* 한 장씩 바로 그 공정에 붙인다 — 중간에 끊겨도 앞의 사진은 이미 저장돼 있다. */
+        var body = await apiPost({ action: 'partner-add-task-photo', siteId: site.id, taskId: taskId, photoId: up.id });
+        if (body && body.sites) applyServerState(body);
+        added++;
+      } catch(err){
+        lastErr = err;
+        failed++;
+      }
+    }
+    state.saving--;
+    state.photoBusy = false;
+    render();
+    if (added || failed){
+      toast((added ? added + '장 마감사진을 올렸어요' : '사진을 올리지 못했어요')
+        + (failed ? ' · ' + failed + '장 실패' + (lastErr && lastErr.message ? ' (' + lastErr.message + ')' : '') : ''),
+        null, failed ? 6000 : 1900);
+    }
+  }
+
+  async function partnerSetAsStatus(id, status){
+    var site = currentSite();
+    if (!PARTNER_MODE || !site || !id || state.partnerAsBusy) return;
+    if (status !== 'assigned' && status !== 'done') return;
+    state.partnerAsBusy = id;
+    state.saving++;
+    render();
+    try {
+      var body = await apiPost({ action: 'partner-set-as-status', siteId: site.id, requestId: id, status: status });
+      if (body && body.sites) applyServerState(body);
+      toast(status === 'done' ? '✅ 처리 완료로 바꿨어요 · 담당자 화면에도 표시됩니다' : '↩ 진행중으로 되돌렸어요');
+    } catch(err){
+      toast(err.message || '상태를 바꾸지 못했어요', null, 4200);
+    }
+    state.saving--;
+    state.partnerAsBusy = null;
+    render();
+  }
+
+  /* v38.12 — 마감사진 삭제
+     화면(공정.photos)에서 빼는 저장 한 번으로 끝낸다. 파일은 서버가 `참조가 끊긴 사진` 만 골라 함께 지운다
+     (제안서 대표 이미지처럼 다른 곳이 같은 사진 id 를 쓰고 있으면 파일은 남긴다 — 그 화면이 깨지지 않게).
+     예전에는 저장 뒤에 /api/photo DELETE 를 또 불렀는데, 그 요청이 나중에 도착하면 다른 곳이 쓰는 파일까지 지웠다. */
+  async function removePhoto(taskId, photoId){
+    var site = currentSite();
+    if (!site || !state.canEdit || !photoId) return;
+    var tasks = loadTasks(site.id).slice();
+    var idx = findTask(tasks, taskId);
+    if (idx < 0) return;
+    var next = (tasks[idx].photos || []).filter(function(p){ return p !== photoId; });
+    var tags = Object.assign({}, tasks[idx].tags || {});
+    delete tags[photoId];
+    tasks[idx] = Object.assign({}, tasks[idx], { photos: next, tags: tags });
+
+    var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks }, null);
+    if (!body) return;
+    /* 열려 있던 크게 보기가 지운 사진을 가리키고 있으면 그 자리에서 정리한다. */
+    if (state.lightbox && state.lightbox.taskId === taskId && (state.lightbox.ids || []).indexOf(photoId) >= 0){
+      var ids = state.lightbox.ids.filter(function(x){ return x !== photoId; });
+      if (!ids.length){ closeLightbox(); }
+      else {
+        state.lightbox = Object.assign({}, state.lightbox, { ids: ids, index: Math.min(state.lightbox.index, ids.length - 1) });
+        if (!document.getElementById('lightbox').hidden) showLightbox();
+      }
+    }
+    if (state.photoTask === taskId){ renderPhotoBody(); render(); }
+    else { state.editingTask = taskId; render(); }
+    toast('사진을 삭제했어요');
+  }
+
+  function editorWorkOrdersHTML(t){
+    var wos = Array.isArray(t.workOrders) ? t.workOrders : [];
+    var pub = t.woPublic !== false;
+    var html = '<div class="photos-label" style="margin-top:14px">📋 작업지시서 <em>' + wos.length + '/' + MAX_WORK_ORDERS + ' · 사진·PDF</em></div>';
+    if (wos.length){
+      html += '<div class="doclist">' + wos.map(function(w){
+        var isPdf = w.type === 'application/pdf';
+        var n = tagsOf(t, w.id).length;
+        return '<div class="docrow">'
+          + '<span class="docico' + (isPdf ? ' pdf' : '') + '">' + (isPdf ? 'PDF' : 'IMG') + '</span>'
+          + '<div class="docmeta"><b>' + esc(w.name || '작업지시서') + '</b>'
+          +   '<span>' + fmtBytes(w.size) + ' · ' + fmtFull(String(w.uploadedAt || '').slice(0, 10)) + (n ? ' · 태그 ' + n : '') + '</span></div>'
+          + '<button type="button" class="btn sm" data-act="wo-open" data-id="' + esc(t.id) + '" data-file="' + esc(w.id) + '">보기</button>'
+          + '<button type="button" class="icon-btn sm" data-act="wo-remove" data-id="' + esc(t.id) + '" data-file="' + esc(w.id) + '" aria-label="작업지시서 삭제">×</button>'
+          + '</div>';
+      }).join('') + '</div>';
+    } else {
+      html += '<p class="wos-empty">아직 첨부된 작업지시서가 없어요. 인테리어 도면·지시서 사진이나 PDF를 올려 두면 고객이 바로 확인할 수 있어요.</p>';
+    }
+    if (wos.length < MAX_WORK_ORDERS){
+      html += '<button type="button" class="addcard" data-act="wo-add" data-id="' + esc(t.id) + '">+ 작업지시서 올리기 (사진 · PDF · 4MB 이하)</button>';
+    }
+    /* 작업지시서 메모 — 여러 줄로 자유롭게 적으면 멈추면 자동 저장된다. */
+    html += '<div class="womemo-field">'
+      +   '<label class="field" style="margin:0"><span>작업지시서 메모 <em>작업지시서와 함께 보여요</em></span>'
+      +     '<textarea name="woMemo" data-act="wo-memo" data-id="' + esc(t.id) + '" rows="3" maxlength="1500"'
+      +     ' placeholder="현장에서 참고할 내용 · 예: 상부장 높이 2,400 / 콘센트 위치 조정 / 자재 입고일">' + esc(t.workOrderMemo || '') + '</textarea>'
+      +   '</label>'
+      +   '<span class="wos-tip">입력 후 잠시 기다리면 자동 저장돼요 · 최대 1,500자(줄바꿈 그대로 반영)</span>'
+      + '</div>'
+    html += '<label class="switchrow" style="margin-top:10px">'
+      +   '<span class="sw' + (pub ? ' on' : '') + '"><input type="checkbox" data-act="wo-public" data-id="' + esc(t.id) + '"' + (pub ? ' checked' : '') + '><i></i></span>'
+      +   '<span class="swtext"><b>고객 화면에 작업지시서 공개</b><em>'
+      +     (pub ? '고객이 작업지시서를 열어 보고, 이미지마다 태그를 남길 수 있어요.' : '고객 화면에는 마감사진만 보입니다.') + '</em></span>'
+      + '</label>';
+    return html;
+  }
+
+  /* 작업지시서를 바꾼 뒤 — 시공담당자정보 패널이 열려 있으면 그 안만 다시 그리고, 아니면 공정 편집기를 다시 연다. */
+  function refreshWorkOrderView(taskId){
+    if (state.partnerTask && state.partnerTask === taskId){
+      renderPartnerBody();
+      renderView();
+      return;
+    }
+    state.editingTask = taskId;
+    render();
+  }
+
+  /* --- 작업지시서 파일 --- */
+  function pickWorkOrder(taskId){
+    if (!state.canEdit || state.woBusy) return;
+    var input = document.getElementById('workOrderInput');
+    if (!input) return;
+    state.woTaskId = taskId;
+    input.value = '';
+    input.click();
+  }
+
+  async function onWorkOrderPicked(input){
+    if (!state.canEdit || state.woBusy) return;
+    var site = currentSite();
+    var taskId = state.woTaskId;
+    if (!site || !taskId) return;
+
+    var files = [];
+    var picked = input.files || [];
+    for (var i = 0; i < picked.length; i++) files.push(picked[i]);
+    input.value = '';
+    if (!files.length) return;
+
+    var tasks0 = loadTasks(site.id).slice();
+    var idx0 = findTask(tasks0, taskId);
+    if (idx0 < 0) return;
+    var have = Array.isArray(tasks0[idx0].workOrders) ? tasks0[idx0].workOrders.length : 0;
+    var room = MAX_WORK_ORDERS - have;
+    if (room <= 0){ toast('작업지시서는 공정당 ' + MAX_WORK_ORDERS + '개까지예요'); return; }
+    var list = files.slice(0, room);
+    if (files.length > room) toast('작업지시서는 ' + MAX_WORK_ORDERS + '개까지라 앞의 ' + room + '개만 올렸어요');
+
+    state.woBusy = true;
+    state.saving++;
+    renderSync();
+    var added = [];
+    var failed = 0;
+    try {
+      for (var k = 0; k < list.length; k++){
+        var file = list[k];
+        toast('작업지시서 올리는 중… ' + (k + 1) + '/' + list.length, null, 30000);
+        var dataUrl = '';
+        if (isPdfFile(file)){
+          if (file.size > MAX_WORK_ORDER_BYTES) throw apiError((file.name || 'PDF') + ' · PDF는 4MB까지 올릴 수 있어요');
+          dataUrl = await readAsDataUrl(file);
+        } else if (isImageFile(file)){
+          dataUrl = await compressImage(file, 1600, 0.85);
+        } else {
+          throw apiError((file.name || '파일') + ' · 사진(JPG·PNG)이나 PDF만 올릴 수 있어요');
+        }
+        var res = await apiPost({ action: 'upload', kind: 'workorder', name: file.name || '작업지시서', data: dataUrl }, '/api/photo');
+        if (res && res.id){
+          added.push({
+            id: res.id,
+            name: res.name || file.name || '작업지시서',
+            type: res.type || (isPdfFile(file) ? 'application/pdf' : 'image/jpeg'),
+            size: res.size || file.size || 0,
+            uploadedAt: res.uploadedAt || nowIso()
+          });
+        }
+      }
+    } catch(err){
+      failed = list.length - added.length;
+      toast(err.message || '작업지시서를 올리지 못했어요', null, 4600);
+    }
+    state.saving--;
+    state.woBusy = false;
+
+    if (added.length){
+      var fresh = currentSite();
+      var list1 = fresh ? loadTasks(fresh.id).slice() : [];
+      var j = findTask(list1, taskId);
+      var cur = (j >= 0 && Array.isArray(list1[j].workOrders)) ? list1[j].workOrders.slice() : [];
+      cancelMemoSave();
+      var body = await mutate({ action: 'save-workorders', siteId: (fresh || site).id, taskId: taskId, workOrders: cur.concat(added).slice(0, MAX_WORK_ORDERS), workOrderMemo: woMemoValue(j >= 0 ? list1[j] : null) }, null);
+      if (body){
+        refreshWorkOrderView(taskId);
+        toast(added.length + '개 작업지시서를 첨부했어요' + (failed ? ' · ' + failed + '개 실패' : ''));
+      } else {
+        /* 목록 저장이 실패하면 올라간 파일만 남으므로 지운다. */
+        for (var d = 0; d < added.length; d++){
+          try { await apiDelete('/api/photo?kind=workorder&id=' + encodeURIComponent(added[d].id)); } catch(e){}
+        }
+      }
+      return;
+    }
+    render();
+  }
+
+  async function removeWorkOrder(taskId, fileId){
+    var site = currentSite();
+    if (!site || !state.canEdit || !fileId) return;
+    var tasks = loadTasks(site.id).slice();
+    var idx = findTask(tasks, taskId);
+    if (idx < 0) return;
+    var next = (Array.isArray(tasks[idx].workOrders) ? tasks[idx].workOrders : []).filter(function(w){ return w.id !== fileId; });
+    cancelMemoSave();
+    var body = await mutate({ action: 'save-workorders', siteId: site.id, taskId: taskId, workOrders: next, workOrderMemo: woMemoValue(tasks[idx]) }, null);
+    if (!body) return;
+    /* 목록 저장이 늦게 보이는 경우에도 파일은 바로 지운다(서버 정리와 별개로). */
+    try { await apiDelete('/api/photo?kind=workorder&id=' + encodeURIComponent(fileId)); } catch(e){}
+    refreshWorkOrderView(taskId);
+    toast('작업지시서를 삭제했어요');
+  }
+
+  async function setWorkOrderPublic(taskId, on){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var tasks = loadTasks(site.id).slice();
+    var idx = findTask(tasks, taskId);
+    if (idx < 0) return;
+    var wos = Array.isArray(tasks[idx].workOrders) ? tasks[idx].workOrders : [];
+    cancelMemoSave();
+    var body = await mutate({ action: 'save-workorders', siteId: site.id, taskId: taskId, workOrders: wos, woPublic: !!on, workOrderMemo: woMemoValue(tasks[idx]) }, null);
+    if (!body) return;
+    refreshWorkOrderView(taskId);
+    toast(on ? '고객 화면에 작업지시서를 공개했어요' : '고객 화면에서 작업지시서를 숨겼어요');
+  }
+
+  /* --- 작업지시서 메모 (자동 저장) --- */
+  var WO_MEMO_MAX = 1500;
+  var woMemoTimer = null;
+  var woMemoPending = null;
+  var woMemoBusy = false;
+  var woMemoQueued = null;
+
+  function memoInputEl(taskId){
+    if (!taskId) return null;
+    return document.querySelector('[data-act="wo-memo"][data-id="' + String(taskId) + '"]');
+  }
+
+  /* 화면에 열린 메모 입력칸이 있으면 그 글자를, 없으면 저장된 값을 쓴다. */
+  function woMemoValue(t){
+    var el = t ? memoInputEl(t.id) : null;
+    if (el) return String(el.value || '').slice(0, WO_MEMO_MAX);
+    return (t && typeof t.workOrderMemo === 'string') ? t.workOrderMemo : '';
+  }
+
+  function cancelMemoSave(){
+    if (woMemoTimer){ clearTimeout(woMemoTimer); woMemoTimer = null; }
+    woMemoPending = null;
+  }
+
+  function memoStateEl(el, text, bad){
+    var box = (el && el.closest) ? el.closest('.womemo-field') : null;
+    if (!box) return;
+    var tip = box.querySelector('.wos-tip');
+    if (!tip) return;
+    var st = tip.querySelector('.womemo-state');
+    if (!st){
+      st = document.createElement('span');
+      st.className = 'womemo-state';
+      tip.appendChild(st);
+    }
+    st.textContent = text ? ' · ' + text : '';
+    st.className = 'womemo-state' + (bad ? ' err' : '');
+  }
+
+  function scheduleMemoSave(el){
+    if (!el || !state.canEdit) return;
+    var taskId = el.getAttribute('data-id');
+    if (!taskId) return;
+    if (woMemoTimer){ clearTimeout(woMemoTimer); woMemoTimer = null; }
+    woMemoPending = { taskId: taskId, el: el };
+    memoStateEl(el, '…');
+    woMemoTimer = setTimeout(function(){
+      var p = woMemoPending;
+      woMemoTimer = null;
+      woMemoPending = null;
+      if (p) saveWorkOrderMemo(p.taskId, p.el.value, p.el);
+    }, 700);
+  }
+
+  async function saveWorkOrderMemo(taskId, text, el){
+    var site = currentSite();
+    if (!site || !state.canEdit || !taskId) return;
+    if (woMemoBusy){
+      woMemoQueued = { taskId: taskId, text: text, el: el };
+      return;
+    }
+    var tasks = loadTasks(site.id);
+    var idx = findTask(tasks, taskId);
+    if (idx < 0) return;
+    var clean = String(text == null ? '' : text).slice(0, WO_MEMO_MAX);
+    if ((tasks[idx].workOrderMemo || '') === clean){
+      memoStateEl(el, '저장됨');
+      return;
+    }
+    woMemoBusy = true;
+    state.saving++;
+    renderSync();
+    try {
+      var body = await apiPost(withToken({
+        action: 'save-workorders', siteId: site.id, taskId: taskId,
+        workOrders: Array.isArray(tasks[idx].workOrders) ? tasks[idx].workOrders : [],
+        workOrderMemo: clean
+      }));
+      /* 편집 중 포커스와 커서를 지키기 위해 화면은 다시 그리지 않고 상태만 맞춘다. */
+      applyServerState(body);
+      memoStateEl(el, '저장됨');
+    } catch(err){
+      memoStateEl(el, '저장 실패', true);
+      toast(err && err.message ? err.message : '메모를 저장하지 못했어요', 'err', 3800);
+    }
+    woMemoBusy = false;
+    state.saving--;
+    renderSync();
+    var q = woMemoQueued;
+    woMemoQueued = null;
+    if (q) saveWorkOrderMemo(q.taskId, q.text, q.el);
+  }
+
+  /* ================= 공정 카드 `⋮` 관리 메뉴 (v38.6) =================
+     카드 겉에 줄줄이 붙어 있던 `공정수정 · 시공담당자정보 · 마감사진 · 아래에 공정 추가 · 삭제`
+     다섯 군데를 큰 터치 영역의 바텀 액션 시트 하나로 모은다. 창 공통 규칙(손잡이 당기기 ·
+     뒤로가기 · X)을 그대로 따른다. */
+  var AM_ICON = {
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m13.5 6.5 4 4"/></svg>',
+    worker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><path d="M14 6a6 6 0 0 1 6 6v3"/></svg>',
+    photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7 7.6 20h8.8L17.5 7"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'
+  };
+
+  function taskMenuContext(){
+    var site = currentSite();
+    if (!site || !state.taskMenuId) return null;
+    var tasks = loadTasks(site.id);
+    var idx = findTask(tasks, state.taskMenuId);
+    if (idx < 0) return null;
+    return { site: site, task: tasks[idx], idx: idx };
+  }
+  function renderTaskMenu(){
+    var info = taskMenuContext();
+    var list = document.getElementById('taskMenuList');
+    var title = document.getElementById('taskMenuTask');
+    if (!list) return;
+    if (!info){ list.innerHTML = ''; return; }
+    var t = info.task;
+    var pcount = Array.isArray(t.photos) ? t.photos.length : 0;
+    var total = loadTasks(info.site.id).length;
+    if (title) title.textContent = pad2(info.idx + 1) + '  ' + (t.name || '');
+    var askDel = state.taskMenuDel === t.id;
+    /* v38.13 — 복사 · 위/아래 이동을 같은 시트에 둔다(카드에는 ⋮ 하나만).
+       v38.14 — 지연된 공정에는 `오늘부터 다시 잡기`를 함께 둔다(기간은 그대로, 날짜만 오늘로). */
+    var rows = [
+      { act: 'edit', icon: 'edit', label: '공정수정', sub: '공정명 · 날짜 · 담당 · 메모' },
+      { act: 'task-copy', icon: 'copy', label: '복사해서 아래에 추가', sub: '날짜·담당·메모 그대로' },
+      { act: 'partner', icon: 'worker', label: '시공담당자정보', sub: [t.workerName, t.workerTitle, t.workerPhone].filter(Boolean).join(' ') || '업체 · 담당자 · 작업지시서' },
+      { act: 'photos', icon: 'photo', label: '마감사진 관리', sub: pcount ? pcount + '장' : '아직 없음' },
+      { act: 'move-up', icon: 'up', label: '위로 이동', sub: info.idx > 0 ? '바로 위 공정과 자리를 바꿔요' : '이미 맨 위예요', disabled: info.idx <= 0 },
+      { act: 'move-down', icon: 'down', label: '아래로 이동', sub: info.idx < total - 1 ? '바로 아래 공정과 자리를 바꿔요' : '이미 맨 아래예요', disabled: info.idx >= total - 1 },
+      { act: 'task-insert', icon: 'plus', label: '아래에 공정 추가', sub: '이 공정 바로 뒤에' },
+      { act: 'task-menu-del', icon: 'trash', label: askDel ? '정말 삭제할까요?' : '공정 삭제', sub: askDel ? '한 번 더 누르면 지워집니다' : '되돌릴 수 없어요', danger: true }
+    ];
+    if (taskStatus(t).key === 'late'){
+      var reschedDays = Math.max(1, durDays(t.start || todayStr(), t.end || t.start || todayStr()));
+      rows.splice(1, 0, { act: 'reschedule-today', icon: 'cal', label: '오늘부터 다시 잡기', sub: '기간 ' + reschedDays + '일 그대로 · 시작일을 오늘로' });
+    }
+    list.innerHTML = rows.map(function(r){
+      return '<button type="button" class="amrow' + (r.danger ? ' danger' : '') + (askDel && r.danger ? ' confirm' : '') + '"'
+        + ' data-act="' + r.act + '" data-id="' + esc(t.id) + '"' + (r.disabled ? ' disabled aria-disabled="true"' : '') + '>'
+        + '<span class="am-ic" aria-hidden="true">' + (AM_ICON[r.icon] || '') + '</span>'
+        + '<span class="am-t"><b>' + esc(r.label) + '</b><em>' + esc(r.sub) + '</em></span>'
+        + '<span class="am-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span>'
+        + '</button>';
+    }).join('');
+  }
+  function openTaskMenu(taskId){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE || !taskId) return;
+    var site = currentSite();
+    if (!site || findTask(loadTasks(site.id), taskId) < 0) return;
+    var ov = document.getElementById('taskMenuOverlay');
+    if (!ov) return;
+    state.taskMenuId = taskId;
+    state.taskMenuDel = null;
+    renderTaskMenu();
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+  function closeTaskMenu(){
+    var ov = document.getElementById('taskMenuOverlay');
+    state.taskMenuId = null;
+    state.taskMenuDel = null;
+    if (ov) ov.hidden = true;
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+  }
+
+  /* ================= 시공담당자정보 패널 (관리자 전용) =================
+     공정수정은 공정명·일정만 다루고, 업체명·성함·연락처·작업지시서(파일·메모)는
+     공정 행의 `시공담당자정보` 버튼으로 연 이 패널에서 한 번에 관리한다.
+     저장은 save-tasks 로 나머지 공정 필드(사진·메모·담당·완료 여부)를 그대로 살려 보낸다. */
+  function partnerContext(){
+    var site = currentSite();
+    if (!site || !state.partnerTask) return null;
+    var tasks = loadTasks(site.id);
+    var idx = findTask(tasks, state.partnerTask);
+    if (idx < 0) return null;
+    return { site: site, tasks: tasks, idx: idx, task: tasks[idx] };
+  }
+
+  function partnerBodyHTML(t){
+    return '<form data-form="partner" data-id="' + esc(t.id) + '" novalidate>'
+      + '<label class="field"><span>업체명</span>'
+      +   '<input name="workerName" list="workerNameList" value="' + esc(t.workerName || '') + '" placeholder="예: ○○목공" autocomplete="off"></label>'
+      + vendorQuickHTML()
+      + '<div class="two">'
+      +   '<label class="field"><span>성함 <em>선택</em></span>'
+      +     '<input name="workerTitle" list="workerTitleList" value="' + esc(t.workerTitle || '') + '" placeholder="예: 김반장" autocomplete="off"></label>'
+      +   '<label class="field"><span>연락처 <em>선택</em></span>'
+      +     '<input name="workerPhone" list="workerPhoneList" type="tel" inputmode="tel" value="' + esc(t.workerPhone || '') + '" placeholder="010-0000-0000" autocomplete="off"></label>'
+      + '</div>'
+      + workerPickHTML(currentSite() ? currentSite().id : '', t.name)
+      + workerQuickHTML()
+      + editorWorkOrdersHTML(t)
+      + '<p class="err" hidden></p>'
+      + '<div class="sheet-actions">'
+      +   '<button type="submit" class="btn primary">저장</button>'
+      +   '<button type="button" class="btn ghost" data-act="close-partner">닫기</button>'
+      + '</div>'
+      + '</form>';
+  }
+
+  function renderPartnerBody(){
+    var info = partnerContext();
+    var body = document.getElementById('partnerBody');
+    if (!body) return;
+    if (!info){ body.innerHTML = ''; return; }
+    body.innerHTML = partnerBodyHTML(info.task);
+    /* v38.11 — 같은 패널에 `자주 쓰는 담당` 줄이 두 번 생기지 않게 한 번만 남긴다. */
+    var qrows = body.querySelectorAll('.wk-quick-worker');
+    for (var qi = 1; qi < qrows.length; qi++) qrows[qi].parentNode.removeChild(qrows[qi]);
+    var nameEl = document.getElementById('partnerTaskName');
+    if (nameEl) nameEl.textContent = info.task.name || '';
+  }
+
+  function openPartner(taskId){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+    var site = currentSite();
+    if (!site || !taskId) return;
+    if (findTask(loadTasks(site.id), taskId) < 0) return;
+    var ov = document.getElementById('partnerOverlay');
+    if (!ov) return;
+
+    /* 한 번에 하나만 열린다 — 공정 편집기를 열고 있었다면 닫는다. */
+    var memoPending = woMemoPending;
+    if (memoPending && memoPending.el && document.body.contains(memoPending.el)){
+      saveWorkOrderMemo(memoPending.taskId, memoPending.el.value, memoPending.el);
+    }
+    cancelMemoSave();
+    state.editingTask = null;
+    state.confirmDeleteTask = null;
+    state.photoTask = null;
+    var photoOv = document.getElementById('photoOverlay');
+    if (photoOv) photoOv.hidden = true;
+    state.partnerTask = taskId;
+    renderPartnerBody();
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+    var first = ov.querySelector('input[name="workerName"]');
+    if (first) setTimeout(function(){ try { first.focus(); } catch(e){} }, 60);
+    renderView();
+  }
+
+  function closePartner(){
+    var ov = document.getElementById('partnerOverlay');
+    /* 아직 저장 안 된 작업지시서 메모는 닫을 때 바로 저장한다. */
+    if (woMemoPending && woMemoPending.el && document.body.contains(woMemoPending.el)){
+      saveWorkOrderMemo(woMemoPending.taskId, woMemoPending.el.value, woMemoPending.el);
+    }
+    cancelMemoSave();
+    state.partnerTask = null;
+    if (ov) ov.hidden = true;
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+    if (!flushPendingRefresh()) renderView();   /* 보류분을 반영했으면 다시 그리지 않는다 */
+  }
+
+  /* render() 가 불릴 때 패널이 사라진 공정을 가리키고 있으면 닫는다.
+     열려 있는 동안에는 입력 중인 글자를 지키기 위해 본문을 다시 그리지 않는다. */
+  function syncPartnerPanel(){
+    var ov = document.getElementById('partnerOverlay');
+    if (!ov || ov.hidden) return;
+    if (!partnerContext()){
+      state.partnerTask = null;
+      ov.hidden = true;
+      if (isModalClosed()) document.body.classList.remove('modal-open');
+    }
+  }
+
+  /* ================= 마감사진 패널 (관리자 전용) =================
+     공정수정은 공정명·일정만 다루고, 마감사진 첨부·삭제는 공정 행의 `마감사진` 버튼으로 연
+     이 패널에서 한다. 저장은 save-tasks 로 나머지 필드(일정·메모·시공담당자·작업지시서)를 살려 보낸다. */
+  function photoPanelContext(){
+    var site = currentSite();
+    if (!site || !state.photoTask) return null;
+    var tasks = loadTasks(site.id);
+    var idx = findTask(tasks, state.photoTask);
+    if (idx < 0) return null;
+    return { site: site, tasks: tasks, idx: idx, task: tasks[idx] };
+  }
+
+  function photoPanelHTML(t){
+    var photos = Array.isArray(t.photos) ? t.photos : [];
+    var cells = photos.map(function(pid, i){
+      return '<span class="photo">'
+        + '<img src="' + photoUrl(pid) + '" alt="마감사진 ' + (i + 1) + '" loading="lazy" decoding="async">'
+        + '<button type="button" class="photo-del" data-act="photo-remove" data-id="' + esc(t.id) + '" data-photo="' + esc(pid) + '" aria-label="마감사진 ' + (i + 1) + ' 삭제">×</button>'
+        + '</span>';
+    }).join('');
+    if (photos.length < 20){
+      cells += '<button type="button" class="photo add" data-act="photo-add" data-id="' + esc(t.id) + '">+ 마감사진<br>첨부</button>';
+    }
+    /* v38.12 — 실패·저장 대기를 숨기지 않고 이 자리에서 다시 시도할 수 있게 둔다. */
+    var notes = '';
+    var pending = pendingFor((currentSite() || {}).id, t.id);
+    if (pending){
+      notes += '<div class="photo-note"><b>사진 ' + pending.photoIds.length + '장 저장 대기</b>'
+        + '<span>올라갔지만 공정에 붙이지 못했어요. 연결되면 자동으로 붙고, 지금 눌러도 돼요.</span>'
+        + '<button type="button" class="btn sm" data-act="photo-link-retry" data-id="' + esc(t.id) + '">다시 붙이기</button></div>';
+    }
+    var retry = (state.photoRetry && state.photoRetry.taskId === t.id) ? state.photoRetry : null;
+    if (retry && retry.files && retry.files.length){
+      notes += '<div class="photo-note err"><b>사진 ' + retry.files.length + '장이 올라가지 않았어요</b>'
+        + '<span>기기에 고른 사진이 그대로 남아 있어요. 다시 시도하면 이어서 올립니다.</span>'
+        + '<button type="button" class="btn sm" data-act="photo-upload-retry" data-id="' + esc(t.id) + '">다시 시도</button></div>';
+    }
+    return '<div class="photos-label">마감사진 <em>' + photos.length + '/20</em></div>'
+      + '<div class="photos">' + cells + '</div>'
+      + notes
+      + (photos.length ? '' : '<p class="wos-empty">아직 첨부된 마감사진이 없어요. 공정이 끝난 곳의 사진을 올려 두면 고객·시공자가 바로 확인할 수 있어요.</p>')
+      + '<div class="sheet-actions">'
+      +   '<button type="button" class="btn ghost" data-act="close-photos">닫기</button>'
+      + '</div>';
+  }
+
+  function renderPhotoBody(){
+    var info = photoPanelContext();
+    var body = document.getElementById('photoBody');
+    if (!body) return;
+    if (!info){ body.innerHTML = ''; return; }
+    body.innerHTML = photoPanelHTML(info.task);
+    var nameEl = document.getElementById('photoTaskName');
+    if (nameEl) nameEl.textContent = info.task.name || '';
+  }
+
+  function openPhotos(taskId){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+    var site = currentSite();
+    if (!site || !taskId) return;
+    if (findTask(loadTasks(site.id), taskId) < 0) return;
+    var ov = document.getElementById('photoOverlay');
+    if (!ov) return;
+    /* 한 번에 하나만 열린다 — 공정수정 편집기와 시공담당자정보 패널은 닫는다. */
+    state.editingTask = null;
+    state.confirmDeleteTask = null;
+    state.partnerTask = null;
+    var pov = document.getElementById('partnerOverlay');
+    if (pov) pov.hidden = true;
+    state.photoTask = taskId;
+    renderPhotoBody();
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+    renderView();
+  }
+
+  function closePhotos(){
+    var ov = document.getElementById('photoOverlay');
+    state.photoTask = null;
+    if (ov) ov.hidden = true;
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+    if (!flushPendingRefresh()) renderView();   /* 보류분을 반영했으면 다시 그리지 않는다 */
+  }
+
+  /* render() 가 불릴 때 패널이 사라진 공정을 가리키고 있으면 닫는다. */
+  function syncPhotoPanel(){
+    var ov = document.getElementById('photoOverlay');
+    if (!ov || ov.hidden) return;
+    if (!photoPanelContext()){
+      state.photoTask = null;
+      ov.hidden = true;
+      if (isModalClosed()) document.body.classList.remove('modal-open');
+    }
+  }
+
+  async function savePartnerForm(form){    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var taskId = form.getAttribute('data-id');
+    var tasks = loadTasks(site.id).slice();
+    var idx = findTask(tasks, taskId);
+    if (idx < 0) return;
+    var cur = tasks[idx];
+    var memoEl = form.querySelector('[data-act="wo-memo"]');
+    var workerName = form.elements.workerName ? form.elements.workerName.value.trim().slice(0, 40) : String(cur.workerName || '');
+    var workerTitle = form.elements.workerTitle ? form.elements.workerTitle.value.trim().slice(0, 20) : String(cur.workerTitle || '');
+    var workerPhone = form.elements.workerPhone ? form.elements.workerPhone.value.replace(/[^0-9+\-() ]/g, '').trim().slice(0, 30) : String(cur.workerPhone || '');
+    var woMemo = memoEl ? String(memoEl.value || '').slice(0, 1500) : String(cur.workOrderMemo || '');
+
+    cancelMemoSave();
+    var next = tasks.slice();
+    next[idx] = Object.assign({}, cur, {
+      workerName: workerName, workerTitle: workerTitle, workerPhone: workerPhone,
+      workOrderMemo: woMemo
+    });
+
+    var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: next }, null);
+    if (!body) return;
+    /* 저장한 업체명은 '자주 쓰는 업체'에 자동으로 쌓인다. */
+    if (workerName) rememberVendor(workerName);
+    closePartner();
+    toast('시공담당자정보를 저장했어요');
+  }
+
+  async function openFileDoc(kind, id, meta){
+    var headers = state.token ? { 'Authorization': 'Bearer ' + state.token } : {};
+    try {
+      toast(((meta && meta.name) || '파일') + ' 불러오는 중…', null, 8000);
+      var res = await fetch('/api/photo?kind=' + encodeURIComponent(kind) + '&id=' + encodeURIComponent(id), { headers: headers, cache: 'no-store' });
+      if (!res.ok) throw apiError(res.status === 401 ? '로그인이 만료됐어요. 다시 로그인해 주세요.' : '파일을 열지 못했어요');
+      showDocModal(Object.assign({ name: '파일' }, meta || {}), await res.blob());
+    } catch(err){
+      toast(err.message || '파일을 열지 못했어요');
+    }
+  }
+
+  /* ================= lightbox · 이미지별 태그 ================= */
+  function openLightbox(taskId, index){
+    var site = currentSite();
+    if (!site) return;
+    var list = loadTasks(site.id);
+    var idx = findTask(list, taskId);
+    if (idx < 0) return;
+    var photos = (Array.isArray(list[idx].photos) ? list[idx].photos : []).slice();
+    if (!photos.length) return;
+    var at = Number(index) || 0;
+    state.lightbox = { siteId: site.id, taskId: taskId, kind: 'photo', ids: photos, index: Math.max(0, Math.min(at, photos.length - 1)) };
+    showLightbox();
+  }
+
+  function openWorkOrderViewer(taskId, fileId){
+    var site = currentSite();
+    if (!site) return;
+    var list = loadTasks(site.id);
+    var idx = findTask(list, taskId);
+    if (idx < 0) return;
+    var wos = Array.isArray(list[idx].workOrders) ? list[idx].workOrders : [];
+    var wo = null;
+    for (var i = 0; i < wos.length; i++) if (wos[i].id === fileId) wo = wos[i];
+    if (!wo) return;
+    if (wo.type === 'application/pdf'){ openFileDoc('workorder', wo.id, wo); return; }
+    var ids = [];
+    for (var k = 0; k < wos.length; k++) if (wos[k].type !== 'application/pdf') ids.push(wos[k].id);
+    if (!ids.length) ids = [wo.id];
+    var at = ids.indexOf(fileId);
+    state.lightbox = { siteId: site.id, taskId: taskId, kind: 'workorder', ids: ids, index: at < 0 ? 0 : at };
+    showLightbox();
+  }
+
+  function lbContext(){
+    var lb = state.lightbox;
+    if (!lb) return null;
+    var site = siteById(lb.siteId) || currentSite();
+    var tasks = site ? loadTasks(site.id) : [];
+    var idx = findTask(tasks, lb.taskId);
+    var task = idx >= 0 ? tasks[idx] : null;
+    var fileId = lb.ids[lb.index] || '';
+    var wo = null;
+    if (task && lb.kind === 'workorder'){
+      var wos = Array.isArray(task.workOrders) ? task.workOrders : [];
+      for (var i = 0; i < wos.length; i++) if (wos[i].id === fileId) wo = wos[i];
+    }
+    return { lb: lb, task: task, fileId: fileId, wo: wo };
+  }
+
+  function showLightbox(){
+    var ctx = lbContext();
+    if (!ctx) return;
+    var lb = ctx.lb;
+    var el = document.getElementById('lightbox');
+    var img = document.getElementById('lbImg');
+    if (!el || !img) return;
+    var count = document.getElementById('lbCount');
+    var prev = document.getElementById('lbPrev');
+    var next = document.getElementById('lbNext');
+    img.src = fileUrl(lb.kind, ctx.fileId);
+    img.alt = lb.kind === 'workorder'
+      ? (((ctx.wo && ctx.wo.name) || '작업지시서') + ' 미리보기')
+      : (((ctx.task && ctx.task.name) || '현장') + ' 마감사진');
+    if (count) count.textContent = (lb.index + 1) + ' / ' + lb.ids.length;
+    if (prev) prev.hidden = lb.ids.length < 2;
+    if (next) next.hidden = lb.ids.length < 2;
+    var kindEl = document.getElementById('lbKind');
+    if (kindEl) kindEl.textContent = lb.kind === 'workorder' ? '작업지시서' : '마감사진';
+    var titleEl = document.getElementById('lbTitle');
+    if (titleEl){
+      titleEl.textContent = lb.kind === 'workorder'
+        ? ((ctx.wo && ctx.wo.name) || '작업지시서')
+        : ((ctx.task && ctx.task.name) || '');
+    }
+    renderLbTags();
+    var cta = document.getElementById('lbDrawCta');
+    if (cta) cta.hidden = !(!state.draw && canAnnotate() && lightboxDrawable());
+    el.hidden = false;
+    document.body.classList.add('modal-open');
+    img.onload = function(){ layoutLightboxAnnot(); };
+    if (img.complete && img.naturalWidth) setTimeout(layoutLightboxAnnot, 0);
+    layoutLightboxAnnot();
+  }
+
+  function fmtTagTime(iso){
+    var d = new Date(iso || '');
+    if (isNaN(d.getTime())) return '';
+    var now = new Date();
+    var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    if (sameDay) return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    return pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
+  }
+
+  function renderLbTags(){
+    var ctx = lbContext();
+    if (!ctx) return;
+    var list = ctx.task ? tagsOf(ctx.task, ctx.fileId) : [];
+
+    var box = document.getElementById('lbTags');
+    if (box){
+      if (!list.length){
+        box.innerHTML = '<span class="lb-empty">' + (PARTNER_MODE
+          ? '아직 남긴 메모가 없어요.'
+          : (state.canEdit
+            ? '아직 태그가 없어요.'
+            : '아직 남긴 태그가 없어요. 확인한 느낌을 아래 버튼으로 남겨 주세요.')) + '</span>';
+      } else {
+        box.innerHTML = list.map(function(tg){
+          var at = fmtTagTime(tg.at);
+          var statusKey = tagStatusLabel(tg.status) === '접수' && tg.status !== 'received' ? 'received' : (tg.status || 'received');
+          var status = state.canEdit && !PARTNER_MODE
+            ? '<select class="lb-status" data-act="tag-status" data-tag="' + esc(tg.id) + '" aria-label="처리 상태">'
+                + TAG_STATUS.map(function(s){
+                    return '<option value="' + s.key + '"' + (s.key === statusKey ? ' selected' : '') + '>' + s.label + '</option>';
+                  }).join('')
+                + '</select>'
+            : '<span class="lb-state st-' + esc(statusKey) + '">' + esc(tagStatusLabel(statusKey)) + '</span>';
+          return '<span class="lb-tag"><i>' + esc(tg.text) + '</i><em>'
+            + esc(tg.by || '고객') + (at ? ' · ' + esc(at) : '') + '</em>'
+            + status
+            + (state.canEdit
+                ? '<button type="button" class="x" data-act="tag-del" data-tag="' + esc(tg.id) + '" aria-label="태그 삭제">×</button>'
+                : '')
+            + '</span>';
+        }).join('');
+      }
+    }
+
+    var full = list.length >= MAX_TAGS;
+    var presets = document.getElementById('lbPresets');
+    if (presets){
+      presets.innerHTML = (PARTNER_MODE || full) ? '' : TAG_PRESETS.filter(function(p){
+        return !list.some(function(tg){ return tg.text === p; });
+      }).map(function(p){
+        return '<button type="button" data-act="tag-preset" data-text="' + esc(p) + '">+ ' + esc(p) + '</button>';
+      }).join('');
+    }
+    var form = document.getElementById('lbTagForm');
+    if (form) form.hidden = PARTNER_MODE || full;
+  }
+
+  function stepLightbox(dir){
+    var lb = state.lightbox;
+    if (!lb || lb.ids.length < 2) return;
+    lb.index = (lb.index + dir + lb.ids.length) % lb.ids.length;
+    showLightbox();
+  }
+
+  function closeLightbox(){
+    var el = document.getElementById('lightbox');
+    if (!el || el.hidden) return;
+    if (state.draw) closeDraw();
+    el.hidden = true;
+    state.lightbox = null;
+    var annot = document.getElementById('lbAnnot');
+    if (annot){ annot.style.display = 'none'; annot.width = 1; annot.height = 1; }
+    var img = document.getElementById('lbImg');
+    if (img){ img.onload = null; img.removeAttribute('src'); }
+    var input = document.getElementById('lbTagText');
+    if (input) input.value = '';
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+  }
+
+  /* ================= lightbox · 표시(그림·글자) =================
+     원본 사진 파일은 건드리지 않는다. 그림은 정규화(0~1) 좌표의 벡터 획으로,
+     글자는 같은 좌표계의 텍스트로 task.annotations[파일 id] 에 쌓인다.
+     - 고객: 자기 현장 사진에 획·글자를 남길 수 있다(현장 열람 토큰).
+     - 관리자: 남길 수도 있고, 고객이 남긴 표시를 하나씩/한 번에 지울 수도 있다.
+     - 지우개는 픽셀이 아니라 획·글자 단위로 지운다(원본 훼손 없음). */
+  var ANN_COLORS = ['#FF3B30', '#FF9500', '#FFD60A', '#34C759', '#0A84FF', '#AF52DE', '#FFFFFF', '#111111'];
+  var DRAW_WIDTHS = { thin: 0.004, normal: 0.009, thick: 0.018 };
+  /* 사진 위 글자는 현장 메모·치수에 어울리는 크기로 — 펜 굵기와 별도 스케일. */
+  var TEXT_SIZES = { thin: 0.032, normal: 0.045, thick: 0.062 };
+  /* 인테리어 스튜디오 마킹 느낌 — Pretendard(있으면) → 기기 산세리프 순으로 폴백. */
+  var ANN_FONT = '"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif';
+  var ANN_WEIGHT = 600;
+  var ANN_TRACK = -0.02;
+  var ANN_MAX_ITEMS = 60;
+  var ANN_MAX_POINTS = 400;
+
+  function drawEl(id){ return document.getElementById(id); }
+
+  function annotationsOf(task, fileId){
+    var map = (task && task.annotations) || {};
+    var list = map[fileId];
+    return Array.isArray(list) ? list : [];
+  }
+
+  /* 그림·글자를 남길 수 있는 사람: 관리자이거나, 이 현장의 열람 토큰을 가진 고객. */
+  function canAnnotate(){
+    if (PARTNER_MODE) return false;
+    if (state.canEdit) return true;
+    var site = currentSite();
+    if (!site) return false;
+    return !!readSiteTokens()[site.id];
+  }
+
+  function annRound(v, digits){
+    var p = Math.pow(10, digits);
+    return Math.round(v * p) / p;
+  }
+
+  function annNewId(){
+    return 'ann-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function openDraw(mode){
+    var ctx = lbContext();
+    if (!ctx){ return; }
+    if (!canAnnotate()){ toast('표시를 남기려면 그 현장의 공유 링크로 열어 주세요'); return; }
+    if (ctx.lb.kind === 'workorder' && ctx.wo && ctx.wo.type === 'application/pdf'){
+      toast('PDF 작업지시서에는 표시를 남길 수 없어요');
+      return;
+    }
+    var img = drawEl('ldImg');
+    if (!img) return;
+    var d = {
+      siteId: ctx.lb.siteId, taskId: ctx.lb.taskId, kind: ctx.lb.kind, fileId: ctx.fileId,
+      base: annotationsOf(ctx.task, ctx.fileId).slice(),
+      items: [], color: ANN_COLORS[0], width: 'normal',
+      mode: mode === 'text' ? 'text' : 'pen', busy: false, pointer: null, editing: null, vvBound: false
+    };
+    state.draw = d;
+    document.body.classList.add('drawing');
+    var kindEl = drawEl('ldKind');
+    if (kindEl) kindEl.textContent = d.kind === 'workorder' ? '작업지시서' : '마감사진';
+    var titleEl = drawEl('ldTitle');
+    if (titleEl){
+      titleEl.textContent = d.kind === 'workorder'
+        ? ((ctx.wo && ctx.wo.name) || '작업지시서')
+        : ((ctx.task && ctx.task.name) || '');
+    }
+    syncDrawUI();
+    img.onload = function(){ layoutDraw(); };
+    img.onerror = function(){ toast('이미지를 불러오지 못했어요', 'err', 3600); };
+    img.src = fileUrl(d.kind, d.fileId);
+    if (img.complete && img.naturalWidth) setTimeout(layoutDraw, 0);
+  }
+
+  function closeDraw(){
+    cancelText();
+    var el = drawEl('lbDraw');
+    if (el) el.hidden = true;
+    document.body.classList.remove('drawing');
+    state.draw = null;
+    var img = drawEl('ldImg');
+    if (img){ img.onload = null; img.onerror = null; img.removeAttribute('src'); }
+    var cv = drawEl('ldInk');
+    if (cv){ cv.width = 1; cv.height = 1; }
+    syncDrawUI();
+  }
+
+  function inkCanvas(){ return drawEl('ldInk'); }
+
+  function layoutDraw(){
+    var d = state.draw;
+    var img = drawEl('ldImg'), box = drawEl('ldBox'), stage = drawEl('ldStage'), cv = inkCanvas();
+    if (!d || !img || !box || !stage || !cv) return;
+    var nw = img.naturalWidth || 0, nh = img.naturalHeight || 0;
+    if (!nw || !nh) return;
+    var availW = stage.clientWidth - 16;
+    var availH = stage.clientHeight - 16;
+    if (availW <= 0 || availH <= 0){
+      /* 아직 레이아웃 전 — 다음 프레임에 한 번 더 */
+      setTimeout(function(){ if (state.draw === d) layoutDraw(); }, 30);
+      return;
+    }
+    var s = Math.min(availW / nw, availH / nh, 1);
+    var w = Math.max(1, Math.round(nw * s));
+    var h = Math.max(1, Math.round(nh * s));
+    box.style.width = w + 'px';
+    box.style.height = h + 'px';
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    var bw = Math.max(1, Math.round(w * dpr));
+    var bh = Math.max(1, Math.round(h * dpr));
+    if (cv.width !== bw || cv.height !== bh){ cv.width = bw; cv.height = bh; }
+    redrawInk();
+  }
+
+  /* ---------- 그리기(벡터) ---------- */
+
+  function annLineWidth(a, W){ return Math.max(1, (a.w || DRAW_WIDTHS.normal) * W); }
+
+  function paintAnnStroke(g, W, H, a){
+    var pts = a.pts || [];
+    var n = Math.floor(pts.length / 2);
+    if (!n) return;
+    g.save();
+    g.globalCompositeOperation = 'source-over';
+    g.strokeStyle = a.color || '#FF3B30';
+    g.fillStyle = a.color || '#FF3B30';
+    g.lineWidth = annLineWidth(a, W);
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    if (n === 1){
+      g.beginPath();
+      g.arc(pts[0] * W, pts[1] * H, Math.max(0.6, g.lineWidth / 2), 0, Math.PI * 2);
+      g.fill();
+    } else {
+      g.beginPath();
+      g.moveTo(pts[0] * W, pts[1] * H);
+      if (n === 2){
+        g.lineTo(pts[2] * W, pts[3] * H);
+      } else {
+        var mx = (pts[0] + pts[2]) / 2, my = (pts[1] + pts[3]) / 2;
+        g.lineTo(mx * W, my * H);
+        for (var i = 1; i < n - 1; i++){
+          var cx = pts[i * 2], cy = pts[i * 2 + 1];
+          var ex = (pts[i * 2] + pts[i * 2 + 2]) / 2, ey = (pts[i * 2 + 1] + pts[i * 2 + 3]) / 2;
+          g.quadraticCurveTo(cx * W, cy * H, ex * W, ey * H);
+        }
+        g.lineTo(pts[(n - 1) * 2] * W, pts[(n - 1) * 2 + 1] * H);
+      }
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  /* 손가락이 움직이는 동안 새로 그린 부분만 칠한다(긴 획도 빠르게). 손을 떼면 전체를 다시 그려 마무리. */
+  function paintAnnIncrement(g, W, H, a){
+    var pts = a.pts || [];
+    var n = Math.floor(pts.length / 2);
+    if (!n) return;
+    g.save();
+    g.globalCompositeOperation = 'source-over';
+    g.strokeStyle = a.color || '#FF3B30';
+    g.fillStyle = a.color || '#FF3B30';
+    g.lineWidth = annLineWidth(a, W);
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    if (n === 1){
+      g.beginPath();
+      g.arc(pts[0] * W, pts[1] * H, Math.max(0.6, g.lineWidth / 2), 0, Math.PI * 2);
+      g.fill();
+    } else if (n === 2){
+      var m1x = (pts[0] + pts[2]) / 2, m1y = (pts[1] + pts[3]) / 2;
+      g.beginPath();
+      g.moveTo(pts[0] * W, pts[1] * H);
+      g.lineTo(m1x * W, m1y * H);
+      g.stroke();
+    } else {
+      var ax = (pts[(n - 3) * 2] + pts[(n - 2) * 2]) / 2, ay = (pts[(n - 3) * 2 + 1] + pts[(n - 2) * 2 + 1]) / 2;
+      var bx = (pts[(n - 2) * 2] + pts[(n - 1) * 2]) / 2, by = (pts[(n - 2) * 2 + 1] + pts[(n - 1) * 2 + 1]) / 2;
+      g.beginPath();
+      g.moveTo(ax * W, ay * H);
+      g.quadraticCurveTo(pts[(n - 2) * 2] * W, pts[(n - 2) * 2 + 1] * H, bx * W, by * H);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function annFontPx(a, W){ return Math.max(7, (a.fs || TEXT_SIZES.normal) * W); }
+
+  function annFontSpec(fs){ return ANN_WEIGHT + ' ' + fs + 'px ' + ANN_FONT; }
+
+  /* 캔버스 자간 — 지원되는 브라우저에서만 조용히 적용(미지원이면 기본 자간). */
+  function annTrack(g, fs){
+    try { if ('letterSpacing' in g) g.letterSpacing = (fs * ANN_TRACK).toFixed(2) + 'px'; } catch(err){}
+  }
+
+  function wrapAnnText(g, text, maxW){
+    var lines = [];
+    var paras = String(text || '').split(/\n/).slice(0, 4);
+    for (var p = 0; p < paras.length && lines.length < 6; p++){
+      var words = paras[p].split(/\s+/);
+      var cur = '';
+      for (var i = 0; i < words.length && lines.length < 6; i++){
+        var word = words[i];
+        if (!word) continue;
+        var test = cur ? cur + ' ' + word : word;
+        if (g.measureText(test).width <= maxW){
+          cur = test;
+        } else if (!cur && g.measureText(word).width > maxW){
+          var chunk = '';
+          for (var c = 0; c < word.length; c++){
+            if (chunk && g.measureText(chunk + word[c]).width > maxW){ lines.push(chunk); chunk = word[c]; }
+            else chunk += word[c];
+          }
+          cur = chunk;
+        } else {
+          lines.push(cur);
+          cur = word;
+        }
+      }
+      if (cur) lines.push(cur);
+    }
+    return lines.slice(0, 6);
+  }
+
+  function annTextBox(g, W, H, a){
+    var fs = annFontPx(a, W);
+    g.save();
+    g.font = annFontSpec(fs);
+    annTrack(g, fs);
+    g.textBaseline = 'top';
+    g.textAlign = 'left';
+    var lines = wrapAnnText(g, a.text, W * 0.92);
+    var lh = fs * 1.24;
+    var bw = 0;
+    for (var i = 0; i < lines.length; i++) bw = Math.max(bw, g.measureText(lines[i]).width);
+    g.restore();
+    var x = Math.max(W * 0.015, Math.min((a.x || 0) * W, W - bw - W * 0.015));
+    var y = Math.max(H * 0.01, Math.min((a.y || 0) * H, H - lines.length * lh - H * 0.01));
+    return { fs: fs, lines: lines, lh: lh, w: bw, x: x, y: y };
+  }
+
+  function isLightColor(hex){
+    var m = /^#([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return false;
+    var n = parseInt(m[1], 16);
+    var r = (n >> 16) & 255, g2 = (n >> 8) & 255, b = n & 255;
+    return (0.299 * r + 0.587 * g2 + 0.114 * b) > 150;
+  }
+
+  /* 글자 — 두꺼운 검정 테두리 대신 부드러운 다층 그림자와 0.8px 안쪽 윤곽만.
+     흰·노랑 글자는 검은 그림자, 검정 글자는 흰 그림자로 어떤 사진 위에서도 읽힌다. */
+  function annTextShadow(color){
+    var c = String(color || '').toUpperCase();
+    if (c === '#111111' || c === '#000000') return '255,255,255';
+    return '0,0,0';
+  }
+
+  function paintAnnText(g, W, H, a){
+    var box = annTextBox(g, W, H, a);
+    if (!box.lines.length) return;
+    var light = isLightColor(a.color);
+    var halo = annTextShadow(a.color);
+    var i, ly;
+    g.save();
+    g.font = annFontSpec(box.fs);
+    annTrack(g, box.fs);
+    g.textBaseline = 'top';
+    g.textAlign = 'left';
+    g.lineJoin = 'round';
+    g.fillStyle = a.color || '#FF3B30';
+    /* 1) 넓고 옅은 그림자 */
+    g.shadowColor = 'rgba(' + halo + ',.32)';
+    g.shadowBlur = box.fs * 0.5;
+    g.shadowOffsetY = box.fs * 0.05;
+    for (i = 0; i < box.lines.length; i++) g.fillText(box.lines[i], box.x, box.y + i * box.lh);
+    /* 2) 가깝고 진한 그림자 */
+    g.shadowColor = 'rgba(' + halo + ',.45)';
+    g.shadowBlur = box.fs * 0.16;
+    g.shadowOffsetY = box.fs * 0.02;
+    for (i = 0; i < box.lines.length; i++) g.fillText(box.lines[i], box.x, box.y + i * box.lh);
+    /* 3) 선명한 글자 본체 */
+    g.shadowColor = 'transparent';
+    g.shadowBlur = 0;
+    g.shadowOffsetY = 0;
+    for (i = 0; i < box.lines.length; i++) g.fillText(box.lines[i], box.x, box.y + i * box.lh);
+    /* 4) 0.8px 남짓의 절제된 윤곽 — 밝은 글자에만 */
+    if (light){
+      g.lineWidth = Math.max(0.8, box.fs * 0.013);
+      g.strokeStyle = 'rgba(0,0,0,.20)';
+      for (i = 0; i < box.lines.length; i++){
+        ly = box.y + i * box.lh;
+        g.strokeText(box.lines[i], box.x, ly);
+      }
+    }
+    g.restore();
+  }
+
+  function paintAnn(g, W, H, a){
+    if (!a) return;
+    if (a.type === 'text') paintAnnText(g, W, H, a);
+    else paintAnnStroke(g, W, H, a);
+  }
+
+  function paintAnnList(g, W, H, list){
+    for (var i = 0; i < list.length; i++) paintAnn(g, W, H, list[i]);
+  }
+
+  function redrawInk(){
+    var d = state.draw, cv = inkCanvas();
+    if (!d || !cv) return;
+    var g = cv.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, cv.width, cv.height);
+    var dr = (d.drag && d.drag.ann) ? d.drag : null;
+    /* 끌고 있는 글자: 판·가이드선 → 글자 → 테두리 순서로 그려 "들린 채 옮기는 중"으로 보이게. */
+    if (dr) paintDragLift(g, cv.width, cv.height, dr);
+    paintAnnList(g, cv.width, cv.height, d.base);
+    paintAnnList(g, cv.width, cv.height, d.items);
+    if (dr) paintDragFrame(g, cv.width, cv.height, dr);
+  }
+
+  /* ---------- 입력 ---------- */
+
+  function pointerId(e){ return (e && e.pointerId != null) ? e.pointerId : 1; }
+
+  function drawPoint(e, cv){
+    var r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    return {
+      x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
+      y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))
+    };
+  }
+
+  function distToSeg(px, py, ax, ay, bx, by){
+    var dx = bx - ax, dy = by - ay;
+    var len = dx * dx + dy * dy;
+    var t = len ? ((px - ax) * dx + (py - ay) * dy) / len : 0;
+    t = Math.max(0, Math.min(1, t));
+    var qx = ax + t * dx, qy = ay + t * dy;
+    return Math.sqrt((px - qx) * (px - qx) + (py - qy) * (py - qy));
+  }

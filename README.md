@@ -3,7 +3,7 @@
 단지별 인테리어 공정표를 **관리자은 실시간으로 수정**하고, **고객·협력업체는 링크로 보기만** 하는 웹앱입니다.
 피클 앱 없이 `https://hhauz-schedule.vercel.app` 주소로 열립니다.
 
-- 프런트: `public/index.html` (단일 HTML · 사진 글자용 Pretendard만 CDN, 없으면 기기 폰트로 폴백) · `public/admin.html`·`public/partner.html` 은 같은 코드에서 파생
+- 프런트: `public/index.html` + `public/css/app.css` + `public/js/app-*.js` (v38.26 부터 파일 분리 · 사진 글자용 Pretendard만 CDN, 없으면 기기 폰트로 폴백) · `public/admin.html`·`public/partner.html` 은 같은 코드에서 파생
 - API: `api/schedule.js`, `api/photo.js` (Vercel Serverless Functions + Vercel Blob)
 - 저장소: Vercel Blob
   - `schedule/state.json` — 현장·공정·정산·계약서·작업지시서 목록과 이미지별 태그·표시(그림·글자) JSON (파일은 id만 들어가 가볍게 유지)
@@ -11,6 +11,28 @@
   - `docs/{id}` — 계약서 파일 바이너리 (PDF/JPEG/PNG/WebP, 4MB 이하) · 관리자 전용
   - `workorders/{id}` — 작업지시서 파일 바이너리 (PDF/JPEG/PNG/WebP, 4MB 이하) · 고객도 열람
 - 옛 Netlify 배포본(`netlify/`, `hhauz-schedule.netlify.app`)은 무료 크레딧 소진으로 멈춰 있고, 최신 본선은 Vercel입니다.
+
+## 화면 파일 구조 (v38.26)
+
+한 파일 1.4MB(`index.html`)를 화면·스타일·코드로 나눴습니다. 세 화면이 같은 자산을 함께 받습니다.
+
+| 파일 | 들어 있는 것 |
+|---|---|
+| `public/index.html` | 화면 뼈대(마크업) · `<link rel="stylesheet" href="/css/app.css">` · `defer` 스크립트 6줄. **앱 코드는 없습니다.** |
+| `public/css/app.css` | 모든 화면 스타일 |
+| `public/js/app-core.js` | 설정·상태·유틸·API 호출·자료(마감재/제안) |
+| `public/js/app-render.js` | 화면 그리기(render · 창 · 설정 · 추가공사 · AS · 히어로) |
+| `public/js/app-photos.js` | 사진 · 작업지시서 · 라이트박스 · 그림판 |
+| `public/js/app-settle.js` | 입금 · 계약서 |
+| `public/js/app-actions.js` | 변경(mutations) · 정렬 · 현장 창 · 로그인 · 내보내기 |
+| `public/js/app-events.js` | 이벤트 · 전체일정 · 정산 화면 · 자재 화면 · 관리자 · 시작(init) |
+
+- 실행 순서는 위 표의 core → render → photos → settle → actions → events 이고, `index.html` 의 `<script defer>` 줄 순서가 곧 실행 순서입니다. **순서를 바꾸지 마세요.**
+- 스크립트는 더 이상 IIFE로 감싸지 않습니다. 각 파일이 `'use strict'`로 시작하고, top-level `var`·`function`은 원래처럼 서로 보입니다.
+  (분리 전 검사: top-level 문장의 forward 참조 0건 · window 전역 이름 중복 0건)
+- 관리자/시공자 화면 구분은 **경로**로 합니다(`/admin` → 로그인 창, `/partner` → 시공자 화면). 그래서 세 HTML이 같은 js를 씁니다.
+- `public/admin.html`·`public/partner.html` 은 `python3 scripts/make-admin.py` 로 `index.html` 에서 다시 만듭니다(제목·OG 메타만 다름). **직접 고치지 마세요.**
+- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판을 올립니다(지금 `hhauz-schedule-v38.26`).
 
 ## 화면 모드
 
