@@ -3206,8 +3206,11 @@
     var html = '<div class="chg-meta"><span>등록 ' + fmtFull(c.date) + '</span>'
       + '<span>' + (c.vatIncluded !== false ? '부가세 포함' : '부가세 별도') + '</span>';
     if (c.approved) html += '<span>' + esc(c.approvedBy || '고객') + ' 서명 · ' + esc(fmtStamp(c.approvedAt)) + '</span>';
-    /* v38.27 — 합의된 추가공사 금액이 통장에 들어왔는지도 한 줄로 남긴다(미수금 계산에 쓰인다). */
-    if (c.approved) html += '<span class="chg-paid">' + (c.paid ? '입금 확인 · ' + esc(fmtStamp(c.paidAt)) : '입금 확인 전') + '</span>';
+    /* v38.27 — 합의된 추가공사 금액이 통장에 들어왔는지도 한 줄로 남긴다(미수금 계산에 쓰인다).
+       v38.28 — 관리자 화면에만. 고객·시공자 화면에는 돈이 들어왔는지를 보여 주지 않는다(서버도 paid 를 보내지 않는다). */
+    if (c.approved && state.canEdit && !PARTNER_MODE && !CLIENT_MODE){
+      html += '<span class="chg-paid">' + (c.paid ? '입금 확인 · ' + esc(fmtStamp(c.paidAt)) : '입금 확인 전') + '</span>';
+    }
     html += '</div>';
     return html;
   }
