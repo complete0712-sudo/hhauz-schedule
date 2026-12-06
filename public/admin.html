@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin>
 <input type="file" id="contactCertInput" accept="image/*,application/pdf" hidden>
-<link rel="stylesheet" href="/css/app.css?v=39.22">
+<link rel="stylesheet" href="/css/app.css?v=39.23">
 </head>
 <body>
 <div id="hhauzSplash" aria-label="HHAUZ 시작 화면">
@@ -192,7 +192,7 @@
         </div>
       </div>
       <div class="sg-sec" data-step="4">
-        <div class="sg-step"><b>4</b> 출입 비번 · 담당자 <em>선택 (고객·시공자 공유)</em></div>
+        <div class="sg-step"><b>4</b> 출입 비번 · 담당자</div>
         <div class="two">
           <label class="field"><span>공동현관 비번</span>
             <input name="lobbyPin" placeholder="예: #1234*" autocomplete="off" inputmode="text">
@@ -213,24 +213,22 @@
           </label>
         </div>
       </div>
-      <div class="field linksfield" id="linkMgrRow" hidden>
-        <span>공유 링크 <em>유출됐을 때 재발급</em></span>
-        <div class="set-row">
+      <details class="field linksfield site-links-fold" id="linkMgrRow" hidden>
+        <summary>공유 링크 재발급 <em>유출됐을 때만</em></summary>
+        <div class="set-row" style="margin-top:6px">
           <button type="button" class="btn sm" data-act="rotate-partner" data-id="">시공자 링크 재발급</button>
           <button type="button" class="btn sm" data-act="rotate-client" data-id="">고객 링크 재발급</button>
         </div>
-        <p class="hint">재발급하면 지금까지 보낸 옛 링크는 바로 열리지 않습니다. 새 링크를 다시 보내 주세요.</p>
-      </div>
+      </details>
       <p class="err" id="siteErr" hidden></p>
+      <div class="sheet-info" id="siteInfoRow" hidden>
+        <button type="button" class="btn btn-copy-site" data-act="copy-site-info">📋 내용 복사하기</button>
+      </div>
       <div class="sheet-actions">
         <button type="button" class="btn ghost" id="sitePrevBtn" data-act="site-wiz-prev" hidden>← 이전</button>
         <button type="button" class="btn ghost" id="siteCancelBtn" data-act="close-modal">취소</button>
         <button type="button" class="btn primary" id="siteNextBtn" data-act="site-wiz-next" hidden>다음 →</button>
         <button type="button" class="btn primary" id="siteSubmit" data-act="submit-site">현장 만들기</button>
-      </div>
-      <!-- v38.2 — 공정표에서 현장 카드를 걷어낸 대신, 공통정보 복사·현장 삭제는 `현장정보`(수정) 창 안에 둔다. -->
-      <div class="sheet-info" id="siteInfoRow" hidden>
-        <button type="button" class="btn sm" data-act="copy-site-info">주소·비번 한 번에 복사</button>
       </div>
       <div class="sheet-del" id="siteDelRow" hidden>
         <button type="button" class="linkbtn danger" data-act="ask-del-site">이 현장 삭제</button>
@@ -812,13 +810,13 @@
 <noscript><p style="padding:24px">이 화면은 자바스크립트가 필요해요.</p></noscript>
 
 
-<script src="/js/app-core.js?v=39.22" defer></script>
-<script src="/js/app-finish.js?v=39.22" defer></script>
-<script src="/js/app-render.js?v=39.22" defer></script>
-<script src="/js/app-photos.js?v=39.22" defer></script>
-<script src="/js/app-settle.js?v=39.22" defer></script>
-<script src="/js/app-actions.js?v=39.22" defer></script>
-<script src="/js/app-events.js?v=39.22" defer></script>
+<script src="/js/app-core.js?v=39.23" defer></script>
+<script src="/js/app-finish.js?v=39.23" defer></script>
+<script src="/js/app-render.js?v=39.23" defer></script>
+<script src="/js/app-photos.js?v=39.23" defer></script>
+<script src="/js/app-settle.js?v=39.23" defer></script>
+<script src="/js/app-actions.js?v=39.23" defer></script>
+<script src="/js/app-events.js?v=39.23" defer></script>
 <script>
 /* 사진 파일을 불러오지 못했을 때(저장소 정리·이전 등) 화면이 깨지지 않게 조용한 자리표시로 바꾼다. */
 (function(){

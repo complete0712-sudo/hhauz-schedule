@@ -5030,6 +5030,9 @@
   .as-notify-yn{display:flex;gap:8px}
   .as-notify-yn .btn{flex:1;justify-content:center}
   body:not(.home-view){overscroll-behavior-y:contain}
+  .site-links-fold summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--ink-2);list-style:none;padding:4px 0}
+  .site-links-fold summary em{font-style:normal;font-weight:400;color:var(--ink-3);margin-left:4px;font-size:11px}
+  .btn-copy-site{width:100%;justify-content:center;background:#1C1B18;color:#fff;border-color:#1C1B18;font-weight:700;font-size:13px;padding:10px 14px;border-radius:10px}
 
 
 
