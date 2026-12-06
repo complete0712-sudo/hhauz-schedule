@@ -4642,7 +4642,8 @@
       +   '<span style="font-weight:800;color:#7A6A58;flex:0 0 auto">담당자</span>'
       +   '<b style="font-weight:750;color:#1C1B18">' + esc(workerInfoTxt) + '</b>'
       + '</div>'
-      + (a.symptom ? '<p class="as-sym">' + esc(a.symptom) + '</p>' : '')
+      + (a.location ? '<div class="as-detail-worker" style="margin:4px 0;padding:6px 10px;border-radius:8px;background:#F7F3EC;font-size:12px;color:#4B3E31;display:flex;gap:6px;align-items:flex-start"><span style="font-weight:800;color:#7A6A58;flex:0 0 auto">위치</span><b style="font-weight:750;color:#1C1B18">' + esc(a.location) + '</b></div>' : '')
+      + (a.symptom ? '<div class="as-detail-worker" style="margin:4px 0;padding:7px 10px;border-radius:8px;background:#F7F3EC;font-size:12.5px;color:#1C1B18;display:flex;gap:6px;align-items:flex-start"><span style="font-weight:800;color:#7A6A58;flex:0 0 auto">세부내용</span><span style="white-space:pre-wrap;line-height:1.45">' + esc(a.symptom) + '</span></div>' : '')
       + asNoteHTML(a)
       + asPhotosHTML(a.photos, '접수 사진')
       + cardSmsHtml
@@ -4665,14 +4666,17 @@
       ? '<span class="as-row-thumb"><img src="' + photoUrl(photos[0]) + '" alt="" loading="lazy">' + (photos.length > 1 ? '<em>+' + (photos.length - 1) + '</em>' : '') + '</span>'
       : '';
     var dateShort = a.createdAt ? fmtShort(String(a.createdAt).slice(0, 10)) : '';
-    var smsBtn = a.status !== 'done'
+    var smsBtn = (a.status !== 'done'
       ? '<button type="button" class="as-row-ico" data-act="as-kakao-share" data-id="' + esc(a.id) + '" aria-label="카톡 공유" title="카톡 공유">'
-        +   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.84 5.31 4.62 6.74-.2.74-.73 2.68-.84 3.1-.13.52.19.51.4.37.17-.11 2.63-1.78 3.69-2.5.69.1 1.4.15 2.13.15 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>'
+        +   '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.84 5.31 4.62 6.74-.2.74-.73 2.68-.84 3.1-.13.52.19.51.4.37.17-.11 2.63-1.78 3.69-2.5.69.1 1.4.15 2.13.15 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>'
         + '</button>'
         + '<button type="button" class="as-row-ico" data-act="as-row-sms" data-id="' + esc(a.id) + '" aria-label="문자 보내기" title="문자 보내기">'
-        +   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>'
+        +   '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>'
         + '</button>'
-      : '';
+      : '')
+      + '<button type="button" class="as-row-ico danger" data-act="as-del-ask" data-id="' + esc(a.id) + '" aria-label="삭제" title="삭제">'
+      +   '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>'
+      + '</button>';
     return '<div class="asitem compact' + (a.status === 'done' ? ' done' : '') + (a.hold ? ' is-hold' : '') + '">'
       + '<div class="as-row-wrap">'
       +   '<button type="button" class="as-row-btn" data-act="as-toggle" data-id="' + esc(a.id) + '">'
