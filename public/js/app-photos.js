@@ -744,8 +744,6 @@
       + '<div class="hm-hero-shade" aria-hidden="true"></div>'
       + '<div class="hm-hero-t">'
       +   '<span class="hm-hero-k">HHAUZ INTERIOR</span>'
-      +   '<h1>오늘도 좋은<br>프로젝트 진행하세요</h1>'
-      +   '<p>현장 상황을 한눈에 확인하세요</p>'
       + '</div>'
       + '</section>';
 
