@@ -384,7 +384,6 @@
       + '</p></div></div>'
       + '<div class="ag-filters">' + filters + '</div>'
       + (state.sites.length ? '<div class="ag-sitechips" role="group" aria-label="현장 선택">' + siteChips + '</div>' : '')
-      + '<div class="ag-brief">' + briefHTML('오늘', '오늘은', today) + briefHTML('내일', '내일은', addDays(today, 1)) + '</div>'
       + '<div class="ag-print-head"><b>' + (oneSite ? esc(oneSite.name) : '전체 현장') + '</b><span>' + esc(title) + ' · 공정 달력</span></div>'
       + '<div class="cal">'
       +   '<div class="cal-head">'
@@ -396,10 +395,6 @@
       +       '<button type="button" data-act="cal-view" data-view="month" class="' + (isWeek ? '' : 'on') + '" aria-pressed="' + (isWeek ? 'false' : 'true') + '">월간</button>'
       +       '<button type="button" data-act="cal-view" data-view="week" class="' + (isWeek ? 'on' : '') + '" aria-pressed="' + (isWeek ? 'true' : 'false') + '">주간</button>'
       +     '</div>'
-      +     '<span class="cal-tools">'
-      +       '<button type="button" class="cal-print" data-act="print" title="달력 인쇄">인쇄</button>'
-      +       '<button type="button" class="cal-pdf" data-act="pdf-save" title="달력을 PDF로 저장">PDF 저장</button>'
-      +     '</span>'
       +   '</div>'
       +   (isWeek ? calWeekHTML(sel) : calMonthHTML(anchor))
       + '</div>'
