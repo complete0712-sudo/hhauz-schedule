@@ -103,8 +103,9 @@
  * v38.39: 로딩창 캐릭터 중앙 착지 후 충분히 보이도록 유지 시간 조정.
  * v38.40: 모바일 폭 기준 통통 바운스 범위 조정 + CSS 캐시 쿼리 + 새로고침 시 스플래시 재표시.
  * v38.41: 로딩창 1.8초로 단축(가운데 안착 직후 바로 열림).
+ * v38.42: 로딩창 부드럽게 3.8초로 조정.
  */
-const CACHE = 'hhauz-schedule-v38.41';
+const CACHE = 'hhauz-schedule-v38.42';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
