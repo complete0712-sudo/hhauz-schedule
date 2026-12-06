@@ -4103,9 +4103,69 @@
   .m4-facts .btn{width:100%;height:44px;font-size:13px}
   .m4-search .msearch-x{position:absolute;right:5px;top:5px;width:28px;height:28px;border:0;border-radius:50%;
     background:#E9EDF1;color:#5B6472;font-size:14px;font-weight:800;line-height:1;display:grid;place-items:center;padding:0}
+
+  /* ---- v38.22 풀스크린 게임형 건축 스튜디오 인트로 / 로그인 ---- */
+  #hhauzSplash{
+    position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:28px 24px env(safe-area-inset-bottom,24px);
+    background:
+      linear-gradient(rgba(181,146,100,.05) 1px,transparent 1px) 0 0/36px 36px,
+      linear-gradient(90deg,rgba(181,146,100,.05) 1px,transparent 1px) 0 0/36px 36px,
+      radial-gradient(circle at 50% 34%,#26231e 0%,#151412 58%,#0b0a09 100%);
+    color:#F7F4EE;transition:opacity .45s ease,transform .45s ease;
+  }
+  #hhauzSplash[hidden]{display:none!important}
+  #hhauzSplash.out{opacity:0;transform:scale(1.025);pointer-events:none}
+  .sp-inner{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .sp-mark{font-size:11px;font-weight:700;letter-spacing:.38em;color:#B59264;text-transform:uppercase;
+    opacity:0;animation:spUp .6s cubic-bezier(.22,1,.36,1) .05s forwards}
+  .sp-logo{margin:12px 0 0;font-size:38px;font-weight:800;letter-spacing:.28em;padding-left:.28em;color:#FAF8F3;
+    opacity:0;animation:spUp .7s cubic-bezier(.22,1,.36,1) .15s forwards}
+  .sp-line{width:160px;height:1px;margin:18px auto 14px;background:linear-gradient(90deg,transparent,#B59264,transparent);
+    transform:scaleX(0);animation:spLine .75s cubic-bezier(.22,1,.36,1) .28s forwards}
+  .sp-sub{font-size:11px;font-weight:600;letter-spacing:.22em;color:rgba(247,244,238,.58);
+    opacity:0;animation:spUp .65s ease .35s forwards}
+  .sp-prog{width:180px;height:2px;margin-top:34px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+  .sp-bar{width:0%;height:100%;background:linear-gradient(90deg,#8C6D46,#DFC092);border-radius:999px;
+    animation:spBar 1.15s cubic-bezier(.4,0,.2,1) forwards}
+  .sp-status{margin-top:10px;font-size:10.5px;font-weight:650;letter-spacing:.18em;color:rgba(247,244,238,.45)}
+  .sp-login{width:100%;margin-top:28px;padding:20px 18px;border-radius:16px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(181,146,100,.26);backdrop-filter:blur(10px);
+    animation:spUp .45s cubic-bezier(.22,1,.36,1) forwards}
+  .sp-login[hidden]{display:none!important}
+  .sp-login-t{font-size:13px;font-weight:750;color:#FAF8F3;margin-bottom:4px}
+  .sp-login-d{font-size:11.5px;color:rgba(247,244,238,.56);margin-bottom:14px}
+  .sp-pin{width:100%;height:46px;border-radius:11px;border:1px solid rgba(255,255,255,.16);
+    background:rgba(0,0,0,.35);color:#FAF8F3;text-align:center;font-size:22px;font-weight:800;letter-spacing:.45em;padding-left:.45em;outline:0}
+  .sp-pin:focus{border-color:#B59264}
+  .sp-btn{width:100%;height:44px;margin-top:12px;border:0;border-radius:11px;
+    background:linear-gradient(135deg,#B59264,#8C6D46);color:#141311;font-size:13.5px;font-weight:850;letter-spacing:.04em}
+  .sp-btn:disabled{opacity:.6}
+  .sp-err{margin:10px 0 0;font-size:12px;font-weight:700;color:#F87171}
+  .sp-err[hidden]{display:none!important}
+  @keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes spLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes spBar{from{width:0%}to{width:100%}}
 </style>
 </head>
 <body>
+<div id="hhauzSplash" hidden aria-label="HHAUZ 시작 화면">
+  <div class="sp-inner">
+    <div class="sp-mark">INTERIOR · ARCHITECTURE</div>
+    <h1 class="sp-logo">HHAUZ</h1>
+    <div class="sp-line"></div>
+    <div class="sp-sub">FIELD CONTROL SYSTEM</div>
+    <div class="sp-prog" id="spProg"><div class="sp-bar"></div></div>
+    <div class="sp-status" id="spStatus">SYSTEM READY</div>
+    <form class="sp-login" id="spLoginForm" hidden novalidate>
+      <div class="sp-login-t">관리자 접속 인증</div>
+      <div class="sp-login-d">4자리 비밀번호를 입력하면 바로 입장합니다</div>
+      <input class="sp-pin" id="spPin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="4자리 비밀번호">
+      <p class="sp-err" id="spErr" hidden></p>
+      <button type="submit" class="sp-btn" id="spSubmit">입장하기</button>
+    </form>
+  </div>
+</div>
 <div class="app">
   <aside class="sidebar">
     <div class="side-brand">
@@ -19001,7 +19061,7 @@
       return;
     }
     var t = unpaidTotals();
-    var dueRows = [], asRows = [], asOpen = 0, asSiteRows = [];
+    var dueRows = [], asAllRows = [], asOpen = 0;
     for (var i = 0; i < state.sites.length; i++){
       var site = state.sites[i];
       var rows = payRows(sitePayments(site));
@@ -19012,28 +19072,21 @@
         dueRows.push({ site: site, label: rows[j].label, amount: amt, date: it.date || '' });
       }
       var list = asOf(site);
-      var cRec = 0, cAsg = 0, cDone = 0;
       for (var k = 0; k < list.length; k++){
         var a = list[k] || {};
-        if (a.status === 'done'){ cDone++; continue; }
-        if (a.status === 'assigned') cAsg++; else cRec++;
-        asOpen++;
-        asRows.push({ site: site, a: a });
+        if (a.status !== 'done') asOpen++;
+        asAllRows.push({ site: site, a: a });
       }
-      asSiteRows.push({ site: site, total: list.length, received: cRec, assigned: cAsg, done: cDone, open: cRec + cAsg });
     }
-    asSiteRows.sort(function(a, b){
-      if ((b.open > 0) !== (a.open > 0)) return b.open - a.open;
-      if (b.open !== a.open) return b.open - a.open;
-      return b.total - a.total;
-    });
     dueRows.sort(function(a, b){
       if (!a.date && !b.date) return b.amount - a.amount;
       if (!a.date) return 1;
       if (!b.date) return -1;
       return a.date < b.date ? -1 : (a.date > b.date ? 1 : b.amount - a.amount);
     });
-    asRows.sort(function(a, b){
+    asAllRows.sort(function(a, b){
+      var adone = a.a.status === 'done' ? 1 : 0, bdone = b.a.status === 'done' ? 1 : 0;
+      if (adone !== bdone) return adone - bdone;
       var ad = String(a.a.createdAt || ''), bd = String(b.a.createdAt || '');
       return ad < bd ? -1 : (ad > bd ? 1 : 0);
     });
@@ -19052,40 +19105,31 @@
         + '</button>';
     }).join('') : '<p class="c-empty">미수금이 없어요 — 모든 현장의 입금이 완료됐습니다.</p>';
 
-    var asHTML = asRows.length ? asRows.map(function(r){
+    var asSiteHTML = asAllRows.length ? asAllRows.map(function(r){
       var a = r.a;
       var st = AS_STATUS_LABEL[a.status] || '접수됨';
-      var sub = [a.process, a.location].filter(Boolean).join(' · ') || '위치 미기재';
-      return '<button type="button" class="crow" data-act="goto-site-sub" data-sub="as" data-id="' + esc(r.site.id) + '">'
-        + '<span class="c-main">'
-        +   '<span class="c-name">' + esc(r.site.name) + '</span>'
-        +   '<span class="c-sub">' + esc(sub) + (a.symptom ? ' · ' + esc(String(a.symptom).slice(0, 40)) : '') + '</span>'
+      var proc = a.process || '공종 미지정';
+      var sym = String(a.symptom || a.location || '내용 없음').replace(/\s+/g, ' ').trim();
+      var badgeCls = a.status === 'done' ? 'ctag' : 'ctag due';
+      var asking = state.confirmDelAs === a.id;
+      return '<div class="crow" style="padding:10px 4px;cursor:default">'
+        + '<span class="c-main" style="min-width:0">'
+        +   '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0">'
+        +     '<span class="c-name" style="white-space:nowrap">' + esc(r.site.name) + '</span>'
+        +     '<span class="c-sub" style="margin:0;white-space:nowrap">· ' + esc(proc) + '</span>'
+        +     '<span class="' + badgeCls + '" style="margin-left:auto;flex-shrink:0">' + esc(st) + '</span>'
+        +   '</div>'
+        +   '<div class="c-sub" style="margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(sym) + '</div>'
         + '</span>'
-        + '<span class="c-right">'
-        +   '<span class="c-k">' + esc(st) + '</span>'
-        +   (a.createdAt ? '<span class="c-k">' + esc(fmtShort(String(a.createdAt).slice(0, 10))) + '</span>' : '')
+        + '<span class="c-right" style="display:flex;align-items:center;gap:4px;flex-shrink:0">'
+        +   (asking
+              ? '<button type="button" class="btn danger sm" data-act="unpaid-as-del-confirm" data-site="' + esc(r.site.id) + '" data-id="' + esc(a.id) + '">확인</button>'
+                + '<button type="button" class="btn ghost sm" data-act="as-del-cancel">취소</button>'
+              : '<button type="button" class="btn ghost sm" data-act="unpaid-as-edit" data-site="' + esc(r.site.id) + '" data-id="' + esc(a.id) + '">수정</button>'
+                + '<button type="button" class="btn ghost sm danger-ink" data-act="as-del-ask" data-id="' + esc(a.id) + '">삭제</button>')
         + '</span>'
-        + '<span class="c-more" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span>'
-        + '</button>';
-    }).join('') : '<p class="c-empty">처리하지 않은 하자 접수가 없어요.</p>';
-
-    var asSiteHTML = asSiteRows.length ? asSiteRows.map(function(r){
-      var parts = [];
-      if (r.received) parts.push('접수 ' + r.received);
-      if (r.assigned) parts.push('전달 ' + r.assigned);
-      if (r.done) parts.push('완료 ' + r.done);
-      var summary = r.total ? parts.join(' · ') : '접수 없음';
-      var badgeCls = r.open ? 'ctag due' : 'ctag';
-      var badgeTxt = r.open ? ('미완료 ' + r.open) : (r.total ? '완료' : '0건');
-      return '<button type="button" class="crow" data-act="goto-site-sub" data-sub="as" data-id="' + esc(r.site.id) + '" style="padding:10px 4px">'
-        + '<span class="c-main" style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0">'
-        +   '<span class="c-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.site.name) + '</span>'
-        +   '<span class="c-sub" style="margin:0;white-space:nowrap;flex-shrink:0">' + esc(summary) + '</span>'
-        + '</span>'
-        + '<span class="c-right" style="flex-shrink:0"><span class="' + badgeCls + '">' + esc(badgeTxt) + '</span></span>'
-        + '<span class="c-more" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span>'
-        + '</button>';
-    }).join('') : '<p class="c-empty">등록된 현장이 없어요.</p>';
+        + '</div>';
+    }).join('') : '<p class="c-empty">접수된 하자 내역이 없어요.</p>';
 
     /* v38.9 — 홈의 `미수금` 타일은 미수금만, `AS` 타일은 AS 만 연다(같은 화면의 두 탭). */
     var focus = state.unpaidFocus === 'as' ? 'as' : 'due';
@@ -19104,12 +19148,8 @@
       + '</section>'
       + (focus === 'as'
         ? '<section class="fincard">'
-          +   '<div class="fin-head"><b>현장별 AS 처리 상태</b><span class="ac-note">한눈에 · 누르면 하자접수</span></div>'
+          +   '<div class="fin-head"><b>현장별 AS 처리 상태</b><span class="ac-note">현장명 · 공종 · 하자내용 · 처리상태</span></div>'
           +   asSiteHTML
-          + '</section>'
-          + '<section class="fincard">'
-          +   '<div class="fin-head"><b>AS 접수 · 미완료</b><span class="ac-note">누르면 하자접수</span></div>'
-          +   asHTML
           + '</section>'
         : '<section class="fincard">'
           +   '<div class="fin-head"><b>미수금</b><span class="ac-note">입금 예정일 순 · 누르면 입금일정</span></div>'
@@ -23382,6 +23422,24 @@
       case 'as-del-ask': state.confirmDelAs = id; render(); break;
       case 'as-del-cancel': state.confirmDelAs = null; render(); break;
       case 'as-del-confirm': deleteAsRequest(id); break;
+      case 'unpaid-as-edit': {
+        var usid = el.getAttribute('data-site') || '';
+        if (usid) selectSite(usid);
+        state.tab = 'schedule';
+        state.subTab = 'as';
+        state.asEdit = id;
+        state.asEditDraft = {};
+        state.asEditPhotos = [];
+        render();
+        window.scrollTo({ top: 0 });
+        break;
+      }
+      case 'unpaid-as-del-confirm': {
+        var dsid = el.getAttribute('data-site') || '';
+        if (dsid) selectSite(dsid);
+        deleteAsRequest(id);
+        break;
+      }
       case 'as-done-add': pickAsDonePhotos(id); break;
       case 'as-done-remove': removeAsDonePhoto(id, el.getAttribute('data-photo')); break;
       case 'close-zip': zipClose(); break;
@@ -23747,6 +23805,85 @@
 
     var overlay = document.getElementById('overlay');
     if (overlay) overlay.addEventListener('click', function(e){ if (e.target === overlay) closeModal(); });
+
+    /* v38.22 풀스크린 게임형 인트로 / 로그인 */
+    (function initSplash(){
+      var sp = document.getElementById('hhauzSplash');
+      if (!sp) return;
+      if (PARTNER_MODE || CLIENT_MODE) return;
+      try { if (sessionStorage.getItem('hhauz:splash-seen') === '1') return; } catch(e){}
+      sp.hidden = false;
+      var spDone = false;
+      var spStart = Date.now();
+      function closeSplash(){
+        if (spDone) return;
+        spDone = true;
+        try { sessionStorage.setItem('hhauz:splash-seen', '1'); } catch(e){}
+        sp.classList.add('out');
+        setTimeout(function(){ sp.hidden = true; sp.classList.remove('out'); }, 460);
+      }
+      function checkSplash(){
+        if (spDone) return;
+        if (!state.loaded){ setTimeout(checkSplash, 120); return; }
+        var wait = Math.max(0, 1200 - (Date.now() - spStart));
+        if (state.canEdit){
+          setTimeout(closeSplash, wait);
+        } else {
+          setTimeout(function(){
+            if (spDone || state.canEdit){ closeSplash(); return; }
+            var prog = document.getElementById('spProg');
+            var stEl = document.getElementById('spStatus');
+            var lf = document.getElementById('spLoginForm');
+            if (prog) prog.hidden = true;
+            if (stEl) stEl.hidden = true;
+            if (lf){
+              lf.hidden = false;
+              var inp = document.getElementById('spPin');
+              if (inp) setTimeout(function(){ inp.focus(); }, 60);
+            }
+          }, Math.min(wait, 900));
+        }
+      }
+      sp.addEventListener('click', function(e){
+        if (state.loaded && state.canEdit && !e.target.closest('#spLoginForm')) closeSplash();
+      });
+      var spForm = document.getElementById('spLoginForm');
+      if (spForm){
+        spForm.addEventListener('submit', async function(e){
+          e.preventDefault();
+          var inp = document.getElementById('spPin');
+          var errEl = document.getElementById('spErr');
+          var btn = document.getElementById('spSubmit');
+          var pin = String(inp ? inp.value : '').replace(/\D/g, '').slice(0, 4);
+          if (pin.length !== 4){
+            if (errEl){ errEl.textContent = '비밀번호 4자리를 입력해 주세요.'; errEl.hidden = false; }
+            if (inp) inp.focus();
+            return;
+          }
+          if (btn){ btn.disabled = true; btn.textContent = '접속 중…'; }
+          if (errEl) errEl.hidden = true;
+          try {
+            var body = await apiPost({ action: 'login', pin: pin });
+            state.token = body.token;
+            writeToken(body.token);
+            state.canEdit = true;
+            loadWorkerHidden();
+            loadContacts();
+            preloadPostcode();
+            closeLogin();
+            await refreshNow(false, true);
+            render();
+            refreshPushUI();
+            closeSplash();
+          } catch(err){
+            if (btn){ btn.disabled = false; btn.textContent = '입장하기'; }
+            if (errEl){ errEl.textContent = (err && err.message) || '비밀번호가 맞지 않습니다.'; errEl.hidden = false; }
+            if (inp){ inp.value = ''; inp.focus(); }
+          }
+        });
+      }
+      checkSplash();
+    })();
     var loginOverlay = document.getElementById('loginOverlay');
     if (loginOverlay) loginOverlay.addEventListener('click', function(e){ if (e.target === loginOverlay) closeLogin(); });
     var installOverlay = document.getElementById('installOverlay');

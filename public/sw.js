@@ -73,8 +73,9 @@
  *   저장은 현장 proposal.common 한 곳, 공간별 자재 값은 지금 그대로(데이터·제품 ID 100% 보존).
  * v38.20: UX 4.0(PC 3단·모바일 2열·가독성/대비·사문 정리·인라인 입력·원본 비교) + 마감재/제안서 인쇄 미리보기 통일 + 고객 제안서 보기 이동 수정 + AS 현장별 한 줄 요약.
  * v38.21: 홈 큰 현장 요약 카드 제거 · 상단 현장 선택 바 sticky 고정 · 현장선택/정보 전환 통합.
+ * v38.22: 풀스크린 HHAUZ 인트로/로그인 + AS 현장별 처리 상태(현장명·공종·하자내용·처리상태 + 수정/삭제 버튼).
  */
-const CACHE = 'hhauz-schedule-v38.21';
+const CACHE = 'hhauz-schedule-v38.22';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
