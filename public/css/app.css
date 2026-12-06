@@ -4157,9 +4157,9 @@
   .sp-eye-open{animation:spEyeOpen 2.0s linear .25s forwards}
   .sp-eye-ouch{opacity:0;animation:spEyeOuch 2.0s linear .25s forwards}
   .sp-logo{margin:8px 0 0;font-size:28px;font-weight:850;letter-spacing:.26em;padding-left:.26em;color:#1C1B18;
-    opacity:0;animation:spUp .7s cubic-bezier(.22,1,.36,1) .16s forwards}
+    opacity:0;animation:spUp .55s cubic-bezier(.22,1,.36,1) 1.95s forwards}
   .sp-sub{margin-top:4px;font-size:11px;font-weight:700;letter-spacing:.18em;color:#8C6D46;
-    opacity:0;animation:spUp .7s ease .26s forwards}
+    opacity:0;animation:spUp .55s ease 2.08s forwards}
   .sp-prog{width:150px;height:4px;margin-top:22px;border-radius:999px;background:#EAE4D8;overflow:hidden}
   .sp-bar{width:0%;height:100%;background:linear-gradient(90deg,#B59264,#E4A08E);border-radius:999px;
     animation:spBar 3.55s cubic-bezier(.4,0,.2,1) forwards}
@@ -4279,7 +4279,9 @@
   .fx-hero{position:relative;height:204px;overflow:hidden;background:#D9D0C4}
   .fx-hero img{width:100%;height:100%;object-fit:cover;display:block}
   .fx-hero-shade{position:absolute;inset:0;
-    background:linear-gradient(180deg,rgba(18,15,12,.16) 0%,rgba(18,15,12,0) 38%,rgba(18,15,12,.34) 72%,rgba(18,15,12,.66) 100%)}
+    background:
+      linear-gradient(180deg,rgba(122,94,66,.13) 0%,rgba(122,94,66,.05) 42%,rgba(24,18,12,.28) 74%,rgba(18,15,12,.68) 100%),
+      linear-gradient(100deg,rgba(24,18,12,.22) 0%,rgba(24,18,12,0) 46%)}
   .fx-hero-t{position:absolute;left:18px;right:18px;bottom:34px;color:#fff}
   .fx-hero-t h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.045em;line-height:1.2;
     text-shadow:0 1px 12px rgba(0,0,0,.28)}
