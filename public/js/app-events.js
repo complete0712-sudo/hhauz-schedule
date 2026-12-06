@@ -3094,7 +3094,7 @@
       function checkSplash(){
         if (spDone) return;
         if (!state.loaded){ setTimeout(checkSplash, 120); return; }
-        var wait = Math.max(0, 3850 - (Date.now() - spStart));
+        var wait = Math.max(0, 1850 - (Date.now() - spStart));
         if (state.canEdit){
           setTimeout(closeSplash, wait);
         } else if (!ADMIN_ENTRY){
