@@ -3117,7 +3117,7 @@
               var inp = document.getElementById('spPin');
               if (inp) setTimeout(function(){ inp.focus(); }, 60);
             }
-          }, Math.min(wait, 900));
+          }, wait);
         }
       }
       sp.addEventListener('click', function(e){

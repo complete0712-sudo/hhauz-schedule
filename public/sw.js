@@ -105,8 +105,9 @@
  * v38.41: 로딩창 1.8초로 단축(가운데 안착 직후 바로 열림).
  * v38.42: 로딩창 부드럽게 3.8초로 조정.
  * v38.43: 모바일 마감재 상단 스트립에 분류·브랜드 선택 버튼 복구 및 브랜드 바로 이동.
+ * v38.44: 로딩창 2.25초까지 가운데 안착 완료 후 3.8초에 닫힘/PIN 표시(중간 짤림 제거) + 모바일 브랜드/분류 버튼.
  */
-const CACHE = 'hhauz-schedule-v38.43';
+const CACHE = 'hhauz-schedule-v38.44';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

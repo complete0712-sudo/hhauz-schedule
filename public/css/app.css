@@ -4149,13 +4149,13 @@
   .sp-inner{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;text-align:center}
   .sp-stage{position:relative;width:240px;height:132px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:6px;overflow:visible}
   .sp-ground{position:absolute;bottom:10px;left:50%;width:168px;height:2px;margin-left:-84px;border-radius:999px;
-    background:#1C1B18;transform-origin:center;transform:scaleX(0);animation:spGround .55s cubic-bezier(.22,1,.36,1) .08s forwards}
+    background:#1C1B18;transform-origin:center;transform:scaleX(0);animation:spGround .28s cubic-bezier(.22,1,.36,1) .04s forwards}
   .sp-shadow{position:absolute;bottom:4px;left:50%;width:64px;height:10px;margin-left:-32px;border-radius:50%;
-    background:rgba(28,27,24,.12);opacity:0;animation:spShadowIn 2.85s ease-out .55s forwards}
+    background:rgba(28,27,24,.12);opacity:0;animation:spShadowIn 2.0s ease-out .25s forwards}
   .sp-mascot{position:relative;z-index:2;width:96px;height:96px;transform-origin:50% 92%;opacity:0;
-    animation:spEnter 2.85s cubic-bezier(.22,.61,.36,1) .55s forwards}
-  .sp-eye-open{animation:spEyeOpen 2.85s linear .55s forwards}
-  .sp-eye-ouch{opacity:0;animation:spEyeOuch 2.85s linear .55s forwards}
+    animation:spEnter 2.0s linear .25s forwards}
+  .sp-eye-open{animation:spEyeOpen 2.0s linear .25s forwards}
+  .sp-eye-ouch{opacity:0;animation:spEyeOuch 2.0s linear .25s forwards}
   .sp-logo{margin:8px 0 0;font-size:28px;font-weight:850;letter-spacing:.26em;padding-left:.26em;color:#1C1B18;
     opacity:0;animation:spUp .7s cubic-bezier(.22,1,.36,1) .16s forwards}
   .sp-sub{margin-top:4px;font-size:11px;font-weight:700;letter-spacing:.18em;color:#8C6D46;
