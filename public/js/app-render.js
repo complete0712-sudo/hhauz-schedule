@@ -3660,7 +3660,7 @@
   /* 하자 카드 상단의 공정 배지 — 고객·시공자·관리자 모두 같은 자리에 보여 준다. */
   function asProcHTML(a){
     if (!a || !a.process) return '';
-    return '<span class="as-proc" title="하자 공정">공정 · ' + esc(normProcName(a.process)) + '</span>';
+    return '<span class="as-proc" title="하자 공종">공종 · ' + esc(normProcName(a.process)) + '</span>';
   }
 
   function asOf(site){
@@ -3792,8 +3792,8 @@
       +   '<div class="as-thumbs" id="asThumbs">' + asThumbHTML() + '</div></div>'
       + '<label class="field"><span>위치 <em>필수</em></span>'
       +   '<input name="location" maxlength="80" autocomplete="off" value="' + val('location') + '" placeholder="예: 안방 / 거실 베란다 / 주방 싱크대"></label>'
-      + '<label class="field"><span>공정 <em>어느 공정의 하자인지 선택</em></span>'
-      +   '<select name="process"><option value=""' + asSelected(asFieldValue(site, 'process'), '') + '>공정 선택</option>' + procOpts + '</select></label>'
+      + '<label class="field"><span>공종 <em>어느 공종의 하자인지 선택</em></span>'
+      +   '<select name="process"><option value=""' + asSelected(asFieldValue(site, 'process'), '') + '>공종 선택</option>' + procOpts + '</select></label>'
       + '<label class="field"><span>세부내용 <em>필수</em></span>'
       +   '<textarea name="symptom" rows="3" maxlength="1000" placeholder="예: 도어가 덜컥거리고 경첩이 헐거워졌어요">' + val('symptom') + '</textarea></label>'
       + '<label class="field"><span>고객 입주 여부</span>'
@@ -3897,8 +3897,8 @@
       +   '<div class="as-thumbs" id="asThumbs">' + asThumbHTML() + '</div></div>'
       + '<label class="field"><span>위치 <em>필수</em></span>'
       +   '<input name="location" maxlength="80" autocomplete="off" value="' + esc(asEditVal(a, 'location')) + '" placeholder="예: 안방 / 거실 베란다 / 주방 싱크대"></label>'
-      + '<label class="field"><span>공정 <em>어느 공정의 하자인지 선택</em></span>'
-      +   '<select name="process"><option value=""' + asSelected(asEditVal(a, 'process'), '') + '>공정 선택</option>' + procOpts + '</select></label>'
+      + '<label class="field"><span>공종 <em>어느 공종의 하자인지 선택</em></span>'
+      +   '<select name="process"><option value=""' + asSelected(asEditVal(a, 'process'), '') + '>공종 선택</option>' + procOpts + '</select></label>'
       + '<label class="field"><span>세부내용 <em>필수</em></span>'
       +   '<textarea name="symptom" rows="3" maxlength="1000" placeholder="예: 도어가 덜컥거리고 경첩이 헐거워졌어요">' + esc(asEditVal(a, 'symptom')) + '</textarea></label>'
       + '<label class="field"><span>고객 입주 여부</span>'
@@ -3937,7 +3937,7 @@
       +   (a.location ? '<span class="as-loc">' + esc(a.location) + '</span>' : '')
       +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
       + asMetaHTML(a, true)
-      + '<label class="as-pick"><span>공정</span><select data-act="as-process" data-id="' + esc(a.id) + '" aria-label="하자 공정 지정">'
+      + '<label class="as-pick"><span>공종</span><select data-act="as-process" data-id="' + esc(a.id) + '" aria-label="하자 공종 지정">'
       +   '<option value=""' + (!a.process ? ' selected' : '') + '>공정 선택 안 함</option>'
       +   asProcessOptions(site).map(function(n){
             return '<option value="' + esc(n) + '"' + (normProcName(a.process) === n ? ' selected' : '') + '>' + esc(n) + '</option>';
@@ -4068,7 +4068,7 @@
     var body = await apiPost({ action: 'update-as-request', siteId: site.id, requestId: id, process: String(value || '').slice(0, 40) });
     if (body && body.sites) applyServerState(body);
     render();
-    toast(value ? '하자 공정을 ' + value + '(으)로 표시했어요' : '하자 공정을 지웠어요');
+    toast(value ? '하자 공종을 ' + value + '(으)로 표시했어요' : '하자 공종을 지웠어요');
   }
 
   async function openAsPhoto(id, name){
