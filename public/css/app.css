@@ -4137,45 +4137,63 @@
   .m4-search .msearch-x{position:absolute;right:5px;top:5px;width:28px;height:28px;border:0;border-radius:50%;
     background:#E9EDF1;color:#5B6472;font-size:14px;font-weight:800;line-height:1;display:grid;place-items:center;padding:0}
 
-  /* ---- v38.22 풀스크린 게임형 건축 스튜디오 인트로 / 로그인 ---- */
+  /* ---- v38.33 아이보리 바탕 · 귀여운 하우즈 캐릭터 통통 로딩창 ---- */
   #hhauzSplash{
     position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
     padding:28px 24px env(safe-area-inset-bottom,24px);
-    background:
-      linear-gradient(rgba(181,146,100,.05) 1px,transparent 1px) 0 0/36px 36px,
-      linear-gradient(90deg,rgba(181,146,100,.05) 1px,transparent 1px) 0 0/36px 36px,
-      radial-gradient(circle at 50% 34%,#26231e 0%,#151412 58%,#0b0a09 100%);
-    color:#F7F4EE;transition:opacity .45s ease,transform .45s ease;
+    background:radial-gradient(circle at 50% 38%,#FFFFFF 0%,#FAF8F4 56%,#F2ECE1 100%);
+    color:#1C1B18;transition:opacity .42s ease,transform .42s ease;
   }
   #hhauzSplash[hidden]{display:none!important}
   #hhauzSplash.out{opacity:0;transform:scale(1.025);pointer-events:none}
   .sp-inner{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;text-align:center}
-  .sp-mark{font-size:11px;font-weight:700;letter-spacing:.38em;color:#B59264;text-transform:uppercase;
-    opacity:0;animation:spUp .6s cubic-bezier(.22,1,.36,1) .05s forwards}
-  .sp-logo{margin:12px 0 0;font-size:38px;font-weight:800;letter-spacing:.28em;padding-left:.28em;color:#FAF8F3;
-    opacity:0;animation:spUp .7s cubic-bezier(.22,1,.36,1) .15s forwards}
-  .sp-line{width:160px;height:1px;margin:18px auto 14px;background:linear-gradient(90deg,transparent,#B59264,transparent);
-    transform:scaleX(0);animation:spLine .75s cubic-bezier(.22,1,.36,1) .28s forwards}
-  .sp-sub{font-size:11px;font-weight:600;letter-spacing:.22em;color:rgba(247,244,238,.58);
-    opacity:0;animation:spUp .65s ease .35s forwards}
-  .sp-prog{width:180px;height:2px;margin-top:34px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
-  .sp-bar{width:0%;height:100%;background:linear-gradient(90deg,#8C6D46,#DFC092);border-radius:999px;
-    animation:spBar 1.15s cubic-bezier(.4,0,.2,1) forwards}
-  .sp-status{margin-top:10px;font-size:10.5px;font-weight:650;letter-spacing:.18em;color:rgba(247,244,238,.45)}
-  .sp-login{width:100%;margin-top:28px;padding:20px 18px;border-radius:16px;
-    background:rgba(255,255,255,.04);border:1px solid rgba(181,146,100,.26);backdrop-filter:blur(10px);
-    animation:spUp .45s cubic-bezier(.22,1,.36,1) forwards}
+  .sp-stage{position:relative;width:148px;height:132px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:6px}
+  .sp-shadow{position:absolute;bottom:8px;left:50%;width:72px;height:14px;margin-left:-36px;border-radius:50%;
+    background:rgba(140,109,70,.18);animation:spShadow 1.05s cubic-bezier(.45,0,.55,1) infinite}
+  .sp-mascot{position:relative;z-index:2;width:112px;height:112px;transform-origin:50% 90%;
+    animation:spBounce 1.05s cubic-bezier(.28,.84,.42,1) infinite;filter:drop-shadow(0 8px 14px rgba(181,146,100,.18))}
+  .sp-spark{position:absolute;font-size:15px;color:#C89B5E;opacity:0;pointer-events:none;z-index:3}
+  .sp-spark.s1{left:14px;top:24px;animation:spSpark 1.05s ease-out infinite}
+  .sp-spark.s2{right:14px;top:16px;font-size:12px;color:#FF8FA3;animation:spSpark 1.05s ease-out .22s infinite}
+  .sp-spark.s3{right:20px;bottom:28px;font-size:11px;animation:spSpark 1.05s ease-out .45s infinite}
+  .sp-logo{margin:8px 0 0;font-size:28px;font-weight:850;letter-spacing:.26em;padding-left:.26em;color:#1C1B18;
+    opacity:0;animation:spUp .55s cubic-bezier(.22,1,.36,1) .08s forwards}
+  .sp-sub{margin-top:4px;font-size:11px;font-weight:700;letter-spacing:.18em;color:#8C6D46;
+    opacity:0;animation:spUp .55s ease .16s forwards}
+  .sp-prog{width:150px;height:4px;margin-top:22px;border-radius:999px;background:#EAE4D8;overflow:hidden}
+  .sp-bar{width:0%;height:100%;background:linear-gradient(90deg,#B59264,#E4A08E);border-radius:999px;
+    animation:spBar 1.2s cubic-bezier(.4,0,.2,1) forwards}
+  .sp-status{margin-top:9px;font-size:11px;font-weight:700;color:#8A8275}
+  .sp-login{width:100%;margin-top:22px;padding:20px 18px;border-radius:18px;
+    background:#FFFFFF;border:1px solid #E6E0D4;box-shadow:0 12px 30px -12px rgba(28,27,24,.1);
+    animation:spUp .42s cubic-bezier(.22,1,.36,1) forwards}
   .sp-login[hidden]{display:none!important}
-  .sp-login-t{font-size:13px;font-weight:750;color:#FAF8F3;margin-bottom:4px}
-  .sp-login-d{font-size:11.5px;color:rgba(247,244,238,.56);margin-bottom:14px}
-  .sp-pin{width:100%;height:46px;border-radius:11px;border:1px solid rgba(255,255,255,.16);
-    background:rgba(0,0,0,.35);color:#FAF8F3;text-align:center;font-size:22px;font-weight:800;letter-spacing:.45em;padding-left:.45em;outline:0}
-  .sp-pin:focus{border-color:#B59264}
-  .sp-btn{width:100%;height:44px;margin-top:12px;border:0;border-radius:11px;
-    background:linear-gradient(135deg,#B59264,#8C6D46);color:#141311;font-size:13.5px;font-weight:850;letter-spacing:.04em}
+  .sp-login-t{font-size:13.5px;font-weight:800;color:#1C1B18;margin-bottom:4px}
+  .sp-login-d{font-size:11.5px;color:#767066;margin-bottom:14px}
+  .sp-pin{width:100%;height:46px;border-radius:12px;border:1.5px solid #E2DDD2;
+    background:#FAF8F4;color:#1C1B18;text-align:center;font-size:22px;font-weight:800;letter-spacing:.45em;padding-left:.45em;outline:0}
+  .sp-pin:focus{border-color:#B59264;background:#fff}
+  .sp-btn{width:100%;height:44px;margin-top:12px;border:0;border-radius:12px;
+    background:#1C1B18;color:#FAF8F4;font-size:13.5px;font-weight:800;letter-spacing:.03em}
   .sp-btn:disabled{opacity:.6}
-  .sp-err{margin:10px 0 0;font-size:12px;font-weight:700;color:#F87171}
+  .sp-err{margin:10px 0 0;font-size:12px;font-weight:700;color:#D14343}
   .sp-err[hidden]{display:none!important}
+  @keyframes spBounce{
+    0%,100%{transform:translateY(0) scaleX(1.12) scaleY(.86)}
+    16%{transform:translateY(-4px) scaleX(.93) scaleY(1.08)}
+    46%{transform:translateY(-36px) scaleX(.98) scaleY(1.03)}
+    74%{transform:translateY(-2px) scaleX(1.02) scaleY(.97)}
+    86%{transform:translateY(0) scaleX(1.14) scaleY(.84)}
+  }
+  @keyframes spShadow{
+    0%,100%{transform:scaleX(1.15);opacity:.26}
+    46%{transform:scaleX(.58);opacity:.11}
+    86%{transform:scaleX(1.18);opacity:.28}
+  }
+  @keyframes spSpark{
+    0%,35%{opacity:0;transform:scale(.4) translateY(6px)}
+    55%{opacity:1;transform:scale(1.1) translateY(-4px)}
+    90%,100%{opacity:0;transform:scale(.6) translateY(-10px)}
+  }
   @keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-  @keyframes spLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   @keyframes spBar{from{width:0%}to{width:100%}}

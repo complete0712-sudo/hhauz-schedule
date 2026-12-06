@@ -94,8 +94,9 @@
  *   상세의 `검증 완료`·`유통 확인` 배지와 `자료 확인` 줄, 부자재(몰딩·걸레받이·경첩) 표시·후순위 정렬,
  *   공용/광고 링크의 `공식 출처` 버튼 숨김, 카탈로그 사진 `referrerpolicy=no-referrer`(LG 등 리퍼러 차단 대응).
  *   한글 ID 106건·48자 초과 ID 2건 저장 허용, 이름·규격·이미지 상한 확대. 화면 캐시만 올린다.
+ * v38.33: 마감재리스트 문짝/몰딩/걸레받이 오분류 40건 재정렬 + 아이보리 통통 캐릭터 로딩창.
  */
-const CACHE = 'hhauz-schedule-v38.32';
+const CACHE = 'hhauz-schedule-v38.33';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
