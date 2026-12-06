@@ -4149,22 +4149,20 @@
   .sp-inner{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;text-align:center}
   .sp-stage{position:relative;width:240px;height:132px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:6px;overflow:visible}
   .sp-ground{position:absolute;bottom:10px;left:50%;width:168px;height:2px;margin-left:-84px;border-radius:999px;
-    background:#1C1B18;transform-origin:center;transform:scaleX(0);animation:spGround .32s cubic-bezier(.22,1,.36,1) .05s forwards}
+    background:#1C1B18;transform-origin:center;transform:scaleX(0);animation:spGround .48s cubic-bezier(.22,1,.36,1) .08s forwards}
   .sp-shadow{position:absolute;bottom:4px;left:50%;width:64px;height:10px;margin-left:-32px;border-radius:50%;
-    background:rgba(28,27,24,.12);opacity:0;animation:spShadowIn 1.45s cubic-bezier(.22,1,.36,1) .28s forwards}
+    background:rgba(28,27,24,.12);opacity:0;animation:spShadowIn 2.25s cubic-bezier(.22,1,.36,1) .48s forwards}
   .sp-mascot{position:relative;z-index:2;width:96px;height:96px;transform-origin:50% 92%;opacity:0;
-    animation:spEnter 1.15s cubic-bezier(.25,.46,.45,.94) .28s forwards, spIdle 1.6s ease-in-out 1.45s infinite}
-  .sp-spark{position:absolute;font-size:15px;color:#C89B5E;opacity:0;pointer-events:none;z-index:3}
-  .sp-spark.s1{left:14px;top:24px;animation:spSpark 1.05s ease-out infinite}
-  .sp-spark.s2{right:14px;top:16px;font-size:12px;color:#FF8FA3;animation:spSpark 1.05s ease-out .22s infinite}
-  .sp-spark.s3{right:20px;bottom:28px;font-size:11px;animation:spSpark 1.05s ease-out .45s infinite}
+    animation:spEnter 2.25s cubic-bezier(.25,.46,.45,.94) .48s forwards, spIdle 1.8s ease-in-out 2.8s infinite}
+  .sp-eye-open{animation:spEyeOpen 2.25s linear .48s forwards}
+  .sp-eye-ouch{opacity:0;animation:spEyeOuch 2.25s linear .48s forwards}
   .sp-logo{margin:8px 0 0;font-size:28px;font-weight:850;letter-spacing:.26em;padding-left:.26em;color:#1C1B18;
-    opacity:0;animation:spUp .55s cubic-bezier(.22,1,.36,1) .08s forwards}
+    opacity:0;animation:spUp .65s cubic-bezier(.22,1,.36,1) .18s forwards}
   .sp-sub{margin-top:4px;font-size:11px;font-weight:700;letter-spacing:.18em;color:#8C6D46;
-    opacity:0;animation:spUp .55s ease .16s forwards}
+    opacity:0;animation:spUp .65s ease .28s forwards}
   .sp-prog{width:150px;height:4px;margin-top:22px;border-radius:999px;background:#EAE4D8;overflow:hidden}
   .sp-bar{width:0%;height:100%;background:linear-gradient(90deg,#B59264,#E4A08E);border-radius:999px;
-    animation:spBar 1.2s cubic-bezier(.4,0,.2,1) forwards}
+    animation:spBar 2.7s cubic-bezier(.4,0,.2,1) forwards}
   .sp-status{margin-top:9px;font-size:11px;font-weight:700;color:#8A8275}
   .sp-login{width:100%;margin-top:22px;padding:20px 18px;border-radius:18px;
     background:#FFFFFF;border:1px solid #E6E0D4;box-shadow:0 12px 30px -12px rgba(28,27,24,.1);
@@ -4204,6 +4202,18 @@
   @keyframes spIdle{
     0%,100%{transform:translateY(0) scaleX(1.02) scaleY(.98)}
     50%{transform:translateY(-8px) scaleX(.99) scaleY(1.02)}
+  }
+  @keyframes spEyeOpen{
+    0%,29%{opacity:1} 30%,40%{opacity:0}
+    41%,61%{opacity:1} 62%,72%{opacity:0}
+    73%,88%{opacity:1} 89%,96%{opacity:0}
+    97%,100%{opacity:1}
+  }
+  @keyframes spEyeOuch{
+    0%,29%{opacity:0} 30%,40%{opacity:1}
+    41%,61%{opacity:0} 62%,72%{opacity:1}
+    73%,88%{opacity:0} 89%,96%{opacity:1}
+    97%,100%{opacity:0}
   }
   @keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   @keyframes spBar{from{width:0%}to{width:100%}}
