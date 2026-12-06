@@ -2108,21 +2108,35 @@
     var site = currentSite();
     return site ? siteCoverSrc(site) : (state.homeHeroImage ? matImageSrc(state.homeHeroImage) : '/img/finish-hero.jpg');
   }
-  async function setHomeHeroImage(img){
-    var site = currentSite();
+  async function setSiteCoverImage(siteId, img){
+    var targetId = siteId || state.currentId || '';
+    if (targetId === '__new__'){
+      state.newSiteCoverId = img || '';
+      if (typeof syncSiteHeroPreview === 'function') syncSiteHeroPreview();
+      toast(img ? '대표 이미지를 골랐어요' : '기본 이미지로 되돌렸어요');
+      return;
+    }
+    var site = targetId ? siteById(targetId) : currentSite();
     var nextId = img || '';
-    state.homeHeroImage = nextId;
     if (site){
       var p = proposalOf(site);
       if (nextId) p.images.__cover = nextId; else delete p.images.__cover;
+    } else {
+      state.homeHeroImage = nextId;
     }
-    return mutate(
+    var res = await mutate(
       { action: 'set-home-hero', siteId: site ? site.id : '', imageId: nextId },
-      nextId ? '배너와 대표 이미지를 바꿨어요' : '기본 이미지로 되돌렸어요'
+      nextId ? '대표 이미지를 바꿨어요' : '기본 이미지로 되돌렸어요'
     );
+    if (typeof syncSiteHeroPreview === 'function') syncSiteHeroPreview();
+    if (typeof refreshHomeSitePickerThumbs === 'function') refreshHomeSitePickerThumbs();
+    return res;
+  }
+  async function setHomeHeroImage(img){
+    return setSiteCoverImage(state.coverTargetSiteId || state.currentId || '', img);
   }
   async function setSpaceImage(spaceKey, img){
-    if (spaceKey === '__home_hero' || spaceKey === '__cover') return setHomeHeroImage(img);
+    if (spaceKey === '__home_hero' || spaceKey === '__cover') return setSiteCoverImage(state.coverTargetSiteId || state.currentId || '', img);
     var site = currentSite();
     if (!site) return null;
     var p = proposalOf(site);

@@ -964,7 +964,7 @@
       openHomeSitePicker(el);
       return;
     }
-    if (el.closest && el.closest('#homeGroupOverlay') && act !== 'home-subgrp-close'){
+    if (el.closest && el.closest('#homeGroupOverlay') && act !== 'home-subgrp-close' && act !== 'home-subgrp'){
       if (typeof closeModalForNav === 'function') closeModalForNav('homeGroupOverlay');
       else closeHomeGroupModal();
     }
@@ -2726,6 +2726,42 @@
           break;
         }
         if (typeof setSiteWizStep === 'function') setSiteWizStep(Math.min(4, cur1 + 1));
+        break;
+      }
+      case 'site-cover-pick': {
+        var sf = document.getElementById('siteForm');
+        var sid = sf && sf.elements.id ? sf.elements.id.value : '';
+        state.coverTargetSiteId = sid || '__new__';
+        if (typeof openSpaceImgPicker === 'function') openSpaceImgPicker('__home_hero', '현장 대표 이미지');
+        break;
+      }
+      case 'pick-site-cover': {
+        e.stopPropagation();
+        state.coverTargetSiteId = id || '';
+        if (typeof openSpaceImgPicker === 'function') openSpaceImgPicker('__home_hero', '현장 대표 이미지');
+        break;
+      }
+      case 'contact-cert-pick': {
+        var cinp = document.getElementById('contactCertInput');
+        if (cinp){ cinp.value = ''; cinp.click(); }
+        break;
+      }
+      case 'contact-cert-clear': {
+        state.contactDraftCert = null;
+        render();
+        break;
+      }
+      case 'contact-cert-preview': {
+        if (state.contactDraftCert && state.contactDraftCert.id && typeof openContractDocById === 'function'){
+          openContractDocById(state.contactDraftCert);
+        }
+        break;
+      }
+      case 'contact-cert-open': {
+        var ct = typeof contactById === 'function' ? contactById(id) : null;
+        if (ct && ct.bizCert && ct.bizCert.id && typeof openContractDocById === 'function'){
+          openContractDocById(ct.bizCert);
+        }
         break;
       }
       case 'submit-site': submitSite(document.getElementById('siteForm')); break;
@@ -5946,20 +5982,107 @@
         var pct = cnt.total ? Math.round((cnt.done / cnt.total) * 100) : 0;
         var imgSrc = siteCoverSrc(s);
         var period = (s.start && s.end) ? (s.start.slice(5).replace('-', '.') + ' ~ ' + s.end.slice(5).replace('-', '.')) : '';
-        html += '<button type="button" class="hsp-card' + (s.id === curId ? ' on' : '') + '" data-act="home-site-pick-go" data-id="' + esc(s.id) + '">'
-          + '<div class="hsp-thumb"><img src="' + esc(imgSrc) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
+        html += '<div class="hsp-card' + (s.id === curId ? ' on' : '') + '">'
+          + '<button type="button" class="hsp-card-go" data-act="home-site-pick-go" data-id="' + esc(s.id) + '">'
+          + '<div class="hsp-thumb"><img data-site-cover="' + esc(s.id) + '" src="' + esc(imgSrc) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
           + (s.id === curId ? '<span class="hsp-now">현재</span>' : '')
           + '<span class="hsp-pct">' + pct + '%</span></div>'
           + '<div class="hsp-body">'
           +   '<strong class="hsp-nm">' + esc(s.name) + '</strong>'
           +   (s.pyeong ? '<span class="hsp-sub">' + esc(s.pyeong) + '</span>' : '')
           +   (period ? '<span class="hsp-dt">' + esc(period) + '</span>' : '')
-          + '</div></button>';
+          + '</div></button>'
+          + '<button type="button" class="hsp-cover-btn" data-act="pick-site-cover" data-id="' + esc(s.id) + '" aria-label="' + esc(s.name) + ' 대표 이미지 변경">사진변경</button>'
+          + '</div>';
       }
       grid.innerHTML = html;
     }
     ov.hidden = false;
   }
+
+  function refreshHomeSitePickerThumbs(){
+    var grid = document.getElementById('hspGrid');
+    if (!grid) return;
+    var imgs = grid.querySelectorAll('img[data-site-cover]');
+    for (var i = 0; i < imgs.length; i++){
+      var sid = imgs[i].getAttribute('data-site-cover');
+      var s = siteById(sid);
+      if (s) imgs[i].src = siteCoverSrc(s);
+    }
+  }
+
+  async function openContractDocById(doc){
+    if (!doc || !doc.id) return;
+    var headers = state.token ? { 'Authorization': 'Bearer ' + state.token } : {};
+    try {
+      toast('사업자등록증 불러오는 중…', null, 8000);
+      var res = await fetch('/api/photo?kind=contract&id=' + encodeURIComponent(doc.id), { headers: headers, cache: 'no-store' });
+      if (!res.ok) throw apiError('파일을 열지 못했어요');
+      if (typeof showDocModal === 'function') showDocModal(doc, await res.blob());
+    } catch(err){
+      toast(err.message || '파일을 열지 못했어요');
+    }
+  }
+
+  (function initV3911Bindings(){
+    var sf = document.getElementById('siteForm');
+    if (sf){
+      sf.addEventListener('keydown', function(e){
+        if (e.key !== 'Enter') return;
+        var tgt = e.target;
+        if (!tgt || tgt.tagName !== 'INPUT') return;
+        e.preventDefault();
+        var wiz = sf.classList.contains('wiz-mode');
+        var scope = wiz ? (sf.querySelector('.sg-sec:not([hidden])') || sf) : sf;
+        var inputs = [];
+        var allIn = scope.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([disabled])');
+        for (var i = 0; i < allIn.length; i++) inputs.push(allIn[i]);
+        var idx = inputs.indexOf(tgt);
+        if (idx >= 0 && idx + 1 < inputs.length){
+          inputs[idx + 1].focus();
+          return;
+        }
+        if (wiz){
+          var curStep = Number(sf.getAttribute('data-wiz-step') || 1);
+          if (curStep < 4){
+            var nBtn = document.getElementById('siteNextBtn');
+            if (nBtn) nBtn.click();
+          } else {
+            var sBtn = document.getElementById('siteSubmit');
+            if (sBtn) sBtn.click();
+          }
+        }
+      });
+    }
+    var cinp = document.getElementById('contactCertInput');
+    if (cinp){
+      cinp.addEventListener('change', async function(){
+        var file = cinp.files && cinp.files[0];
+        cinp.value = '';
+        if (!file) return;
+        if (file.size > 4 * 1024 * 1024){
+          toast('4MB 이하 파일만 올릴 수 있어요', 'err');
+          return;
+        }
+        try {
+          toast('사업자등록증 올리는 중…', null, 8000);
+          var dataUrl = await new Promise(function(resolve, reject){
+            var r = new FileReader();
+            r.onload = function(){ resolve(String(r.result || '')); };
+            r.onerror = function(){ reject(new Error('파일을 읽지 못했어요')); };
+            r.readAsDataURL(file);
+          });
+          var body = await apiPost({ kind: 'contract', name: file.name || '사업자등록증', dataUrl: dataUrl }, '/api/photo');
+          if (!body || !body.id) throw new Error('업로드 실패');
+          state.contactDraftCert = { id: body.id, name: file.name || '사업자등록증', type: file.type || 'image/jpeg', size: file.size || 0 };
+          render();
+          toast('사업자등록증을 첨부했어요');
+        } catch(err){
+          toast((err && err.message) || '업로드하지 못했어요', 'err');
+        }
+      });
+    }
+  })();
 
   if ('serviceWorker' in navigator){
     window.addEventListener('load', function(){

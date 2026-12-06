@@ -415,7 +415,8 @@
         return '<span class="c-assign"><b>' + esc(a.site) + '</b> ' + esc(a.task) + (a.date ? ' · ' + esc(a.date) : '') + '</span>';
       }).join('') + '</span>';
     }
-    return '<button type="button" class="crow" data-act="contact-edit" data-id="' + esc(c.id) + '">'
+    var hasCert = !!(c.bizCert && c.bizCert.id);
+    return '<div class="crow-wrap"><button type="button" class="crow" data-act="contact-edit" data-id="' + esc(c.id) + '">'
       + '<span class="c-main">'
       +   '<span class="c-name"><span class="c-kind ' + (isMat ? 'mat' : 'pt') + '">' + (isMat ? '자재납품' : '시공협력') + '</span>' + esc(c.company || c.name) + (c.company && c.name ? '<em>' + esc(c.name) + '</em>' : '') + '</span>'
       +   '<span class="c-sub">' + esc(sub || (isMat ? '자재납품업체' : '시공협력업체')) + '</span>'
@@ -426,12 +427,19 @@
       +   (c.trade ? '<span class="c-k">' + esc(c.trade) + '</span>' : '')
       + '</span>'
       + '<span class="c-more" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span>'
-      + '</button>';
+      + '</button>'
+      + (hasCert ? '<button type="button" class="c-cert-btn" data-act="contact-cert-open" data-id="' + esc(c.id) + '">📄 사업자등록증</button>' : '')
+      + '</div>';
   }
 
   function contactFormHTML(c){
     var isNew = !c;
-    c = c || { id: '', kind: 'partner', company: '', name: '', role: '', trade: '', phone: '', memo: '', sites: [] };
+    c = c || { id: '', kind: 'partner', company: '', name: '', role: '', trade: '', phone: '', memo: '', bizCert: null, sites: [] };
+    if (state.contactDraftFor !== c.id){
+      state.contactDraftFor = c.id;
+      state.contactDraftCert = c.bizCert ? Object.assign({}, c.bizCert) : null;
+    }
+    var cert = state.contactDraftCert;
     var isMat = c.kind === 'material';
     var sites = state.sites.map(function(s){
       var on = (c.sites || []).indexOf(s.id) >= 0;
@@ -458,7 +466,16 @@
       +     '<label class="field"><span>공종 <em>선택</em></span><input name="trade" list="contactTradeList" maxlength="20" value="' + esc(c.trade) + '" placeholder="예: 목공" autocomplete="off"></label>'
       +   '</div>'
       +   '<label class="field"><span>연락처</span><input name="phone" type="tel" inputmode="tel" maxlength="24" value="' + esc(c.phone) + '" placeholder="010-0000-0000" autocomplete="off"></label>'
-      +   '<label class="field"><span>메모 <em>선택</em></span><input name="memo" maxlength="120" value="' + esc(c.memo) + '" placeholder="예: 주말 연락 가능 · 견적 단가" autocomplete="off"></label>'
+      +   '<div class="field"><span>사업자등록증 <em>선택 · 사진 또는 PDF</em></span>'
+      +     '<div class="ccert-box">'
+      +       (cert && cert.id
+                  ? '<div class="ccert-info"><b>📄 ' + esc(cert.name || '사업자등록증') + '</b>'
+                    + '<button type="button" class="btn ghost sm" data-act="contact-cert-preview">보기</button>'
+                    + '<button type="button" class="btn ghost sm" data-act="contact-cert-pick">교체</button>'
+                    + '<button type="button" class="btn ghost sm" data-act="contact-cert-clear">삭제</button></div>'
+                  : '<button type="button" class="btn ghost sm" data-act="contact-cert-pick">+ 사업자등록증 첨부 (사진 · PDF)</button>')
+      +     '</div>'
+      +   '</div>'
       +   '<p class="err" hidden></p>'
       +   '<div class="cform-actions">'
       +     '<button type="submit" class="btn primary sm">' + (isNew ? '추가' : '저장') + '</button>'
@@ -518,7 +535,7 @@
     var boxes = form.querySelectorAll('input[name="sites"]');
     for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) checked.push(boxes[i].value);
     var kindEl = form.querySelector('input[name="kind"]:checked');
-    var c = { id: id, kind: (kindEl && kindEl.value === 'material') ? 'material' : 'partner', company: val('company'), name: val('name'), role: val('role'), trade: val('trade'), phone: val('phone'), memo: val('memo'), sites: checked };
+    var c = { id: id, kind: (kindEl && kindEl.value === 'material') ? 'material' : 'partner', company: val('company'), name: val('name'), role: val('role'), trade: val('trade'), phone: val('phone'), memo: '', bizCert: state.contactDraftCert || null, sites: checked };
     if (!c.company && !c.name && !c.phone){
       var err = form.querySelector('.err');
       if (err){ err.textContent = '업체명 · 담당자 · 연락처 중 하나는 넣어 주세요.'; err.hidden = false; }
@@ -1851,6 +1868,18 @@
       if (inp && s === 1) inp.focus();
     }, 60);
   }
+  function syncSiteHeroPreview(){
+    var form = document.getElementById('siteForm');
+    var img = document.getElementById('siteHeroImg');
+    if (!form || !img) return;
+    var sid = form.elements.id ? form.elements.id.value : '';
+    if (sid){
+      var s = siteById(sid);
+      img.src = s ? siteCoverSrc(s) : '/img/finish-hero.jpg';
+    } else {
+      img.src = state.newSiteCoverId ? matImageSrc(state.newSiteCoverId) : '/img/finish-hero.jpg';
+    }
+  }
   function openSiteModal(site){
     if (!state.canEdit){
       toast('먼저 관리자 로그인을 해 주세요', 'err');
@@ -1897,6 +1926,10 @@
     }
     /* v37 — 공유 링크 재발급은 이미 있는 현장에서만(새 현장은 저장할 때 키가 생긴다). */
     setSiteWizStep(site ? 0 : 1);
+    if (!site) state.newSiteCoverId = '';
+    syncSiteHeroPreview();
+    var infoRow = document.getElementById('siteInfoRow');
+    if (infoRow) infoRow.hidden = !site;
     var linkRow = document.getElementById('linkMgrRow');
     if (linkRow){
       linkRow.hidden = !site;
@@ -1987,6 +2020,11 @@
         state.currentId = newId;
         state.filter = 'all';
         try { sessionStorage.setItem(SS_SITE, newId); } catch(e){}
+        if (state.newSiteCoverId && typeof setSiteCoverImage === 'function'){
+          var covId = state.newSiteCoverId;
+          state.newSiteCoverId = '';
+          await setSiteCoverImage(newId, covId);
+        }
         closeModal();
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });

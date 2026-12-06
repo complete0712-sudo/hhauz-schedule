@@ -70,9 +70,22 @@ function cleanSites(list) {
   return out;
 }
 
+function cleanBizCert(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const id = cleanText(raw.id, 80);
+  if (!id) return null;
+  return {
+    id,
+    name: cleanText(raw.name, 80) || '사업자등록증',
+    type: cleanText(raw.type, 40) || 'image/jpeg',
+    size: Math.max(0, Number(raw.size) || 0)
+  };
+}
+
 /* 장부 한 건 — 비어 있는 항목은 지우고, 업체명·담당자·연락처가 모두 비면 버린다. */
 function cleanContact(raw) {
   if (!raw || typeof raw !== 'object') return null;
+  const cert = cleanBizCert(raw.bizCert);
   const c = {
     id: cleanText(raw.id, MAX_ID),
     kind: raw.kind === 'material' ? 'material' : 'partner',
@@ -82,6 +95,7 @@ function cleanContact(raw) {
     trade: cleanText(raw.trade, MAX_TRADE),
     phone: cleanText(raw.phone, MAX_PHONE),
     memo: cleanText(raw.memo, MAX_MEMO),
+    bizCert: cert,
     sites: cleanSites(raw.sites),
     at: typeof raw.at === 'string' ? raw.at.slice(0, 40) : new Date().toISOString()
   };

@@ -5003,6 +5003,23 @@
   /* --- v39.08 공정표 카드 자재 납품업체 배지 --- */
   .task-worker.supplier{margin-top:3px}
   .sup-tag{font-style:normal;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;background:#EFECE6;color:var(--ink-2);margin-right:4px}
+  /* --- v39.11 [hidden] 보장, 대표이미지 변경, 사업자등록증 첨부 --- */
+  [hidden]{display:none!important}
+  .site-hero-row{display:flex;align-items:center;gap:10px;padding:7px 9px;border:1px solid var(--line);border-radius:11px;background:#FAF8F4;margin-bottom:8px}
+  .site-hero-row img{width:46px;height:46px;border-radius:8px;object-fit:cover;flex:0 0 auto;background:#EDE9E0}
+  .shr-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .shr-meta b{font-size:12px;color:var(--ink)}
+  .shr-meta span{font-size:10.5px;color:var(--ink-3);line-height:1.3}
+  .hsp-card{position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden}
+  .hsp-card-go{border:0;background:transparent;padding:0;text-align:left;cursor:pointer;width:100%;color:inherit}
+  .hsp-cover-btn{position:absolute;top:7px;right:7px;z-index:2;border:0;border-radius:999px;background:rgba(28,27,24,.72);color:#fff;font-size:10.5px;font-weight:700;padding:4px 8px;cursor:pointer;backdrop-filter:blur(4px)}
+  .crow-wrap{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+  .crow-wrap:last-child{border-bottom:0}
+  .crow-wrap .crow{flex:1;min-width:0;border-bottom:0}
+  .c-cert-btn{flex:0 0 auto;border:1px solid var(--line);background:#FAF8F4;color:var(--ink);font-size:11px;font-weight:600;padding:5px 8px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .ccert-box{padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:#FAF8F4}
+  .ccert-info{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ccert-info b{font-size:12px;color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 
 

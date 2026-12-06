@@ -549,14 +549,20 @@
     histPush({ hhauzWin: 1, hhauzNav: navStack.length });
   }
 
-  /* --- 손잡이 바를 아래로 당겨 닫기 (모바일 터치) --- */
+  /* --- 손잡이 바 또는 화면 맨 위에서 아래로 당겨 닫기 (모바일 터치) --- */
   function winDragStart(e){
     winDrag = null;
     if (!e.touches || e.touches.length !== 1) return;
     var tgt = e.target;
-    if (!tgt || !tgt.closest || !tgt.closest('.winbar')) return;
+    if (!tgt || !tgt.closest) return;
     var view = document.getElementById('view');
     if (!view || !winBarOn()) return;
+    var onBar = !!tgt.closest('.winbar');
+    if (!onBar){
+      var sy = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      if (sy > 2) return;
+      if (tgt.closest('input, textarea, select, label, .hscroll, .cal-grid, .pv-overlay, .overlay, .sheet')) return;
+    }
     var t = e.touches[0];
     winDrag = { view: view, y: t.clientY, x: t.clientX, dy: 0, active: false };
   }
