@@ -3185,6 +3185,7 @@
         if (typeof asDraftClear === 'function') asDraftClear();
         if (typeof clearAsFiles === 'function') clearAsFiles();
         render();
+        setTimeout(function(){ if (typeof syncWinHistory === 'function') syncWinHistory(); }, 120);
         break;
       case 'as-ask-no': {
         state.asAskPrompt = false;

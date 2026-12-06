@@ -576,7 +576,7 @@
     if (!onBar){
       var sy = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
       if (sy > 4) return;
-      if (tgt.closest('input, textarea, select, label, .hscroll, .cal-grid, .pv-overlay, .overlay, .sheet')) return;
+      if (tgt.closest('input, textarea, select, button, a, .hscroll, .cal-grid, .pv-overlay, .overlay, .sheet')) return;
     }
     var t = e.touches[0];
     winDrag = { view: view, y: t.clientY, x: t.clientX, dy: 0, active: false };
@@ -761,6 +761,16 @@
   window.addEventListener('popstate', function(){
     /* 앱이 직접 history.back()/go() 로 걷어 낸 칸은 우리 몫이라 건너뛴다. */
     if (Date.now() < histGuardAt) return;
+    var pContact = document.getElementById('contactInfoPortal');
+    if (pContact){ pContact.remove(); return; }
+    var pNotify = document.getElementById('asNotifyPortal');
+    if (pNotify){
+      pNotify.remove();
+      if (state.asAskPrompt){ state.asAskPrompt = false; state.tab = 'home'; render(); }
+      else if (state.confirmDelAs){ state.confirmDelAs = null; render(); }
+      else if (state.asNotifyId){ state.asNotifyId = null; state.asNotifyStep = null; render(); }
+      return;
+    }
     var st = null;
     try { st = history.state; } catch(e){ st = null; }
     /* 1) 창(모달) — 지금 히스토리 칸에 해당하는 창까지만 남기고 위에서부터 하나씩 닫는다. */
