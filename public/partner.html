@@ -3774,7 +3774,10 @@
   /* ---- 본문 3단 ---- */
   .m4-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:264px minmax(0,1fr) 380px;position:relative}
   @media (max-width:1279px){ .m4-body{grid-template-columns:232px minmax(0,1fr)} }
-  @media (max-width:999px){ .m4-body{display:block} }
+  @media (max-width:999px){
+    .m4-body{display:flex;flex-direction:column;overflow:hidden}
+    .m4-main{flex:1 1 auto;min-height:0}
+  }
 
   /* 좌측 분류 트리 */
   .m4-nav{min-height:0;overflow-y:auto;border-right:1px solid #E5E8EC;background:#FAFBFC;padding:8px 8px 28px;
@@ -3992,7 +3995,8 @@
   }
   @media (max-width:999px){
     .mat-sheet.m4-sheet{max-width:none;width:100%;height:92dvh;padding-bottom:0}
-    .mat-sheet.m4-sheet #matSheetBody{padding:0}
+    .mat-sheet.m4-sheet #matSheetBody{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:0}
+    .mat-sheet.m4-sheet .mat4{height:100%;border:0;border-radius:0;flex:1 1 auto}
   }
   .mat-sheet.m4-sheet .pv-head{display:none}
 
