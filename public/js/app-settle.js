@@ -1185,8 +1185,63 @@
     if (docs.length < MAX_CONTRACTS){
       html += '<button type="button" class="addcard" data-act="contract-add">+ 계약서 파일 올리기</button>';
     }
+    if (docs.length){
+      html += '<div class="doc-previews">'
+        + '<div class="doc-pv-title">계약서 실시간 미리보기</div>'
+        + docs.map(function(d){
+            var isPdf = d.type === 'application/pdf' || /\.pdf$/i.test(d.name || '');
+            var cached = state.docPreviewCache && state.docPreviewCache[d.id];
+            var body = cached
+              ? (isPdf
+                  ? '<iframe class="doc-pv-frame" src="' + cached + '" title="' + esc(d.name || '계약서 PDF') + '"></iframe>'
+                  : '<img class="doc-pv-img" src="' + cached + '" alt="' + esc(d.name || '계약서 이미지') + '">')
+              : '<div class="doc-pv-loading">미리보기 불러오는 중…</div>';
+            return '<div class="doc-pv-card" data-pv-doc="' + esc(d.id) + '" data-pv-pdf="' + (isPdf ? '1' : '0') + '">'
+              + '<div class="doc-pv-head"><b>' + esc(d.name || '계약서') + '</b>'
+              +   '<button type="button" class="btn ghost sm" data-act="contract-open" data-id="' + esc(d.id) + '">크게 보기</button></div>'
+              + '<div class="doc-pv-body">' + body + '</div>'
+              + '</div>';
+          }).join('')
+        + '</div>';
+      setTimeout(hydrateDocPreviews, 0);
+    }
     html += '</div>';
     return html;
+  }
+
+  function hydrateDocPreviews(){
+    var cards = document.querySelectorAll('.doc-pv-card[data-pv-doc]');
+    if (!cards.length) return;
+    if (!state.docPreviewCache) state.docPreviewCache = {};
+    var headers = state.token ? { 'Authorization': 'Bearer ' + state.token } : {};
+    for (var i = 0; i < cards.length; i++){
+      (function(card){
+        var id = card.getAttribute('data-pv-doc');
+        var isPdf = card.getAttribute('data-pv-pdf') === '1';
+        var bodyEl = card.querySelector('.doc-pv-body');
+        if (!id || !bodyEl || state.docPreviewCache[id] || card.getAttribute('data-pv-loading') === '1') return;
+        card.setAttribute('data-pv-loading', '1');
+        fetch('/api/photo?kind=contract&id=' + encodeURIComponent(id), { headers: headers, cache: 'no-store' })
+          .then(function(res){
+            if (!res.ok) throw new Error('load failed');
+            return res.blob();
+          })
+          .then(function(blob){
+            var url = URL.createObjectURL(blob);
+            state.docPreviewCache[id] = url;
+            var cur = document.querySelector('.doc-pv-card[data-pv-doc="' + id + '"] .doc-pv-body');
+            if (!cur) return;
+            var pdf = isPdf || blob.type === 'application/pdf';
+            cur.innerHTML = pdf
+              ? '<iframe class="doc-pv-frame" src="' + url + '" title="계약서 PDF"></iframe>'
+              : '<img class="doc-pv-img" src="' + url + '" alt="계약서 이미지">';
+          })
+          .catch(function(){
+            var cur = document.querySelector('.doc-pv-card[data-pv-doc="' + id + '"] .doc-pv-body');
+            if (cur) cur.innerHTML = '<div class="doc-pv-loading">미리보기를 불러오지 못했어요 (위 보기 버튼으로 확인)</div>';
+          });
+      })(cards[i]);
+    }
   }
 
   function clientPaymentsHTML(pay){

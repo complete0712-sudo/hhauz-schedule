@@ -4892,6 +4892,16 @@
   #siteForm.wiz-mode .field input{height:40px;font-size:13.5px;padding:0 10px}
   #siteForm.wiz-mode .addrbtn{height:40px;padding:0 12px;font-size:12.5px}
   #siteForm.wiz-mode .two,#siteForm.wiz-mode .three{grid-template-columns:1fr;gap:10px}
+  /* --- v39.01 계약서 실시간 미리보기 --- */
+  .doc-previews{margin-top:12px;display:grid;gap:10px}
+  .doc-pv-title{font-size:12px;font-weight:700;color:var(--ink-2)}
+  .doc-pv-card{border:1px solid var(--line);border-radius:12px;background:#FAF8F4;overflow:hidden}
+  .doc-pv-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);background:#fff}
+  .doc-pv-head b{font-size:12px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .doc-pv-body{padding:8px;text-align:center}
+  .doc-pv-img{max-width:100%;max-height:420px;border-radius:8px;object-fit:contain;display:block;margin:0 auto;background:#fff}
+  .doc-pv-frame{width:100%;height:380px;border:0;border-radius:8px;background:#fff}
+  .doc-pv-loading{padding:24px 10px;font-size:12px;color:var(--ink-3)}
 
 
 
