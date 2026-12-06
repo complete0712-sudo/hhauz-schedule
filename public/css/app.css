@@ -5052,10 +5052,11 @@
   /* 상단·하단·홈 모든 아이콘 버튼 부드러운 터치 피드백 및 알람 전환 애니메이션 */
   .htile,.tbtn,.hm-hbtn,.fx-hbtn,.hgl-row{transition:transform .2s cubic-bezier(.22,1,.36,1),background-color .24s ease,border-color .24s ease,color .24s ease,box-shadow .24s ease,opacity .22s ease;-webkit-tap-highlight-color:transparent}
   .htile .ht-ico,.tbtn .ti,.hm-hbtn svg,.fx-hbtn svg,.hgl-ico{transition:transform .26s cubic-bezier(.34,1.56,.64,1),background-color .24s ease,color .24s ease,opacity .22s ease;transform-origin:center}
-  .htile:active,.hgl-row:active{transform:scale(.96)}
-  .htile:active .ht-ico,.hgl-row:active .hgl-ico{transform:scale(.9)}
-  .tbtn:active,.hm-hbtn:active,.fx-hbtn:active{transform:scale(.9)}
-  .tbtn:active .ti,.hm-hbtn:active svg,.fx-hbtn:active svg{transform:scale(.88)}
+  .htile:active,.hgl-row:active{transform:scale(.95);background:#F3EDE2;border-color:#D8CEBE}
+  .htile:active .ht-ico,.hgl-row:active .hgl-ico{transform:scale(.88);background:#E9E0D0}
+  .tbtn:active,.hm-hbtn:active,.fx-hbtn:active{transform:scale(.88)}
+  .tbtn:active .ti,.hm-hbtn:active svg,.fx-hbtn:active svg{transform:scale(.85)}
+  .btn:active,.pill:active,.hsp-card:active{transform:scale(.96);transition:transform .12s cubic-bezier(.22,1,.36,1)}
   .tbtn.on .ti{transform:translateY(-1px) scale(1.04)}
   @keyframes bellRingSmooth{
     0%{transform:scale(.88) rotate(0deg)}

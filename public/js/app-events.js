@@ -953,6 +953,7 @@
     if (e.target && e.target.id === 'allSheet'){ closeAllSheet(); return; }
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!el) return;
+    if (navigator.vibrate) try { navigator.vibrate(10); } catch(_){}
 
     var act = el.getAttribute('data-act');
     var id = el.getAttribute('data-id');
