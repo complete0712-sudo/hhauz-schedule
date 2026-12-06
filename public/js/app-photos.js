@@ -703,7 +703,6 @@
     var badges = tabBadges(site);
     window.__hhauzCompanyGroups = {
       vendors: { title: '거래처 관리', items: [
-        { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true },
         { label: 'AS 처리현황', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'as', badge: badges.asOpen },
         { label: '거래처 · 담당자', icon: 'users', act: 'tab', tab: 'contacts' }
       ] },
@@ -729,19 +728,20 @@
         { label: '하자접수', icon: 'tool', act: 'subtab', sub: 'as', badge: badges.asOpen, site: true, pickSite: true }
       ] },
       { title: '고객 관리', items: [
-        { label: '고객발송', icon: 'send', act: 'share-site', site: true, pickSite: true },
         { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true, pickSite: true },
         { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', site: true, pickSite: true }
+      ] },
+      { title: '발송 · 공유', items: [
+        { label: '고객발송', icon: 'send', act: 'share-site', site: true, pickSite: true },
+        { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true, pickSite: true },
+        { label: 'PDF 저장', icon: 'pdf', act: 'pdf-save' },
+        { label: '인쇄', icon: 'print', act: 'print' },
+        { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true }
       ] },
       { title: '회사 관리', items: [
         { label: '거래처 관리', icon: 'users', act: 'home-subgrp', grp: 'vendors', badge: badges.asOpen },
         { label: '계약 · 정산', icon: 'contract', act: 'home-subgrp', grp: 'contract', badge: badges.chgWait },
         { label: '회계 · 정산', icon: 'chart', act: 'home-subgrp', grp: 'finance' }
-      ] },
-      { title: '출력 · 문서', items: [
-        { label: 'PDF 저장', icon: 'pdf', act: 'pdf-save' },
-        { label: '인쇄', icon: 'print', act: 'print' },
-        { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true }
       ] },
       { title: '시스템 · 보안', items: [
         { label: '푸시 알람', icon: 'bell', act: 'push-toggle', tile: 'push', on: pushOn },

@@ -2692,6 +2692,8 @@
           openSiteModal(currentSite() || state.sites[0] || null);
         } else if (pAct === 'share-site'){
           shareSite();
+        } else if (pAct === 'copy-partner-link'){
+          openPartnerShare();
         } else if (pAct === 'tab' && pTab){
           state.tab = pTab;
           render();
