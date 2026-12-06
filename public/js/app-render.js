@@ -4702,24 +4702,27 @@
         var contacts = asNotifyContacts(site, na.process);
         var notifyBody = '';
         if (step === 'ask'){
-          var askText = '해당 현장의 작업자에게<br>문자를 발송할까요?';
+          var askText = '담당 작업자';
           if (contacts.length === 1){
             var c0 = contacts[0];
             var co0 = String(c0.company || '').trim();
             var nm0 = String(c0.name || '').trim();
             var who0 = (co0 && nm0 && co0 !== nm0) ? (co0 + ' ' + nm0) : (co0 || nm0 || '담당 작업자');
             var ph0 = c0.phone ? (' (' + esc(c0.phone) + ')') : '';
-            askText = '<b>' + esc(who0) + '</b>' + ph0 + '<br>위 담당자에게 문자를 발송할까요?';
+            askText = '<b>' + esc(who0) + '</b>' + ph0;
           } else if (contacts.length > 1){
-            askText = '등록된 담당자 ' + contacts.length + '명이 있어요.<br>문자를 발송할까요?';
+            askText = '등록된 담당자 ' + contacts.length + '명';
           } else {
-            askText = '해당 공종에 등록된 작업자가 없어요.<br>번호를 직접 입력해 발송할까요?';
+            askText = '등록된 작업자가 없어요';
           }
           notifyBody = '<p class="as-notify-q">' + askText + '</p>'
             + '<div class="as-notify-yn">'
-            +   '<button type="button" class="btn primary" data-act="as-notify-yes" data-id="' + esc(na.id) + '">예</button>'
-            +   '<button type="button" class="btn ghost" data-act="as-notify-no" data-id="' + esc(na.id) + '">아니오</button>'
-            + '</div>';
+            +   '<button type="button" class="btn as-kakao-btn" data-act="as-kakao-share" data-id="' + esc(na.id) + '" style="justify-content:center">'
+            +     '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.84 5.31 4.62 6.74-.2.74-.73 2.68-.84 3.1-.13.52.19.51.4.37.17-.11 2.63-1.78 3.69-2.5.69.1 1.4.15 2.13.15 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>'
+            +     '<span>카톡보내기</span></button>'
+            +   '<button type="button" class="btn primary" data-act="as-notify-yes" data-id="' + esc(na.id) + '">문자보내기</button>'
+            + '</div>'
+            + '<div style="margin-top:8px"><button type="button" class="linkbtn" data-act="as-notify-hold" data-id="' + esc(na.id) + '" style="font-size:12px;color:#8B8175">보류하기</button></div>';
         } else if (step === 'manual'){
           notifyBody = '<p class="as-notify-q">보내실 번호를 직접 입력해 주세요.</p>'
             + '<div class="as-sms-direct">'
@@ -4755,6 +4758,7 @@
           +   '<button type="button" class="as-notify-x" data-act="as-notify-close" aria-label="안내 닫기">×</button>'
           +   '<div class="as-notify-badge" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>'
           +   '<div class="as-notify-k">접수 완료</div>'
+          +   (site && site.name ? '<div class="as-notify-site" style="font-size:12.5px;font-weight:800;color:#5D4730;margin-top:2px">현장명 : ' + esc(site.name) + '</div>' : '')
           +   (locStr ? '<div class="as-notify-loc">' + esc(locStr) + '</div>' : '')
           +   notifyBody
           + '</div></div>';

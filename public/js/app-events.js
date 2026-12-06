@@ -3217,7 +3217,10 @@
         var kBody = typeof asSmsBody === 'function' ? asSmsBody(ks, ka, kc[0] || null) : '';
         if (!kBody) break;
         var markAssigned = function(){
+          state.asNotifyId = null;
+          state.asNotifyStep = null;
           if (ka.status === 'received' && typeof setAsStatus === 'function') setAsStatus(id, 'assigned');
+          else render();
         };
         if (navigator.share){
           navigator.share({
