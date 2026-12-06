@@ -2584,12 +2584,10 @@
   function finRatioHTML(s){
     s = s || { n: 0, done: 0 };
     var full = s.n > 0 && s.done >= s.n;
-    var pct = s.n ? Math.round((s.done / s.n) * 100) : 0;
     return '<div class="fin-ratio' + (full ? ' done' : '') + (s.n && !s.done ? ' zero' : '') + '"'
       + ' title="선택 완료 ' + s.done + ' / 전체 ' + s.n + '">'
       + (full ? finIco('check') : '')
       + '<b>' + s.done + '</b><span class="fin-ratio-n">/' + s.n + '</span>'
-      + '<span class="fin-ratio-bar" aria-hidden="true"><span style="width:' + pct + '%"></span></span>'
       + '</div>';
   }
   function finStateChip(st){
@@ -2615,14 +2613,16 @@
       + (v ? matSwatchHTML(v, 'fr-sw')
            : '<span class="fr-sw fr-sw-empty" aria-hidden="true">' + FIN_ICO.pic + '</span>')
       + '<span class="fr-t">'
-      +   '<span class="fr-k">' + esc(item[1]) + '</span>'
-      +   '<span class="fr-v">'
-      +     (v ? '<b class="fr-b">' + esc(finMatName(v) || v.model) + '</b>'
-            : '<b class="fr-b fr-b-empty">아직 고르지 않았어요</b>')
-      +     '<small class="fr-m">' + (v
-              ? esc([v.model, v.spec, v.colorName].filter(Boolean).join(' · ') || v.categoryLabel || '')
-              : '눌러서 자재를 고르세요') + '</small>'
-      +   '</span>'
+      +   (v
+            ? '<span class="fr-k">' + esc(item[1]) + '</span>'
+              + '<span class="fr-v">'
+              +   '<b class="fr-b">' + esc(finMatName(v) || v.model) + '</b>'
+              +   '<small class="fr-m">' + esc([v.model, v.spec, v.colorName].filter(Boolean).join(' · ') || v.categoryLabel || '') + '</small>'
+              + '</span>'
+            : '<span class="fr-v">'
+              +   '<b class="fr-b fr-b-empty">' + esc(item[1]) + '</b>'
+              +   '<small class="fr-m">아직 고르지 않았어요 · 눌러서 자재 고르기</small>'
+              + '</span>')
       + '</span>'
       + '<span class="fr-tags">' + tags + '</span>'
       + '<span class="fr-arrow" aria-hidden="true">›</span>'

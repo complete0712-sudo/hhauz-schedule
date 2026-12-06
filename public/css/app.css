@@ -4077,7 +4077,7 @@
   /* 아직 안 고른 항목 — 빈 사진 박스에 흐린 안내. 누르면 바로 고르기로 이어진다. */
   .fr-sw-empty{background:#F8F6F1;border:1px dashed #DFD8C9;color:#BFB5A2}
   .fr-sw-empty svg{width:17px;height:17px}
-  .fr-b-empty{color:#9AA1AB;font-weight:750}
+  .fr-b-empty{color:#4A5563;font-weight:800}
   .finrow.is-empty .fr-m{color:#A7AEB8}
   .finrow.is-empty .fr-arrow{color:#B59264}
   .finrow-extra .fr-tags{justify-content:flex-end}
@@ -4090,15 +4090,12 @@
     font-variant-numeric:tabular-nums;white-space:nowrap}
   .fin-ratio b{font-weight:850;color:#111827}
   .fin-ratio .fin-ratio-n{font-weight:750;color:#8A919C}
-  .fin-ratio .fin-ratio-bar{width:22px;height:3px;border-radius:2px;background:#DFE4EA;overflow:hidden}
-  .fin-ratio .fin-ratio-bar span{display:block;height:100%;border-radius:2px;background:#B59264}
   .fin-ratio .fic svg{width:11px;height:11px;display:block}
   .fin-ratio.zero{background:#F6F3EC;color:#9A8A6B}
   .fin-ratio.zero b{color:#8A7A5E}
   .fin-ratio.done{background:#EAF3EE;color:#2F6B4F}
   .fin-ratio.done b{color:#2F6B4F}
   .fin-ratio.done .fin-ratio-n{color:#5E8A72}
-  .fin-ratio.done .fin-ratio-bar{display:none}
   @media (max-width:560px){
     .finrow{grid-template-columns:36px minmax(0,1fr) 12px;
       grid-template-areas:"sw t arrow" "sw tags arrow";column-gap:9px;row-gap:5px;padding:10px 2px}
@@ -4106,7 +4103,6 @@
     .finrow .fr-b{font-size:12.5px}
     .finrow .fr-tags{grid-column:2;justify-content:flex-start}
     .finrow .fr-sw{width:36px;height:36px;border-radius:9px}
-    .fin-ratio .fin-ratio-bar{display:none}
   }
   /* 수기 항목도 같은 세로줄 — 안쪽 버튼이 격자를 갖는다 */
   .finrow.manual{display:flex;align-items:center;gap:8px}
