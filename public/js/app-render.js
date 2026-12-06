@@ -4608,6 +4608,24 @@
         + '</div>'
         + '</div>';
     }
+    var allWorkers = asNotifyContacts(site, a.process);
+    var workerInfoTxt = '미배정';
+    if (allWorkers.length){
+      workerInfoTxt = allWorkers.map(function(c){
+        var co = String(c.company || '').trim();
+        var nm = String(c.name || '').trim();
+        var who = (co && nm && co !== nm) ? (co + ' ' + nm) : (co || nm || '작업자');
+        return who + (c.phone ? ' (' + c.phone + ')' : '');
+      }).join(', ');
+    } else if (site && a.process){
+      var tks = loadTasks(site.id) || [];
+      for (var ti = 0; ti < tks.length; ti++){
+        if (tks[ti] && tks[ti].name && tradeMatchesTask(a.process, tks[ti].name) && tks[ti].workerName){
+          workerInfoTxt = String(tks[ti].workerName).trim() + (tks[ti].workerPhone ? ' (' + tks[ti].workerPhone + ')' : '');
+          break;
+        }
+      }
+    }
     return '<div class="as-detail-top">' + asStatusHTML(a)
       +   (a.hold ? '<span class="as-hold-badge">보류</span>' : '')
       +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
@@ -4619,6 +4637,10 @@
             return '<option value="' + esc(n) + '"' + (sel ? ' selected' : '') + '>' + esc(n) + '</option>';
           }).join('')
       + '</select></label>'
+      + '<div class="as-detail-worker" style="margin:6px 0 4px;padding:6px 10px;border-radius:8px;background:#F5F0E6;font-size:12px;color:#4B3E31;display:flex;gap:6px;align-items:center">'
+      +   '<span style="font-weight:800;color:#7A6A58;flex:0 0 auto">담당자</span>'
+      +   '<b style="font-weight:750;color:#1C1B18">' + esc(workerInfoTxt) + '</b>'
+      + '</div>'
       + (a.symptom ? '<p class="as-sym">' + esc(a.symptom) + '</p>' : '')
       + asNoteHTML(a)
       + asPhotosHTML(a.photos, '접수 사진')
