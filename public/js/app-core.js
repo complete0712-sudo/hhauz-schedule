@@ -2099,12 +2099,33 @@
     p.slots[key] = Object.assign({}, p.slots[key], { status: status });
     saveProposal(p);
   }
+  function siteCoverSrc(site){
+    var p = site ? proposalOf(site) : null;
+    var id = p && p.images ? p.images.__cover : '';
+    return id ? matImageSrc(id) : '/img/finish-hero.jpg';
+  }
+  function homeHeroSrc(){
+    return state.homeHeroImage ? matImageSrc(state.homeHeroImage) : '/img/finish-hero.jpg';
+  }
+  async function setHomeHeroImage(img){
+    try {
+      var res = await apiPost({ action: 'set-home-hero', imageId: img || '' });
+      if (res && res.ok) applyServerState(res, { force: true });
+      toast(img ? '홈 배너 이미지를 바꿨어요' : '기본 배너 이미지로 되돌렸어요');
+      render();
+      return true;
+    } catch(err){
+      toast((err && err.message) || '홈 배너 이미지를 저장하지 못했어요', null, 3600);
+      return false;
+    }
+  }
   function setSpaceImage(spaceKey, img){
+    if (spaceKey === '__home_hero') return setHomeHeroImage(img);
     var site = currentSite();
     if (!site) return null;
     var p = proposalOf(site);
     if (img) p.images[spaceKey] = img; else delete p.images[spaceKey];
-    return saveProposal(p, img ? '대표 이미지를 넣었어요' : '대표 이미지를 지웠어요');
+    return saveProposal(p, img ? '대표 이미지를 넣었어요' : '기본 이미지로 되돌렸어요');
   }
 
   /* ---------- v38.9 구역별 수기 항목 ----------
@@ -3535,8 +3556,13 @@
      왼쪽 사진 칸을 누르면 ① 기기에서 올리기 ② 이 현장에 이미 올린 사진에서 고르기 중에 고른다. */
   function openProposalImageSheet(spaceKey){
     if (!state.canEdit) return;
-    var sp = propSpaceOf(spaceKey);
-    state.matPick = { mode: 'img', space: spaceKey, title: sp ? sp.ko + ' 대표 이미지' : '대표 이미지' };
+    var sp = (spaceKey === '__home_hero' || spaceKey === '__cover') ? null : propSpaceOf(spaceKey);
+    var title = spaceKey === '__home_hero'
+      ? '홈 배너 이미지'
+      : (spaceKey === '__cover'
+          ? ((currentSite() ? currentSite().name + ' ' : '') + '대표 이미지')
+          : (sp ? sp.ko + ' 대표 이미지' : '대표 이미지'));
+    state.matPick = { mode: 'img', space: spaceKey, title: title };
     state.matCustomForm = null;
     var ov = document.getElementById('matOverlay');
     if (!ov) return;
@@ -4031,6 +4057,7 @@
     }
     if (typeof body.pinIsDefault === 'boolean') state.pinIsDefault = body.pinIsDefault;
     if (typeof body.pinConfigured === 'boolean') state.pinConfigured = body.pinConfigured;
+    if (typeof body.homeHeroImage === 'string') state.homeHeroImage = body.homeHeroImage;
     if (!state.currentId || !map.hasOwnProperty(state.currentId)) {
       state.currentId = state.sites.length ? state.sites[0].id : null;
     }

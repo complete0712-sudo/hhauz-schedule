@@ -185,14 +185,16 @@
   /* v38.49 — 관리자 공정표 머리: 시안처럼 현장 요약 카드(썸네일·현장명·평형/기간)를 맨 위에 둔다. */
   function schSiteCardHTML(site, st){
     return '<section class="sch-card">'
-      + '<button type="button" class="sch-card-main" data-act="edit-site" aria-label="현장 정보 열기">'
-      +   '<span class="sch-th"><img src="/img/finish-hero.jpg" alt="" decoding="async" referrerpolicy="no-referrer"></span>'
+      + '<div class="sch-card-main" role="button" tabindex="0" data-act="edit-site" aria-label="현장 정보 열기">'
+      +   '<button type="button" class="sch-th is-edit" data-act="site-cover-edit" data-id="' + esc(site.id) + '" aria-label="현장 대표 이미지 바꾸기">'
+      +     '<img src="' + esc(siteCoverSrc(site)) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
+      +   '</button>'
       +   '<span class="sch-id">'
       +     '<b class="sch-nm">' + esc(site.name) + '</b>'
       +     '<small class="sch-sub">' + esc([site.pyeong, periodShort(site)].filter(Boolean).join(' · ')) + '</small>'
       +   '</span>'
       +   '<span class="sch-dd"><b>' + esc(st.dd.value) + '</b><small>' + esc(st.dd.label) + '</small></span>'
-      + '</button>'
+      + '</div>'
       + '</section>';
   }
 
@@ -632,8 +634,8 @@
       ] }
     ];
 
-    var hero = '<section class="hm-hero">'
-      + '<img src="/img/finish-hero.jpg" alt="" decoding="async" referrerpolicy="no-referrer">'
+    var hero = '<section class="hm-hero" role="button" tabindex="0" data-act="home-hero-edit" aria-label="홈 배너 이미지 바꾸기">'
+      + '<img src="' + esc(homeHeroSrc()) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
       + '<div class="hm-hero-shade" aria-hidden="true"></div>'
       + '<div class="hm-hero-t">'
       +   '<span class="hm-hero-k">HHAUZ INTERIOR</span>'
@@ -645,8 +647,10 @@
     var procards = '';
     if (hasSite){
       var pct = st.pct;
-      procards = '<button type="button" class="hm-proj-main" data-act="hm-open-site" data-id="' + esc(site.id) + '">'
-        + '<span class="hm-proj-th"><img src="/img/finish-hero.jpg" alt="" decoding="async" referrerpolicy="no-referrer"></span>'
+      procards = '<div class="hm-proj-main" role="button" tabindex="0" data-act="hm-open-site" data-id="' + esc(site.id) + '">'
+        + '<button type="button" class="hm-proj-th is-edit" data-act="site-cover-edit" data-id="' + esc(site.id) + '" aria-label="현장 대표 이미지 바꾸기">'
+        +   '<img src="' + esc(siteCoverSrc(site)) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
+        + '</button>'
         + '<span class="hm-proj-id">'
         +   '<b class="hm-proj-nm">' + esc(site.name) + '</b>'
         +   '<small class="hm-proj-sub">' + esc([site.pyeong, periodShort(site)].filter(Boolean).join(' · ')) + '</small>'
@@ -654,7 +658,7 @@
         +   '<span class="hm-proj-f"><em>공정률 <b>' + pct + '%</b></em><em>완료 <b>' + st.done + '/' + st.total + '</b></em></span>'
         + '</span>'
         + '<span class="hm-proj-dd"><b>' + esc(st.dd.value) + '</b><small>' + esc(st.dd.label) + '</small></span>'
-        + '</button>';
+        + '</div>';
     } else {
       procards = '<button type="button" class="hm-proj-main is-empty" data-act="new-site">'
         + '<span class="hm-proj-th"><span class="hm-proj-ph">+</span></span>'

@@ -2121,6 +2121,7 @@ function publicDoc(doc, pin, isEditor, siteTokens) {
       updatedAt: doc.updatedAt,
       pinIsDefault: false,
       pinConfigured: pin.configured,
+      homeHeroImage: typeof doc.homeHeroImage === 'string' ? doc.homeHeroImage : '',
       sites: (doc.sites || []).map((s) => sanitizeSiteForClient(s, true, null))
     };
   }
@@ -2982,6 +2983,14 @@ async function handle(req, res) {
     if (!site.clientKey) site.clientKey = newClientKey();
     await writeDoc(doc);
     await pruneFiles(beforeFiles, doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  /* v38.52 — 홈 화면 상단 히어로 배너 이미지 변경(비우면 기본 이미지). */
+  if (action === 'set-home-hero') {
+    doc.homeHeroImage = cleanId(body.imageId || '');
+    doc.updatedAt = nowIso();
+    await writeDoc(doc);
     return send(res, 200, publicDoc(doc, pin, true, null));
   }
 

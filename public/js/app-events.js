@@ -1673,6 +1673,15 @@
       case 'prop-img':
         openProposalImageSheet(el.getAttribute('data-space') || '');
         break;
+      case 'site-cover-edit': {
+        var scid = el.getAttribute('data-id') || '';
+        if (scid && scid !== state.currentId) state.currentId = scid;
+        openProposalImageSheet('__cover');
+        break;
+      }
+      case 'home-hero-edit':
+        openProposalImageSheet('__home_hero');
+        break;
       case 'prop-img-upload': {
         var upSpace = state.matPick ? state.matPick.space : '';
         closeMatPicker();
@@ -4320,15 +4329,17 @@
       if (sheet) sheet.classList.remove('m4-sheet');
       if (titleEl) titleEl.textContent = '대표 이미지';
       if (subEl) subEl.textContent = state.matPick.title || '';
-      var photos = sitePhotos();
-      var cur0 = proposalOf(currentSite()).images[state.matPick.space] || '';
+      var photos = state.matPick.space === '__home_hero' ? [] : sitePhotos();
+      var cur0 = state.matPick.space === '__home_hero'
+        ? (state.homeHeroImage || '')
+        : (proposalOf(currentSite()).images[state.matPick.space] || '');
       body.innerHTML = (photos.length
         ? '<p class="mat-note" style="margin:0 0 8px">이 현장에 올린 사진에서 고르거나, 기기에서 새로 올릴 수 있어요.</p>'
           + '<div class="pimg-grid">' + photos.slice(0, 40).map(function(ph){
               return '<button type="button" class="pimg' + (cur0 === ph.id ? ' on' : '') + '" data-act="prop-img-pick" data-id="' + esc(ph.id) + '">'
                 + '<img src="/api/photo?id=' + esc(ph.id) + '" alt="" loading="lazy" decoding="async"></button>';
             }).join('') + '</div>'
-        : '<p class="mat-note" style="margin:0 0 8px">아직 이 현장에 올린 사진이 없어요. 기기에서 렌더링·시안 이미지를 올려 주세요.</p>')
+        : '<p class="mat-note" style="margin:0 0 8px">' + (state.matPick.space === '__home_hero' ? '기기에서 새 배너 이미지를 올리거나 기본 이미지로 되돌릴 수 있어요.' : '아직 이 현장에 올린 사진이 없어요. 기기에서 이미지를 올려 주세요.') + '</p>')
         + '<div class="ms-acts">'
         +   '<button type="button" class="btn sm primary" data-act="prop-img-upload">기기에서 사진 올리기</button>'
         +   (cur0 ? '<button type="button" class="btn sm ghost" data-act="prop-img-clear" data-space="' + esc(state.matPick.space) + '">이미지 지우기</button>' : '')
