@@ -4684,9 +4684,9 @@
       + (photos.length
           ? '<div class="hd-sec-card">'
             +   '<div class="hd-sec-head"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><b>현장 첨부사진</b> <em>' + photos.length + '장</em></span>'
-            +     '<button type="button" class="hd-all-btn" data-act="as-photo" data-id="' + esc(a.id) + '" data-idx="0" data-kind="req">전체보기 ›</button></div>'
+            +     '<button type="button" class="hd-all-btn" data-act="as-photo" data-photo="' + esc(photos[0]) + '" data-name="현장 첨부사진 1">전체보기 ›</button></div>'
             +   '<div class="hd-photo-strip">' + photos.map(function(pid, pi){
-                  return '<button type="button" class="hd-photo-item" data-act="as-photo" data-id="' + esc(a.id) + '" data-idx="' + pi + '" data-kind="req"><img src="' + photoUrl(pid) + '" alt="현장 첨부사진 ' + (pi + 1) + '"></button>';
+                  return '<button type="button" class="hd-photo-item" data-act="as-photo" data-photo="' + esc(pid) + '" data-name="현장 첨부사진 ' + (pi + 1) + '"><img src="' + photoUrl(pid) + '" alt="현장 첨부사진 ' + (pi + 1) + '"></button>';
                 }).join('') + '</div>'
             + '</div>'
           : '')
@@ -4699,7 +4699,7 @@
           ? '<div class="hd-sec-card">'
             +   '<div class="hd-sec-head"><span><b>처리 완료 사진</b> <em>' + donePhotos.length + '장' + (a.doneAt ? ' · ' + esc(fmtStamp(a.doneAt)) : '') + '</em></span></div>'
             +   '<div class="hd-photo-strip">' + donePhotos.map(function(pid, pi){
-                  return '<button type="button" class="hd-photo-item" data-act="as-photo" data-id="' + esc(a.id) + '" data-idx="' + pi + '" data-kind="done"><img src="' + photoUrl(pid) + '" alt="완료 사진 ' + (pi + 1) + '"></button>';
+                  return '<button type="button" class="hd-photo-item" data-act="as-photo" data-photo="' + esc(pid) + '" data-name="완료 사진 ' + (pi + 1) + '"><img src="' + photoUrl(pid) + '" alt="완료 사진 ' + (pi + 1) + '"></button>';
                 }).join('') + '</div>'
             + '</div>'
           : '')
