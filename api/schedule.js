@@ -1129,6 +1129,9 @@ function cleanTask(raw, index) {
     /* 직책·공종 역할 — 이름 옆에 붙여 보여 준다(관리자 전용). */
     workerTitle: cleanText(raw.workerTitle, LIMITS.workerTitle),
     workerPhone: cleanPhone(raw.workerPhone),
+    supplierName: cleanText(raw.supplierName, LIMITS.workerName),
+    supplierTitle: cleanText(raw.supplierTitle, LIMITS.workerTitle),
+    supplierPhone: cleanPhone(raw.supplierPhone),
     memo: cleanText(raw.memo, LIMITS.memo),
     photos,
     workOrders,
@@ -1937,6 +1940,9 @@ function tasksForClient(tasks) {
     delete t.workerName;
     delete t.workerTitle;
     delete t.workerPhone;
+    delete t.supplierName;
+    delete t.supplierTitle;
+    delete t.supplierPhone;
     if (t.woPublic !== false) return t;
     const woIds = new Set();
     for (const w of t.workOrders || []) woIds.add(w.id);

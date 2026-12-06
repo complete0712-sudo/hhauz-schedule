@@ -2392,6 +2392,12 @@
       case 'pick-contact-worker':
         applyContactWorker(el);
         break;
+      case 'open-supplier-contacts':
+        openWorkerContactsPicker(el, 'material');
+        break;
+      case 'pick-contact-supplier':
+        applySupplierContact(el);
+        break;
       case 'tabbar-print-close':
         var tpv = document.getElementById('tabPrintOverlay');
         if (tpv) tpv.hidden = true;
@@ -5701,16 +5707,17 @@
     if (ov) ov.hidden = true;
   }
 
-  async function openWorkerContactsPicker(btn){
+  async function openWorkerContactsPicker(btn, targetKind){
     var form = btn && btn.closest ? btn.closest('form[data-form="task"]') : document.querySelector('form[data-form="task"]');
     if (!form) return;
     window.__hhauzWorkerTargetForm = form;
+    var isMat = targetKind === 'material';
     var taskName = String((form.elements.name && form.elements.name.value) || '').trim();
     if (!Array.isArray(state.contacts) || !state.contacts.length){
       try { await loadContacts(); } catch(e){}
     }
     var all = (typeof contactsList === 'function' ? contactsList() : (state.contacts || []))
-      .filter(function(c){ return c && c.kind !== 'material'; });
+      .filter(function(c){ return c && (isMat ? c.kind === 'material' : c.kind !== 'material'); });
     var tradeMatch = function(trade, tName){
       var a = String(trade || '').replace(/\s+/g, '').toLowerCase();
       var b = String(tName || '').replace(/\s+/g, '').toLowerCase();
@@ -5735,13 +5742,15 @@
       ov.hidden = true;
       document.body.appendChild(ov);
     }
+    var pickAct = isMat ? 'pick-contact-supplier' : 'pick-contact-worker';
+    var kindLabel = isMat ? '자재납품업체' : '시공협력업체';
     var rowHTML = function(c, isMatch){
       var co = String(c.company || '').trim();
       var nm = String(c.name || '').trim();
       var ph = String(c.phone || '').trim();
       var tr = String(c.trade || '').trim();
       var mainName = co || nm || '거래처';
-      return '<button type="button" class="wc-row' + (isMatch ? ' match' : '') + '" data-act="pick-contact-worker"'
+      return '<button type="button" class="wc-row' + (isMatch ? ' match' : '') + '" data-act="' + pickAct + '"'
         + ' data-wname="' + esc(co || nm) + '" data-wtitle="' + esc(co ? nm : '') + '" data-wphone="' + esc(ph) + '">'
         + '<div class="wc-top"><b>' + esc(mainName) + '</b>'
         + (tr ? '<span class="wc-tr">' + esc(tr) + '</span>' : '') + '</div>'
@@ -5750,23 +5759,39 @@
     };
     var bodyHTML = '';
     if (!all.length){
-      bodyHTML = '<p style="margin:8px 0;font-size:13px;color:var(--ink-3);text-align:center">등록된 시공협력업체가 없어요.<br>회사 관리 → 거래처 · 담당자에서 먼저 등록하거나 직접 입력해 주세요.</p>';
+      bodyHTML = '<p style="margin:8px 0;font-size:13px;color:var(--ink-3);text-align:center">등록된 ' + kindLabel + '가 없어요.<br>회사 관리 → 거래처 관리에서 먼저 등록하거나 직접 입력해 주세요.</p>';
     } else {
       if (matched.length){
         bodyHTML += '<div class="wc-grp">공종 일치 (' + esc(taskName) + ')</div>'
           + matched.map(function(c){ return rowHTML(c, true); }).join('');
       }
       if (others.length){
-        bodyHTML += '<div class="wc-grp">' + (matched.length ? '기타 시공협력업체' : '시공협력업체 목록') + '</div>'
+        bodyHTML += '<div class="wc-grp">' + (matched.length ? '기타 ' + kindLabel : kindLabel + ' 목록') + '</div>'
           + others.map(function(c){ return rowHTML(c, false); }).join('');
       }
     }
     ov.innerHTML = '<div class="sheet hsp-sheet" style="max-width:400px">'
-      + '<div class="sh-head"><h3>시공 담당 불러오기' + (taskName ? ' · ' + esc(taskName) : '') + '</h3>'
+      + '<div class="sh-head"><h3>' + (isMat ? '자재 납품업체 불러오기' : '시공 담당 불러오기') + (taskName ? ' · ' + esc(taskName) : '') + '</h3>'
       + '<button type="button" class="x" data-act="worker-contacts-close" aria-label="닫기">×</button></div>'
       + '<div class="sh-body" style="padding:10px 16px 18px;max-height:70vh;overflow-y:auto">' + bodyHTML + '</div>'
       + '</div>';
     ov.hidden = false;
+  }
+
+  function applySupplierContact(el){
+    var form = window.__hhauzWorkerTargetForm || document.querySelector('form[data-form="task"]');
+    if (form && form.elements){
+      var wname = el.getAttribute('data-wname') || '';
+      var wtitle = el.getAttribute('data-wtitle') || '';
+      var wphone = el.getAttribute('data-wphone') || '';
+      if (form.elements.supplierName) form.elements.supplierName.value = wname;
+      if (form.elements.supplierTitle) form.elements.supplierTitle.value = wtitle;
+      if (form.elements.supplierPhone) form.elements.supplierPhone.value = wphone;
+      var fold = form.querySelector('.ed-fold-supplier summary em');
+      if (fold) fold.textContent = [wname, wtitle].filter(Boolean).join(' ') || '선택';
+    }
+    var wcv = document.getElementById('workerContactsOverlay');
+    if (wcv) wcv.hidden = true;
   }
 
   function applyContactWorker(el){

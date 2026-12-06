@@ -1230,6 +1230,9 @@
     var workerName = val('workerName', list[idx].workerName).replace(/\s+/g, ' ').trim().slice(0, 40);
     var workerTitle = val('workerTitle', list[idx].workerTitle).replace(/\s+/g, ' ').trim().slice(0, 20);
     var workerPhone = val('workerPhone', list[idx].workerPhone).replace(/\s+/g, ' ').trim().slice(0, 30);
+    var supplierName = val('supplierName', list[idx].supplierName).replace(/\s+/g, ' ').trim().slice(0, 40);
+    var supplierTitle = val('supplierTitle', list[idx].supplierTitle).replace(/\s+/g, ' ').trim().slice(0, 20);
+    var supplierPhone = val('supplierPhone', list[idx].supplierPhone).replace(/\s+/g, ' ').trim().slice(0, 30);
     var memo = val('memo', list[idx].memo).trim().slice(0, 500);
     var errEl = form.querySelector('.err');
 
@@ -1246,7 +1249,8 @@
     var next = list.slice();
     next[idx] = {
       id: next[idx].id, name: name, start: start, end: end,
-      assignee: assignee, workerName: workerName, workerTitle: workerTitle, workerPhone: workerPhone, memo: memo,
+      assignee: assignee, workerName: workerName, workerTitle: workerTitle, workerPhone: workerPhone,
+      supplierName: supplierName, supplierTitle: supplierTitle, supplierPhone: supplierPhone, memo: memo,
       photos: Array.isArray(next[idx].photos) ? next[idx].photos.slice() : [],
       workOrders: Array.isArray(next[idx].workOrders) ? next[idx].workOrders.slice() : [],
       woPublic: next[idx].woPublic !== false,
