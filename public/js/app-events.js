@@ -957,10 +957,14 @@
     var act = el.getAttribute('data-act');
     var id = el.getAttribute('data-id');
 
-    /* v38.62 — 공정·현장 / 고객관리 타일은 먼저 대표 이미지 현장 선택 창을 띄운다. */
+    /* v38.62 — 공정·현장 / 고객관리 / 계약·정산 타일은 먼저 대표 이미지 현장 선택 창을 띄운다. */
     if (el.getAttribute('data-pick-site') === '1' && state.sites && state.sites.length > 0){
+      closeHomeGroupModal();
       openHomeSitePicker(el);
       return;
+    }
+    if (el.closest && el.closest('#homeGroupOverlay') && act !== 'home-subgrp-close'){
+      closeHomeGroupModal();
     }
 
     /* v38.13 — 스크롤하던 손가락이 삭제·복사 같은 버튼을 눌러 버리는 일 방지. */
@@ -2653,6 +2657,12 @@
           else if (state.tab === 'company') state.tab = 'finance';
           selectSite(id);
         }
+        break;
+      case 'home-subgrp':
+        openHomeGroupModal(el.getAttribute('data-grp') || '');
+        break;
+      case 'home-subgrp-close':
+        closeHomeGroupModal();
         break;
       case 'home-site-pick-go': {
         var pickedId = el.getAttribute('data-id') || '';
@@ -5611,6 +5621,40 @@
     state.matRowsMemo = null;
     state.matDataVer = (state.matDataVer || 0) + 1;
   }
+  function closeHomeGroupModal(){
+    var ov = document.getElementById('homeGroupOverlay');
+    if (ov) ov.hidden = true;
+  }
+  function openHomeGroupModal(grpKey){
+    var groups = window.__hhauzCompanyGroups || {};
+    var grp = groups[grpKey];
+    var tileFn = window.__hhauzHomeTileHTML;
+    if (!grp || !tileFn) return;
+    var hasSite = !!(state.sites && state.sites.length > 0);
+    var ov = document.getElementById('homeGroupOverlay');
+    if (!ov){
+      ov = document.createElement('div');
+      ov.id = 'homeGroupOverlay';
+      ov.className = 'overlay';
+      ov.innerHTML = '<div class="sheet hgp-sheet" role="dialog" aria-modal="true" aria-labelledby="hgpTitle">'
+        + '<div class="grab"></div>'
+        + '<div class="hsp-head"><h2 id="hgpTitle"></h2>'
+        + '<button type="button" class="addr-close" data-act="home-subgrp-close" aria-label="닫기">'
+        + '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+        + '<div class="hgrid compact hgp-grid" id="hgpGrid"></div>'
+        + '</div>';
+      ov.addEventListener('click', function(ev){ if (ev.target === ov) closeHomeGroupModal(); });
+      document.body.appendChild(ov);
+    }
+    var titleEl = document.getElementById('hgpTitle');
+    if (titleEl) titleEl.textContent = grp.title;
+    var grid = document.getElementById('hgpGrid');
+    if (grid){
+      grid.innerHTML = grp.items.map(function(t){ return tileFn(t, !hasSite && t.site); }).join('');
+    }
+    ov.hidden = false;
+  }
+
   var pendingHomePickTile = null;
   function closeHomeSitePicker(){
     pendingHomePickTile = null;

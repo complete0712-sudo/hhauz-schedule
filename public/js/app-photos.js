@@ -489,6 +489,7 @@
       + (t.scope ? ' data-scope="' + t.scope + '"' : '')
       + (t.focus ? ' data-focus="' + t.focus + '"' : '')
       + (t.tile ? ' data-tile="' + t.tile + '"' : '')
+      + (t.grp ? ' data-grp="' + t.grp + '"' : '')
       + (t.pickSite ? ' data-pick-site="1"' : '')
       + (off ? ' disabled aria-disabled="true"' : '');
     var badge = (t.badge && t.badge > 0) ? '<span class="hn">' + (t.badge > 99 ? '99+' : t.badge) + '</span>' : '';
@@ -698,8 +699,29 @@
     var activeN = sites.filter(function(x){ return !siteIsDone(x); }).length;
     var st = site ? stats(site, loadTasks(site.id)) : null;
 
-    /* v38.50 — 빠른 메뉴 제거, 모든 타일을 원래 7개 섹션 위치로 복원 (웜톤 히어로·프로젝트 카드는 유지) */
+    /* v38.66 — 홈 화면 5개 섹션 통합: 거래처관리·계약정산·회계정산을 `회사 관리` 허브 안으로 */
     var badges = tabBadges(site);
+    window.__hhauzCompanyGroups = {
+      vendors: { title: '거래처 관리', items: [
+        { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true },
+        { label: '하자접수', icon: 'tool', act: 'subtab', sub: 'as', badge: badges.asOpen, site: true },
+        { label: 'AS', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'as', badge: badges.asOpen },
+        { label: '거래처 · 담당자', icon: 'users', act: 'tab', tab: 'contacts' }
+      ] },
+      contract: { title: '계약 · 정산', items: [
+        { label: '계약서', icon: 'contract', act: 'subtab', sub: 'contract', site: true, pickSite: true },
+        { label: '추가견적', icon: 'fileplus', act: 'subtab', sub: 'changes', badge: badges.chgWait, site: true, pickSite: true },
+        { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true, pickSite: true },
+        { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance', pickSite: true }
+      ] },
+      finance: { title: '회계 · 정산', items: [
+        { label: '사업 전체 손익', icon: 'chart', act: 'tab', tab: 'company' },
+        { label: '미수금', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'due' },
+        { label: '자재 라이브러리', icon: 'library', act: 'tab', tab: 'materials' },
+        { label: '전체일정', icon: 'calendar', act: 'home-agenda', scope: 'all' }
+      ] }
+    };
+    window.__hhauzHomeTileHTML = homeTileHTML;
     var moreGroups = [
       { title: '공정 · 현장', items: [
         { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks', pickSite: true },
@@ -711,23 +733,10 @@
         { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true, pickSite: true },
         { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', site: true, pickSite: true }
       ] },
-      { title: '거래처 관리', items: [
-        { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true },
-        { label: '하자접수', icon: 'tool', act: 'subtab', sub: 'as', badge: badges.asOpen, site: true },
-        { label: 'AS', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'as', badge: badges.asOpen },
-        { label: '거래처 · 담당자', icon: 'users', act: 'tab', tab: 'contacts' }
-      ] },
-      { title: '계약 · 정산', items: [
-        { label: '계약서', icon: 'contract', act: 'subtab', sub: 'contract', site: true, pickSite: true },
-        { label: '추가견적', icon: 'fileplus', act: 'subtab', sub: 'changes', badge: badges.chgWait, site: true, pickSite: true },
-        { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true, pickSite: true },
-        { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance', pickSite: true }
-      ] },
       { title: '회사 관리', items: [
-        { label: '사업 전체 손익', icon: 'chart', act: 'tab', tab: 'company' },
-        { label: '미수금', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'due' },
-        { label: '자재 라이브러리', icon: 'library', act: 'tab', tab: 'materials' },
-        { label: '전체일정', icon: 'calendar', act: 'home-agenda', scope: 'all' }
+        { label: '거래처 관리', icon: 'users', act: 'home-subgrp', grp: 'vendors', badge: badges.asOpen },
+        { label: '계약 · 정산', icon: 'contract', act: 'home-subgrp', grp: 'contract', badge: badges.chgWait },
+        { label: '회계 · 정산', icon: 'chart', act: 'home-subgrp', grp: 'finance' }
       ] },
       { title: '출력 · 문서', items: [
         { label: 'PDF 저장', icon: 'pdf', act: 'pdf-save' },
