@@ -97,8 +97,9 @@
  * v38.33: 마감재리스트 문짝/몰딩/걸레받이 오분류 40건 재정렬 + 아이보리 통통 캐릭터 로딩창.
  * v38.34: 미니멀 원형 캐릭터 로딩창.
  * v38.35: 선으로만 그린 집 모양 캐릭터 로딩창.
+ * v38.36: 바닥 선이 먼저 그어진 후 집 캐릭터가 화면 밖에서 통통 튀어 들어오는 로딩 모션.
  */
-const CACHE = 'hhauz-schedule-v38.35';
+const CACHE = 'hhauz-schedule-v38.36';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

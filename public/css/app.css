@@ -4147,11 +4147,13 @@
   #hhauzSplash[hidden]{display:none!important}
   #hhauzSplash.out{opacity:0;transform:scale(1.025);pointer-events:none}
   .sp-inner{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;text-align:center}
-  .sp-stage{position:relative;width:148px;height:132px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:6px}
-  .sp-shadow{position:absolute;bottom:8px;left:50%;width:72px;height:14px;margin-left:-36px;border-radius:50%;
-    background:rgba(140,109,70,.18);animation:spShadow 1.05s cubic-bezier(.45,0,.55,1) infinite}
-  .sp-mascot{position:relative;z-index:2;width:112px;height:112px;transform-origin:50% 90%;
-    animation:spBounce 1.05s cubic-bezier(.28,.84,.42,1) infinite;filter:drop-shadow(0 8px 14px rgba(181,146,100,.18))}
+  .sp-stage{position:relative;width:240px;height:132px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:6px;overflow:visible}
+  .sp-ground{position:absolute;bottom:10px;left:50%;width:168px;height:2px;margin-left:-84px;border-radius:999px;
+    background:#1C1B18;transform-origin:center;transform:scaleX(0);animation:spGround .32s cubic-bezier(.22,1,.36,1) .05s forwards}
+  .sp-shadow{position:absolute;bottom:4px;left:50%;width:64px;height:10px;margin-left:-32px;border-radius:50%;
+    background:rgba(28,27,24,.12);opacity:0;animation:spShadowIn 1.45s cubic-bezier(.22,1,.36,1) .28s forwards}
+  .sp-mascot{position:relative;z-index:2;width:96px;height:96px;transform-origin:50% 92%;opacity:0;
+    animation:spEnter 1.15s cubic-bezier(.25,.46,.45,.94) .28s forwards, spIdle 1.6s ease-in-out 1.45s infinite}
   .sp-spark{position:absolute;font-size:15px;color:#C89B5E;opacity:0;pointer-events:none;z-index:3}
   .sp-spark.s1{left:14px;top:24px;animation:spSpark 1.05s ease-out infinite}
   .sp-spark.s2{right:14px;top:16px;font-size:12px;color:#FF8FA3;animation:spSpark 1.05s ease-out .22s infinite}
@@ -4178,22 +4180,30 @@
   .sp-btn:disabled{opacity:.6}
   .sp-err{margin:10px 0 0;font-size:12px;font-weight:700;color:#D14343}
   .sp-err[hidden]{display:none!important}
-  @keyframes spBounce{
-    0%,100%{transform:translateY(0) scaleX(1.12) scaleY(.86)}
-    16%{transform:translateY(-4px) scaleX(.93) scaleY(1.08)}
-    46%{transform:translateY(-36px) scaleX(.98) scaleY(1.03)}
-    74%{transform:translateY(-2px) scaleX(1.02) scaleY(.97)}
-    86%{transform:translateY(0) scaleX(1.14) scaleY(.84)}
+  @keyframes spGround{
+    0%{transform:scaleX(0);opacity:0}
+    100%{transform:scaleX(1);opacity:1}
   }
-  @keyframes spShadow{
-    0%,100%{transform:scaleX(1.15);opacity:.26}
-    46%{transform:scaleX(.58);opacity:.11}
-    86%{transform:scaleX(1.18);opacity:.28}
+  @keyframes spEnter{
+    0%{opacity:0;transform:translate(-260px,-110px) scale(.92) rotate(-10deg)}
+    18%{opacity:1;transform:translate(-150px,-52px) scale(.98) rotate(-4deg)}
+    34%{opacity:1;transform:translate(-110px,0px) scaleX(1.14) scaleY(.82) rotate(0deg)}
+    50%{opacity:1;transform:translate(-64px,-64px) scaleX(.94) scaleY(1.06) rotate(4deg)}
+    66%{opacity:1;transform:translate(-34px,0px) scaleX(1.1) scaleY(.87) rotate(0deg)}
+    80%{opacity:1;transform:translate(-14px,-28px) scaleX(.97) scaleY(1.04) rotate(2deg)}
+    92%{opacity:1;transform:translate(0px,0px) scaleX(1.06) scaleY(.92) rotate(0deg)}
+    100%{opacity:1;transform:translate(0px,0px) scale(1) rotate(0deg)}
   }
-  @keyframes spSpark{
-    0%,35%{opacity:0;transform:scale(.4) translateY(6px)}
-    55%{opacity:1;transform:scale(1.1) translateY(-4px)}
-    90%,100%{opacity:0;transform:scale(.6) translateY(-10px)}
+  @keyframes spShadowIn{
+    0%{opacity:0;transform:translateX(-110px) scaleX(.5)}
+    20%{opacity:.22;transform:translateX(-110px) scaleX(.9)}
+    45%{opacity:.14;transform:translateX(-34px) scaleX(.75)}
+    70%{opacity:.24;transform:translateX(0px) scaleX(1)}
+    100%{opacity:.2;transform:translateX(0px) scaleX(1)}
+  }
+  @keyframes spIdle{
+    0%,100%{transform:translateY(0) scaleX(1.02) scaleY(.98)}
+    50%{transform:translateY(-8px) scaleX(.99) scaleY(1.02)}
   }
   @keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   @keyframes spBar{from{width:0%}to{width:100%}}
