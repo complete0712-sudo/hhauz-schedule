@@ -1781,9 +1781,16 @@
         state.finTailOpen = state.finTailOpen === false;
         render();
         break;
+      case 'fx-common':
+        /* v38.49 — 마감재 리스트의 공통 항목 접기/펼치기(기본은 접힘). */
+        state.finCommonOpen = state.finCommonOpen !== true;
+        render();
+        break;
       case 'fx-scroll': {
         var fxTo = el.getAttribute('data-to') || '';
         fxClosePanels();
+        /* 공통 항목으로 바로 내려갈 때는 접혀 있어도 펼쳐서 보여 준다. */
+        if (fxTo === 'fxCommon' && state.finCommonOpen !== true){ state.finCommonOpen = true; render(); }
         var fxEl = document.getElementById(fxTo);
         if (fxEl){ try { fxEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){ fxEl.scrollIntoView(); } }
         break;
@@ -2614,6 +2621,16 @@
       case 'logout': logout(); break;
       case 'new-site': openSiteModal(null); break;
       case 'submit-site': submitSite(document.getElementById('siteForm')); break;
+      case 'hm-open-site':
+        /* v38.49 — 홈의 프로젝트 카드/현장 칩: 그 현장을 골라 공정표 첫 화면으로 바로 들어간다. */
+        if (id && state.sites.some(function(x){ return x.id === id; })){
+          selectSite(id);
+          state.tab = 'schedule';
+          state.subTab = 'tasks';
+          render();
+          window.scrollTo({ top: 0 });
+        }
+        break;
       case 'open-site':
         if (id){
           /* 전체일정에서 현장을 고르면 그 현장의 공정표로, 회사 관리에서는 그 현장 손익정산으로. */

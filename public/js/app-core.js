@@ -1651,10 +1651,17 @@
         + '<span class="ci-go">관리</span><span class="fr-arrow" aria-hidden="true">›</span>'
         + '</button>';
     });
-    return '<section class="fincard fin-sec ci-sec">'
-      + '<div class="fin-sec-h"><b>공통 항목</b><em>COMMON ITEMS</em><span>' + list.length + '개</span></div>'
-      + '<p class="mat-note">에어컨·바닥·문짝·문틀·창호·걸레받이·몰딩은 고유 ID로 공간을 연결합니다. 한 공간에서 바꾸면 변경 범위를 골라 반영합니다.</p>'
-      + rows
+    /* v38.49 — 공통 항목은 평소 접어 두고, 머리(`공통 항목 N개`)를 눌러야 펼쳐진다. */
+    var cOpen = state.finCommonOpen === true;
+    return '<section class="fincard fin-sec ci-sec' + (cOpen ? ' open' : '') + '">'
+      + '<button type="button" class="fin-sec-h ci-h" data-act="fx-common" aria-expanded="' + (cOpen ? 'true' : 'false') + '">'
+      +   '<b>공통 항목</b><em>COMMON ITEMS</em><span>' + list.length + '개</span>'
+      +   '<i class="ci-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></i>'
+      + '</button>'
+      + '<div class="ci-body"' + (cOpen ? '' : ' hidden') + '>'
+      +   '<p class="mat-note">에어컨·바닥·문짝·문틀·창호·걸레받이·몰딩은 고유 ID로 공간을 연결합니다. 한 공간에서 바꾸면 변경 범위를 골라 반영합니다.</p>'
+      +   rows
+      + '</div>'
       + '</section>';
   }
 

@@ -182,6 +182,35 @@
       + '</div>';
   }
 
+  /* v38.49 — 관리자 공정표 머리: 시안처럼 현장 요약 카드(썸네일·현장명·평형/기간)를 맨 위에 둔다. */
+  function schSiteCardHTML(site, st){
+    return '<section class="sch-card">'
+      + '<button type="button" class="sch-card-main" data-act="edit-site" aria-label="현장 정보 열기">'
+      +   '<span class="sch-th"><img src="/img/finish-hero.jpg" alt="" decoding="async" referrerpolicy="no-referrer"></span>'
+      +   '<span class="sch-id">'
+      +     '<b class="sch-nm">' + esc(site.name) + '</b>'
+      +     '<small class="sch-sub">' + esc([site.pyeong, periodText(site)].filter(Boolean).join(' · ')) + '</small>'
+      +   '</span>'
+      +   '<span class="sch-dd"><b>' + esc(st.dd.value) + '</b><small>' + esc(st.dd.label) + '</small></span>'
+      + '</button>'
+      + '</section>';
+  }
+
+  /* v38.49 — 공정표·하자접수·추가견적·입금일정·계약서를 한 줄 세그먼트로 오간다. */
+  function adminSegHTML(sub){
+    var defs = [
+      ['tasks', '공정표'], ['as', '하자접수'], ['changes', '추가견적'], ['payment', '입금일정'], ['contract', '계약서']
+    ];
+    return '<div class="seg-adm" role="tablist" aria-label="현장 화면 전환">'
+      + defs.map(function(d){
+          var on = sub === d[0];
+          return '<button type="button" class="seg-adm-b' + (on ? ' on' : '') + '" role="tab"'
+            + ' aria-selected="' + (on ? 'true' : 'false') + '"'
+            + ' data-act="subtab" data-sub="' + d[0] + '">' + d[1] + '</button>';
+        }).join('')
+      + '</div>';
+  }
+
   function renderAgendaView(view){
     if (state.calSite !== 'all' && !state.sites.some(function(s){ return s.id === state.calSite; })){
       state.calSite = 'all';
@@ -555,57 +584,112 @@
   function renderHomeView(view){
     document.body.classList.add('home-view');
     var site = currentSite();
-    var badges = tabBadges(site);
     var hasSite = !!site;
     var pushOn = pushUI.state === 'on';
-    /* v38.9 — 고객 관리 · 거래처 관리 두 묶음을 새로 두고, 흩어져 있던 발송·제안·AS 타일을 모았다. */
-    var groups = [
-      { title: '공정 · 현장', items: [
-        { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks' },
-        { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true },
-        { label: '현장선택/정보', icon: 'sitecard', act: 'edit-site' }
-      ] },
-      { title: '고객 관리', items: [
+    var sites = (state.sites || []).slice();
+    var activeN = sites.filter(function(x){ return !siteIsDone(x); }).length;
+    var st = site ? stats(site, loadTasks(site.id)) : null;
+
+    /* v38.49 — 시안(메인 대시보드)대로: 웜톤 히어로 → 진행 중 프로젝트 카드 → 빠른 메뉴 그리드.
+       기존 타일 기능은 하나도 빼지 않고 `빠른 메뉴`(8개) + `전체 메뉴`(나머지)로 나눠 담는다. */
+    var quick = [
+      { label: '프로젝트', icon: 'sitecard', act: 'edit-site' },
+      { label: '마감재', icon: 'finish', act: 'tab', tab: 'finish', site: true },
+      { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks', site: true },
+      { label: '견적·정산', icon: 'chart', act: 'tab', tab: 'finance' },
+      { label: '고객·AS', icon: 'users', act: 'tab', tab: 'unpaid', focus: 'as' },
+      { label: '자재 라이브러리', icon: 'library', act: 'tab', tab: 'materials' },
+      { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true },
+      { label: '보고서', icon: 'pdf', act: 'pdf-save' }
+    ];
+    var badges = tabBadges(site);
+    var moreGroups = [
+      { title: '고객', items: [
         { label: '고객발송', icon: 'send', act: 'share-site', site: true },
-        { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true },
         { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', site: true }
       ] },
-      { title: '거래처 관리', items: [
+      { title: '거래처', items: [
         { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true },
         { label: '하자접수', icon: 'tool', act: 'subtab', sub: 'as', badge: badges.asOpen, site: true },
-        { label: 'AS', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'as', badge: badges.asOpen },
         { label: '거래처 · 담당자', icon: 'users', act: 'tab', tab: 'contacts' }
       ] },
       { title: '계약 · 정산', items: [
         { label: '계약서', icon: 'contract', act: 'subtab', sub: 'contract', site: true },
         { label: '추가견적', icon: 'fileplus', act: 'subtab', sub: 'changes', badge: badges.chgWait, site: true },
-        { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true },
-        { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance' }
+        { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true }
       ] },
       { title: '회사 관리', items: [
         { label: '사업 전체 손익', icon: 'chart', act: 'tab', tab: 'company' },
         { label: '미수금', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'due' },
-        { label: '자재 라이브러리', icon: 'library', act: 'tab', tab: 'materials' },
-        { label: '전체일정', icon: 'calendar', act: 'home-agenda', scope: 'all' }
+        { label: '전체일정', icon: 'calendar', act: 'home-agenda', scope: 'all' },
+        { label: '현장정보', icon: 'sitecard', act: 'edit-site' }
       ] },
-      { title: '출력 · 문서', items: [
+      { title: '문서 · 시스템', items: [
         { label: 'PDF 저장', icon: 'pdf', act: 'pdf-save' },
         { label: '인쇄', icon: 'print', act: 'print' },
-        { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true }
-      ] },
-      { title: '시스템 · 보안', items: [
+        { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true },
         { label: '푸시 알람', icon: 'bell', act: 'push-toggle', tile: 'push', on: pushOn },
         { label: '상세 설정', icon: 'gear', act: 'settings-open' }
       ] }
     ];
-    var html = '<div class="home">';
-    for (var g = 0; g < groups.length; g++){
-      var grp = groups[g];
-      html += '<section class="hcat"><h3>' + grp.title + '</h3><div class="hgrid">'
-        + grp.items.map(function(t){ return homeTileHTML(t, !hasSite && t.site); }).join('')
-        + '</div></section>';
+
+    var hero = '<section class="hm-hero">'
+      + '<img src="/img/finish-hero.jpg" alt="" decoding="async" referrerpolicy="no-referrer">'
+      + '<div class="hm-hero-shade" aria-hidden="true"></div>'
+      + '<div class="hm-hero-t">'
+      +   '<span class="hm-hero-k">HHAUZ INTERIOR</span>'
+      +   '<h1>오늘도 좋은<br>프로젝트 진행하세요</h1>'
+      +   '<p>현장 상황을 한눈에 확인하세요</p>'
+      + '</div>'
+      + '</section>';
+
+    var procards = '';
+    if (hasSite){
+      var pct = st.pct;
+      procards = '<button type="button" class="hm-proj-main" data-act="hm-open-site" data-id="' + esc(site.id) + '">'
+        + '<span class="hm-proj-th"><img src="/img/finish-hero.jpg" alt="" decoding="async" referrerpolicy="no-referrer"></span>'
+        + '<span class="hm-proj-id">'
+        +   '<b class="hm-proj-nm">' + esc(site.name) + '</b>'
+        +   '<small class="hm-proj-sub">' + esc([site.pyeong, periodText(site)].filter(Boolean).join(' · ')) + '</small>'
+        +   '<span class="hm-proj-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>'
+        +   '<span class="hm-proj-f"><em>공정률 <b>' + pct + '%</b></em><em>완료 <b>' + st.done + '/' + st.total + '</b></em></span>'
+        + '</span>'
+        + '<span class="hm-proj-dd"><b>' + esc(st.dd.value) + '</b><small>' + esc(st.dd.label) + '</small></span>'
+        + '</button>';
+    } else {
+      procards = '<button type="button" class="hm-proj-main is-empty" data-act="new-site">'
+        + '<span class="hm-proj-th"><span class="hm-proj-ph">+</span></span>'
+        + '<span class="hm-proj-id"><b class="hm-proj-nm">아직 현장이 없어요</b>'
+        + '<small class="hm-proj-sub">단지명과 공사 기간만 넣으면 표준 공정이 자동으로 짜여요</small></span></button>';
     }
-    html += '</div>';
+    var siteChips = sites.length > 1 ? '<div class="hm-sitechips" role="group" aria-label="현장 전환">'
+      + sites.map(function(x){
+          var xs = stats(x, loadTasks(x.id));
+          return '<button type="button" class="hm-schip' + (site && x.id === site.id ? ' on' : '') + '" data-act="hm-open-site" data-id="' + esc(x.id) + '">'
+            + '<span class="nm">' + esc(x.name) + '</span><b>' + xs.pct + '%</b></button>';
+        }).join('') + '</div>' : '';
+
+    var projCard = '<section class="hm-proj">'
+      + '<div class="hm-proj-h"><b>진행 중 프로젝트 <em>' + activeN + '</em></b>'
+      +   '<span class="hm-proj-live"><i aria-hidden="true"></i>실시간</span></div>'
+      + procards + siteChips
+      + '</section>';
+
+    var quickHTML = '<section class="hm-quick">'
+      + '<h2 class="hm-quick-h">빠른 메뉴</h2>'
+      + '<div class="hm-grid">' + quick.map(function(t){ return homeTileHTML(t, !hasSite && t.site); }).join('') + '</div>'
+      + '</section>';
+
+    var moreHTML = '<section class="hm-more">';
+    for (var g = 0; g < moreGroups.length; g++){
+      var grp = moreGroups[g];
+      moreHTML += '<div class="hm-mgrp"><h3>' + grp.title + '</h3><div class="hgrid compact">'
+        + grp.items.map(function(t){ return homeTileHTML(t, !hasSite && t.site); }).join('')
+        + '</div></div>';
+    }
+    moreHTML += '</section>';
+
+    var html = '<div class="home hm">' + hero + projCard + quickHTML + moreHTML + '</div>';
     paintView(view, html);
     syncHomePushTile();
   }
@@ -854,6 +938,7 @@
     /* v38.2 — 관리자 `공정표` 탭은 공정표만(현장 카드·공통정보 바 없이 진행률 한 줄).
        v38.14 — 고객 화면에서 입금일정·하자접수를 고르면 진행률·정보 카드를 접고 얇은 머리만 남긴다. */
     var html = (PARTNER_MODE ? partnerCallHTML(site) : '')
+      + (leanSchedule ? schSiteCardHTML(site, st) + adminSegHTML(sub) : '')
       + ((isClientView && ctab !== 'tasks') ? clientMiniHeadHTML(site, st, ctab) : (leanSchedule ? '' : heroHTML))
       + ((leanSchedule && sub === 'tasks') ? schedHeadHTML(site, st, tasks) : '')
       + (isAdmin && sub === 'tasks' && !leanSchedule ? siteInfoHTML(site) : '');

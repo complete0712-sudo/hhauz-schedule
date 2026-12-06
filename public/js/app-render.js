@@ -265,8 +265,8 @@
      현장 등록은 여기서만, 알림은 여기서 바로 켜고 끈다(상단 알약은 고객·시공자 화면에만 남긴다). */
   var TABBAR_DEFS = [
     { nav: 'home', label: '홈', icon: 'home' },
-    { nav: 'newsite', label: '현장등록', icon: 'plus' },
     { nav: 'schedule', label: '공정표', icon: 'schedule' },
+    { nav: 'newsite', label: '현장등록', icon: 'plus', mid: true },
     { nav: 'push', label: '푸시알람', icon: 'bell' },
     { nav: 'settings', label: '설정', icon: 'gear' }
   ];
@@ -299,6 +299,7 @@
     box.innerHTML = TABBAR_DEFS.map(function(d){
       var active = on === d.nav;
       var extra = (d.nav === 'push') ? (' push' + (pushOn ? ' pushon' : '')) : '';
+      if (d.mid) extra += ' mid';
       return '<button type="button" class="tbtn' + (active ? ' on' : '') + extra + '" data-act="tabbar" data-nav="' + d.nav + '"'
         + (d.nav === 'push' ? ' aria-pressed="' + (pushOn ? 'true' : 'false') + '"' : '')
         + (active ? ' aria-current="true"' : '') + '>'
@@ -834,7 +835,7 @@
     }
     if (state.canEdit){
       html += '<button type="button" class="pill live" data-act="logout" title="편집 모드를 끝냅니다">'
-        + '<span class="dot"></span>편집 중 · 나가기</button>';
+        + '<span class="dot"></span>' + (state.tab === 'home' ? '나가기' : '편집 중 · 나가기') + '</button>';
       html += '<button type="button" class="icon-btn" data-act="refresh" aria-label="새로고침">' + ICON_REFRESH + '</button>';
     } else {
       html += '<button type="button" class="icon-btn" data-act="refresh" aria-label="새로고침">' + ICON_REFRESH + '</button>';
@@ -850,6 +851,13 @@
     var top = document.getElementById('topTools');
     var side = document.getElementById('sideTools');
     var html = toolsHTML();
+    /* v38.49 — 홈 상단은 시안처럼 `HHAUZ` + 알림 벨. 벨은 지금 기기의 푸시 알람을 켜고 끈다. */
+    var homeAdmin = !!state.canEdit && !PARTNER_MODE && !CLIENT_MODE && state.tab === 'home' && !!state.loaded;
+    if (homeAdmin){
+      html = '<button type="button" class="icon-btn hm-bell' + (pushUI.state === 'on' ? ' on' : '') + '"'
+        + ' data-act="push-toggle" aria-pressed="' + (pushUI.state === 'on' ? 'true' : 'false') + '"'
+        + ' aria-label="알림" title="' + (pushUI.state === 'on' ? '알림 켜짐' : '알림 켜기') + '">' + UI_ICON.bell + '</button>' + html;
+    }
     if (top) top.innerHTML = html;
     if (side) side.innerHTML = html;
     /* 푸시 알람을 켜고 끄면 홈의 `푸시 알람` 타일 표시도 따라 바뀐다. */
@@ -2536,6 +2544,8 @@
   function syncBrandTitle(){
     var ttl = document.querySelector('.brandline .title');
     if (!ttl) return;
+    /* v38.49 — 관리자 홈은 시안처럼 워드마크 `HHAUZ`만. */
+    if (state.tab === 'home' && !PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.loaded){ ttl.textContent = 'HHAUZ'; return; }
     if (PARTNER_MODE){ ttl.textContent = '현장공정표 · 시공자용'; return; }
     if (CLIENT_MODE){ ttl.textContent = '현장공정표'; return; }
     ttl.textContent = (state.canEdit || ADMIN_ENTRY) ? '하우즈 업무지원' : '현장공정표';

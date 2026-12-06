@@ -4,7 +4,7 @@
 
    이 파일은 `마감재 리스트`(state.tab === 'finish') 한 화면만 새로 그린다.
      · 상단: 뒤로 · 현장명(전환) · 알림 · 메뉴
-     · 히어로: 현장 대표 마감사진 + 현장명 / 인터리어 마감재 관리
+     · 히어로: 현장 대표 마감사진 + 현장명 / 인테리어 마감재 관리
      · 진행률 카드: 선택 완료 · 확인 필요 · 미선택
      · 전체 / 공통 / 개별 알약 + 품목 썸네일 타일 + 검색·필터·항목 추가
      · 항목 카드: 썸네일 · 품목 태그 · 제품명 · 브랜드/모델/색 · 상태 배지
@@ -110,18 +110,7 @@
 
   /* 대표 사진 — 현장에 넣어 둔 마감사진이 있으면 그 사진, 없으면 기본 웜톤 인테리어. */
   function fxHeroSrc(p){
-    var order = ['living', 'entry', 'kitchen', 'master', 'middle', 'entrance', 'common'];
-    if (p && p.images){
-      for (var i = 0; i < order.length; i++){
-        var src = matImageSrc(p.images[order[i]]);
-        if (src) return src;
-      }
-      for (var k in p.images){
-        if (!has(p.images, k)) continue;
-        var s2 = matImageSrc(p.images[k]);
-        if (s2) return s2;
-      }
-    }
+    /* v38.49 — 현장에 넣어 둔 시공 중 사진 대신, 항상 같은 세련된 웜톤 인테리어 기본 이미지를 쓴다. */
     return '/img/finish-hero.jpg';
   }
   /* 타일 그림 — 고른 자재 사진 → (이미 받아 둔 카탈로그의) 그 품목 첫 사진 → 빈칸 아이콘. */
@@ -202,7 +191,7 @@
     return '<div class="fx-hero">'
       + '<img src="' + esc(fxHeroSrc(p)) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
       + '<div class="fx-hero-shade" aria-hidden="true"></div>'
-      + '<div class="fx-hero-t"><h1>' + esc(site.name) + '</h1><p>인터리어 마감재 관리</p></div>'
+      + '<div class="fx-hero-t"><h1>' + esc(site.name) + '</h1><p>인테리어 마감재 관리</p></div>'
       + '</div>';
   }
   function fxProgressHTML(c){
