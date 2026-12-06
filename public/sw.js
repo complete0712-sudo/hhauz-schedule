@@ -96,8 +96,9 @@
  *   한글 ID 106건·48자 초과 ID 2건 저장 허용, 이름·규격·이미지 상한 확대. 화면 캐시만 올린다.
  * v38.33: 마감재리스트 문짝/몰딩/걸레받이 오분류 40건 재정렬 + 아이보리 통통 캐릭터 로딩창.
  * v38.34: 미니멀 원형 캐릭터 로딩창.
+ * v38.35: 선으로만 그린 집 모양 캐릭터 로딩창.
  */
-const CACHE = 'hhauz-schedule-v38.34';
+const CACHE = 'hhauz-schedule-v38.35';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
