@@ -2657,12 +2657,31 @@
       case 'home-site-pick-go': {
         var pickedId = el.getAttribute('data-id') || '';
         var pending = pendingHomePickTile;
+        var pAct = pending ? pending.getAttribute('data-act') : '';
+        var pSub = pending ? pending.getAttribute('data-sub') : '';
+        var pTab = pending ? pending.getAttribute('data-tab') : '';
+        var pScope = pending ? pending.getAttribute('data-scope') : '';
         closeHomeSitePicker();
         if (pickedId) selectSite(pickedId);
-        if (pending){
-          pending.setAttribute('data-pick-site', 'skip');
-          pending.click();
-          pending.setAttribute('data-pick-site', '1');
+        if (pAct === 'subtab' && pSub){
+          if (state.tab !== 'schedule') state.tab = 'schedule';
+          state.subtab = pSub;
+          render();
+          window.scrollTo({ top: 0 });
+        } else if (pAct === 'home-agenda'){
+          state.tab = 'agenda';
+          state.calSite = pScope === 'all' ? 'all' : (state.currentId || 'all');
+          state.calMonth = null;
+          render();
+          window.scrollTo({ top: 0 });
+        } else if (pAct === 'edit-site'){
+          openSiteModal(currentSite() || state.sites[0] || null);
+        } else if (pAct === 'share-site'){
+          shareSite();
+        } else if (pAct === 'tab' && pTab){
+          state.tab = pTab;
+          render();
+          window.scrollTo({ top: 0 });
         }
         break;
       }
