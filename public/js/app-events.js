@@ -2795,6 +2795,12 @@
       case 'home-subgrp-close':
         closeHomeGroupModal();
         break;
+      case 'home-notice':
+        openHomeNotice();
+        break;
+      case 'home-notice-close':
+        closeHomeNotice();
+        break;
       case 'home-site-pick-go': {
         var pickedId = el.getAttribute('data-id') || '';
         var pending = pendingHomePickTile;
@@ -6119,6 +6125,42 @@
     var ov = document.getElementById('homeGroupOverlay');
     if (ov) ov.hidden = true;
   }
+
+  /* v39.66 — 홈 `공지` 한 줄 → 공지 · 알림 창. 목록은 모두 실제 데이터(AS · 지연 · 입금 · 최근 변경)에서 온다. */
+  function closeHomeNotice(){
+    var ov = document.getElementById('homeNoticeOverlay');
+    if (ov) ov.hidden = true;
+  }
+  function openHomeNotice(){
+    var st = (typeof homeStatusData === 'function') ? homeStatusData() : null;
+    var notice = (st && typeof homeNoticeData === 'function') ? homeNoticeData(st) : { rows: [] };
+    var ov = document.getElementById('homeNoticeOverlay');
+    if (!ov){
+      ov = document.createElement('div');
+      ov.id = 'homeNoticeOverlay';
+      ov.className = 'overlay';
+      ov.hidden = true;
+      ov.innerHTML = '<div class="sheet hm2-note-sheet" role="dialog" aria-modal="true" aria-labelledby="hm2NoteTitle">'
+        + '<div class="grab"></div>'
+        + '<div class="hm2-note-h"><h2 id="hm2NoteTitle">공지 · 알림</h2>'
+        + '<button type="button" class="addr-close" data-act="home-notice-close" aria-label="닫기">'
+        + '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+        + '<p class="hm2-note-sub">오늘 확인이 필요한 것부터 모았어요</p>'
+        + '<div class="hm2-note-list" id="hm2NoteList"></div>'
+        + '</div>';
+      ov.addEventListener('click', function(ev){ if (ev.target === ov) closeHomeNotice(); });
+      document.body.appendChild(ov);
+    }
+    var list = document.getElementById('hm2NoteList');
+    if (list){
+      list.innerHTML = (notice.rows || []).map(function(r){
+        return '<div class="hm2-note-row' + (r.tone === 'hot' ? ' hot' : '') + '">'
+          + '<span class="hm2-note-k">' + esc(r.k) + '</span>'
+          + '<span class="hm2-note-t">' + esc(r.t) + '</span></div>';
+      }).join('') || '<p class="hm2-note-empty">새로 알릴 소식이 없어요</p>';
+    }
+    ov.hidden = false;
+  }
   function openHomeGroupModal(grpKey){
     var groups = window.__hhauzCompanyGroups || {};
     var grp = groups[grpKey];
@@ -6431,7 +6473,7 @@
             r.onerror = function(){ reject(new Error('파일을 읽지 못했어요')); };
             r.readAsDataURL(file);
           });
-          var body = await apiPost({ kind: 'contract', name: file.name || '사업자등록증', dataUrl: dataUrl }, '/api/photo');
+          var body = await apiPost({ kind: 'contract', name: file.name || '사업자등록증', data: dataUrl }, '/api/photo');
           if (!body || !body.id) throw new Error('업로드 실패');
           state.contactDraftCert = { id: body.id, name: file.name || '사업자등록증', type: file.type || 'image/jpeg', size: file.size || 0 };
           render();

@@ -174,7 +174,7 @@
     var s = String(site.start || '').slice(0, 10);
     var e = String(site.end || '').slice(0, 10) || s;
     if (s && e) return !(e < range.start || s > range.end);
-    var exps = expensesOf(site);
+    var exps = (site && site.finance && Array.isArray(site.finance.expenses)) ? site.finance.expenses : [];
     for (var i = 0; i < exps.length; i++){
       var d = String(exps[i].date || '').slice(0, 10);
       if (d && d >= range.start && d <= range.end) return true;
@@ -490,7 +490,7 @@
     var certBtn = document.getElementById('ciCertBtn');
     if (certBtn) certBtn.onclick = function(){
       closeIt();
-      if (typeof openContactCert === 'function') openContactCert(c.id);
+      if (c.bizCert && c.bizCert.id && typeof openContractDocById === 'function') openContractDocById(c.bizCert);
     };
   };
 
@@ -1209,8 +1209,13 @@
     rows.push(['계약매출', String(fin.revenue), fin.revenueAuto ? '가계약금+착수금+중도금+잔금 자동 + 추가공사' : '총 계약금액 직접 입력 + 추가공사'].map(csvCell).join(','));
     rows.push(['기본 계약매출', String(fin.baseRevenue), '추가공사 합의', String(fin.changeTotal)].map(csvCell).join(','));
     rows.push(['지출(세전)', String(fin.spend), '순이익', String(fin.profit), '마진율', pctText(fin.margin)].map(csvCell).join(','));
-    rows.push(['목표 마진 20%', String(fin.targetMargin), '목표 지출 한도(80%)', String(fin.spendLimit),
-      (fin.spendRoom < 0 ? '한도 초과' : '지출 여유'), String(Math.abs(fin.spendRoom))].map(csvCell).join(','));
+    /* 목표 마진은 화면의 `목표 마진율 설정` 값(기본 20%)을 그대로 쓴다 — 20%로 고정하지 않는다. */
+    var csvPct = getMarginPct('site', site.id);
+    var csvGoal = Math.round(fin.revenue * (csvPct / 100));
+    var csvLimit = Math.round(fin.revenue * ((100 - csvPct) / 100));
+    var csvRoom = csvLimit - fin.spend;
+    rows.push(['목표 마진 ' + csvPct + '%', String(csvGoal), '목표 지출 한도(' + (Math.round((100 - csvPct) * 10) / 10) + '%)', String(csvLimit),
+      (csvRoom < 0 ? '한도 초과' : '지출 여유'), String(Math.abs(csvRoom))].map(csvCell).join(','));
     return '\ufeff' + rows.join('\r\n') + '\r\n';
   }
 

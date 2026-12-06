@@ -4852,7 +4852,7 @@
       var res = await apiPost({ action: 'test' }, '/api/push');
       pushUI.busy = false; renderTools();
       if (res && res.sent > 0) toast('테스트 알림 ' + res.sent + '건 보냈어요' + (res.failed ? ' · 실패 ' + res.failed + '건' : ''), null, 4200);
-      else toast('이 폰의 구독을 찾지 못했어요 · 알림을 꿼다가 다시 켜 주세요', null, 5200);
+      else toast('이 폰의 구독을 찾지 못했어요 · 알림을 껐다가 다시 켜 주세요', null, 5200);
     } catch(err){
       pushUI.busy = false; renderTools();
       toast(err.message || '테스트 알림을 보내지 못했어요', null, 4800);

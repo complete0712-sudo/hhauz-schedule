@@ -2115,6 +2115,12 @@ function sanitizeSiteForClient(site, isEditor, siteTokens) {
     out.clientKey = site.clientKey || '';
     out.payments = site.payments || cleanPayments(null);
     out.contracts = site.contracts || [];
+    /* 고객정보 입력(v39.65) — 저장한 값이 다시 화면에 실리도록 관리자 응답에만 넣는다. */
+    out.clientName = site.clientName || '';
+    out.clientPhone = site.clientPhone || '';
+    out.clientMoveIn = site.clientMoveIn || '';
+    out.clientFamily = site.clientFamily || '';
+    out.clientMemo = site.clientMemo || '';
     /* 계약 총액·지출 내역 — 관리자에게만. 고객·시공자 응답에는 이 키가 아예 없다. */
     out.finance = site.finance || cleanFinance(null);
     /* 제안서 · 마감재 — 관리자에게만(고객·시공자 응답에는 이 키가 아예 없다). */

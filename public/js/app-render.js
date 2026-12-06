@@ -259,7 +259,12 @@
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
     finish: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>',
     proposal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18"/><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4"/><path d="m9 21 3-3 3 3"/></svg>',
-    library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 9-9c0 2.2-1.8 3.5-3.5 3.5H16a2 2 0 0 0-1.4 3.4c.5.6.4 1.6-.3 2.1-.7.5-1.5 0-2.3 0z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8.5" r="1"/></svg>'
+    library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 9-9c0 2.2-1.8 3.5-3.5 3.5H16a2 2 0 0 0-1.4 3.4c.5.6.4 1.6-.3 2.1-.7.5-1.5 0-2.3 0z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8.5" r="1"/></svg>',
+    /* v39.66 — 홈 한 페이지 시안용: 사람(프로필) · 확성기(공지) · 사진(현장사진) · 체크 원(완료) */
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.7"/><path d="M4.8 20.4a7.4 7.4 0 0 1 14.4 0"/></svg>',
+    megaphone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>',
+    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.8" cy="8.8" r="1.6"/><path d="m21 15-4.6-4.6L4 22"/></svg>',
+    checkcircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.4 12.3 2.5 2.5 4.9-5"/></svg>'
   };
 
   /* v38.9 — 하단 고정 바 5칸: 홈 · 현장등록 · 공정표 · 푸시알람 · 설정.
@@ -650,6 +655,7 @@
     matOverlay: 'mat-close', matDetailOverlay: 'mat-detail-close', matCompareOverlay: 'mat-compare-close',
     askOverlay: 'ask-cancel', matFilterOverlay: 'mat-filter-close',
     homeSitePickOverlay: 'home-site-pick-close', homeGroupOverlay: 'home-subgrp-close',
+    homeNoticeOverlay: 'home-notice-close',
     tabPrintOverlay: 'tabbar-print-close', workerContactsOverlay: 'worker-contacts-close',
     /* v38.9 — 아래에서 올라오는 `전체` 시트도 같은 규칙(뒤로가기로 닫힘)을 따른다. */
     allSheet: 'all-close'
@@ -940,9 +946,11 @@
     var homeAdmin = !!state.canEdit && !PARTNER_MODE && !CLIENT_MODE && state.tab === 'home' && !!state.loaded;
     if (homeAdmin){
       var bellOn = pushUI.state === 'on';
+      /* v39.66 — 시안대로 오른쪽은 `알림 종` + `프로필` 두 버튼만. 프로필은 설정(로그아웃·보안 포함)을 연다. */
       html = '<button type="button" class="icon-btn hm-bell' + (bellOn ? ' on' : '') + '"'
         + ' data-act="push-toggle" aria-pressed="' + (bellOn ? 'true' : 'false') + '"'
-        + ' aria-label="알림" title="' + (bellOn ? '알림 켜짐' : '알림 꺼짐 (눌러서 켜기)') + '">' + (bellOn ? UI_ICON.bell : UI_ICON.bellOff) + '</button>' + html;
+        + ' aria-label="알림" title="' + (bellOn ? '알림 켜짐' : '알림 꺼짐 (눌러서 켜기)') + '">' + (bellOn ? UI_ICON.bell : UI_ICON.bellOff) + '</button>'
+        + '<button type="button" class="hm-avatar" data-act="settings-open" aria-label="관리자 설정" title="설정">' + UI_ICON.user + '</button>';
     }
     if (top) top.innerHTML = html;
     if (side) side.innerHTML = html;

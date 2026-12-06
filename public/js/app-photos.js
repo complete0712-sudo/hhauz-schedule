@@ -686,16 +686,107 @@
     return html;
   }
 
+  /* v39.66 — 홈 한 페이지 시안. 아래 지표는 모두 실제 데이터에서 센다(임의 값 없음).
+     · 오늘 업무     : 오늘이 공사 기간 안에 있는, 아직 안 끝난 공정 (모든 현장 합계)
+     · 진행 현장     : 공정이 남아 있는 현장
+     · AS 접수       : 아직 `처리 완료`가 아닌 AS (모든 현장 합계) — 오늘 접수분도 따로 센다
+     · 완료(이번달)  : 이번 달에 완료 표시한 공정 (doneAt 기준, 이 기기 시간대) */
+  function homeLocalDay(v){
+    if (!v) return '';
+    var d = new Date(v);
+    return isNaN(d.getTime()) ? String(v).slice(0, 10) : fmtDate(d);
+  }
+
+  function homeStatusData(){
+    var d = { today: 0, activeSites: 0, asOpen: 0, asToday: 0, monthDone: 0, late: 0, duePay: 0, latestSite: null };
+    var sites = state.sites || [];
+    var today = todayStr();
+    var ym = today.slice(0, 7);
+    for (var i = 0; i < sites.length; i++){
+      var s = sites[i] || {};
+      var tasks = loadTasks(s.id);
+      var n = taskCountsOf(tasks);
+      d.today += n.today;
+      d.late += n.late;
+      if (!siteIsDone(s)) d.activeSites++;
+      for (var t = 0; t < tasks.length; t++){
+        var tk = tasks[t] || {};
+        if (tk.done && tk.doneAt && homeLocalDay(tk.doneAt).slice(0, 7) === ym) d.monthDone++;
+      }
+      var asList = asOf(s);
+      for (var a = 0; a < asList.length; a++){
+        var ar = asList[a] || {};
+        if (ar.status === 'done') continue;
+        d.asOpen++;
+        if (homeLocalDay(ar.createdAt) === today) d.asToday++;
+      }
+      if (s.payments){
+        var payList = payRows(s.payments) || [];
+        for (var p = 0; p < payList.length; p++){
+          var it = (payList[p] && payList[p].item) || {};
+          var pd = String(it.date || '').slice(0, 10);
+          if (pd && !it.paid && pd <= today) d.duePay++;
+        }
+      }
+      if (!d.latestSite || String(s.updatedAt || '') > String(d.latestSite.updatedAt || '')) d.latestSite = s;
+    }
+    return d;
+  }
+
+  /* 공지 한 줄 + 공지 창에 들어갈 목록. 위에서부터 급한 것 → 최근 변경 → 이번 업데이트 순. */
+  function homeNoticeData(st){
+    if (!state.sites || !state.sites.length){
+      return { text: '등록된 현장이 없어요 · 먼저 현장을 등록해 주세요', tone: '',
+        rows: [{ k: '안내', t: '가운데 + 버튼으로 현장을 등록하면 표준 공정이 자동으로 짜여요' }] };
+    }
+    var rows = [];
+    if (st.asOpen){
+      rows.push({ k: 'AS', tone: 'hot',
+        t: st.asToday ? '오늘 AS 접수 ' + st.asToday + '건 · 미처리 ' + st.asOpen + '건이 있어요'
+                      : '미처리 AS ' + st.asOpen + '건 · 처리 상태를 확인해 주세요' });
+    }
+    if (st.late) rows.push({ k: '지연', tone: 'hot', t: '일정이 지난 공정 ' + st.late + '건 · 일정을 다시 확인해 주세요' });
+    if (st.duePay) rows.push({ k: '입금', t: '입금일이 지난 건 ' + st.duePay + '건 · 입금일정을 확인해 주세요' });
+    if (st.latestSite){
+      var day = homeLocalDay(st.latestSite.updatedAt);
+      rows.push({ k: '변경', t: (st.latestSite.name || '현장') + ' 정보가 최근에 바뀌었어요' + (day ? ' · ' + fmtShort(day) : '') });
+    }
+    rows.push({ k: '업데이트', t: '홈 화면을 시안대로 한 페이지로 정리했어요 (12.07)' });
+    var top = rows[0];
+    return { text: top.t, tone: top.tone || '', rows: rows };
+  }
+
+  function homeMetricHTML(icon, label, n){
+    return '<span class="hm2-metric">'
+      + '<span class="hm2-mic" aria-hidden="true">' + (UI_ICON[icon] || '') + '</span>'
+      + '<span class="hm2-mlb">' + esc(label) + '</span>'
+      + '<span class="hm2-mv"><b>' + (n || 0) + '</b><i>건</i></span>'
+      + '</span>';
+  }
+
+  /* 시안 타일 — 흰 카드 위 얇은 아이콘 + 라벨, 우상단에 미처리 건수 원형 배지. */
+  function homeTile2HTML(t, off){
+    var attrs = ' data-act="' + t.act + '"'
+      + (t.sub ? ' data-sub="' + t.sub + '"' : '')
+      + (t.tab ? ' data-tab="' + t.tab + '"' : '')
+      + (t.scope ? ' data-scope="' + t.scope + '"' : '')
+      + (t.focus ? ' data-focus="' + t.focus + '"' : '')
+      + (t.grp ? ' data-grp="' + t.grp + '"' : '')
+      + (t.pickSite ? ' data-pick-site="1"' : '')
+      + (t.asForm ? ' data-as-form="1"' : '');
+    var badge = (t.badge && t.badge > 0) ? '<span class="hm2-badge">' + (t.badge > 99 ? '99+' : t.badge) + '</span>' : '';
+    return '<button type="button" class="hm2-tile' + (off ? ' off' : '') + '"' + attrs
+      + (off ? ' disabled aria-disabled="true"' : '') + '>'
+      + '<span class="hm2-ic" aria-hidden="true">' + (UI_ICON[t.icon] || '') + '</span>'
+      + '<b class="hm2-lb hl">' + esc(t.label) + '</b>' + badge + '</button>';
+  }
+
   function renderHomeView(view){
     document.body.classList.add('home-view');
     var site = currentSite();
     var hasSite = !!site;
-    var pushOn = pushUI.state === 'on';
-    var sites = (state.sites || []).slice();
-    var activeN = sites.filter(function(x){ return !siteIsDone(x); }).length;
-    var st = site ? stats(site, loadTasks(site.id)) : null;
 
-    /* v38.66 — 홈 화면 5개 섹션 통합: 거래처관리·계약정산·회계정산을 `회사 관리` 허브 안으로 */
+    /* v38.66 — 거래처관리·계약정산·회계정산은 `회사 관리` 허브 안에서 연다. */
     var badges = tabBadges(site);
     window.__hhauzCompanyGroups = {
       vendors: { title: '거래처 관리', items: [
@@ -713,24 +804,29 @@
       ] }
     };
     window.__hhauzHomeTileHTML = homeTileHTML;
-    var moreGroups = [
-      { title: '공정 · 현장', items: [
+
+    var st = homeStatusData();
+    var notice = homeNoticeData(st);
+
+    /* 시안 4개 카테고리 — 항목·동작은 기존 홈 타일과 같은 함수를 그대로 부른다. */
+    var cats = [
+      { title: '공정 · 현장', icon: 'finish', cols: 4, items: [
         { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks', pickSite: true },
         { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true, pickSite: true },
-        { label: '현장선택/정보', icon: 'sitecard', act: 'edit-site', pickSite: true },
-        { label: 'AS접수', icon: 'tool', act: 'subtab', sub: 'as', asForm: true, badge: badges.asOpen, site: true, pickSite: true }
+        { label: '현장사진/정보', icon: 'image', act: 'edit-site', pickSite: true },
+        { label: 'AS접수', icon: 'tool', act: 'subtab', sub: 'as', asForm: true, badge: st.asOpen, site: true, pickSite: true }
       ] },
-      { title: '고객 관리', items: [
+      { title: '고객 관리', icon: 'user', cols: 3, items: [
         { label: '고객정보 입력', icon: 'users', act: 'client-info', site: true, pickSite: true },
         { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true, pickSite: true },
         { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', site: true, pickSite: true }
       ] },
-      { title: '발송 · 공유', items: [
+      { title: '발송 · 공유', icon: 'send', cols: 3, items: [
         { label: '고객발송', icon: 'send', act: 'share-site', site: true, pickSite: true },
         { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true, pickSite: true },
         { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true }
       ] },
-      { title: '회사 관리', items: [
+      { title: '회사 관리', icon: 'contract', cols: 4, items: [
         { label: '거래처 관리', icon: 'users', act: 'tab', tab: 'contacts' },
         { label: '계약 관리', icon: 'contract', act: 'home-subgrp', grp: 'contract', badge: badges.chgWait },
         { label: '손익 관리', icon: 'chart', act: 'home-subgrp', grp: 'finance' },
@@ -738,58 +834,32 @@
       ] }
     ];
 
-    var hero = '<section class="hm-hero" role="button" tabindex="0" data-act="home-hero-edit" aria-label="홈 배너 이미지 바꾸기">'
-      + '<img src="' + esc(homeHeroSrc()) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
-      + '<div class="hm-hero-shade" aria-hidden="true"></div>'
-      + '<div class="hm-hero-t">'
-      +   '<span class="hm-hero-k">HHAUZ INTERIOR</span>'
-      + '</div>'
-      + '</section>';
+    var statusHTML = '<section class="hm2-stat" role="button" tabindex="0" data-act="home-agenda" data-scope="all" aria-label="오늘의 업무 현황 · 전체일정 열기">'
+      + '<div class="hm2-stat-h"><b>오늘의 업무 현황</b><span class="hm2-chev" aria-hidden="true">›</span></div>'
+      + '<div class="hm2-metrics">'
+      +   homeMetricHTML('schedule', '오늘 업무', st.today)
+      +   homeMetricHTML('worker', '진행 현장', st.activeSites)
+      +   homeMetricHTML('tool', 'AS 접수', st.asOpen)
+      +   homeMetricHTML('checkcircle', '완료(이번달)', st.monthDone)
+      + '</div></section>';
 
-    var procards = '';
-    if (hasSite){
-      var pct = st.pct;
-      procards = '<div class="hm-proj-main" role="button" tabindex="0" data-act="hm-open-site" data-id="' + esc(site.id) + '">'
-        + '<button type="button" class="hm-proj-th is-edit" data-act="site-cover-edit" data-id="' + esc(site.id) + '" aria-label="현장 대표 이미지 바꾸기">'
-        +   '<img src="' + esc(siteCoverSrc(site)) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
-        + '</button>'
-        + '<span class="hm-proj-id">'
-        +   '<b class="hm-proj-nm">' + esc(site.name) + '</b>'
-        +   '<small class="hm-proj-sub">' + esc([site.pyeong, periodShort(site)].filter(Boolean).join(' · ')) + '</small>'
-        +   '<span class="hm-proj-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>'
-        +   '<span class="hm-proj-f"><em>공정률 <b>' + pct + '%</b></em><em>완료 <b>' + st.done + '/' + st.total + '</b></em></span>'
-        + '</span>'
-        + '<span class="hm-proj-dd"><b>' + esc(st.dd.value) + '</b><small>' + esc(st.dd.label) + '</small></span>'
-        + '</div>';
-    } else {
-      procards = '<button type="button" class="hm-proj-main is-empty" data-act="new-site">'
-        + '<span class="hm-proj-th"><span class="hm-proj-ph">+</span></span>'
-        + '<span class="hm-proj-id"><b class="hm-proj-nm">아직 현장이 없어요</b>'
-        + '<small class="hm-proj-sub">단지명과 공사 기간만 넣으면 표준 공정이 자동으로 짜여요</small></span></button>';
-    }
-    var siteChips = sites.length > 1 ? '<div class="hm-sitechips" role="group" aria-label="현장 전환">'
-      + sites.map(function(x){
-          var xs = stats(x, loadTasks(x.id));
-          return '<button type="button" class="hm-schip' + (site && x.id === site.id ? ' on' : '') + '" data-act="hm-open-site" data-id="' + esc(x.id) + '">'
-            + '<span class="nm">' + esc(x.name) + '</span><b>' + xs.pct + '%</b></button>';
-        }).join('') + '</div>' : '';
+    var noticeHTML = '<button type="button" class="hm2-notice" data-act="home-notice" aria-label="공지 · 알림 열기">'
+      + '<span class="hm2-nic" aria-hidden="true">' + (UI_ICON.megaphone || '') + '</span>'
+      + '<b class="hm2-nk">공지</b><i class="hm2-nsep" aria-hidden="true"></i>'
+      + '<span class="hm2-nt' + (notice.tone ? ' ' + notice.tone : '') + '">' + esc(notice.text) + '</span>'
+      + '<span class="hm2-chev" aria-hidden="true">›</span></button>';
 
-    var projCard = '<section class="hm-proj">'
-      + '<div class="hm-proj-h"><b>진행 중 프로젝트 <em>' + activeN + '</em></b>'
-      +   '<span class="hm-proj-live"><i aria-hidden="true"></i>실시간</span></div>'
-      + procards + siteChips
-      + '</section>';
+    var catsHTML = cats.map(function(c){
+      return '<section class="hm2-cat">'
+        + '<div class="hm2-cat-h"><span class="hm2-cic" aria-hidden="true">' + (UI_ICON[c.icon] || '') + '</span>'
+        +   '<i class="hm2-cdiv" aria-hidden="true"></i>'
+        +   '<b>' + esc(c.title) + '</b></div>'
+        + '<div class="hm2-tiles c' + c.cols + '">'
+        +   c.items.map(function(t){ return homeTile2HTML(t, !hasSite && t.site); }).join('')
+        + '</div></section>';
+    }).join('');
 
-    var moreHTML = '<section class="hm-more">';
-    for (var g = 0; g < moreGroups.length; g++){
-      var grp = moreGroups[g];
-      moreHTML += '<div class="hm-mgrp"><h3>' + grp.title + '</h3><div class="hgrid compact">'
-        + grp.items.map(function(t){ return homeTileHTML(t, !hasSite && t.site); }).join('')
-        + '</div></div>';
-    }
-    moreHTML += '</section>';
-
-    var html = '<div class="home hm">' + moreHTML + '</div>';
+    var html = '<div class="hm2">' + statusHTML + noticeHTML + catsHTML + '</div>';
     paintView(view, html);
     syncHomePushTile();
   }
