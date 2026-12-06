@@ -4700,6 +4700,7 @@
     /* 폰에서는 창 머리(.winbar)가 화면 제목·닫기를 맡는다 — 그 위 브랜드 바는 겹치지 않게 접는다. */
     @media (max-width:700px){
       body:has(.winbar) .topbar{display:none!important}
+      body:has(.winbar) .chips-wrap{padding-top:calc(10px + env(safe-area-inset-top, 0px))}
       body:has(.winbar) .winbar .wgrab{display:none}
       body:has(.winbar) .winbar{padding-top:calc(10px + env(safe-area-inset-top, 0px))}
       .hm-hero{min-height:196px}
