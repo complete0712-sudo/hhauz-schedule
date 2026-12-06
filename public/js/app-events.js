@@ -1377,6 +1377,44 @@
         var ck = ck0 && ck0.getAttribute('data-kind') === 'mat' ? 'mat' : 'lib';
         mat4Panel(ck);
         break;
+      /* v38.31 — 조건 칩 하나만 빼기(전체 해제 포함) */
+      case 'm4-fclear': {
+        var ffk = el.getAttribute('data-kind') === 'lib' ? 'lib' : 'mat';
+        var which = el.getAttribute('data-f') || 'all';
+        var wipe = which === 'all';
+        if (ffk === 'lib'){
+          if (wipe || which === 'q') state.libQuery = '';
+          if (wipe || which === 'cat'){ state.libCat = 'all'; state.libSub = ''; state.m4open = ''; }
+          if (which === 'sub') state.libSub = '';
+          if (wipe || which === 'brand') state.libBrand = '';
+          if (wipe || which === 'home') state.libHome = 'all';
+          if (wipe || which === 'quality') state.libFilter = '';
+        } else {
+          if (wipe || which === 'q') state.matQuery = '';
+          if (wipe || which === 'cat'){
+            state.matCat = 'all'; state.matSub = ''; state.matSubs = null; state.matSubExact = false; state.m4open = '';
+            if (state.matScope === 'cat') state.matScope = 'all';
+          }
+          if (which === 'sub'){ state.matSub = ''; state.matSubs = null; state.matSubExact = false; }
+          if (wipe || which === 'brand') state.matBrand = '';
+          if (wipe || which === 'home') state.matHome = 'all';
+          if (wipe || which === 'link'){
+            state.matScope = 'all'; state.matLink = []; state.matCat = 'all';
+            state.matSub = ''; state.matSubs = null; state.matSubExact = false;
+          }
+        }
+        matShowMore(ffk, MAT_PAGE);
+        mat4Paint(ffk, { toTop: true });
+        break;
+      }
+      /* 지금 지정 배너의 `상세` — 넓은 화면은 우측 패널, 좁은 화면은 전체 상세 창 */
+      case 'mat-banner-detail': {
+        var bmid = el.getAttribute('data-id') || '';
+        if (!bmid) break;
+        if (mat4IsWide()){ state.matSel = bmid; mat4Panel('mat'); matPushRecent(bmid); }
+        else openMatDetail(bmid, 'mat');
+        break;
+      }
       case 'm4-search-toggle': {
         var sroot = el.closest ? el.closest('.mat4') : null;
         if (sroot){
@@ -1703,6 +1741,15 @@
         break;
       case 'fin-todo':
         state.finTodoOnly = !state.finTodoOnly;
+        if (state.finTodoOnly) state.finEmptyOnly = false;
+        render();
+        window.scrollTo({ top: 0 });
+        break;
+      /* v38.31 — 미선택만: 아직 자재를 안 고른 항목만 전 공간에서 모아 본다.
+         켜는 순간 공간을 `전체`로 풀어, 빠진 항목이 한 화면에 이어지게 한다. */
+      case 'fin-empty':
+        state.finEmptyOnly = !state.finEmptyOnly;
+        if (state.finEmptyOnly){ state.finTodoOnly = false; state.finSpace = ''; state.slotMenu = null; }
         render();
         window.scrollTo({ top: 0 });
         break;
@@ -4690,6 +4737,64 @@
     if (!key || key === 'all') return '전체 분류';
     return matCatLabel(key);
   }
+  function mat4HomeLabel(home){
+    if (home === 'fav') return '즐겨찾기';
+    if (home === 'recent') return '최근 본';
+    if (home === 'pop') return '인기';
+    return '';
+  }
+  /* v38.31 — 지금 걸려 있는 조건을 한 줄 칩으로. × 하나면 그 조건만 풀린다.
+     목록 바로 위에 두어, 세부 분류·브랜드·검색어 중 무엇 때문에 목록이 좁아졌는지 바로 보이게. */
+  function mat4FSumHTML(kind){
+    var s = matKindState(kind);
+    var chips = [];
+    var homeName = mat4HomeLabel(s.home);
+    if (homeName) chips.push({ f: 'home', label: homeName });
+    if (s.q) chips.push({ f: 'q', label: '“' + s.q + '”' });
+    if (!s.lib && state.matScope === 'link' && state.matLink && state.matLink.length){
+      chips.push({ f: 'link', label: '관련 분류만' });
+    } else {
+      if (s.cat && s.cat !== 'all') chips.push({ f: 'cat', label: mat4CatName(s.cat) });
+      if (s.sub) chips.push({ f: 'sub', label: s.sub });
+    }
+    if (s.brand) chips.push({ f: 'brand', label: s.brand });
+    if (s.lib && state.libFilter){
+      var qName = { img: '사진 없음', spec: '규격 미기재', code: '코드 없음', series: '시리즈 없음', src: '출처 없음', dup: '중복 후보', off: '비활성' }[state.libFilter];
+      if (qName) chips.push({ f: 'quality', label: qName });
+    }
+    if (!chips.length) return '';
+    var x = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+    return '<div class="m4-fsum" aria-label="적용 중인 조건">'
+      + '<span class="m4-fsum-t">조건</span>'
+      + chips.map(function(c){
+          return '<button type="button" class="m4-fchip" data-act="m4-fclear" data-f="' + c.f + '" title="이 조건 빼기">'
+            + '<span>' + esc(c.label) + '</span>' + x + '</button>';
+        }).join('')
+      + (chips.length > 1 ? '<button type="button" class="m4-fsum-all" data-act="m4-fclear" data-f="all">전체 해제</button>' : '')
+      + '</div>';
+  }
+  /* v38.31 — 고르기 시트에서 지금 정해 둔 자재를 목록 위에 띄운다.
+     상세를 보거나 바로 해제할 수 있고, 목록은 그대로 남아 다른 후보를 볼 수 있다. */
+  function mat4PickBannerHTML(kind){
+    if (kind !== 'mat' || !state.matPick) return '';
+    var cur = pickSlotMaterial();
+    if (!cur) return '';
+    var t = finMatName(cur) || matTitle(cur) || cur.model || '';
+    var sub = [cur.model, cur.spec].filter(Boolean).join(' · ') || cur.categoryLabel || '';
+    var lib = cur.materialId ? matById(String(cur.materialId)) : null;
+    return '<div class="m4-cur">'
+      + matSwatchHTML(cur, 'fr-sw')
+      + '<span class="m4-cur-t">'
+      +   '<span class="m4-cur-k">지금 지정' + (cur.status === 'todo' ? ' · 미정' : '') + '</span>'
+      +   '<b>' + esc(t) + '</b>'
+      +   '<small>' + esc(sub) + '</small>'
+      + '</span>'
+      + '<span class="m4-cur-acts">'
+      +   (lib ? '<button type="button" data-act="mat-banner-detail" data-id="' + esc(lib.id) + '">상세</button>' : '')
+      +   '<button type="button" class="ghost" data-act="mat-clear">선택 해제</button>'
+      + '</span>'
+      + '</div>';
+  }
 
   /* ---- 좌측 분류 트리 (264px) ---- */
   /* 트리 숫자는 검색·브랜드 조건 안에서 센다. 분류·세부 조건은 무시해 11개가 한눈에 보이게. */
@@ -4861,7 +4966,7 @@
     var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
     return '<div class="' + (cls || 'd-ph') + (matRatioClass(m) === 'r43' ? ' r43' : '') + (src ? '' : ' noimg') + '"'
       + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
-      + '<span class="fb"><i style="font-style:normal;font-size:18px;color:#C3C9D1">' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + (src ? '' : '사진 없음') + '</span></span>'
+      + '<span class="fb"><i style="font-style:normal;font-size:18px;color:#C4B9A3">' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + (src ? '' : '사진 없음') + '</span></span>'
       + (src ? '<img src="' + esc(src) + '" alt="" decoding="async">' : '')
       + '<button type="button" class="retry" data-act="mat-img-retry" data-id="' + esc(m.id) + '" data-kind="' + kind + '">다시 불러오기</button>'
       + '</div>';
@@ -5092,7 +5197,7 @@
       +       (lib && state.libEditBase ? '<div class="m4-formwrap">' + matOverrideFormHTML(matById(state.libEditBase) || {}) + '</div>' : '')
       +       (lib && state.libAdmin ? '<div class="m4-admin">' + matQualityHTML(matAll()) + '</div>' : '')
       +       (lib && currentSite() ? matBoardSectionHTML(currentSite()) : '')
-      +       '<div class="m4-listbox">' + matListHTMLWith(kind, rows) + '</div>'
+      +       '<div class="m4-listbox">' + mat4PickBannerHTML(kind) + mat4FSumHTML(kind) + matListHTMLWith(kind, rows) + '</div>'
       +     '</div>'
       +   '</section>'
       +   '<aside class="m4-panel" aria-label="제품 상세">' + mat4PanelHTML(kind) + '</aside>'
@@ -5133,7 +5238,7 @@
     var top = sc ? sc.scrollTop : 0;
     var rows = matRows(kind);
     var box = root.querySelector('.m4-listbox');
-    if (box) box.innerHTML = matListHTMLWith(kind, rows);
+    if (box) box.innerHTML = mat4PickBannerHTML(kind) + mat4FSumHTML(kind) + matListHTMLWith(kind, rows);
     var cnt = root.querySelector('.m4-count');
     if (cnt) cnt.innerHTML = mat4CountText(kind, rows);
     var tabs = root.querySelector('.m4-tools .mtabs');

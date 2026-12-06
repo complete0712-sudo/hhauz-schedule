@@ -105,6 +105,7 @@
     libBoard: false, libEditBase: null, matDetailSlot: '', matBusy: false,
     /* v38.19 — 마감재 항목 카탈로그(관리자 수정분) · 그룹 접기 · 항목 관리 창 · 관련 분류 범위 */
     finOver: null, finOverLoaded: false, finOverLoading: null, finClosed: {}, finFocus: '',
+    finTodoOnly: false, finEmptyOnly: false,
     finAdmin: false, faKind: '', faCat: null, faAdd: null, faBusy: false,
     matScope: 'link', matLink: null, finMulti: null,
     /* v40 — 자재 워크스페이스: 펼친 분류 · 선택한 제품 · 사진 재시도 · 목록 계산 메모 · 인라인 입력 */
@@ -2559,6 +2560,7 @@
     common: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3.5v17M5 7.5h14M5 16.5h14"/></svg>',
     own: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>',
     manual: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 6.5 3 3"/></svg>',
+    pic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="5" width="16.8" height="14" rx="3.2"/><path d="m6.6 16.2 3.6-3.3 2.5 2.1 2.2-1.8 2.5 2.2"/><circle cx="15.5" cy="9.5" r="1.1"/></svg>',
     alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2 21 20H3z"/><path d="M12 10v4.2M12 17.2h.01"/></svg>'
   };
   function finIco(k){ return '<i class="fic" aria-hidden="true">' + (FIN_ICO[k] || '') + '</i>'; }
@@ -2577,37 +2579,54 @@
     if (full && full.sourceStatus === '누락') return true;
     return false;
   }
+  /* 공간 머리의 진행 배지 — `선택 완료 / 전체`를 `4/6` 한 알로 보여 주고,
+     다 채운 공간은 체크와 초록 톤으로 바뀐다(글자만으로는 100%가 눈에 안 들어온다). */
+  function finRatioHTML(s){
+    s = s || { n: 0, done: 0 };
+    var full = s.n > 0 && s.done >= s.n;
+    var pct = s.n ? Math.round((s.done / s.n) * 100) : 0;
+    return '<div class="fin-ratio' + (full ? ' done' : '') + (s.n && !s.done ? ' zero' : '') + '"'
+      + ' title="선택 완료 ' + s.done + ' / 전체 ' + s.n + '">'
+      + (full ? finIco('check') : '')
+      + '<b>' + s.done + '</b><span class="fin-ratio-n">/' + s.n + '</span>'
+      + '<span class="fin-ratio-bar" aria-hidden="true"><span style="width:' + pct + '%"></span></span>'
+      + '</div>';
+  }
   function finStateChip(st){
     if (st === 'fixed') return '<span class="fst done">' + finIco('check') + '선택 완료</span>';
     if (st === 'info') return '<span class="fst info" title="규격·출처가 비어 있거나 임시값(미정)입니다">' + finIco('alert') + '확인 필요</span>';
     if (st === 'todo') return '<span class="fst todo">' + finIco('todo') + '미정</span>';
     return '<span class="fst empty">' + finIco('empty') + '미선택</span>';
   }
-  /* 행은 두 모양 — 아직 안 고른 슬롯은 `항목명 | 미선택 · 고르기 ›` 한 줄,
-     고른 슬롯은 `항목명 · 썸네일 · 브랜드 제품명 / 모델·규격·색상 · 상태` 한 줄. */
+  /* v38.31 — 줄 모양을 하나로 통일한다.
+     `썸네일(정사각) | 항목명 / 브랜드 제품명 / 모델·규격 | 상태 | ›`
+     아직 안 고른 항목도 같은 칸에 단정한 빈 사진 박스를 두어, 고른 줄과 섞여도 세로줄이 흐트러지지 않는다. */
   function finSlotRowHTML(space, item, p){
     p = p || proposalOf(currentSite());
     var v = propSlotOf(p, space.key, item[0]);
     var rowKey = space.key + '.' + item[0];
     var st = finStatusOf(v);
     var showSt = (st === 'fixed' && finInfoNeed(v)) ? 'info' : st;
-    var row = !v
-      ? '<button type="button" class="finrow is-empty" data-row="' + esc(rowKey) + '" data-act="mat-open" data-space="' + esc(space.key) + '" data-item="' + esc(item[0]) + '">'
-        + '<span class="fr-k">' + esc(item[1]) + '</span>'
-        + '<span class="fr-tags">' + finStateChip('empty') + commonSlotChipHTML(p, space.key, item[0]) + '</span>'
-        + '<span class="fr-go">고르기</span>'
-        + '<span class="fr-arrow" aria-hidden="true">›</span>'
-        + '</button>'
-      : '<button type="button" class="finrow' + (st === 'todo' ? ' is-todo' : '') + '" data-row="' + esc(rowKey) + '" data-act="mat-open" data-space="' + esc(space.key) + '" data-item="' + esc(item[0]) + '">'
-        + '<span class="fr-k">' + esc(item[1]) + '</span>'
-        + matSwatchHTML(v, 'fr-sw')
-        + '<span class="fr-v">'
-        +   '<b class="fr-b">' + esc(finMatName(v) || v.model) + '</b>'
-        +   '<small class="fr-m">' + esc([v.model, v.spec, v.colorName].filter(Boolean).join(' · ') || v.categoryLabel || '') + '</small>'
-        + '</span>'
-        + '<span class="fr-tags">' + finStateChip(showSt) + commonSlotChipHTML(p, space.key, item[0]) + '</span>'
-        + '<span class="fr-arrow" aria-hidden="true">›</span>'
-        + '</button>';
+    var tags = v
+      ? finStateChip(showSt) + commonSlotChipHTML(p, space.key, item[0])
+      : commonSlotChipHTML(p, space.key, item[0]);
+    var row = '<button type="button" class="finrow' + (!v ? ' is-empty' : '') + (v && st === 'todo' ? ' is-todo' : '') + '"'
+      + ' data-row="' + esc(rowKey) + '" data-act="mat-open" data-space="' + esc(space.key) + '" data-item="' + esc(item[0]) + '">'
+      + (v ? matSwatchHTML(v, 'fr-sw')
+           : '<span class="fr-sw fr-sw-empty" aria-hidden="true">' + FIN_ICO.pic + '</span>')
+      + '<span class="fr-t">'
+      +   '<span class="fr-k">' + esc(item[1]) + '</span>'
+      +   '<span class="fr-v">'
+      +     (v ? '<b class="fr-b">' + esc(finMatName(v) || v.model) + '</b>'
+            : '<b class="fr-b fr-b-empty">아직 고르지 않았어요</b>')
+      +     '<small class="fr-m">' + (v
+              ? esc([v.model, v.spec, v.colorName].filter(Boolean).join(' · ') || v.categoryLabel || '')
+              : '눌러서 자재를 고르세요') + '</small>'
+      +   '</span>'
+      + '</span>'
+      + '<span class="fr-tags">' + tags + '</span>'
+      + '<span class="fr-arrow" aria-hidden="true">›</span>'
+      + '</button>';
     var menu = state.slotMenu === rowKey
       ? '<div class="fr-menu">'
         + '<button type="button" data-act="slot-rename" data-space="' + esc(space.key) + '" data-item="' + esc(item[0]) + '">이름 바꾸기</button>'
@@ -2620,16 +2639,19 @@
       + menu + '</div>';
   }
   function finManualRowHTML(spaceKey, m){
-    var sw = (m.image || m.color) ? matSwatchHTML(m, 'fr-sw') : '<span class="fr-sw noimg">직접</span>';
+    var sw = (m.image || m.color) ? matSwatchHTML(m, 'fr-sw')
+      : '<span class="fr-sw fr-sw-empty" aria-hidden="true">' + FIN_ICO.manual + '</span>';
     return '<div class="finrow manual" data-space="' + esc(spaceKey) + '" data-id="' + esc(m.id) + '">'
       + '<button type="button" class="fr-main" data-act="manual-open" data-space="' + esc(spaceKey) + '" data-id="' + esc(m.id) + '">'
-      +   '<span class="fr-k">' + esc(m.label || '수기 항목') + '</span>'
       +   sw
-      +   '<span class="fr-v">'
-      +     '<b class="fr-b">' + esc(manualTitle(m)) + '</b>'
-      +     '<small class="fr-m">' + esc([m.model, m.spec, m.memo].filter(Boolean).join(' · ') || '직접 입력') + '</small>'
+      +   '<span class="fr-t">'
+      +     '<span class="fr-k">' + esc(m.label || '수기 항목') + '</span>'
+      +     '<span class="fr-v">'
+      +       '<b class="fr-b">' + esc(manualTitle(m)) + '</b>'
+      +       '<small class="fr-m">' + esc([m.model, m.spec, m.memo].filter(Boolean).join(' · ') || '직접 입력') + '</small>'
+      +     '</span>'
       +   '</span>'
-      +   '<span class="fst manual">' + finIco('manual') + '직접 입력</span>'
+      +   '<span class="fr-tags"><span class="fst manual">' + finIco('manual') + '직접 입력</span></span>'
       + '</button>'
       + '<button type="button" class="fr-del" data-act="manual-del-row" data-space="' + esc(spaceKey) + '" data-id="' + esc(m.id) + '">삭제</button>'
       + '</div>';
@@ -2650,23 +2672,31 @@
     s.n += s.manual; s.done += s.manual;
     return s;
   }
-  /* 지금 공간을 크게, 앞뒤로 바로 넘긴다(폰에서 칩 줄을 헤매지 않게). */
-  function finSpaceBarHTML(spaces, onlySpace, stat){
+  /* 지금 공간을 크게, 앞뒤로 바로 넘긴다(폰에서 칩 줄을 헤매지 않게).
+     mode — `todo`(미정만) · `empty`(미선택만)이면 그 수를 앞세운다. */
+  function finSpaceBarHTML(spaces, onlySpace, stat, mode){
     var idx = -1, i;
     for (i = 0; i < spaces.length; i++) if (spaces[i].key === onlySpace) idx = i;
     var cur = idx >= 0 ? spaces[idx] : null;
     var s = cur ? (stat[cur.key] || {}) : null;
     var prev = idx > 0 ? spaces[idx - 1] : null;
     var next = idx >= 0 && idx < spaces.length - 1 ? spaces[idx + 1] : null;
+    var nowText;
+    if (cur) nowText = (mode === 'todo')
+      ? ('미정 <b>' + (s.todo || 0) + '</b> / ' + s.n + ' · 여기서 하나씩 채우세요')
+      : (mode === 'empty')
+        ? ('미선택 <b>' + (s.empty || 0) + '</b> / ' + s.n + ' · 고르면 바로 빠집니다')
+        : ('선택 <b>' + s.done + '</b> / ' + s.n + (s.todo ? ' · 미정 <b>' + s.todo + '</b>' : '') + (s.empty ? ' · 미선택 <b>' + s.empty + '</b>' : ''));
+    else nowText = (mode === 'empty')
+      ? ('공간 ' + spaces.length + '곳 · 미선택 항목만 모았습니다')
+      : ('공간 ' + spaces.length + '곳 · 항목을 누르면 자재를 고릅니다');
     return '<div class="fin-bar">'
       + '<button type="button" class="fb-step" data-act="fin-step" data-step="-1"' + ((prev || idx < 0) ? '' : ' disabled') + ' aria-label="이전 공간">'
       +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-7 6.5 7 6.5"/></svg>'
       + '</button>'
       + '<div class="fb-now">'
       +   '<b>' + esc(cur ? cur.ko : '전체 공간') + '</b>'
-      +   '<span>' + (cur
-            ? ('선택 <b>' + s.done + '</b> / ' + s.n + (s.todo ? ' · 미정 <b>' + s.todo + '</b>' : '') + (s.empty ? ' · 미선택 <b>' + s.empty + '</b>' : ''))
-            : ('공간 ' + spaces.length + '곳 · 항목을 누르면 자재를 고릅니다')) + '</span>'
+      +   '<span>' + nowText + '</span>'
       + '</div>'
       + '<button type="button" class="fb-step" data-act="fin-step" data-step="1"' + ((next || idx < 0) ? '' : ' disabled') + ' aria-label="다음 공간">'
       +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 7 6.5-7 6.5"/></svg>'
@@ -2700,6 +2730,11 @@
       grand.n += s.n; grand.done += s.done; grand.todo += s.todo; grand.empty += s.empty; grand.manual += s.manual; grand.info += s.info;
     });
     var pct = grand.n ? Math.round((grand.done / grand.n) * 100) : 0;
+    /* 공간 빠른 이동 · 미정/미선택만 보기 — 아래 카드들이 이 값을 함께 본다. */
+    var onlySpace = finSpaceCurrent();
+    var onlyTodo = !!state.finTodoOnly;
+    var onlyEmpty = !!state.finEmptyOnly && !onlyTodo;
+    var filterMode = onlyTodo ? 'todo' : (onlyEmpty ? 'empty' : '');
 
     var html = '<section class="fincard fin-top">'
       + '<div class="fin-head"><b>' + esc(site.name) + ' 마감재</b>'
@@ -2732,12 +2767,11 @@
       + '</div>'
       + '</section>';
 
-    /* v38.18 — 공통 항목 (관리자 전용). 고객·시공자 화면에는 그리지 않는다. */
-    html += commonCardHTML(p);
+    /* v38.18 — 공통 항목 (관리자 전용). 고객·시공자 화면에는 그리지 않는다.
+       미정·미선택만 보기 중에는 빠진 항목에 집중하도록 이 관리 카드는 접어 둔다. */
+    if (!onlyTodo && !onlyEmpty) html += commonCardHTML(p);
 
-    /* 공간 빠른 이동 · 미정만 보기 */
-    var onlySpace = finSpaceCurrent();
-    var onlyTodo = !!state.finTodoOnly;
+    /* 공간 빠른 이동 · 미정/미선택만 보기 */
     var navChips = '';
     spaces.forEach(function(sp){
       var s = stat[sp.key] || { n: 0, done: 0 };
@@ -2747,10 +2781,13 @@
     navChips += '<button type="button" class="' + (!onlySpace ? 'on' : '') + '" data-act="fin-space" data-space="">전체</button>';
     html += '<div class="fin-nav" id="finNav">'
       + '<div class="cfilter fin-navscroll">' + navChips + '</div>'
-      + '<button type="button" class="todofilter' + (onlyTodo ? ' on' : '') + '" data-act="fin-todo" aria-pressed="' + (onlyTodo ? 'true' : 'false') + '">미정만</button>'
+      + '<div class="fin-toggles">'
+      +   '<button type="button" class="todofilter' + (onlyTodo ? ' on' : '') + '" data-act="fin-todo" aria-pressed="' + (onlyTodo ? 'true' : 'false') + '" title="아직 자재를 확정하지 않은 미정 항목만 봅니다">미정만</button>'
+      +   '<button type="button" class="emptyfilter' + (onlyEmpty ? ' on' : '') + '" data-act="fin-empty" aria-pressed="' + (onlyEmpty ? 'true' : 'false') + '" title="자재를 아직 고르지 않은 항목만 모아 봅니다">미선택만</button>'
+      + '</div>'
       + '</div>';
 
-    html += finSpaceBarHTML(spaces, onlySpace, stat);
+    html += finSpaceBarHTML(spaces, onlySpace, stat, filterMode);
 
     spaces.forEach(function(sp){
       if (onlySpace && onlySpace !== sp.key) return;
@@ -2762,6 +2799,7 @@
         var rows = '';
         g.rows.forEach(function(r){
           if (onlyTodo && r.st !== 'todo') return;
+          if (onlyEmpty && r.st !== 'empty') return;
           rows += finSlotRowHTML(sp, [r.k, r.label, r.mk, r.custom ? 1 : 0], p);
         });
         if (!rows) return;
@@ -2778,7 +2816,7 @@
           + '<div class="fg-body">' + rows + '</div>'
           + '</div>';
       });
-      if (manuals.length && !onlyTodo){
+      if (manuals.length && !onlyTodo && !onlyEmpty){
         shown++;
         var mOpen = finGroupOpen(sp, '직접 입력');
         body += '<div class="fin-grp' + (mOpen ? '' : ' closed') + '">'
@@ -2790,11 +2828,12 @@
           + '</div>';
       }
       var isCommon = sp.key === 'common';
+      if (onlyEmpty && !body) return;
       if (!onlySpace && !body && !isCommon) return;
       var img = (!isCommon && p.images[sp.key]) ? matImageSrc(p.images[sp.key]) : '';
       html += '<section class="fincard fin-sec' + (isCommon ? ' fin-sec-common' : '') + '" id="fin-' + esc(sp.key) + '">'
         + '<div class="fin-sec-h"><b>' + esc(sp.ko) + '</b><em>' + esc(sp.en) + '</em>'
-        +   '<span>선택 <b>' + s.done + '</b> / ' + s.n + '</span>'
+        +   finRatioHTML(s)
         +   '<button type="button" class="sp-more" data-act="space-menu" data-space="' + esc(sp.key) + '" aria-label="' + esc(sp.ko) + ' 구역 편집">⋯</button>'
         +   (state.spaceMenu === sp.key ? '<div class="fr-menu sp-menu"><button type="button" data-act="space-rename" data-space="' + esc(sp.key) + '">이름 바꾸기</button><button type="button" class="del" data-act="space-del" data-space="' + esc(sp.key) + '">공간 삭제</button></div>' : '')
         + '</div>'
@@ -2807,7 +2846,7 @@
         +   '<button type="button" class="linkbtn" data-act="fin-collapse" data-space="' + esc(sp.key) + '">접기·펼치기</button>'
         +   (Array.isArray(p.layout[sp.key]) && p.layout[sp.key].length ? '<button type="button" class="linkbtn" data-act="fin-restore" data-space="' + esc(sp.key) + '">기본 항목 복원</button>' : '')
         + '</div>'
-        + (body || '<p class="fin-none">' + (onlyTodo ? '이 공간에는 미정 항목이 없어요.' : '표시할 항목이 없어요. <b>+ 항목 추가</b>로 하나 넣어 주세요.') + '</p>')
+        + (body || '<p class="fin-none">' + (onlyTodo ? '이 공간에는 미정 항목이 없어요.' : (onlyEmpty ? '이 공간은 미선택 항목이 없어요.' : '표시할 항목이 없어요. <b>+ 항목 추가</b>로 하나 넣어 주세요.')) + '</p>')
         + '</section>';
     });
 
@@ -2837,18 +2876,22 @@
         + '<div class="fin-sec-h"><b>' + label + ' 리스트 추가 항목</b><span>' + ex.length + '개</span></div>'
         + '<div class="fin-tools"><button type="button" class="btn sm ghost" data-act="mat-extra" data-list="' + listKey + '">+ ' + label + ' 추가</button></div>'
         + (ex.length ? ex.map(function(e){
-            return '<div class="finrow">'
-              + '<span class="fr-k">' + esc(e.usage || e.categoryLabel || '추가') + '</span>'
-              + '<span class="fr-v"><b class="fr-b">' + esc(matTitle(e) || e.model) + '</b>'
-              + '<small class="fr-m">' + esc([e.model, e.spec].filter(Boolean).join(' · ') || e.place || '') + '</small></span>'
+            return '<div class="finrow finrow-extra">'
               + matSwatchHTML(e, 'fr-sw')
-              + '<span class="fst manual">' + finIco('manual') + '추가</span>'
-              + '<button type="button" class="gr-del" style="grid-column:auto" data-act="mat-extra-del" data-list="' + listKey + '" data-id="' + esc(e.id) + '">삭제</button>'
+              + '<span class="fr-t">'
+              +   '<span class="fr-k">' + esc(e.usage || e.categoryLabel || '추가') + '</span>'
+              +   '<span class="fr-v"><b class="fr-b">' + esc(matTitle(e) || e.model) + '</b>'
+              +   '<small class="fr-m">' + esc([e.model, e.spec].filter(Boolean).join(' · ') || e.place || '') + '</small></span>'
+              + '</span>'
+              + '<span class="fr-tags">'
+              +   '<span class="fst manual">' + finIco('manual') + '추가</span>'
+              +   '<button type="button" class="gr-del" data-act="mat-extra-del" data-list="' + listKey + '" data-id="' + esc(e.id) + '">삭제</button>'
+              + '</span>'
               + '</div>';
           }).join('') : '<p class="mat-note">제안서 뒤쪽 리스트에만 넣고 싶은 항목을 여기서 더할 수 있어요.</p>')
         + '</section>';
     });
-    if (!onlySpace) html += tail;
+    if (!onlySpace && !onlyEmpty) html += tail;
 
     /* 화면용 목록과 인쇄용 A4 표를 나눠 담는다 — 인쇄에서는 목록(.fin-live)을 걷어낸다. */
     paintView(view, '<div class="fin-live">' + html + '</div>' + finishPaperHTML(site, p));
