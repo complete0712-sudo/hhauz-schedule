@@ -1059,6 +1059,10 @@
         state.contactFilter = id || 'all';
         render();
         break;
+      case 'contact-kind':
+        state.contactKind = id || 'all';
+        render();
+        break;
       /* 공정 입력(시공담당자정보)에서 거래처 칩을 누르면 업체명·성함·연락처를 채운다. */
       case 'pick-contact': {
         var cForm = el.closest ? el.closest('form[data-form="partner"]') : null;

@@ -130,8 +130,9 @@
  * v38.66: 홈 화면 5개 섹션 통합 (회사 관리 안에 거래처 관리·계약 정산·회계 정산 허브)
  * v38.67: 하자접수를 공정·현장 카테고리로 이동
  * v38.68: 거래처 관리 내 AS 메뉴명을 AS 처리현황으로 변경
+ * v38.69: 거래처·담당자 시공협력업체/자재납품업체 구분 및 투입 현장·날짜 자동 표기
  */
-const CACHE = 'hhauz-schedule-v38.68';
+const CACHE = 'hhauz-schedule-v38.69';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

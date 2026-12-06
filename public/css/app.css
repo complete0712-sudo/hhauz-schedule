@@ -4799,5 +4799,16 @@
   .hgp-grid .htile .hb svg{width:20px;height:20px}
   .hgp-grid .htile .hl{font-size:11px;margin-top:5px;color:#4A453D;white-space:nowrap}
 
+  /* --- v38.69 거래처 구분(시공협력/자재납품) 및 투입 현장·날짜 --- */
+  .c-kind{display:inline-block;padding:2px 6px;border-radius:6px;font-size:10px;font-weight:800;margin-right:6px;vertical-align:1px}
+  .c-kind.pt{background:var(--bronze-soft);color:var(--bronze-ink)}
+  .c-kind.mat{background:#EFECE6;color:var(--sub)}
+  .c-assigns{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .c-assign{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:6px;background:#F8F4EC;border:1px solid #E7DEC9;font-size:10.5px;font-weight:600;color:var(--ink)}
+  .c-assign b{color:var(--bronze-ink);font-weight:800}
+  .ckind-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ckind-opt{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
+  .ckind-opt input{width:15px;height:15px;accent-color:var(--bronze);margin:0}
+
 
 

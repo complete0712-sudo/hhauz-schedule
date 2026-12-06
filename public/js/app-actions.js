@@ -234,6 +234,7 @@
     if (!raw || typeof raw !== 'object') return null;
     var c = {
       id: cleanContactText(raw.id, 40),
+      kind: raw.kind === 'material' ? 'material' : 'partner',
       company: cleanContactText(raw.company, 40),
       name: cleanContactText(raw.name, 20),
       role: cleanContactText(raw.role, 20),
@@ -295,14 +296,49 @@
     } catch(e){}
   }
 
+  function contactDigits(p){ return String(p || '').replace(/\D/g, ''); }
+  function contactAssignedRows(c){
+    if (!c || c.kind === 'material') return [];
+    var out = [];
+    var cp = contactDigits(c.phone);
+    var cName = String(c.name || '').trim();
+    var cComp = String(c.company || '').trim();
+    for (var i = 0; i < state.sites.length; i++){
+      var s = state.sites[i];
+      var tasks = loadTasks(s.id);
+      for (var j = 0; j < tasks.length; j++){
+        var t = tasks[j];
+        var tp = contactDigits(t.workerPhone);
+        var wn = String(t.workerName || '').trim();
+        var wt = String(t.workerTitle || '').trim();
+        var hit = (cp && tp && cp === tp)
+          || (cComp && wn && wn === cComp)
+          || (cName && (wn === cName || wt === cName));
+        if (!hit) continue;
+        var dt = (t.start && t.end) ? (t.start.slice(5).replace('-', '.') + '~' + t.end.slice(5).replace('-', '.')) : (t.start ? t.start.slice(5).replace('-', '.') : '');
+        out.push({ site: s.name, task: t.name, date: dt });
+      }
+    }
+    return out;
+  }
+
   function contactRowHTML(c){
+    var isMat = c.kind === 'material';
     var siteNames = contactSiteNames(c);
     var sub = [c.role, c.trade].filter(Boolean).join(' · ');
-    sub += (sub ? ' · ' : '') + (siteNames.length ? siteNames.join(', ') : '현장 공통');
+    if (!isMat) sub += (sub ? ' · ' : '') + (siteNames.length ? siteNames.join(', ') : '현장 공통');
+    var assigned = contactAssignedRows(c);
+    var assignHTML = '';
+    if (!isMat && assigned.length){
+      assignHTML = '<span class="c-assigns">' + assigned.map(function(a){
+        return '<span class="c-assign"><b>' + esc(a.site) + '</b> ' + esc(a.task) + (a.date ? ' · ' + esc(a.date) : '') + '</span>';
+      }).join('') + '</span>';
+    }
     return '<button type="button" class="crow" data-act="contact-edit" data-id="' + esc(c.id) + '">'
       + '<span class="c-main">'
-      +   '<span class="c-name">' + esc(c.company || c.name) + (c.company && c.name ? '<em>' + esc(c.name) + '</em>' : '') + '</span>'
-      +   '<span class="c-sub">' + esc(sub) + '</span>'
+      +   '<span class="c-name"><span class="c-kind ' + (isMat ? 'mat' : 'pt') + '">' + (isMat ? '자재납품' : '시공협력') + '</span>' + esc(c.company || c.name) + (c.company && c.name ? '<em>' + esc(c.name) + '</em>' : '') + '</span>'
+      +   '<span class="c-sub">' + esc(sub || (isMat ? '자재납품업체' : '시공협력업체')) + '</span>'
+      +   assignHTML
       + '</span>'
       + '<span class="c-right">'
       +   (c.phone ? '<span class="c-v">' + esc(telDisplay(c.phone)) + '</span>' : '')
@@ -314,7 +350,8 @@
 
   function contactFormHTML(c){
     var isNew = !c;
-    c = c || { id: '', company: '', name: '', role: '', trade: '', phone: '', memo: '', sites: [] };
+    c = c || { id: '', kind: 'partner', company: '', name: '', role: '', trade: '', phone: '', memo: '', sites: [] };
+    var isMat = c.kind === 'material';
     var sites = state.sites.map(function(s){
       var on = (c.sites || []).indexOf(s.id) >= 0;
       return '<label class="sitecheck' + (on ? ' on' : '') + '">'
@@ -325,6 +362,12 @@
     return '<div class="cform">'
       + '<datalist id="contactTradeList">' + trades + '</datalist>'
       + '<form data-form="contact" data-id="' + esc(c.id) + '" novalidate>'
+      +   '<div class="field"><span>구분</span>'
+      +     '<div class="ckind-row">'
+      +       '<label class="ckind-opt"><input type="radio" name="kind" value="partner"' + (!isMat ? ' checked' : '') + '><span>시공협력업체</span></label>'
+      +       '<label class="ckind-opt"><input type="radio" name="kind" value="material"' + (isMat ? ' checked' : '') + '><span>자재납품업체</span></label>'
+      +     '</div>'
+      +   '</div>'
       +   '<div class="two">'
       +     '<label class="field"><span>거래처 · 업체명</span><input name="company" maxlength="40" value="' + esc(c.company) + '" placeholder="예: ○○목공" autocomplete="off"></label>'
       +     '<label class="field"><span>담당자 성함</span><input name="name" maxlength="20" value="' + esc(c.name) + '" placeholder="예: 김반장" autocomplete="off"></label>'
@@ -354,8 +397,12 @@
       return;
     }
     var all = contactsList();
+    var kindFilter = (state.contactKind === 'partner' || state.contactKind === 'material') ? state.contactKind : 'all';
     var filter = (state.contactFilter && state.contactFilter !== 'all') ? state.contactFilter : 'all';
-    var rows = all.filter(function(c){ return filter === 'all' || (c.sites || []).indexOf(filter) >= 0; });
+    var rows = all.filter(function(c){
+      if (kindFilter !== 'all' && (c.kind || 'partner') !== kindFilter) return false;
+      return filter === 'all' || (c.sites || []).indexOf(filter) >= 0;
+    });
     rows.sort(function(a, b){ return String(a.company || a.name || '').localeCompare(String(b.company || b.name || ''), 'ko'); });
     var editing = state.contactEdit === 'new' ? null : (state.contactEdit ? contactById(state.contactEdit) : null);
     var formOpen = state.contactEdit === 'new' || !!editing;
@@ -371,7 +418,12 @@
     html += '</section>';
 
     if (all.length){
-      var chips = '<button type="button" class="' + (filter === 'all' ? 'on' : '') + '" data-act="contact-filter" data-id="all">전체</button>';
+      var ptN = all.filter(function(c){ return (c.kind || 'partner') !== 'material'; }).length;
+      var matN = all.length - ptN;
+      var kindChips = '<button type="button" class="' + (kindFilter === 'all' ? 'on' : '') + '" data-act="contact-kind" data-id="all">전체 ' + all.length + '</button>'
+        + '<button type="button" class="' + (kindFilter === 'partner' ? 'on' : '') + '" data-act="contact-kind" data-id="partner">시공협력업체 ' + ptN + '</button>'
+        + '<button type="button" class="' + (kindFilter === 'material' ? 'on' : '') + '" data-act="contact-kind" data-id="material">자재납품업체 ' + matN + '</button>';
+      var chips = '<button type="button" class="' + (filter === 'all' ? 'on' : '') + '" data-act="contact-filter" data-id="all">현장 전체</button>';
       for (var i = 0; i < state.sites.length; i++){
         var s = state.sites[i];
         var n = all.filter(function(c){ return (c.sites || []).indexOf(s.id) >= 0; }).length;
@@ -380,8 +432,9 @@
       }
       html += '<section class="fincard">'
         + '<div class="fin-head"><b>연락처</b><span class="ac-note">누르면 수정 · 삭제</span></div>'
+        + '<div class="cfilter" style="margin-bottom:6px">' + kindChips + '</div>'
         + '<div class="cfilter">' + chips + '</div>'
-        + (rows.length ? rows.map(contactRowHTML).join('') : '<p class="c-empty">이 현장에 연결된 거래처가 없어요. 거래처를 눌러 현장을 골라 주세요.</p>')
+        + (rows.length ? rows.map(contactRowHTML).join('') : '<p class="c-empty">해당 조건에 맞는 거래처가 없어요.</p>')
         + '</section>';
     }
     paintView(view, html);
@@ -397,7 +450,8 @@
     var checked = [];
     var boxes = form.querySelectorAll('input[name="sites"]');
     for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) checked.push(boxes[i].value);
-    var c = { id: id, company: val('company'), name: val('name'), role: val('role'), trade: val('trade'), phone: val('phone'), memo: val('memo'), sites: checked };
+    var kindEl = form.querySelector('input[name="kind"]:checked');
+    var c = { id: id, kind: (kindEl && kindEl.value === 'material') ? 'material' : 'partner', company: val('company'), name: val('name'), role: val('role'), trade: val('trade'), phone: val('phone'), memo: val('memo'), sites: checked };
     if (!c.company && !c.name && !c.phone){
       var err = form.querySelector('.err');
       if (err){ err.textContent = '업체명 · 담당자 · 연락처 중 하나는 넣어 주세요.'; err.hidden = false; }

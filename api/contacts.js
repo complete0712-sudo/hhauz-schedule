@@ -75,6 +75,7 @@ function cleanContact(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const c = {
     id: cleanText(raw.id, MAX_ID),
+    kind: raw.kind === 'material' ? 'material' : 'partner',
     company: cleanText(raw.company, MAX_COMPANY),
     name: cleanText(raw.name, MAX_NAME),
     role: cleanText(raw.role, MAX_ROLE),
