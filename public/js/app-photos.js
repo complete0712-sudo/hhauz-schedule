@@ -742,9 +742,6 @@
         { label: '거래처 관리', icon: 'users', act: 'home-subgrp', grp: 'vendors', badge: badges.asOpen },
         { label: '계약 · 정산', icon: 'contract', act: 'home-subgrp', grp: 'contract', badge: badges.chgWait },
         { label: '회계 · 정산', icon: 'chart', act: 'home-subgrp', grp: 'finance' }
-      ] },
-      { title: '시스템 · 보안', items: [
-        { label: '상세 설정', icon: 'gear', act: 'settings-open' }
       ] }
     ];
 
