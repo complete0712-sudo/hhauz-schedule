@@ -5020,6 +5020,7 @@
   .ccert-box{padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:#FAF8F4}
   .ccert-info{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .ccert-info b{font-size:12px;color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #matOverlay{z-index:120}
 
 
 

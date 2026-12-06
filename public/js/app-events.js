@@ -2732,13 +2732,13 @@
         var sf = document.getElementById('siteForm');
         var sid = sf && sf.elements.id ? sf.elements.id.value : '';
         state.coverTargetSiteId = sid || '__new__';
-        if (typeof openSpaceImgPicker === 'function') openSpaceImgPicker('__home_hero', '현장 대표 이미지');
+        if (typeof openProposalImageSheet === 'function') openProposalImageSheet('__home_hero');
         break;
       }
       case 'pick-site-cover': {
         e.stopPropagation();
         state.coverTargetSiteId = id || '';
-        if (typeof openSpaceImgPicker === 'function') openSpaceImgPicker('__home_hero', '현장 대표 이미지');
+        if (typeof openProposalImageSheet === 'function') openProposalImageSheet('__home_hero');
         break;
       }
       case 'contact-cert-pick': {
