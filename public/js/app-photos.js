@@ -733,7 +733,7 @@
         { label: '거래처 관리', icon: 'users', act: 'home-subgrp', grp: 'vendors', badge: badges.asOpen },
         { label: '계약 관리', icon: 'contract', act: 'home-subgrp', grp: 'contract', badge: badges.chgWait },
         { label: '손익 관리', icon: 'chart', act: 'home-subgrp', grp: 'finance' },
-        { label: '일정 관리', icon: 'calendar', act: 'home-agenda', scope: 'all' }
+        { label: '전체일정확인', icon: 'calendar', act: 'home-agenda', scope: 'all' }
       ] }
     ];
 
