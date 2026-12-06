@@ -590,43 +590,43 @@
     var activeN = sites.filter(function(x){ return !siteIsDone(x); }).length;
     var st = site ? stats(site, loadTasks(site.id)) : null;
 
-    /* v38.49 — 시안(메인 대시보드)대로: 웜톤 히어로 → 진행 중 프로젝트 카드 → 빠른 메뉴 그리드.
-       기존 타일 기능은 하나도 빼지 않고 `빠른 메뉴`(8개) + `전체 메뉴`(나머지)로 나눠 담는다. */
-    var quick = [
-      { label: '프로젝트', icon: 'sitecard', act: 'edit-site' },
-      { label: '마감재', icon: 'finish', act: 'tab', tab: 'finish', site: true },
-      { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks', site: true },
-      { label: '견적·정산', icon: 'chart', act: 'tab', tab: 'finance' },
-      { label: '고객·AS', icon: 'users', act: 'tab', tab: 'unpaid', focus: 'as' },
-      { label: '자재 라이브러리', icon: 'library', act: 'tab', tab: 'materials' },
-      { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true },
-      { label: '보고서', icon: 'pdf', act: 'pdf-save' }
-    ];
+    /* v38.50 — 빠른 메뉴 제거, 모든 타일을 원래 7개 섹션 위치로 복원 (웜톤 히어로·프로젝트 카드는 유지) */
     var badges = tabBadges(site);
     var moreGroups = [
-      { title: '고객', items: [
+      { title: '공정 · 현장', items: [
+        { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks' },
+        { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true },
+        { label: '현장선택/정보', icon: 'sitecard', act: 'edit-site' }
+      ] },
+      { title: '고객 관리', items: [
         { label: '고객발송', icon: 'send', act: 'share-site', site: true },
+        { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true },
         { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', site: true }
       ] },
-      { title: '거래처', items: [
+      { title: '거래처 관리', items: [
         { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true },
         { label: '하자접수', icon: 'tool', act: 'subtab', sub: 'as', badge: badges.asOpen, site: true },
+        { label: 'AS', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'as', badge: badges.asOpen },
         { label: '거래처 · 담당자', icon: 'users', act: 'tab', tab: 'contacts' }
       ] },
       { title: '계약 · 정산', items: [
         { label: '계약서', icon: 'contract', act: 'subtab', sub: 'contract', site: true },
         { label: '추가견적', icon: 'fileplus', act: 'subtab', sub: 'changes', badge: badges.chgWait, site: true },
-        { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true }
+        { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true },
+        { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance' }
       ] },
       { title: '회사 관리', items: [
         { label: '사업 전체 손익', icon: 'chart', act: 'tab', tab: 'company' },
         { label: '미수금', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'due' },
+        { label: '자재 라이브러리', icon: 'library', act: 'tab', tab: 'materials' },
         { label: '전체일정', icon: 'calendar', act: 'home-agenda', scope: 'all' }
       ] },
-      { title: '문서 · 시스템', items: [
+      { title: '출력 · 문서', items: [
         { label: 'PDF 저장', icon: 'pdf', act: 'pdf-save' },
         { label: '인쇄', icon: 'print', act: 'print' },
-        { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true },
+        { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true }
+      ] },
+      { title: '시스템 · 보안', items: [
         { label: '푸시 알람', icon: 'bell', act: 'push-toggle', tile: 'push', on: pushOn },
         { label: '상세 설정', icon: 'gear', act: 'settings-open' }
       ] }
@@ -674,11 +674,6 @@
       + procards + siteChips
       + '</section>';
 
-    var quickHTML = '<section class="hm-quick">'
-      + '<h2 class="hm-quick-h">빠른 메뉴</h2>'
-      + '<div class="hm-grid">' + quick.map(function(t){ return homeTileHTML(t, !hasSite && t.site); }).join('') + '</div>'
-      + '</section>';
-
     var moreHTML = '<section class="hm-more">';
     for (var g = 0; g < moreGroups.length; g++){
       var grp = moreGroups[g];
@@ -688,7 +683,7 @@
     }
     moreHTML += '</section>';
 
-    var html = '<div class="home hm">' + hero + projCard + quickHTML + moreHTML + '</div>';
+    var html = '<div class="home hm">' + hero + projCard + moreHTML + '</div>';
     paintView(view, html);
     syncHomePushTile();
   }
