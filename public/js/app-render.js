@@ -301,7 +301,7 @@
       return '<button type="button" class="tbtn' + (active ? ' on' : '') + extra + '" data-act="tabbar" data-nav="' + d.nav + '"'
         + (d.nav === 'push' ? ' aria-pressed="' + (pushOn ? 'true' : 'false') + '"' : '')
         + (active ? ' aria-current="true"' : '') + '>'
-        + '<span class="ti" aria-hidden="true">' + (UI_ICON[d.icon] || '') + '</span>'
+        + '<span class="ti" aria-hidden="true">' + (UI_ICON[d.nav === 'push' ? (pushOn ? 'bell' : 'bellOff') : d.icon] || '') + '</span>'
         + '<span class="tl">' + (d.nav === 'push' ? (pushOn ? '알람켜짐' : '알람꺼짐') : d.label) + '</span></button>';
     }).join('');
   }
