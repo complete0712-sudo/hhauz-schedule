@@ -706,7 +706,7 @@
         { label: '추가견적', icon: 'fileplus', act: 'subtab', sub: 'changes', badge: badges.chgWait, site: true, pickSite: true },
         { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true, pickSite: true }
       ] },
-      finance: { title: '회계 · 정산', items: [
+      finance: { title: '손익 관리', items: [
         { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance', pickSite: true },
         { label: '사업 전체 손익', icon: 'chart', act: 'tab', tab: 'company' },
         { label: '미수금', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'due' },
@@ -735,7 +735,7 @@
       { title: '회사 관리', items: [
         { label: '거래처 관리', icon: 'users', act: 'home-subgrp', grp: 'vendors', badge: badges.asOpen },
         { label: '계약 관리', icon: 'contract', act: 'home-subgrp', grp: 'contract', badge: badges.chgWait },
-        { label: '회계 · 정산', icon: 'chart', act: 'home-subgrp', grp: 'finance' },
+        { label: '손익 관리', icon: 'chart', act: 'home-subgrp', grp: 'finance' },
         { label: '일정 관리', icon: 'calendar', act: 'home-agenda', scope: 'all' }
       ] }
     ];
