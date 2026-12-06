@@ -5129,9 +5129,10 @@
   .as-row-thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .as-row-thumb em{position:absolute;right:0;bottom:0;background:rgba(28,27,24,.78);color:#fff;font-style:normal;font-size:9px;font-weight:800;padding:0 3px;line-height:1.25;border-top-left-radius:4px}
   .as-row-date{flex:0 0 auto;font-size:10.5px;color:#8B8175;white-space:nowrap}
-  .as-row-sms{flex:0 0 auto;height:26px;padding:0 9px;border-radius:7px;border:0;background:#6F5336;color:#fff;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
-  .as-row-sms:active,.as-row-kakao:active{transform:scale(.96)}
-  .as-row-kakao{flex:0 0 auto;width:28px;height:26px;padding:0;border-radius:7px;border:0;background:#FEE500;color:#191919;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .as-row-ico{flex:0 0 auto;width:28px;height:26px;padding:0;border-radius:7px;border:1px solid #DDD4C6;background:#fff;color:#4B3E31;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .12s,transform .12s}
+  .as-row-ico:active{transform:scale(.95);background:#F5F0E6}
+  .as-sms-outline{background:#fff !important;color:#3D3227 !important;border:1px solid #D5CBBC !important;display:inline-flex;align-items:center;gap:4px;font-weight:750 !important}
+  .as-sms-outline:active{background:#F5F0E6 !important}
   .as-kakao-btn{background:#FEE500 !important;color:#191919 !important;border:0 !important;font-weight:850 !important;display:inline-flex;align-items:center;gap:4px}
   .as-detail-modal{text-align:left;max-width:420px;max-height:84vh;overflow-y:auto;padding:16px 15px 15px}
   .as-detail-top{display:flex;align-items:center;gap:6px;margin-bottom:8px;padding-right:26px}
