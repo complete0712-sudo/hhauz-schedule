@@ -1542,7 +1542,6 @@
       + '</div>'
       + (state.canEdit ? '<div class="task-acts">'
         + '<button type="button" class="tq edit" data-act="edit" data-id="' + esc(t.id) + '" aria-label="공정수정" title="공정수정 · 공정명·시작일·종료일">' + ICON_PENCIL + '<span class="tq-full">공정수정</span><span class="tq-short">수정</span></button>'
-        + '<button type="button" class="tq partner" data-act="partner" data-id="' + esc(t.id) + '" aria-label="시공담당자정보" title="시공담당자정보 · 업체명·성함·연락처·작업지시서"><span class="tq-full">시공담당자정보</span><span class="tq-short">담당</span></button>'
         + '<button type="button" class="tq photos' + (pcount ? ' has' : '') + '" data-act="photos" data-id="' + esc(t.id) + '" aria-label="마감사진" title="마감사진 · 첨부·삭제"><span class="tq-full">마감사진' + (pcount ? ' (' + pcount + ')' : '') + '</span><span class="tq-short">사진' + (pcount ? ' ' + pcount : '') + '</span></button>'
         + '<button type="button" class="tq add" data-act="task-insert" data-id="' + esc(t.id) + '" aria-label="아래에 공정 추가" title="아래에 공정 추가">＋ <span class="tq-full">아래에 공정 추가</span><span class="tq-short">추가</span></button>'
         + '<button type="button" class="tq del' + (state.quickDel === t.id ? ' on' : '') + '" data-act="task-del" data-id="' + esc(t.id) + '" aria-label="공정 삭제" title="공정 삭제">' + (state.quickDel === t.id ? '정말 삭제?' : '삭제') + '</button>'
@@ -4442,7 +4441,7 @@
         var ok0 = await copyText(text0);
         toast(ok0
           ? '연락처가 등록된 시공담당이 없어 링크만 복사했어요 · 카톡에 붙여넣어 보내세요'
-          : '연락처가 등록된 시공담당이 없어요. 시공담당자정보에서 연락처를 먼저 넣어 주세요', null, 5400);
+          : '연락처가 등록된 시공담당이 없어요. 공정수정에서 연락처를 먼저 넣어 주세요', null, 5400);
         if (!ok0) openShareSheet(text0, '👷 시공자에게 보낼 안내');
         return;
       }

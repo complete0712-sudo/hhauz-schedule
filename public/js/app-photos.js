@@ -1869,8 +1869,7 @@
     /* v38.13 — 복사 · 위/아래 이동을 같은 시트에 둔다(카드에는 ⋮ 하나만).
        v38.14 — 지연된 공정에는 `오늘부터 다시 잡기`를 함께 둔다(기간은 그대로, 날짜만 오늘로). */
     var rows = [
-      { act: 'edit', icon: 'edit', label: '공정수정', sub: '공정명 · 날짜 · 담당 · 메모' },
-      { act: 'partner', icon: 'worker', label: '시공담당자정보', sub: [t.workerName, t.workerTitle, t.workerPhone].filter(Boolean).join(' ') || '업체 · 담당자 · 작업지시서' },
+      { act: 'edit', icon: 'edit', label: '공정수정', sub: '공정명 · 날짜 · 시공/자재 담당 · 메모' },
       { act: 'photos', icon: 'photo', label: '마감사진 관리', sub: pcount ? pcount + '장' : '아직 없음' },
       { act: 'task-insert', icon: 'plus', label: '아래에 공정 추가', sub: '이 공정 바로 뒤에' },
       { act: 'task-menu-del', icon: 'trash', label: askDel ? '정말 삭제할까요?' : '공정 삭제', sub: askDel ? '한 번 더 누르면 지워집니다' : '되돌릴 수 없어요', danger: true }
