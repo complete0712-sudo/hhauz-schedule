@@ -2028,11 +2028,15 @@
         }).join('')
       + '</div></div>';
   }
-  /* 담당 — 자주 쓴 업체·성함·연락처를 한 번에 채운다. */
+  /* 담당 — 거래처 목록 불러오기 버튼 + 자주 쓴 업체·성함·연락처 칩. */
   function edWorkerQuickHTML(){
+    var btn = '<div class="ed-wload-row">'
+      + '<button type="button" class="btn ghost sm ed-wload-btn" data-act="open-worker-contacts">업체 목록 불러오기</button>'
+      + '<span class="ed-wload-hint">거래처 공종에 맞는 시공협력업체</span>'
+      + '</div>';
     var dir = workerDirectory().slice(0, 8);
-    if (!dir.length) return '';
-    return '<div class="ed-chips">' + dir.map(function(w){
+    if (!dir.length) return btn;
+    return btn + '<div class="ed-chips">' + dir.map(function(w){
       var label = [w.name, w.title].filter(Boolean).join(' ') || w.phone;
       var tr = tradeOfWorker(w);
       return '<button type="button" class="ed-chip" data-act="pick-worker" data-name="' + esc(w.name) + '"'

@@ -2380,6 +2380,12 @@
       case 'mail-go':
         openMailApp();
         break;
+      case 'open-worker-contacts':
+        openWorkerContactsPicker(el);
+        break;
+      case 'pick-contact-worker':
+        applyContactWorker(el);
+        break;
       case 'tabbar-do-pdf':
         closeHomeSitePicker();
         if (!homeLeaveToSchedule()) break;
@@ -5677,6 +5683,89 @@
     pendingHomePickTile = null;
     var ov = document.getElementById('homeSitePickOverlay');
     if (ov) ov.hidden = true;
+  }
+
+  async function openWorkerContactsPicker(btn){
+    var form = btn && btn.closest ? btn.closest('form[data-form="task"]') : document.querySelector('form[data-form="task"]');
+    if (!form) return;
+    window.__hhauzWorkerTargetForm = form;
+    var taskName = String((form.elements.name && form.elements.name.value) || '').trim();
+    if (!Array.isArray(state.contacts) || !state.contacts.length){
+      try { await loadContacts(); } catch(e){}
+    }
+    var all = (typeof contactsList === 'function' ? contactsList() : (state.contacts || []))
+      .filter(function(c){ return c && c.kind !== 'material'; });
+    var tradeMatch = function(trade, tName){
+      var a = String(trade || '').replace(/\s+/g, '').toLowerCase();
+      var b = String(tName || '').replace(/\s+/g, '').toLowerCase();
+      if (!a || !b) return false;
+      if (b.indexOf(a) >= 0 || a.indexOf(b) >= 0) return true;
+      var keys = ['철거','설비','창호','샷시','목공','전기','조명','방수','타일','도장','탄성','필름','도배','마루','장판','가구','싱크','중문','청소','에어컨'];
+      for (var i = 0; i < keys.length; i++){
+        if (a.indexOf(keys[i]) >= 0 && b.indexOf(keys[i]) >= 0) return true;
+      }
+      return false;
+    };
+    var matched = [], others = [];
+    for (var i = 0; i < all.length; i++){
+      if (tradeMatch(all[i].trade, taskName)) matched.push(all[i]);
+      else others.push(all[i]);
+    }
+    var ov = document.getElementById('homeSitePickOverlay');
+    if (!ov){
+      ov = document.createElement('div');
+      ov.id = 'homeSitePickOverlay';
+      ov.className = 'overlay';
+      ov.hidden = true;
+      document.body.appendChild(ov);
+    }
+    var rowHTML = function(c, isMatch){
+      var co = String(c.company || '').trim();
+      var nm = String(c.name || '').trim();
+      var ph = String(c.phone || '').trim();
+      var tr = String(c.trade || '').trim();
+      var mainName = co || nm || '거래처';
+      return '<button type="button" class="wc-row' + (isMatch ? ' match' : '') + '" data-act="pick-contact-worker"'
+        + ' data-wname="' + esc(co || nm) + '" data-wtitle="' + esc(co ? nm : '') + '" data-wphone="' + esc(ph) + '">'
+        + '<div class="wc-top"><b>' + esc(mainName) + '</b>'
+        + (tr ? '<span class="wc-tr">' + esc(tr) + '</span>' : '') + '</div>'
+        + '<div class="wc-sub">' + esc([co ? nm : '', ph].filter(Boolean).join(' · ') || '연락처 미등록') + '</div>'
+        + '</button>';
+    };
+    var bodyHTML = '';
+    if (!all.length){
+      bodyHTML = '<p style="margin:8px 0;font-size:13px;color:var(--ink-3);text-align:center">등록된 시공협력업체가 없어요.<br>회사 관리 → 거래처 · 담당자에서 먼저 등록하거나 직접 입력해 주세요.</p>';
+    } else {
+      if (matched.length){
+        bodyHTML += '<div class="wc-grp">공종 일치 (' + esc(taskName) + ')</div>'
+          + matched.map(function(c){ return rowHTML(c, true); }).join('');
+      }
+      if (others.length){
+        bodyHTML += '<div class="wc-grp">' + (matched.length ? '기타 시공협력업체' : '시공협력업체 목록') + '</div>'
+          + others.map(function(c){ return rowHTML(c, false); }).join('');
+      }
+    }
+    ov.innerHTML = '<div class="sheet hsp-sheet" style="max-width:400px">'
+      + '<div class="sh-head"><h3>시공 담당 불러오기' + (taskName ? ' · ' + esc(taskName) : '') + '</h3>'
+      + '<button type="button" class="x" data-act="home-site-pick-close" aria-label="닫기">×</button></div>'
+      + '<div class="sh-body" style="padding:10px 16px 18px;max-height:70vh;overflow-y:auto">' + bodyHTML + '</div>'
+      + '</div>';
+    ov.hidden = false;
+  }
+
+  function applyContactWorker(el){
+    var form = window.__hhauzWorkerTargetForm || document.querySelector('form[data-form="task"]');
+    if (form && form.elements){
+      var wname = el.getAttribute('data-wname') || '';
+      var wtitle = el.getAttribute('data-wtitle') || '';
+      var wphone = el.getAttribute('data-wphone') || '';
+      if (form.elements.workerName) form.elements.workerName.value = wname;
+      if (form.elements.workerTitle) form.elements.workerTitle.value = wtitle;
+      if (form.elements.workerPhone) form.elements.workerPhone.value = wphone;
+      var fold = form.querySelector('.ed-fold summary em');
+      if (fold) fold.textContent = [wname, wtitle].filter(Boolean).join(' ') || '선택';
+    }
+    closeHomeSitePicker();
   }
   function openHomeSitePicker(tileEl){
     pendingHomePickTile = tileEl;
