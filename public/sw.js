@@ -120,8 +120,9 @@
  * v38.56: 달력 공종명 줄바꿈(잘림 제거) 및 연속 막대 매일 칸 공종명 표시
  * v38.57: 모바일 기기 사진 올리기(FileList 참조 초기화 순서 및 제스처 순서) 수정
  * v38.58: 홈 배너 안내 문구 2줄 제거
+ * v38.59: 링크 미리보기(OG 카드 4종) 일러스트를 선 집 캐릭터로 통일
  */
-const CACHE = 'hhauz-schedule-v38.58';
+const CACHE = 'hhauz-schedule-v38.59';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
