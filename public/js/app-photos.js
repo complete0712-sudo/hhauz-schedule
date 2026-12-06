@@ -699,8 +699,7 @@
     var badges = tabBadges(site);
     window.__hhauzCompanyGroups = {
       vendors: { title: '거래처 관리', items: [
-        { label: '거래처 · 담당자', icon: 'users', act: 'tab', tab: 'contacts' },
-        { label: 'AS 처리현황', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'as', badge: badges.asOpen }
+        { label: '거래처 · 담당자', icon: 'users', act: 'tab', tab: 'contacts' }
       ] },
       contract: { title: '계약 관리', items: [
         { label: '계약서', icon: 'contract', act: 'subtab', sub: 'contract', site: true, pickSite: true },
@@ -731,7 +730,7 @@
         { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true }
       ] },
       { title: '회사 관리', items: [
-        { label: '거래처 관리', icon: 'users', act: 'home-subgrp', grp: 'vendors', badge: badges.asOpen },
+        { label: '거래처 관리', icon: 'users', act: 'tab', tab: 'contacts' },
         { label: '계약 관리', icon: 'contract', act: 'home-subgrp', grp: 'contract', badge: badges.chgWait },
         { label: '손익 관리', icon: 'chart', act: 'home-subgrp', grp: 'finance' },
         { label: '전체일정확인', icon: 'calendar', act: 'home-agenda', scope: 'all' }
