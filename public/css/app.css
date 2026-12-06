@@ -5036,6 +5036,27 @@
   .as-notify-ov{z-index:130;display:flex;align-items:center;justify-content:center;padding:16px}
   .as-notify-modal{position:relative;max-width:340px;width:100%;border-radius:16px;padding:20px 18px 18px;background:#fff;box-shadow:0 18px 44px rgba(0,0,0,.24);margin:0}
   .as-notify-modal .as-notify-x{top:12px;right:12px}
+  @media (max-width:700px){
+    .ascard{margin-top:6px;padding:12px 11px;border-radius:12px}
+    .ascard .ac-head{margin-bottom:6px;gap:6px}
+    .as-form{margin-top:8px;padding-top:8px;gap:6px}
+    .as-form .two{gap:6px}
+    .as-form .field span{font-size:11px;margin-bottom:2px}
+    .as-form input,.as-form select{height:34px;font-size:12.5px;padding:0 9px}
+    .as-form textarea{min-height:52px;font-size:12.5px;padding:7px 9px}
+    .as-form .as-drop{padding:8px 10px;font-size:12px}
+    .as-form .as-submit{margin-top:4px;gap:6px}
+    .as-list{gap:8px;margin-top:8px}
+    .asitem{padding:9px 10px;border-radius:10px}
+    .asitem-top{gap:5px}
+    .as-meta{gap:4px;margin-top:5px}
+    .as-pick{margin-top:6px}
+    .as-pick select{height:30px;font-size:12px}
+    .as-sym,.as-note{margin-top:5px;font-size:12px}
+    .as-seg{margin-top:6px}
+    .as-seg button{padding:5px 6px;font-size:11px}
+    .as-foot-note{margin-top:4px;font-size:10.5px}
+  }
 
 
 
