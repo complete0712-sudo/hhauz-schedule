@@ -3587,7 +3587,7 @@
     document.body.classList.add('modal-open');
   }
   function sitePhotos(){
-    var site = currentSite();
+    var site = (state.coverTargetSiteId && state.coverTargetSiteId !== '__new__') ? siteById(state.coverTargetSiteId) : currentSite();
     if (!site) return [];
     var tasks = loadTasks(site.id) || [];
     var out = [];
