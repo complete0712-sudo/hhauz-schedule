@@ -1076,7 +1076,7 @@
     var el = document.getElementById('chips');
     var wrap = document.getElementById('chipsWrap');
     if (!el || !wrap) return;
-    if (PARTNER_MODE || CLIENT_MODE){ el.innerHTML = ''; wrap.hidden = true; return; }
+    if (PARTNER_MODE || CLIENT_MODE || state.canEdit){ el.innerHTML = ''; wrap.hidden = true; return; }
     renderSitebarActs();
     renderSiteFilter();
     if (!state.sites.length){

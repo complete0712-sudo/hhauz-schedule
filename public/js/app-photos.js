@@ -1040,7 +1040,6 @@
     /* v38.2 — 관리자 `공정표` 탭은 공정표만(현장 카드·공통정보 바 없이 진행률 한 줄).
        v38.14 — 고객 화면에서 입금일정·하자접수를 고르면 진행률·정보 카드를 접고 얇은 머리만 남긴다. */
     var html = (PARTNER_MODE ? partnerCallHTML(site) : '')
-      + (leanSchedule ? schSiteCardHTML(site, st) + adminSegHTML(sub) : '')
       + ((isClientView && ctab !== 'tasks') ? clientMiniHeadHTML(site, st, ctab) : (leanSchedule ? '' : heroHTML))
       + ((leanSchedule && sub === 'tasks') ? schedHeadHTML(site, st, tasks) : '')
       + (isAdmin && sub === 'tasks' && !leanSchedule ? siteInfoHTML(site) : '');
