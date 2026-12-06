@@ -476,8 +476,9 @@
      슬롯 하나를 고르면 두 문서에 동시에 반영된다(같은 site.proposal 을 읽는다).
      저장은 현장 데이터(site.proposal) 한 곳 — 현장·공정·정산 데이터는 건드리지 않는다. */
 
-  /* v38.17 — 마감재 DB 2.1 (13,277종). /data 는 1년 immutable 캐시라 판 번호로 무효화한다. */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=2.1-13277';
+  /* v38.32 — 마감재 DB 3.0 (13,277종 · 검증 상태·부자재/링크 플래그 포함).
+     /data 는 1년 immutable 캐시라 판 번호로 무효화한다(2.1 → 3.0). */
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=3.0-13277';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
@@ -1045,6 +1046,17 @@
     m.completeness = isFinite(comp) ? Math.max(0, Math.min(1, comp)) : 0;
     m.disabled = !!raw.disabled;
     m.override = !!raw._override;
+    /* v38.32 — DB 3.0 검증 상태와 자산 플래그(부자재·공용/광고 링크·광고 이미지).
+       · 검증 완료 / 유통 확인 — 상세 화면의 단정한 상태 배지
+       · sub_material — 자재 고르기에서 본자재 뒤로 보내고 `부자재`로 표시
+       · source_generic_page · source_ad_link — 상세의 `공식 출처` 버튼을 숨긴다(허탕 방지)
+       · image_ad_or_logo — 제품 사진 대신 색·분류 스와치를 보여 준다 */
+    m.verifyStatus = String(raw.verify_status || raw.verifyStatus || '');
+    m.verifyReason = String(raw.verify_reason || raw.verifyReason || '');
+    m.flags = Array.isArray(raw.asset_flags) ? raw.asset_flags : [];
+    m.subMat = m.flags.indexOf('sub_material') >= 0;
+    m.srcBad = m.flags.indexOf('source_generic_page') >= 0 || m.flags.indexOf('source_ad_link') >= 0;
+    if (m.flags.indexOf('image_ad_or_logo') >= 0) m.image = '';
     if (!m.brand && !m.name && !m.model) return null;
     /* 검색·정렬용 글자 — 1만 3천 종을 검색어마다 다시 만들지 않고 한 번만 만들어 둔다.
        2.1 정규화 키(search_brand·search_name·search_code)와 색상명·시리즈·규격까지 담고,
@@ -1086,7 +1098,7 @@
     /* 사진이 안 열려도 깨진 아이콘 대신 색 스와치·글자가 보인다(아래 형제 레이어). */
     return '<span class="' + k + ' imgbox' + (src ? '' : ' noimg') + '"' + hook + style + '>'
       + '<span class="sw-fb">' + fb + '</span>'
-      + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : '')
+      + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
       + '</span>';
   }
   /* 큰 사진 카드(그리드) — 브랜드 · 제품명 2줄 · 모델/규격 1줄. */
@@ -1148,6 +1160,8 @@
       if (mode !== 'name'){
         /* 내가 직접 넣은 자재는 항상 맨 앞 — 방금 추가한 자재를 찾아 헤매지 않게. */
         if (!!a.custom !== !!b.custom) return a.custom ? -1 : 1;
+        /* v38.32 — 부자재(몰딩·걸레받이·경첩)는 본자재 뒤로. 이름순 정렬에서는 섞지 않는다. */
+        if (!!a.subMat !== !!b.subMat) return a.subMat ? 1 : -1;
         var ta = matTier(a), tb = matTier(b);
         if (ta !== tb) return ta - tb;
         if (ta === 0 && a.pop !== b.pop) return a.pop - b.pop;
@@ -2476,7 +2490,7 @@
     var src = matImageSrc(m.image);
     var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
     body.innerHTML = '<div class="matprev-view">'
-      + (src ? '<img class="matprev-img" src="' + esc(src) + '" alt="">'
+      + (src ? '<img class="matprev-img" src="' + esc(src) + '" alt="" referrerpolicy="no-referrer">'
         : '<div class="matprev-img swatch" style="background:' + esc(hex || '#F1F2F4') + '">' + esc(m.categoryLabel || '') + '</div>')
       + '</div>'
       + '<div class="matprev-meta">'
@@ -3257,7 +3271,7 @@
     return '<button type="button" class="pp-box" data-act="mat-open" data-space="' + esc(spaceKey) + '" data-item="' + esc(item[0]) + '">'
       + '<span class="pp-bx imgbox' + (v ? '' : ' noimg') + '"' + style + '>'
       +   '<span class="sw-fb">' + esc(fb) + '</span>'
-      +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : '')
+      +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
       + '</span>'
       + '<b class="pp-bn">' + esc(fb) + '</b>'
       + '<small class="pp-bm">' + esc(v ? ([v.model, v.spec].filter(Boolean).join(' · ') || v.categoryLabel || '') : '모델명') + '</small>'
@@ -3281,7 +3295,7 @@
     return '<button type="button" class="pp-box manual" data-act="manual-open" data-space="' + esc(spaceKey) + '" data-id="' + esc(m.id) + '">'
       + '<span class="pp-bx imgbox' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + ';color:' + (isDarkColor(hex) ? '#FFFFFF' : '#4B5563') + '"' : '') + '>'
       +   '<span class="sw-fb">' + esc(fb) + '</span>'
-      +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : '')
+      +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
       + '</span>'
       + '<b class="pp-bn">' + esc(manualTitle(m)) + '</b>'
       + '<small class="pp-bm">' + esc([m.spec, m.memo].filter(Boolean).join(' · ') || m.label || '직접 입력') + '</small>'
@@ -3366,7 +3380,7 @@
       var fb = it.mat.categoryLabel ? it.mat.categoryLabel.slice(0, 2) : '—';
       var sw = '<span class="pp-lsw imgbox"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
         + '<span class="sw-fb">' + esc(fb) + '</span>'
-        + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : '') + '</span>';
+        + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + '</span>';
       cards.push('<div class="pp-litem">'
         + sw
         + '<span class="pp-lmain">'
@@ -3405,7 +3419,7 @@
       var fb = m && m.categoryLabel ? m.categoryLabel.slice(0, 2) : '—';
       var sw = '<span class="pp-grsw imgbox"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
         + '<span class="sw-fb">' + esc(fb) + '</span>'
-        + (src ? '<img src="' + esc(src) + '" alt="">' : '') + '</span>';
+        + (src ? '<img src="' + esc(src) + '" alt="" referrerpolicy="no-referrer">' : '') + '</span>';
       var num = (i + 1 < 10 ? '0' : '') + (i + 1);
       list.push('<div class="pp-grrow">'
         + '<span class="pp-grplace">' + sw

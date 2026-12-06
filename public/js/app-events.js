@@ -4712,20 +4712,45 @@
     if (!src || !state.matImgNonce) return src;
     return src + (src.indexOf('?') >= 0 ? '&' : '?') + '_r=' + state.matImgNonce;
   }
+  /* v38.32 — DB 3.0 검증 상태. 카드·상세에 같은 이름을 쓰고, 톤은 홈 화면의 브론즈·그레이 계열로 눌러 둔다. */
+  var MAT_VERIFY = {
+    '검증 완료': ['vok', '검증 완료'],
+    '유통 확인': ['vrt', '유통 확인'],
+    '수정 필요': ['fix', '수정 필요'],
+    '출처 확인 필요': ['todo', '출처 확인 필요'],
+    '정보 보완 필요': ['info', '정보 보완'],
+    '중복 검토 필요': ['dup', '중복 검토'],
+    '이미지 오류': ['fix', '이미지 오류']
+  };
+  function mat4VerifyChip(m){
+    var v = m && m.verifyStatus ? MAT_VERIFY[m.verifyStatus] : null;
+    return v ? '<span class="m4-chip ' + v[0] + '">' + v[1] + '</span>' : '';
+  }
+  /* 공식 출처 버튼은 실제 제품 페이지로 이어질 때만 — 공용 목록·광고 링크·사이트 첫 화면은 숨긴다. */
+  function mat4SrcOK(m){
+    if (!m || !m.source || m.srcBad) return false;
+    try {
+      var p = (new URL(m.source).pathname || '').replace(/\/+$/, '');
+      return !(p === '' || p === '/index.html' || p === '/index.php' || p === '/main');
+    } catch (e) { return false; }
+  }
   function mat4ReviewChip(m){
     var st = (m && m.reviewStatus) || '검수대기';
     if (st === '확인완료') return '<span class="m4-chip ok">검수 완료</span>';
     if (st === '수정필요') return '<span class="m4-chip fix">수정 필요</span>';
     return '<span class="m4-chip todo">검수 전</span>';
   }
-  /* 카드에는 상태 1개만 — 중복·비활성처럼 바로 판단이 필요한 것부터. */
+  /* 카드에는 상태 하나만 — 비활성·중복처럼 바로 판단할 것이 먼저, 그다음 검증 완료/유통 확인.
+     v38.32 부터 검수 전(2.1 표기)은 띄우지 않는다 — 13,277종 전부 `검수 전`이 되어 아무 정보도 아니었다. */
   function mat4CardChip(m){
     if (m.disabled) return '<span class="m4-chip off">비활성</span>';
     if (m.dupStatus === '중복후보') return '<span class="m4-chip dup">중복 후보</span>';
-    if (m.reviewStatus === '수정필요') return '<span class="m4-chip fix">수정 필요</span>';
-    if (m.reviewStatus === '확인완료') return '<span class="m4-chip ok">검수 완료</span>';
+    if (m.verifyStatus === '수정 필요') return '<span class="m4-chip fix">수정 필요</span>';
+    if (m.verifyStatus === '이미지 오류') return '<span class="m4-chip fix">이미지 오류</span>';
+    if (m.verifyStatus === '검증 완료') return '<span class="m4-chip vok">검증 완료</span>';
+    if (m.verifyStatus === '유통 확인') return '<span class="m4-chip vrt">유통 확인</span>';
     if (m.override) return '<span class="m4-chip own">수정됨</span>';
-    return '<span class="m4-chip todo">검수 전</span>';
+    return '';
   }
   function mat4CountText(kind, rows){
     var s = matKindState(kind);
@@ -4937,14 +4962,14 @@
       + ' aria-label="' + esc(title || m.model || '제품') + '">'
       + '<div class="ph' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
       +   '<span class="fb"><i>' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + (src ? '' : '사진 없음') + '</span></span>'
-      +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : '')
+      +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
       +   badge
       +   matStarHTML(m)
       +   '<button type="button" class="retry" data-act="mat-img-retry" data-id="' + esc(m.id) + '" data-kind="' + kind + '">다시 불러오기</button>'
       + '</div>'
       + '<div class="mmeta">'
       +   '<div class="m4-text">'
-      +     (p.brand ? '<span class="m4-brand">' + esc(p.brand) + '</span>' : '')
+      +     (p.brand || m.subMat ? '<span class="m4-brand">' + (m.subMat ? '<i class="m4-subtag">부자재</i>' : '') + esc(p.brand) + '</span>' : '')
       +     '<b class="m4-name" title="' + esc(title) + '">' + esc(p.name) + '</b>'
       +     (m.model && m.model.toLowerCase() !== p.name.toLowerCase() ? '<span class="m4-model" title="' + esc(m.model) + '">' + esc(m.model) + '</span>' : '')
       +     (m.spec ? '<span class="m4-spec" title="' + esc(m.spec) + '">' + esc(m.spec) + '</span>'
@@ -4967,7 +4992,7 @@
     return '<div class="' + (cls || 'd-ph') + (matRatioClass(m) === 'r43' ? ' r43' : '') + (src ? '' : ' noimg') + '"'
       + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
       + '<span class="fb"><i style="font-style:normal;font-size:18px;color:#C4B9A3">' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + (src ? '' : '사진 없음') + '</span></span>'
-      + (src ? '<img src="' + esc(src) + '" alt="" decoding="async">' : '')
+      + (src ? '<img src="' + esc(src) + '" alt="" decoding="async" referrerpolicy="no-referrer">' : '')
       + '<button type="button" class="retry" data-act="mat-img-retry" data-id="' + esc(m.id) + '" data-kind="' + kind + '">다시 불러오기</button>'
       + '</div>';
   }
@@ -4981,9 +5006,11 @@
     var fav = matIsFav(m.id);
     var inCmp = matCompareHas(m.id);
     var chips = '';
-    chips += mat4ReviewChip(m);
+    chips += mat4VerifyChip(m);
+    if (m.subMat) chips += '<span class="m4-chip sub">부자재</span>';
     if (m.override) chips += '<span class="m4-chip own">수정됨</span>';
-    chips += m.imgStatus === '누락' ? '<span class="m4-chip info">사진 없음</span>' : '<span class="m4-chip off">사진 있음</span>';
+    /* 광고·로고 이미지로 걸러 낸 항목은 사진이 있어도 화면에는 스와치를 보여 준다 — 칩도 같이 맞춘다. */
+    chips += (m.imgStatus === '누락' || !m.image) ? '<span class="m4-chip info">사진 없음</span>' : '<span class="m4-chip off">사진 있음</span>';
     if (m.specStatus === '누락') chips += '<span class="m4-chip info">규격 미기재</span>';
     if (m.sourceStatus === '누락') chips += '<span class="m4-chip info">출처 없음</span>';
     if (m.dupStatus === '중복후보') chips += '<span class="m4-chip dup">중복 후보' + (m.dupGroup > 1 ? ' · ' + m.dupGroup + '종' : '') + '</span>';
@@ -4995,7 +5022,9 @@
     addRow('시리즈', m.series);
     addRow('색상', [m.colorName, m.color].filter(Boolean).join(' '));
     addRow('분류', [m.categoryLabel, m.subType].filter(Boolean).join(' · '));
-    addRow('검수', m.reviewStatus || '검수대기');
+    /* v38.32 — 2.1의 `검수대기`(13,277건 전부) 대신 DB 3.0의 실제 확인 상태를 보여 준다. */
+    if (m.verifyStatus) addRow('자료 확인', m.verifyStatus);
+    if (m.verifyReason) addRow('확인 근거', m.verifyReason);
     if (m.reviewNote) addRow('검수 메모', m.reviewNote);
     var spaces = Array.isArray(m.spaces) ? m.spaces : [];
     var html = '<div class="m4-detail">'
@@ -5013,7 +5042,7 @@
       + '<div class="d-acts">'
       +   '<button type="button" class="btn sm' + (fav ? ' primary' : '') + '" data-act="mat-fav" data-id="' + esc(m.id) + '">' + (fav ? '★ 즐겨찾기' : '☆ 즐겨찾기') + '</button>'
       +   '<button type="button" class="btn sm' + (inCmp ? ' primary' : '') + '" data-act="mat-compare-add" data-id="' + esc(m.id) + '">' + (inCmp ? '비교에서 빼기' : '비교 담기') + '</button>'
-      +   (m.source ? '<a class="btn sm ghost" href="' + esc(m.source) + '" target="_blank" rel="noopener noreferrer">공식 출처</a>' : '')
+      +   (mat4SrcOK(m) ? '<a class="btn sm ghost" href="' + esc(m.source) + '" target="_blank" rel="noopener noreferrer">공식 출처</a>' : '')
       + '</div>';
     if (canPick){
       var label = pick.mode === 'slot' ? ((propSlotDef(pick.space, pick.item) || {}).label || '') : '';

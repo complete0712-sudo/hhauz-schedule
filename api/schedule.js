@@ -1154,10 +1154,11 @@ const PROP_LIMITS = {
   slots: 120,
   slotKey: 40,
   brand: 40,
-  name: 60,
-  model: 40,
-  spec: 80,
-  image: 320,
+  name: 80,
+  model: 56,
+  spec: 130,
+  image: 420,
+  materialId: 64,
   color: 16,
   category: 24,
   categoryLabel: 24,
@@ -1185,7 +1186,7 @@ function cleanPropImage(v) {
   const s = String(v == null ? '' : v).trim();
   if (!s) return '';
   if (/^[0-9a-f-]{20,64}$/i.test(s)) return s;
-  if (/^https?:\/\/[^\s]{4,300}$/i.test(s)) return s.slice(0, PROP_LIMITS.image);
+  if (/^https?:\/\/[^\s]{4,400}$/i.test(s)) return s.slice(0, PROP_LIMITS.image);
   return '';
 }
 function cleanProposalSlot(raw) {
@@ -1196,7 +1197,7 @@ function cleanProposalSlot(raw) {
   const spec = cleanPropText(raw.spec, PROP_LIMITS.spec);
   const status = PROP_STATUS.indexOf(raw.status) >= 0 ? raw.status : 'fixed';
   const out = {
-    materialId: cleanPropText(raw.materialId, 48),
+    materialId: cleanPropText(raw.materialId, PROP_LIMITS.materialId),
     category: cleanPropText(raw.category, PROP_LIMITS.category),
     categoryLabel: cleanPropText(raw.categoryLabel, PROP_LIMITS.categoryLabel),
     brand, name, model, spec,

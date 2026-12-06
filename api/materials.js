@@ -1,4 +1,4 @@
-// 하우즈 현장공정표 — 자재 라이브러리 API (v38.17 · 마감재 DB 2.1)
+// 하우즈 현장공정표 — 자재 라이브러리 API (v38.32 · 마감재 DB 3.0)
 //
 // GET  /api/materials                       : 직접 추가분 + 기본 카탈로그 관리자 오버라이드 (관리자 토큰)
 // POST /api/materials {action:'save',   material:{id?, category, subType, brand, name, model, spec, color, image, note, sourceUrl}}
@@ -22,16 +22,16 @@ const KEY = 'hhauz:materials-custom';
 const OVR = 'hhauz:materials-overrides';
 const MAX_ITEMS = 400;
 const MAX_OVR = 2000;
-const MAX_ID = 48;
+const MAX_ID = 64;
 const MAX_BRAND = 40;
-const MAX_NAME = 60;
-const MAX_MODEL = 40;
-const MAX_SPEC = 80;
-const MAX_SUBTYPE = 40;
+const MAX_NAME = 80;
+const MAX_MODEL = 56;
+const MAX_SPEC = 130;
+const MAX_SUBTYPE = 48;
 const MAX_COLOR = 16;
-const MAX_IMAGE = 320;
+const MAX_IMAGE = 420;
 const MAX_NOTE = 160;
-const MAX_SOURCE = 300;
+const MAX_SOURCE = 320;
 const MAX_OVR_NOTE = 200;
 const RATE_MAX = 120;
 const RATE_WINDOW_S = 600;
@@ -51,6 +51,9 @@ const CATEGORIES = {
   grout: '줄눈·케라폭시'
 };
 
+/* 관리자 수정/검수 대상 ID — 기존 DB 3.0에는 한글 ID 106건과 48자가 넘는 ID 2건이 있다.
+   (예: `lighting-4인치-12w-방습`, 50자 파나리아 코드) 이 ID들도 저장·조회가 잘리지 않게 한글과 64자를 허용한다. */
+const ID_RE = /^[A-Za-z0-9가-힣][A-Za-z0-9._가-힣-]{0,63}$/u;
 /* 검수상태 — 엑셀 정비본과 같은 세 값만 받는다. */
 const REVIEW_STATUS = ['검수대기', '확인완료', '수정필요'];
 
@@ -91,7 +94,7 @@ function cleanImage(v) {
   const s = String(v == null ? '' : v).trim();
   if (!s) return '';
   if (/^[0-9a-f-]{20,64}$/i.test(s)) return s;
-  if (/^https?:\/\/[^\s]{4,300}$/i.test(s)) return s.slice(0, MAX_IMAGE);
+  if (/^https?:\/\/[^\s]{4,400}$/i.test(s)) return s.slice(0, MAX_IMAGE);
   return '';
 }
 
@@ -205,7 +208,7 @@ async function readOverrides() {
     const out = {};
     let n = 0;
     for (const id of Object.keys(obj)) {
-      if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id)) continue;
+      if (!ID_RE.test(id)) continue;
       const p = cleanOverridePatch(obj[id]);
       if (!p) continue;
       delete p.at;
@@ -222,7 +225,7 @@ async function writeOverrides(obj) {
   const clean = {};
   let n = 0;
   for (const id of Object.keys(obj || {})) {
-    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id)) continue;
+    if (!ID_RE.test(id)) continue;
     const p = cleanOverridePatch(obj[id]);
     if (!p) continue;
     delete p.at;
@@ -292,7 +295,7 @@ export default async function handler(req, res) {
     /* 기본 카탈로그 13,277종 관리자 수정/검수 */
     if (action === 'override') {
       const id = cleanText(body.id, 64);
-      if (!id || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id)) {
+      if (!id || !ID_RE.test(id)) {
         return send(res, 400, { ok: false, error: '고칠 제품을 찾지 못했어요.' });
       }
       if (body.patch != null && (typeof body.patch !== 'object' || Array.isArray(body.patch))) {

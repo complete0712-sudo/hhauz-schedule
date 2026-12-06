@@ -3898,6 +3898,12 @@
   .m4-chip{display:inline-flex;align-items:center;gap:3px;height:18px;padding:0 5px;border-radius:5px;
     font-size:10.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;background:#F1F3F6;color:#6E7681}
   .m4-chip.todo{background:#FBF1DF;color:#8A5A17}
+  /* v38.32 — DB 3.0 확인 상태·부자재. 홈 화면의 브론즈·아이보리 톤을 그대로 쓴다(원색 금지). */
+  .m4-chip.vok{background:#EFE9DC;color:#6B5433}
+  .m4-chip.vrt{background:#F3F1EC;color:#7E7668}
+  .m4-chip.sub{background:#F2EFE8;color:#8A8175}
+  .m4-subtag{font-style:normal;font-weight:800;font-size:9.5px;line-height:1;letter-spacing:-.01em;
+    color:#8A8175;background:#F1EDE4;border-radius:4px;padding:2px 4px;margin-right:5px;vertical-align:1px}
   .m4-chip.ok{background:#EAF3EE;color:#2F6B4F}
   .m4-chip.fix{background:#FDF1EC;color:#A9502E}
   .m4-chip.dup{background:#F3EEF9;color:#6B4E8A}
