@@ -2986,6 +2986,26 @@
         }
         break;
       }
+      case 'as-sms-direct': {
+        var box = el.closest ? el.closest('.as-sms-direct') : null;
+        var inp = box ? box.querySelector('.as-sms-tel') : null;
+        var digits = String((inp && inp.value) || '').replace(/[^0-9]/g, '');
+        if (digits.length < 9){
+          toast('전화번호를 정확히 입력해 주세요', 'err');
+          if (inp) inp.focus();
+          break;
+        }
+        var curS2 = currentSite();
+        var curAs2 = curS2 && typeof asOf === 'function' ? asOf(curS2).filter(function(x){ return x.id === id; })[0] : null;
+        if (!curAs2) break;
+        var bodyTxt = typeof asSmsBody === 'function' ? asSmsBody(curS2, curAs2, null) : '';
+        var href2 = smsHref([digits], bodyTxt);
+        if (curAs2.status === 'received' && typeof setAsStatus === 'function'){
+          setAsStatus(id, 'assigned');
+        }
+        window.location.href = href2;
+        break;
+      }
       case 'as-del-ask': state.confirmDelAs = id; render(); break;
       case 'as-del-cancel': state.confirmDelAs = null; render(); break;
       case 'as-del-confirm': deleteAsRequest(id); break;

@@ -4401,33 +4401,37 @@
       + '</div></form></div>';
   }
 
-  /* 하자 공종에 맞는 시공협력업체·현장 담당자를 모두 찾는다(번호 중복 제외). */
+  /* 하자 공종에 맞는 담당자 찾기:
+     1순위: 해당 현장 그 공종 작업자(있으면 그 사람만)
+     2순위: 현장 작업자가 없을 때 등록된 거래처 목록(없으면 직접 입력) */
   function asNotifyContacts(site, process){
     var proc = String(process || '').trim();
     if (!proc) return [];
-    var out = [], seen = {};
-    var add = function(company, name, phone, trade){
+    var siteWorkers = [], seen = {};
+    var add = function(arr, company, name, phone, trade){
       var digits = String(phone || '').replace(/[^0-9]/g, '');
       if (!digits || seen[digits]) return;
       seen[digits] = true;
-      out.push({ company: company || '', name: name || '', phone: phone, trade: trade || '' });
+      arr.push({ company: company || '', name: name || '', phone: phone, trade: trade || '', fromSite: arr === siteWorkers });
     };
     if (site){
       var tasks = loadTasks(site.id) || [];
       for (var i = 0; i < tasks.length; i++){
         var t = tasks[i] || {};
         if (t.workerPhone && t.name && tradeMatchesTask(proc, t.name)){
-          add(t.workerName, t.workerTitle, t.workerPhone, t.name);
+          add(siteWorkers, t.workerName, t.workerTitle, t.workerPhone, t.name);
         }
       }
     }
+    if (siteWorkers.length) return siteWorkers;
+    var tradeContacts = [];
     var list = (typeof contactsForSite === 'function') ? contactsForSite(site && site.id) : [];
     for (var j = 0; j < list.length; j++){
       var c = list[j];
       if (!c || c.kind === 'material' || !c.phone) continue;
-      if (c.trade && tradeMatchesTask(c.trade, proc)) add(c.company, c.name, c.phone, c.trade);
+      if (c.trade && tradeMatchesTask(c.trade, proc)) add(tradeContacts, c.company, c.name, c.phone, c.trade);
     }
-    return out;
+    return tradeContacts;
   }
   function asNotifyContact(site, process){
     var list = asNotifyContacts(site, process);
@@ -4449,8 +4453,7 @@
   }
   function asSmsButtonHTML(site, a, cls){
     var contacts = asNotifyContacts(site, a.process);
-    if (!contacts.length) return '';
-    var body = asSmsBody(site, a, contacts[0]);
+    var body = asSmsBody(site, a, contacts[0] || null);
     var btns = contacts.map(function(c){
       var co = String(c.company || '').trim();
       var nm = String(c.name || '').trim();
@@ -4461,8 +4464,17 @@
         + '<span class="as-sms-ic" aria-hidden="true">📱</span>'
         + '<span>' + esc(who || '담당 기사') + ' 문자 보내기</span></a>';
     }).join('');
-    if (contacts.length === 1) return btns;
-    return '<div class="as-sms-multi">' + btns + '</div>';
+    if (contacts.length && contacts[0].fromSite){
+      return contacts.length === 1 ? btns : ('<div class="as-sms-multi">' + btns + '</div>');
+    }
+    var directBox = '<div class="as-sms-direct">'
+      + '<input type="tel" inputmode="tel" class="as-sms-tel" placeholder="직접 번호 입력 (010-0000-0000)" aria-label="문자 보낼 번호 직접 입력">'
+      + '<button type="button" class="btn sm ghost" data-act="as-sms-direct" data-id="' + esc(a.id) + '">문자</button>'
+      + '</div>';
+    return '<div class="as-sms-pick">'
+      + (btns ? '<div class="as-sms-multi">' + btns + '</div>' : '')
+      + directBox
+      + '</div>';
   }
 
   function asAdminItemHTML(site, a){
