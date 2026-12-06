@@ -19131,30 +19131,32 @@
         + '</div>';
     }).join('') : '<p class="c-empty">접수된 하자 내역이 없어요.</p>';
 
-    /* v38.9 — 홈의 `미수금` 타일은 미수금만, `AS` 타일은 AS 만 연다(같은 화면의 두 탭). */
+    /* v38.23 — `미수금`(회사 관리)과 `AS`(거래처 관리) 화면을 완전히 분리하고, 카드 이름을 `AS 접수 · 미완료`로 통합한다. */
     var focus = state.unpaidFocus === 'as' ? 'as' : 'due';
-    var html = '<section class="fincard">'
-      +   '<div class="fin-head"><b>한눈에</b><span class="ac-status">' + state.sites.length + '개 현장</span></div>'
-      +   '<div class="fin-grid">'
-      +     fstatHTML('loss', '미수금 합계', moneyText(t.due) + '<i>원</i>', t.dueSites + '개 현장')
-      +     fstatHTML('rev', '입금 완료', moneyText(t.paid) + '<i>원</i>')
-      +     fstatHTML('', '전체 계약', moneyText(t.total) + '<i>원</i>')
-      +     fstatHTML(asOpen ? 'loss' : 'profit', 'AS 미완료', asOpen + '<i>건</i>', asOpen ? '처리 필요' : '모두 완료')
-      +   '</div>'
-      +   '<div class="seg fin-seg" role="group" aria-label="미수금 · AS">'
-      +     '<button type="button" class="' + (focus === 'due' ? 'on' : '') + '" data-act="unpaid-focus" data-focus="due" aria-pressed="' + (focus === 'due' ? 'true' : 'false') + '">미수금</button>'
-      +     '<button type="button" class="' + (focus === 'as' ? 'on' : '') + '" data-act="unpaid-focus" data-focus="as" aria-pressed="' + (focus === 'as' ? 'true' : 'false') + '">AS</button>'
-      +   '</div>'
-      + '</section>'
-      + (focus === 'as'
-        ? '<section class="fincard">'
-          +   '<div class="fin-head"><b>현장별 AS 처리 상태</b><span class="ac-note">현장명 · 공종 · 하자내용 · 처리상태</span></div>'
-          +   asSiteHTML
-          + '</section>'
-        : '<section class="fincard">'
-          +   '<div class="fin-head"><b>미수금</b><span class="ac-note">입금 예정일 순 · 누르면 입금일정</span></div>'
-          +   dueHTML
-          + '</section>');
+    var html = focus === 'as'
+      ? '<section class="fincard">'
+        +   '<div class="fin-head"><b>한눈에</b><span class="ac-status">' + state.sites.length + '개 현장</span></div>'
+        +   '<div class="fin-grid">'
+        +     fstatHTML(asOpen ? 'loss' : 'profit', 'AS 미완료', asOpen + '<i>건</i>', asOpen ? '처리 필요' : '모두 완료')
+        +     fstatHTML('', '전체 접수', asAllRows.length + '<i>건</i>', '완료 포함')
+        +   '</div>'
+        + '</section>'
+        + '<section class="fincard">'
+        +   '<div class="fin-head"><b>AS 접수 · 미완료</b><span class="ac-note">현장명 · 공종 · 하자내용 · 처리상태</span></div>'
+        +   asSiteHTML
+        + '</section>'
+      : '<section class="fincard">'
+        +   '<div class="fin-head"><b>한눈에</b><span class="ac-status">' + state.sites.length + '개 현장</span></div>'
+        +   '<div class="fin-grid">'
+        +     fstatHTML('loss', '미수금 합계', moneyText(t.due) + '<i>원</i>', t.dueSites + '개 현장')
+        +     fstatHTML('rev', '입금 완료', moneyText(t.paid) + '<i>원</i>')
+        +     fstatHTML('', '전체 계약', moneyText(t.total) + '<i>원</i>')
+        +   '</div>'
+        + '</section>'
+        + '<section class="fincard">'
+        +   '<div class="fin-head"><b>미수금</b><span class="ac-note">입금 예정일 순 · 누르면 입금일정</span></div>'
+        +   dueHTML
+        + '</section>';
     paintView(view, html);
   }
 
