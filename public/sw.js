@@ -107,7 +107,8 @@
  * v38.43: 모바일 마감재 상단 스트립에 분류·브랜드 선택 버튼 복구 및 브랜드 바로 이동.
  * v38.44: 로딩창 2.25초까지 가운데 안착 완료 후 3.8초에 닫힘/PIN 표시(중간 짤림 제거) + 모바일 브랜드/분류 버튼.
  */
-const CACHE = 'hhauz-schedule-v38.44';
+ * v38.45: 영림·예림 공식 페이지 기준 몰딩·몰딩(디자인)·걸레받이·문틀·문짝 전면 교체 + 창호 4종 + 시스템에어컨 15종.
+const CACHE = 'hhauz-schedule-v38.45';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

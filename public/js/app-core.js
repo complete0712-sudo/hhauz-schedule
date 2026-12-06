@@ -476,9 +476,9 @@
      슬롯 하나를 고르면 두 문서에 동시에 반영된다(같은 site.proposal 을 읽는다).
      저장은 현장 데이터(site.proposal) 한 곳 — 현장·공정·정산 데이터는 건드리지 않는다. */
 
-  /* v38.32 — 마감재 DB 3.0 (13,277종 · 검증 상태·부자재/링크 플래그 포함).
+  /* v38.45 — 마감재 DB 3.1 (13,276종 · 영림·예림 공식 4품목 교체 + 창호 4종 + 시스템에어컨 15종).
      /data 는 1년 immutable 캐시라 판 번호로 무효화한다(2.1 → 3.0). */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=3.0-13277';
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=3.1-13276';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
@@ -489,6 +489,7 @@
     ['film', '인테리어필름'],
     ['furniture_film', '가구필름·도어'],
     ['hardware', '도어·하드웨어'],
+    ['window', '창호'],
     ['tile', '타일'],
     ['bath', '욕실 도기·수전'],
     ['kitchen', '주방 싱크·후드·상판'],
@@ -503,7 +504,8 @@
     flooring: ['강마루', '원목마루', '강화·온돌마루', '장판(PVC 시트)', '데코타일'],
     film: ['솔리드·단색', '우드', '스톤·대리석', '메탈·패브릭', '인테리어필름(일반)'],
     furniture_film: ['가구 도어·PET/PP', '가구 표면재·LPM', '예림 도어·바디재', '벽재·기타'],
-    hardware: ['중문', '문짝·도어', '문틀', '걸레받이', '몰딩', '도어락', '도어·가구 손잡이', '경첩·도어부속'],
+    hardware: ['중문', '문짝·도어', '문틀', '걸레받이', '몰딩', '몰딩(디자인)', '도어락', '도어·가구 손잡이', '경첩·도어부속'],
+    window: ['창호'],
     tile: ['600×600 포세린', '600×1200 대형 포세린', '300×600 벽타일', '300×300 바닥타일', '수입·모자이크·특수타일', '기타 타일'],
     bath: ['양변기', '세면기', '세면·샤워 수전', '샤워기·욕조', '비데', '욕실장·거울', '욕실 액세서리'],
     kitchen: ['싱크볼', '주방 수전', '레인지후드', '인조대리석', '칸스톤', '세라믹', '주방 액세서리'],
@@ -629,9 +631,11 @@
     tile: { cat: 'tile' }, tile1: { cat: 'tile' }, tile2: { cat: 'tile' }, walltile: { cat: 'tile' },
     paint: { cat: 'wallpaper' },
     baseboard: { cat: 'hardware', sub: '걸레받이', exact: true },
-    molding: { cat: 'hardware', sub: '몰딩', exact: true },
+    /* v38.45 — 몰딩 슬롯은 일반 몰딩과 디자인 몰딩(알판·기둥·루바·장식)을 함께 보여 준다. */
+    molding: { cat: 'hardware', subs: ['몰딩', '몰딩(디자인)'], subLabel: '몰딩' },
     /* 예전 `trim` 슬롯 — 걸레받이·몰딩 둘 다 보여 준다(저장된 선택은 이관 규칙이 나눈다). */
-    trim: { cat: 'hardware', subs: ['걸레받이', '몰딩'], subLabel: '걸레받이·몰딩' },
+    trim: { cat: 'hardware', subs: ['걸레받이', '몰딩', '몰딩(디자인)'], subLabel: '걸레받이·몰딩' },
+    window: { cat: 'window', sub: '창호', exact: true },
     /* v38.9 — 주방 상판은 재료별로 바로 뜬다(인조대리석 · 칸스톤 · 세라믹). */
     ct1: { cat: 'kitchen', sub: '인조대리석', exact: true },
     ct2: { cat: 'kitchen', sub: '칸스톤', exact: true },
@@ -672,8 +676,8 @@
   var FIN_ITEMS = {
     common: [
       { k: 'baseboard', label: '걸레받이', g: '마감재', mk: 'palette', f: [{ cat: 'hardware', sub: '걸레받이', exact: true }] },
-      { k: 'molding', label: '몰딩', g: '마감재', mk: 'palette', f: [{ cat: 'hardware', sub: '몰딩', exact: true }] },
-      { k: 'window', label: '창호', g: '문·창호', mk: 'palette', f: [], note: '카탈로그에 창호 분류가 없어 전체에서 찾습니다' },
+      { k: 'molding', label: '몰딩', g: '마감재', mk: 'palette', f: [{ cat: 'hardware', subs: ['몰딩', '몰딩(디자인)'] }] },
+      { k: 'window', label: '창호', g: '문·창호', mk: 'palette', f: [{ cat: 'window', sub: '창호', exact: true }] },
       { k: 'doorframe', label: '문틀', g: '문·창호', mk: 'palette', f: [{ cat: 'hardware', sub: '문틀', exact: true }] },
       { k: 'doorleaf', label: '문짝', g: '문·창호', mk: 'palette', f: [{ cat: 'hardware', sub: '문짝·도어', exact: true }] },
       { k: 'handle', label: '방문손잡이', g: '손잡이·부속', mk: 'palette', f: [{ cat: 'hardware', sub: '도어·가구 손잡이', exact: true }] }
