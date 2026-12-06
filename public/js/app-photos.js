@@ -719,7 +719,7 @@
         { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks', pickSite: true },
         { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true, pickSite: true },
         { label: '현장선택/정보', icon: 'sitecard', act: 'edit-site', pickSite: true },
-        { label: '하자접수', icon: 'tool', act: 'subtab', sub: 'as', badge: badges.asOpen, site: true, pickSite: true }
+        { label: '하자접수', icon: 'tool', act: 'subtab', sub: 'as', badge: badges.asOpen, site: true }
       ] },
       { title: '고객 관리', items: [
         { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true, pickSite: true },
