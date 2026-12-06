@@ -5846,15 +5846,15 @@
     var bodyHTML = '';
     if (!all.length){
       bodyHTML = '<p style="margin:8px 0;font-size:13px;color:var(--ink-3);text-align:center">등록된 ' + kindLabel + '가 없어요.<br>회사 관리 → 거래처 관리에서 먼저 등록하거나 직접 입력해 주세요.</p>';
-    } else {
+    } else if (taskName){
       if (matched.length){
-        bodyHTML += '<div class="wc-grp">공종 일치 (' + esc(taskName) + ')</div>'
+        bodyHTML = '<div class="wc-grp">' + esc(taskName) + ' · ' + kindLabel + ' (' + matched.length + ')</div>'
           + matched.map(function(c){ return rowHTML(c, true); }).join('');
+      } else {
+        bodyHTML = '<p style="margin:12px 0;font-size:13px;color:var(--ink-3);text-align:center">‘<b>' + esc(taskName) + '</b>’ 공종에 등록된 ' + kindLabel + '가 없어요.<br>거래처 관리에서 공종을 맞추거나 직접 입력해 주세요.</p>';
       }
-      if (others.length){
-        bodyHTML += '<div class="wc-grp">' + (matched.length ? '기타 ' + kindLabel : kindLabel + ' 목록') + '</div>'
-          + others.map(function(c){ return rowHTML(c, false); }).join('');
-      }
+    } else {
+      bodyHTML = all.map(function(c){ return rowHTML(c, false); }).join('');
     }
     ov.innerHTML = '<div class="sheet hsp-sheet" style="max-width:400px">'
       + '<div class="sh-head"><h3>' + (isMat ? '자재 납품업체 불러오기' : '시공 담당 불러오기') + (taskName ? ' · ' + esc(taskName) : '') + '</h3>'
