@@ -398,6 +398,13 @@
     if (!totalShown) html = '<p class="fx-none">조건에 맞는 항목이 없어요.</p>';
     return html;
   }
+  /* 목록 + 그 아래 관리 도구 — 검색·필터 때는 목록만, 전체 볼 때는 도구까지 함께 그린다. */
+  function fxBelowHTML(p, rows, shown){
+    var gs = groutOf(p);
+    return fxListHTML(p, rows, shown)
+      + ((state.finItem || state.finStatus || state.finQ) ? ''
+          : ('<div id="fxCommon">' + commonCardHTML(p) + '</div>' + fxSpaceToolsHTML(p, rows) + fxTailHTML(p, gs)));
+  }
   function fxBarHTML(rows, shown){
     var scope = fxScope();
     var item = state.finItem || '';
@@ -533,10 +540,7 @@
       +   fxChipsHTML()
       +   fxTilesHTML(p, rows)
       +   fxBarHTML(rows, shown)
-      +   '<div class="fx-cards" id="fxCards">' + fxListHTML(p, rows, shown) + '</div>'
-      /* 품목·상태·검색으로 좁혀 보는 동안에는 관리 도구를 접는다(찾는 항목에만 집중). */
-      +   ((state.finItem || state.finStatus || state.finQ) ? ''
-            : ('<div id="fxCommon">' + commonCardHTML(p) + '</div>' + fxSpaceToolsHTML(p, rows) + fxTailHTML(p, gs)))
+      +   '<div class="fx-cards" id="fxCards">' + fxBelowHTML(p, rows, shown) + '</div>'
       + '</div>'
       + '</div>';
   }
@@ -564,7 +568,7 @@
     var rows = fxRows(p);
     var shown = fxFiltered(rows);
     var cards = document.getElementById('fxCards');
-    if (cards) cards.innerHTML = fxListHTML(p, rows, shown);
+    if (cards) cards.innerHTML = fxBelowHTML(p, rows, shown);
     var bar = document.querySelector('.fx-bar-t em');
     if (bar) bar.textContent = String(shown.length);
     var strow = document.getElementById('fxStatusRowSlot');
