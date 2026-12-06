@@ -4090,6 +4090,7 @@
     font-variant-numeric:tabular-nums;white-space:nowrap}
   .fin-ratio b{font-weight:850;color:#111827}
   .fin-ratio .fin-ratio-n{font-weight:750;color:#8A919C}
+  .fin-ratio .fic{display:grid;place-items:center}
   .fin-ratio .fic svg{width:11px;height:11px;display:block}
   .fin-ratio.zero{background:#F6F3EC;color:#9A8A6B}
   .fin-ratio.zero b{color:#8A7A5E}
