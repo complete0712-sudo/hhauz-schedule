@@ -2850,6 +2850,9 @@
         + '</section>';
     });
 
+    /* 미선택만 보기에서 빠진 항목이 하나도 없을 때 — 빈 화면 대신 상태를 알린다 */
+    if (onlyEmpty && !grand.empty) html += '<section class="fincard"><p class="fin-none">미선택 항목이 없어요. 모든 항목에 자재가 들어가 있습니다.</p></section>';
+
     /* 줄눈 · 추가 항목은 전체 보기에서만 */
     var tail = '';
     var gs = groutOf(p);
