@@ -2797,41 +2797,73 @@
         var pTab = pending ? pending.getAttribute('data-tab') : '';
         var pScope = pending ? pending.getAttribute('data-scope') : '';
         var pAsForm = pending ? pending.getAttribute('data-as-form') === '1' : false;
+        var pLblEl = pending ? pending.querySelector('.ht-lbl, .hgl-t, b, span') : null;
+        var pLabel = pLblEl ? String(pLblEl.textContent || '').trim() : '';
         pendingHomePickTile = null;
         if (typeof closeModalForNav === 'function') closeModalForNav('homeSitePickOverlay');
         else closeHomeSitePicker();
-        if (pickedId) selectSite(pickedId);
-        if (pAct === 'subtab' && pSub){
-          if (state.tab !== 'schedule') state.tab = 'schedule';
-          state.subTab = pSub;
-          /* 홈의 `AS접수` 타일로 들어오면 먼저 `A/S 접수하시겠습니까?` 팝업을 띄운다. */
-          if (pSub === 'as' && pAsForm && state.canEdit && !CLIENT_MODE && !PARTNER_MODE){
-            state.asAskPrompt = true;
-            state.asForm = false;
-            state.asEdit = null;
-            state.asMore = null;
-          } else if (pSub !== 'as'){
-            state.asForm = false;
-            state.asAskPrompt = false;
+        var runPickedAction = function(){
+          if (pickedId) selectSite(pickedId);
+          if (pAct === 'subtab' && pSub){
+            if (state.tab !== 'schedule') state.tab = 'schedule';
+            state.subTab = pSub;
+            if (pSub === 'as' && pAsForm && state.canEdit && !CLIENT_MODE && !PARTNER_MODE){
+              state.asAskPrompt = true;
+              state.asForm = false;
+              state.asEdit = null;
+              state.asMore = null;
+            } else if (pSub !== 'as'){
+              state.asForm = false;
+              state.asAskPrompt = false;
+            }
+            render();
+            window.scrollTo({ top: 0 });
+          } else if (pAct === 'home-agenda'){
+            state.tab = 'agenda';
+            state.calSite = pScope === 'all' ? 'all' : (state.currentId || 'all');
+            state.calMonth = null;
+            render();
+            window.scrollTo({ top: 0 });
+          } else if (pAct === 'edit-site'){
+            openSiteModal(currentSite() || state.sites[0] || null);
+          } else if (pAct === 'share-site'){
+            shareSite();
+          } else if (pAct === 'copy-partner-link'){
+            openPartnerShare();
+          } else if (pAct === 'tab' && pTab){
+            state.tab = pTab;
+            render();
+            window.scrollTo({ top: 0 });
           }
-          render();
-          window.scrollTo({ top: 0 });
-        } else if (pAct === 'home-agenda'){
-          state.tab = 'agenda';
-          state.calSite = pScope === 'all' ? 'all' : (state.currentId || 'all');
-          state.calMonth = null;
-          render();
-          window.scrollTo({ top: 0 });
-        } else if (pAct === 'edit-site'){
-          openSiteModal(currentSite() || state.sites[0] || null);
-        } else if (pAct === 'share-site'){
-          shareSite();
-        } else if (pAct === 'copy-partner-link'){
-          openPartnerShare();
-        } else if (pAct === 'tab' && pTab){
-          state.tab = pTab;
-          render();
-          window.scrollTo({ top: 0 });
+        };
+        if (pSub === 'as' && pAsForm && state.canEdit && !CLIENT_MODE && !PARTNER_MODE){
+          runPickedAction();
+        } else {
+          var pickedSite = (state.sites || []).filter(function(x){ return x.id === pickedId; })[0];
+          var sName = pickedSite && pickedSite.name ? pickedSite.name : '';
+          var p0 = document.getElementById('asNotifyPortal');
+          if (!p0){ p0 = document.createElement('div'); p0.id = 'asNotifyPortal'; document.body.appendChild(p0); }
+          p0.innerHTML = '<div class="as-notify-ov" data-act="site-confirm-no">'
+            + '<div class="as-notify-modal" role="dialog" aria-modal="true">'
+            +   '<button type="button" class="as-notify-x" data-act="site-confirm-no" aria-label="안내 닫기">×</button>'
+            +   '<div class="as-notify-badge" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>'
+            +   '<div class="as-notify-k">' + esc(pLabel || '현장 확인') + '</div>'
+            +   (sName ? '<div class="as-notify-loc">현장명 : ' + esc(sName) + '</div>' : '')
+            +   '<p class="as-notify-q">내용을 확인하시겠습니까?</p>'
+            +   '<div class="as-notify-yn">'
+            +     '<button type="button" class="btn primary" id="siteConfirmYesBtn">예</button>'
+            +     '<button type="button" class="btn ghost" id="siteConfirmNoBtn">아니오</button>'
+            +   '</div>'
+            + '</div></div>';
+          var yesBtn = document.getElementById('siteConfirmYesBtn');
+          var noBtn = document.getElementById('siteConfirmNoBtn');
+          var closeCfm = function(){ var px = document.getElementById('asNotifyPortal'); if (px) px.remove(); };
+          if (yesBtn) yesBtn.onclick = function(ev){ ev.stopPropagation(); closeCfm(); runPickedAction(); };
+          if (noBtn) noBtn.onclick = function(ev){ ev.stopPropagation(); closeCfm(); };
+          var ov = p0.querySelector('.as-notify-ov');
+          var xBtn = p0.querySelector('.as-notify-x');
+          if (ov) ov.onclick = function(ev){ if (ev.target === ov) closeCfm(); };
+          if (xBtn) xBtn.onclick = function(ev){ ev.stopPropagation(); closeCfm(); };
         }
         break;
       }
