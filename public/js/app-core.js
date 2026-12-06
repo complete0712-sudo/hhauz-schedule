@@ -517,33 +517,38 @@
   /* 제안서 공간·슬롯 구성 — 사용자가 준 13장 참고 양식의 순서를 그대로 따르되 브랜드는 하우즈.
      kind: palette(자재) / product(제품·가전). layout: stack(세로 사진) / wide(가로 사진). */
   var PROP_SPACES = [
-    /* v38.11 — 기본 구역: 공통 → 현관 → 거실 → 주방 → 입구방 → 중간방 → 안방 → 주방발코니 → 안방발코니.
-       도배·마루는 공통에서 빼고 거실·주방·입구방·중간방·안방에 각각 둔다(방마다 다른 벽지·마루를 고를 수 있게). */
+    /* v38.51 — 기본 구역(10개): 공통 → 현관 → 입구방 → 중간방 → 거실 → 주방 → 안방 → 거실욕실 → 안방욕실 → 안방발코니 → 주방발코니. */
     { key: 'common', ko: '공통', en: 'COMMON', foot: 'COMMON FINISH SCHEDULE', layout: 'stack',
       palette: [['baseboard', '걸레받이'], ['molding', '몰딩'], ['doorframe', '문틀'], ['doorleaf', '문짝'], ['handle', '방문손잡이']],
       products: [] },
     { key: 'entry', ko: '현관', en: 'ENTRANCE', foot: 'ENTRANCE INTERIOR PROPOSAL', layout: 'stack',
       palette: [['film', '현관 필름'], ['tile', '바닥 타일'], ['furn1', '가구 필름']],
       products: [['door', '중문'], ['lock', '도어락']] },
-    { key: 'living', ko: '거실', en: 'LIVING ROOM', foot: 'LIVING ROOM INTERIOR PROPOSAL', layout: 'wide',
-      palette: [['wallpaper', '도배'], ['flooring', '마루'], ['film', '가구 필름']],
-      products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
-    { key: 'kitchen', ko: '주방', en: 'KITCHEN', foot: 'KITCHEN INTERIOR PROPOSAL', layout: 'stack',
-      palette: [['wallpaper', '도배'], ['flooring', '마루'], ['walltile', '주방 벽 타일'], ['ct1', '인조대리석'], ['ct2', '칸스톤'], ['ct3', '세라믹'], ['furn1', '가구 필름'], ['furn2', '가구 필름 / 마루']],
-      products: [['sink', '싱크볼'], ['faucet', '주방수전'], ['hood', '후드'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
     { key: 'entrance', ko: '입구방', en: 'ENTRY ROOM', foot: 'ENTRY ROOM INTERIOR PROPOSAL', layout: 'wide',
       palette: [['wallpaper', '도배'], ['flooring', '마루'], ['film', '가구 필름'], ['curtainbox', '커튼박스'], ['wallpad', '조명']],
       products: [['switch', '스위치'], ['outlet', '콘센트'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
     { key: 'middle', ko: '중간방', en: 'MIDDLE ROOM', foot: 'MIDDLE ROOM INTERIOR PROPOSAL', layout: 'wide',
       palette: [['wallpaper', '도배'], ['flooring', '마루'], ['film', '가구 필름'], ['curtainbox', '커튼박스'], ['wallpad', '조명']],
       products: [['switch', '스위치'], ['outlet', '콘센트'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
+    { key: 'living', ko: '거실', en: 'LIVING ROOM', foot: 'LIVING ROOM INTERIOR PROPOSAL', layout: 'wide',
+      palette: [['wallpaper', '도배'], ['flooring', '마루'], ['film', '가구 필름']],
+      products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
+    { key: 'kitchen', ko: '주방', en: 'KITCHEN', foot: 'KITCHEN INTERIOR PROPOSAL', layout: 'stack',
+      palette: [['wallpaper', '도배'], ['flooring', '마루'], ['walltile', '주방 벽 타일'], ['ct1', '인조대리석'], ['ct2', '칸스톤'], ['ct3', '세라믹'], ['furn1', '가구 필름'], ['furn2', '가구 필름 / 마루']],
+      products: [['sink', '싱크볼'], ['faucet', '주방수전'], ['hood', '후드'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
     { key: 'master', ko: '안방', en: 'MASTER BEDROOM', foot: 'MASTER BEDROOM INTERIOR PROPOSAL', layout: 'wide',
       palette: [['wallpaper', '도배'], ['flooring', '마루'], ['film', '가구 필름'], ['curtainbox', '커튼박스'], ['wallpad', '조명']],
       products: [['switch', '스위치'], ['outlet', '콘센트'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
-    { key: 'kbalcony', ko: '주방발코니', en: 'KITCHEN BALCONY', foot: 'KITCHEN BALCONY PROPOSAL', layout: 'stack',
+    { key: 'lbath', ko: '거실욕실', en: 'LIVING BATHROOM', foot: 'LIVING BATHROOM INTERIOR PROPOSAL', layout: 'stack',
+      palette: [['tile1', '타일'], ['tile2', '타일 / 필름'], ['film', '문·문틀 필름']],
+      products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
+    { key: 'mbath', ko: '안방욕실', en: 'MASTER BATHROOM', foot: 'MASTER BATHROOM INTERIOR PROPOSAL', layout: 'stack',
+      palette: [['tile1', '타일'], ['tile2', '타일 / 필름'], ['film', '문·문틀 필름']],
+      products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
+    { key: 'mbalcony', ko: '안방발코니', en: 'MASTER BALCONY', foot: 'MASTER BALCONY PROPOSAL', layout: 'stack',
       palette: [['tile', '바닥 타일'], ['paint', '탄성코트 · 페인트'], ['dryer', '빨래건조대'], ['wallpad', '조명']],
       products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3']] },
-    { key: 'mbalcony', ko: '안방발코니', en: 'MASTER BALCONY', foot: 'MASTER BALCONY PROPOSAL', layout: 'stack',
+    { key: 'kbalcony', ko: '주방발코니', en: 'KITCHEN BALCONY', foot: 'KITCHEN BALCONY PROPOSAL', layout: 'stack',
       palette: [['tile', '바닥 타일'], ['paint', '탄성코트 · 페인트'], ['dryer', '빨래건조대'], ['wallpad', '조명']],
       products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3']] }
   ];
@@ -801,9 +806,9 @@
   var FIN_KIND_LABEL = { common: '공통', entry: '현관', living: '거실', kitchen: '주방', master: '안방',
     room: '방', bath: '욕실', balcony: '발코니', blank: '빈 공간' };
   var FIN_KIND_SPACES = { common: '공통', entry: '현관', living: '거실', kitchen: '주방', master: '안방',
-    room: '입구방 · 중간방 · 작은방', bath: '욕실', balcony: '주방발코니 · 안방발코니 · 발코니' };
+    room: '입구방 · 중간방 · 작은방', bath: '거실욕실 · 안방욕실 · 욕실', balcony: '안방발코니 · 주방발코니 · 발코니' };
   var FIN_SPACE_KIND = { common: 'common', entry: 'entry', living: 'living', kitchen: 'kitchen', master: 'master',
-    entrance: 'room', middle: 'room', small: 'room', bath: 'bath', kbalcony: 'balcony', mbalcony: 'balcony', balcony: 'balcony' };
+    entrance: 'room', middle: 'room', small: 'room', lbath: 'bath', mbath: 'bath', bath: 'bath', kbalcony: 'balcony', mbalcony: 'balcony', balcony: 'balcony' };
   var FIN_TEMPLATE_KIND = { room: 'room', bath: 'bath', balcony: 'balcony', empty: 'blank' };
 
   function finNormFilter(f){

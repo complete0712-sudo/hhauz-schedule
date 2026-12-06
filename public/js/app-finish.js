@@ -405,6 +405,7 @@
       +   (rows.length !== shown.length ? '<span class="fx-bar-all">전체 ' + rows.length + '</span>' : '')
       +   '<button type="button" class="fx-ib' + (state.finSearch ? ' on' : '') + '" data-act="fx-search" aria-label="검색" aria-pressed="' + (state.finSearch ? 'true' : 'false') + '">' + fxS('search') + '</button>'
       +   '<button type="button" class="fx-ib' + (state.finStatus ? ' on' : '') + '" data-act="fx-filter" aria-label="상태 필터" aria-pressed="' + (state.finStatus ? 'true' : 'false') + '">' + fxS('filter') + '</button>'
+      +   '<button type="button" class="fx-mini" data-act="space-add">+ 공간 추가</button>'
       +   '<button type="button" class="fx-add" data-act="fin-add-slot" data-space="' + esc(space) + '">' + fxS('plus') + '항목 추가</button>'
       + '</span>'
       + '</div>'
@@ -455,7 +456,7 @@
       +   '<span>공간 관리</span><em>' + spaces.length + '곳</em>'
       +   '<i class="fx-grp-c" aria-hidden="true">' + fxS('chev') + '</i>'
       + '</button>'
-      + (open ? '<div class="fx-tail-b">' + body + '</div>' : '')
+      + (open ? '<div class="fx-tail-b"><div style="margin-bottom:8px;display:flex;justify-content:flex-end"><button type="button" class="fx-mini" data-act="space-add">+ 공간 추가</button></div>' + body + '</div>' : '')
       + '</section>';
   }
   function fxTailHTML(p, gs){
