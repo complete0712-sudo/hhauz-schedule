@@ -4566,94 +4566,147 @@
   }
 
   function asAdminDetailBodyHTML(site, a){
-    var seg = '';
-    ['received', 'assigned', 'done'].forEach(function(k){
-      seg += '<button type="button" class="' + (a.status === k ? 'on' : '') + (k === 'done' ? ' done' : '') + '"'
-        + ' data-act="as-status" data-id="' + esc(a.id) + '" data-status="' + k + '"'
-        + ' aria-pressed="' + (a.status === k ? 'true' : 'false') + '">' + AS_STATUS_LABEL[k] + '</button>';
-    });
-    var directSaved = String(a.directPhone || '').trim();
-    var directDigits = directSaved.replace(/[^0-9]/g, '');
-    var siteWorkers = asNotifyContacts(site, a.process).filter(function(c){ return c && c.fromSite && c.phone; });
-    var cardSmsHtml = '';
-    if (a.status !== 'done'){
-      var workerBtns = '';
-      if (siteWorkers.length){
-        var bodyW = typeof asSmsBody === 'function' ? asSmsBody(site, a, siteWorkers[0]) : '';
-        workerBtns = siteWorkers.map(function(c){
-          var co = String(c.company || '').trim();
-          var nm = String(c.name || '').trim();
-          var who = (co && nm && co !== nm) ? (co + ' ' + nm) : (co || nm || '현장 작업자');
-          var dg = String(c.phone || '').replace(/[^0-9]/g, '');
-          return '<div class="as-worker-link">'
-            + '<a class="as-sms wide" href="' + esc(smsHref([dg], bodyW)) + '" data-act="as-sms-send" data-id="' + esc(a.id) + '" style="flex:1">'
-            +   '<span>' + esc(who) + ' 바로 문자</span></a>'
-            + '<a class="btn sm ghost" href="tel:' + esc(dg) + '" style="flex:0 0 auto">전화</a>'
-            + '</div>';
-        }).join('');
-      }
-      var savedBtn = '';
-      if (directDigits.length >= 9){
-        var bodySaved = typeof asSmsBody === 'function' ? asSmsBody(site, a, null) : '';
-        savedBtn = '<a class="as-sms wide" href="' + esc(smsHref([directDigits], bodySaved)) + '" data-act="as-sms-send" data-id="' + esc(a.id) + '" style="margin-bottom:6px">'
-          + '<span>등록 번호(' + esc(directSaved) + ')로 문자 보내기</span></a>';
-      }
-      cardSmsHtml = '<div class="as-card-sms">'
-        + workerBtns
-        + savedBtn
-        + '<div class="as-sms-direct">'
-        +   '<input type="tel" inputmode="tel" class="as-sms-tel" value="' + esc(directSaved) + '" placeholder="담당자 번호 직접 등록 (010-0000-0000)" aria-label="문자 보낼 번호 직접 등록">'
-        +   '<button type="button" class="btn sm as-sms-outline" data-act="as-sms-direct" data-id="' + esc(a.id) + '" aria-label="문자 보내기">'
-        +     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
-        +     '<span>문자</span></button>'
-        + '</div>'
-        + '</div>';
-    }
     var allWorkers = asNotifyContacts(site, a.process);
-    var workerInfoTxt = '미배정';
+    var workerName = '';
+    var workerPhone = '';
     if (allWorkers.length){
-      workerInfoTxt = allWorkers.map(function(c){
-        var co = String(c.company || '').trim();
-        var nm = String(c.name || '').trim();
-        var who = (co && nm && co !== nm) ? (co + ' ' + nm) : (co || nm || '작업자');
-        return who + (c.phone ? ' (' + c.phone + ')' : '');
-      }).join(', ');
+      var c0 = allWorkers[0];
+      var co = String(c0.company || '').trim();
+      var nm = String(c0.name || '').trim();
+      workerName = (co && nm && co !== nm) ? (co + ' ' + nm) : (co || nm || '담당 작업자');
+      workerPhone = String(c0.phone || '').trim();
     } else if (site && a.process){
       var tks = loadTasks(site.id) || [];
       for (var ti = 0; ti < tks.length; ti++){
-        if (tks[ti] && tks[ti].name && tradeMatchesTask(a.process, tks[ti].name) && tks[ti].workerName){
-          workerInfoTxt = String(tks[ti].workerName).trim() + (tks[ti].workerPhone ? ' (' + tks[ti].workerPhone + ')' : '');
+        if (tks[ti] && tks[ti].name && tradeMatchesTask(a.process, tks[ti].name) && (tks[ti].workerName || tks[ti].workerPhone)){
+          workerName = String(tks[ti].workerName || '').trim();
+          workerPhone = String(tks[ti].workerPhone || '').trim();
           break;
         }
       }
     }
-    return '<div class="as-detail-top">' + asStatusHTML(a)
-      +   (a.hold ? '<span class="as-hold-badge">보류</span>' : '')
-      +   '<span class="as-date">' + esc(fmtStamp(a.createdAt)) + '</span></div>'
-      + asMetaHTML(a, true)
-      + '<label class="as-pick"><span>공종</span><select data-act="as-process" data-id="' + esc(a.id) + '" aria-label="하자 공종 지정">'
-      +   '<option value=""' + (!a.process ? ' selected' : '') + '>공정 선택 안 함</option>'
+    var directSaved = String(a.directPhone || '').trim();
+    var activePhone = workerPhone || directSaved;
+    var activeDigits = activePhone.replace(/[^0-9]/g, '');
+    var smsHrefMain = activeDigits.length >= 9 ? smsHref([activeDigits], asSmsBody(site, a, allWorkers[0] || null)) : '';
+
+    var createdStr = String(a.createdAt || '');
+    var reqNo = 'REQUEST #' + (createdStr ? createdStr.slice(0, 10).replace(/-/g, '') : '00000000') + '-' + String(a.id || '001').slice(-3).toUpperCase();
+    var createdPretty = createdStr ? fmtStamp(createdStr) + ' 접수' : '';
+
+    var procName = a.process ? normProcName(a.process) : '공종 미정';
+    var titleText = [a.location, a.process ? normProcName(a.process) : ''].filter(Boolean).join(' ') || 'AS 요청 상세';
+    var wishStr = asWantText(a);
+    var photos = Array.isArray(a.photos) ? a.photos : [];
+    var donePhotos = Array.isArray(a.donePhotos) ? a.donePhotos : [];
+
+    var statusSteps = [
+      { k: 'received', lbl: '접수됨', ico: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' },
+      { k: 'assigned', lbl: '시공자 전달', ico: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>' },
+      { k: 'done', lbl: '처리 완료', ico: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11.5 14.5 15.5 10"/></svg>' }
+    ];
+    var stepHtml = statusSteps.map(function(st, idx){
+      var on = a.status === st.k;
+      return (idx > 0 ? '<span class="hd-step-arr" aria-hidden="true">›</span>' : '')
+        + '<button type="button" class="hd-step' + (on ? ' on' : '') + '" data-act="as-status" data-id="' + esc(a.id) + '" data-status="' + st.k + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+        + st.ico + '<span>' + st.lbl + '</span></button>';
+    }).join('');
+
+    var chipsHtml = '';
+    if (a.moveIn === 'before') chipsHtml += '<span class="hd-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>입주 전</span>';
+    else if (a.moveIn === 'living') chipsHtml += '<span class="hd-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>입주 완료</span>';
+    if (a.customerPhone){
+      chipsHtml += '<span class="hd-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>' + (a.sharePhoneWithWorker ? '시공자 공개' : '시공자 비공개') + '</span>';
+      chipsHtml += '<a class="hd-chip tel" href="' + esc(telHref(a.customerPhone)) + '">☎ ' + esc(a.customerPhone) + '</a>';
+    }
+    chipsHtml += '<label class="hd-chip sel"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
+      + '<span>공종 : <b>' + esc(procName) + '</b></span>'
+      + '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>'
+      + '<select data-act="as-process" data-id="' + esc(a.id) + '" aria-label="하자 공종 지정">'
+      +   '<option value=""' + (!a.process ? ' selected' : '') + '>공종 선택 안 함</option>'
       +   asProcessOptions(site).map(function(n){
             var sel = a.process === n || (a.process && normProcName(a.process) === normProcName(n));
             return '<option value="' + esc(n) + '"' + (sel ? ' selected' : '') + '>' + esc(n) + '</option>';
           }).join('')
-      + '</select></label>'
-      + '<div class="as-detail-worker" style="margin:6px 0 4px;padding:6px 10px;border-radius:8px;background:#F5F0E6;font-size:12px;color:#4B3E31;display:flex;gap:6px;align-items:center">'
-      +   '<span style="font-weight:800;color:#7A6A58;flex:0 0 auto">담당자</span>'
-      +   '<b style="font-weight:750;color:#1C1B18">' + esc(workerInfoTxt) + '</b>'
+      + '</select></label>';
+
+    var statusPillCls = a.status === 'done' ? 'done' : (a.status === 'assigned' ? 'assigned' : 'received');
+
+    return '<div class="hd-wrap">'
+      + '<div class="hd-head">'
+      +   '<h2>현장 요청 상세</h2>'
+      +   '<div class="hd-head-r">'
+      +     '<span class="hd-st ' + statusPillCls + '">' + esc(AS_STATUS_LABEL[a.status] || '접수됨') + '</span>'
+      +     (a.hold ? '<span class="hd-hold">보류</span>' : '')
+      +     '<button type="button" class="hd-x" data-act="as-detail-close" aria-label="상세 닫기">×</button>'
+      +   '</div>'
       + '</div>'
-      + (a.location ? '<div class="as-detail-worker" style="margin:4px 0;padding:6px 10px;border-radius:8px;background:#F7F3EC;font-size:12px;color:#4B3E31;display:flex;gap:6px;align-items:flex-start"><span style="font-weight:800;color:#7A6A58;flex:0 0 auto">위치</span><b style="font-weight:750;color:#1C1B18">' + esc(a.location) + '</b></div>' : '')
-      + (a.symptom ? '<div class="as-detail-worker" style="margin:4px 0;padding:7px 10px;border-radius:8px;background:#F7F3EC;font-size:12.5px;color:#1C1B18;display:flex;gap:6px;align-items:flex-start"><span style="font-weight:800;color:#7A6A58;flex:0 0 auto">세부내용</span><span style="white-space:pre-wrap;line-height:1.45">' + esc(a.symptom) + '</span></div>' : '')
-      + asNoteHTML(a)
-      + asPhotosHTML(a.photos, '접수 사진')
-      + cardSmsHtml
-      + '<div class="as-tools"><div class="as-status" role="group" aria-label="AS 진행 상태">' + seg + '</div>'
-      +   '<span class="as-tip">접수됨은 시공자 화면에 숨김 · 시공자 전달부터 노출</span>'
+      + '<div class="hd-sub">'
+      +   '<span>' + esc(reqNo) + '</span>'
+      +   (createdPretty ? '<span>' + esc(createdPretty) + '</span>' : '')
       + '</div>'
-      + (a.donePhotos && a.donePhotos.length ? '<div class="as-done-wrap" style="margin-top:6px"><div class="as-done-lbl">처리 완료 사진 · ' + a.donePhotos.length + '장' + (a.doneAt ? ' <span class="as-done-at">' + esc(fmtStamp(a.doneAt)) + '</span>' : '') + '</div>' + asPhotosHTML(a.donePhotos, '완료 사진') + '</div>' : '')
-      + '<div class="as-acts-row" style="margin-top:8px">'
-      +   (a.donePhotos && a.donePhotos.length >= 5 ? '' : '<button type="button" class="btn sm" data-act="as-done-add" data-id="' + esc(a.id) + '">+ 완료 사진 첨부</button>')
-      +   '<button type="button" class="btn ghost sm danger-ink" data-act="as-del-ask" data-id="' + esc(a.id) + '" style="margin-left:auto">삭제</button>'
+      + '<div class="hd-chips">' + chipsHtml + '</div>'
+      + '<div class="hd-title-row"><i aria-hidden="true"></i><b>' + esc(titleText) + '</b></div>'
+      + (wishStr ? '<div class="hd-wish"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>희망일 ' + esc(wishStr) + '</span></div>' : '')
+      + '<div class="hd-worker-card">'
+      +   '<div class="hd-wk-col">'
+      +     '<span class="hd-wk-k"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>시공담당자</span>'
+      +     '<b>' + esc(workerName || '미배정') + '</b>'
+      +   '</div>'
+      +   '<div class="hd-wk-div" aria-hidden="true"></div>'
+      +   '<div class="hd-wk-col">'
+      +     '<span class="hd-wk-k"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>연락처</span>'
+      +     '<b>' + esc(activePhone || '미등록') + '</b>'
+      +   '</div>'
+      +   (activeDigits.length >= 9
+            ? '<div class="hd-wk-acts">'
+              + '<a class="hd-btn-call" href="' + esc(telHref(activePhone)) + '"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>전화</a>'
+              + '<a class="hd-btn-sms" href="' + esc(smsHrefMain) + '" data-act="as-sms-send" data-id="' + esc(a.id) + '"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>문자</a>'
+              + '</div>'
+            : '')
+      + '</div>'
+      + (a.status !== 'done'
+          ? '<div class="as-sms-direct hd-direct">'
+            + '<input type="tel" inputmode="tel" class="as-sms-tel" value="' + esc(directSaved) + '" placeholder="다른 번호로 보낼 때 직접 입력 (010-0000-0000)" aria-label="문자 보낼 번호 직접 등록">'
+            + '<button type="button" class="hd-btn-sms" data-act="as-sms-direct" data-id="' + esc(a.id) + '">문자</button>'
+            + '</div>'
+          : '')
+      + '<div class="hd-two">'
+      +   '<div class="hd-box"><span class="hd-box-k"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>공종</span><b>' + esc(procName) + '</b></div>'
+      +   '<div class="hd-box"><span class="hd-box-k"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>위치</span><b>' + esc(a.location || '미기재') + '</b></div>'
+      + '</div>'
+      + ((a.symptom || a.note)
+          ? '<div class="hd-notes-card">'
+            + (a.symptom ? '<div class="hd-note-row"><span class="hd-note-k"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>세부내용</span><div class="hd-note-v">' + esc(a.symptom) + '</div></div>' : '')
+            + (a.note ? '<div class="hd-note-row"><span class="hd-note-k"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>특이사항</span><div class="hd-note-v">' + esc(a.note) + '</div></div>' : '')
+            + '</div>'
+          : '')
+      + (photos.length
+          ? '<div class="hd-sec-card">'
+            +   '<div class="hd-sec-head"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><b>현장 첨부사진</b> <em>' + photos.length + '장</em></span>'
+            +     '<button type="button" class="hd-all-btn" data-act="as-photo" data-id="' + esc(a.id) + '" data-idx="0" data-kind="req">전체보기 ›</button></div>'
+            +   '<div class="hd-photo-strip">' + photos.map(function(pid, pi){
+                  return '<button type="button" class="hd-photo-item" data-act="as-photo" data-id="' + esc(a.id) + '" data-idx="' + pi + '" data-kind="req"><img src="' + photoUrl(pid) + '" alt="현장 첨부사진 ' + (pi + 1) + '"></button>';
+                }).join('') + '</div>'
+            + '</div>'
+          : '')
+      + '<div class="hd-sec-card">'
+      +   '<div class="hd-sec-head"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><b>처리 진행 상태</b></span></div>'
+      +   '<div class="hd-stepper">' + stepHtml + '</div>'
+      +   '<p class="hd-tip">시공자 전달부터 시공자 화면에 노출됩니다.</p>'
+      + '</div>'
+      + (donePhotos.length
+          ? '<div class="hd-sec-card">'
+            +   '<div class="hd-sec-head"><span><b>처리 완료 사진</b> <em>' + donePhotos.length + '장' + (a.doneAt ? ' · ' + esc(fmtStamp(a.doneAt)) : '') + '</em></span></div>'
+            +   '<div class="hd-photo-strip">' + donePhotos.map(function(pid, pi){
+                  return '<button type="button" class="hd-photo-item" data-act="as-photo" data-id="' + esc(a.id) + '" data-idx="' + pi + '" data-kind="done"><img src="' + photoUrl(pid) + '" alt="완료 사진 ' + (pi + 1) + '"></button>';
+                }).join('') + '</div>'
+            + '</div>'
+          : '')
+      + '<div class="hd-foot">'
+      +   (donePhotos.length >= 5 ? '' : '<button type="button" class="hd-foot-done" data-act="as-done-add" data-id="' + esc(a.id) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>완료 사진 첨부</button>')
+      +   '<button type="button" class="hd-foot-del" data-act="as-del-ask" data-id="' + esc(a.id) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>삭제</button>'
+      + '</div>'
       + '</div>';
   }
 
@@ -4806,8 +4859,7 @@
       for (var ddi = 0; ddi < list.length; ddi++) if (list[ddi].id === state.asOpenId) da = list[ddi];
       if (da){
         notifyOverlayHtml = '<div class="as-notify-ov" data-act="as-detail-close">'
-          + '<div class="as-notify-modal as-detail-modal" data-act="as-modal-noop" role="dialog" aria-modal="true">'
-          +   '<button type="button" class="as-notify-x" data-act="as-detail-close" aria-label="상세 닫기">×</button>'
+          + '<div class="as-notify-modal as-detail-modal hd-modal" data-act="as-modal-noop" role="dialog" aria-modal="true">'
           +   asAdminDetailBodyHTML(site, da)
           + '</div></div>';
       }
