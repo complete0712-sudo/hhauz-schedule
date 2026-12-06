@@ -704,10 +704,10 @@
       contract: { title: '계약 · 정산', items: [
         { label: '계약서', icon: 'contract', act: 'subtab', sub: 'contract', site: true, pickSite: true },
         { label: '추가견적', icon: 'fileplus', act: 'subtab', sub: 'changes', badge: badges.chgWait, site: true, pickSite: true },
-        { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true, pickSite: true },
-        { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance', pickSite: true }
+        { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true, pickSite: true }
       ] },
       finance: { title: '회계 · 정산', items: [
+        { label: '손익정산', icon: 'chart', act: 'tab', tab: 'finance', pickSite: true },
         { label: '사업 전체 손익', icon: 'chart', act: 'tab', tab: 'company' },
         { label: '미수금', icon: 'inbox', act: 'tab', tab: 'unpaid', focus: 'due' },
         { label: '자재 라이브러리', icon: 'library', act: 'tab', tab: 'materials' },
