@@ -4555,8 +4555,8 @@
     .sch-dd small{display:block; margin-top:2px; font-size:9.5px; font-weight:700; color:var(--faint)}
     .seg-adm{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:2px 0 12px; margin:0}
     .seg-adm::-webkit-scrollbar{display:none}
-    .seg-adm-b{flex:0 0 auto; height:34px; padding:0 15px; border-radius:999px; border:1px solid var(--line);
-      background:#fff; color:var(--sub); font-size:12px; font-weight:750; letter-spacing:-.01em; white-space:nowrap}
+    .seg-adm-b{flex:0 0 auto; height:33px; padding:0 12px; border-radius:999px; border:1px solid var(--line);
+      background:#fff; color:var(--sub); font-size:11.5px; font-weight:750; letter-spacing:-.02em; white-space:nowrap}
     .seg-adm-b.on{background:var(--bronze); border-color:var(--bronze); color:#FFFDFA}
     .seg-adm-b:active{transform:scale(.97)}
 
@@ -4671,7 +4671,8 @@
     .m4-crow.on{background:var(--bronze)!important}
     .m4-scope button{border-color:var(--line); background:#fff; color:var(--sub)}
     .m4-scope button.on{background:var(--bronze); border-color:var(--bronze); color:#FFFDFA}
-    .m4-fbtn.on{border-color:var(--bronze)!important}
+    .m4-fbtn.on{background:var(--bronze)!important; border-color:var(--bronze)!important; color:#FFFDFA!important}
+    .m4-quick button.primary{background:var(--bronze); border-color:var(--bronze)}
     .m4-grid{gap:14px}
     .mcard2,.m4-card{border:1px solid var(--line)!important; border-radius:16px!important; box-shadow:var(--shadow)}
     .mseg button.on,.m4-iconbtn.on,.m4-frow button.on{background:var(--bronze); border-color:var(--bronze); color:#FFFDFA}
@@ -4696,4 +4697,13 @@
 
     /* 빈 화면 · 빈 목록 */
     .empty-emoji{color:var(--bronze)}
+    /* 폰에서는 창 머리(.winbar)가 화면 제목·닫기를 맡는다 — 그 위 브랜드 바는 겹치지 않게 접는다. */
+    @media (max-width:700px){
+      body:has(.winbar) .topbar{display:none!important}
+      body:has(.winbar) .winbar .wgrab{display:none}
+      body:has(.winbar) .winbar{padding-top:calc(10px + env(safe-area-inset-top, 0px))}
+      .hm-hero{min-height:196px}
+      .hm-hero-t h1{font-size:20.5px}
+    }
   }
+

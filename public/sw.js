@@ -112,7 +112,7 @@
  *        + 마감재 히어로 기본 이미지 고정·오타 교정 + 공통 항목 접기 + PWA 아이콘을 선 집 캐릭터로
  * v38.48: 마감재 관리 화면을 시안대로 전면 개편 — 현장 히어로 · 진행률 카드 · 전체/공통/개별 알약 ·
  *   품목 썸네일 타일 · 검색/상태 필터 · 항목 카드(썸네일 · 품목 태그 · 상태 배지) · 그룹 접기. 화면 캐시만 올린다.
-const CACHE = 'hhauz-schedule-v38.49.3';
+const CACHE = 'hhauz-schedule-v38.49.4';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

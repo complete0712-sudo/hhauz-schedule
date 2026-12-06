@@ -2592,6 +2592,7 @@
       html += '<div class="set-sec"><b>보안</b><p>관리자 로그인은 14일 동안 유지됩니다. 폰을 잃어버렸거나 다른 기기를 끊으려면 아래를 누르세요. 이 기기는 그대로 남습니다.</p>'
         + '<div class="set-list">'
         +   '<button type="button" class="warn" data-act="revoke-tokens">모든 기기 로그아웃 (토큰 폐기)</button>'
+        +   '<button type="button" data-act="logout">관리자 로그아웃 (편집 모드 끝내기)</button>'
         + '</div></div>';
     }
     html += aiKeySectionHTML();
