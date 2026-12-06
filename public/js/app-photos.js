@@ -709,7 +709,6 @@
       if (!state.canEdit){
         var lookHtml = '<section class="head hero look">'
           + '<div class="hero-eyebrow"><i></i>우리 집 공사 매거진</div>'
-          + '<div class="look-mark" aria-hidden="true">🏠</div>'
           + '<h1 class="look-title">내 현장 공정표 보기</h1>'
           + '<p class="look-desc">안내받으신 <b>아파트명</b>과 <b>동·호수</b>를 넣으면<br>우리 집 공사 일정과 마감사진을 바로 볼 수 있어요.</p>'
           + '<form class="lookupform" data-form="lookup-site" onsubmit="return false;">'

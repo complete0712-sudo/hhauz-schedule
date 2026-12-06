@@ -3051,6 +3051,10 @@
         var wait = Math.max(0, 1200 - (Date.now() - spStart));
         if (state.canEdit){
           setTimeout(closeSplash, wait);
+        } else if (!ADMIN_ENTRY){
+          /* v38.28 — 고객 주소(/)에서는 인트로만 잠깐 보여 주고 닫는다.
+             고객에게 관리자 4자리 비밀번호를 묻는 화면이 뜨면 안 된다(시공자·1현장 링크는 위에서 제외). */
+          setTimeout(closeSplash, wait);
         } else {
           setTimeout(function(){
             if (spDone || state.canEdit){ closeSplash(); return; }
