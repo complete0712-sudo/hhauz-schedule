@@ -3193,6 +3193,7 @@
         var cur = inp ? inp.value : '';
         var entries = typeof asProcessEntries === 'function' ? asProcessEntries(ps) : [];
         var p0 = document.getElementById('asNotifyPortal');
+        var hadPortal = !!(p0 && p0.innerHTML && p0.innerHTML.trim());
         if (!p0){ p0 = document.createElement('div'); p0.id = 'asNotifyPortal'; document.body.appendChild(p0); }
         var cards = entries.map(function(it){
           var on = cur === it.name;
@@ -3214,6 +3215,12 @@
           +     cards
           +   '</div>'
           + '</div></div>';
+        if (!hadPortal){
+          try {
+            var curSt0 = history.state || {};
+            if (!curSt0.hhauzPortal) history.pushState(Object.assign({}, curSt0, { hhauzPortal: 'trade' }), '', location.href);
+          } catch(e){}
+        }
         break;
       }
       case 'as-proc-sheet-close': {

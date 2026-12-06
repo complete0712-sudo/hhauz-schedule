@@ -764,11 +764,12 @@
     var pContact = document.getElementById('contactInfoPortal');
     if (pContact){ pContact.remove(); return; }
     var pNotify = document.getElementById('asNotifyPortal');
-    if (pNotify){
+    if (pNotify && pNotify.innerHTML && pNotify.innerHTML.trim()){
       pNotify.remove();
       if (state.asAskPrompt){ state.asAskPrompt = false; state.tab = 'home'; render(); }
       else if (state.confirmDelAs){ state.confirmDelAs = null; render(); }
       else if (state.asNotifyId){ state.asNotifyId = null; state.asNotifyStep = null; render(); }
+      else if (state.asOpenId){ state.asOpenId = null; render(); }
       return;
     }
     var st = null;
@@ -4810,8 +4811,15 @@
     setTimeout(function(){
       var p = document.getElementById('asNotifyPortal');
       if (notifyOverlayHtml){
+        var wasOpen = !!(p && p.innerHTML && p.innerHTML.trim());
         if (!p){ p = document.createElement('div'); p.id = 'asNotifyPortal'; document.body.appendChild(p); }
         p.innerHTML = notifyOverlayHtml;
+        if (!wasOpen){
+          try {
+            var curSt = history.state || {};
+            if (!curSt.hhauzPortal) history.pushState(Object.assign({}, curSt, { hhauzPortal: 'as' }), '', location.href);
+          } catch(e){}
+        }
       } else if (p){
         p.remove();
       }
