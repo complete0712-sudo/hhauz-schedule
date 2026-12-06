@@ -4602,9 +4602,6 @@
         + savedBtn
         + '<div class="as-sms-direct">'
         +   '<input type="tel" inputmode="tel" class="as-sms-tel" value="' + esc(directSaved) + '" placeholder="담당자 번호 직접 등록 (010-0000-0000)" aria-label="문자 보낼 번호 직접 등록">'
-        +   '<button type="button" class="btn sm as-kakao-btn" data-act="as-kakao-share" data-id="' + esc(a.id) + '" aria-label="카카오톡 공유">'
-        +     '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.84 5.31 4.62 6.74-.2.74-.73 2.68-.84 3.1-.13.52.19.51.4.37.17-.11 2.63-1.78 3.69-2.5.69.1 1.4.15 2.13.15 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>'
-        +     '<span>카톡</span></button>'
         +   '<button type="button" class="btn sm primary" data-act="as-sms-direct" data-id="' + esc(a.id) + '">문자</button>'
         + '</div>'
         + '</div>';
