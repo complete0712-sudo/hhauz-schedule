@@ -4401,29 +4401,37 @@
       + '</div></form></div>';
   }
 
-  /* 하자 공종에 맞는 시공협력업체(없으면 그 공정 담당)를 찾는다.
-     등록된 거래처 번호로 문자를 보내 바로 알리는 데 쓴다. */
-  function asNotifyContact(site, process){
+  /* 하자 공종에 맞는 시공협력업체·현장 담당자를 모두 찾는다(번호 중복 제외). */
+  function asNotifyContacts(site, process){
     var proc = String(process || '').trim();
-    if (!proc) return null;
-    var list = (typeof contactsForSite === 'function') ? contactsForSite(site && site.id) : [];
-    var i, c;
-    for (i = 0; i < list.length; i++){
-      c = list[i];
-      if (!c || c.kind === 'material' || !c.phone) continue;
-      if (c.trade && tradeMatchesTask(c.trade, proc)) return { company: c.company, name: c.name, phone: c.phone, trade: c.trade };
-    }
+    if (!proc) return [];
+    var out = [], seen = {};
+    var add = function(company, name, phone, trade){
+      var digits = String(phone || '').replace(/[^0-9]/g, '');
+      if (!digits || seen[digits]) return;
+      seen[digits] = true;
+      out.push({ company: company || '', name: name || '', phone: phone, trade: trade || '' });
+    };
     if (site){
       var tasks = loadTasks(site.id) || [];
-      for (i = 0; i < tasks.length; i++){
+      for (var i = 0; i < tasks.length; i++){
         var t = tasks[i] || {};
-        if (!t.workerPhone) continue;
-        if (t.name && tradeMatchesTask(proc, t.name)){
-          return { company: t.workerName, name: t.workerTitle, phone: t.workerPhone, trade: t.name };
+        if (t.workerPhone && t.name && tradeMatchesTask(proc, t.name)){
+          add(t.workerName, t.workerTitle, t.workerPhone, t.name);
         }
       }
     }
-    return null;
+    var list = (typeof contactsForSite === 'function') ? contactsForSite(site && site.id) : [];
+    for (var j = 0; j < list.length; j++){
+      var c = list[j];
+      if (!c || c.kind === 'material' || !c.phone) continue;
+      if (c.trade && tradeMatchesTask(c.trade, proc)) add(c.company, c.name, c.phone, c.trade);
+    }
+    return out;
+  }
+  function asNotifyContact(site, process){
+    var list = asNotifyContacts(site, process);
+    return list.length ? list[0] : null;
   }
   function asPartnerUrl(site, process){
     if (!site || !site.partnerKey) return '';
@@ -4440,16 +4448,21 @@
     return lines.join('\n');
   }
   function asSmsButtonHTML(site, a, cls){
-    var c = asNotifyContact(site, a.process);
-    if (!c || !c.phone) return '';
-    var co = String(c.company || '').trim();
-    var nm = String(c.name || '').trim();
-    var who = (co && nm && co !== nm) ? (co + ' ' + nm) : (co || nm);
-    var href = smsHref([String(c.phone).replace(/[^0-9]/g, '')], asSmsBody(site, a, c));
-    return '<a class="as-sms' + (cls ? ' ' + cls : '') + '" href="' + esc(href) + '" data-act="as-sms-send" data-id="' + esc(a.id) + '"'
-      + ' aria-label="' + esc((who || '담당') + '에게 문자 보내기') + '">'
-      + '<span class="as-sms-ic" aria-hidden="true">📱</span>'
-      + '<span>' + esc(who || '담당 기사') + ' 문자 보내기</span></a>';
+    var contacts = asNotifyContacts(site, a.process);
+    if (!contacts.length) return '';
+    var body = asSmsBody(site, a, contacts[0]);
+    var btns = contacts.map(function(c){
+      var co = String(c.company || '').trim();
+      var nm = String(c.name || '').trim();
+      var who = (co && nm && co !== nm) ? (co + ' ' + nm) : (co || nm);
+      var href = smsHref([String(c.phone).replace(/[^0-9]/g, '')], body);
+      return '<a class="as-sms' + (cls ? ' ' + cls : '') + '" href="' + esc(href) + '" data-act="as-sms-send" data-id="' + esc(a.id) + '"'
+        + ' aria-label="' + esc((who || '담당') + '에게 문자 보내기') + '">'
+        + '<span class="as-sms-ic" aria-hidden="true">📱</span>'
+        + '<span>' + esc(who || '담당 기사') + ' 문자 보내기</span></a>';
+    }).join('');
+    if (contacts.length === 1) return btns;
+    return '<div class="as-sms-multi">' + btns + '</div>';
   }
 
   function asAdminItemHTML(site, a){
