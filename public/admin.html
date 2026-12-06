@@ -2947,8 +2947,8 @@
   .fst.empty{background:#F3F5F8;color:#8A94A1}
   .fst.manual{background:#EEF1F5;color:#5B6472}
   @media (max-width:420px){ .fst.done{font-size:9px;padding:0 5px} .finrow .fr-k{flex-basis:68px} }
-  .fin-flash{animation:finFlash 1.4s ease-out}
-  @keyframes finFlash{0%{background:#FBF1DF}55%{background:#FDF8EE}100%{background:transparent}}
+  .fin-flash{animation:finFlash 2.4s ease-out}
+  @keyframes finFlash{0%{background:#FBF1DF}45%{background:#FBF1DF}100%{background:transparent}}
   .fin-none{padding:12px 2px;font-size:11.5px;font-weight:650;color:var(--faint);line-height:1.5}
   .ms-link{margin:2px 0 0}
   .ms-link b{color:var(--bronze-ink);font-weight:850}
@@ -3684,6 +3684,425 @@
   .msec-h span{font-size:10.5px;font-weight:750;color:var(--faint)}
   .msec-h .btn{margin-left:auto;flex:0 0 auto}
 
+
+  /* ============================================================================
+     v40 — 자재 라이브러리 워크스페이스 (MATERIAL EXPERIENCE 4.0 · 3~6단계)
+     · 글자 위계: 제품명 15/800 #111827 > 브랜드 11.5/700 #6E7681 > 모델 12/750
+       #5B6472 > 규격 11.5/600. 최소 11px, 숫자는 tabular-nums.
+     · PC 3단(분류 264 · 목록 1fr · 상세 380), 1000~1279px는 2단 + 상세 드로어.
+     · 1000px 미만은 컴팩트 바 + 필터 스트립 + 2열 카드 + 전체 상세 패널.
+     · 데이터·API·저장 키는 그대로다 — 화면만 바꾼다.
+     ============================================================================ */
+  body.mat-ws .sidebar{display:none!important}
+  body.mat-ws .app{grid-template-columns:minmax(0,1fr)!important}
+  body.mat-ws .winbar{display:none!important}
+  body.mat-ws .chips-wrap{display:none!important}
+  body.mat-ws .content{max-width:none!important;margin:0!important;padding:9px 10px 9px!important}
+  body.mat-ws .notice{display:none}
+  @media (max-width:899px){
+    body.mat-ws .topbar{display:none!important}
+    body.mat-ws .content{padding:6px 8px 6px!important}
+  }
+
+  .mat4{display:flex;flex-direction:column;height:calc(100dvh - 96px);min-height:460px;
+    background:#fff;border:1px solid #E5E8EC;border-radius:16px;overflow:hidden;color:#111827}
+  @media (max-width:999px){ .mat4{height:calc(100dvh - 78px);border:0;border-radius:0;min-height:0} }
+  .mat4 *{box-sizing:border-box}
+
+  /* ---- 상단 통합 바 ---- */
+  .m4-top{flex:0 0 auto;display:flex;align-items:center;gap:10px;height:56px;padding:0 12px;
+    border-bottom:1px solid #E5E8EC;background:#fff;position:relative;z-index:4}
+  .m4-back{flex:0 0 auto;width:34px;height:34px;border:1px solid #E3E6EA;border-radius:10px;background:#fff;
+    color:#374151;display:grid;place-items:center;padding:0}
+  .m4-back svg{width:16px;height:16px}
+  .m4-back:active{background:#F2F4F6}
+  .m4-ttl{display:flex;flex-direction:column;gap:1px;min-width:0;max-width:320px}
+  .m4-ttl b{font-size:15px;font-weight:850;letter-spacing:-.03em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m4-ttl span{font-size:11.5px;font-weight:650;color:#6E7681;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m4-search{position:relative;flex:1 1 auto;min-width:140px;max-width:520px;margin-left:6px}
+  .m4-search svg{position:absolute;left:12px;top:11px;width:16px;height:16px;color:#8A919C;pointer-events:none}
+  .m4-search input{width:100%;height:38px;border-radius:11px;border:1px solid #DDE1E6;background:#F7F8FA;
+    padding:0 34px 0 36px;font-size:13px;font-weight:650;color:#111827}
+  .m4-search input:focus{background:#fff;border-color:#111827;outline:0}
+  .m4-search input::placeholder{color:#98A0AB;font-weight:600}
+  .m4-search .sx{position:absolute;right:5px;top:5px;width:28px;height:28px;border:0;border-radius:50%;
+    background:#E9EDF1;color:#5B6472;font-size:14px;font-weight:800;line-height:1;display:grid;place-items:center;padding:0}
+  .m4-acts{display:flex;align-items:center;gap:5px;margin-left:auto;flex:0 0 auto}
+  .m4-act{height:34px;padding:0 10px;border:1px solid #E3E6EA;border-radius:9px;background:#fff;
+    color:#374151;font-size:11.5px;font-weight:800;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .m4-act svg{width:14px;height:14px}
+  .m4-act em{font-style:normal;font-size:10.5px;font-weight:850;color:#9AA1AB;font-variant-numeric:tabular-nums}
+  .m4-act.on{background:#111827;border-color:#111827;color:#fff}
+  .m4-act.on em{color:rgba(255,255,255,.72)}
+  .m4-act:active{background:#F2F4F6}
+  .m4-act.primary{background:#111827;border-color:#111827;color:#fff}
+  .m4-search-toggle{display:none}
+  @media (max-width:999px){
+    .m4-top{height:52px;padding:0 8px;gap:6px}
+    .m4-ttl{max-width:none;flex:1 1 auto}
+    .m4-ttl b{font-size:13.5px}
+    .m4-ttl span{font-size:10.5px}
+    .m4-search{display:none;position:absolute;left:0;right:0;top:52px;margin:0;max-width:none;
+      padding:8px 10px;background:#fff;border-bottom:1px solid #E5E8EC;z-index:5}
+    .mat4.search-on .m4-search{display:block}
+    .m4-search-toggle{display:inline-flex}
+    .m4-acts .pc-only{display:none}
+    .m4-act{padding:0 8px;height:32px;font-size:11px}
+    .m4-act .lbl{display:none}
+  }
+
+  /* ---- 모바일 필터 스트립 ---- */
+  .m4-fstrip{display:none}
+  @media (max-width:999px){
+    .m4-fstrip{flex:0 0 auto;display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;
+      border-bottom:1px solid #E5E8EC;background:#fff;overflow-x:auto;overflow-y:hidden;
+      -webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .m4-fstrip::-webkit-scrollbar{display:none}
+    .m4-fbtn{flex:0 0 auto;height:30px;padding:0 11px;border:1px solid #E1E5E9;border-radius:99px;background:#fff;
+      font-size:11.5px;font-weight:800;color:#4A5563;letter-spacing:-.01em;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+    .m4-fbtn.on{background:#111827;border-color:#111827;color:#fff}
+    .m4-fbtn em{font-style:normal;font-size:10px;font-weight:800;color:#9AA1AB}
+    .m4-fbtn.on em{color:rgba(255,255,255,.7)}
+    .m4-fbtn .car{width:11px;height:11px;color:#8A919C}
+    .m4-fbtn.on .car{color:#fff}
+  }
+  @media (max-width:380px){
+    .m4-fstrip{gap:5px;padding:0 8px}
+    .m4-fbtn{padding:0 9px;font-size:11px}
+  }
+
+  /* ---- 본문 3단 ---- */
+  .m4-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:264px minmax(0,1fr) 380px;position:relative}
+  @media (max-width:1279px){ .m4-body{grid-template-columns:232px minmax(0,1fr)} }
+  @media (max-width:999px){ .m4-body{display:block} }
+
+  /* 좌측 분류 트리 */
+  .m4-nav{min-height:0;overflow-y:auto;border-right:1px solid #E5E8EC;background:#FAFBFC;padding:8px 8px 28px;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  @media (max-width:999px){ .m4-nav{display:none} }
+  .m4-nav-h{display:flex;align-items:center;gap:6px;padding:10px 8px 5px;font-size:10px;font-weight:850;
+    letter-spacing:.14em;color:#8A919C}
+  .m4-nav-h .cnt{margin-left:auto;letter-spacing:0;font-size:10.5px;font-weight:750;color:#98A0AB;font-variant-numeric:tabular-nums}
+  .m4-scope{display:flex;gap:4px;padding:2px 4px 8px}
+  .m4-scope button{flex:1 1 0;height:30px;border:1px solid #E1E5E9;border-radius:8px;background:#fff;
+    font-size:11px;font-weight:800;color:#4A5563;padding:0 2px}
+  .m4-scope button.on{background:#111827;border-color:#111827;color:#fff}
+  .m4-crow{display:flex;align-items:center;gap:2px;border-radius:9px}
+  .m4-crow.on{background:#111827}
+  .m4-crow.on .m4-cat{color:#fff}
+  .m4-crow.on .m4-cat .n{color:rgba(255,255,255,.7)}
+  .m4-fold{flex:0 0 auto;width:22px;height:32px;border:0;background:none;color:#A6ADB7;display:grid;place-items:center;padding:0}
+  .m4-fold svg{width:11px;height:11px;transition:transform .15s}
+  .m4-crow.open .m4-fold svg{transform:rotate(90deg)}
+  .m4-crow.on .m4-fold{color:rgba(255,255,255,.72)}
+  .m4-cat{flex:1 1 auto;min-width:0;height:32px;border:0;background:none;text-align:left;padding:0 6px 0 2px;
+    font-size:12.5px;font-weight:750;color:#2B3340;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m4-cat .n{float:right;margin-left:6px;font-size:10.5px;font-weight:750;color:#98A0AB;font-variant-numeric:tabular-nums}
+  .m4-sub{display:block;width:100%;height:29px;border:0;border-radius:8px;background:none;text-align:left;
+    padding:0 8px 0 24px;font-size:11.5px;font-weight:700;color:#5B6472;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m4-sub .n{float:right;margin-left:6px;font-size:10px;color:#A0A7B1;font-variant-numeric:tabular-nums}
+  .m4-sub.on{background:#EDF0F4;color:#111827;font-weight:850}
+  .m4-sub.on .n{color:#5B6472}
+  .m4-nav-empty{padding:8px 10px;font-size:11px;font-weight:650;color:#98A0AB;line-height:1.5}
+  .m4-nav-h .m4-all{margin-left:auto;border:0;background:none;font-size:10.5px;font-weight:800;color:#B4762A;padding:0}
+
+  /* 중앙 목록 */
+  .m4-main{min-width:0;min-height:0;display:flex;flex-direction:column;background:#fff}
+  .m4-tools{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid #EDF0F3;
+    background:#fff;flex-wrap:wrap}
+  @media (max-width:999px){ .m4-tools{display:none} }
+  .m4-tools .mtabs{margin:0;flex:0 0 auto}
+  .m4-tools .m4-count{font-size:11px;font-weight:750;color:#8A919C;font-variant-numeric:tabular-nums;margin-left:auto}
+  .m4-tools .m4-count b{color:#111827;font-weight:850}
+  .m4-seg{display:inline-flex;gap:2px;padding:2px;background:#F1F3F6;border-radius:9px}
+  .m4-seg button{height:26px;padding:0 9px;border:0;border-radius:7px;background:transparent;font-size:11px;
+    font-weight:800;color:#5B6472;white-space:nowrap}
+  .m4-seg button.on{background:#fff;color:#111827;box-shadow:0 1px 2px rgba(17,24,39,.12)}
+  .m4-iconbtn{width:30px;height:28px;border:1px solid #E3E6EA;border-radius:8px;background:#fff;color:#5B6472;
+    display:grid;place-items:center;padding:0}
+  .m4-iconbtn svg{width:13px;height:13px}
+  .m4-iconbtn.on{background:#111827;border-color:#111827;color:#fff}
+  .m4-cmp{height:28px;padding:0 9px;border:1px solid #D8B98C;border-radius:8px;background:#FBF4E8;
+    color:#7C5A25;font-size:11px;font-weight:850;white-space:nowrap}
+  .m4-cmp[disabled]{opacity:.4}
+  .m4-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 12px 22px;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain}
+  @media (max-width:999px){ .m4-scroll{padding:10px 10px 18px} }
+  .m4-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:13px;align-items:start}
+  @media (max-width:999px){ .m4-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} }
+  .m4-list{display:flex;flex-direction:column}
+  .m4-more{margin:16px 0 4px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .m4-more button{min-width:240px;height:38px;border:1px solid #DDE1E6;border-radius:10px;background:#fff;
+    font-size:12px;font-weight:800;color:#374151}
+  .m4-more p{margin:0;font-size:10.5px;font-weight:650;color:#98A0AB}
+  .m4-statusbar{display:flex;align-items:center;gap:6px;margin:0 0 10px;padding:7px 10px;border-radius:9px;
+    background:#FBF4E8;border:1px solid #F0E2CE;font-size:11px;font-weight:750;color:#7C5A25}
+  .m4-statusbar b{font-weight:850}
+  .m4-statusbar button{margin-left:auto;height:24px;padding:0 8px;border:1px solid #D8B98C;border-radius:7px;
+    background:#fff;font-size:10.5px;font-weight:800;color:#7C5A25}
+
+  /* ---- 제품 카드 (3.3) ---- */
+  .m4-card{position:relative;display:flex;flex-direction:column;min-width:0;background:#fff;text-align:left;
+    border:1px solid #E5E8EC;border-radius:13px;overflow:hidden;cursor:pointer;color:#111827}
+  .m4-card:active{transform:scale(.996)}
+  .m4-card.on{border-color:#111827;box-shadow:0 0 0 1.5px #111827 inset}
+  .m4-card .ph{position:relative;display:block;width:100%;aspect-ratio:1/1;background:#F7F8FA;overflow:hidden}
+  .m4-card.r43 .ph{aspect-ratio:4/3}
+  .m4-card .ph img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1}
+  .m4-card.r43 .ph img{object-fit:contain;background:#fff}
+  .m4-card .ph .fb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:2px;font-size:11px;font-weight:750;color:#98A0AB;text-align:center;padding:8px;line-height:1.3;z-index:0}
+  .m4-card .ph .fb i{font-style:normal;font-size:18px;color:#C3C9D1;line-height:1}
+  .m4-card .ph.noimg .fb{display:flex}
+  .m4-card .ph.fail .fb{color:#A9502E}
+  .m4-card .ph .retry{display:none;position:absolute;right:6px;bottom:6px;z-index:3;height:24px;padding:0 8px;
+    border:1px solid #E9CFC4;border-radius:7px;background:#fff;color:#A9502E;font-size:10px;font-weight:850}
+  .m4-card .ph.fail .retry{display:inline-flex;align-items:center}
+  .m4-card .ph.fail img{display:none}
+  .m4-badge{position:absolute;left:6px;top:6px;z-index:2;padding:3px 6px;border-radius:6px;line-height:1.1;
+    font-size:10px;font-weight:850;color:#6E7681;background:rgba(255,255,255,.94);border:1px solid rgba(17,24,39,.08)}
+  .m4-badge.warn{color:#A9502E;background:#FFF6F2;border-color:#F3D3C6}
+  .m4-badge.ok{color:#2F6B4F;background:#F0F7F2;border-color:#CFE3D4}
+  .m4-card .mstar{right:5px;top:5px;width:28px;height:28px;background:rgba(255,255,255,.94);color:#B8BEC8}
+  .m4-card .mstar.on{color:#B4762A}
+  .m4-card .mmeta{display:flex;flex-direction:column;gap:2px;padding:8px 9px 4px;min-width:0}
+  .m4-text{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}
+  .m4-brand{font-size:11.5px;font-weight:700;color:#6E7681;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m4-name{display:-webkit-box;font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.3;color:#111827;
+    overflow:hidden;word-break:keep-all;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.6em}
+  .m4-model{font-size:12px;font-weight:750;color:#5B6472;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m4-spec{font-size:11.5px;font-weight:600;color:#5B6472;line-height:1.35;display:-webkit-box;overflow:hidden;
+    word-break:keep-all;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  @media (max-width:999px){
+    .m4-card .mstar{width:36px;height:36px}
+    .m4-card .mstar svg{width:17px;height:17px}
+    .m4-card .mmeta{padding:7px 8px 2px}
+    .m4-name{font-size:14px;min-height:2.6em}
+    .m4-brand{font-size:11px}
+    .m4-model,.m4-spec{font-size:11px}
+  }
+  @media (max-width:370px){ .m4-brand,.m4-spec{display:none} .m4-name{min-height:2.6em} }
+  .m4-cchips{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px;min-height:18px}
+  .m4-chip{display:inline-flex;align-items:center;gap:3px;height:18px;padding:0 5px;border-radius:5px;
+    font-size:10.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;background:#F1F3F6;color:#6E7681}
+  .m4-chip.todo{background:#FBF1DF;color:#8A5A17}
+  .m4-chip.ok{background:#EAF3EE;color:#2F6B4F}
+  .m4-chip.fix{background:#FDF1EC;color:#A9502E}
+  .m4-chip.dup{background:#F3EEF9;color:#6B4E8A}
+  .m4-chip.off{background:#F1F3F6;color:#8A919C}
+  .m4-chip.own{background:#F3EEF9;color:#6B4E8A}
+  .m4-chip.info{background:#FBF1DF;color:#8A5A17}
+  .m4-quick{display:flex;gap:4px;padding:4px 8px 9px}
+  .m4-quick button{flex:1 1 auto;height:28px;border:1px solid #E1E5E9;border-radius:8px;background:#fff;
+    color:#374151;font-size:11px;font-weight:850;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .m4-quick button.primary{background:#111827;border-color:#111827;color:#fff}
+  .m4-quick button.icon{flex:0 0 30px;padding:0}
+  .m4-quick button.inc{background:#FBF4E8;border-color:#D8B98C;color:#7C5A25}
+  .m4-quick svg{width:13px;height:13px}
+  @media (max-width:999px){
+    .m4-quick button{height:30px}
+    .mat4[data-kind="lib"] .m4-quick{display:none}
+  }
+
+  /* ---- 우측 상세 패널 ---- */
+  .m4-panel{min-height:0;overflow-y:auto;border-left:1px solid #E5E8EC;background:#fff;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  @media (max-width:1279px){
+    .m4-panel{display:block;position:absolute;top:0;right:0;bottom:0;width:400px;max-width:92%;
+      border-left:1px solid #E5E8EC;box-shadow:-18px 0 40px -30px rgba(17,24,39,.5);
+      transform:translateX(102%);transition:transform .2s ease;z-index:6}
+    .mat4.drawer .m4-panel{transform:none}
+  }
+  @media (max-width:999px){ .m4-panel{display:none} }
+  .m4-ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 8px;
+    border-bottom:1px solid #EDF0F3;position:sticky;top:0;background:#fff;z-index:2}
+  .m4-ph b{font-size:11px;font-weight:850;letter-spacing:.1em;color:#8A919C}
+  .m4-ph button{width:26px;height:26px;border:0;border-radius:50%;background:#F1F3F6;color:#5B6472;
+    display:grid;place-items:center;padding:0;font-size:15px;font-weight:800;line-height:1}
+  .m4-hint{padding:26px 18px;text-align:center;color:#98A0AB;font-size:12px;font-weight:650;line-height:1.6}
+  .m4-hint b{display:block;font-size:13px;color:#374151;font-weight:850;margin-bottom:6px}
+  .m4-hint svg{width:30px;height:30px;color:#C3C9D1;display:block;margin:0 auto 9px}
+  .m4-hint .d-foot{display:block;margin-top:12px}
+  .m4-hint .d-foot .btn{width:100%;height:38px;font-size:12px}
+
+  /* ---- 제품 상세 (4.3) — 패널·모바일 공용 ---- */
+  .m4-detail{padding:12px 14px 22px}
+  .m4-detail .d-ph{position:relative;width:100%;aspect-ratio:1/1;background:#F7F8FA;border-radius:12px;
+    overflow:hidden;border:1px solid #EDF0F3}
+  .m4-detail .d-ph.r43{aspect-ratio:4/3}
+  .m4-detail .d-ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .m4-detail .d-ph.r43 img{object-fit:contain;background:#fff}
+  .m4-detail .d-ph .fb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;font-size:11.5px;font-weight:750;color:#98A0AB}
+  .m4-detail .d-ph.noimg .fb{display:flex}
+  .m4-detail .d-ph.fail .fb{color:#A9502E}
+  .m4-detail .d-ph.fail img{display:none}
+  .m4-detail .d-ph .retry{display:none;position:absolute;right:8px;bottom:8px;height:26px;padding:0 9px;
+    border:1px solid #E9CFC4;border-radius:7px;background:#fff;color:#A9502E;font-size:10.5px;font-weight:850}
+  .m4-detail .d-ph.fail .retry{display:inline-flex;align-items:center}
+  .m4-detail .d-brand{font-size:11.5px;font-weight:700;color:#6E7681;margin:12px 0 1px}
+  .m4-detail h2.d-name{margin:0;font-size:19px;font-weight:850;letter-spacing:-.035em;line-height:1.28;color:#111827;
+    word-break:keep-all;overflow-wrap:anywhere}
+  .m4-detail .d-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:6px 0 0}
+  .m4-detail .d-code{font-size:12.5px;font-weight:750;color:#5B6472;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  .m4-detail .d-spec{font-size:11.5px;font-weight:600;color:#5B6472;line-height:1.4}
+  .m4-detail .d-chips{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 0}
+  .m4-detail .d-sec{margin:14px 0 0;padding-top:12px;border-top:1px solid #EDF0F3}
+  .m4-detail .d-sec>h3{margin:0 0 6px;font-size:11px;font-weight:850;letter-spacing:.08em;color:#8A919C}
+  .m4-detail .d-spaces{display:flex;flex-wrap:wrap;gap:4px}
+  .m4-detail .d-spaces span{height:24px;padding:0 8px;border-radius:6px;background:#F1F3F6;color:#4A5563;
+    font-size:11px;font-weight:750;display:inline-flex;align-items:center}
+  .m4-detail .d-rows{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px 10px;margin:12px 0 0;
+    font-size:12.5px;line-height:1.45}
+  .m4-detail .d-rows dt{color:#6E7681;font-weight:750;margin:0;font-size:11.5px}
+  .m4-detail .d-rows dd{margin:0;font-weight:650;color:#111827;word-break:break-word;overflow-wrap:anywhere}
+  .m4-detail .d-rows dd.muted{color:#98A0AB;font-weight:600}
+  .m4-detail .d-desc{font-size:12.5px;font-weight:600;color:#374151;line-height:1.6;margin:0}
+  .m4-detail .d-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .m4-detail .d-acts .btn,.m4-detail .d-acts a{flex:1 1 auto;min-width:0;height:36px;font-size:11.5px}
+  .m4-detail .d-apply{margin-top:8px;display:flex;gap:6px}
+  .m4-detail .d-apply .btn{flex:1 1 auto;height:44px;font-size:13px}
+  .m4-detail .d-slot{display:flex;gap:6px;margin-top:10px}
+  .m4-detail .d-slot select{flex:1 1 auto;min-width:0;height:38px;border-radius:10px;border:1px solid #DDE1E6;
+    background:#fff;font:inherit;font-size:12px;font-weight:700;color:#111827;padding:0 8px}
+  .m4-detail .d-foot{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap}
+  .m4-detail .d-foot .btn{flex:1 1 auto;height:34px;font-size:11.5px}
+  @media (max-width:999px){
+    .m4-detail{padding:10px 14px 96px}
+    .m4-detail .d-apply{position:sticky;bottom:0;background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));
+      margin:8px -14px 0;padding-left:14px;padding-right:14px;border-top:1px solid #EDF0F3}
+  }
+
+  /* ---- 모바일 상세 패널 (92dvh) ---- */
+  @media (max-width:999px){
+    #matDetailOverlay{align-items:flex-end;padding:0}
+    #matDetailOverlay .sheet.mdlg{max-width:none;width:100%;height:92dvh;max-height:92dvh;
+      border-radius:20px 20px 0 0;padding-bottom:0;display:flex;flex-direction:column;overflow:hidden}
+    #matDetailOverlay .pv-head{flex:0 0 auto}
+    #matDetailBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+    #matDetailOverlay .grab{display:block}
+  }
+
+  /* ---- 자재 시트(고르기) — PC는 넓은 작업 창, 모바일은 전체 패널 ---- */
+  @media (min-width:1000px){
+    .mat-sheet.m4-sheet{max-width:1180px;width:calc(100vw - 64px);height:calc(100dvh - 72px);max-height:none;padding:0}
+    .mat-sheet.m4-sheet .pv-head{display:none}
+    .mat-sheet.m4-sheet #matSheetBody{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:0}
+    .mat-sheet.m4-sheet .mat4{height:100%;border:0;border-radius:16px;flex:1 1 auto}
+  }
+  @media (max-width:999px){
+    .mat-sheet.m4-sheet{max-width:none;width:100%;height:92dvh;padding-bottom:0}
+    .mat-sheet.m4-sheet #matSheetBody{padding:0}
+  }
+  .mat-sheet.m4-sheet .pv-head{display:none}
+
+  /* ---- 빈 상태 ---- */
+  .m4-empty{padding:44px 18px;text-align:center;color:#8A919C;font-size:12.5px;font-weight:650;line-height:1.65}
+  .m4-empty b{display:block;color:#374151;font-size:13.5px;font-weight:850;margin-bottom:6px}
+  .m4-empty .btn{margin-top:12px}
+
+  /* ---- 관리자: 품질·검수 · 수정 폼 ---- */
+  .m4-admin{border:1px solid #E5E8EC;border-radius:13px;padding:12px;margin:0 0 14px;background:#fff}
+  .m4-admin .mq{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+  .m4-admin .mqbox b{font-size:17px}
+  .m4-admin .mqbox span{font-size:10.5px}
+  .m4-admin .mqfilter{gap:5px}
+  .m4-admin .mqfilter button{height:28px;font-size:11px}
+  .m4-admin .mgroup-h b{font-size:12px}
+  .m4-admin .mgroup-h span{font-size:10.5px}
+  .m4-formwrap{border:1px solid #D8B98C;border-radius:13px;padding:12px;margin:0 0 14px;background:#FFFDF9}
+  .m4-formwrap .field>span{font-size:11px}
+  .m4-formwrap .field input,.m4-formwrap .field select{height:38px;font-size:13px;border-radius:9px}
+  .m4-formwrap .two{gap:10px}
+  .m4-formwrap .ms-head b{font-size:14.5px}
+  .ovr-grp{border-top:1px solid #EDF0F3;padding:10px 0 2px;margin-top:10px}
+  .ovr-grp:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .ovr-grp>h3{font-size:11px;font-weight:850;letter-spacing:.08em;color:#8A919C;margin:0 0 8px}
+  .ovr-orig{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:10.5px;font-weight:650;color:#8A919C;
+    line-height:1.4;white-space:nowrap;overflow:hidden}
+  .ovr-orig b{font-weight:800;color:#6E7681;overflow:hidden;text-overflow:ellipsis;max-width:52%}
+  .ovr-orig button{margin-left:auto;flex:0 0 auto;height:22px;padding:0 7px;border:1px solid #DDE1E6;border-radius:6px;
+    background:#fff;font-size:10px;font-weight:800;color:#4A5563}
+
+  /* ---- 화면 안 인라인 입력 (window.prompt 대체) ---- */
+  .ask-sheet{max-width:380px}
+  .ask-sheet h2{font-size:15.5px;font-weight:850;letter-spacing:-.03em;margin:2px 0 8px}
+  .ask-sheet .ask-note{font-size:11.5px;font-weight:650;color:#6E7681;line-height:1.5;margin:0 0 10px}
+  .ask-sheet input{width:100%;height:42px;border-radius:10px;border:1px solid #DDE1E6;background:#fff;padding:0 12px;
+    font:inherit;font-size:14px;font-weight:700;color:#111827}
+  .ask-sheet input:focus{border-color:#111827;outline:0}
+  .ask-kinds{display:flex;gap:6px;margin-top:8px}
+  .ask-kinds[hidden]{display:none!important}
+  .ask-kinds button{flex:1 1 0;height:34px;border:1px solid #E1E5E9;border-radius:9px;background:#fff;
+    font-size:11.5px;font-weight:800;color:#4A5563}
+  .ask-kinds button.on{background:#111827;border-color:#111827;color:#fff}
+  .ask-acts{display:flex;gap:8px;margin-top:14px}
+  .ask-acts .btn{flex:1 1 0;height:40px;font-size:13px}
+  /* 상세·패널 안 사진이 깨졌을 때 */
+  .m4-card .ph .retry{font-size:10px}
+
+  /* ---- 마감재 리스트: 줄 배치 · 상태 칩 (6단계) ---- */
+  .fr-tags{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .fst.info{background:#FBF1DF;color:#8A5A17}
+  .fst.done{background:#EAF3EE;color:#2F6B4F}
+  .fst.todo{background:#FBF1DF;color:#8A5A17}
+  .fst.manual{background:#EEF1F5;color:#5B6472}
+  .fg-head b{font-size:12px;font-weight:850;color:#2B3340}
+  .fg-head span{font-size:10.5px;font-weight:750;color:#8A919C}
+  .finrow{display:grid;align-items:center;gap:2px 8px;
+    grid-template-columns:96px 44px minmax(0,1fr) auto 14px;
+    grid-template-areas:"k sw v tags arrow"}
+  .finrow .fr-k{grid-area:k;flex:none}
+  .finrow .fr-sw,.finrow .fr-sw.noimg{grid-area:sw}
+  .finrow .fr-v{grid-area:v;min-width:0}
+  .finrow .fr-tags{grid-area:tags;justify-content:flex-end}
+  .finrow .fr-arrow{grid-area:arrow}
+  .finrow .fr-go{grid-area:go;text-align:right;padding-right:2px}
+  .finrow .fr-b{font-size:13px}
+  .finrow .fr-m{font-size:11.5px;font-weight:650;color:#5B6472}
+  .finrow.is-empty{grid-template-columns:96px auto minmax(0,1fr) 16px;
+    grid-template-areas:"k tags go arrow"}
+  @media (max-width:560px){
+    .finrow{grid-template-columns:44px minmax(0,1fr) auto;
+      grid-template-areas:"k k tags" "sw v arrow";row-gap:4px;padding:10px 2px}
+    .finrow .fr-k{font-size:12px;font-weight:800;white-space:normal;line-height:1.3}
+    .finrow .fr-tags{justify-content:flex-end;gap:3px}
+    .finrow .fr-arrow{width:14px;justify-self:end}
+    .finrow.is-empty{grid-template-columns:minmax(0,1fr) auto auto 14px;
+      grid-template-areas:"k tags go arrow";row-gap:0}
+    .finrow .fr-b{font-size:12.5px}
+    .finrow .fr-m{font-size:11px}
+    .finrow .fr-sw{width:40px;height:40px}
+  }
+  .finrow.manual{display:flex}
+  .finrow.manual .fr-main{flex:1 1 auto}
+  @media (max-width:560px){
+    .finrow.manual{flex-wrap:wrap;gap:4px 8px}
+    .finrow.manual .fr-main{flex:1 1 100%;display:grid;grid-template-columns:40px minmax(0,1fr);
+      grid-template-areas:"sw v";gap:6px;align-items:center}
+    .finrow.manual .fr-main .fr-k{grid-column:1 / -1;font-size:12px}
+    .finrow.manual .fr-main .fr-sw{grid-area:sw}
+    .finrow.manual .fr-main .fr-v{grid-area:v}
+    .finrow.manual .fr-main .fst{grid-column:1 / -1;justify-self:start}
+    .finrow.manual .fr-del{flex:1 1 100%;text-align:right}
+  }
+
+  /* ---- v40 모바일 필터 시트 ---- */
+  .matfilter-sheet{max-width:560px;max-height:86dvh;display:flex;flex-direction:column}
+  #matFilterBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:2px 0 calc(16px + env(safe-area-inset-bottom,0px))}
+  .m4-filter .m4-fh{font-size:10.5px;font-weight:850;letter-spacing:.12em;color:#8A919C;margin:14px 0 6px}
+  .m4-filter .m4-fh:first-child{margin-top:2px}
+  .m4-filter .cfilter{flex-wrap:wrap;overflow:visible;row-gap:6px}
+  .m4-filter .cfilter button{height:32px;font-size:11.5px}
+  .m4-frow{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+  .m4-frow button{height:34px;padding:0 12px;border:1px solid #E1E5E9;border-radius:9px;background:#fff;
+    font-size:11.5px;font-weight:800;color:#4A5563}
+  .m4-frow button.on{background:#111827;border-color:#111827;color:#fff}
+  .m4-facts{margin-top:14px}
+  .m4-facts .btn{width:100%;height:44px;font-size:13px}
+  .m4-search .msearch-x{position:absolute;right:5px;top:5px;width:28px;height:28px;border:0;border-radius:50%;
+    background:#E9EDF1;color:#5B6472;font-size:14px;font-weight:800;line-height:1;display:grid;place-items:center;padding:0}
 </style>
 </head>
 <body>
@@ -4288,6 +4707,41 @@
   </div>
 </div>
 
+<!-- v40 — 화면 안 인라인 입력. window.prompt 대신 같은 창 안에서 이름·그룹을 고친다. -->
+<div class="overlay" id="askOverlay" hidden>
+  <div class="sheet ask-sheet" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+    <div class="grab"></div>
+    <h2 id="askTitle">이름 바꾸기</h2>
+    <p class="ask-note" id="askNote"></p>
+    <form id="askForm" novalidate onsubmit="return false;">
+      <input id="askInput" type="text" maxlength="40" autocomplete="off" enterkeyhint="done">
+      <div class="ask-kinds" id="askKinds" hidden>
+        <button type="button" data-act="ask-kind" data-kind="palette">자재(마감)</button>
+        <button type="button" data-act="ask-kind" data-kind="product">제품(설비·가전)</button>
+      </div>
+    </form>
+    <div class="ask-acts">
+      <button type="button" class="btn ghost" data-act="ask-cancel">취소</button>
+      <button type="button" class="btn primary" data-act="ask-ok">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- v40 — 모바일 분류·필터 시트. 칩 4줄을 상시 노출하지 않고 여기서 한 번에 고른다. -->
+<div class="overlay" id="matFilterOverlay" hidden>
+  <div class="sheet matfilter-sheet" role="dialog" aria-modal="true" aria-labelledby="matFilterTitle">
+    <div class="grab"></div>
+    <div class="pv-head">
+      <h2 id="matFilterTitle">분류 · 필터</h2>
+      <span class="pv-task">자재 찾기 조건</span>
+      <button type="button" class="pv-close" data-act="mat-filter-close" aria-label="필터 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="matFilterBody"></div>
+  </div>
+</div>
+
 <!-- v38.9 — 구역별 수기 항목. 카탈로그에 없는 자재를 항목명·브랜드·제품명·규격·메모로 직접 적는다.
      `카탈로그에서 고르기`로 사진·모델명을 채워 넣을 수도 있다. -->
 <div class="overlay" id="manualOverlay" hidden>
@@ -4467,7 +4921,12 @@
     /* v38.19 — 마감재 항목 카탈로그(관리자 수정분) · 그룹 접기 · 항목 관리 창 · 관련 분류 범위 */
     finOver: null, finOverLoaded: false, finOverLoading: null, finClosed: {}, finFocus: '',
     finAdmin: false, faKind: '', faCat: null, faAdd: null, faBusy: false,
-    matScope: 'link', matLink: null, finMulti: null
+    matScope: 'link', matLink: null, finMulti: null,
+    /* v40 — 자재 워크스페이스: 펼친 분류 · 선택한 제품 · 사진 재시도 · 목록 계산 메모 · 인라인 입력 */
+    m4open: '', m4brandAll: false, matSel: '', matImgNonce: 0, matRowsMemo: null,
+    matIdIndex: null, matIdIndexVer: -1,
+    matFilterOpen: false, faFilter: '', ask: null,
+    finFlashKey: '', finFlashAt: 0, finFlashTimer: null
   };
   var refreshTimer = null;
   var autoTimer = null;
@@ -5460,56 +5919,31 @@
     if (m.reviews) parts.push('리뷰 ' + matReviewText(m.reviews) + '건');
     return parts.join(' · ');
   }
-  function matCardHTML(m, on, act){
-    var src = matImageSrc(m.image);
-    var color = String(m.color || '');
-    var hex = (color && /^#[0-9a-fA-F]{3,8}$/.test(color)) ? color : '';
-    var fb = m.categoryLabel ? esc(m.categoryLabel.slice(0, 2)) : '—';
-    var tag = act ? 'button' : 'div';
-    var attrs = act ? ' type="button" data-act="' + act + '" data-id="' + esc(m.id) + '"' : '';
-    return '<' + tag + attrs + ' class="mat-card' + (on ? ' on' : '') + '">'
-      + '<span class="mcard-img imgbox' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
-      +   '<span class="sw-fb">' + fb + '</span>'
-      +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : '')
-      +   (m.pop ? '<span class="mcard-pop">' + esc(matPopBadge(m)) + '</span>' : '')
-      +   (m.reviews >= 10 ? '<span class="mcard-rev">리뷰 ' + esc(matReviewText(m.reviews)) + '</span>' : '')
-      + '</span>'
-      + '<span class="mcard-meta">'
-      +   (m.brand ? '<span class="mcard-br">' + esc(m.brand) + '</span>' : '')
-      +   '<b class="mcard-nm">' + esc(m.name || m.model || m.categoryLabel) + '</b>'
-      +   '<span class="mcard-sp">' + esc([m.model, m.spec].filter(Boolean).join(' · ') || m.subType || m.categoryLabel || '') + '</span>'
-      + '</span>'
-      + (m.custom ? '<span class="mat-own">직접</span>' : '')
-      + '</' + tag + '>';
-  }
-  function matViewToggleHTML(kind){
-    var mode = (kind === 'lib' ? state.libView : state.matView) || 'grid';
-    /* v38.10 — 기본은 인기순(객관 근거 있는 자재 먼저). 이름순으로 바꿔 볼 수 있다. */
-    var sortMode = (kind === 'lib' ? state.libSort : state.matSort) || 'pop';
-    var grid = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>';
-    var list = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
-    return '<div class="mat-view" data-kind="' + kind + '">'
-      + '<button type="button" class="' + (sortMode === 'pop' ? 'on' : '') + '" data-act="mat-sort" data-kind="' + kind + '" data-sort="pop">인기순</button>'
-      + '<button type="button" class="' + (sortMode === 'name' ? 'on' : '') + '" data-act="mat-sort" data-kind="' + kind + '" data-sort="name">이름순</button>'
-      + '<span class="mat-sortsep"></span>'
-      + '<button type="button" class="' + (mode === 'grid' ? 'on' : '') + '" data-act="mat-view" data-kind="' + kind + '" data-view="grid">' + grid + '그리드</button>'
-      + '<button type="button" class="' + (mode === 'list' ? 'on' : '') + '" data-act="mat-view" data-kind="' + kind + '" data-view="list">' + list + '리스트</button>'
-      + '</div>';
-  }
   function matHay(m){
     return m._hay || [m.brand, m.name, m.model, m.spec, m.categoryLabel, m.subType, m.series, m.note].join(' ').toLowerCase();
   }
-  /* 검색어 한 줄 — 띄어쓰기·하이픈을 뺀 사본으로도 맞춰 본다(`PR00201` → `PR002-01`). */
+  /* 검색어 한 줄 — 띄어쓰기·하이픈을 뺀 사본으로도 맞춰 본다(`PR00201` → `PR002-01`).
+     v40 — 13,277건마다 검색어를 다시 나누지 않도록 마지막 검색어의 토큰을 기억한다. */
+  var matQueryCache = { q: '\u0000', toks: [] };
+  function matQueryTokens(q){
+    var key = String(q == null ? '' : q);
+    if (matQueryCache.q === key) return matQueryCache.toks;
+    var raw = key.toLowerCase().split(/\s+/).filter(Boolean);
+    var toks = [];
+    for (var i = 0; i < raw.length; i++){
+      toks.push({ t: raw[i], z: raw[i].replace(/[\s\-_\/\.\(\)\[\],·]/g, '') });
+    }
+    matQueryCache = { q: key, toks: toks };
+    return toks;
+  }
   function matQueryMatch(m, q){
-    var tokens = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
-    if (!tokens.length) return true;
-    var hay = matHay(m);
+    var toks = matQueryTokens(q);
+    if (!toks.length) return true;
+    var hay = m._hay || matHay(m);
     var hayz = m._hayz || hay.replace(/[\s\-_\/\.\(\)\[\],·]/g, '');
-    for (var i = 0; i < tokens.length; i++){
-      var t = tokens[i];
-      if (hay.indexOf(t) >= 0) continue;
-      var tz = t.replace(/[\s\-_\/\.\(\)\[\],·]/g, '');
-      if (tz && hayz.indexOf(tz) >= 0) continue;
+    for (var i = 0; i < toks.length; i++){
+      if (hay.indexOf(toks[i].t) >= 0) continue;
+      if (toks[i].z && hayz.indexOf(toks[i].z) >= 0) continue;
       return false;
     }
     return true;
@@ -5608,12 +6042,21 @@
   function matById(id){
     if (!id) return null;
     var all = matAll();
-    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
-    return null;
+    /* v40 — 13,277건 선형 탐색 대신 id 표를 한 번 만들어 둔다(마감재 줄·상세가 여러 번 찾는다). */
+    if (!state.matIdIndex || state.matIdIndex.n !== all.length
+      || state.matIdIndexVer !== (state.matDataVer || 0)){
+      var idx = {};
+      for (var i = 0; i < all.length; i++) idx[all[i].id] = all[i];
+      state.matIdIndex = { n: all.length, idx: idx };
+      state.matIdIndexVer = state.matDataVer || 0;
+    }
+    return state.matIdIndex.idx[id] || null;
   }
   /* v38.17 — 기본 카탈로그 13,277종 위에 관리자 오버라이드(수정·검수상태·비활성)를 합친다.
      오버라이드는 Redis `hhauz:materials-overrides` (id → 바뀐 필드만). 원본 파일은 그대로 둔다. */
   function matApplyOverrides(){
+    state.matDataVer = (state.matDataVer || 0) + 1;
+    state.matRowsMemo = null;
     var arr = Array.isArray(state.matRawBase) ? state.matRawBase : [];
     var ovr = (state.matOverrides && typeof state.matOverrides === 'object') ? state.matOverrides : {};
     state.matBase = arr.map(function(x){
@@ -6674,29 +7117,6 @@
   }
 
   /* ---------- 자재 고르기 시트 ---------- */
-  function openMatPicker(cfg){
-    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
-    state.matPick = cfg;
-    state.matQuery = '';
-    state.matBrand = '';
-    var slotFilter = cfg.mode === 'slot' ? slotDefaultFilter(cfg.space, cfg.item)
-      : (cfg.mode === 'common'
-        ? slotDefaultFilter('common', ((commonItemOf(commonProposal(), cfg.itemId) || {}).slot) || '')
-        : { cat: (cfg.mode === 'grout' ? 'grout' : 'all') });
-    state.matCat = slotFilter.cat || 'all';
-    state.matSub = slotFilter.sub || '';
-    state.matSubs = Array.isArray(slotFilter.subs) ? slotFilter.subs.slice() : null;
-    state.matSubExact = !!slotFilter.exact;
-    state.matBrand = '';
-    state.matShown = MAT_PAGE;
-    state.matCustomForm = null;
-    var ov = document.getElementById('matOverlay');
-    if (!ov) return;
-    renderMatSheet();
-    ov.hidden = false;
-    document.body.classList.add('modal-open');
-    if (!state.matLoaded) loadMaterials().then(function(){ if (state.matPick) renderMatSheet(); });
-  }
   function closeMatPicker(){
     var ov = document.getElementById('matOverlay');
     if (!ov || ov.hidden) return;
@@ -6727,7 +7147,7 @@
       var d = propSlotDef(pick.space, pick.item);
       var lk0 = commonLinkedItem(commonProposal(), pick.space, pick.item);
       return (d ? (d.space.ko + ' · ' + d.label) : '자재 고르기')
-        + (lk0 && lk0.active !== false ? ' · 공통' : '');
+        + (lk0 && lk0.active !== false && pick.space !== 'common' ? ' · 공통 연결' : '');
     }
     if (pick.mode === 'common'){
       var ci = commonItemOf(commonProposal(), pick.itemId);
@@ -6736,104 +7156,6 @@
     if (pick.mode === 'grout') return '줄눈 · 케라폭시';
     if (pick.mode === 'extra') return (pick.listKey === 'materials' ? '자재' : (pick.listKey === 'products' ? '제품' : '가전')) + ' 추가';
     return '자재 고르기';
-  }
-  function renderMatSheet(){
-    var body = document.getElementById('matSheetBody');
-    if (!body || !state.matPick) return;
-    var titleEl = document.getElementById('matSheetTitle');
-    var subEl = document.getElementById('matSheetSub');
-    if (state.matPick.mode === 'img'){
-      if (titleEl) titleEl.textContent = '대표 이미지';
-      if (subEl) subEl.textContent = state.matPick.title || '';
-      var photos = sitePhotos();
-      var cur = proposalOf(currentSite()).images[state.matPick.space] || '';
-      body.innerHTML = (photos.length
-        ? '<p class="mat-note" style="margin:0 0 8px">이 현장에 올린 사진에서 고르거나, 기기에서 새로 올릴 수 있어요.</p>'
-          + '<div class="pimg-grid">' + photos.slice(0, 40).map(function(ph){
-              return '<button type="button" class="pimg' + (cur === ph.id ? ' on' : '') + '" data-act="prop-img-pick" data-id="' + esc(ph.id) + '">'
-                + '<img src="/api/photo?id=' + esc(ph.id) + '" alt="" loading="lazy" decoding="async"></button>';
-            }).join('') + '</div>'
-        : '<p class="mat-note" style="margin:0 0 8px">아직 이 현장에 올린 사진이 없어요. 기기에서 렌더링·시안 이미지를 올려 주세요.</p>')
-        + '<div class="ms-acts">'
-        +   '<button type="button" class="btn sm primary" data-act="prop-img-upload">기기에서 사진 올리기</button>'
-        +   (cur ? '<button type="button" class="btn sm ghost" data-act="prop-img-clear" data-space="' + esc(state.matPick.space) + '">이미지 지우기</button>' : '')
-        + '</div>';
-      return;
-    }
-    var cur = pickSlotMaterial();
-    if (titleEl) titleEl.textContent = pickTitle();
-    if (subEl) subEl.textContent = cur ? matTitle(cur) : '아직 정하지 않았어요';
-    var html = '<div class="mat-search">'
-      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>'
-      + '<input id="matQuery" type="search" autocomplete="off" enterkeyhint="search" placeholder="브랜드 · 제품명 · 모델명 · 규격 검색" value="' + esc(state.matQuery || '') + '">'
-      + '</div>';
-    var chips = '<button type="button" class="' + ((state.matCat || 'all') === 'all' ? 'on' : '') + '" data-act="mat-cat" data-cat="all">전체</button>';
-    for (var i = 0; i < MAT_CATS.length; i++){
-      chips += '<button type="button" class="' + (state.matCat === MAT_CATS[i][0] ? 'on' : '') + '" data-act="mat-cat" data-cat="' + MAT_CATS[i][0] + '">' + esc(MAT_CATS[i][1]) + '</button>';
-    }
-    html += matViewToggleHTML('mat');
-    html += '<div class="cfilter">' + chips + '</div>';
-    html += matSubChipsHTML('mat');
-    if (state.matPick.mode !== 'img') html += '<div class="cfilter brandrow" id="matBrandRow">' + matBrandChipsHTML() + '</div>';
-    html += matSeriesChipsHTML('mat');
-    html += '<div class="ms-list" id="matPickList">' + matPickListHTML() + '</div>';
-    var acts = '<button type="button" class="btn sm" data-act="mat-custom-new">직접 입력</button>';
-    if (state.matPick.mode === 'slot'){
-      if (cur) acts += '<button type="button" class="btn sm" data-act="mat-todo">' + (cur.status === 'todo' ? '확정으로' : '미정으로') + '</button>';
-      acts += '<button type="button" class="btn sm ghost" data-act="mat-clear">선택 해제</button>';
-    } else if (state.matPick.mode === 'grout'){
-      acts += '<button type="button" class="btn sm ghost" data-act="mat-clear">선택 해제</button>';
-    } else if (state.matPick.mode === 'common'){
-      if (cur) acts += '<button type="button" class="btn sm ghost" data-act="mat-clear">공통 값 비우기</button>';
-    }
-    html += '<div class="ms-acts">' + acts + '</div>';
-    if (state.matCustomForm) html += materialCustomFormHTML();
-    body.innerHTML = html;
-    /* v38.11 — 칩 줄이 길어 켜진 칩(도어·가구 손잡이 등)이 화면 밖에 있으면 가운데로 당겨 온다. */
-    centerActiveChips(body);
-  }
-  function centerActiveChips(root){
-    if (!root || !root.querySelectorAll) return;
-    var rows = root.querySelectorAll('.cfilter');
-    for (var i = 0; i < rows.length; i++){
-      var on = rows[i].querySelector('.on');
-      if (!on || !rows[i].scrollWidth || rows[i].scrollWidth <= rows[i].clientWidth) continue;
-      rows[i].scrollLeft = Math.max(0, (on.offsetLeft || 0) - (rows[i].clientWidth - (on.offsetWidth || 0)) / 2);
-    }
-  }
-  /* v38.11 — 세부분류 칩. 대분류를 고르면 그 안의 표준 분류가 실무 순서대로 뜬다(건수순이 아니다).
-     슬롯 기본값이 마루처럼 여러 분류를 묶으면 `마루만` 칩이 맨 앞에 서고, 다른 칩을 누르면 그 분류 하나로 좁힌다.
-     `전체`를 누르면 대분류 안 전체로 돌아간다. */
-  function matSubChipsHTML(kind){
-    var cat = (kind === 'lib') ? (state.libCat || 'all') : (state.matCat || 'all');
-    var order = SUB_TYPE_ORDER[cat];
-    if (!order || !order.length) return '';
-    var subs = (kind === 'lib') ? null : state.matSubs;
-    var cur = (kind === 'lib') ? (state.libSub || '') : (state.matSub || '');
-    var act = (kind === 'lib') ? 'lib-sub' : 'mat-sub';
-    var pickDef = (kind === 'lib' || !state.matPick) ? {} : (SLOT_FILTER[state.matPick.item] || {});
-    var group = (pickDef.subs && pickDef.subs.length) ? pickDef : null;
-    var grouped = !!(group && subs && subs.length);
-    var html = '<button type="button" class="' + (!cur && !grouped ? 'on' : '') + '" data-act="' + act + '" data-kind="' + kind + '" data-sub="">분류 전체</button>';
-    if (group){
-      html += '<button type="button" class="' + (grouped ? 'on' : '') + '" data-act="mat-subgroup" data-kind="' + kind + '">' + esc(group.subLabel || '기본') + '만</button>';
-    }
-    for (var i = 0; i < order.length; i++){
-      var s = order[i];
-      var on = grouped ? false : (!!cur && (s === cur || s.indexOf(cur) >= 0 || cur.indexOf(s) >= 0));
-      html += '<button type="button" class="' + (on ? 'on' : '') + '" data-act="' + act + '" data-kind="' + kind + '" data-sub="' + esc(s) + '">' + esc(s) + '</button>';
-    }
-    return '<div class="cfilter subrow">' + html + '</div>';
-  }
-  function matBrandChipsHTML(){    var base = matFilter(matAll(), state.matQuery, state.matCat || 'all', '', state.matSub || '', state.matSubExact, state.matSubs, 'none');
-    var brands = brandsWithPriority(base, state.matSub || '', 8);
-    if (state.matBrand && brands.indexOf(state.matBrand) < 0) brands.unshift(state.matBrand);
-    if (!brands.length) return '';
-    var html = '<button type="button" class="' + (!state.matBrand ? 'on' : '') + '" data-act="mat-brand" data-brand="">전체 브랜드</button>';
-    for (var i = 0; i < brands.length; i++){
-      html += '<button type="button" class="' + (state.matBrand === brands[i] ? 'on' : '') + '" data-act="mat-brand" data-brand="' + esc(brands[i]) + '">' + esc(brands[i]) + '</button>';
-    }
-    return html;
   }
   /* v38.11 — 세라믹 상판은 거래처가 정해져 있다: 안토니·티앤피·윤현상재·인피니티를 칩 맨 앞에. */
   var BRAND_PRIORITY = { '세라믹': ['안토니', '티앤피', '윤현상재', '인피니티'] };
@@ -6853,69 +7175,6 @@
     var front = pri.filter(function(b){ return brands.indexOf(b) >= 0; });
     var rest = brands.filter(function(b){ return front.indexOf(b) < 0; });
     return front.concat(rest);
-  }
-  /* v38.11 — 브랜드를 고르면 그 브랜드·분류 안의 세부 라인(series) 칩이 한 줄 더 뜬다.
-     예: 도배 → LX하우시스 → 베스띠 · 디아망 · 디아망 포티스 · 테라피 … (건수 많은 순) */
-  function matSeriesChipsHTML(kind){
-    var brand = (kind === 'lib') ? (state.libBrand || '') : (state.matBrand || '');
-    if (!brand) return '';
-    var cat = (kind === 'lib') ? (state.libCat || 'all') : (state.matCat || 'all');
-    var sub = (kind === 'lib') ? '' : (state.matSub || '');
-    var subs = (kind === 'lib') ? null : state.matSubs;
-    var base = matFilter(matAll(), state.matQuery || state.libQuery || '', cat, brand, sub, false, subs, 'none');
-    var count = {}, order = [];
-    for (var i = 0; i < base.length; i++){
-      var s = base[i].series || '';
-      if (!s) continue;
-      if (!has(count, s)){ count[s] = 0; order.push(s); }
-      count[s]++;
-    }
-    if (!order.length) return '';
-    order.sort(function(a, b){ return count[b] - count[a] || a.localeCompare(b, 'ko'); });
-    var cur = (kind === 'lib') ? (state.libSeries || '') : (state.matSeries || '');
-    var act = (kind === 'lib') ? 'lib-series' : 'mat-series';
-    var html = '<button type="button" class="' + (!cur ? 'on' : '') + '" data-act="' + act + '" data-kind="' + kind + '" data-series="">전체 라인</button>';
-    for (var j = 0; j < order.length && j < 20; j++){
-      html += '<button type="button" class="' + (cur === order[j] ? 'on' : '') + '" data-act="' + act + '" data-kind="' + kind + '" data-series="' + esc(order[j]) + '">' + esc(order[j]) + (count[order[j]] > 1 ? ' ' + count[order[j]] : '') + '</button>';
-    }
-    return '<div class="cfilter seriesrow">' + html + '</div>';
-  }
-  function matPickListHTML(){
-    if (!state.matLoaded && !matAll().length) return '<div class="mat-empty">자재 목록을 불러오는 중…</div>';
-    var cat = (state.matPick && state.matPick.mode === 'grout' && (!state.matCat || state.matCat === 'all')) ? 'all' : (state.matCat || 'all');
-    var list = matFilter(matAll(), state.matQuery, cat, state.matBrand || '', state.matSub || '', state.matSubExact, state.matSubs, state.matSort || 'pop', state.matSeries || '');
-    if (!list.length) return '<div class="mat-empty">' + (matAll().length ? '찾는 자재가 없어요.' : '자재 목록을 불러오지 못했어요.')
-      + '<br>아래 <b>직접 입력</b>으로 지금 고른 자재를 그대로 적어 넣을 수 있어요.</div>';
-    var cur = pickSlotMaterial();
-    var curKey = cur ? matKeyOf(cur) : '';
-    var limit = state.matShown || MAT_PAGE;
-    var shown = list.slice(0, limit);
-    var gridMode = (state.matView || 'grid') !== 'list';
-    var html = gridMode
-      ? '<div class="mat-grid">' + shown.map(function(m){
-          var on = curKey && matKeyOf(m) === curKey;
-          return matCardHTML(m, on, 'mat-pick');
-        }).join('') + '</div>'
-      : shown.map(function(m){
-          var on = curKey && matKeyOf(m) === curKey;
-          return '<button type="button" class="mat-row' + (on ? ' on' : '') + '" data-act="mat-pick" data-id="' + esc(m.id) + '">'
-            + matSwatchHTML(m, 'mat-sw mat-sw-lg', m.id)
-            + '<span class="mat-main">'
-            +   (m.brand ? '<span class="mat-br">' + esc(m.brand) + '</span>' : '')
-            +   '<span class="mat-nm">' + esc(m.name || m.model) + '</span>'
-            +   '<span class="mat-sp">' + esc([m.model, m.spec].filter(Boolean).join(' · ') || m.subType || m.categoryLabel)
-            +     (m.reviews >= 10 ? ' · 리뷰 ' + esc(matReviewText(m.reviews)) : '') + '</span>'
-            + '</span>'
-            + (m.pop ? '<span class="mat-pop-mini">' + esc(matPopBadge(m)) + '</span>' : '')
-            + (m.custom ? '<span class="mat-own">직접</span>' : '')
-            + '</button>';
-        }).join('');
-    if (list.length > shown.length){
-      html += '<div class="mat-more-wrap"><button type="button" class="btn sm ghost wide" data-act="mat-more">더 보기 · 남은 ' + (list.length - shown.length) + '종</button></div>';
-    } else if (list.length > MAT_PAGE){
-      html += '<p class="mat-note">' + list.length + '종 모두 보이는 중' + (state.matCat && state.matCat !== 'all' ? ' · ' + esc(matCatLabel(state.matCat)) : '') + (state.matSub ? ' · ' + esc(state.matSub) : '') + '</p>';
-    }
-    return html;
   }
   function materialCustomFormHTML(){
     var isLib = state.matCustomForm === 'lib';
@@ -7049,85 +7308,6 @@
   }
 
   /* ---------- 자재 라이브러리 화면 ---------- */
-  function renderMaterialsView(view){
-    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE){
-      view.innerHTML = '<div class="empty"><h2>관리자만 볼 수 있어요</h2></div>';
-      return;
-    }
-    var base = Array.isArray(state.matBase) ? state.matBase : [];
-    var custom = Array.isArray(state.matCustom) ? state.matCustom : [];
-    var q = state.libQuery || '';
-    var cat = state.libCat || 'all';
-    var all = matAll();
-    var rows = matFilter(all, q, cat, state.libBrand || '', state.libSub || '', false, null, state.libSort || 'pop', state.libSeries || '');
-    var formOpen = !!state.matCustomForm;
-    var html = '<section class="fincard">'
-      + '<div class="fin-head"><b>자재 라이브러리</b>'
-      +   '<span class="ac-note">' + all.length + '종 · 기본 ' + base.length + ' · 직접 ' + custom.length + '</span>'
-      +   '<button type="button" class="btn sm ' + (formOpen ? 'ghost' : 'primary') + '" data-act="' + (formOpen ? 'mat-custom-cancel' : 'lib-new') + '" style="margin-left:auto">'
-      +   (formOpen ? '닫기' : '자재 추가') + '</button></div>';
-    if (formOpen) html += materialCustomFormHTML();
-    html += '<div class="mat-search">'
-      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>'
-      + '<input id="libQuery" type="search" autocomplete="off" enterkeyhint="search" placeholder="브랜드 · 제품명 · 모델명 · 규격 검색" value="' + esc(q) + '">'
-      + '</div>'
-      + matViewToggleHTML('lib');
-    var chips = '<button type="button" class="' + (cat === 'all' ? 'on' : '') + '" data-act="lib-cat" data-cat="all">전체 ' + all.length + '</button>';
-    for (var i = 0; i < MAT_CATS.length; i++){
-      var n = all.filter(function(m){ return m.category === MAT_CATS[i][0]; }).length;
-      chips += '<button type="button" class="' + (cat === MAT_CATS[i][0] ? 'on' : '') + '" data-act="lib-cat" data-cat="' + MAT_CATS[i][0] + '">' + esc(MAT_CATS[i][1]) + ' ' + n + '</button>';
-    }
-    html += '<div class="cfilter">' + chips + '</div>';
-    html += matSubChipsHTML('lib');
-    var libBrands = brandsWithPriority(matFilter(all, q, cat, '', state.libSub || '', false, null, 'none'), state.libSub || '', 8);
-    if (state.libBrand && libBrands.indexOf(state.libBrand) < 0) libBrands.unshift(state.libBrand);
-    if (libBrands.length){
-      var brow = '<button type="button" class="' + (!state.libBrand ? 'on' : '') + '" data-act="lib-brand" data-brand="">전체 브랜드</button>';
-      for (var bi = 0; bi < libBrands.length; bi++){
-        brow += '<button type="button" class="' + (state.libBrand === libBrands[bi] ? 'on' : '') + '" data-act="lib-brand" data-brand="' + esc(libBrands[bi]) + '">' + esc(libBrands[bi]) + '</button>';
-      }
-      html += '<div class="cfilter brandrow">' + brow + '</div>';
-    }
-    html += matSeriesChipsHTML('lib');
-    html += '<div id="libList">' + matLibListHTML(rows) + '</div>';
-    html += '</section>';
-    paintView(view, html);
-    centerActiveChips(view);
-    if (!state.matLoaded) loadMaterials().then(function(){ if (state.tab === 'materials') render(); });
-  }
-  function matLibListHTML(rows){
-    if (!state.matLoaded && !rows.length) return '<div class="mat-empty">자재 목록을 불러오는 중…</div>';
-    if (!rows.length) return '<div class="mat-empty">찾는 자재가 없어요.<br>검색어를 지우거나 <b>자재 추가</b>로 직접 넣어 주세요.</div>';
-    var limit = state.libShown || MAT_PAGE;
-    var shown = rows.slice(0, limit);
-    var gridMode = (state.libView || 'grid') !== 'list';
-    var html = gridMode
-      ? '<div class="mat-grid">' + shown.map(function(m){
-          return matCardHTML(m, false, m.custom ? 'lib-edit' : '');
-        }).join('') + '</div>'
-      : shown.map(function(m){
-          var inner = matSwatchHTML(m)
-            + '<span class="mat-main">'
-            +   (m.brand ? '<span class="mat-br">' + esc(m.brand) + '</span>' : '')
-            +   '<span class="mat-nm">' + esc(m.name || m.model) + '</span>'
-            +   '<span class="mat-sp">' + esc([m.model, m.spec].filter(Boolean).join(' · ') || m.subType || '')
-            +     (m.reviews >= 10 ? ' · 리뷰 ' + esc(matReviewText(m.reviews)) : '') + '</span>'
-            + '</span>'
-            + (m.pop ? '<span class="mat-pop-mini">' + esc(matPopBadge(m)) + '</span>' : '')
-            + (m.custom
-              ? '<span class="mat-own">직접</span>'
-              : '<span class="mat-own mat-cat-tag" style="background:#F1F3F6;color:#6B7280">' + esc(m.categoryLabel) + '</span>');
-          if (m.custom){
-            return '<button type="button" class="mat-row" data-act="lib-edit" data-id="' + esc(m.id) + '">' + inner + '</button>';
-          }
-          return '<div class="mat-row">' + inner + '</div>';
-        }).join('');
-    if (rows.length > shown.length){
-      html += '<div class="mat-more-wrap"><button type="button" class="btn sm ghost wide" data-act="lib-more">더 보기 · 남은 ' + (rows.length - shown.length) + '종</button>'
-        + '<p class="mat-note">' + rows.length + '종 중 ' + shown.length + '종 표시 · 검색어로 좁혀도 빠릅니다.</p></div>';
-    }
-    return html;
-  }
   async function saveLibraryMaterial(form){
     var v = function(n){ var el = form.elements[n]; return el ? String(el.value || '').replace(/\s+/g, ' ').trim() : ''; };
     var m = {
@@ -7193,7 +7373,8 @@
     empty: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="7.4" stroke-dasharray="2.2 3"/></svg>',
     common: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3.5v17M5 7.5h14M5 16.5h14"/></svg>',
     own: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>',
-    manual: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 6.5 3 3"/></svg>'
+    manual: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 6.5 3 3"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2 21 20H3z"/><path d="M12 10v4.2M12 17.2h.01"/></svg>'
   };
   function finIco(k){ return '<i class="fic" aria-hidden="true">' + (FIN_ICO[k] || '') + '</i>'; }
   /* 브랜드가 제품명 앞에 그대로 또 들어간 자재(예: `예림 예림 FDP-406S`)는 한 번만 쓴다. */
@@ -7203,8 +7384,17 @@
     if (b && n && n.toLowerCase().indexOf(b.toLowerCase()) === 0) return n;
     return [b, n].filter(Boolean).join(' ') || String(v.model || '');
   }
+  /* 값은 있지만 규격이 비었거나 출처가 없는 자재 — 고르긴 했어도 손봐야 한다. */
+  function finInfoNeed(v){
+    if (!v || v.status === 'todo') return false;
+    if (!String(v.spec || '').trim()) return true;
+    var full = v.materialId ? matById(String(v.materialId)) : null;
+    if (full && full.sourceStatus === '누락') return true;
+    return false;
+  }
   function finStateChip(st){
     if (st === 'fixed') return '<span class="fst done">' + finIco('check') + '선택 완료</span>';
+    if (st === 'info') return '<span class="fst info" title="규격·출처가 비어 있거나 임시값(미정)입니다">' + finIco('alert') + '확인 필요</span>';
     if (st === 'todo') return '<span class="fst todo">' + finIco('todo') + '미정</span>';
     return '<span class="fst empty">' + finIco('empty') + '미선택</span>';
   }
@@ -7215,11 +7405,11 @@
     var v = propSlotOf(p, space.key, item[0]);
     var rowKey = space.key + '.' + item[0];
     var st = finStatusOf(v);
+    var showSt = (st === 'fixed' && finInfoNeed(v)) ? 'info' : st;
     var row = !v
       ? '<button type="button" class="finrow is-empty" data-row="' + esc(rowKey) + '" data-act="mat-open" data-space="' + esc(space.key) + '" data-item="' + esc(item[0]) + '">'
         + '<span class="fr-k">' + esc(item[1]) + '</span>'
-        + commonSlotChipHTML(p, space.key, item[0])
-        + finStateChip('empty')
+        + '<span class="fr-tags">' + finStateChip('empty') + commonSlotChipHTML(p, space.key, item[0]) + '</span>'
         + '<span class="fr-go">고르기</span>'
         + '<span class="fr-arrow" aria-hidden="true">›</span>'
         + '</button>'
@@ -7229,8 +7419,8 @@
         + '<span class="fr-v">'
         +   '<b class="fr-b">' + esc(finMatName(v) || v.model) + '</b>'
         +   '<small class="fr-m">' + esc([v.model, v.spec, v.colorName].filter(Boolean).join(' · ') || v.categoryLabel || '') + '</small>'
-        +   '<span class="fr-tags">' + finStateChip(st) + commonSlotChipHTML(p, space.key, item[0]) + '</span>'
         + '</span>'
+        + '<span class="fr-tags">' + finStateChip(showSt) + commonSlotChipHTML(p, space.key, item[0]) + '</span>'
         + '<span class="fr-arrow" aria-hidden="true">›</span>'
         + '</button>';
     var menu = state.slotMenu === rowKey
@@ -7266,9 +7456,10 @@
   }
   /* 공간 하나의 집계 — 항목 수·선택 완료·미정·미선택·수기. */
   function finSpaceStat(p, sp){
-    var s = { n: 0, done: 0, todo: 0, empty: 0, manual: 0 };
+    var s = { n: 0, done: 0, todo: 0, empty: 0, manual: 0, info: 0 };
     finSpaceGroups(p, sp).forEach(function(g){
       s.n += g.n; s.done += g.done; s.todo += g.todo; s.empty += g.empty;
+      g.rows.forEach(function(r){ if (r.st === 'fixed' && finInfoNeed(r.v)) s.info++; });
     });
     s.manual = manualOf(p, sp.key).length;
     s.n += s.manual; s.done += s.manual;
@@ -7317,11 +7508,11 @@
     if (!state.finOverLoaded) loadFinishOver().then(function(){ if (state.tab === 'finish') render(); });
 
     var spaces = spacesOf(p);
-    var stat = {}, grand = { n: 0, done: 0, todo: 0, empty: 0, manual: 0 };
+    var stat = {}, grand = { n: 0, done: 0, todo: 0, empty: 0, manual: 0, info: 0 };
     spaces.forEach(function(sp){
       var s = finSpaceStat(p, sp);
       stat[sp.key] = s;
-      grand.n += s.n; grand.done += s.done; grand.todo += s.todo; grand.empty += s.empty; grand.manual += s.manual;
+      grand.n += s.n; grand.done += s.done; grand.todo += s.todo; grand.empty += s.empty; grand.manual += s.manual; grand.info += s.info;
     });
     var pct = grand.n ? Math.round((grand.done / grand.n) * 100) : 0;
 
@@ -7334,6 +7525,7 @@
       + '<div class="fin-sum">'
       +   '<span>전체 <b>' + grand.n + '</b></span>'
       +   '<span>선택 완료 <b>' + grand.done + '</b></span>'
+      +   (grand.info ? '<span>확인 필요 <b>' + grand.info + '</b></span>' : '')
       +   '<span>미정 <b>' + grand.todo + '</b></span>'
       +   '<span>미선택 <b>' + grand.empty + '</b></span>'
       +   '<span>직접 입력 <b>' + grand.manual + '</b></span>'
@@ -7342,6 +7534,7 @@
       + '<div class="fin-legend">'
       +   '<span class="fl-item">' + finIco('empty') + '미선택</span>'
       +   '<span class="fl-item done">' + finIco('check') + '선택 완료</span>'
+      +   '<span class="fl-item todo">' + finIco('alert') + '확인 필요</span>'
       +   '<span class="fl-item todo">' + finIco('todo') + '미정</span>'
       +   '<span class="fl-item common">' + finIco('common') + '공통 적용</span>'
       +   '<span class="fl-item own">' + finIco('own') + '개별 설정</span>'
@@ -7474,12 +7667,24 @@
 
     /* 화면용 목록과 인쇄용 A4 표를 나눠 담는다 — 인쇄에서는 목록(.fin-live)을 걷어낸다. */
     paintView(view, '<div class="fin-live">' + html + '</div>' + finishPaperHTML(site, p));
-    if (state.finFocus){
-      var fel = view.querySelector('.finrow[data-row="' + state.finFocus + '"]');
+    /* v40 — 넣기로 돌아온 자리를 2.6초 동안 다시 강조한다. 그 사이 화면이 다시 그려져도
+       key 를 기억해 두었다가 같은 줄에 표시를 다시 붙인다(렌더 한 번에 사라지지 않게). */
+    var flashKey = (typeof state.finFocus === 'string') ? state.finFocus : '';
+    if (!flashKey && state.finFlashKey && Date.now() - (state.finFlashAt || 0) < 2600) flashKey = state.finFlashKey;
+    if (flashKey){
+      var fel = view.querySelector('.finrow[data-row="' + flashKey + '"]');
       if (fel){
-        try { fel.scrollIntoView({ block: 'center' }); } catch(e){}
+        if (state.finFocus){ try { fel.scrollIntoView({ block: 'center' }); } catch(e){} }
         fel.classList.add('fin-flash');
-        setTimeout(function(){ if (fel) fel.classList.remove('fin-flash'); }, 1500);
+        state.finFlashKey = flashKey;
+        state.finFlashAt = Date.now();
+        if (!state.finFlashTimer){
+          state.finFlashTimer = setTimeout(function(){
+            state.finFlashKey = ''; state.finFlashAt = 0; state.finFlashTimer = null;
+            var on = document.querySelectorAll('.fin-flash');
+            for (var fi2 = 0; fi2 < on.length; fi2++) on[fi2].classList.remove('fin-flash');
+          }, 2600);
+        }
       }
       state.finFocus = '';
     }
@@ -9945,6 +10150,7 @@
     lightbox: 'lb-close', docOverlay: 'doc-close', pvOverlay: 'pv-close',
     mailOverlay: 'mail-close', taskMenuOverlay: 'task-menu-close', matPreview: 'mat-preview-close',
     matOverlay: 'mat-close', matDetailOverlay: 'mat-detail-close', matCompareOverlay: 'mat-compare-close',
+    askOverlay: 'ask-cancel', matFilterOverlay: 'mat-filter-close',
     /* v38.9 — 아래에서 올라오는 `전체` 시트도 같은 규칙(뒤로가기로 닫힘)을 따른다. */
     allSheet: 'all-close'
   };
@@ -12255,8 +12461,37 @@
     return '<div class="pv-sheet pv-sheet-flow">' + clone.innerHTML + '</div>';
   }
 
+  function pvFinishHTML(){
+    var site = currentSite();
+    if (!site) return '<div class="pv-sheet pv-sheet-flow">현장을 먼저 골라 주세요.</div>';
+    var raw = finishPaperHTML(site, proposalOf(site));
+    return '<div class="pv-sheet pv-sheet-flow" style="width:297mm;min-height:210mm;padding:10mm;background:#fff;box-sizing:border-box">' + raw + '</div>';
+  }
+
+  function pvProposalHTML(){
+    var stack = document.querySelector('#view .pp-stack');
+    if (!stack){
+      var site = currentSite();
+      if (!site) return '<div class="pv-sheet pv-sheet-flow">현장을 먼저 골라 주세요.</div>';
+      return '<div class="pv-sheet pv-sheet-flow">제안서 화면에서 다시 열어 주세요.</div>';
+    }
+    var pgs = stack.querySelectorAll('.pp-page');
+    if (!pgs.length) return '<div class="pv-sheet pv-sheet-flow">제안서 페이지가 없어요.</div>';
+    var out = '<div class="pv-sheet pv-sheet-prop" style="width:297mm;background:transparent;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:14px">';
+    for (var i = 0; i < pgs.length; i++){
+      var cl = pgs[i].cloneNode(true);
+      cl.style.margin = '0';
+      cl.style.boxShadow = '0 4px 18px rgba(0,0,0,.12)';
+      out += cl.outerHTML;
+    }
+    out += '</div>';
+    return out;
+  }
+
   function pvModeForTab(){
     if (state.tab === 'agenda') return 'cal';
+    if (state.tab === 'finish') return 'finish';
+    if (state.tab === 'proposal') return 'proposal';
     if (state.tab === 'schedule' && normSubTab(state.subTab) === 'tasks' && currentSite()) return 'sch';
     return 'flow';
   }
@@ -12265,7 +12500,7 @@
     opts = opts || {};
     var mode = opts.mode || pvModeForTab();
     var months = mode === 'cal' ? (opts.months === 1 ? 1 : 2) : 1;
-    state.pv = { mode: mode, months: months, zoom: 1, fit: true, portrait: mode !== 'cal' };
+    state.pv = { mode: mode, months: months, zoom: 1, fit: true, portrait: (mode === 'sch' || mode === 'flow') };
     var ov = document.getElementById('pvOverlay');
     if (!ov) return;
     ov.hidden = false;
@@ -12291,7 +12526,13 @@
     var pv = state.pv;
     if (!stage || !pv) return;
     stage.innerHTML = pv.mode === 'cal' ? pvCalendarHTML(pv.months)
-      : (pv.mode === 'sch' ? pvScheduleHTML() : pvFlowHTML());
+      : (pv.mode === 'sch' ? pvScheduleHTML()
+      : (pv.mode === 'finish' ? pvFinishHTML()
+      : (pv.mode === 'proposal' ? pvProposalHTML() : pvFlowHTML())));
+    if (pv.mode === 'finish'){
+      var fp = stage.querySelector('.fin-paper');
+      if (fp) fp.style.display = 'block';
+    }
     var seg = document.getElementById('pvSeg');
     if (seg){
       seg.classList.toggle('on', pv.mode === 'cal');
@@ -12299,9 +12540,15 @@
       for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', Number(bs[i].getAttribute('data-months')) === pv.months);
     }
     var sub = document.getElementById('pvSub');
-    if (sub) sub.textContent = pv.mode === 'cal'
-      ? 'A4 가로 · 1장 · ' + pvRangeText(pv.months, calAnchor())
-      : (pv.mode === 'sch' ? 'A4 세로 · 공정표 1장' : 'A4 세로 · 화면 인쇄');
+    if (sub){
+      if (pv.mode === 'cal') sub.textContent = 'A4 가로 · 1장 · ' + pvRangeText(pv.months, calAnchor());
+      else if (pv.mode === 'sch') sub.textContent = 'A4 세로 · 공정표 1장';
+      else if (pv.mode === 'finish') sub.textContent = 'A4 가로 · 마감재 리스트';
+      else if (pv.mode === 'proposal'){
+        var cnt = stage.querySelectorAll('.pp-page').length || 1;
+        sub.textContent = 'A4 가로 · 고객 제안서 ' + cnt + '장';
+      } else sub.textContent = 'A4 세로 · 화면 인쇄';
+    }
     pvApplyZoom(true);
   }
 
@@ -12408,21 +12655,39 @@
       await Promise.all([loadPdfScript('html2canvas'), loadPdfScript('jspdf')]);
       if (!window.html2canvas || !(window.jspdf && window.jspdf.jsPDF)) throw apiError('PDF 도구를 불러오지 못했어요');
       sheet.style.transform = 'none';
-      var canvas = await window.html2canvas(sheet, {
-        backgroundColor: '#ffffff', scale: 2, useCORS: true, logging: false,
-        scrollX: 0, scrollY: 0,
-        windowWidth: Math.max(1280, document.documentElement.clientWidth || 0),
-        windowHeight: Math.max(1400, document.documentElement.clientHeight || 0)
-      });
-      sheet.style.transform = prevTransform;
       var landscape = !pv.portrait;
       var JsPDF = window.jspdf.jsPDF;
       var pdf = new JsPDF({ orientation: landscape ? 'landscape' : 'portrait', unit: 'mm', format: 'a4', compress: true });
       var pageW = landscape ? 297 : 210, pageH = landscape ? 210 : 297;
-      var k = Math.min(pageW / canvas.width, pageH / canvas.height);
-      var w = canvas.width * k, h = canvas.height * k;
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (pageW - w) / 2, (pageH - h) / 2, w, h);
-      window.__pdfInfo = { canvasW: canvas.width, canvasH: canvas.height, pages: 1, landscape: landscape, preview: true };
+      var propPages = (pv.mode === 'proposal') ? sheet.querySelectorAll('.pp-page') : null;
+      if (propPages && propPages.length){
+        for (var pi = 0; pi < propPages.length; pi++){
+          if (pi > 0) pdf.addPage();
+          var pc = await window.html2canvas(propPages[pi], {
+            backgroundColor: '#ffffff', scale: 2, useCORS: true, logging: false,
+            scrollX: 0, scrollY: 0,
+            windowWidth: Math.max(1280, document.documentElement.clientWidth || 0),
+            windowHeight: Math.max(1400, document.documentElement.clientHeight || 0)
+          });
+          var pk = Math.min(pageW / pc.width, pageH / pc.height);
+          var pw = pc.width * pk, ph = pc.height * pk;
+          pdf.addImage(pc.toDataURL('image/jpeg', 0.94), 'JPEG', (pageW - pw) / 2, (pageH - ph) / 2, pw, ph);
+        }
+        sheet.style.transform = prevTransform;
+        window.__pdfInfo = { pages: propPages.length, landscape: landscape, preview: true };
+      } else {
+        var canvas = await window.html2canvas(sheet, {
+          backgroundColor: '#ffffff', scale: 2, useCORS: true, logging: false,
+          scrollX: 0, scrollY: 0,
+          windowWidth: Math.max(1280, document.documentElement.clientWidth || 0),
+          windowHeight: Math.max(1400, document.documentElement.clientHeight || 0)
+        });
+        sheet.style.transform = prevTransform;
+        var k = Math.min(pageW / canvas.width, pageH / canvas.height);
+        var w = canvas.width * k, h = canvas.height * k;
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (pageW - w) / 2, (pageH - h) / 2, w, h);
+        window.__pdfInfo = { canvasW: canvas.width, canvasH: canvas.height, pages: 1, landscape: landscape, preview: true };
+      }
       pdf.save(pdfFileName());
       toast('PDF로 저장했어요 · ' + pdfFileName(), null, 4200);
     } catch(err){
@@ -14427,6 +14692,9 @@
     /* 홈에서만 흰 블록·연회색 바탕(오더체크식). 다른 화면은 기존 크림 톤 그대로. */
     document.body.classList.toggle('home-view',
       state.tab === 'home' && !PARTNER_MODE && !CLIENT_MODE && !!state.canEdit);
+    /* v40 — 자재 라이브러리는 화면 전체를 쓰는 3단 작업 공간이다(사이드바·사이트 칩 접음). */
+    document.body.classList.toggle('mat-ws',
+      state.tab === 'materials' && !PARTNER_MODE && !CLIENT_MODE && !!state.canEdit);
     var view = document.getElementById('view');
     if (!view) return;
     /* 정산 폼은 화면과 함께 새로 그려진다 — 지금 커서가 그 폼 안에 있을 때만 '입력 중'으로 본다.
@@ -18732,7 +19000,7 @@
       return;
     }
     var t = unpaidTotals();
-    var dueRows = [], asRows = [], asOpen = 0;
+    var dueRows = [], asRows = [], asOpen = 0, asSiteRows = [];
     for (var i = 0; i < state.sites.length; i++){
       var site = state.sites[i];
       var rows = payRows(sitePayments(site));
@@ -18743,13 +19011,21 @@
         dueRows.push({ site: site, label: rows[j].label, amount: amt, date: it.date || '' });
       }
       var list = asOf(site);
+      var cRec = 0, cAsg = 0, cDone = 0;
       for (var k = 0; k < list.length; k++){
         var a = list[k] || {};
-        if (a.status === 'done') continue;
+        if (a.status === 'done'){ cDone++; continue; }
+        if (a.status === 'assigned') cAsg++; else cRec++;
         asOpen++;
         asRows.push({ site: site, a: a });
       }
+      asSiteRows.push({ site: site, total: list.length, received: cRec, assigned: cAsg, done: cDone, open: cRec + cAsg });
     }
+    asSiteRows.sort(function(a, b){
+      if ((b.open > 0) !== (a.open > 0)) return b.open - a.open;
+      if (b.open !== a.open) return b.open - a.open;
+      return b.total - a.total;
+    });
     dueRows.sort(function(a, b){
       if (!a.date && !b.date) return b.amount - a.amount;
       if (!a.date) return 1;
@@ -18792,6 +19068,24 @@
         + '</button>';
     }).join('') : '<p class="c-empty">처리하지 않은 하자 접수가 없어요.</p>';
 
+    var asSiteHTML = asSiteRows.length ? asSiteRows.map(function(r){
+      var parts = [];
+      if (r.received) parts.push('접수 ' + r.received);
+      if (r.assigned) parts.push('전달 ' + r.assigned);
+      if (r.done) parts.push('완료 ' + r.done);
+      var summary = r.total ? parts.join(' · ') : '접수 없음';
+      var badgeCls = r.open ? 'ctag due' : 'ctag';
+      var badgeTxt = r.open ? ('미완료 ' + r.open) : (r.total ? '완료' : '0건');
+      return '<button type="button" class="crow" data-act="goto-site-sub" data-sub="as" data-id="' + esc(r.site.id) + '" style="padding:10px 4px">'
+        + '<span class="c-main" style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0">'
+        +   '<span class="c-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.site.name) + '</span>'
+        +   '<span class="c-sub" style="margin:0;white-space:nowrap;flex-shrink:0">' + esc(summary) + '</span>'
+        + '</span>'
+        + '<span class="c-right" style="flex-shrink:0"><span class="' + badgeCls + '">' + esc(badgeTxt) + '</span></span>'
+        + '<span class="c-more" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span>'
+        + '</button>';
+    }).join('') : '<p class="c-empty">등록된 현장이 없어요.</p>';
+
     /* v38.9 — 홈의 `미수금` 타일은 미수금만, `AS` 타일은 AS 만 연다(같은 화면의 두 탭). */
     var focus = state.unpaidFocus === 'as' ? 'as' : 'due';
     var html = '<section class="fincard">'
@@ -18809,6 +19103,10 @@
       + '</section>'
       + (focus === 'as'
         ? '<section class="fincard">'
+          +   '<div class="fin-head"><b>현장별 AS 처리 상태</b><span class="ac-note">한눈에 · 누르면 하자접수</span></div>'
+          +   asSiteHTML
+          + '</section>'
+          + '<section class="fincard">'
           +   '<div class="fin-head"><b>AS 접수 · 미완료</b><span class="ac-note">누르면 하자접수</span></div>'
           +   asHTML
           + '</section>'
@@ -21509,9 +21807,18 @@
       }
       /* ---- v38.7 — 자재 라이브러리 · 마감재 · 제안서 ---- */
       /* v38.17 — 카드 → 제품 상세 · 즐겨찾기 · 비교 · 품질/검수 */
-      case 'mat-detail':
-        openMatDetail(el.getAttribute('data-id') || '', el.getAttribute('data-kind') || 'mat');
+      case 'mat-detail': {
+        var dk = el.getAttribute('data-kind') === 'lib' ? 'lib' : 'mat';
+        var did = el.getAttribute('data-id') || '';
+        if (mat4IsWide()){
+          state.matSel = did;
+          mat4Panel(dk);
+          if (did) matPushRecent(did);
+        } else {
+          openMatDetail(did, dk);
+        }
         break;
+      }
       case 'mat-detail-close':
         closeMatDetail();
         break;
@@ -21538,15 +21845,17 @@
         matAfterChange();
         break;
       }
-      case 'mat-home':
-        matModeState(el.getAttribute('data-kind') || 'mat', 'home', el.getAttribute('data-home') || 'all');
-        if (state.matPick) renderMatSheet(); else render();
+      case 'mat-home': {
+        var hk = el.getAttribute('data-kind') === 'lib' ? 'lib' : 'mat';
+        matModeState(hk, 'home', el.getAttribute('data-home') || 'all');
+        mat4Paint(hk, { toTop: true });
         break;
+      }
       case 'mat-search-clear': {
         var sk = el.getAttribute('data-kind') === 'lib' ? 'lib' : 'mat';
         if (sk === 'lib') state.libQuery = ''; else state.matQuery = '';
         matShowMore(sk, MAT_PAGE);
-        if (state.matPick && sk === 'mat') renderMatSheet(); else render();
+        mat4Paint(sk, { toTop: true });
         break;
       }
       case 'mat-compare-add': {
@@ -21564,7 +21873,7 @@
         break;
       case 'mat-compare-del': {
         state.matCompare = matCompareList().filter(function(x){ return x !== (el.getAttribute('data-id') || ''); });
-        if (!state.matCompare.length){ closeMatCompare(); }
+        if (state.matCompare.length < 2){ closeMatCompare(); }
         matAfterChange();
         break;
       }
@@ -21581,16 +21890,18 @@
       case 'lib-admin':
         state.libAdmin = !state.libAdmin;
         if (!state.libAdmin) state.libFilter = '';
-        render();
+        state.libEditBase = null;
+        closeMatFilter();
+        mat4Paint('lib');
         break;
       case 'lib-filter':
         state.libFilter = el.getAttribute('data-filter') || '';
         state.libShown = MAT_PAGE;
-        render();
+        mat4Paint('lib');
         break;
       case 'lib-board':
         state.libBoard = !state.libBoard;
-        render();
+        mat4Paint('lib');
         break;
       case 'mat-board-slot':
         openMatPicker({ mode: 'slot', space: el.getAttribute('data-space') || '', item: el.getAttribute('data-item') || '' });
@@ -21604,11 +21915,22 @@
         break;
       case 'lib-ovr-cancel':
         state.libEditBase = null;
-        render();
+        if (state.tab === 'materials') mat4Paint('lib'); else render();
         break;
       case 'lib-ovr-reset':
         matClearOverride(el.getAttribute('data-id') || state.libEditBase || '');
         break;
+      case 'lib-ovr-field': {
+        /* 한 필드만 원본 값으로 되돌린다 — API 허용 필드 안에서만, 폼은 그대로 둔다. */
+        var fid0 = el.getAttribute('data-id') || '';
+        var ff0 = el.getAttribute('data-field') || '';
+        var raw0 = matRawOf(fid0);
+        if (!fid0 || !ff0 || !raw0) break;
+        var p0 = {};
+        p0[ff0] = (ff0 === 'disabled') ? !!raw0.disabled : String(raw0[ff0] == null ? '' : raw0[ff0]);
+        matSaveOverride(fid0, p0, '이 항목을 원본 값으로 되돌렸어요', { keepForm: true });
+        break;
+      }
       /* ---- v38.18 — 공통 항목 (관리자 전용) ---- */
       case 'ci-open':
         openCommonSheet(el.getAttribute('data-id') || '');
@@ -21635,14 +21957,14 @@
         var rp = commonProposal();
         var ri = commonItemOf(rp, el.getAttribute('data-id') || '');
         if (!ri) break;
-        var rn = window.prompt('공통 항목 이름', ri.label);
-        if (rn === null) break;
-        rn = String(rn).replace(/\s+/g, ' ').trim().slice(0, 20);
-        if (!rn){ toast('이름을 비울 수 없어요'); break; }
-        ri.label = rn;
-        ri.updatedAt = nowIso();
-        saveProposal(rp, '이름을 바꿨어요');
-        renderCommonSheet();
+        openAsk({ title: '공통 항목 이름', note: '모든 공간에 같은 이름으로 보입니다.', value: ri.label, max: 20 }).then(function(rn){
+          if (!rn) return;
+          if (!rn.value){ toast('이름을 비울 수 없어요'); return; }
+          ri.label = rn.value.slice(0, 20);
+          ri.updatedAt = nowIso();
+          saveProposal(rp, '이름을 바꿨어요');
+          renderCommonSheet();
+        });
         break;
       }
       case 'ci-active': {
@@ -21764,6 +22086,65 @@
       case 'ci-sc-close':
         closeCommonScope();
         break;
+      /* ---- v40 워크스페이스 전용 ---- */
+      case 'm4-fold': {
+        var fcat = el.getAttribute('data-cat') || '';
+        state.m4open = (state.m4open === fcat) ? '' : fcat;
+        var froot0 = el.closest ? el.closest('.mat4') : null;
+        var fkind = froot0 && froot0.getAttribute('data-kind') === 'mat' ? 'mat' : 'lib';
+        var froot = mat4Root(fkind);
+        var fnav = froot ? froot.querySelector('.m4-nav') : null;
+        if (fnav) fnav.innerHTML = mat4Tree(fkind);
+        break;
+      }
+      case 'm4-brand-all':
+        state.m4brandAll = !state.m4brandAll;
+        var bk0 = el.closest ? el.closest('.mat4') : null;
+        var bk = bk0 && bk0.getAttribute('data-kind') === 'mat' ? 'mat' : 'lib';
+        var broot = mat4Root(bk);
+        var bnav = broot ? broot.querySelector('.m4-nav') : null;
+        if (bnav) bnav.innerHTML = mat4Tree(bk);
+        break;
+      case 'm4-sel-close':
+        state.matSel = '';
+        var ck0 = el.closest ? el.closest('.mat4') : null;
+        var ck = ck0 && ck0.getAttribute('data-kind') === 'mat' ? 'mat' : 'lib';
+        mat4Panel(ck);
+        break;
+      case 'm4-search-toggle': {
+        var sroot = el.closest ? el.closest('.mat4') : null;
+        if (sroot){
+          sroot.classList.toggle('search-on');
+          var sin = sroot.querySelector('.m4-search input');
+          if (sin && sroot.classList.contains('search-on')) setTimeout(function(){ try { sin.focus(); } catch(e){} }, 30);
+        }
+        break;
+      }
+      case 'mat-filter-open':
+        openMatFilter(el.getAttribute('data-kind') === 'lib' ? 'lib' : 'mat');
+        break;
+      case 'mat-filter-close':
+        closeMatFilter();
+        break;
+      case 'mat-img-retry': {
+        /* 사진을 한 번 다시 불러온다 — 3상태(있음/미등록/실패)를 화면에서만 구분한다. */
+        state.matImgNonce = (state.matImgNonce || 0) + 1;
+        var rk = el.getAttribute('data-kind') === 'lib' ? 'lib' : 'mat';
+        mat4List(rk);
+        mat4Panel(rk);
+        if (state.matDetail) renderMatDetail();
+        break;
+      }
+      /* ---- 화면 안 인라인 입력 ---- */
+      case 'ask-kind':
+        askKind(el.getAttribute('data-kind') || 'palette');
+        break;
+      case 'ask-ok':
+        closeAsk(true);
+        break;
+      case 'ask-cancel':
+        closeAsk(false);
+        break;
       case 'mat-open': {
         var mo = el.getAttribute('data-mode') || 'slot';
         if (mo === 'grout'){
@@ -21782,7 +22163,9 @@
         if (sc0 === 'all') state.matCat = 'all';
         state.matSub = ''; state.matSubs = null; state.matSubExact = false;
         state.matSeries = ''; state.matShown = MAT_PAGE;
-        renderMatSheet();
+        state.m4open = '';
+        mat4Paint('mat');
+        closeMatFilter();
         break;
       }
       case 'mat-cat':
@@ -21793,7 +22176,9 @@
         state.matBrand = '';
         state.matSeries = '';
         state.matShown = MAT_PAGE;
-        renderMatSheet();
+        state.m4open = (state.matCat === 'all' || !state.matCat) ? '' : state.matCat;
+        mat4Paint('mat');
+        closeMatFilter();
         break;
       case 'mat-sub':
         state.matSub = el.getAttribute('data-sub') || '';
@@ -21802,45 +22187,45 @@
         state.matBrand = '';
         state.matSeries = '';
         state.matShown = MAT_PAGE;
-        renderMatSheet();
+        mat4Paint('mat');
         break;
       case 'mat-sort': {
-        var sortKind = el.getAttribute('data-kind') || 'mat';
+        var sortKind = el.getAttribute('data-kind') === 'lib' ? 'lib' : 'mat';
         var sortRaw = el.getAttribute('data-sort') || '';
         var sortVal = sortRaw === 'name' ? 'name' : (sortRaw === 'comp' ? 'comp' : 'pop');
-        if (sortKind === 'lib'){
-          state.libSort = sortVal;
-          state.libShown = MAT_PAGE;
-          render();
-        } else {
-          state.matSort = sortVal;
-          state.matShown = MAT_PAGE;
-          renderMatSheet();
-        }
+        if (sortKind === 'lib') state.libSort = sortVal;
+        else state.matSort = sortVal;
+        matShowMore(sortKind, MAT_PAGE);
+        mat4Paint(sortKind, { toTop: true });
         break;
       }
-      case 'mat-view':
-        if ((el.getAttribute('data-kind') || 'mat') === 'lib'){
-          state.libView = el.getAttribute('data-view') === 'list' ? 'list' : 'grid';
-          state.libShown = MAT_PAGE;
-          render();
-        } else {
-          state.matView = el.getAttribute('data-view') === 'list' ? 'list' : 'grid';
-          state.matShown = MAT_PAGE;
-          renderMatSheet();
-        }
+      case 'mat-view': {
+        var viewKind = el.getAttribute('data-kind') === 'lib' ? 'lib' : 'mat';
+        var viewVal = el.getAttribute('data-view') === 'list' ? 'list' : 'grid';
+        if (viewKind === 'lib') state.libView = viewVal;
+        else state.matView = viewVal;
+        matShowMore(viewKind, MAT_PAGE);
+        mat4Paint(viewKind);
         break;
-      case 'mat-brand':
-        state.matBrand = el.getAttribute('data-brand') || '';
-        state.matSeries = '';
-        state.matShown = MAT_PAGE;
-        renderMatSheet();
+      }
+      case 'mat-brand': {
+        var bKind = el.getAttribute('data-kind') === 'lib' ? 'lib' : 'mat';
+        var bVal = el.getAttribute('data-brand') || '';
+        if (bKind === 'lib'){ state.libBrand = bVal; state.libSeries = ''; }
+        else { state.matBrand = bVal; state.matSeries = ''; }
+        matShowMore(bKind, MAT_PAGE);
+        mat4Paint(bKind, { toTop: true });
         break;
-      case 'mat-series':
-        state.matSeries = el.getAttribute('data-series') || '';
-        state.matShown = MAT_PAGE;
-        renderMatSheet();
+      }
+      case 'mat-series': {
+        var srKind = el.getAttribute('data-kind') === 'lib' ? 'lib' : 'mat';
+        var srVal = el.getAttribute('data-series') || '';
+        if (srKind === 'lib') state.libSeries = srVal;
+        else state.matSeries = srVal;
+        matShowMore(srKind, MAT_PAGE);
+        mat4Paint(srKind, { toTop: true });
         break;
+      }
       case 'mat-preview':
         openMaterialPreview(el.getAttribute('data-id') || '');
         break;
@@ -21849,29 +22234,27 @@
         break;
       case 'mat-more':
         state.matShown = (state.matShown || MAT_PAGE) + MAT_PAGE * 2;
-        renderMatSheet();
+        mat4List('mat');
         break;
-      case 'lib-more': {
+      case 'lib-more':
         state.libShown = (state.libShown || MAT_PAGE) + MAT_PAGE * 2;
-        var lbox = document.getElementById('libList');
-        if (lbox) lbox.innerHTML = matListHTMLWith('lib', matRows('lib'));
+        mat4List('lib');
         break;
-      }
       case 'lib-sub':
         state.libSub = el.getAttribute('data-sub') || '';
         state.libShown = MAT_PAGE;
-        render();
+        mat4Paint('lib', { toTop: true });
         break;
       case 'lib-brand':
         state.libBrand = el.getAttribute('data-brand') || '';
         state.libSeries = '';
         state.libShown = MAT_PAGE;
-        render();
+        mat4Paint('lib', { toTop: true });
         break;
       case 'lib-series':
         state.libSeries = el.getAttribute('data-series') || '';
         state.libShown = MAT_PAGE;
-        render();
+        mat4Paint('lib', { toTop: true });
         break;
       case 'mat-subgroup': {
         /* `마루만` 칩 — 슬롯 기본 묶음(강마루·원목마루·강화·온돌마루)으로 되돌린다. */
@@ -21881,7 +22264,7 @@
         state.matSubExact = !!gDef.exact;
         state.matBrand = '';
         state.matShown = MAT_PAGE;
-        renderMatSheet();
+        mat4Paint('mat');
         break;
       }
       case 'lib-cat':
@@ -21890,7 +22273,9 @@
         state.libBrand = '';
         state.libSeries = '';
         state.libShown = MAT_PAGE;
-        render();
+        state.m4open = state.libCat === 'all' ? '' : state.libCat;
+        mat4Paint('lib', { toTop: true });
+        closeMatFilter();
         break;
       case 'mat-pick':
         applyPickedMaterial(matById(el.getAttribute('data-id') || ''));
@@ -21938,7 +22323,9 @@
       case 'lib-new':
         state.matCustomForm = 'lib';
         state.matEditDraft = {};
-        render();
+        closeMatFilter();
+        if (state.tab === 'materials') mat4Paint('lib');
+        else render();
         break;
       case 'lib-edit': {
         var lm = matById(el.getAttribute('data-id') || '');
@@ -22028,10 +22415,10 @@
         }
         break;
       case 'prop-print':
-        printDoc('proposal');
+        openPrintPreview({ mode: 'proposal' });
         break;
       case 'fin-print':
-        printDoc('finish');
+        openPrintPreview({ mode: 'finish' });
         break;
       case 'prop-zoom':
         setProposalZoom(el.getAttribute('data-z') || 'fit');
@@ -22142,11 +22529,11 @@
         var listR = finCatalog(state.faKind);
         for (iR = 0; iR < listR.length; iR++) if (listR[iR].k === kR) itR = listR[iR];
         if (!itR) break;
-        var nmR = window.prompt('항목 이름', itR.label);
-        if (nmR == null) break;
-        nmR = String(nmR).replace(/\s+/g, ' ').trim().slice(0, 24);
-        if (!nmR){ toast('이름을 비울 수 없어요'); break; }
-        finFaPatch(state.faKind + '.' + kR, { label: nmR }, '이름을 바꿨어요');
+        openAsk({ title: '항목 이름', note: '이 공간 종류의 모든 현장에 함께 적용됩니다.', value: itR.label, max: 24 }).then(function(nmR){
+          if (!nmR) return;
+          if (!nmR.value){ toast('이름을 비울 수 없어요'); return; }
+          finFaPatch(state.faKind + '.' + kR, { label: nmR.value.slice(0, 24) }, '이름을 바꿨어요');
+        });
         break;
       }
       case 'fa-group': {
@@ -22155,11 +22542,11 @@
         var listG = finCatalog(state.faKind);
         for (iG = 0; iG < listG.length; iG++) if (listG[iG].k === kG) itG = listG[iG];
         if (!itG) break;
-        var nmG = window.prompt('그룹 이름 (같은 그룹끼리 묶여 보입니다)', itG.g || '');
-        if (nmG == null) break;
-        nmG = String(nmG).replace(/\s+/g, ' ').trim().slice(0, 16);
-        if (!nmG){ toast('그룹 이름을 넣어 주세요'); break; }
-        finFaPatch(state.faKind + '.' + kG, { g: nmG }, '그룹을 바꿨어요');
+        openAsk({ title: '그룹 이름', note: '같은 그룹끼리 마감재 리스트에서 묶여 보입니다.', value: itG.g || '', max: 16 }).then(function(nmG){
+          if (!nmG) return;
+          if (!nmG.value){ toast('그룹 이름을 넣어 주세요'); return; }
+          finFaPatch(state.faKind + '.' + kG, { g: nmG.value.slice(0, 16) }, '그룹을 바꿨어요');
+        });
         break;
       }
       case 'fa-cat': {
@@ -22310,15 +22697,16 @@
         var lay = ensureLayout(pp, rspDef);
         var cur = '';
         for (var li = 0; li < lay.length; li++) if (lay[li].k === rit) cur = lay[li].label;
-        var next = window.prompt('항목 이름', cur);
         state.slotMenu = null;
-        if (next == null) break;
-        next = String(next).replace(/\s+/g, ' ').trim().slice(0, 30);
-        if (!next){ toast('이름을 비울 수 없어요'); render(); break; }
-        for (var lj = 0; lj < lay.length; lj++) if (lay[lj].k === rit){ lay[lj].label = next; lay[lj].renamed = true; }
-        pp.layout[rsp] = lay;
-        saveProposal(pp, '이름을 바꿨어요');
         render();
+        openAsk({ title: '항목 이름', note: '이 현장에서만 쓰는 이름입니다.', value: cur, max: 30 }).then(function(next){
+          if (!next) return;
+          if (!next.value){ toast('이름을 비울 수 없어요'); return; }
+          for (var lj = 0; lj < lay.length; lj++) if (lay[lj].k === rit){ lay[lj].label = next.value.slice(0, 30); lay[lj].renamed = true; }
+          pp.layout[rsp] = lay;
+          saveProposal(pp, '이름을 바꿨어요');
+          render();
+        });
         break;
       }
       case 'slot-del': {
@@ -22347,18 +22735,17 @@
         var ap = proposalOf(currentSite());
         var alay = ensureLayout(ap, aspDef);
         if (alay.length >= 24){ toast('구역마다 항목은 24개까지예요'); break; }
-        var nml = window.prompt('항목 이름 (예: 신발장 · 폐기물 처리)', '');
-        if (nml == null) break;
-        nml = String(nml).replace(/\s+/g, ' ').trim().slice(0, 30);
-        if (!nml){ toast('항목 이름을 넣어 주세요'); break; }
-        var mkNew = window.confirm('제품(설비·가전) 항목인가요?\n확인 = 제품 · 취소 = 자재(마감)');
-        var nk = 'cs' + Date.now().toString(36) + Math.floor(Math.random() * 100).toString(36);
-        alay.push({ k: nk, label: nml, kind: mkNew ? 'product' : 'palette', custom: true });
-        ap.layout[asp] = alay;
-        saveProposal(ap);
-        state.finFocus = asp + '.' + nk;
-        render();
-        openMatPicker({ mode: 'slot', space: asp, item: nk });
+        openAsk({ title: '항목 추가', note: '이 공간에만 들어가는 항목입니다. 종류도 함께 골라 주세요.', value: '', max: 30, kinds: true, type: 'palette' }).then(function(r){
+          if (!r) return;
+          if (!r.value){ toast('항목 이름을 넣어 주세요'); return; }
+          var nk = 'cs' + Date.now().toString(36) + Math.floor(Math.random() * 100).toString(36);
+          alay.push({ k: nk, label: r.value.slice(0, 30), kind: r.type === 'product' ? 'product' : 'palette', custom: true });
+          ap.layout[asp] = alay;
+          saveProposal(ap);
+          state.finFocus = asp + '.' + nk;
+          render();
+          openMatPicker({ mode: 'slot', space: asp, item: nk });
+        });
         break;
       }
       case 'space-add': {
@@ -22375,21 +22762,21 @@
       case 'space-add-tpl': {
         var tpl = el.getAttribute('data-tpl') || 'empty';
         var tplDef = SPACE_TEMPLATES[tpl] || SPACE_TEMPLATES.empty;
-        var nm = window.prompt('공간 이름', tplDef.ko);
         var sa = document.getElementById('spaceAddOverlay');
         if (sa){ sa.hidden = true; if (isModalClosed()) document.body.classList.remove('modal-open'); }
-        if (nm == null) break;
-        nm = String(nm).replace(/\s+/g, ' ').trim().slice(0, 20);
-        if (!nm){ toast('공간 이름을 넣어 주세요'); break; }
-        var ap2 = proposalOf(currentSite());
-        var sl = materializeSpaces(ap2);
-        if (sl.length >= 16){ toast('공간은 16개까지예요'); break; }
-        var nk2 = 'sp' + Date.now().toString(36) + Math.floor(Math.random() * 100).toString(36);
-        sl.push({ k: nk2, ko: nm, en: tplDef.en, foot: tplDef.foot, template: tpl });
-        ap2.spaces = sl;
-        state.finSpace = nk2;
-        saveProposal(ap2, '공간을 추가했어요');
-        render();
+        openAsk({ title: '공간 이름', note: '예: 신발장 · 폐기물 처리 · 다용도실', value: tplDef.ko, max: 20 }).then(function(nm){
+          if (!nm) return;
+          if (!nm.value){ toast('공간 이름을 넣어 주세요'); return; }
+          var ap2 = proposalOf(currentSite());
+          var sl = materializeSpaces(ap2);
+          if (sl.length >= 16){ toast('공간은 16개까지예요'); return; }
+          var nk2 = 'sp' + Date.now().toString(36) + Math.floor(Math.random() * 100).toString(36);
+          sl.push({ k: nk2, ko: nm.value.slice(0, 20), en: tplDef.en, foot: tplDef.foot, template: tpl });
+          ap2.spaces = sl;
+          state.finSpace = nk2;
+          saveProposal(ap2, '공간을 추가했어요');
+          render();
+        });
         break;
       }
       case 'space-menu': {
@@ -22405,15 +22792,16 @@
         var rl = materializeSpaces(rp);
         var curKo = '';
         for (var ri = 0; ri < rl.length; ri++) if (rl[ri].k === rk) curKo = rl[ri].ko;
-        var newKo = window.prompt('공간 이름', curKo);
         state.spaceMenu = null;
-        if (newKo == null) break;
-        newKo = String(newKo).replace(/\s+/g, ' ').trim().slice(0, 20);
-        if (!newKo){ toast('이름을 비울 수 없어요'); render(); break; }
-        for (var rj = 0; rj < rl.length; rj++) if (rl[rj].k === rk) rl[rj].ko = newKo;
-        rp.spaces = rl;
-        saveProposal(rp, '공간 이름을 바꿨어요');
         render();
+        openAsk({ title: '공간 이름', value: curKo, max: 20 }).then(function(newKo){
+          if (!newKo) return;
+          if (!newKo.value){ toast('이름을 비울 수 없어요'); return; }
+          for (var rj = 0; rj < rl.length; rj++) if (rl[rj].k === rk) rl[rj].ko = newKo.value.slice(0, 20);
+          rp.spaces = rl;
+          saveProposal(rp, '공간 이름을 바꿨어요');
+          render();
+        });
         break;
       }
       case 'space-del': {
@@ -22460,6 +22848,10 @@
         break;
       }
       case 'prop-open-finish':
+        state.tab = 'proposal';
+        render();
+        window.scrollTo({ top: 0 });
+        break;
       case 'finish-open':
         state.tab = 'finish';
         render();
@@ -23479,6 +23871,10 @@
         if (e.key === 'ArrowRight'){ stepLightbox(1); return; }
       }
       if (e.key !== 'Escape') return;
+      var askOv = document.getElementById('askOverlay');
+      if (askOv && !askOv.hidden){ closeAsk(false); return; }
+      var fOv = document.getElementById('matFilterOverlay');
+      if (fOv && !fOv.hidden){ closeMatFilter(); return; }
       var pvOv = document.getElementById('pvOverlay');
       if (pvOv && !pvOv.hidden){ closePrintPreview(); return; }
       if (state.optOpen){ closeOptFab(); return; }
@@ -23534,21 +23930,12 @@
     document.addEventListener('input', function(e){
       var t = e.target;
       if (!t || !t.getAttribute) return;
-      if (t.id === 'matQuery'){
-        state.matQuery = t.value;
-        state.matShown = MAT_PAGE;
-        var box = document.getElementById('matPickList');
-        if (box){ box.innerHTML = matPickListHTML(); box.scrollTop = 0; }
-        var cnt = document.querySelector('#matSheetBody .mcount');
-        if (cnt) cnt.outerHTML = matCountHTML('mat', matRows('mat'));
-        matSyncClear(t);
-      } else if (t.id === 'libQuery'){
-        state.libQuery = t.value;
-        state.libShown = MAT_PAGE;
-        var lb = document.getElementById('libList');
-        if (lb) lb.innerHTML = matListHTMLWith('lib', matRows('lib'));
-        var lcnt = document.querySelector('#view .fincard > .mbar .mcount');
-        if (lcnt) lcnt.outerHTML = matCountHTML('lib', matRows('lib'));
+      if (t.id === 'matQuery' || t.id === 'libQuery'){
+        /* v40 — 120ms 디바운스: 글자마다 13,277건을 다시 거르지 않는다. */
+        var qk = t.id === 'libQuery' ? 'lib' : 'mat';
+        if (qk === 'lib') state.libQuery = t.value; else state.matQuery = t.value;
+        matShowMore(qk, MAT_PAGE);
+        mat4QueueSearch(qk);
         matSyncClear(t);
       } else if (t.getAttribute && t.getAttribute('data-budget')){
         queueBudgetSave(t.getAttribute('data-budget'), t.value);
@@ -23580,7 +23967,16 @@
     /* 외부 자재 사진 URL 이 막혀 있거나 만료되면 깨진 아이콘 대신 아래 스와치·글자를 보여 준다. */
     document.addEventListener('error', function(e){
       var t = e.target;
-      if (t && t.tagName === 'IMG' && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('imgbox')){
+      if (!t || t.tagName !== 'IMG') return;
+      /* v40 — 카드·상세의 사진 틀은 `불러오지 못함` + 다시 불러오기로, 나머지 작은 스와치는 기존처럼 숨긴다. */
+      var box = t.closest ? t.closest('.ph, .d-ph') : null;
+      if (box){
+        box.classList.add('fail');
+        var fb = box.querySelector('.fb span');
+        if (fb) fb.textContent = '불러오지 못함';
+        return;
+      }
+      if (t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('imgbox')){
         t.style.display = 'none';
       }
     }, true);
@@ -24133,10 +24529,20 @@
   /* 화면에 그릴 최종 목록 — 홈 탭 · 누락/검수 필터 · 정렬 */
   function matRows(kind){
     var s = matKindState(kind);
+    /* v40 — 같은 조건이면 다시 거르지 않는다(입력마다 정렬 2회 → 1회, 결과는 서명으로 재사용). */
+    var sig = [kind, s.home, s.q, s.cat, s.brand, s.sub, s.series, s.sort,
+      s.lib ? (state.libFilter || '') : ((state.matPick && state.matPick.mode) || ''),
+      (state.matSubs || []).join('|'), state.matSubExact ? 1 : 0,
+      state.matScope || '', (state.matLink || []).length,
+      matAll().length, (state.matDataVer || 0), (state.matOverrides ? Object.keys(state.matOverrides).length : 0),
+      matFav().join(','), matRecent().join(',')].join('~');
+    var memo = state.matRowsMemo;
+    if (memo && memo[kind] && memo[kind].sig === sig) return memo[kind].rows;
+    var out;
     /* 즐겨찾기·최근 본은 슬롯의 분류 필터를 따르지 않는다 — 스크랩해 둔 자재는 어느 슬롯에서든 보여야 한다. */
     if (s.home === 'fav' || s.home === 'recent'){
       var pick = s.home === 'recent' ? matRecentItems() : matAll();
-      var out = [];
+      out = [];
       for (var i0 = 0; i0 < pick.length; i0++){
         var mm = pick[i0];
         if (mm.disabled) continue;
@@ -24144,84 +24550,42 @@
         if (!matQueryMatch(mm, s.q)) continue;
         out.push(mm);
       }
-      return out;
+    } else {
+      var list = matBasePool(kind, {});
+      if (s.home === 'pop') list = list.filter(function(m){ return m.pop > 0 || m.reviews >= 10; });
+      if (s.lib && state.libFilter){
+        var f = state.libFilter;
+        list = list.filter(function(m){
+          if (f === 'img') return m.imgStatus === '누락';
+          if (f === 'spec') return m.specStatus === '누락';
+          if (f === 'code') return m.codeStatus === '누락';
+          if (f === 'series') return m.seriesStatus === '누락';
+          if (f === 'src') return m.sourceStatus === '누락';
+          if (f === 'dup') return m.dupStatus === '중복후보';
+          if (f === 'todo') return m.reviewStatus === '검수대기';
+          if (f === 'done') return m.reviewStatus === '확인완료';
+          if (f === 'fix') return m.reviewStatus === '수정필요';
+          if (f === 'off') return m.disabled;
+          return true;
+        });
+      }
+      if (s.sort === 'comp'){
+        list.sort(function(a, b){
+          var d = (b.completeness || 0) - (a.completeness || 0);
+          if (d) return d;
+          return matTier(a) - matTier(b) || matNameCmp(a, b);
+        });
+        out = list;
+      } else {
+        out = matSortRows(list, s.sort || 'pop');
+      }
     }
-    var list = matBasePool(kind, {});
-    if (s.home === 'pop') list = list.filter(function(m){ return m.pop > 0 || m.reviews >= 10; });
-    if (s.lib && state.libFilter){
-      var f = state.libFilter;
-      list = list.filter(function(m){
-        if (f === 'img') return m.imgStatus === '누락';
-        if (f === 'spec') return m.specStatus === '누락';
-        if (f === 'code') return m.codeStatus === '누락';
-        if (f === 'series') return m.seriesStatus === '누락';
-        if (f === 'src') return m.sourceStatus === '누락';
-        if (f === 'dup') return m.dupStatus === '중복후보';
-        if (f === 'todo') return m.reviewStatus === '검수대기';
-        if (f === 'done') return m.reviewStatus === '확인완료';
-        if (f === 'fix') return m.reviewStatus === '수정필요';
-        if (f === 'off') return m.disabled;
-        return true;
-      });
-    }
-    if (s.sort === 'comp'){
-      list.sort(function(a, b){
-        var d = (b.completeness || 0) - (a.completeness || 0);
-        if (d) return d;
-        return matTier(a) - matTier(b) || matNameCmp(a, b);
-      });
-      return list;
-    }
-    return matSortRows(list, s.sort || 'pop');
+    if (!state.matRowsMemo) state.matRowsMemo = {};
+    state.matRowsMemo[kind] = { sig: sig, rows: out };
+    return out;
   }
 
   /* ---- 홈 탭 · 검색 · 도구 줄 ---- */
-  function matTabsHTML(kind){
-    var s = matKindState(kind);
-    var favN = matFav().length;
-    var recentN = matRecent().length;
-    var defs = [['all', '전체'], ['recent', '최근 본', recentN], ['fav', '즐겨찾기', favN], ['pop', '인기']];
-    var html = '<div class="mtabs" data-kind="' + kind + '">';
-    for (var i = 0; i < defs.length; i++){
-      var d = defs[i];
-      html += '<button type="button" class="' + (s.home === d[0] ? 'on' : '') + '" data-act="mat-home" data-kind="' + kind + '" data-home="' + d[0] + '">'
-        + esc(d[1]) + (d[2] ? '<em>' + d[2] + '</em>' : '') + '</button>';
-    }
-    return html + '</div>';
-  }
-  function matSearchHTML(kind){
-    var s = matKindState(kind);
-    return '<div class="mat-search msearch">'
-      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>'
-      + '<input id="' + (kind === 'lib' ? 'libQuery' : 'matQuery') + '" type="search" autocomplete="off" enterkeyhint="search" placeholder="브랜드 · 제품명 · 코드 · 시리즈 · 규격 검색" value="' + esc(s.q) + '">'
-      + (s.q ? '<button type="button" class="msearch-x" data-act="mat-search-clear" data-kind="' + kind + '" aria-label="검색어 지우기">×</button>' : '')
-      + '</div>';
-  }
-  function matSortHTML(kind){
-    var s = matKindState(kind);
-    var mode = (kind === 'lib' ? state.libView : state.matView) || 'grid';
-    var grid = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>';
-    var list = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
-    var n = matCompareList().length;
-    return '<div class="mbar">'
-      + '<span class="mseg">'
-      +   '<button type="button" class="' + (s.sort === 'pop' ? 'on' : '') + '" data-act="mat-sort" data-kind="' + kind + '" data-sort="pop">인기순</button>'
-      +   '<button type="button" class="' + (s.sort === 'name' ? 'on' : '') + '" data-act="mat-sort" data-kind="' + kind + '" data-sort="name">이름순</button>'
-      +   '<button type="button" class="' + (s.sort === 'comp' ? 'on' : '') + '" data-act="mat-sort" data-kind="' + kind + '" data-sort="comp">완성률순</button>'
-      + '</span>'
-      + '<span class="mseg" style="margin-left:auto">'
-      +   '<button type="button" class="' + (mode === 'grid' ? 'on' : '') + '" data-act="mat-view" data-kind="' + kind + '" data-view="grid" aria-label="그리드">' + grid + '</button>'
-      +   '<button type="button" class="' + (mode === 'list' ? 'on' : '') + '" data-act="mat-view" data-kind="' + kind + '" data-view="list" aria-label="리스트">' + list + '</button>'
-      + '</span>'
-      + '<button type="button" class="mcmpbtn" data-act="mat-compare-open"' + (n ? '' : ' disabled') + '>비교 ' + (n || '') + '</button>'
-      + '</div>';
-  }
-  function matCountHTML(kind, rows){
-    var s = matKindState(kind);
-    var label = s.home === 'recent' ? '최근 본' : (s.home === 'fav' ? '즐겨찾기' : (s.home === 'pop' ? '인기·추천' : '전체'));
-    return '<span class="mcount"><b>' + rows.length.toLocaleString('ko-KR') + '</b>종 · ' + esc(label)
-      + (s.q ? ' · “' + esc(s.q.slice(0, 18)) + '”' : '') + '</span>';
-  }
   /* 분류(11) · 세부(중분류) · 브랜드 · 라인 칩. 고른 홈 탭·검수 필터 안에서 센다. */
   function matChipsHTML(kind){
     var s = matKindState(kind);
@@ -24309,68 +24673,39 @@
   }
   function matCard2HTML(m, kind, opts){
     opts = opts || {};
-    var src = matImageSrc(m.image);
-    var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
-    var fb = m.categoryLabel ? m.categoryLabel.slice(0, 2) : '—';
-    var inPicker = kind === 'mat';
-    var badge = m.disabled ? '비활성' : (m.pop ? matPopBadge(m) : '');
-    return '<div class="mcard2' + (opts.on ? ' on' : '') + '" data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="' + kind + '" role="button" tabindex="0" aria-label="' + esc(matTitle(m) || m.model || '제품') + '">'
-      + '<div class="mci imgbox' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
-      +   '<span class="sw-fb">' + esc(fb) + '</span>'
-      +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : '')
-      +   (badge ? '<span class="mcbadge">' + esc(badge) + '</span>' : '')
-      +   (m.reviews >= 10 ? '<span class="mcrev">리뷰 ' + esc(matReviewText(m.reviews)) + '</span>' : '')
-      +   (m.custom ? '<span class="mcrev" style="left:auto;right:38px">직접</span>' : '')
-      +   matStarHTML(m)
-      + '</div>'
-      + '<div class="mmeta">'
-      +   (m.brand ? '<span class="mbr">' + esc(m.brand) + '</span>' : '')
-      +   '<b class="mnm">' + esc(m.name || m.model || m.categoryLabel) + '</b>'
-      +   (m.model ? '<span class="mcode">코드 <b>' + esc(m.model) + '</b></span>' : '')
-      +   (m.series ? '<span class="mcode">' + esc(m.series) + '</span>' : '')
-      +   ((m.spec || (m.subType && m.subType !== m.series)) ? '<span class="mspec">' + esc(m.spec || m.subType) + '</span>' : '')
-      +   ((m.color || m.colorName) ? '<span class="mcolors">' + (hex ? '<i style="background:' + esc(hex) + '"></i>' : '') + '<span>' + esc(m.colorName || m.color) + '</span></span>' : '')
-      + '</div>'
-      + '<div class="mquick">'
-      +   (inPicker
-            ? '<button type="button" class="primary" data-act="mat-pick" data-id="' + esc(m.id) + '">넣기</button>'
-            : '<button type="button" data-act="' + (m.custom ? 'lib-edit' : 'lib-override') + '" data-id="' + esc(m.id) + '">' + (m.custom ? '수정' : '검수·수정') + '</button>')
-      +   '<button type="button" class="ghost" data-act="mat-compare-add" data-id="' + esc(m.id) + '" aria-label="비교 담기" title="비교 담기"' + (matCompareHas(m.id) ? ' style="background:#F6EDDF;border-color:#D8B98C"' : '') + '>'
-      +     '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>'
-      +   '</button>'
-      + '</div>'
-      + '</div>';
+    return mat4Card(m, kind, !!opts.on);
   }
   function matRowHTML(m, kind){
-    var src = matImageSrc(m.image);
+    var p = matNameParts(m);
+    var src = mat4ImgSrc(m);
     var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
-    return '<div class="mat-row" data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="' + kind + '">'
+    return '<div class="mat-row" data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="' + kind + '" role="button" tabindex="0">'
       + '<span class="mat-sw mat-sw-lg imgbox' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
-      +   '<span class="sw-fb">' + esc(m.categoryLabel ? m.categoryLabel.slice(0, 2) : '—') + '</span>'
+      +   '<span class="sw-fb">' + esc((m.categoryLabel || '제품').slice(0, 2)) + '</span>'
       +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : '')
       + '</span>'
       + '<span class="mat-main">'
-      +   (m.brand ? '<span class="mat-br">' + esc(m.brand) + (m.series ? ' · ' + esc(m.series) : '') + '</span>' : '')
-      +   '<span class="mat-nm">' + esc(m.name || m.model) + '</span>'
-      +   '<span class="mat-sp">' + esc([m.model, m.spec].filter(Boolean).join(' · ') || m.subType || m.categoryLabel) + (m.reviews >= 10 ? ' · 리뷰 ' + esc(matReviewText(m.reviews)) : '') + '</span>'
+      +   (p.brand ? '<span class="m4-brand">' + esc(p.brand) + (m.series ? ' · ' + esc(m.series) : '') + '</span>' : '')
+      +   '<span class="m4-name" style="min-height:0;-webkit-line-clamp:1">' + esc(p.name) + '</span>'
+      +   '<span class="m4-spec" style="-webkit-line-clamp:1">' + esc([m.model, m.spec].filter(Boolean).join(' · ') || m.subType || m.categoryLabel || '') + '</span>'
       + '</span>'
-      + (m.pop ? '<span class="mat-pop-mini">' + esc(matPopBadge(m)) + '</span>' : '')
+      + '<span class="m4-cchips">' + mat4CardChip(m) + '</span>'
       + '<button type="button" class="mstar" style="position:static;background:none" data-act="mat-fav" data-id="' + esc(m.id) + '" aria-label="즐겨찾기">'
       +   '<svg viewBox="0 0 24 24" fill="' + (matIsFav(m.id) ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.4l2.65 5.4 5.95.85-4.3 4.2 1.02 5.93L12 16.98l-5.32 2.8 1.02-5.93-4.3-4.2 5.95-.85z"/></svg>'
       + '</button>'
       + (kind === 'mat'
-          ? '<button type="button" class="btn sm primary" style="flex:0 0 auto;height:30px;padding:0 10px;font-size:11px" data-act="mat-pick" data-id="' + esc(m.id) + '">넣기</button>'
-          : '<button type="button" class="btn sm" style="flex:0 0 auto;height:30px;padding:0 10px;font-size:11px" data-act="' + (m.custom ? 'lib-edit' : 'lib-override') + '" data-id="' + esc(m.id) + '">수정</button>')
+          ? '<button type="button" class="btn sm primary" style="flex:0 0 auto;height:32px;padding:0 10px;font-size:11px" data-act="mat-pick" data-id="' + esc(m.id) + '">넣기</button>'
+          : '')
       + '</div>';
   }
   function matEmptyHTML(kind){
     var s = matKindState(kind);
-    if (!state.matLoaded && !matAll().length) return '<div class="mempty">자재 목록을 불러오는 중…</div>';
-    if (s.home === 'fav') return '<div class="mempty">아직 즐겨찾기가 없어요.<br>카드 오른쪽 위 <b>별</b>을 눌러 담아 두면 여기 모입니다.</div>';
-    if (s.home === 'recent') return '<div class="mempty">최근에 본 제품이 없어요.<br>제품을 눌러 상세를 보면 여기에 쌓입니다.</div>';
-    if (s.home === 'pop') return '<div class="mempty">이 조건의 인기·추천 자재가 없어요.<br><b>전체</b>에서 다시 찾아보세요.</div>';
-    return '<div class="mempty">찾는 자재가 없어요.<br>브랜드·제품명·코드로 다시 검색하거나 '
-      + '<b>' + (s.lib ? '검수·수정' : '직접 입력') + '</b>으로 넣을 수 있어요.'
+    if (!state.matLoaded && !matAll().length) return '<div class="m4-empty"><b>자재 목록을 불러오는 중…</b>13,277종 카탈로그를 한 번만 받습니다.</div>';
+    if (s.home === 'fav') return '<div class="m4-empty"><b>아직 즐겨찾기가 없어요</b>카드 오른쪽 위 <b>별</b>을 눌러 담아 두면 여기 모입니다.</div>';
+    if (s.home === 'recent') return '<div class="m4-empty"><b>최근에 본 제품이 없어요</b>제품을 눌러 상세를 보면 여기에 쌓입니다.</div>';
+    if (s.home === 'pop') return '<div class="m4-empty"><b>이 조건의 인기·추천 자재가 없어요</b>전체에서 다시 찾아보세요.</div>';
+    return '<div class="m4-empty"><b>찾는 자재가 없어요</b>브랜드·제품명·코드로 다시 검색하거나 '
+      + (s.lib ? '제품 관리' : '직접 입력') + '으로 넣을 수 있어요.'
       + (s.cat && s.cat !== 'all' ? '<br><button type="button" class="btn sm ghost" data-act="' + (kind === 'lib' ? 'lib-cat' : 'mat-cat') + '" data-cat="all">전체 분류에서 찾기</button>' : '')
       + (s.q ? '<br><button type="button" class="btn sm ghost" data-act="mat-search-clear" data-kind="' + kind + '">검색어 지우기</button>' : '') + '</div>';
   }
@@ -24386,7 +24721,7 @@
     for (var j = 0; j < order.length; j++){
       var grp = map[order[j]];
       html += '<div class="mgroup-h"><b>' + esc(order[j]) + '</b><span>' + grp.length + '종 · 동일성 판정 필요</span></div>'
-        + '<div class="mgrid2">' + grp.map(function(m){ return matCard2HTML(m, 'lib', {}); }).join('') + '</div>';
+        + '<div class="m4-grid" style="margin-bottom:14px">' + grp.map(function(m){ return mat4Card(m, 'lib', state.matSel === m.id); }).join('') + '</div>';
     }
     return html;
   }
@@ -24395,27 +24730,25 @@
     var limit = matShownOf(kind);
     var shown = rows.slice(0, limit);
     var mode = (kind === 'lib' ? state.libView : state.matView) || 'grid';
+    var sel = state.matSel || '';
     var html;
     if (kind === 'lib' && state.libFilter === 'dup'){
       html = matDupGroupsHTML(shown);
     } else if (mode === 'list'){
-      html = shown.map(function(m){ return matRowHTML(m, kind); }).join('');
+      html = '<div class="m4-list">' + shown.map(function(m){ return matRowHTML(m, kind); }).join('') + '</div>';
     } else {
-      var cur = kind === 'mat' ? pickSlotMaterial() : null;
-      var curKey = cur ? matKeyOf(cur) : '';
-      html = '<div class="mgrid2">' + shown.map(function(m){
-        return matCard2HTML(m, kind, { on: !!(curKey && matKeyOf(m) === curKey) });
+      html = '<div class="m4-grid">' + shown.map(function(m){
+        return mat4Card(m, kind, sel === m.id);
       }).join('') + '</div>';
     }
     if (rows.length > shown.length){
-      html += '<div class="mat-more-wrap"><button type="button" class="btn sm ghost wide" data-act="' + (kind === 'lib' ? 'lib-more' : 'mat-more') + '">더 보기 · 남은 ' + (rows.length - shown.length).toLocaleString('ko-KR') + '종</button></div>';
+      html += '<div class="m4-more"><button type="button" data-act="' + (kind === 'lib' ? 'lib-more' : 'mat-more') + '">더 보기 · 남은 ' + (rows.length - shown.length).toLocaleString('ko-KR') + '종</button>'
+        + '<p>' + rows.length.toLocaleString('ko-KR') + '종 중 ' + shown.length + '종 표시</p></div>';
     } else if (rows.length > MAT_PAGE){
-      html += '<p class="mat-note">' + rows.length.toLocaleString('ko-KR') + '종 모두 보이는 중</p>';
+      html += '<div class="m4-more"><p>' + rows.length.toLocaleString('ko-KR') + '종 모두 보이는 중</p></div>';
     }
     return html;
   }
-  function matPickListHTML(){ return matListHTMLWith('mat', matRows('mat')); }
-  function matLibListHTML(rows){ return matListHTMLWith('lib', Array.isArray(rows) ? rows : matRows('lib')); }
 
   /* ---- 자재 고르기 시트 (v38.17) ---- */
   function openMatPicker(cfg){
@@ -24430,6 +24763,9 @@
     state.matHome = 'all';
     state.matLink = null;
     state.matScope = 'cat';
+    state.matSel = '';
+    state.m4open = '';
+    state.matRowsMemo = null;
     if (cfg.mode === 'slot'){
       var sp0 = propSpaceOf(cfg.space);
       finPickLinkScope(sp0 ? finFiltersOf(sp0, cfg.item) : { f: [], noLink: true });
@@ -24447,6 +24783,8 @@
     state.matCustomForm = null;
     var ov = document.getElementById('matOverlay');
     if (!ov) return;
+    var sheet = ov.querySelector('.sheet');
+    if (sheet) sheet.classList.add('m4-sheet');
     renderMatSheet();
     ov.hidden = false;
     document.body.classList.add('modal-open');
@@ -24455,9 +24793,11 @@
   function renderMatSheet(){
     var body = document.getElementById('matSheetBody');
     if (!body || !state.matPick) return;
+    var sheet = body.closest ? body.closest('.sheet') : null;
     var titleEl = document.getElementById('matSheetTitle');
     var subEl = document.getElementById('matSheetSub');
     if (state.matPick.mode === 'img'){
+      if (sheet) sheet.classList.remove('m4-sheet');
       if (titleEl) titleEl.textContent = '대표 이미지';
       if (subEl) subEl.textContent = state.matPick.title || '';
       var photos = sitePhotos();
@@ -24475,38 +24815,19 @@
         + '</div>';
       return;
     }
-    var cur = pickSlotMaterial();
-    if (titleEl) titleEl.textContent = pickTitle();
-    if (subEl) subEl.textContent = cur ? matTitle(cur) : '아직 정하지 않았어요';
-    var rows = matRows('mat');
-    var linkNote = '';
-    if (state.matPick.mode === 'slot'){
-      var spN = propSpaceOf(state.matPick.space);
-      var ffN = spN ? finFiltersOf(spN, state.matPick.item) : null;
-      if (ffN){
-        if (ffN.noLink) linkNote = '<p class="mat-note ms-link">' + esc(ffN.note || '이 항목에 연결된 자재 분류가 없어 전체 자재에서 찾습니다.') + '</p>';
-        else linkNote = '<p class="mat-note ms-link">관련 분류 · <b>' + esc(finLinkText(ffN.f)) + '</b></p>';
+    if (sheet) sheet.classList.add('m4-sheet');
+    if (titleEl) titleEl.textContent = '자재 고르기';
+    if (subEl) subEl.textContent = pickTitle();
+    /* 이 자리에 이미 정해 둔 자재가 있으면 상세 패널에 먼저 보여 준다. */
+    if (!state.matSel){
+      var cur = pickSlotMaterial();
+      if (cur){
+        var cid = String(cur.materialId || cur.id || '');
+        if (cid && matById(cid)) state.matSel = cid;
       }
     }
-    var html = linkNote + matSearchHTML('mat')
-      + matTabsHTML('mat')
-      + '<div class="mbar">' + matCountHTML('mat', rows) + '</div>'
-      + matChipsHTML('mat')
-      + matSortHTML('mat')
-      + '<div class="ms-list" id="matPickList">' + matListHTMLWith('mat', rows) + '</div>';
-    var acts = '<button type="button" class="btn sm" data-act="mat-custom-new">직접 입력</button>';
-    if (state.matPick.mode === 'slot'){
-      if (cur) acts += '<button type="button" class="btn sm" data-act="mat-todo">' + (cur.status === 'todo' ? '확정으로' : '미정으로') + '</button>';
-      acts += '<button type="button" class="btn sm ghost" data-act="mat-clear">선택 해제</button>';
-    } else if (state.matPick.mode === 'grout'){
-      acts += '<button type="button" class="btn sm ghost" data-act="mat-clear">선택 해제</button>';
-    } else if (state.matPick.mode === 'common'){
-      if (cur) acts += '<button type="button" class="btn sm ghost" data-act="mat-clear">공통 값 비우기</button>';
-    }
-    html += '<div class="ms-acts">' + acts + '</div>';
-    if (state.matCustomForm) html += materialCustomFormHTML();
-    body.innerHTML = html;
-    centerActiveChips(body);
+    body.innerHTML = mat4HTML('mat');
+    if (!state.matLoaded) loadMaterials().then(function(){ if (state.matPick) renderMatSheet(); });
   }
 
   /* ---- 제품 상세 ---- */
@@ -24532,16 +24853,32 @@
     if (!site) return '';
     var p = proposalOf(site);
     var list = spacesOf(p);
-    var html = '';
+    var rows = [], best = '', bestScore = 0;
     for (var i = 0; i < list.length; i++){
       var sp = list[i];
       var slots = slotsOf(p, sp);
       for (var j = 0; j < slots.length; j++){
         var v = propSlotOf(p, sp.key, slots[j][0]);
         var val = sp.key + '|' + slots[j][0];
-        html += '<option value="' + esc(val) + '"' + (state.matDetailSlot === val ? ' selected' : '') + '>'
-          + esc(sp.ko + ' · ' + slots[j][1]) + (v ? ' — ' + esc(v.brand || v.name || v.model || '') : '') + '</option>';
+        /* 같은 분류면 2점, 세부분류까지 맞으면 3점 — 가장 잘 맞는 칸을 먼저 골라 둔다. */
+        if (m && m.category){
+          var ff0 = finFiltersOf(sp, slots[j][0]);
+          var sc0 = 0;
+          (ff0 && ff0.f ? ff0.f : []).forEach(function(f0){
+            if (f0.cat !== m.category) return;
+            sc0 = Math.max(sc0, 2);
+            if (m.subType && ((Array.isArray(f0.subs) && f0.subs.indexOf(m.subType) >= 0)
+              || (f0.sub && (m.subType.indexOf(f0.sub) >= 0 || f0.sub.indexOf(m.subType) >= 0)))) sc0 = 3;
+          });
+          if (sc0 > bestScore){ bestScore = sc0; best = val; }
+        }
+        rows.push({ val: val, txt: sp.ko + ' · ' + slots[j][1] + (v ? ' — ' + (v.brand || v.name || v.model || '') : '') });
       }
+    }
+    var html = (rows.length && !best && !state.matDetailSlot) ? '<option value="" selected>— 적용할 항목 선택 —</option>' : '';
+    for (var k = 0; k < rows.length; k++){
+      var sel = state.matDetailSlot ? (state.matDetailSlot === rows[k].val) : (best === rows[k].val);
+      html += '<option value="' + esc(rows[k].val) + '"' + (sel ? ' selected' : '') + '>' + esc(rows[k].txt) + '</option>';
     }
     return html;
   }
@@ -24550,74 +24887,18 @@
     var d = state.matDetail;
     if (!body || !d) return;
     var m = matById(d.id);
-    if (!m){ body.innerHTML = '<div class="mempty">제품을 찾지 못했어요.</div>'; return; }
+    if (!m){ body.innerHTML = '<div class="m4-empty">제품을 찾지 못했어요.</div>'; return; }
     var titleEl = document.getElementById('matDetailTitle');
     var subEl = document.getElementById('matDetailSub');
     if (titleEl) titleEl.textContent = m.categoryLabel || '제품 상세';
     if (subEl) subEl.textContent = m.brand || '';
-    var src = matImageSrc(m.image);
-    var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
-    var fav = matIsFav(m.id);
-    var inCmp = matCompareHas(m.id);
-    var pick = state.matPick;
-    var canPick = !!(pick && (pick.mode === 'slot' || pick.mode === 'grout' || pick.mode === 'extra' || pick.mode === 'manual'));
-    var badge = '';
-    if (m.dupStatus === '중복후보') badge += '<span class="mdpill warn">중복 후보' + (m.dupGroup > 1 ? ' · ' + m.dupGroup + '종' : '') + '</span>';
-    if (m.imgStatus === '누락') badge += '<span class="mdpill warn">사진 없음</span>';
-    if (m.disabled) badge += '<span class="mdpill warn">비활성</span>';
-    if (m.reviewStatus === '확인완료') badge += '<span class="mdpill ok">검수 확인</span>';
-    else if (m.reviewStatus === '수정필요') badge += '<span class="mdpill warn">수정 필요</span>';
-    else if (m.reviewStatus === '검수대기') badge += '<span class="mdpill">검수대기</span>';
-    badge += '<span class="mdpill bronze">완성률 ' + Math.round((m.completeness || 0) * 100) + '%</span>';
-    var row = function(k, v, cls){
-      return '<dt>' + esc(k) + '</dt><dd' + (cls ? ' class="' + cls + '"' : '') + '>' + (v || '<span style="color:#B8BEC8">미기재</span>') + '</dd>';
-    };
-    var html = '<div class="mdhero">'
-      + (src ? '<img src="' + esc(src) + '" alt="" decoding="async">'
-        : '<div class="swatch"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>' + esc(m.categoryLabel || '사진 없음') + '</div>')
-      + '</div>'
-      + '<div class="mdhead">'
-      +   (m.brand ? '<span class="mbr">' + esc(m.brand) + '</span>' : '')
-      +   '<b>' + esc(m.name || m.model || '제품') + '</b>'
-      +   '<span class="msub">' + esc([m.subType, m.categoryLabel].filter(Boolean).join(' · ')) + '</span>'
-      + '</div>'
-      + '<div class="mdbadges">' + badge + '</div>'
-      + '<dl class="mdrows">'
-      +   row('제품 코드', esc(m.model))
-      +   row('시리즈', esc(m.series))
-      +   row('색상', esc([m.colorName, m.color].filter(Boolean).join(' ')))
-      +   row('규격', esc(m.spec))
-      +   row('분류', esc([m.categoryLabel, m.subType].filter(Boolean).join(' · ')))
-      +   row('적용 공간', Array.isArray(m.spaces) && m.spaces.length ? esc(m.spaces.join(' · ')) : '')
-      +   row('설명', esc(m.note))
-      +   (m.reviewNote ? row('검수 메모', esc(m.reviewNote)) : '')
-      +   (m.dupKey ? row('중복 후보 키', esc(m.dupKey)) : '')
-      + '</dl>'
-      + '<div class="mdacts">'
-      +   '<button type="button" class="btn sm' + (fav ? ' primary' : '') + '" data-act="mat-fav" data-id="' + esc(m.id) + '">' + (fav ? '즐겨찾기 해제' : '즐겨찾기') + '</button>'
-      +   '<button type="button" class="btn sm' + (inCmp ? ' primary' : '') + '" data-act="mat-compare-add" data-id="' + esc(m.id) + '">' + (inCmp ? '비교에서 빼기' : '비교 담기') + '</button>'
-      +   (m.source ? '<a class="btn sm ghost" href="' + esc(m.source) + '" target="_blank" rel="noopener noreferrer">공식 출처 열기</a>' : '')
-      + '</div>';
-    if (canPick){
-      var label = pick.mode === 'slot' ? (propSlotDef(pick.space, pick.item) || {}).label : '';
-      html += '<div class="mdacts"><button type="button" class="btn primary" data-act="mat-detail-apply" data-id="' + esc(m.id) + '">'
-        + (label ? '“' + esc(label) + '”에 이 자재 넣기' : '이 자재로 정하기') + '</button></div>';
-    } else if (currentSite() && state.canEdit){
-      var opts = matSlotOptionsHTML(m);
-      if (opts) html += '<div class="mdslot"><select id="matDetailSlot" aria-label="적용할 슬롯">' + opts + '</select>'
-        + '<button type="button" class="btn sm primary" style="flex:0 0 auto" data-act="mat-detail-slot" data-id="' + esc(m.id) + '">슬롯에 넣기</button></div>';
-    }
-    if (state.canEdit && !m.custom){
-      html += '<div class="mdacts"><button type="button" class="btn sm ghost" data-act="lib-override" data-id="' + esc(m.id) + '">검수·수정</button></div>';
-    } else if (state.canEdit && m.custom){
-      html += '<div class="mdacts"><button type="button" class="btn sm ghost" data-act="lib-edit" data-id="' + esc(m.id) + '">수정</button></div>';
-    }
-    body.innerHTML = html;
+    state.matSel = m.id;
+    body.innerHTML = matDetailHTML(m, d.kind, 'modal');
   }
 
   /* ---- 비교 ---- */
   function openMatCompare(){
-    if (!matCompareList().length){ toast('비교할 제품을 먼저 담아 주세요'); return; }
+    if (matCompareList().length < 2){ toast('비교는 2개부터 볼 수 있어요'); return; }
     renderMatCompare();
     var ov = document.getElementById('matCompareOverlay');
     if (ov) ov.hidden = false;
@@ -24675,35 +24956,9 @@
       view.innerHTML = '<div class="empty"><h2>관리자만 볼 수 있어요</h2></div>';
       return;
     }
-    var all = matAll();
-    var baseN = Array.isArray(state.matRawBase) ? state.matRawBase.length : 0;
-    var customN = Array.isArray(state.matCustom) ? state.matCustom.length : 0;
-    var rows = matRows('lib');
-    var formOpen = !!state.matCustomForm;
-    var site = currentSite();
-    var html = '<section class="fincard">'
-      + '<div class="fin-head"><b>자재 라이브러리</b>'
-      +   '<span class="ac-note">' + all.length.toLocaleString('ko-KR') + '종' + (customN ? ' · 직접 ' + customN : '') + '</span>'
-      +   '<button type="button" class="btn sm ' + (state.libAdmin ? 'ghost' : '') + '" data-act="lib-admin" style="margin-left:auto">' + (state.libAdmin ? '품질 닫기' : '품질·검수') + '</button>'
-      +   '<button type="button" class="btn sm ' + (formOpen ? 'ghost' : 'primary') + '" data-act="' + (formOpen ? 'mat-custom-cancel' : 'lib-new') + '">' + (formOpen ? '닫기' : '자재 추가') + '</button></div>';
-    if (formOpen && state.matCustomForm === 'lib' && !state.libEditBase) html += materialCustomFormHTML();
-    if (state.libEditBase){
-      var em = matById(state.libEditBase);
-      if (em) html += matOverrideFormHTML(em);
-      else state.libEditBase = null;
-    }
-    /* 품질·검수를 먼저, 그 아래 고객 자재 보드 — 보드는 펼치면 길어서 대시보드가 가려지지 않게. */
-    if (state.libAdmin) html += matQualityHTML(all);
-    if (site) html += matBoardSectionHTML(site);
-    html += matSearchHTML('lib')
-      + matTabsHTML('lib')
-      + '<div class="mbar">' + matCountHTML('lib', rows) + '</div>'
-      + matChipsHTML('lib')
-      + matSortHTML('lib')
-      + '<div id="libList">' + matListHTMLWith('lib', rows) + '</div>'
-      + '</section>';
-    paintView(view, html);
-    centerActiveChips(view);
+    /* v40 — 라이브러리는 3단 작업 공간으로 그린다(좌 분류 · 중 목록 · 우 상세). */
+    if (!state.matSel) state.matSel = '';
+    paintView(view, mat4HTML('lib'));
     if (!state.matLoaded) loadMaterials().then(function(){ if (state.tab === 'materials') render(); });
   }
 
@@ -24766,7 +25021,8 @@
     }
     var avg = total ? Math.round((sum / total) * 1000) / 10 : 0;
     var box = function(n, label, cls){ return '<div class="mqbox' + (cls ? ' ' + cls : '') + '"><b>' + n.toLocaleString('ko-KR') + '</b><span>' + esc(label) + '</span></div>'; };
-    var html = '<div class="msec-h"><b>데이터 품질</b><span>2.1 정비본 · 완성률 ' + avg + '% · 중복 후보 ' + Object.keys(groups).length + '그룹</span></div>'
+    var mineN = (state.matOverrides && typeof state.matOverrides === 'object') ? Object.keys(state.matOverrides).length : 0;
+    var html = '<div class="msec-h"><b>데이터 품질</b><span>2.1 정비본 · 완성률 ' + avg + '% · 중복 후보 ' + Object.keys(groups).length + '그룹 · 내가 고친 제품 ' + mineN + '</span></div>'
       + '<div class="mq">'
       +   box(total, '전체 제품')
       +   box(img, '이미지 누락', img ? 'warn' : 'good')
@@ -24781,16 +25037,23 @@
       +   box(off, '비활성')
       +   box((state.matOverrides && typeof state.matOverrides === 'object' ? Object.keys(state.matOverrides).length : 0), '내가 고친 제품')
       + '</div>';
+    /* v40 — 검수 5상태 + 누락 5종을 한 벌로. (중복 후보는 API 로 고칠 수 없어 읽기 전용) */
     var filters = [['', '전체'], ['todo', '검수대기 ' + todo], ['done', '확인완료 ' + done], ['fix', '수정필요 ' + fix],
-      ['img', '이미지 누락 ' + img], ['spec', '규격 누락 ' + spec], ['code', '코드 누락 ' + code],
-      ['series', '시리즈 누락 ' + series], ['src', '출처 누락 ' + src], ['dup', '중복 후보 ' + dup], ['off', '비활성 ' + off]];
-    html += '<div class="mqfilter">';
+      ['off', '비활성 ' + off], ['dup', '중복 후보 ' + dup]];
+    var gaps = [['img', '사진 없음 ' + img], ['spec', '규격 없음 ' + spec], ['code', '코드 없음 ' + code],
+      ['series', '시리즈 없음 ' + series], ['src', '출처 없음 ' + src]];
+    html += '<div class="mgroup-h"><b>검수 상태</b><span>5가지 · 중복 후보는 읽기 전용</span></div><div class="mqfilter">';
     for (i = 0; i < filters.length; i++){
       html += '<button type="button" class="' + (state.libFilter === filters[i][0] ? 'on' : '') + '" data-act="lib-filter" data-filter="' + filters[i][0] + '">' + esc(filters[i][1]) + '</button>';
     }
+    html += '</div><div class="mgroup-h"><b>누락 항목</b><span>5가지</span></div><div class="mqfilter">';
+    for (i = 0; i < gaps.length; i++){
+      html += '<button type="button" class="' + (state.libFilter === gaps[i][0] ? 'on' : '') + '" data-act="lib-filter" data-filter="' + gaps[i][0] + '">' + esc(gaps[i][1]) + '</button>';
+    }
     html += '</div>';
     if (state.libFilter){
-      html += '<p class="mat-note" style="margin-top:-4px">' + esc((function(){ for (var k = 0; k < filters.length; k++) if (filters[k][0] === state.libFilter) return filters[k][1]; return '전체'; })()) + '만 보고 있어요. “전체”를 누르면 전체 목록으로 돌아갑니다.</p>';
+      var allF = filters.concat(gaps);
+      html += '<p class="mat-note" style="margin-top:-4px">' + esc((function(){ for (var k = 0; k < allF.length; k++) if (allF[k][0] === state.libFilter) return allF[k][1]; return '전체'; })()) + '만 보고 있어요. “전체”를 누르면 전체 목록으로 돌아갑니다.</p>';
     }
     /* 브랜드별 관리 — 제품 수·사진/규격 누락을 보고 그 브랜드만 걸러 본다. */
     var bcount = {}, bmiss = {}, border = [];
@@ -24814,6 +25077,8 @@
 
   /* 관리자 — 기본 카탈로그 제품 수정/검수 (오버라이드) */
   function matOverrideFormHTML(m){
+    if (!m || !m.id) return '';
+    var raw = matRawOf(m.id);
     var cats = MAT_CATS.map(function(c){
       return '<option value="' + c[0] + '"' + ((m.category || '') === c[0] ? ' selected' : '') + '>' + esc(c[1]) + '</option>';
     }).join('');
@@ -24821,34 +25086,55 @@
     var stOpt = ['검수대기', '확인완료', '수정필요'].map(function(v){
       return '<option value="' + v + '"' + (st === v ? ' selected' : '') + '>' + v + '</option>';
     }).join('');
-    return '<div class="cform mat-form" style="border-color:var(--bronze)">'
-      + '<div class="ms-head" style="margin-bottom:8px"><b>' + esc(m.name || m.model) + '</b><span>' + esc(m.id) + (m.override ? ' · 수정됨' : ' · 원본') + '</span></div>'
+    /* 이 필드가 원본과 다를 때만 `원본: … · 되돌리기` 한 줄을 붙인다(허용 필드 안에서만). */
+    var orig = function(f, label){
+      if (!raw || !matFieldDiff(m, raw, f)) return '';
+      var v = matRawVal(raw, f);
+      if (f === 'disabled') v = v ? '비활성' : '사용 중';
+      return '<div class="ovr-orig"><span>원본 <b>' + esc(v || '(비어 있음)') + '</b></span>'
+        + '<button type="button" data-act="lib-ovr-field" data-id="' + esc(m.id) + '" data-field="' + f + '">이 항목 되돌리기</button></div>';
+    };
+    var nDiff = 0;
+    ['brand','series','name','model','category','sub_type','review_status','disabled','spec','color_hex','color_name','image_url','source_url','note','review_note'].forEach(function(f){
+      if (raw && matFieldDiff(m, raw, f)) nDiff++;
+    });
+    return '<div class="cform mat-form m4-ovrform">'
+      + '<div class="ms-head" style="margin-bottom:6px"><b>' + esc(m.name || m.model) + '</b><span>' + esc(m.id) + (m.override ? ' · 수정 ' + nDiff + '개 항목' : ' · 원본 그대로') + '</span></div>'
       + '<form data-form="mat-ovr" data-id="' + esc(m.id) + '" novalidate>'
-      +   '<div class="two">'
-      +     '<label class="field"><span>분류</span><select name="category">' + cats + '</select></label>'
-      +     '<label class="field"><span>검수상태</span><select name="review_status">' + stOpt + '</select></label>'
+      +   '<div class="ovr-grp"><h3>① 기본 정보</h3>'
+      +     '<div class="two">'
+      +       '<label class="field"><span>브랜드</span><input name="brand" maxlength="40" value="' + esc(m.brand) + '">' + orig('brand','브랜드') + '</label>'
+      +       '<label class="field"><span>시리즈</span><input name="series" maxlength="40" value="' + esc(m.series) + '">' + orig('series','시리즈') + '</label>'
+      +     '</div>'
+      +     '<label class="field"><span>제품명</span><input name="name" maxlength="60" value="' + esc(m.name) + '">' + orig('name','제품명') + '</label>'
+      +     '<label class="field"><span>제품 코드</span><input name="model" maxlength="40" value="' + esc(m.model) + '">' + orig('model','제품 코드') + '</label>'
       +   '</div>'
-      +   '<div class="two">'
-      +     '<label class="field"><span>브랜드</span><input name="brand" maxlength="40" value="' + esc(m.brand) + '"></label>'
-      +     '<label class="field"><span>시리즈</span><input name="series" maxlength="40" value="' + esc(m.series) + '"></label>'
+      +   '<div class="ovr-grp"><h3>② 분류 · 검증</h3>'
+      +     '<div class="two">'
+      +       '<label class="field"><span>분류</span><select name="category">' + cats + '</select>' + orig('category','분류') + '</label>'
+      +       '<label class="field"><span>세부분류</span><input name="sub_type" maxlength="40" value="' + esc(m.subType) + '">' + orig('sub_type','세부분류') + '</label>'
+      +     '</div>'
+      +     '<div class="two">'
+      +       '<label class="field"><span>검수상태</span><select name="review_status">' + stOpt + '</select>' + orig('review_status','검수상태') + '</label>'
+      +       '<label class="checkrow" style="display:flex;align-items:center;gap:8px;margin:22px 0 2px;font-size:12px;font-weight:750">'
+      +         '<input type="checkbox" name="disabled"' + (m.disabled ? ' checked' : '') + ' style="width:18px;height:18px"> 비활성(고르기 목록에서 숨김)'
+      +       '</label>'
+      +     '</div>'
+      +     orig('disabled','비활성')
       +   '</div>'
-      +   '<label class="field"><span>제품명</span><input name="name" maxlength="60" value="' + esc(m.name) + '"></label>'
-      +   '<div class="two">'
-      +     '<label class="field"><span>제품 코드</span><input name="model" maxlength="40" value="' + esc(m.model) + '"></label>'
-      +     '<label class="field"><span>세부분류</span><input name="sub_type" maxlength="40" value="' + esc(m.subType) + '"></label>'
+      +   '<div class="ovr-grp"><h3>③ 규격 · 색상</h3>'
+      +     '<label class="field"><span>규격</span><input name="spec" maxlength="80" value="' + esc(m.spec) + '">' + orig('spec','규격') + '</label>'
+      +     '<div class="two">'
+      +       '<label class="field"><span>색상 코드</span><input name="color_hex" maxlength="16" value="' + esc(m.color) + '" placeholder="#RRGGBB">' + orig('color_hex','색상 코드') + '</label>'
+      +       '<label class="field"><span>색상명</span><input name="color_name" maxlength="16" value="' + esc(m.colorName) + '">' + orig('color_name','색상명') + '</label>'
+      +     '</div>'
       +   '</div>'
-      +   '<label class="field"><span>규격</span><input name="spec" maxlength="80" value="' + esc(m.spec) + '"></label>'
-      +   '<div class="two">'
-      +     '<label class="field"><span>색상 코드</span><input name="color_hex" maxlength="16" value="' + esc(m.color) + '" placeholder="#RRGGBB"></label>'
-      +     '<label class="field"><span>색상명</span><input name="color_name" maxlength="16" value="' + esc(m.colorName) + '"></label>'
+      +   '<div class="ovr-grp"><h3>④ 사진 · 출처 · 메모</h3>'
+      +     '<label class="field"><span>이미지 URL</span><input name="image_url" maxlength="320" value="' + esc(m.image) + '" placeholder="https://…">' + orig('image_url','이미지 URL') + '</label>'
+      +     '<label class="field"><span>공식 출처 URL</span><input name="source_url" maxlength="300" value="' + esc(m.source) + '" placeholder="https://…">' + orig('source_url','공식 출처') + '</label>'
+      +     '<label class="field"><span>설명 · 비고</span><input name="note" maxlength="160" value="' + esc(m.note) + '">' + orig('note','설명') + '</label>'
+      +     '<label class="field"><span>검수 메모</span><input name="review_note" maxlength="200" value="' + esc(m.reviewNote) + '">' + orig('review_note','검수 메모') + '</label>'
       +   '</div>'
-      +   '<label class="field"><span>이미지 URL</span><input name="image_url" maxlength="320" value="' + esc(m.custom ? m.image : m.image) + '" placeholder="https://…"></label>'
-      +   '<label class="field"><span>공식 출처 URL</span><input name="source_url" maxlength="300" value="' + esc(m.source) + '" placeholder="https://…"></label>'
-      +   '<label class="field"><span>설명 · 비고</span><input name="note" maxlength="160" value="' + esc(m.note) + '"></label>'
-      +   '<label class="field"><span>검수 메모</span><input name="review_note" maxlength="200" value="' + esc(m.reviewNote) + '"></label>'
-      +   '<label class="checkrow" style="display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:12px;font-weight:750">'
-      +     '<input type="checkbox" name="disabled"' + (m.disabled ? ' checked' : '') + ' style="width:18px;height:18px"> 이 제품 비활성(고르기 목록에서 숨김)'
-      +   '</label>'
       +   '<p class="err" hidden></p>'
       +   '<div class="cform-actions">'
       +     '<button type="submit" class="btn primary sm">저장</button>'
@@ -24894,36 +25180,14 @@
     }
     await matSaveOverride(id, out, '제품 정보를 저장했어요');
   }
-  function matCardsRedraw(kind){
-    if (kind === 'lib'){
-      var lb = document.getElementById('libList');
-      if (lb) lb.innerHTML = matListHTMLWith('lib', matRows('lib'));
-    } else {
-      var mb = document.getElementById('matPickList');
-      if (mb) mb.innerHTML = matListHTMLWith('mat', matRows('mat'));
-    }
-  }
   /* 즐겨찾기·비교처럼 목록만 바뀌는 변경 뒤에 화면을 맞춘다(스크롤·누른 자리를 잃지 않는다). */
   function matAfterChange(){
-    var n = matCompareList().length;
-    if (state.matPick){
-      var tabsEl = document.querySelector('#matSheetBody .mtabs');
-      if (tabsEl) tabsEl.outerHTML = matTabsHTML('mat');
-      var cnt = document.querySelector('#matSheetBody .mcount');
-      if (cnt) cnt.outerHTML = matCountHTML('mat', matRows('mat'));
-      matCardsRedraw('mat');
-      var cbtn = document.querySelector('#matSheetBody .mcmpbtn');
-      if (cbtn){ cbtn.textContent = '비교 ' + (n || ''); cbtn.disabled = !n; }
-    } else if (state.tab === 'materials' && !PARTNER_MODE && !CLIENT_MODE){
-      var ltabs = document.querySelector('#view .fincard > .mtabs');
-      if (ltabs) ltabs.outerHTML = matTabsHTML('lib');
-      var lcnt = document.querySelector('#view .fincard > .mbar .mcount');
-      if (lcnt) lcnt.outerHTML = matCountHTML('lib', matRows('lib'));
-      matCardsRedraw('lib');
-      var lbtn = document.querySelector('#view .fincard .mcmpbtn');
-      if (lbtn){ lbtn.textContent = '비교 ' + (n || ''); lbtn.disabled = !n; }
-    }
     if (state.matDetail) renderMatDetail();
+    if (state.matPick){
+      mat4Paint('mat');
+    } else if (state.tab === 'materials' && !PARTNER_MODE && !CLIENT_MODE){
+      mat4Paint('lib');
+    }
     var cmp = document.getElementById('matCompareOverlay');
     if (cmp && !cmp.hidden) renderMatCompare();
   }
@@ -24947,7 +25211,8 @@
     }
   }
 
-  async function matSaveOverride(id, patch, okMsg){
+  async function matSaveOverride(id, patch, okMsg, opts){
+    opts = opts || {};
     if (state.matBusy) return;
     state.matBusy = true;
     var errEl = document.querySelector('form[data-form="mat-ovr"] .err');
@@ -24955,12 +25220,13 @@
       var body = await apiPost({ action: 'override', id: id, patch: patch }, '/api/materials');
       if (body && body.overrides && typeof body.overrides === 'object'){
         state.matOverrides = body.overrides;
-        matApplyOverrides();
+        matApplyOneOverride(id);
       }
-      state.libEditBase = null;
+      if (!opts.keepForm) state.libEditBase = null;
       toast(okMsg || '저장했어요');
-      if (state.tab === 'materials') render();
-      if (state.matDetail && state.matDetail.id === id) renderMatDetail();
+      if (state.tab === 'materials') mat4Paint('lib');
+      else render();
+      if (state.matDetail) renderMatDetail();
     } catch(err){
       if (errEl){ errEl.textContent = err.message || '저장하지 못했어요'; errEl.hidden = false; }
       else toast(err.message || '저장하지 못했어요');
@@ -24975,16 +25241,697 @@
       var body = await apiPost({ action: 'override-clear', id: id }, '/api/materials');
       if (body && body.overrides && typeof body.overrides === 'object'){
         state.matOverrides = body.overrides;
-        matApplyOverrides();
+        matApplyOneOverride(id);
       }
       state.libEditBase = null;
       toast('원본으로 되돌렸어요');
-      render();
+      if (state.tab === 'materials') mat4Paint('lib'); else render();
       if (state.matDetail) renderMatDetail();
     } catch(err){ toast(err.message || '되돌리지 못했어요'); }
     state.matBusy = false;
   }
 
+
+  /* ============================================================================
+     v40 — 자재 라이브러리 워크스페이스 (MATERIAL EXPERIENCE 4.0 · 3~6단계)
+     · 같은 엔진으로 두 화면을 그린다: 라이브러리(페이지) · 자재 고르기(창).
+     · 카드/트리/상세/필터는 모두 이 블록의 함수가 만든다. 데이터는 읽기만 한다.
+     ============================================================================ */
+  var M4_PATTERN_CATS = { wallpaper: 1, flooring: 1, film: 1, furniture_film: 1, tile: 1, grout: 1 };
+
+  /* 브랜드가 제품명 앞에 그대로 또 들어간 이름(5,435건)은 화면에서만 한 번만 쓴다. */
+  function matNameParts(m){
+    var brand = String((m && m.brand) || '').trim();
+    var name = String((m && (m.name || m.model)) || '').trim();
+    if (brand && name){
+      var head = name.slice(0, brand.length);
+      if (head.toLowerCase() === brand.toLowerCase()){
+        var rest = name.slice(brand.length).replace(/^[\s\-–—:|·,\/]+/, '').trim();
+        if (rest) name = rest;
+      }
+    }
+    if (!name) name = String((m && (m.model || m.categoryLabel)) || '제품');
+    return { brand: brand, name: name };
+  }
+  function matRatioClass(m){ return M4_PATTERN_CATS[(m && m.category) || ''] ? 'r-sq' : 'r43'; }
+  function mat4ImgSrc(m){
+    var src = matImageSrc(m && m.image);
+    if (!src || !state.matImgNonce) return src;
+    return src + (src.indexOf('?') >= 0 ? '&' : '?') + '_r=' + state.matImgNonce;
+  }
+  function mat4ReviewChip(m){
+    var st = (m && m.reviewStatus) || '검수대기';
+    if (st === '확인완료') return '<span class="m4-chip ok">검수 완료</span>';
+    if (st === '수정필요') return '<span class="m4-chip fix">수정 필요</span>';
+    return '<span class="m4-chip todo">검수 전</span>';
+  }
+  /* 카드에는 상태 1개만 — 중복·비활성처럼 바로 판단이 필요한 것부터. */
+  function mat4CardChip(m){
+    if (m.disabled) return '<span class="m4-chip off">비활성</span>';
+    if (m.dupStatus === '중복후보') return '<span class="m4-chip dup">중복 후보</span>';
+    if (m.reviewStatus === '수정필요') return '<span class="m4-chip fix">수정 필요</span>';
+    if (m.reviewStatus === '확인완료') return '<span class="m4-chip ok">검수 완료</span>';
+    if (m.override) return '<span class="m4-chip own">수정됨</span>';
+    return '<span class="m4-chip todo">검수 전</span>';
+  }
+  function mat4CountText(kind, rows){
+    var s = matKindState(kind);
+    var label = s.home === 'recent' ? '최근 본' : (s.home === 'fav' ? '즐겨찾기' : (s.home === 'pop' ? '인기·추천' : ''));
+    if (!label) label = (s.cat && s.cat !== 'all') ? (s.sub || mat4CatName(s.cat)) : '전체 자재';
+    return '<b>' + rows.length.toLocaleString('ko-KR') + '</b>종 · ' + esc(label);
+  }
+  function mat4CatName(key){
+    if (!key || key === 'all') return '전체 분류';
+    return matCatLabel(key);
+  }
+
+  /* ---- 좌측 분류 트리 (264px) ---- */
+  /* 트리 숫자는 검색·브랜드 조건 안에서 센다. 분류·세부 조건은 무시해 11개가 한눈에 보이게. */
+  function mat4Base(kind, opt){
+    opt = opt || {};
+    var s = matKindState(kind);
+    var linkMode = (!s.lib && state.matPick && state.matPick.mode === 'slot'
+      && state.matScope === 'link' && state.matLink && state.matLink.length);
+    var favSet = null, recentSet = null;
+    if (s.home === 'fav'){ favSet = {}; var fl = matFav(); for (var fi = 0; fi < fl.length; fi++) favSet[fl[fi]] = 1; }
+    if (s.home === 'recent'){ recentSet = {}; var rl = matRecent(); for (var rj = 0; rj < rl.length; rj++) recentSet[rl[rj]] = 1; }
+    var all = matAll();
+    var out = [];
+    var qt = s.q ? matQueryTokens(s.q) : null;
+    for (var i = 0; i < all.length; i++){
+      var m = all[i];
+      if (m.disabled) continue;
+      if (favSet && !favSet[m.id]) continue;
+      if (recentSet && !recentSet[m.id]) continue;
+      if (linkMode){
+        var hit = false;
+        for (var j = 0; j < state.matLink.length; j++){ if (matLinkMatch(m, state.matLink[j])){ hit = true; break; } }
+        if (!hit) continue;
+      }
+      if (s.home === 'pop' && !(m.pop > 0 || m.reviews >= 10)) continue;
+      if (!opt.noBrand && s.brand && m.brand !== s.brand) continue;
+      if (qt){
+        var okq = true;
+        for (var qi = 0; qi < qt.length; qi++){
+          if ((m._hay || '').indexOf(qt[qi].t) >= 0) continue;
+          if (qt[qi].z && (m._hayz || '').indexOf(qt[qi].z) >= 0) continue;
+          okq = false; break;
+        }
+        if (!okq) continue;
+      }
+      out.push(m);
+    }
+    return out;
+  }
+  function mat4Tree(kind){
+    var s = matKindState(kind);
+    var linkMode = (!s.lib && state.matPick && state.matPick.mode === 'slot'
+      && state.matLink && state.matLink.length);
+    var pool = mat4Base(kind);
+    var catN = {}, subN = {}, brandN = {}, brandOrder = [];
+    for (var i = 0; i < pool.length; i++){
+      var m = pool[i];
+      catN[m.category] = (catN[m.category] || 0) + 1;
+      var sk = m.category + '\u0001' + m.subType;
+      subN[sk] = (subN[sk] || 0) + 1;
+    }
+    /* 브랜드 목록은 브랜드 조건을 빼고 세어야 고른 브랜드에서 다른 브랜드로 옮겨 갈 수 있다.
+       브랜드를 고르지 않았으면 같은 결과라 다시 세지 않는다. */
+    var bpool = s.brand ? mat4Base(kind, { noBrand: true }) : pool;
+    for (var bi0 = 0; bi0 < bpool.length; bi0++){
+      var bm0 = bpool[bi0];
+      var b0 = bm0.brand || '(브랜드 없음)';
+      if (!has(brandN, b0)){ brandN[b0] = 0; brandOrder.push(b0); }
+      brandN[b0]++;
+    }
+    brandOrder.sort(function(a, b){ return brandN[b] - brandN[a] || a.localeCompare(b, 'ko'); });
+    var html = '';
+    if (linkMode){
+      html += '<div class="m4-nav-h">범위</div><div class="m4-scope">'
+        + '<button type="button" class="' + ((state.matScope || 'link') === 'link' ? 'on' : '') + '" data-act="mat-scope" data-scope="link">관련 분류</button>'
+        + '<button type="button" class="' + (state.matScope === 'all' ? 'on' : '') + '" data-act="mat-scope" data-scope="all">전체 자재</button>'
+        + '</div>';
+    }
+    html += '<div class="m4-nav-h">대분류 <span class="cnt">' + pool.length.toLocaleString('ko-KR') + '종</span></div>';
+    /* 전체 */
+    var allOn = (s.cat === 'all' || !s.cat);
+    html += '<div class="m4-crow' + (allOn ? ' on' : '') + '">'
+      + '<span class="m4-fold" aria-hidden="true"></span>'
+      + '<button type="button" class="m4-cat" data-act="' + (s.lib ? 'lib-cat' : 'mat-cat') + '" data-cat="all">전체 자재<span class="n">' + pool.length.toLocaleString('ko-KR') + '</span></button>'
+      + '</div>';
+    for (var c = 0; c < MAT_CATS.length; c++){
+      var key = MAT_CATS[c][0];
+      var on = (s.cat === key);
+      var open = (state.m4open === key) || on;
+      var order = SUB_TYPE_ORDER[key] || [];
+      html += '<div class="m4-crow' + (on ? ' on' : '') + (open ? ' open' : '') + '">'
+        + '<button type="button" class="m4-fold" data-act="m4-fold" data-cat="' + key + '" aria-label="' + esc(MAT_CATS[c][1]) + ' 펼치기" aria-expanded="' + (open ? 'true' : 'false') + '">'
+        +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 7 6.5-7 6.5"/></svg>'
+        + '</button>'
+        + '<button type="button" class="m4-cat" data-act="' + (s.lib ? 'lib-cat' : 'mat-cat') + '" data-cat="' + key + '">' + esc(MAT_CATS[c][1])
+        +   '<span class="n">' + (catN[key] || 0) + '</span></button>'
+        + '</div>';
+      if (open && order.length){
+        var subHtml = '';
+        for (var v = 0; v < order.length; v++){
+          var sub = order[v];
+          var sn = subN[key + '\u0001' + sub] || 0;
+          if (!sn) continue;
+          var sOn = (s.sub === sub) || (!!s.sub && (sub.indexOf(s.sub) >= 0 || s.sub.indexOf(sub) >= 0));
+          subHtml += '<button type="button" class="m4-sub' + (sOn ? ' on' : '') + '" data-act="' + (s.lib ? 'lib-sub' : 'mat-sub') + '" data-sub="' + esc(sub) + '">'
+            + esc(sub) + '<span class="n">' + sn + '</span></button>';
+        }
+        if (!s.lib && state.matPick && state.matPick.mode === 'slot'){
+          var gDef = SLOT_FILTER[state.matPick.item] || {};
+          if (gDef.subs && gDef.subs.length && !s.sub){
+            subHtml += '<button type="button" class="m4-sub on" data-act="mat-subgroup">' + esc(gDef.subLabel || '기본') + '만</button>';
+          }
+        }
+        if (subHtml) html += subHtml;
+      }
+    }
+    html += '<div class="m4-nav-h">브랜드<span class="cnt">' + brandOrder.length + '개</span>'
+      + (brandOrder.length > 12 ? '<button type="button" class="m4-all" data-act="m4-brand-all">' + (state.m4brandAll ? '접기' : '전체') + '</button>' : '')
+      + '</div>';
+    html += '<button type="button" class="m4-sub' + (!s.brand ? ' on' : '') + '" data-act="' + (s.lib ? 'lib-brand' : 'mat-brand') + '" data-brand="">전체 브랜드<span class="n">' + pool.length + '</span></button>';
+    var bLimit = state.m4brandAll ? brandOrder.length : 12;
+    if (s.brand && brandOrder.indexOf(s.brand) >= bLimit){
+      html += '<button type="button" class="m4-sub on" data-act="' + (s.lib ? 'lib-brand' : 'mat-brand') + '" data-brand="' + esc(s.brand) + '">'
+        + esc(s.brand) + '<span class="n">' + (brandN[s.brand] || 0) + '</span></button>';
+    }
+    for (var b2 = 0; b2 < brandOrder.length && b2 < bLimit; b2++){
+      var bn = brandOrder[b2];
+      var bOn = (s.brand === bn);
+      html += '<button type="button" class="m4-sub' + (bOn ? ' on' : '') + '" data-act="' + (s.lib ? 'lib-brand' : 'mat-brand') + '" data-brand="' + esc(bn) + '" title="' + esc(bn) + '">'
+        + esc(bn) + '<span class="n">' + brandN[bn] + '</span></button>';
+    }
+    if (!pool.length) html += '<p class="m4-nav-empty">조건에 맞는 자재가 없어요.</p>';
+    return html;
+  }
+
+  /* ---- 카드 ---- */
+  function mat4Card(m, kind, sel){
+    if (!m) return '';
+    var p = matNameParts(m);
+    var src = mat4ImgSrc(m);
+    var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
+    var ratio = matRatioClass(m);
+    var title = [p.brand, p.name].filter(Boolean).join(' ');
+    var badge = '';
+    if (m.disabled) badge = '<span class="m4-badge">비활성</span>';
+    else if (m.dupStatus === '중복후보') badge = '<span class="m4-badge warn">중복 후보</span>';
+    var inPicker = kind === 'mat';
+    return '<article class="m4-card' + (ratio === 'r43' ? ' r43' : '') + (sel ? ' on' : '') + '"'
+      + ' data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="' + kind + '" role="button" tabindex="0"'
+      + ' aria-label="' + esc(title || m.model || '제품') + '">'
+      + '<div class="ph' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
+      +   '<span class="fb"><i>' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + (src ? '' : '사진 없음') + '</span></span>'
+      +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : '')
+      +   badge
+      +   matStarHTML(m)
+      +   '<button type="button" class="retry" data-act="mat-img-retry" data-id="' + esc(m.id) + '" data-kind="' + kind + '">다시 불러오기</button>'
+      + '</div>'
+      + '<div class="mmeta">'
+      +   '<div class="m4-text">'
+      +     (p.brand ? '<span class="m4-brand">' + esc(p.brand) + '</span>' : '')
+      +     '<b class="m4-name" title="' + esc(title) + '">' + esc(p.name) + '</b>'
+      +     (m.model && m.model.toLowerCase() !== p.name.toLowerCase() ? '<span class="m4-model" title="' + esc(m.model) + '">' + esc(m.model) + '</span>' : '')
+      +     (m.spec ? '<span class="m4-spec" title="' + esc(m.spec) + '">' + esc(m.spec) + '</span>'
+                : (m.subType ? '<span class="m4-spec">' + esc(m.subType) + '</span>' : ''))
+      +   '</div>'
+      +   '<div class="m4-cchips">' + mat4CardChip(m) + '</div>'
+      + '</div>'
+      + '<div class="m4-quick">'
+      +   (inPicker ? '<button type="button" class="primary" data-act="mat-pick" data-id="' + esc(m.id) + '">넣기</button>' : '')
+      +   '<button type="button" class="icon' + (matCompareHas(m.id) ? ' inc' : '') + '" data-act="mat-compare-add" data-id="' + esc(m.id) + '" aria-label="비교 담기" title="비교 담기">'
+      +     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>'
+      +   '</button>'
+      + '</div>'
+      + '</article>';
+  }
+  /* 상세 안 사진도 같은 3상태(있음/미등록/실패)를 쓴다. */
+  function mat4HeroHTML(m, kind, cls){
+    var src = mat4ImgSrc(m);
+    var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
+    return '<div class="' + (cls || 'd-ph') + (matRatioClass(m) === 'r43' ? ' r43' : '') + (src ? '' : ' noimg') + '"'
+      + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
+      + '<span class="fb"><i style="font-style:normal;font-size:18px;color:#C3C9D1">' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + (src ? '' : '사진 없음') + '</span></span>'
+      + (src ? '<img src="' + esc(src) + '" alt="" decoding="async">' : '')
+      + '<button type="button" class="retry" data-act="mat-img-retry" data-id="' + esc(m.id) + '" data-kind="' + kind + '">다시 불러오기</button>'
+      + '</div>';
+  }
+
+  /* ---- 제품 상세 (우측 패널 · 모바일 전체 패널 공용) ---- */
+  function matDetailHTML(m, kind, mode){
+    if (!m) return '';
+    var p = matNameParts(m);
+    var pick = state.matPick;
+    var canPick = !!(pick && (kind === 'mat') && (pick.mode === 'slot' || pick.mode === 'grout' || pick.mode === 'extra' || pick.mode === 'manual'));
+    var fav = matIsFav(m.id);
+    var inCmp = matCompareHas(m.id);
+    var chips = '';
+    chips += mat4ReviewChip(m);
+    if (m.override) chips += '<span class="m4-chip own">수정됨</span>';
+    chips += m.imgStatus === '누락' ? '<span class="m4-chip info">사진 없음</span>' : '<span class="m4-chip off">사진 있음</span>';
+    if (m.specStatus === '누락') chips += '<span class="m4-chip info">규격 미기재</span>';
+    if (m.sourceStatus === '누락') chips += '<span class="m4-chip info">출처 없음</span>';
+    if (m.dupStatus === '중복후보') chips += '<span class="m4-chip dup">중복 후보' + (m.dupGroup > 1 ? ' · ' + m.dupGroup + '종' : '') + '</span>';
+    if (m.disabled) chips += '<span class="m4-chip off">비활성</span>';
+    var rows = '';
+    var addRow = function(k, v){
+      rows += '<dt>' + esc(k) + '</dt><dd' + (v ? '' : ' class="muted"') + '>' + (v ? esc(v) : '미기재') + '</dd>';
+    };
+    addRow('시리즈', m.series);
+    addRow('색상', [m.colorName, m.color].filter(Boolean).join(' '));
+    addRow('분류', [m.categoryLabel, m.subType].filter(Boolean).join(' · '));
+    addRow('검수', m.reviewStatus || '검수대기');
+    if (m.reviewNote) addRow('검수 메모', m.reviewNote);
+    var spaces = Array.isArray(m.spaces) ? m.spaces : [];
+    var html = '<div class="m4-detail">'
+      + mat4HeroHTML(m, kind, 'd-ph')
+      + (p.brand ? '<div class="d-brand">' + esc(p.brand) + '</div>' : '')
+      + '<h2 class="d-name">' + esc(p.name) + '</h2>'
+      + '<div class="d-line">'
+      +   (m.model ? '<span class="d-code">' + esc(m.model) + '</span>' : '')
+      +   (m.spec ? '<span class="d-spec">' + esc(m.spec) + '</span>' : '')
+      + '</div>'
+      + '<div class="d-chips">' + chips + '</div>'
+      + (spaces.length ? '<div class="d-sec"><h3>적용 공간</h3><div class="d-spaces">' + spaces.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</div></div>' : '')
+      + (m.note ? '<div class="d-sec"><h3>설명</h3><p class="d-desc">' + esc(m.note) + '</p></div>' : '')
+      + (rows ? '<dl class="d-rows">' + rows + '</dl>' : '')
+      + '<div class="d-acts">'
+      +   '<button type="button" class="btn sm' + (fav ? ' primary' : '') + '" data-act="mat-fav" data-id="' + esc(m.id) + '">' + (fav ? '★ 즐겨찾기' : '☆ 즐겨찾기') + '</button>'
+      +   '<button type="button" class="btn sm' + (inCmp ? ' primary' : '') + '" data-act="mat-compare-add" data-id="' + esc(m.id) + '">' + (inCmp ? '비교에서 빼기' : '비교 담기') + '</button>'
+      +   (m.source ? '<a class="btn sm ghost" href="' + esc(m.source) + '" target="_blank" rel="noopener noreferrer">공식 출처</a>' : '')
+      + '</div>';
+    if (canPick){
+      var label = pick.mode === 'slot' ? ((propSlotDef(pick.space, pick.item) || {}).label || '') : '';
+      html += '<div class="d-apply"><button type="button" class="btn primary" data-act="mat-detail-apply" data-id="' + esc(m.id) + '">'
+        + (label ? '“' + esc(label) + '”에 넣기' : '이 자재로 정하기') + '</button></div>'
+        + '<div class="d-foot"><button type="button" class="btn sm ghost" data-act="mat-custom-new">목록에 없는 자재 직접 입력</button></div>'
+        + mat4PickActionsHTML();
+    } else if (kind === 'lib' && currentSite() && state.canEdit){
+      var opts = matSlotOptionsHTML(m);
+      if (opts) html += '<div class="d-slot"><select id="matDetailSlot" aria-label="적용할 항목">' + opts + '</select>'
+        + '<button type="button" class="btn sm primary" data-act="mat-detail-slot" data-id="' + esc(m.id) + '">넣기</button></div>';
+    }
+    if (state.canEdit){
+      html += '<div class="d-foot">'
+        + (m.custom
+            ? '<button type="button" class="btn sm ghost" data-act="lib-edit" data-id="' + esc(m.id) + '">수정</button>'
+            : '<button type="button" class="btn sm ghost" data-act="lib-override" data-id="' + esc(m.id) + '">검수·수정</button>')
+        + '</div>';
+    }
+    return html + '</div>';
+  }
+
+  /* 자재 고르기에서는 지금 고른 값(미정/해제)도 패널에서 바로 다룬다. */
+  function mat4PickActionsHTML(){
+    var pick = state.matPick;
+    if (!pick) return '';
+    var cur = pickSlotMaterial();
+    var acts = '';
+    if (pick.mode === 'slot' && cur){
+      acts += '<button type="button" class="btn sm" data-act="mat-todo">' + (cur.status === 'todo' ? '확정으로' : '미정으로') + '</button>'
+        + '<button type="button" class="btn sm ghost" data-act="mat-clear">선택 해제</button>';
+    } else if (pick.mode === 'grout' && cur){
+      acts += '<button type="button" class="btn sm ghost" data-act="mat-clear">선택 해제</button>';
+    } else if (pick.mode === 'common' && cur){
+      acts += '<button type="button" class="btn sm ghost" data-act="mat-clear">공통 값 비우기</button>';
+    }
+    return acts ? '<div class="d-foot">' + acts + '</div>' : '';
+  }
+
+  function mat4PanelHTML(kind){
+    var head = '<div class="m4-ph"><b>제품 상세</b><button type="button" data-act="m4-sel-close" aria-label="상세 닫기">×</button></div>';
+    var m = state.matSel ? matById(state.matSel) : null;
+    if (!m){
+      var hint = '<div class="m4-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 5-4.6 4 3.4 3-2.4 3 2.6"/></svg>'
+        + '<b>제품을 눌러 보세요</b>사진·전체 사양·적용 공간·공식 출처를 이 자리에서 바로 봅니다.<br>목록은 그대로 남아 있어요.</div>';
+      if (kind === 'mat'){
+        var cur = pickSlotMaterial();
+        var manualBtn = '<div class="d-foot"><button type="button" class="btn sm ghost" data-act="mat-custom-new">목록에 없는 자재 직접 입력</button></div>';
+        if (cur){
+          hint = '<div class="m4-hint"><b>지금 정해 둔 자재</b>'
+            + '<div style="display:flex;gap:9px;align-items:center;text-align:left;margin-top:8px">'
+            + matSwatchHTML(cur, 'fr-sw')
+            + '<div style="min-width:0"><div style="font-size:13px;font-weight:850;color:#111827">' + esc(matTitle(cur) || cur.model || '') + '</div>'
+            + '<div style="font-size:11px;font-weight:650;color:#6E7681">' + esc([cur.model, cur.spec].filter(Boolean).join(' · ') || '') + '</div></div></div>'
+            + mat4PickActionsHTML() + '</div>' + manualBtn;
+        } else {
+          hint += manualBtn;
+        }
+      }
+      return head + hint;
+    }
+    return head + matDetailHTML(m, kind, 'panel');
+  }
+
+  /* ---- 조각들 ---- */
+  function mat4TabsHTML(kind){
+    var s = matKindState(kind);
+    var defs = [['all', '전체'], ['recent', '최근 본', matRecent().length], ['fav', '즐겨찾기', matFav().length], ['pop', '인기']];
+    var html = '<div class="mtabs" data-kind="' + kind + '">';
+    for (var i = 0; i < defs.length; i++){
+      var d = defs[i];
+      html += '<button type="button" class="' + (s.home === d[0] ? 'on' : '') + '" data-act="mat-home" data-kind="' + kind + '" data-home="' + d[0] + '">'
+        + esc(d[1]) + (d[2] ? '<em>' + d[2] + '</em>' : '') + '</button>';
+    }
+    return html + '</div>';
+  }
+  function mat4SortHTML(kind){
+    var s = matKindState(kind);
+    var mode = (kind === 'lib' ? state.libView : state.matView) || 'grid';
+    return '<span class="m4-seg">'
+      + '<button type="button" class="' + (s.sort === 'pop' ? 'on' : '') + '" data-act="mat-sort" data-kind="' + kind + '" data-sort="pop">인기순</button>'
+      + '<button type="button" class="' + (s.sort === 'name' ? 'on' : '') + '" data-act="mat-sort" data-kind="' + kind + '" data-sort="name">이름순</button>'
+      + '<button type="button" class="' + (s.sort === 'comp' ? 'on' : '') + '" data-act="mat-sort" data-kind="' + kind + '" data-sort="comp">완성률</button>'
+      + '</span>'
+      + '<button type="button" class="m4-iconbtn' + (mode === 'grid' ? ' on' : '') + '" data-act="mat-view" data-kind="' + kind + '" data-view="grid" aria-label="그리드로 보기">'
+      +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>'
+      + '</button>'
+      + '<button type="button" class="m4-iconbtn' + (mode === 'list' ? ' on' : '') + '" data-act="mat-view" data-kind="' + kind + '" data-view="list" aria-label="리스트로 보기">'
+      +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'
+      + '</button>';
+  }
+  function mat4FStrip(kind){
+    var s = matKindState(kind);
+    var defs = [['all', '전체'], ['recent', '최근'], ['fav', '즐겨찾기'], ['pop', '인기']];
+    var html = '<div class="m4-fstrip">';
+    html += '<button type="button" class="m4-fbtn' + (s.cat !== 'all' || s.sub ? ' on' : '') + '" data-act="mat-filter-open" data-kind="' + kind + '">'
+      + esc(s.sub || mat4CatName(s.cat))
+      + '<svg class="car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>';
+    for (var i = 0; i < defs.length; i++){
+      html += '<button type="button" class="m4-fbtn' + (s.home === defs[i][0] ? ' on' : '') + '" data-act="mat-home" data-kind="' + kind + '" data-home="' + defs[i][0] + '">' + defs[i][1]
+        + (defs[i][0] === 'fav' && matFav().length ? '<em>' + matFav().length + '</em>' : '') + '</button>';
+    }
+    return html + '</div>';
+  }
+  function mat4CmpHTML(kind){
+    var n = matCompareList().length;
+    return '<button type="button" class="m4-cmp" data-act="mat-compare-open"' + (n >= 2 ? '' : ' disabled') + '>비교 ' + (n || '') + '</button>';
+  }
+  function mat4TopHTML(kind){
+    var s = matKindState(kind);
+    var lib = kind === 'lib';
+    var cur = lib ? null : pickSlotMaterial();
+    var title = lib ? '자재 라이브러리' : pickTitle();
+    var sub;
+    if (lib){
+      var n = matAll().length;
+      sub = (n ? n.toLocaleString('ko-KR') + '종' : '불러오는 중…')
+        + ' · ' + (s.cat && s.cat !== 'all' ? mat4CatName(s.cat) + (s.sub ? ' › ' + s.sub : '') : '전체 분류')
+        + (s.brand ? ' · ' + s.brand : '');
+    } else {
+      sub = cur ? '현재 · ' + (matTitle(cur) || cur.model || '') : '아직 정하지 않았어요';
+      if (state.matPick && state.matPick.mode === 'slot' && state.matScope !== 'all'){
+        var spN = propSpaceOf(state.matPick.space);
+        var ffN = spN ? finFiltersOf(spN, state.matPick.item) : null;
+        if (ffN && ffN.noLink) sub += ' · 연결 분류 없음';
+        else if (ffN && ffN.f && ffN.f.length) sub += ' · ' + finLinkText(ffN.f);
+      }
+    }
+    var q = s.q || '';
+    var qid = lib ? 'libQuery' : 'matQuery';
+    var acts = '';
+    acts += '<button type="button" class="m4-act m4-search-toggle" data-act="m4-search-toggle" aria-label="검색">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></button>';
+    acts += '<button type="button" class="m4-act' + (s.home === 'fav' ? ' on' : '') + '" data-act="mat-home" data-kind="' + kind + '" data-home="fav" aria-label="즐겨찾기">'
+      + '<svg viewBox="0 0 24 24" fill="' + (s.home === 'fav' ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.4l2.65 5.4 5.95.85-4.3 4.2 1.02 5.93L12 16.98l-5.32 2.8 1.02-5.93-4.3-4.2 5.95-.85z"/></svg>'
+      + '<span class="lbl">즐겨찾기</span><em>' + matFav().length + '</em></button>';
+    acts += '<button type="button" class="m4-act pc-only' + (s.home === 'recent' ? ' on' : '') + '" data-act="mat-home" data-kind="' + kind + '" data-home="recent">최근 본</button>';
+    acts += '<button type="button" class="m4-act pc-only' + (s.home === 'pop' ? ' on' : '') + '" data-act="mat-home" data-kind="' + kind + '" data-home="pop">인기</button>';
+    acts += mat4CmpHTML(kind);
+    if (lib){
+      acts += '<button type="button" class="m4-act pc-only' + (state.libAdmin ? ' on' : '') + '" data-act="lib-admin">' + (state.libAdmin ? '품질 닫기' : '품질·검수') + '</button>';
+      acts += '<button type="button" class="m4-act primary" data-act="' + (state.matCustomForm === 'lib' ? 'mat-custom-cancel' : 'lib-new') + '">' + (state.matCustomForm === 'lib' ? '닫기' : '+ 자재') + '</button>';
+    } else {
+      acts += '<button type="button" class="m4-act primary pc-only" data-act="mat-custom-new">직접 입력</button>';
+    }
+    return '<div class="m4-top">'
+      + '<button type="button" class="m4-back" data-act="' + (lib ? 'go-home' : 'mat-close') + '" aria-label="' + (lib ? '홈으로 돌아가기' : '자재 고르기 닫기') + '">'
+      +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-7 6.5 7 6.5"/></svg></button>'
+      + '<div class="m4-ttl"><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>'
+      + '<div class="m4-search">'
+      +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>'
+      +   '<input id="' + qid + '" type="search" autocomplete="off" enterkeyhint="search" placeholder="브랜드 · 제품명 · 코드 · 규격 검색" value="' + esc(q) + '">'
+      +   (q ? '<button type="button" class="sx" data-act="mat-search-clear" data-kind="' + kind + '" aria-label="검색어 지우기">×</button>' : '')
+      + '</div>'
+      + '<div class="m4-acts">' + acts + '</div>'
+      + '</div>';
+  }
+
+  /* ---- 워크스페이스 전체 ---- */
+  function mat4HTML(kind){
+    var s = matKindState(kind);
+    var rows = matRows(kind);
+    var sel = state.matSel || '';
+    var lib = kind === 'lib';
+    var html = '<div class="mat4' + (sel ? ' drawer' : '') + '" data-kind="' + kind + '">'
+      + mat4TopHTML(kind)
+      + mat4FStrip(kind)
+      + '<div class="m4-body">'
+      +   '<aside class="m4-nav" aria-label="분류">' + mat4Tree(kind) + '</aside>'
+      +   '<section class="m4-main">'
+      +     '<div class="m4-tools">'
+      +       mat4TabsHTML(kind)
+      +       '<span class="m4-count">' + mat4CountText(kind, rows) + '</span>'
+      +       mat4SortHTML(kind)
+      +     '</div>'
+      +     '<div class="m4-scroll">'
+      +       (lib && s.cat === 'all' && !s.sub && s.q && s.home === 'all'
+              ? '<div class="m4-statusbar">“' + esc(s.q) + '”로 8개 항목(브랜드·제품명·코드·시리즈·색상·분류·규격·설명)을 찾습니다.</div>' : '')
+      +       (lib && state.matCustomForm === 'lib' && !state.libEditBase ? '<div class="m4-formwrap">' + materialCustomFormHTML() + '</div>' : '')
+      +       (!lib && state.matCustomForm ? '<div class="m4-formwrap">' + materialCustomFormHTML() + '</div>' : '')
+      +       (lib && state.libEditBase ? '<div class="m4-formwrap">' + matOverrideFormHTML(matById(state.libEditBase) || {}) + '</div>' : '')
+      +       (lib && state.libAdmin ? '<div class="m4-admin">' + matQualityHTML(matAll()) + '</div>' : '')
+      +       (lib && currentSite() ? matBoardSectionHTML(currentSite()) : '')
+      +       '<div class="m4-listbox">' + matListHTMLWith(kind, rows) + '</div>'
+      +     '</div>'
+      +   '</section>'
+      +   '<aside class="m4-panel" aria-label="제품 상세">' + mat4PanelHTML(kind) + '</aside>'
+      + '</div></div>';
+    return html;
+  }
+  function mat4Root(kind){
+    return kind === 'lib'
+      ? document.querySelector('#view .mat4')
+      : document.querySelector('#matSheetBody .mat4');
+  }
+  function mat4Scroll(kind){
+    var root = mat4Root(kind);
+    return root ? root.querySelector('.m4-scroll') : null;
+  }
+  function mat4Paint(kind, opts){
+    opts = opts || {};
+    var sc = mat4Scroll(kind);
+    var top = sc ? sc.scrollTop : 0;
+    if (kind === 'lib'){
+      var view = document.getElementById('view');
+      if (view && state.tab === 'materials') paintView(view, mat4HTML('lib'));
+    } else {
+      var body = document.getElementById('matSheetBody');
+      if (body && state.matPick) body.innerHTML = mat4HTML('mat');
+    }
+    var next = mat4Scroll(kind);
+    if (next && opts.toTop) next.scrollTop = 0;
+    else if (next) next.scrollTop = top;
+    var nr = mat4Root(kind);
+    if (nr) nr.classList.toggle('drawer', !!state.matSel);
+  }
+  /* 목록·개수·탭만 다시 — 검색어를 치는 동안 초점과 스크롤을 잃지 않는다. */
+  function mat4List(kind){
+    var root = mat4Root(kind);
+    if (!root) return;
+    var sc = root.querySelector('.m4-scroll');
+    var top = sc ? sc.scrollTop : 0;
+    var rows = matRows(kind);
+    var box = root.querySelector('.m4-listbox');
+    if (box) box.innerHTML = matListHTMLWith(kind, rows);
+    var cnt = root.querySelector('.m4-count');
+    if (cnt) cnt.innerHTML = mat4CountText(kind, rows);
+    var tabs = root.querySelector('.m4-tools .mtabs');
+    if (tabs) tabs.outerHTML = mat4TabsHTML(kind);
+    var strip = root.querySelector('.m4-fstrip');
+    if (strip) strip.outerHTML = mat4FStrip(kind);
+    var nav = root.querySelector('.m4-nav');
+    if (nav) nav.innerHTML = mat4Tree(kind);
+    var cmp = root.querySelector('.m4-cmp');
+    if (cmp){
+      var n = matCompareList().length;
+      cmp.textContent = '비교 ' + (n || '');
+      cmp.disabled = !n;
+    }
+    if (sc) sc.scrollTop = top;
+  }
+  function mat4Panel(kind){
+    var root = mat4Root(kind);
+    if (!root) return;
+    var panel = root.querySelector('.m4-panel');
+    if (panel) panel.innerHTML = mat4PanelHTML(kind);
+    root.classList.toggle('drawer', !!state.matSel);
+  }
+  /* 검색 입력 120ms 디바운스 — 키를 칠 때마다 13,277건을 다시 거르지 않는다. */
+  var m4QueryTimer = { lib: null, mat: null };
+  function mat4QueueSearch(kind){
+    if (m4QueryTimer[kind]) clearTimeout(m4QueryTimer[kind]);
+    m4QueryTimer[kind] = setTimeout(function(){
+      m4QueryTimer[kind] = null;
+      mat4List(kind);
+    }, 120);
+  }
+  function mat4IsWide(){ try { return window.matchMedia('(min-width: 1000px)').matches; } catch(e){ return true; } }
+
+  /* ---- 모바일 분류·필터 시트 ---- */
+  function renderMatFilter(){
+    var body = document.getElementById('matFilterBody');
+    if (!body || !state.matPick && !state.tab) return;
+    var kind = state.matFilterFor || (state.matPick ? 'mat' : 'lib');
+    state.matFilterFor = kind;
+    var s = matKindState(kind);
+    var html = '<div class="m4-filter">'
+      + '<h3 class="m4-fh">분류</h3>'
+      + matChipsHTML(kind)
+      + '<h3 class="m4-fh">정렬 · 보기</h3>'
+      + '<div class="m4-frow">'
+      +   '<button type="button" class="' + (s.sort === 'pop' ? 'on' : '') + '" data-act="mat-sort" data-kind="' + kind + '" data-sort="pop">인기순</button>'
+      +   '<button type="button" class="' + (s.sort === 'name' ? 'on' : '') + '" data-act="mat-sort" data-kind="' + kind + '" data-sort="name">이름순</button>'
+      +   '<button type="button" class="' + (s.sort === 'comp' ? 'on' : '') + '" data-act="mat-sort" data-kind="' + kind + '" data-sort="comp">완성률순</button>'
+      + '</div>'
+      + '<div class="m4-frow">'
+      +   '<button type="button" class="' + (((kind === 'lib' ? state.libView : state.matView) || 'grid') === 'grid' ? 'on' : '') + '" data-act="mat-view" data-kind="' + kind + '" data-view="grid">그리드</button>'
+      +   '<button type="button" class="' + (((kind === 'lib' ? state.libView : state.matView) || 'grid') === 'list' ? 'on' : '') + '" data-act="mat-view" data-kind="' + kind + '" data-view="list">리스트</button>'
+      + '</div>'
+      + (kind === 'lib' ? '<h3 class="m4-fh">관리</h3><div class="m4-frow">'
+          + '<button type="button" data-act="lib-admin">' + (state.libAdmin ? '품질·검수 닫기' : '품질·검수 열기') + '</button>'
+          + '<button type="button" data-act="lib-new">+ 자재 추가</button></div>' : '')
+      + '<div class="m4-facts"><button type="button" class="btn primary" data-act="mat-filter-close">보기</button></div>'
+      + '</div>';
+    body.innerHTML = html;
+  }
+  function openMatFilter(kind){
+    state.matFilterFor = kind;
+    state.matFilterOpen = true;
+    renderMatFilter();
+    var ov = document.getElementById('matFilterOverlay');
+    if (ov){ ov.hidden = false; document.body.classList.add('modal-open'); }
+  }
+  function closeMatFilter(){
+    state.matFilterOpen = false;
+    var ov = document.getElementById('matFilterOverlay');
+    if (ov) ov.hidden = true;
+    if (!document.querySelector('.overlay:not([hidden]), .pv-overlay:not([hidden]), .sheetwrap:not([hidden])')) document.body.classList.remove('modal-open');
+  }
+
+  /* ---- 화면 안 인라인 입력 (window.prompt 대체) ---- */
+  function openAsk(opts){
+    opts = opts || {};
+    var ov = document.getElementById('askOverlay');
+    var input = document.getElementById('askInput');
+    var title = document.getElementById('askTitle');
+    var note = document.getElementById('askNote');
+    var kinds = document.getElementById('askKinds');
+    if (!ov || !input) return Promise.resolve(null);
+    state.ask = { kinds: !!opts.kinds, type: opts.type || 'palette', resolve: null };
+    if (title) title.textContent = opts.title || '이름 바꾸기';
+    if (note){ note.textContent = opts.note || ''; note.hidden = !opts.note; }
+    input.maxLength = opts.max || 40;
+    input.value = opts.value || '';
+    if (kinds) kinds.hidden = !opts.kinds;
+    var btns = ov.querySelectorAll('#askKinds button');
+    for (var i = 0; i < btns.length; i++) btns[i].className = (btns[i].getAttribute('data-kind') === state.ask.type ? 'on' : '');
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+    setTimeout(function(){
+      try { input.focus(); input.select(); } catch(e){}
+    }, 60);
+    return new Promise(function(res){
+      state.ask.resolve = res;
+    });
+  }
+  function closeAsk(ok){
+    var a = state.ask;
+    var ov = document.getElementById('askOverlay');
+    var input = document.getElementById('askInput');
+    if (!a){
+      if (ov) ov.hidden = true;
+      return null;
+    }
+    var out = null;
+    if (ok){
+      var v = input ? String(input.value || '').replace(/\s+/g, ' ').trim() : '';
+      out = { value: v, type: a.type };
+    }
+    state.ask = null;
+    if (ov) ov.hidden = true;
+    if (!document.querySelector('.overlay:not([hidden]), .pv-overlay:not([hidden]), .sheetwrap:not([hidden])')) document.body.classList.remove('modal-open');
+    if (a.resolve) a.resolve(out);
+    return out;
+  }
+  /* 바깥을 누르면 닫기 · 입력칸에서 Enter 로 확인 */
+  document.addEventListener('click', function(e){
+    if (e.target && e.target.id === 'askOverlay'){ closeAsk(false); return; }
+    if (e.target && e.target.id === 'matFilterOverlay'){ closeMatFilter(); }
+  }, true);
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter') return;
+    var el = document.activeElement;
+    if (el && el.id === 'askInput'){ e.preventDefault(); closeAsk(true); }
+  }, true);
+
+  function askKind(kind){
+    if (!state.ask) return;
+    state.ask.type = kind === 'product' ? 'product' : 'palette';
+    var ov = document.getElementById('askOverlay');
+    var btns = ov ? ov.querySelectorAll('#askKinds button') : [];
+    for (var i = 0; i < btns.length; i++) btns[i].className = (btns[i].getAttribute('data-kind') === state.ask.type ? 'on' : '');
+  }
+
+  /* ---- 관리자 오버라이드: 필드 단위 원본 비교·되돌리기 ---- */
+  function matRawOf(id){
+    var arr = Array.isArray(state.matRawBase) ? state.matRawBase : [];
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    return null;
+  }
+  function matFieldVal(m, f){
+    if (f === 'color_hex') return String((m && m.color) || '');
+    if (f === 'image_url') return String((m && m.image) || '');
+    if (f === 'source_url') return String((m && m.source) || '');
+    if (f === 'sub_type') return String((m && m.subType) || '');
+    if (f === 'color_name') return String((m && m.colorName) || '');
+    if (f === 'review_note') return String((m && m.reviewNote) || '');
+    if (f === 'review_status') return String((m && m.reviewStatus) || '검수대기');
+    if (f === 'disabled') return !!(m && m.disabled);
+    return String((m && m[f]) || '');
+  }
+  function matRawVal(raw, f){
+    if (!raw) return '';
+    if (f === 'review_status') return String(raw.review_status || '검수대기');
+    if (f === 'disabled') return !!raw.disabled;
+    var v = raw[f];
+    return v == null ? '' : String(v);
+  }
+  function matFieldDiff(m, raw, f){
+    if (!raw) return false;
+    var a = matFieldVal(m, f), b = matRawVal(raw, f);
+    if (f === 'disabled') return a !== b;
+    return String(a) !== String(b);
+  }
+  function matApplyOneOverride(id){
+    var arr = Array.isArray(state.matRawBase) ? state.matRawBase : [];
+    var base = Array.isArray(state.matBase) ? state.matBase : null;
+    if (!base) return;
+    var ovr = (state.matOverrides && typeof state.matOverrides === 'object') ? state.matOverrides : {};
+    for (var i = 0; i < arr.length; i++){
+      if (arr[i].id !== id) continue;
+      var o = ovr[id];
+      base[i] = normMat(o ? Object.assign({}, arr[i], o, { _override: true }) : arr[i], false);
+      break;
+    }
+    state.matAllCache = null;
+    state.matRowsMemo = null;
+    state.matDataVer = (state.matDataVer || 0) + 1;
+  }
   if ('serviceWorker' in navigator){
     window.addEventListener('load', function(){
       /* 화면을 자동으로 새로고침하지 않는다 — 새 워커는 다음에 열 때 적용된다.
