@@ -744,7 +744,6 @@
         { label: '회계 · 정산', icon: 'chart', act: 'home-subgrp', grp: 'finance' }
       ] },
       { title: '시스템 · 보안', items: [
-        { label: '푸시 알람', icon: 'bell', act: 'push-toggle', tile: 'push', on: pushOn },
         { label: '상세 설정', icon: 'gear', act: 'settings-open' }
       ] }
     ];
