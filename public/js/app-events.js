@@ -3133,12 +3133,15 @@
         if (typeof clearAsFiles === 'function') clearAsFiles();
         render();
         break;
-      case 'as-ask-no':
+      case 'as-ask-no': {
         state.asAskPrompt = false;
         state.tab = 'home';
+        var p0 = document.getElementById('asNotifyPortal');
+        if (p0) p0.remove();
         render();
         window.scrollTo({ top: 0 });
         break;
+      }
       case 'as-notify-hold':
         if (id && typeof window.setAsHold === 'function') window.setAsHold(id, true);
         state.asNotifyId = null;
