@@ -76,8 +76,9 @@
  * v38.22: 풀스크린 HHAUZ 인트로/로그인 + AS 현장별 처리 상태(현장명·공종·하자내용·처리상태 + 수정/삭제 버튼).
  * v38.23: 미수금(회사관리)과 AS(거래처관리) 화면 완전 분리 + `AS 접수 · 미완료` 통합.
  * v38.24: 모바일 마감재리스트(.m4-body / .m4-main) 스크롤 잠김 수정.
+ * v38.25: 마감재리스트/자재 라이브러리 홈 화면 톤(웜 아이보리 바탕 + 단정한 흰 카드 + 배지/버튼 다이어트) 개편.
  */
-const CACHE = 'hhauz-schedule-v38.24';
+const CACHE = 'hhauz-schedule-v38.25';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
