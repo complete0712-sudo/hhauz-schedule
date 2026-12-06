@@ -34,7 +34,7 @@
 <!-- 사진 위 글자용 Pretendard (없으면 시스템 산세리프로 자연 폴백) -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin>
-<link rel="stylesheet" href="/css/app.css?v=38.97">
+<link rel="stylesheet" href="/css/app.css?v=38.98">
 </head>
 <body>
 <div id="hhauzSplash" aria-label="HHAUZ 시작 화면">
@@ -135,57 +135,74 @@
 <div class="overlay" id="overlay" hidden>
   <div class="sheet site-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="grab"></div>
-    <h2 id="sheetTitle">새 현장</h2>
-    <div id="siteQuickSwitch" hidden style="display:flex;gap:4px;flex-wrap:wrap;margin:0 0 8px"></div>
+    <h2 id="sheetTitle">새 현장 등록</h2>
+    <div id="siteQuickSwitch" hidden style="display:flex;gap:4px;flex-wrap:wrap;margin:0 0 6px"></div>
+    <div class="site-guide-bar" aria-label="입력 순서 가이드">
+      <span><b>1</b> 현장명</span><i>›</i>
+      <span><b>2</b> 현장주소</span><i>›</i>
+      <span><b>3</b> 공사기간</span><i>›</i>
+      <span><b>4</b> 출입·담당자</span>
+    </div>
     <form id="siteForm" novalidate onsubmit="return false;">
       <input type="hidden" name="id" value="">
-      <div class="two">
-        <label class="field"><span>아파트명</span>
-          <input name="name" placeholder="예: 미사강변 센트럴자이" autocomplete="off" enterkeyhint="done">
-        </label>
-        <label class="field"><span>평형 · 범위 <em>선택</em></span>
-          <input name="pyeong" placeholder="예: 34평 / 전체" autocomplete="off">
-        </label>
-      </div>
-      <div class="field addrfield"><span>현장 주소 <em>선택</em></span>
-        <div class="addrrow">
-          <input name="address" placeholder="예: 경기도 하남시 망월동 123-4" autocomplete="off">
-          <button type="button" class="addrbtn" data-act="addr-search">주소 검색</button>
+      <div class="sg-sec">
+        <div class="sg-step"><b>1</b> 현장 기본</div>
+        <div class="two">
+          <label class="field"><span>아파트 · 건물명 <em>필수</em></span>
+            <input name="name" placeholder="예: 미사강변 센트럴자이" autocomplete="off" enterkeyhint="next">
+          </label>
+          <label class="field"><span>평형 · 범위 <em>선택</em></span>
+            <input name="pyeong" placeholder="예: 34평 / 전체" autocomplete="off">
+          </label>
         </div>
       </div>
-      <div class="two">
-        <label class="field"><span>공사 시작일</span><input type="date" name="start"></label>
-        <label class="field"><span>공사 종료일</span><input type="date" name="end"></label>
-      </div>
-      <div class="two">
-        <label class="field"><span>동·호수 <em>열람용 · 선택</em></span>
-          <input name="viewPin" placeholder="예: 101동 1204호" autocomplete="off">
-        </label>
-        <label class="field"><span>담당자 연락처 <em>선택</em></span>
-          <input name="managerPhone" type="tel" placeholder="010-1234-5678" autocomplete="off" inputmode="tel">
-        </label>
-      </div>
-      <label class="field" id="clearPinRow" hidden style="flex-direction:row;align-items:center;gap:6px;cursor:pointer">
-        <input type="checkbox" name="clearViewPin" style="width:15px;height:15px">
-        <span style="font-size:11px;font-weight:600">동·호수 확인 해제 (아파트명만으로 열람)</span>
-      </label>
-      <div class="two">
-        <label class="field"><span>공동현관 비번 <em>선택</em></span>
-          <input name="lobbyPin" placeholder="예: #1234*" autocomplete="off" inputmode="text">
-        </label>
-        <label class="field"><span>세대현관 비번 <em>선택</em></span>
-          <input name="doorPin" placeholder="예: 1234*" autocomplete="off" inputmode="text">
+      <div class="sg-sec">
+        <div class="sg-step"><b>2</b> 현장 주소 · 동호수</div>
+        <div class="two sg-addr-two">
+          <div class="field addrfield"><span>현장 주소</span>
+            <div class="addrrow">
+              <input name="address" placeholder="주소 검색 또는 직접 입력" autocomplete="off">
+              <button type="button" class="addrbtn" data-act="addr-search">검색</button>
+            </div>
+          </div>
+          <label class="field"><span>동 · 호수 <em>열람용</em></span>
+            <input name="viewPin" placeholder="예: 101동 1204호" autocomplete="off">
+          </label>
+        </div>
+        <label class="field" id="clearPinRow" hidden style="flex-direction:row;align-items:center;gap:6px;cursor:pointer;margin-top:3px">
+          <input type="checkbox" name="clearViewPin" style="width:14px;height:14px">
+          <span style="font-size:10.5px;font-weight:600">동·호수 확인 해제 (아파트명만으로 열람)</span>
         </label>
       </div>
-      <div class="two">
-        <label class="field"><span>담당자 이름 <em>선택</em></span>
-          <input name="managerName" placeholder="예: 김강민" autocomplete="off">
-        </label>
-        <label class="field"><span>직책 <em>선택</em></span>
-          <input name="managerTitle" placeholder="예: 대표 · 실장" autocomplete="off">
-        </label>
+      <div class="sg-sec">
+        <div class="sg-step"><b>3</b> 공사 시작일 · 종료일</div>
+        <div class="two">
+          <label class="field"><span>공사 시작일</span><input type="date" name="start"></label>
+          <label class="field"><span>공사 종료일</span><input type="date" name="end"></label>
+        </div>
       </div>
-      <p class="hint" style="margin-top:0">공통정보는 고객·시공자 화면에 함께 표시되며, 번호를 누르면 바로 통화됩니다.</p>
+      <div class="sg-sec">
+        <div class="sg-step"><b>4</b> 출입 비번 · 담당자 <em>선택 (고객·시공자 공유)</em></div>
+        <div class="two">
+          <label class="field"><span>공동현관 비번</span>
+            <input name="lobbyPin" placeholder="예: #1234*" autocomplete="off" inputmode="text">
+          </label>
+          <label class="field"><span>세대현관 비번</span>
+            <input name="doorPin" placeholder="예: 1234*" autocomplete="off" inputmode="text">
+          </label>
+        </div>
+        <div class="three" style="margin-top:4px">
+          <label class="field"><span>담당자 이름</span>
+            <input name="managerName" placeholder="김강민" autocomplete="off">
+          </label>
+          <label class="field"><span>직책</span>
+            <input name="managerTitle" placeholder="대표" autocomplete="off">
+          </label>
+          <label class="field"><span>연락처</span>
+            <input name="managerPhone" type="tel" placeholder="010-1234-5678" autocomplete="off" inputmode="tel">
+          </label>
+        </div>
+      </div>
       <div class="field linksfield" id="linkMgrRow" hidden>
         <span>공유 링크 <em>유출됐을 때 재발급</em></span>
         <div class="set-row">
@@ -783,13 +800,13 @@
 <noscript><p style="padding:24px">이 화면은 자바스크립트가 필요해요.</p></noscript>
 
 
-<script src="/js/app-core.js?v=38.97" defer></script>
-<script src="/js/app-finish.js?v=38.97" defer></script>
-<script src="/js/app-render.js?v=38.97" defer></script>
-<script src="/js/app-photos.js?v=38.97" defer></script>
-<script src="/js/app-settle.js?v=38.97" defer></script>
-<script src="/js/app-actions.js?v=38.97" defer></script>
-<script src="/js/app-events.js?v=38.97" defer></script>
+<script src="/js/app-core.js?v=38.98" defer></script>
+<script src="/js/app-finish.js?v=38.98" defer></script>
+<script src="/js/app-render.js?v=38.98" defer></script>
+<script src="/js/app-photos.js?v=38.98" defer></script>
+<script src="/js/app-settle.js?v=38.98" defer></script>
+<script src="/js/app-actions.js?v=38.98" defer></script>
+<script src="/js/app-events.js?v=38.98" defer></script>
 <script>
 /* 사진 파일을 불러오지 못했을 때(저장소 정리·이전 등) 화면이 깨지지 않게 조용한 자리표시로 바꾼다. */
 (function(){

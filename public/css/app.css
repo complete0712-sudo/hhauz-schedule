@@ -4863,6 +4863,22 @@
   .bizrow2-wrap .bizrow2{flex:1;min-width:0;border-bottom:0}
   .bz-chk-lbl{display:flex;align-items:center;justify-content:center;padding:8px 0 8px 4px;cursor:pointer}
   .bz-chk{width:17px;height:17px;accent-color:var(--bronze);cursor:pointer}
+  /* --- v38.98 현장등록 스텝 가이드 1페이지 콤팩트 --- */
+  .site-guide-bar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;background:#FAF8F4;border:1px solid var(--line);border-radius:9px;padding:5px 8px;margin:0 0 8px;font-size:11px;color:var(--ink-2)}
+  .site-guide-bar span{display:inline-flex;align-items:center;gap:3px;font-weight:600}
+  .site-guide-bar b{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:var(--bronze);color:#fff;font-size:9.5px;font-weight:700}
+  .site-guide-bar i{font-style:normal;color:var(--ink-4);font-size:11px}
+  .sg-sec{border:1px solid var(--line);border-radius:10px;padding:7px 8px;margin-bottom:6px;background:#fff}
+  .sg-step{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink);margin-bottom:4px}
+  .sg-step b{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:999px;background:var(--ink);color:#fff;font-size:10px;font-weight:700}
+  .sg-step em{font-style:normal;font-size:10px;font-weight:500;color:var(--ink-3);margin-left:auto}
+  .sg-sec .field{margin-bottom:0}
+  .sg-addr-two{grid-template-columns:1.55fr 1fr}
+  .sg-sec .three{display:grid;grid-template-columns:1fr 0.7fr 1.25fr;gap:6px}
+  .site-sheet .field>span{font-size:10.5px;margin-bottom:2px}
+  .site-sheet .field input{height:31px;font-size:11.5px;padding:0 7px}
+  .site-sheet .addrbtn{height:31px;padding:0 8px;font-size:11px}
+  .site-sheet .sheet-actions{margin-top:6px}
 
 
 
