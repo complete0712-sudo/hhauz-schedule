@@ -959,12 +959,14 @@
 
     /* v38.62 — 공정·현장 / 고객관리 / 계약·정산 타일은 먼저 대표 이미지 현장 선택 창을 띄운다. */
     if (el.getAttribute('data-pick-site') === '1' && state.sites && state.sites.length > 0){
-      closeHomeGroupModal();
+      if (typeof closeModalForNav === 'function') closeModalForNav('homeGroupOverlay');
+      else closeHomeGroupModal();
       openHomeSitePicker(el);
       return;
     }
     if (el.closest && el.closest('#homeGroupOverlay') && act !== 'home-subgrp-close'){
-      closeHomeGroupModal();
+      if (typeof closeModalForNav === 'function') closeModalForNav('homeGroupOverlay');
+      else closeHomeGroupModal();
     }
 
     /* v38.13 — 스크롤하던 손가락이 삭제·복사 같은 버튼을 눌러 버리는 일 방지. */
@@ -2381,6 +2383,7 @@
         openMailApp();
         break;
       case 'open-materials-from-settings':
+        if (typeof closeModalForNav === 'function') closeModalForNav('settingsOverlay');
         closeSettings();
         state.tab = 'materials';
         render();
@@ -2407,15 +2410,15 @@
         if (wcv) wcv.hidden = true;
         break;
       case 'tabbar-do-pdf':
-        var tpv1 = document.getElementById('tabPrintOverlay');
-        if (tpv1) tpv1.hidden = true;
+        if (typeof closeModalForNav === 'function') closeModalForNav('tabPrintOverlay');
+        else { var tpv1 = document.getElementById('tabPrintOverlay'); if (tpv1) tpv1.hidden = true; }
         if (!homeLeaveToSchedule()) break;
         if (state.tab === 'agenda') openPrintPreview({ months: state.pv && state.pv.months === 1 ? 1 : 2 });
         else savePagePdf();
         break;
       case 'tabbar-do-print':
-        var tpv2 = document.getElementById('tabPrintOverlay');
-        if (tpv2) tpv2.hidden = true;
+        if (typeof closeModalForNav === 'function') closeModalForNav('tabPrintOverlay');
+        else { var tpv2 = document.getElementById('tabPrintOverlay'); if (tpv2) tpv2.hidden = true; }
         if (!homeLeaveToSchedule()) break;
         openPrintPreview();
         break;
@@ -2714,11 +2717,13 @@
         var pSub = pending ? pending.getAttribute('data-sub') : '';
         var pTab = pending ? pending.getAttribute('data-tab') : '';
         var pScope = pending ? pending.getAttribute('data-scope') : '';
-        closeHomeSitePicker();
+        pendingHomePickTile = null;
+        if (typeof closeModalForNav === 'function') closeModalForNav('homeSitePickOverlay');
+        else closeHomeSitePicker();
         if (pickedId) selectSite(pickedId);
         if (pAct === 'subtab' && pSub){
           if (state.tab !== 'schedule') state.tab = 'schedule';
-          state.subtab = pSub;
+          state.subTab = pSub;
           render();
           window.scrollTo({ top: 0 });
         } else if (pAct === 'home-agenda'){
@@ -2744,7 +2749,9 @@
         closeHomeSitePicker();
         break;
       case 'home-site-pick-new':
-        closeHomeSitePicker();
+        pendingHomePickTile = null;
+        if (typeof closeModalForNav === 'function') closeModalForNav('homeSitePickOverlay');
+        else closeHomeSitePicker();
         openSiteModal(null);
         break;
       case 'edit-site': openSiteModal(currentSite() || state.sites[0] || null); break;

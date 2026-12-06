@@ -530,8 +530,9 @@
     var on = winBarOn();
     document.body.classList.toggle('win-view', on);
     if (navRestoring){ navRestoring = false; return; }
+    var inSub = !!state.canEdit && !PARTNER_MODE && !CLIENT_MODE && !!state.loaded && state.tab !== 'home';
     var key = navKeyOf();
-    if (!on || key === 'home'){
+    if (!inSub || key === 'home'){
       if (navStack.length) navStack = [];
       return;
     }
@@ -620,9 +621,20 @@
     mailOverlay: 'mail-close', taskMenuOverlay: 'task-menu-close', matPreview: 'mat-preview-close',
     matOverlay: 'mat-close', matDetailOverlay: 'mat-detail-close', matCompareOverlay: 'mat-compare-close',
     askOverlay: 'ask-cancel', matFilterOverlay: 'mat-filter-close',
+    homeSitePickOverlay: 'home-site-pick-close', homeGroupOverlay: 'home-subgrp-close',
+    tabPrintOverlay: 'tabbar-print-close', workerContactsOverlay: 'worker-contacts-close',
     /* v38.9 — 아래에서 올라오는 `전체` 시트도 같은 규칙(뒤로가기로 닫힘)을 따른다. */
     allSheet: 'all-close'
   };
+  function closeModalForNav(ovId){
+    var ov = document.getElementById(ovId);
+    if (!ov || ov.hidden) return;
+    ov.__hhauzSoft = true;
+    ov.hidden = true;
+    if (typeof modalRemove === 'function') modalRemove(ov);
+    if (typeof modalReset === 'function') modalReset(ov);
+    histReplacePending = true;
+  }
   var modalStack = [];
   var modalSwipe = null;
 
