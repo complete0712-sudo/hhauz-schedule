@@ -1684,8 +1684,8 @@
         break;
       case 'prop-img-upload': {
         var upSpace = state.matPick ? state.matPick.space : '';
-        closeMatPicker();
         pickProposalImage(upSpace);
+        closeMatPicker();
         break;
       }
       case 'prop-img-pick': {

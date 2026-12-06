@@ -3593,22 +3593,22 @@
   }
   async function onProposalImagePicked(input){
     var spaceKey = state.propImgSpace;
-    var files = input.files || [];
-    input.value = '';
-    if (!spaceKey || !files.length) return;
+    var file = (input && input.files && input.files[0]) ? input.files[0] : null;
+    if (input) input.value = '';
+    if (!spaceKey || !file) return;
     if (state.propImgBusy) return;
     state.propImgBusy = true;
     var uploadedId = '';
     try {
       toast('이미지를 올리는 중…', null, 20000);
-      var dataUrl = await compressImage(files[0], 1600, 0.82);
+      var dataUrl = await compressImage(file, 1600, 0.82);
       var res = await apiPost({ action: 'upload', data: dataUrl }, '/api/photo');
       if (res && res.id){
         uploadedId = res.id;
         var saved = await setSpaceImage(spaceKey, res.id);
         /* v38.12 — 사진은 올라갔는데 저장이 실패했으면 방금 올린 파일을 지운다(빈 유령 파일을 남기지 않게). */
         if (!saved){ try { await apiDelete('/api/photo?id=' + encodeURIComponent(uploadedId)); } catch(e){} }
-        else toast('대표 이미지를 넣었어요');
+        else if (spaceKey !== '__home_hero' && spaceKey !== '__cover') toast('대표 이미지를 넣었어요');
       }
     } catch(err){
       if (uploadedId){ try { await apiDelete('/api/photo?id=' + encodeURIComponent(uploadedId)); } catch(e){} }
