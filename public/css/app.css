@@ -4677,9 +4677,19 @@
     .hm-mgrp + .hm-mgrp{border-top:1px solid var(--line); margin-top:8px}
     .hm-mgrp > h3{margin:8px 4px 10px; font-size:11px; font-weight:700; color:var(--faint); letter-spacing:-.01em}
     .hgrid.compact{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px 4px; justify-items:center}
-    .hgrid.compact .htile .hb{width:44px; height:44px; border-radius:13px; background:#F8F3EA; border-color:#F1E9DB}
-    .hgrid.compact .htile .hb svg{width:19px; height:19px}
-    .hgrid.compact .htile .hl{font-size:10.5px; color:#4A453D}
+    .hgrid.compact .htile .hb{width:38px; height:38px; border-radius:11px; background:#F8F3EA; border-color:#F1E9DB}
+    .hgrid.compact .htile .hb svg{width:17px; height:17px}
+    .hgrid.compact .htile .hl{font-size:10px; line-height:1.15; margin-top:3px; color:#4A453D; white-space:nowrap}
+
+    /* --- v38.63 홈 화면 상단 칩 제거 + 7개 메뉴 한 화면 콤팩트 --- */
+    body.home-view .chips-wrap{display:none!important}
+    body.home-view .main{padding-top:6px!important;padding-bottom:calc(62px + env(safe-area-inset-bottom, 0px))!important}
+    .hm-more{padding:10px 10px 10px!important;margin:0!important}
+    .hm-mgrp{margin:0 0 6px!important;padding:0 0 6px!important;border-bottom:1px solid var(--line)}
+    .hm-mgrp:last-child{margin-bottom:0!important;padding-bottom:0!important;border-bottom:0}
+    .hm-mgrp h3{font-size:10.5px!important;font-weight:750;margin:0 0 5px!important;line-height:1.2;color:var(--sub)}
+    .hm-mgrp .hgrid.compact{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 4px!important}
+    .hm-mgrp .hgrid.compact .htile{padding:2px 0;gap:0}
 
     /* --- 마감재 리스트: 공통 항목 접기 --- */
     .ci-h{width:100%; border:0; background:none; text-align:left; padding:4px 2px 6px; cursor:pointer}

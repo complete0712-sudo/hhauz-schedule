@@ -791,7 +791,7 @@
     }
     moreHTML += '</section>';
 
-    var html = '<div class="home hm">' + hero + projCard + moreHTML + '</div>';
+    var html = '<div class="home hm">' + moreHTML + '</div>';
     paintView(view, html);
     syncHomePushTile();
   }

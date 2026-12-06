@@ -124,8 +124,9 @@
  * v38.60: 공정 관리 메뉴에서 위로 이동·아래로 이동·복사해서 아래에 추가 제거
  * v38.61: 현장선택/정보 창 콤팩트 레이아웃(한 화면 맞춤)
  * v38.62: 공정·현장 / 고객관리 메뉴 진입 시 대표 이미지 현장 선택 창 추가
+ * v38.63: 홈 화면 상단 칩·배너·프로젝트 카드 제거 및 7개 메뉴 한 화면 콤팩트
  */
-const CACHE = 'hhauz-schedule-v38.62';
+const CACHE = 'hhauz-schedule-v38.63';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
