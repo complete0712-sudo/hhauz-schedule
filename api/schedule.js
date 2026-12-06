@@ -1467,6 +1467,26 @@ function cleanProposal(raw) {
     }
     if (rows.length){ layout[key] = rows; nLayoutSpace++; }
   }
+  /* v38.19 — 현장에서 숨긴 항목 목록 { 공간키: [항목키…] }.
+     삭제 대신 숨김만 남긴다 — 고른 자재(slots)·공통 연결(links)은 그대로 보존된다. */
+  const itemOff = {};
+  const rawOff = (src.itemOff && typeof src.itemOff === 'object') ? src.itemOff : {};
+  let nOffSpace = 0;
+  for (const k of Object.keys(rawOff)) {
+    if (nOffSpace >= PROP_LIMITS.spaces) break;
+    const key = cleanPropText(k, PROP_LIMITS.slotKey);
+    const arr = Array.isArray(rawOff[k]) ? rawOff[k] : [];
+    const keys = [];
+    for (const it of arr) {
+      const ik = cleanPropText(it, PROP_LIMITS.slotKey);
+      if (!ik || keys.indexOf(ik) >= 0) continue;
+      keys.push(ik);
+      if (keys.length >= PROP_LIMITS.slotRows) break;
+    }
+    if (!key || !keys.length) continue;
+    itemOff[key] = keys;
+    nOffSpace++;
+  }
   /* v38.18 — 공통 항목 마스터는 있을 때만 싣는다(기존 현장 데이터는 그대로). */
   const out = {
     updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt.slice(0, 40) : nowIso(),
@@ -1477,6 +1497,7 @@ function cleanProposal(raw) {
     grout,
     extras,
     manual,
+    itemOff,
     check: String(src.check == null ? '' : src.check).slice(0, PROP_LIMITS.check)
   };
   const common = cleanCommon(src.common);

@@ -2899,6 +2899,104 @@
     display:grid;place-items:center;background:#fff;font-size:9px;font-weight:800;color:#A7AEB8}
   .fr-sw img{width:100%;height:100%;object-fit:cover;display:block}
 
+  /* ===== v38.19 — 마감재 리스트 전면 개선 =====
+     공간 → 그룹 → 항목 순서로 접고 펼치며 보고, 상태는 글자·아이콘·색으로 함께 알린다.
+     항목 관리·여러 항목에 넣기는 관리자 화면 안에서만 뜬다. */
+  .fin-progress{height:5px;border-radius:99px;background:#EEF0F3;overflow:hidden;margin:9px 2px 6px}
+  .fin-progress span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#C59A5E,#8C6430);transition:width .25s}
+  .fin-legend{display:flex;flex-wrap:wrap;gap:4px 11px;margin:6px 2px 8px}
+  .fl-item{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:750;color:var(--faint)}
+  .fl-item .fic svg{width:10px;height:10px;display:block}
+  .fl-item.done{color:#2F6B4F}
+  .fl-item.todo{color:#9A6A17}
+  .fl-item.common{color:#2F5B8A}
+  .fl-item.own{color:#6B4E8A}
+  .fl-item.manual{color:#5B6472}
+  .fin-sum .fsum-pct{margin-left:auto;font-weight:850;color:var(--bronze-ink)}
+  .fin-n{font-style:normal;font-size:9.5px;font-weight:800;color:#9AA1AB;margin-left:4px;letter-spacing:0}
+  .fin-nav .cfilter button.on .fin-n{color:rgba(255,255,255,.72)}
+  .fin-bar{display:flex;align-items:center;gap:8px;margin:2px 0 10px;padding:8px 10px;border:1px solid var(--line);
+    border-radius:14px;background:#fff}
+  .fb-step{flex:0 0 auto;width:34px;height:34px;border-radius:11px;border:1px solid var(--line-strong);background:#fff;
+    color:#4A5563;display:grid;place-items:center;padding:0}
+  .fb-step svg{width:16px;height:16px}
+  .fb-step[disabled]{color:#D2D7DE;border-color:#EEF0F3}
+  .fb-now{flex:1 1 auto;min-width:0;display:grid;gap:1px;text-align:center}
+  .fb-now b{font-size:14px;font-weight:850;letter-spacing:-.03em}
+  .fb-now span{font-size:10.5px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fb-now span b{font-size:10.5px;font-weight:850;color:var(--ink)}
+  .fin-grp{border-top:1px solid var(--line)}
+  .fin-sec>.fin-grp:first-of-type{border-top:0}
+  .fg-head{display:flex;align-items:center;gap:7px;width:100%;padding:9px 2px;border:0;background:none;text-align:left;color:var(--ink)}
+  .fg-head .fg-car{width:13px;height:13px;flex:0 0 auto;color:#A6ADB7;transition:transform .15s;transform:rotate(90deg)}
+  .fin-grp.closed .fg-car{transform:rotate(0)}
+  .fg-head b{font-size:11px;font-weight:850;letter-spacing:-.02em;color:#3C4450}
+  .fg-head span{margin-left:auto;font-size:10px;font-weight:750;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .fg-head span b{font-size:10px;font-weight:850;color:var(--ink)}
+  .fg-head em{font-style:normal;font-weight:800}
+  .fg-head em.todo{color:#9A6A17}
+  .fg-head em.empty{color:#A7AEB8}
+  .fin-grp.closed .fg-body{display:none}
+  .fst{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 6px;border-radius:6px;
+    font-size:9.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+  .fst .fic{display:grid;place-items:center}
+  .fst .fic svg{width:11px;height:11px;display:block}
+  .fst.done{background:#EAF3EE;color:#2F6B4F}
+  .fst.todo{background:#FBF1DF;color:#8A5A17}
+  .fst.empty{background:#F3F5F8;color:#8A94A1}
+  .fst.manual{background:#EEF1F5;color:#5B6472}
+  @media (max-width:420px){ .fst.done{font-size:9px;padding:0 5px} .finrow .fr-k{flex-basis:68px} }
+  .fin-flash{animation:finFlash 1.4s ease-out}
+  @keyframes finFlash{0%{background:#FBF1DF}55%{background:#FDF8EE}100%{background:transparent}}
+  .fin-none{padding:12px 2px;font-size:11.5px;font-weight:650;color:var(--faint);line-height:1.5}
+  .ms-link{margin:2px 0 0}
+  .ms-link b{color:var(--bronze-ink);font-weight:850}
+  .fin-sec-h span b{font-weight:850;color:var(--ink)}
+
+  /* 항목 관리 시트 */
+  .fa-sheet{max-width:560px;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+  .fa-sheet #finAdmBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;padding-bottom:calc(18px + env(safe-area-inset-bottom, 0px))}
+  .fa-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
+  .fa-tab{flex:0 0 auto;height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--line-strong);
+    background:#fff;font-size:11.5px;font-weight:800;color:#4A5563;letter-spacing:-.02em}
+  .fa-tab.on{background:#111827;border-color:#111827;color:#fff}
+  .fa-note{font-size:10.5px;font-weight:700;color:var(--faint);line-height:1.55;margin:0 2px 8px}
+  .fa-list{border-top:1px solid var(--line)}
+  .fa-row{padding:9px 2px 10px;border-bottom:1px solid var(--line)}
+  .fa-row.off{opacity:.5}
+  .fa-main{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .fa-main b{font-size:12.5px;font-weight:850;letter-spacing:-.02em}
+  .fa-main small{flex:1 1 100%;font-size:10.5px;font-weight:650;color:var(--sub);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .fa-badge{font-size:9px;font-weight:850;color:#4A5563;background:#F1F3F6;border-radius:5px;padding:1px 5px}
+  .fa-badge.add{background:var(--bronze-soft);color:var(--bronze-ink)}
+  .fa-acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+  .fa-acts button{height:28px;padding:0 8px;border-radius:8px;border:1px solid var(--line-strong);background:#fff;
+    font-size:10.5px;font-weight:800;color:#4A5563;letter-spacing:-.02em}
+  .fa-acts button[data-act="fa-up"],.fa-acts button[data-act="fa-down"]{width:30px;padding:0;font-size:13px}
+  .fa-acts button.del{color:#C2372B}
+  .fa-catedit{margin:8px 0 2px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2)}
+  .fa-chks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin:6px 0 8px}
+  .fa-chk{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#3C4450}
+  .fa-chk input{width:16px;height:16px;flex:0 0 auto}
+  .fa-catact{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .fa-add{margin-top:12px}
+  .fa-catform{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+
+  /* 여러 항목에 넣기 */
+  .fm-sheet{max-width:520px}
+  .fm-mat{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line);
+    border-radius:12px;background:var(--bg-2);margin-bottom:8px}
+  .fm-g{margin-top:6px}
+  .fm-row{display:flex;align-items:center;gap:8px;width:100%;padding:9px 2px;border:0;border-top:1px solid var(--line);
+    background:none;text-align:left;color:var(--ink);font-size:12px;font-weight:750}
+  .fm-row.on{background:var(--bronze-soft)}
+  .fm-bx{flex:0 0 auto;width:19px;height:19px;border-radius:6px;border:1.5px solid #CBD2DA;
+    display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff}
+  .fm-row.on .fm-bx{background:#111827;border-color:#111827}
+  .fm-l{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
   /* v38.18 — 공통 항목(관리자 전용). 7개 항목을 고유 ID로 공간 슬롯과 연결한다.
      흰 블록·가는 선·배지 중심의 기존 마감재 화면 톤을 그대로 쓴다. */
   .ci-sec .mat-note{margin:0 0 2px}
@@ -4116,6 +4214,36 @@
     <div id="matSheetBody"></div>
   </div>
 </div>
+<!-- v38.19 — 항목 관리(관리자 전용). 공간마다 항목을 추가·이름·그룹·분류 연결·노출·순서까지 바꾼다.
+     기본 항목은 지우지 않고 중지(숨김)만 해 연결된 제품·과거 현장 값이 남는다. -->
+<div class="overlay" id="finAdmOverlay" hidden>
+  <div class="sheet fa-sheet" role="dialog" aria-modal="true" aria-labelledby="finAdmTitle">
+    <div class="grab"></div>
+    <div class="pv-head">
+      <h2 id="finAdmTitle">항목 관리</h2>
+      <span class="pv-task">마감재 리스트 구성</span>
+      <button type="button" class="pv-close" data-act="fin-adm-close" aria-label="항목 관리 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="finAdmBody"></div>
+  </div>
+</div>
+
+<!-- v38.19 — 한 제품을 여러 항목에 함께 넣기 -->
+<div class="overlay" id="finMultiOverlay" hidden>
+  <div class="sheet fm-sheet" role="dialog" aria-modal="true" aria-labelledby="finMultiTitle">
+    <div class="grab"></div>
+    <div class="pv-head">
+      <h2 id="finMultiTitle">다른 항목에도 넣기</h2>
+      <span class="pv-task">같은 분류의 빈 항목</span>
+      <button type="button" class="pv-close" data-act="fin-multi-close" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="finMultiBody"></div>
+  </div>
+</div>
 <input type="file" id="propImgInput" accept="image/*" hidden>
 
 <!-- v38.7 — 자재 썸네일 크게 보기. 질감(벽지·타일·수전)을 고르기 전에 확인한다. -->
@@ -4333,7 +4461,11 @@
     /* v38.17 — 마감재 플랫폼 2.1: 홈 탭(전체·최근 본·즐겨찾기·인기) · 즐겨찾기 · 비교 · 상세 · 관리자 품질/검수 */
     matHome: 'all', libHome: 'all', matFav: null, matRecent: null, matCompare: [], matDetail: null,
     matOverrides: null, matOvrLoading: false, libAdmin: false, libFilter: '', libDupKey: '',
-    libBoard: false, libEditBase: null, matDetailSlot: '', matBusy: false
+    libBoard: false, libEditBase: null, matDetailSlot: '', matBusy: false,
+    /* v38.19 — 마감재 항목 카탈로그(관리자 수정분) · 그룹 접기 · 항목 관리 창 · 관련 분류 범위 */
+    finOver: null, finOverLoaded: false, finOverLoading: null, finClosed: {}, finFocus: '',
+    finAdmin: false, faKind: '', faCat: null, faAdd: null, faBusy: false,
+    matScope: 'link', matLink: null, finMulti: null
   };
   var refreshTimer = null;
   var autoTimer = null;
@@ -4882,6 +5014,272 @@
     return slotDefaultFilter(spaceKey, itemKey).cat || 'all';
   }
 
+  /* ================= v38.19 — 마감재 리스트 항목 카탈로그 (기본값) =================
+     공간(종류)마다 세부 항목과 그 항목에 붙는 자재 분류를 한 곳에 모은다.
+     · k 는 기존 슬롯 ID 그대로다 — 저장된 site.proposal.slots['공간.항목'] 값이 그대로 살아난다.
+     · f 는 이 항목에 연결된 자재 분류 목록(여러 개면 `관련 분류`로 함께 보인다). 빈 배열이면
+       연결된 분류가 없다는 뜻이라 자재 고르기에서 `전체 자재`로 시작한다(임의로 다른 분류를 보여 주지 않는다).
+     · 이 값은 기본값이고, 관리자가 `항목 관리`에서 바꾼 것만 Redis(hhauz:finish-items)에 얹힌다.
+     · 현장별 이름·순서·삭제는 지금처럼 site.proposal.layout · itemOff 가 맡는다. */
+  var FIN_ITEMS = {
+    common: [
+      { k: 'baseboard', label: '걸레받이', g: '마감재', mk: 'palette', f: [{ cat: 'hardware', sub: '걸레받이', exact: true }] },
+      { k: 'molding', label: '몰딩', g: '마감재', mk: 'palette', f: [{ cat: 'hardware', sub: '몰딩', exact: true }] },
+      { k: 'window', label: '창호', g: '문·창호', mk: 'palette', f: [], note: '카탈로그에 창호 분류가 없어 전체에서 찾습니다' },
+      { k: 'doorframe', label: '문틀', g: '문·창호', mk: 'palette', f: [{ cat: 'hardware', sub: '문틀', exact: true }] },
+      { k: 'doorleaf', label: '문짝', g: '문·창호', mk: 'palette', f: [{ cat: 'hardware', sub: '문짝·도어', exact: true }] },
+      { k: 'handle', label: '방문손잡이', g: '손잡이·부속', mk: 'palette', f: [{ cat: 'hardware', sub: '도어·가구 손잡이', exact: true }] }
+    ],
+    entry: [
+      { k: 'shoe', label: '신발장', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'cabinet', label: '현관 수납장', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'furn1', label: '가구 필름', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'film', label: '현관 필름', g: '마감', mk: 'palette', f: [{ cat: 'film' }] },
+      { k: 'wall', label: '현관 벽체 마감', g: '마감', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
+      { k: 'tile', label: '현관 바닥 타일', g: '마감', mk: 'palette', f: [{ cat: 'tile' }] },
+      { k: 'light', label: '현관 조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
+      { k: 'door', label: '중문', g: '문·보안', mk: 'product', f: [{ cat: 'hardware', sub: '중문', exact: true }] },
+      { k: 'lock', label: '도어락', g: '문·보안', mk: 'product', f: [{ cat: 'hardware', sub: '도어락', exact: true }] }
+    ],
+    living: [
+      { k: 'tvwall', label: 'TV장', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'storage', label: '거실 수납장', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'film', label: '가구 필름', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'artwall', label: '아트월', g: '마감', mk: 'palette', f: [{ cat: 'film' }, { cat: 'tile' }, { cat: 'wallpaper', subs: ['프리미엄 실크', '실크벽지'] }] },
+      { k: 'wallpaper', label: '거실 벽지', g: '마감', mk: 'palette', f: [{ cat: 'wallpaper' }] },
+      { k: 'flooring', label: '거실 바닥재', g: '마감', mk: 'palette', f: [{ cat: 'flooring' }] },
+      { k: 'curtainbox', label: '커튼박스', g: '마감', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
+      { k: 'ceiling', label: '천장 특화 마감', g: '마감', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
+      { k: 'indirect', label: '간접조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting', sub: '간접조명(T5·라인)', exact: true }] },
+      { k: 'p1', label: '제품 1', g: '제품', mk: 'product', f: [] },
+      { k: 'p2', label: '제품 2', g: '제품', mk: 'product', f: [] },
+      { k: 'p3', label: '제품 3', g: '제품', mk: 'product', f: [] },
+      { k: 'p4', label: '제품 4', g: '제품', mk: 'product', f: [] },
+      { k: 'p5', label: '제품 5', g: '제품', mk: 'product', f: [] },
+      { k: 'p6', label: '제품 6', g: '제품', mk: 'product', f: [] }
+    ],
+    kitchen: [
+      { k: 'lower', label: '싱크대 하부장', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'upper', label: '싱크대 상부장', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'tall', label: '키큰장', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'kdoor', label: '주방 도어', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film', subs: ['가구 도어·PET/PP', '예림 도어·바디재'] }] },
+      { k: 'furn1', label: '가구 필름', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'furn2', label: '가구 필름 / 마루', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'ct1', label: '인조대리석', g: '상판', mk: 'palette', f: [{ cat: 'kitchen', sub: '인조대리석', exact: true }] },
+      { k: 'ct2', label: '칸스톤', g: '상판', mk: 'palette', f: [{ cat: 'kitchen', sub: '칸스톤', exact: true }] },
+      { k: 'ct3', label: '세라믹', g: '상판', mk: 'palette', f: [{ cat: 'kitchen', sub: '세라믹', exact: true }] },
+      { k: 'sink', label: '싱크볼', g: '설비·가전', mk: 'product', f: [{ cat: 'kitchen', sub: '싱크볼', exact: true }] },
+      { k: 'faucet', label: '주방수전', g: '설비·가전', mk: 'product', f: [{ cat: 'kitchen', sub: '주방 수전', exact: true }] },
+      { k: 'hood', label: '후드', g: '설비·가전', mk: 'product', f: [{ cat: 'kitchen', sub: '레인지후드', exact: true }] },
+      { k: 'induction', label: '인덕션', g: '설비·가전', mk: 'product', f: [{ cat: 'appliance', sub: '인덕션·쿡탑', exact: true }] },
+      { k: 'hw', label: '주방 하드웨어·액세서리', g: '액세서리', mk: 'palette', f: [{ cat: 'hardware', sub: '도어·가구 손잡이', exact: true }, { cat: 'kitchen', sub: '주방 액세서리', exact: true }] },
+      { k: 'walltile', label: '주방 벽 타일', g: '마감', mk: 'palette', f: [{ cat: 'tile' }] },
+      { k: 'wallpaper', label: '도배', g: '마감', mk: 'palette', f: [{ cat: 'wallpaper' }] },
+      { k: 'flooring', label: '마루', g: '마감', mk: 'palette', f: [{ cat: 'flooring' }] },
+      { k: 'p4', label: '제품 4', g: '제품', mk: 'product', f: [] },
+      { k: 'p5', label: '제품 5', g: '제품', mk: 'product', f: [] },
+      { k: 'p6', label: '제품 6', g: '제품', mk: 'product', f: [] }
+    ],
+    room: [
+      { k: 'builtin', label: '붙박이장', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'desk', label: '책상', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'shelf', label: '책장', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'cabinet', label: '수납장', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'sysfurn', label: '시스템 가구', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'film', label: '가구 필름', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'wallpaper', label: '방별 벽지', g: '마감', mk: 'palette', f: [{ cat: 'wallpaper' }] },
+      { k: 'flooring', label: '방별 바닥재', g: '마감', mk: 'palette', f: [{ cat: 'flooring' }] },
+      { k: 'curtainbox', label: '커튼박스', g: '마감', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
+      { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
+      { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'lighting', sub: '스위치·콘센트', exact: true }] },
+      { k: 'outlet', label: '콘센트', g: '조명', mk: 'product', f: [{ cat: 'lighting', sub: '스위치·콘센트', exact: true }] },
+      { k: 'p4', label: '제품 4', g: '제품', mk: 'product', f: [] },
+      { k: 'p5', label: '제품 5', g: '제품', mk: 'product', f: [] },
+      { k: 'p6', label: '제품 6', g: '제품', mk: 'product', f: [] }
+    ],
+    master: [
+      { k: 'builtin', label: '붙박이장', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'dress', label: '드레스룸', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'vanity', label: '화장대', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'cabinet', label: '안방 수납장', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'film', label: '가구 필름', g: '수납·가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'wallpaper', label: '안방 벽지', g: '마감', mk: 'palette', f: [{ cat: 'wallpaper' }] },
+      { k: 'flooring', label: '안방 바닥재', g: '마감', mk: 'palette', f: [{ cat: 'flooring' }] },
+      { k: 'curtainbox', label: '커튼박스', g: '마감', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
+      { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
+      { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'lighting', sub: '스위치·콘센트', exact: true }] },
+      { k: 'outlet', label: '콘센트', g: '조명', mk: 'product', f: [{ cat: 'lighting', sub: '스위치·콘센트', exact: true }] },
+      { k: 'p4', label: '제품 4', g: '제품', mk: 'product', f: [] },
+      { k: 'p5', label: '제품 5', g: '제품', mk: 'product', f: [] },
+      { k: 'p6', label: '제품 6', g: '제품', mk: 'product', f: [] }
+    ],
+    bath: [
+      { k: 'toilet', label: '양변기', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '양변기', exact: true }] },
+      { k: 'basin', label: '세면대', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면기', exact: true }] },
+      { k: 'basinfaucet', label: '세면 수전', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면·샤워 수전', exact: true }] },
+      { k: 'shower', label: '샤워기', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '샤워기·욕조', exact: true }] },
+      { k: 'slidebar', label: '슬라이드바', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '샤워기·욕조', exact: true }] },
+      { k: 'cabinet', label: '욕실장', g: '수납·거울', mk: 'product', f: [{ cat: 'bath', sub: '욕실장·거울', exact: true }] },
+      { k: 'mirror', label: '거울', g: '수납·거울', mk: 'product', f: [{ cat: 'bath', sub: '욕실장·거울', exact: true, kw: '거울|미러' }] },
+      { k: 'partition', label: '파티션', g: '수납·거울', mk: 'product', f: [{ cat: 'hardware', sub: '중문', exact: true, kw: '파티션' }] },
+      { k: 'acc', label: '욕실 액세서리', g: '수납·거울', mk: 'palette', f: [{ cat: 'bath', sub: '욕실 액세서리', exact: true, nkw: '환풍기|휴젠뜨|환기' }] },
+      { k: 'fan', label: '환풍기', g: '환기·설비', mk: 'product', f: [{ cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '환풍기|휴젠뜨|환기' }] },
+      { k: 'drain', label: '배수 및 설비', g: '환기·설비', mk: 'palette', f: [{ cat: 'bath', sub: '세면기', kw: '트랩|폽업|배수' }, { cat: 'bath', sub: '욕실 액세서리', kw: '트랩|폽업|배수' }, { cat: 'kitchen', sub: '주방 액세서리', kw: '트랩|폽업|배수' }] },
+      { k: 'ceil', label: '욕실 천장재', g: '마감', mk: 'palette', f: [{ cat: 'wallpaper', subs: ['방염·기능성벽지', '일반·기타 벽지'] }, { cat: 'film' }] },
+      { k: 'tile1', label: '타일', g: '마감', mk: 'palette', f: [{ cat: 'tile' }] },
+      { k: 'tile2', label: '타일 / 필름', g: '마감', mk: 'palette', f: [{ cat: 'tile' }, { cat: 'film' }] },
+      { k: 'film', label: '문·문틀 필름', g: '마감', mk: 'palette', f: [{ cat: 'film' }] }
+    ],
+    balcony: [
+      { k: 'tile', label: '바닥 타일', g: '마감', mk: 'palette', f: [{ cat: 'tile' }] },
+      { k: 'paint', label: '탄성코트 · 페인트', g: '마감', mk: 'palette', f: [], note: '도장재는 카탈로그에 없어 전체에서 찾습니다' },
+      { k: 'finish', label: '발코니 특화 마감', g: '마감', mk: 'palette', f: [{ cat: 'film' }, { cat: 'tile' }] },
+      { k: 'cabinet', label: '보조 수납장', g: '수납·설비', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'dryer', label: '빨래건조대', g: '수납·설비', mk: 'palette', f: [], note: '카탈로그에 건조대 분류가 없어 전체에서 찾습니다' },
+      { k: 'drain', label: '배수 및 설비', g: '수납·설비', mk: 'palette', f: [{ cat: 'bath', sub: '세면기', kw: '트랩|폽업|배수' }, { cat: 'bath', sub: '욕실 액세서리', kw: '트랩|폽업|배수' }, { cat: 'kitchen', sub: '주방 액세서리', kw: '트랩|폽업|배수' }] },
+      { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
+      { k: 'p1', label: '제품 1', g: '제품', mk: 'product', f: [] },
+      { k: 'p2', label: '제품 2', g: '제품', mk: 'product', f: [] },
+      { k: 'p3', label: '제품 3', g: '제품', mk: 'product', f: [] }
+    ],
+    blank: []
+  };
+  /* 항목 관리 화면의 공간 탭 — 방은 입구방·중간방·작은방이 같은 구성을 함께 쓴다. */
+  var FIN_KINDS = ['common', 'entry', 'living', 'kitchen', 'master', 'room', 'bath', 'balcony'];
+  var FIN_KIND_LABEL = { common: '공통', entry: '현관', living: '거실', kitchen: '주방', master: '안방',
+    room: '방', bath: '욕실', balcony: '발코니', blank: '빈 공간' };
+  var FIN_KIND_SPACES = { common: '공통', entry: '현관', living: '거실', kitchen: '주방', master: '안방',
+    room: '입구방 · 중간방 · 작은방', bath: '욕실', balcony: '주방발코니 · 안방발코니 · 발코니' };
+  var FIN_SPACE_KIND = { common: 'common', entry: 'entry', living: 'living', kitchen: 'kitchen', master: 'master',
+    entrance: 'room', middle: 'room', small: 'room', bath: 'bath', kbalcony: 'balcony', mbalcony: 'balcony', balcony: 'balcony' };
+  var FIN_TEMPLATE_KIND = { room: 'room', bath: 'bath', balcony: 'balcony', empty: 'blank' };
+
+  function finNormFilter(f){
+    if (!f || typeof f !== 'object' || !f.cat) return null;
+    var out = { cat: String(f.cat) };
+    if (Array.isArray(f.subs) && f.subs.length) out.subs = f.subs.map(String).slice(0, 8);
+    else if (f.sub) out.sub = String(f.sub);
+    if (f.exact) out.exact = true;
+    if (f.kw) out.kw = String(f.kw);
+    if (f.nkw) out.nkw = String(f.nkw);
+    return out;
+  }
+  function finKindOfSpace(sp){
+    if (!sp) return 'blank';
+    if (sp.template && FIN_TEMPLATE_KIND[sp.template]) return FIN_TEMPLATE_KIND[sp.template];
+    if (FIN_SPACE_KIND[sp.key]) return FIN_SPACE_KIND[sp.key];
+    var t = detectTemplate(sp);
+    return FIN_TEMPLATE_KIND[t] || 'blank';
+  }
+  function finSortedByOrder(list){
+    return list.map(function(it, i){ return Object.assign({}, it, { _i: i, order: typeof it.order === 'number' ? it.order : i * 10 }); });
+  }
+  /* 기본 항목 + 관리자 수정분(이름·그룹·종류·노출·순서·분류 연결) + 추가 항목 */
+  function finCatalog(kind){
+    var base = finSortedByOrder(FIN_ITEMS[kind] || []);
+    var ov = (state.finOver && typeof state.finOver === 'object') ? state.finOver : null;
+    var over = (ov && ov.over && typeof ov.over === 'object') ? ov.over : {};
+    var add = (ov && Array.isArray(ov.add)) ? ov.add : [];
+    var out = [];
+    base.forEach(function(it){
+      var o = over[kind + '.' + it.k];
+      if (o){
+        if (o.label) it.label = o.label;
+        if (o.g) it.g = o.g;
+        if (o.mk) it.mk = o.mk;
+        if (o.note !== undefined) it.note = o.note;
+        if (typeof o.order === 'number') it.order = o.order;
+        if (Array.isArray(o.f)) it.f = o.f.map(finNormFilter).filter(Boolean);
+        if (o.on === false) it.on = false;
+      }
+      if (it.on === undefined) it.on = true;
+      it.added = false;
+      it.f = (it.f || []).map(finNormFilter).filter(Boolean);
+      out.push(it);
+    });
+    add.forEach(function(a){
+      if (!a || a.kind !== kind || !a.k || !a.label) return;
+      if (out.some(function(x){ return x.k === a.k; })) return;
+      out.push({ k: String(a.k), label: String(a.label), g: String(a.g || '직접 추가'),
+        mk: a.mk === 'product' ? 'product' : 'palette', f: (a.f || []).map(finNormFilter).filter(Boolean),
+        added: true, on: a.on !== false, order: typeof a.order === 'number' ? a.order : 900, _i: 900 });
+    });
+    return out;
+  }
+  function finItemOf(sp, key){
+    var list = finCatalog(finKindOfSpace(sp));
+    for (var i = 0; i < list.length; i++) if (list[i].k === key) return list[i];
+    return null;
+  }
+  /* 항목에 붙은 자재 분류 — 없으면(또는 연결이 비어 있으면) 전체에서 찾는다고 알린다. */
+  function finFiltersOf(sp, key){
+    var it = finItemOf(sp, key);
+    if (it) return { f: it.f || [], noLink: !(it.f && it.f.length), note: it.note || '', label: it.label, g: it.g };
+    var legacy = slotDefaultFilter(sp.key, key);
+    if (legacy && legacy.cat && legacy.cat !== 'all'){
+      var f = [finNormFilter({ cat: legacy.cat, sub: legacy.sub, subs: legacy.subs, exact: legacy.exact })].filter(Boolean);
+      return { f: f, noLink: false, note: '', label: '', g: '' };
+    }
+    return { f: [], noLink: true, note: '', label: '', g: '' };
+  }
+  function finCatLabel(cat){
+    for (var i = 0; i < MAT_CATS.length; i++) if (MAT_CATS[i][0] === cat) return MAT_CATS[i][1];
+    return '기타';
+  }
+  /* `가구필름·도어` · `도어·하드웨어` — 자재 고르기 머리에 붙는 연결 분류 한 줄. */
+  function finLinkText(fs){
+    var seen = [], out = [];
+    (fs || []).forEach(function(f){
+      if (seen.indexOf(f.cat) >= 0) return;
+      seen.push(f.cat);
+      out.push(finCatLabel(f.cat));
+    });
+    return out.join(' · ');
+  }
+  function finOffList(p, spaceKey){
+    var o = (p && p.itemOff) ? p.itemOff[spaceKey] : null;
+    return Array.isArray(o) ? o : [];
+  }
+  function finGroupOrder(kind){
+    var map = {}, n = 0;
+    (FIN_ITEMS[kind] || []).forEach(function(it){
+      var g = it.g || '기타';
+      if (map[g] === undefined) map[g] = n++;
+    });
+    return map;
+  }
+  /* 공간 하나의 항목 줄을 그룹으로 나눠 돌려준다 — 화면·개수·상태가 모두 이 한 곳에서 나온다. */
+  function finSpaceGroups(p, sp){
+    var items = slotsOf(p, sp);
+    var gorder = finGroupOrder(finKindOfSpace(sp));
+    var groups = [], gmap = {};
+    for (var i = 0; i < items.length; i++){
+      var it = items[i];
+      var def = finItemOf(sp, it[0]);
+      var gname = def ? (def.g || '기타') : '직접 추가';
+      var g = gmap[gname];
+      if (!g){
+        g = { name: gname, rows: [], n: 0, done: 0, todo: 0, empty: 0,
+          rank: gorder[gname] === undefined ? 99 : gorder[gname] };
+        gmap[gname] = g;
+        groups.push(g);
+      }
+      var v = propSlotOf(p, sp.key, it[0]);
+      var st = !v ? 'empty' : (v.status === 'todo' ? 'todo' : 'fixed');
+      g.rows.push({ k: it[0], label: it[1], mk: it[2], custom: !!it[3], def: def || null,
+        v: v, st: st, ord: def ? def.order : (2000 + i) });
+      g.n++;
+      if (st === 'fixed') g.done++;
+      else if (st === 'todo') g.todo++;
+      else g.empty++;
+    }
+    groups.forEach(function(g){
+      g.rows.sort(function(a, b){ return (a.ord || 0) - (b.ord || 0); });
+    });
+    groups.sort(function(a, b){ return a.rank - b.rank; });
+    return groups;
+  }
+
   function propSpaceOf(key){
     var list = spacesOf(proposalOf(currentSite()));
     for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
@@ -4899,7 +5297,7 @@
   /* ---------- v38.11 — 구역 슬롯 구성(이름 수정·삭제·추가) ----------
      저장은 site.proposal.layout[공간] = [{ k, label, kind, custom }].
      저장된 구성이 없으면 PROP_SPACES 의 기본 슬롯을 그대로 쓴다(현장마다 따로). */
-  function slotsOf(p, sp){
+  function slotsBaseOf(p, sp){
     var l = p && p.layout ? p.layout[sp.key] : null;
     if (Array.isArray(l) && l.length){
       return l.filter(function(x){ return x && x.k; }).map(function(x){
@@ -4908,6 +5306,24 @@
     }
     return sp.palette.map(function(a){ return [a[0], a[1], 'palette', 0]; })
       .concat((sp.products || []).map(function(a){ return [a[0], a[1], 'product', 0]; }));
+  }
+  /* v38.19 — 저장된 구성(현장별)에 아직 없는 새 기본 항목을 뒤에 붙인다.
+     현장에서 지운 항목(p.itemOff)과 관리자가 숨긴 항목(on:false)은 붙이지 않는다.
+     저장 구조는 그대로다 — 새 항목의 자재도 site.proposal.slots['공간.항목'] 한 곳에 들어간다. */
+  function slotsOf(p, sp){
+    var base = slotsBaseOf(p, sp);
+    var seen = {};
+    base.forEach(function(x){ seen[String(x[0])] = 1; });
+    var off = finOffList(p, sp.key);
+    var cat = finCatalog(finKindOfSpace(sp));
+    var out = base.slice();
+    cat.forEach(function(it){
+      if (it.on === false || !it.k) return;
+      if (seen[it.k]) return;
+      if (off.indexOf(it.k) >= 0) return;
+      out.push([it.k, it.label, it.mk === 'product' ? 'product' : 'palette', it.added ? 1 : 0]);
+    });
+    return out;
   }
   function slotsPaletteOf(p, sp){ return slotsOf(p, sp).filter(function(x){ return x[2] !== 'product'; }); }
   function slotsProductsOf(p, sp){ return slotsOf(p, sp).filter(function(x){ return x[2] === 'product'; }); }
@@ -5237,10 +5653,50 @@
     return state.matLoading;
   }
 
+  /* ---------- v38.19 관리자 항목 구성(Redis hhauz:finish-items) ----------
+     기본 카탈로그는 앱 코드에 있고, 여기에는 관리자가 바꾼 것만 담긴다.
+     못 받아 와도 기본값으로 화면은 그대로 뜬다(저장만 잠긴다). */
+  function loadFinishOver(force){
+    if (state.finOverLoaded && !force) return Promise.resolve();
+    if (state.finOverLoading) return state.finOverLoading;
+    if (!state.canEdit || !state.token) return Promise.resolve();
+    state.finOverLoading = (async function(){
+      try {
+        var r = await fetch('/api/finish-items', { headers: { 'Authorization': 'Bearer ' + state.token }, cache: 'no-store' });
+        var b = null;
+        try { b = await r.json(); } catch(e){}
+        if (r.ok && b && b.ok){
+          state.finOver = { over: (b.over && typeof b.over === 'object') ? b.over : {},
+            add: Array.isArray(b.add) ? b.add : [] };
+          state.finOverLoaded = true;
+        }
+      } catch(e){}
+      state.finOverLoading = null;
+    })();
+    return state.finOverLoading;
+  }
+  function saveFinishOver(action, payload){
+    if (!state.canEdit || !state.token) return Promise.reject(new Error('관리자만 바꿀 수 있어요'));
+    var body = Object.assign({ action: action }, payload || {});
+    return fetch('/api/finish-items', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + state.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function(r){
+      return r.json().catch(function(){ return null; }).then(function(b){ return { res: r, body: b }; });
+    }).then(function(x){
+      if (!x.res.ok || !x.body || x.body.ok !== true) throw new Error((x.body && x.body.error) || '저장하지 못했어요');
+      state.finOver = { over: (x.body.over && typeof x.body.over === 'object') ? x.body.over : {},
+        add: Array.isArray(x.body.add) ? x.body.add : [] };
+      state.finOverLoaded = true;
+      return x.body;
+    });
+  }
+
   /* ---------- 제안/마감 데이터 (site.proposal) ---------- */
   function emptyProposal(){
     return { updatedAt: '', images: {}, slots: {}, layout: {}, grout: [],
-      extras: { materials: [], products: [], appliances: [] }, manual: {}, check: '', common: null };
+      extras: { materials: [], products: [], appliances: [] }, manual: {}, check: '', common: null, itemOff: {} };
   }
   function proposalOf(site){
     var out = emptyProposal();
@@ -5317,6 +5773,15 @@
        저장 때 통째로 다시 실어 보내야 하므로 사본을 만든다(원본 현장 데이터는 건드리지 않는다). */
     if (p.common && typeof p.common === 'object'){
       try { out.common = JSON.parse(JSON.stringify(p.common)); } catch (e) { out.common = null; }
+    }
+    /* v38.19 — 현장에서 지운 항목 목록. 저장은 { 공간키: [항목키…] } 하나뿐이고
+       자재 값·공간 구성은 건드리지 않는다. 비활성 대신 목록에서 잠시 감추는 자리다. */
+    if (p.itemOff && typeof p.itemOff === 'object'){
+      for (var ik in p.itemOff){
+        if (!has(p.itemOff, ik) || !Array.isArray(p.itemOff[ik])) continue;
+        var offArr = p.itemOff[ik].filter(function(x){ return typeof x === 'string' && x; }).slice(0, 24);
+        if (offArr.length) out.itemOff[String(ik).slice(0, 40)] = offArr;
+      }
     }
     return out;
   }
@@ -6502,6 +6967,7 @@
         return;
       }
       setSlotMaterial(pick.space, pick.item, mat);
+      state.finFocus = pick.space + '.' + pick.item;
       closeMatPicker();
       toast(mat.brand ? (mat.brand + (mat.name ? ' ' + mat.name : '')) + ' 넣었어요' : '자재를 넣었어요');
       return;
@@ -6704,35 +7170,53 @@
   }
 
   /* ---------- 마감재 리스트 화면 ---------- */
-  function finStatusOf(v){ return (v && v.status === 'todo') ? 'todo' : (v ? 'fixed' : 'todo'); }
-  /* 행은 두 모양만 — 아직 안 고른 슬롯은 `항목명 | 선택하기 ›` 한 줄,
-     고른 슬롯은 `항목명 · 썸네일 44px · 브랜드 제품명 / 모델·규격`(+ 미정일 때만 표시). */
+  function finStatusOf(v){ return (v && v.status === 'todo') ? 'todo' : (v ? 'fixed' : 'empty'); }
+  /* v38.19 — 상태는 색만이 아니라 글자와 아이콘으로 함께 알린다(미선택·선택 완료·미정·공통·개별·직접 입력). */
+  var FIN_ICO = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4.6 12.4 5 5 9.8-10.8"/></svg>',
+    todo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6v4.6l2.6 1.8"/></svg>',
+    empty: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="7.4" stroke-dasharray="2.2 3"/></svg>',
+    common: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3.5v17M5 7.5h14M5 16.5h14"/></svg>',
+    own: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>',
+    manual: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 6.5 3 3"/></svg>'
+  };
+  function finIco(k){ return '<i class="fic" aria-hidden="true">' + (FIN_ICO[k] || '') + '</i>'; }
+  function finStateChip(st){
+    if (st === 'fixed') return '<span class="fst done">' + finIco('check') + '선택 완료</span>';
+    if (st === 'todo') return '<span class="fst todo">' + finIco('todo') + '미정</span>';
+    return '<span class="fst empty">' + finIco('empty') + '미선택</span>';
+  }
+  /* 행은 두 모양 — 아직 안 고른 슬롯은 `항목명 | 미선택 · 고르기 ›` 한 줄,
+     고른 슬롯은 `항목명 · 썸네일 · 브랜드 제품명 / 모델·규격·색상 · 상태` 한 줄. */
   function finSlotRowHTML(space, item, p){
     p = p || proposalOf(currentSite());
     var v = propSlotOf(p, space.key, item[0]);
     var rowKey = space.key + '.' + item[0];
+    var st = finStatusOf(v);
     var row = !v
-      ? '<button type="button" class="finrow is-empty" data-act="mat-open" data-space="' + esc(space.key) + '" data-item="' + esc(item[0]) + '">'
+      ? '<button type="button" class="finrow is-empty" data-row="' + esc(rowKey) + '" data-act="mat-open" data-space="' + esc(space.key) + '" data-item="' + esc(item[0]) + '">'
         + '<span class="fr-k">' + esc(item[1]) + '</span>'
         + commonSlotChipHTML(p, space.key, item[0])
-        + '<span class="fr-go">선택하기</span>'
+        + finStateChip('empty')
+        + '<span class="fr-go">고르기</span>'
         + '<span class="fr-arrow" aria-hidden="true">›</span>'
         + '</button>'
-      : '<button type="button" class="finrow" data-act="mat-open" data-space="' + esc(space.key) + '" data-item="' + esc(item[0]) + '">'
+      : '<button type="button" class="finrow' + (st === 'todo' ? ' is-todo' : '') + '" data-row="' + esc(rowKey) + '" data-act="mat-open" data-space="' + esc(space.key) + '" data-item="' + esc(item[0]) + '">'
         + '<span class="fr-k">' + esc(item[1]) + '</span>'
         + matSwatchHTML(v, 'fr-sw')
         + '<span class="fr-v">'
         +   '<b class="fr-b">' + esc(matTitle(v) || v.model) + '</b>'
         +   '<small class="fr-m">' + esc([v.model, v.spec].filter(Boolean).join(' · ') || v.categoryLabel || '') + '</small>'
         + '</span>'
-        + (v.status === 'todo' ? '<span class="chip st-todo">미정</span>' : '')
         + commonSlotChipHTML(p, space.key, item[0])
+        + finStateChip(st)
         + '<span class="fr-arrow" aria-hidden="true">›</span>'
         + '</button>';
     var menu = state.slotMenu === rowKey
       ? '<div class="fr-menu">'
         + '<button type="button" data-act="slot-rename" data-space="' + esc(space.key) + '" data-item="' + esc(item[0]) + '">이름 바꾸기</button>'
-        + '<button type="button" class="del" data-act="slot-del" data-space="' + esc(space.key) + '" data-item="' + esc(item[0]) + '">이 항목 삭제</button>'
+        + (v ? '<button type="button" data-act="fin-multi" data-space="' + esc(space.key) + '" data-item="' + esc(item[0]) + '">다른 항목에도 넣기</button>' : '')
+        + '<button type="button" class="del" data-act="slot-del" data-space="' + esc(space.key) + '" data-item="' + esc(item[0]) + '">이 항목 숨기기</button>'
         + '</div>'
       : '';
     return '<div class="fr-wrap' + (state.slotMenu === rowKey ? ' open' : '') + '">' + row
@@ -6749,7 +7233,7 @@
       +     '<b class="fr-b">' + esc(manualTitle(m)) + '</b>'
       +     '<small class="fr-m">' + esc([m.model, m.spec, m.memo].filter(Boolean).join(' · ') || '직접 입력') + '</small>'
       +   '</span>'
-      +   '<span class="chip st-manual">수기</span>'
+      +   '<span class="fst manual">' + finIco('manual') + '직접 입력</span>'
       + '</button>'
       + '<button type="button" class="fr-del" data-act="manual-del-row" data-space="' + esc(spaceKey) + '" data-id="' + esc(m.id) + '">삭제</button>'
       + '</div>';
@@ -6758,6 +7242,43 @@
   function finSpaceCurrent(){
     if (state.finSpace === undefined || state.finSpace === null) return 'common';
     return String(state.finSpace || '');
+  }
+  /* 공간 하나의 집계 — 항목 수·선택 완료·미정·미선택·수기. */
+  function finSpaceStat(p, sp){
+    var s = { n: 0, done: 0, todo: 0, empty: 0, manual: 0 };
+    finSpaceGroups(p, sp).forEach(function(g){
+      s.n += g.n; s.done += g.done; s.todo += g.todo; s.empty += g.empty;
+    });
+    s.manual = manualOf(p, sp.key).length;
+    s.n += s.manual; s.done += s.manual;
+    return s;
+  }
+  /* 지금 공간을 크게, 앞뒤로 바로 넘긴다(폰에서 칩 줄을 헤매지 않게). */
+  function finSpaceBarHTML(spaces, onlySpace, stat){
+    var idx = -1, i;
+    for (i = 0; i < spaces.length; i++) if (spaces[i].key === onlySpace) idx = i;
+    var cur = idx >= 0 ? spaces[idx] : null;
+    var s = cur ? (stat[cur.key] || {}) : null;
+    var prev = idx > 0 ? spaces[idx - 1] : null;
+    var next = idx >= 0 && idx < spaces.length - 1 ? spaces[idx + 1] : null;
+    return '<div class="fin-bar">'
+      + '<button type="button" class="fb-step" data-act="fin-step" data-step="-1"' + (prev ? '' : ' disabled') + ' aria-label="이전 공간">'
+      +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-7 6.5 7 6.5"/></svg>'
+      + '</button>'
+      + '<div class="fb-now">'
+      +   '<b>' + esc(cur ? cur.ko : '전체 공간') + '</b>'
+      +   '<span>' + (cur
+            ? ('선택 <b>' + s.done + '</b> / ' + s.n + (s.todo ? ' · 미정 <b>' + s.todo + '</b>' : '') + (s.empty ? ' · 미선택 <b>' + s.empty + '</b>' : ''))
+            : ('공간 ' + spaces.length + '곳 · 항목을 누르면 자재를 고릅니다')) + '</span>'
+      + '</div>'
+      + '<button type="button" class="fb-step" data-act="fin-step" data-step="1"' + (next ? '' : ' disabled') + ' aria-label="다음 공간">'
+      +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 7 6.5-7 6.5"/></svg>'
+      + '</button>'
+      + '</div>';
+  }
+  function finGroupOpen(sp, name){
+    var k = sp.key + '|' + name;
+    return state.finClosed[k] !== true;
   }
   function renderFinishView(view){
     var site = currentSite();
@@ -6772,43 +7293,57 @@
     var p = proposalOf(site);
     /* v38.18 — 공통 항목은 처음 열 때 기본 7개·기본 적용 공간으로 보여 준다(값은 그대로). */
     commonSeed(p);
-    var total = 0, fixed = 0, manualTotal = 0;
+    if (!state.finOverLoaded) loadFinishOver().then(function(){ if (state.tab === 'finish') render(); });
+
     var spaces = spacesOf(p);
+    var stat = {}, grand = { n: 0, done: 0, todo: 0, empty: 0, manual: 0 };
     spaces.forEach(function(sp){
-      slotsOf(p, sp).forEach(function(it){
-        total++;
-        var v = propSlotOf(p, sp.key, it[0]);
-        if (v && v.status !== 'todo') fixed++;
-      });
-      manualTotal += manualOf(p, sp.key).length;
+      var s = finSpaceStat(p, sp);
+      stat[sp.key] = s;
+      grand.n += s.n; grand.done += s.done; grand.todo += s.todo; grand.empty += s.empty; grand.manual += s.manual;
     });
-    total += manualTotal;
-    fixed += manualTotal;
-    var html = '<section class="fincard">'
+    var pct = grand.n ? Math.round((grand.done / grand.n) * 100) : 0;
+
+    var html = '<section class="fincard fin-top">'
       + '<div class="fin-head"><b>' + esc(site.name) + ' 마감재</b>'
-      +   '<span class="ac-note">' + esc(site.pyeong || '') + '</span></div>'
+      +   '<span class="ac-note">' + esc(site.pyeong || '') + '</span>'
+      +   '<button type="button" class="btn sm ghost" data-act="fin-admin" style="margin-left:auto">항목 관리</button>'
+      + '</div>'
+      + '<div class="fin-progress"><span style="width:' + pct + '%"></span></div>'
+      + '<div class="fin-sum">'
+      +   '<span>전체 <b>' + grand.n + '</b></span>'
+      +   '<span>선택 완료 <b>' + grand.done + '</b></span>'
+      +   '<span>미정 <b>' + grand.todo + '</b></span>'
+      +   '<span>미선택 <b>' + grand.empty + '</b></span>'
+      +   '<span>직접 입력 <b>' + grand.manual + '</b></span>'
+      +   '<span class="fsum-pct">' + pct + '%</span>'
+      + '</div>'
+      + '<div class="fin-legend">'
+      +   '<span class="fl-item">' + finIco('empty') + '미선택</span>'
+      +   '<span class="fl-item done">' + finIco('check') + '선택 완료</span>'
+      +   '<span class="fl-item todo">' + finIco('todo') + '미정</span>'
+      +   '<span class="fl-item common">' + finIco('common') + '공통 적용</span>'
+      +   '<span class="fl-item own">' + finIco('own') + '개별 설정</span>'
+      +   '<span class="fl-item manual">' + finIco('manual') + '직접 입력</span>'
+      + '</div>'
       + '<div class="fin-tools">'
       +   '<button type="button" class="btn sm primary" data-act="prop-open-finish"><span>고객 제안서 보기</span></button>'
       +   '<button type="button" class="btn sm" data-act="fin-print">PDF · 인쇄</button>'
       +   '<button type="button" class="btn sm ghost" data-act="space-add">+ 공간 추가</button>'
       + '</div>'
-      + '<div class="fin-sum">'
-      +   '<span>확정 <b>' + fixed + '</b> / ' + total + '</span>'
-      +   '<span>미정 <b>' + (total - fixed) + '</b></span>'
-      +   '<span>줄눈 <b>' + groutOf(p).length + '</b></span>'
-      + '</div>'
-      + '<p class="mat-note">슬롯을 누르면 자재 라이브러리에서 골라 넣을 수 있어요. 고른 자재는 고객 제안서에 그대로 들어갑니다.</p>'
       + '</section>';
+
     /* v38.18 — 공통 항목 (관리자 전용). 고객·시공자 화면에는 그리지 않는다. */
     html += commonCardHTML(p);
 
-    /* 공간 빠른 이동 · 미정만 보기 — 스크롤해도 위에 붙어 있는다. */
-    /* v38.9 — 기본은 `공통` 한 구역만. 칩을 누르면 그 구역 하나만, `전체`만 모두 펼친다. */
+    /* 공간 빠른 이동 · 미정만 보기 */
     var onlySpace = finSpaceCurrent();
     var onlyTodo = !!state.finTodoOnly;
     var navChips = '';
     spaces.forEach(function(sp){
-      navChips += '<button type="button" class="' + (onlySpace === sp.key ? 'on' : '') + '" data-act="fin-space" data-space="' + esc(sp.key) + '">' + esc(sp.ko) + '</button>';
+      var s = stat[sp.key] || { n: 0, done: 0 };
+      navChips += '<button type="button" class="' + (onlySpace === sp.key ? 'on' : '') + '" data-act="fin-space" data-space="' + esc(sp.key) + '">'
+        + esc(sp.ko) + '<em class="fin-n">' + s.done + '/' + s.n + '</em></button>';
     });
     navChips += '<button type="button" class="' + (!onlySpace ? 'on' : '') + '" data-act="fin-space" data-space="">전체</button>';
     html += '<div class="fin-nav" id="finNav">'
@@ -6816,47 +7351,70 @@
       + '<button type="button" class="todofilter' + (onlyTodo ? ' on' : '') + '" data-act="fin-todo" aria-pressed="' + (onlyTodo ? 'true' : 'false') + '">미정만</button>'
       + '</div>';
 
+    html += finSpaceBarHTML(spaces, onlySpace, stat);
+
     spaces.forEach(function(sp){
       if (onlySpace && onlySpace !== sp.key) return;
-      var items = slotsOf(p, sp);
+      var groups = finSpaceGroups(p, sp);
       var manuals = manualOf(p, sp.key);
-      var f = 0;
-      var rows = [];
-      items.forEach(function(it){
-        var v = propSlotOf(p, sp.key, it[0]);
-        if (v && v.status !== 'todo') f++;
-        if (onlyTodo && v && v.status !== 'todo') return;
-        rows.push(finSlotRowHTML(sp, it, p));
+      var s = stat[sp.key] || { n: 0, done: 0, todo: 0, empty: 0, manual: 0 };
+      var body = '', shown = 0;
+      groups.forEach(function(g){
+        var rows = '';
+        g.rows.forEach(function(r){
+          if (onlyTodo && r.st !== 'todo') return;
+          rows += finSlotRowHTML(sp, [r.k, r.label, r.mk, r.custom ? 1 : 0], p);
+        });
+        if (!rows) return;
+        shown++;
+        var open = finGroupOpen(sp, g.name);
+        body += '<div class="fin-grp' + (open ? '' : ' closed') + '">'
+          + '<button type="button" class="fg-head" data-act="fin-group" data-space="' + esc(sp.key) + '" data-group="' + esc(g.name) + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
+          +   '<svg class="fg-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 7 6.5-7 6.5"/></svg>'
+          +   '<b>' + esc(g.name) + '</b>'
+          +   '<span>선택 <b>' + g.done + '</b> / ' + g.n
+          +     (g.todo ? ' · <em class="todo">미정 ' + g.todo + '</em>' : '')
+          +     (g.empty ? ' · <em class="empty">미선택 ' + g.empty + '</em>' : '') + '</span>'
+          + '</button>'
+          + '<div class="fg-body">' + rows + '</div>'
+          + '</div>';
       });
-      manuals.forEach(function(m){
-        f++;
-        if (onlyTodo) return;
-        rows.push(finManualRowHTML(sp.key, m));
-      });
+      if (manuals.length && !onlyTodo){
+        shown++;
+        var mOpen = finGroupOpen(sp, '직접 입력');
+        body += '<div class="fin-grp' + (mOpen ? '' : ' closed') + '">'
+          + '<button type="button" class="fg-head" data-act="fin-group" data-space="' + esc(sp.key) + '" data-group="직접 입력" aria-expanded="' + (mOpen ? 'true' : 'false') + '">'
+          +   '<svg class="fg-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 7 6.5-7 6.5"/></svg>'
+          +   '<b>직접 입력</b><span>' + manuals.length + '개</span>'
+          + '</button>'
+          + '<div class="fg-body">' + manuals.map(function(m){ return finManualRowHTML(sp.key, m); }).join('') + '</div>'
+          + '</div>';
+      }
       var isCommon = sp.key === 'common';
-      if (!rows.length && !isCommon) return;
+      if (!onlySpace && !body && !isCommon) return;
       var img = (!isCommon && p.images[sp.key]) ? matImageSrc(p.images[sp.key]) : '';
+      var allClosed = finGroupOpen(sp, '직접');
       html += '<section class="fincard fin-sec' + (isCommon ? ' fin-sec-common' : '') + '" id="fin-' + esc(sp.key) + '">'
-        + '<div class="fin-sec-h"><b>' + esc(sp.ko) + '</b><em>' + esc(sp.en) + '</em><span>확정 ' + f + ' / ' + (items.length + manuals.length) + '</span>'
+        + '<div class="fin-sec-h"><b>' + esc(sp.ko) + '</b><em>' + esc(sp.en) + '</em>'
+        +   '<span>선택 <b>' + s.done + '</b> / ' + s.n + '</span>'
         +   '<button type="button" class="sp-more" data-act="space-menu" data-space="' + esc(sp.key) + '" aria-label="' + esc(sp.ko) + ' 구역 편집">⋯</button>'
         +   (state.spaceMenu === sp.key ? '<div class="fr-menu sp-menu"><button type="button" data-act="space-rename" data-space="' + esc(sp.key) + '">이름 바꾸기</button><button type="button" class="del" data-act="space-del" data-space="' + esc(sp.key) + '">공간 삭제</button></div>' : '')
         + '</div>'
         + '<div class="fin-tools">'
-        /* 공통 구역은 공간 사진이 없는 구역이라 대표이미지를 넣지 않는다. */
         +   (isCommon ? '' : '<button type="button" class="btn sm ghost" data-act="prop-img" data-space="' + esc(sp.key) + '">' + (img ? '대표 이미지 바꾸기' : '대표 이미지 넣기') + '</button>')
         +   (img ? '<button type="button" class="fin-rep" data-act="prop-img" data-space="' + esc(sp.key) + '" aria-label="대표 이미지 크게 보기 · 바꾸기"><img src="' + esc(img) + '" alt=""></button>' : '')
         +   (img ? '<button type="button" class="btn sm ghost" data-act="prop-img-clear" data-space="' + esc(sp.key) + '">이미지 지우기</button>' : '')
         +   '<button type="button" class="btn sm" data-act="fin-add-slot" data-space="' + esc(sp.key) + '">+ 항목 추가</button>'
         +   '<button type="button" class="btn sm ghost" data-act="manual-open" data-space="' + esc(sp.key) + '">수기 입력</button>'
+        +   '<button type="button" class="linkbtn" data-act="fin-collapse" data-space="' + esc(sp.key) + '">접기·펼치기</button>'
         +   (Array.isArray(p.layout[sp.key]) && p.layout[sp.key].length ? '<button type="button" class="linkbtn" data-act="fin-restore" data-space="' + esc(sp.key) + '">기본 항목 복원</button>' : '')
         + '</div>'
-        + rows.join('')
+        + (body || '<p class="fin-none">' + (onlyTodo ? '이 공간에는 미정 항목이 없어요.' : '표시할 항목이 없어요. <b>+ 항목 추가</b>로 하나 넣어 주세요.') + '</p>')
         + '</section>';
     });
 
-    /* 줄눈 · 케라폭시 — 전체 보기에서만 */
+    /* 줄눈 · 추가 항목은 전체 보기에서만 */
     var tail = '';
-
     var gs = groutOf(p);
     tail += '<section class="fincard fin-sec">'
       + '<div class="fin-sec-h"><b>줄눈 · 케라폭시</b><em>GROUT / KERAPOXY</em><span>' + gs.length + '곳</span></div>'
@@ -6874,8 +7432,6 @@
             + '</div>';
         }).join('') : '<p class="mat-note">아직 줄눈 항목이 없어요. <b>+ 줄눈 항목</b>으로 적용 위치와 색을 적어 두세요.</p>')
       + '</section>';
-
-    /* 추가 항목(자재·제품·가전) */
     ['materials', 'products', 'appliances'].forEach(function(listKey){
       var label = listKey === 'materials' ? '자재' : (listKey === 'products' ? '제품' : '가전');
       var ex = (p.extras && p.extras[listKey]) ? p.extras[listKey] : [];
@@ -6888,7 +7444,7 @@
               + '<span class="fr-v"><b class="fr-b">' + esc(matTitle(e) || e.model) + '</b>'
               + '<small class="fr-m">' + esc([e.model, e.spec].filter(Boolean).join(' · ') || e.place || '') + '</small></span>'
               + matSwatchHTML(e, 'fr-sw')
-              + '<span class="chip st-fixed">추가</span>'
+              + '<span class="fst manual">' + finIco('manual') + '추가</span>'
               + '<button type="button" class="gr-del" style="grid-column:auto" data-act="mat-extra-del" data-list="' + listKey + '" data-id="' + esc(e.id) + '">삭제</button>'
               + '</div>';
           }).join('') : '<p class="mat-note">제안서 뒤쪽 리스트에만 넣고 싶은 항목을 여기서 더할 수 있어요.</p>')
@@ -6898,7 +7454,229 @@
 
     /* 화면용 목록과 인쇄용 A4 표를 나눠 담는다 — 인쇄에서는 목록(.fin-live)을 걷어낸다. */
     paintView(view, '<div class="fin-live">' + html + '</div>' + finishPaperHTML(site, p));
+    if (state.finFocus){
+      var fel = view.querySelector('.finrow[data-row="' + state.finFocus + '"]');
+      if (fel){
+        try { fel.scrollIntoView({ block: 'center' }); } catch(e){}
+        fel.classList.add('fin-flash');
+        setTimeout(function(){ if (fel) fel.classList.remove('fin-flash'); }, 1500);
+      }
+      state.finFocus = '';
+    }
   }
+
+  /* ================= v38.19 — 항목 관리 (관리자 전용) =================
+     공간(종류)마다 항목을 추가·이름·그룹·분류 연결·노출·순서까지 바꾼다.
+     저장은 Redis `hhauz:finish-items` — 현장·공정·정산 데이터는 건드리지 않는다.
+     기본 항목은 지우지 않고 `중지`(숨김)만 한다 — 연결된 제품·과거 현장 값이 그대로 남는다. */
+  function finFaKey(it){ return state.faKind + '.' + it.k; }
+  function renderFinAdmin(){
+    var body = document.getElementById('finAdmBody');
+    if (!body) return;
+    var kind = state.faKind || 'common';
+    var list = finCatalog(kind);
+    var tabs = '';
+    FIN_KINDS.forEach(function(k){
+      tabs += '<button type="button" class="fa-tab' + (kind === k ? ' on' : '') + '" data-act="fa-kind" data-kind="' + k + '">'
+        + esc(FIN_KIND_LABEL[k]) + '</button>';
+    });
+    var h = '<div class="fa-tabs">' + tabs + '</div>'
+      + '<p class="fa-note"><b>' + esc(FIN_KIND_SPACES[kind] || FIN_KIND_LABEL[kind]) + '</b>에 함께 적용됩니다. 현장마다 이름·순서를 따로 바꾸려면 마감재 리스트의 <b>⋯</b>에서 하세요.</p>'
+      + '<div class="fa-list">';
+    list.forEach(function(it){
+      var on = it.on !== false;
+      var ftext = (it.f && it.f.length) ? finLinkText(it.f) : '연결된 분류 없음 · 전체에서 찾기';
+      h += '<div class="fa-row' + (on ? '' : ' off') + '">'
+        + '<div class="fa-main"><b>' + esc(it.label) + '</b>'
+        +   '<span class="fa-badge">' + (it.mk === 'product' ? '제품' : '자재') + '</span>'
+        +   (it.added ? '<span class="fa-badge add">추가</span>' : '')
+        +   '<small>' + esc(it.g) + ' · ' + esc(ftext) + '</small>'
+        + '</div>'
+        + '<div class="fa-acts">'
+        +   '<button type="button" data-act="fa-up" data-k="' + esc(it.k) + '" aria-label="위로">↑</button>'
+        +   '<button type="button" data-act="fa-down" data-k="' + esc(it.k) + '" aria-label="아래로">↓</button>'
+        +   '<button type="button" data-act="fa-rename" data-k="' + esc(it.k) + '">이름</button>'
+        +   '<button type="button" data-act="fa-group" data-k="' + esc(it.k) + '">그룹</button>'
+        +   '<button type="button" data-act="fa-cat" data-k="' + esc(it.k) + '">분류</button>'
+        +   '<button type="button" data-act="fa-toggle" data-k="' + esc(it.k) + '">' + (on ? '중지' : '복구') + '</button>'
+        +   (it.added ? '<button type="button" class="del" data-act="fa-del" data-k="' + esc(it.k) + '">삭제</button>' : '')
+        + '</div>'
+        + ((state.faCat && state.faCat.k === it.k) ? finCatEditorHTML(it) : '')
+        + '</div>';
+    });
+    if (!list.length) h += '<p class="fin-none">이 공간에는 기본 항목이 없어요. 아래에서 하나 추가해 주세요.</p>';
+    h += '</div>';
+    h += '<div class="fa-add">'
+      + (state.faAdd ? finAddFormHTML(list) : '<button type="button" class="btn sm primary" data-act="fa-add-new">+ 항목 추가</button>')
+      + '</div>';
+    body.innerHTML = h;
+  }
+  function finCatEditorHTML(it){
+    var picked = {};
+    (it.f || []).forEach(function(f){ picked[f.cat] = 1; });
+    var boxes = MAT_CATS.map(function(c){
+      return '<label class="fa-chk"><input type="checkbox" name="faCat" value="' + c[0] + '"' + (picked[c[0]] ? ' checked' : '') + '> ' + esc(c[1]) + '</label>';
+    }).join('');
+    var f0 = (it.f && it.f.length === 1) ? it.f[0] : null;
+    var subVal = f0 ? (Array.isArray(f0.subs) ? f0.subs.join(', ') : (f0.sub || '')) : '';
+    return '<div class="fa-catedit">'
+      + '<p class="fa-note">이 항목을 눌렀을 때 먼저 보여 줄 자재 분류입니다. 여러 개를 고르면 <b>관련 분류</b>로 함께 보입니다.</p>'
+      + '<div class="fa-chks">' + boxes + '</div>'
+      + '<div class="two">'
+      +   '<label class="field"><span>세부 분류 <em>선택 · 쉼표</em></span><input id="faSubs" maxlength="120" value="' + esc(subVal) + '" placeholder="예: 가구 도어·PET/PP, 예림 도어·바디재"></label>'
+      +   '<label class="field"><span>제품명 키워드 <em>선택 · |</em></span><input id="faKw" maxlength="80" value="' + esc(f0 && f0.kw ? f0.kw : '') + '" placeholder="예: 파티션|슬라이딩"></label>'
+      + '</div>'
+      + '<div class="fa-catact">'
+      +   '<button type="button" class="btn sm primary" data-act="fa-cat-save" data-k="' + esc(it.k) + '">저장</button>'
+      +   '<button type="button" class="btn sm ghost" data-act="fa-cat-cancel">취소</button>'
+      + '</div></div>';
+  }
+  function finAddFormHTML(list){
+    var groups = [], seen = {};
+    list.forEach(function(it){ var g = it.g || '기타'; if (!seen[g]){ seen[g] = 1; groups.push(g); } });
+    var opts = groups.map(function(g){ return '<option value="' + esc(g) + '">'; }).join('');
+    var boxes = MAT_CATS.map(function(c){
+      return '<label class="fa-chk"><input type="checkbox" name="faNewCat" value="' + c[0] + '"> ' + esc(c[1]) + '</label>';
+    }).join('');
+    return '<div class="fa-catform">'
+      + '<div class="two">'
+      +   '<label class="field"><span>항목 이름</span><input id="faLabel" maxlength="24" placeholder="예: 신발장" autocomplete="off"></label>'
+      +   '<label class="field"><span>그룹</span><input id="faGroup" maxlength="16" list="faGroups" placeholder="예: 수납·가구" autocomplete="off"><datalist id="faGroups">' + opts + '</datalist></label>'
+      + '</div>'
+      + '<div class="two">'
+      +   '<label class="field"><span>종류</span><select id="faMk"><option value="palette">자재(마감)</option><option value="product">제품(설비·가전)</option></select></label>'
+      +   '<label class="field"><span>제품명 키워드 <em>선택 · |</em></span><input id="faNewKw" maxlength="80" placeholder="예: 파티션|슬라이딩"></label>'
+      + '</div>'
+      + '<p class="fa-note">연결할 자재 분류를 고르세요. 안 고르면 전체 자재에서 찾습니다.</p>'
+      + '<div class="fa-chks">' + boxes + '</div>'
+      + '<div class="fa-catact">'
+      +   '<button type="button" class="btn sm primary" data-act="fa-add-save">추가</button>'
+      +   '<button type="button" class="btn sm ghost" data-act="fa-add-cancel">취소</button>'
+      + '</div></div>';
+  }
+  function openFinAdmin(kind){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+    var sp = propSpaceOf(state.finSpace || 'common');
+    state.finAdmin = true;
+    state.faKind = kind || (sp ? finKindOfSpace(sp) : 'common');
+    state.faCat = null;
+    state.faAdd = null;
+    state.slotMenu = null;
+    renderFinAdmin();
+    var ov = document.getElementById('finAdmOverlay');
+    if (ov){ ov.hidden = false; document.body.classList.add('modal-open'); }
+    loadFinishOver().then(function(){ if (state.finAdmin) renderFinAdmin(); });
+  }
+  function closeFinAdmin(){
+    state.finAdmin = false;
+    state.faCat = null;
+    state.faAdd = null;
+    var ov = document.getElementById('finAdmOverlay');
+    if (ov) ov.hidden = true;
+    if (!document.querySelector('.overlay:not([hidden]), .pv-overlay:not([hidden]), .sheetwrap:not([hidden])')) document.body.classList.remove('modal-open');
+  }
+  function finFaBusy(on){
+    state.faBusy = !!on;
+    var btns = document.querySelectorAll('#finAdmBody button');
+    for (var i = 0; i < btns.length; i++) btns[i].disabled = !!on;
+  }
+  function finFaPatch(key, patch, msg){
+    if (state.faBusy) return Promise.resolve();
+    finFaBusy(true);
+    return saveFinishOver('patch', { key: key, patch: patch }).then(function(){
+      finFaBusy(false);
+      renderFinAdmin();
+      if (msg) toast(msg);
+      if (state.tab === 'finish') render();
+    }).catch(function(err){
+      finFaBusy(false);
+      toast((err && err.message) || '저장하지 못했어요');
+      renderFinAdmin();
+    });
+  }
+
+  /* ---- 여러 항목에 같은 제품 넣기 ---- */
+  function openFinMulti(spaceKey, itemKey){
+    var site = currentSite();
+    if (!site) return;
+    var p = proposalOf(site);
+    var v = propSlotOf(p, spaceKey, itemKey);
+    if (!v){ toast('먼저 이 항목의 제품을 골라 주세요'); return; }
+    var full = matById(v.materialId) || v;
+    var cands = [], i, j;
+    var spaces = spacesOf(p);
+    for (i = 0; i < spaces.length; i++){
+      var sp = spaces[i];
+      var slots = slotsOf(p, sp);
+      for (j = 0; j < slots.length; j++){
+        var key = sp.key + '.' + slots[j][0];
+        if (key === spaceKey + '.' + itemKey) continue;
+        if (propSlotOf(p, sp.key, slots[j][0])) continue;
+        var ff = finFiltersOf(sp, slots[j][0]);
+        var ok = !ff.f.length ? true : ff.f.some(function(f){ return matLinkMatch(full, f); });
+        if (!ok) continue;
+        cands.push({ key: key, space: sp.ko, label: slots[j][1] });
+      }
+    }
+    if (!cands.length){ toast('같은 분류를 쓰는 빈 항목이 없어요'); return; }
+    state.finMulti = { from: spaceKey + '.' + itemKey, mat: v, cands: cands, pick: {} };
+    renderFinMulti();
+    var ov = document.getElementById('finMultiOverlay');
+    if (ov){ ov.hidden = false; document.body.classList.add('modal-open'); }
+  }
+  function renderFinMulti(){
+    var body = document.getElementById('finMultiBody');
+    var m = state.finMulti;
+    if (!body || !m) return;
+    var bySpace = {}, order = [];
+    m.cands.forEach(function(c){
+      if (!bySpace[c.space]){ bySpace[c.space] = []; order.push(c.space); }
+      bySpace[c.space].push(c);
+    });
+    var html = '<div class="fm-mat">' + matSwatchHTML(m.mat, 'fr-sw')
+      + '<span class="fr-v"><b class="fr-b">' + esc(matTitle(m.mat) || m.mat.model) + '</b>'
+      + '<small class="fr-m">' + esc([m.mat.model, m.mat.spec].filter(Boolean).join(' · ') || m.mat.categoryLabel || '') + '</small></span></div>'
+      + '<p class="fa-note">같은 분류를 쓰는 빈 항목만 보여 줍니다. 넣을 항목을 고르세요.</p>';
+    order.forEach(function(spName){
+      html += '<div class="fm-g"><div class="mgroup-h"><b>' + esc(spName) + '</b><span>' + bySpace[spName].length + '</span></div>';
+      bySpace[spName].forEach(function(c){
+        var on = !!m.pick[c.key];
+        html += '<button type="button" class="fm-row' + (on ? ' on' : '') + '" data-act="fin-multi-toggle" data-key="' + esc(c.key) + '">'
+          + '<span class="fm-bx">' + (on ? '✓' : '') + '</span><span class="fm-l">' + esc(c.label) + '</span></button>';
+      });
+      html += '</div>';
+    });
+    body.innerHTML = html
+      + '<div class="fa-catact"><button type="button" class="btn sm primary" data-act="fin-multi-apply">'
+      + Object.keys(m.pick).length + '개 항목에 넣기</button>'
+      + '<button type="button" class="btn sm ghost" data-act="fin-multi-close">닫기</button></div>';
+  }
+  function closeFinMulti(){
+    state.finMulti = null;
+    var ov = document.getElementById('finMultiOverlay');
+    if (ov) ov.hidden = true;
+    if (!document.querySelector('.overlay:not([hidden]), .pv-overlay:not([hidden]), .sheetwrap:not([hidden])')) document.body.classList.remove('modal-open');
+  }
+  function applyFinMulti(){
+    var m = state.finMulti;
+    var site = currentSite();
+    if (!m || !site) return;
+    var keys = Object.keys(m.pick);
+    if (!keys.length){ toast('넣을 항목을 골라 주세요'); return; }
+    var p = proposalOf(site);
+    keys.forEach(function(k){
+      var at = k.indexOf('.');
+      var sk = k.slice(0, at), ik = k.slice(at + 1);
+      p.slots[k] = Object.assign({}, m.mat, { status: 'fixed' });
+      /* 공통 항목에 연결된 슬롯이면 그 자리만 바뀐 것으로 표시한다(다른 공간 값은 그대로). */
+      var lk = commonLinkedItem(p, sk, ik);
+      if (lk && lk.active !== false && p.common && p.common.overrides) p.common.overrides[k] = { at: nowIso(), by: '관리자' };
+    });
+    saveProposal(p, keys.length + '개 항목에 넣었어요');
+    closeFinMulti();
+    render();
+  }
+
   function finishPaperRows(p){
     var groups = [];
     spacesOf(p).forEach(function(sp){
@@ -20963,7 +21741,17 @@
       case 'mat-close':
         closeMatPicker();
         break;
+      case 'mat-scope': {
+        var sc0 = el.getAttribute('data-scope') === 'all' ? 'all' : 'link';
+        state.matScope = sc0;
+        if (sc0 === 'all') state.matCat = 'all';
+        state.matSub = ''; state.matSubs = null; state.matSubExact = false;
+        state.matSeries = ''; state.matShown = MAT_PAGE;
+        renderMatSheet();
+        break;
+      }
       case 'mat-cat':
+        state.matScope = 'cat';
         state.matCat = el.getAttribute('data-cat') || 'all';
         state.matSub = '';
         state.matSubs = null;
@@ -21230,6 +22018,217 @@
         render();
         window.scrollTo({ top: 0 });
         break;
+      /* ---- v38.19 마감재 리스트: 공간 넘기기 · 그룹 접기 · 항목 관리 · 여러 항목에 넣기 ---- */
+      case 'fin-step': {
+        var dir = parseInt(el.getAttribute('data-step'), 10) || 1;
+        var spList0 = spacesOf(proposalOf(currentSite()));
+        var at0 = -1, si0;
+        for (si0 = 0; si0 < spList0.length; si0++) if (spList0[si0].key === finSpaceCurrent()) at0 = si0;
+        if (at0 < 0) break;
+        var to0 = Math.max(0, Math.min(spList0.length - 1, at0 + dir));
+        if (to0 === at0) break;
+        state.finSpace = spList0[to0].key;
+        state.slotMenu = null;
+        render();
+        window.scrollTo({ top: 0 });
+        break;
+      }
+      case 'fin-group': {
+        var gsp0 = el.getAttribute('data-space') || '';
+        var gname0 = el.getAttribute('data-group') || '';
+        var gk0 = gsp0 + '|' + gname0;
+        state.finClosed[gk0] = !state.finClosed[gk0];
+        render();
+        break;
+      }
+      case 'fin-collapse': {
+        var csp0 = el.getAttribute('data-space') || '';
+        var csd0 = propSpaceOf(csp0);
+        if (!csd0) break;
+        var names0 = finSpaceGroups(proposalOf(currentSite()), csd0).map(function(g){ return g.name; });
+        if (manualOf(proposalOf(currentSite()), csp0).length) names0.push('직접 입력');
+        var allClosed0 = names0.length > 0 && names0.every(function(nm){ return state.finClosed[csp0 + '|' + nm]; });
+        names0.forEach(function(nm){ state.finClosed[csp0 + '|' + nm] = !allClosed0; });
+        render();
+        break;
+      }
+      case 'fin-admin':
+        openFinAdmin(el.getAttribute('data-kind') || '');
+        break;
+      case 'fin-adm-close':
+        closeFinAdmin();
+        break;
+      case 'fin-multi':
+        openFinMulti(el.getAttribute('data-space') || '', el.getAttribute('data-item') || '');
+        break;
+      case 'fin-multi-toggle': {
+        if (!state.finMulti) break;
+        var fmk0 = el.getAttribute('data-key') || '';
+        if (!fmk0) break;
+        if (state.finMulti.pick[fmk0]) delete state.finMulti.pick[fmk0];
+        else state.finMulti.pick[fmk0] = 1;
+        renderFinMulti();
+        break;
+      }
+      case 'fin-multi-apply':
+        applyFinMulti();
+        break;
+      case 'fin-multi-close':
+        closeFinMulti();
+        break;
+      case 'fa-kind':
+        state.faKind = el.getAttribute('data-kind') || 'common';
+        state.faCat = null;
+        state.faAdd = null;
+        renderFinAdmin();
+        break;
+      case 'fa-up':
+      case 'fa-down': {
+        var listA = finCatalog(state.faKind);
+        var kA = el.getAttribute('data-k') || '';
+        var atA = -1, iA;
+        for (iA = 0; iA < listA.length; iA++) if (listA[iA].k === kA) atA = iA;
+        var toA = act === 'fa-up' ? atA - 1 : atA + 1;
+        if (atA < 0 || toA < 0 || toA >= listA.length) break;
+        var aItem = listA[atA], bItem = listA[toA];
+        var ao = aItem.order, bo = bItem.order;
+        if (ao === bo){ ao = atA * 10; bo = toA * 10; }
+        finFaBusy(true);
+        saveFinishOver('patch', { key: state.faKind + '.' + aItem.k, patch: { order: bo } })
+          .then(function(){ return saveFinishOver('patch', { key: state.faKind + '.' + bItem.k, patch: { order: ao } }); })
+          .then(function(){ finFaBusy(false); renderFinAdmin(); if (state.tab === 'finish') render(); })
+          .catch(function(err){ finFaBusy(false); toast((err && err.message) || '저장하지 못했어요'); renderFinAdmin(); });
+        break;
+      }
+      case 'fa-rename': {
+        var kR = el.getAttribute('data-k') || '';
+        var itR = null, iR;
+        var listR = finCatalog(state.faKind);
+        for (iR = 0; iR < listR.length; iR++) if (listR[iR].k === kR) itR = listR[iR];
+        if (!itR) break;
+        var nmR = window.prompt('항목 이름', itR.label);
+        if (nmR == null) break;
+        nmR = String(nmR).replace(/\s+/g, ' ').trim().slice(0, 24);
+        if (!nmR){ toast('이름을 비울 수 없어요'); break; }
+        finFaPatch(state.faKind + '.' + kR, { label: nmR }, '이름을 바꿨어요');
+        break;
+      }
+      case 'fa-group': {
+        var kG = el.getAttribute('data-k') || '';
+        var itG = null, iG;
+        var listG = finCatalog(state.faKind);
+        for (iG = 0; iG < listG.length; iG++) if (listG[iG].k === kG) itG = listG[iG];
+        if (!itG) break;
+        var nmG = window.prompt('그룹 이름 (같은 그룹끼리 묶여 보입니다)', itG.g || '');
+        if (nmG == null) break;
+        nmG = String(nmG).replace(/\s+/g, ' ').trim().slice(0, 16);
+        if (!nmG){ toast('그룹 이름을 넣어 주세요'); break; }
+        finFaPatch(state.faKind + '.' + kG, { g: nmG }, '그룹을 바꿨어요');
+        break;
+      }
+      case 'fa-cat': {
+        var kC = el.getAttribute('data-k') || '';
+        state.faCat = (state.faCat && state.faCat.k === kC) ? null : { k: kC };
+        state.faAdd = null;
+        renderFinAdmin();
+        break;
+      }
+      case 'fa-cat-cancel':
+        state.faCat = null;
+        renderFinAdmin();
+        break;
+      case 'fa-cat-save': {
+        var kS = el.getAttribute('data-k') || '';
+        var boxesS = document.querySelectorAll('#finAdmBody input[name="faCat"]');
+        var catsS = [];
+        for (var bi0 = 0; bi0 < boxesS.length; bi0++) if (boxesS[bi0].checked) catsS.push(boxesS[bi0].value);
+        var itS = null, iS;
+        var listS = finCatalog(state.faKind);
+        for (iS = 0; iS < listS.length; iS++) if (listS[iS].k === kS) itS = listS[iS];
+        var subEl0 = document.getElementById('faSubs');
+        var kwEl0 = document.getElementById('faKw');
+        var subTxt = subEl0 ? String(subEl0.value || '').trim() : '';
+        var kwTxt = kwEl0 ? String(kwEl0.value || '').replace(/\s+/g, ' ').trim() : '';
+        var fS = [];
+        if (catsS.length === 1){
+          var oldF = (itS && itS.f && itS.f.length === 1 && itS.f[0].cat === catsS[0]) ? itS.f[0] : null;
+          var one = { cat: catsS[0] };
+          if (subTxt){
+            var parts = subTxt.split(',').map(function(x){ return x.trim(); }).filter(Boolean);
+            if (parts.length === 1) one.sub = parts[0];
+            else one.subs = parts.slice(0, 8);
+            if (oldF && oldF.exact) one.exact = true;
+          }
+          if (kwTxt) one.kw = kwTxt;
+          fS = [one];
+        } else {
+          catsS.forEach(function(c){ fS.push({ cat: c }); });
+        }
+        state.faCat = null;
+        finFaPatch(state.faKind + '.' + kS, { f: fS }, fS.length ? '분류를 연결했어요' : '분류 연결을 비웠어요');
+        break;
+      }
+      case 'fa-toggle': {
+        var kT = el.getAttribute('data-k') || '';
+        var itT = null, iT;
+        var listT = finCatalog(state.faKind);
+        for (iT = 0; iT < listT.length; iT++) if (listT[iT].k === kT) itT = listT[iT];
+        if (!itT) break;
+        finFaPatch(state.faKind + '.' + kT, { on: itT.on === false }, itT.on === false ? '다시 보이게 했어요' : '목록에서 숨겼어요');
+        break;
+      }
+      case 'fa-del': {
+        var kD = el.getAttribute('data-k') || '';
+        if (!window.confirm('이 항목을 항목 관리 목록에서 지울까요?\n이미 고른 자재 값은 현장에 그대로 남습니다.')) break;
+        finFaBusy(true);
+        saveFinishOver('del', { key: state.faKind + '.' + kD }).then(function(){
+          finFaBusy(false); renderFinAdmin();
+          if (state.tab === 'finish') render();
+          toast('항목을 지웠어요');
+        }).catch(function(err){ finFaBusy(false); toast((err && err.message) || '지우지 못했어요'); renderFinAdmin(); });
+        break;
+      }
+      case 'fa-add-new':
+        state.faAdd = true;
+        state.faCat = null;
+        renderFinAdmin();
+        break;
+      case 'fa-add-cancel':
+        state.faAdd = null;
+        renderFinAdmin();
+        break;
+      case 'fa-add-save': {
+        var lb = document.getElementById('faLabel');
+        var gp = document.getElementById('faGroup');
+        var mkEl = document.getElementById('faMk');
+        var kwEl = document.getElementById('faNewKw');
+        var label0 = lb ? String(lb.value || '').replace(/\s+/g, ' ').trim().slice(0, 24) : '';
+        if (!label0){ toast('항목 이름을 넣어 주세요'); break; }
+        var boxesN = document.querySelectorAll('#finAdmBody input[name="faNewCat"]');
+        var fN = [];
+        for (var bn = 0; bn < boxesN.length; bn++){
+          if (!boxesN[bn].checked) continue;
+          var oneN = { cat: boxesN[bn].value };
+          var kwN = kwEl ? String(kwEl.value || '').replace(/\s+/g, ' ').trim() : '';
+          if (kwN) oneN.kw = kwN;
+          fN.push(oneN);
+        }
+        var orderN = 900 + (finCatalog(state.faKind).length * 10);
+        finFaBusy(true);
+        saveFinishOver('add', { item: {
+          kind: state.faKind, label: label0,
+          g: gp ? String(gp.value || '').replace(/\s+/g, ' ').trim().slice(0, 16) : '',
+          mk: mkEl && mkEl.value === 'product' ? 'product' : 'palette',
+          f: fN, order: orderN
+        } }).then(function(){
+          state.faAdd = null;
+          finFaBusy(false);
+          renderFinAdmin();
+          if (state.tab === 'finish') render();
+          toast('항목을 추가했어요');
+        }).catch(function(err){ finFaBusy(false); toast((err && err.message) || '추가하지 못했어요'); renderFinAdmin(); });
+        break;
+      }
       /* v38.11 — 구역 슬롯 구성: ⋯ 메뉴 · 이름 바꾸기 · 삭제 · 추가 · 기본 복원 */
       case 'slot-menu': {
         var mk = (el.getAttribute('data-space') || '') + '.' + (el.getAttribute('data-item') || '');
@@ -21262,19 +22261,17 @@
         var dit = el.getAttribute('data-item') || '';
         var dspDef = propSpaceOf(dsp);
         if (!dspDef || !state.canEdit) break;
-        if (!window.confirm('이 항목을 지울까요?\n고른 자재도 이 현장에서 함께 지워집니다.')) break;
+        if (!window.confirm('이 항목을 목록에서 숨길까요?\n고른 자재와 공통 항목 연결은 그대로 남고, `기본 항목 복원`으로 다시 보입니다.')) break;
         var dp = proposalOf(currentSite());
         var dlay = ensureLayout(dp, dspDef);
         dp.layout[dsp] = dlay.filter(function(x){ return x.k !== dit; });
-        delete dp.slots[propSlotKey(dsp, dit)];
-        /* v38.18 — 공통 항목 연결·개별 표시도 함께 정리한다(다른 공간 값은 그대로). */
-        if (dp.common){
-          var dkey = dsp + '.' + dit;
-          if (dp.common.links) delete dp.common.links[dkey];
-          if (dp.common.overrides) delete dp.common.overrides[dkey];
-        }
+        /* v38.19 — 값은 지우지 않는다. 숨김 목록(itemOff)에만 적어 두었다가 복원 때 되돌린다. */
+        if (!dp.itemOff || typeof dp.itemOff !== 'object') dp.itemOff = {};
+        var offList = Array.isArray(dp.itemOff[dsp]) ? dp.itemOff[dsp].slice() : [];
+        if (offList.indexOf(dit) < 0) offList.push(dit);
+        dp.itemOff[dsp] = offList.slice(0, 24);
         state.slotMenu = null;
-        saveProposal(dp, '항목을 지웠어요');
+        saveProposal(dp, '항목을 숨겼어요 · 기본 항목 복원으로 되돌릴 수 있어요');
         render();
         break;
       }
@@ -21285,10 +22282,16 @@
         var ap = proposalOf(currentSite());
         var alay = ensureLayout(ap, aspDef);
         if (alay.length >= 24){ toast('구역마다 항목은 24개까지예요'); break; }
+        var nml = window.prompt('항목 이름 (예: 신발장 · 폐기물 처리)', '');
+        if (nml == null) break;
+        nml = String(nml).replace(/\s+/g, ' ').trim().slice(0, 30);
+        if (!nml){ toast('항목 이름을 넣어 주세요'); break; }
+        var mkNew = window.confirm('제품(설비·가전) 항목인가요?\n확인 = 제품 · 취소 = 자재(마감)');
         var nk = 'cs' + Date.now().toString(36) + Math.floor(Math.random() * 100).toString(36);
-        alay.push({ k: nk, label: '새 항목', kind: 'palette', custom: true });
+        alay.push({ k: nk, label: nml, kind: mkNew ? 'product' : 'palette', custom: true });
         ap.layout[asp] = alay;
         saveProposal(ap);
+        state.finFocus = asp + '.' + nk;
         render();
         openMatPicker({ mode: 'slot', space: asp, item: nk });
         break;
@@ -21383,16 +22386,9 @@
         if (!gspDef || !state.canEdit) break;
         if (!window.confirm('이 구역을 기본 항목으로 되돌릴까요?\n추가·이름 변경한 항목 구성이 사라집니다(고른 자재는 남습니다).')) break;
         var gp = proposalOf(currentSite());
-        var glay = Array.isArray(gp.layout[gsp]) ? gp.layout[gsp] : [];
-        glay.forEach(function(x){ if (x.custom) delete gp.slots[propSlotKey(gsp, x.k)]; });
         delete gp.layout[gsp];
-        /* v38.18 — 기본 구성으로 되돌리면 그 구역의 공통 연결도 함께 정리한다. */
-        if (gp.common){
-          ['links', 'overrides'].forEach(function(mk3){
-            if (!gp.common[mk3]) return;
-            for (var lk3 in gp.common[mk3]) if (has(gp.common[mk3], lk3) && lk3.indexOf(gsp + '.') === 0) delete gp.common[mk3][lk3];
-          });
-        }
+        /* v38.19 — 숨긴 항목도 함께 되돌린다. 고른 자재 값과 공통 연결은 건드리지 않는다. */
+        if (gp.itemOff && gp.itemOff[gsp]) delete gp.itemOff[gsp];
         state.slotMenu = null;
         saveProposal(gp, '기본 항목으로 되돌렸어요');
         render();
@@ -22990,10 +23986,72 @@
   function matShownOf(kind){ return (kind === 'lib' ? state.libShown : state.matShown) || MAT_PAGE; }
   function matShowMore(kind, n){ if (kind === 'lib') state.libShown = n; else state.matShown = n; }
 
+  /* v38.19 — 항목에 연결된 분류가 여럿일 때(가구필름+손잡이, 타일+필름 …) 한 번에 거른다.
+     kw/nkw 는 제품명·브랜드·시리즈·비고에서만 찾는다(분류 이름 때문에 엉뚱한 제품이 섞이지 않게). */
+  function matLinkMatch(m, f){
+    if (!f || !m) return false;
+    if (f.cat && f.cat !== 'all' && m.category !== f.cat) return false;
+    if (Array.isArray(f.subs) && f.subs.length){
+      if (f.subs.indexOf(m.subType) < 0) return false;
+    } else if (f.sub){
+      var a = String(m.subType || '').toLowerCase(), b = String(f.sub).toLowerCase();
+      if (f.exact ? a !== b : a.indexOf(b) < 0) return false;
+    }
+    if (f.kw || f.nkw){
+      var hy = [m.brand, m.name, m.model, m.spec, m.series, m.note].join(' ').toLowerCase();
+      try {
+        if (f.kw && !(new RegExp(f.kw, 'i')).test(hy)) return false;
+        if (f.nkw && (new RegExp(f.nkw, 'i')).test(hy)) return false;
+      } catch(e){}
+    }
+    return true;
+  }
+  function matLinkFilter(list, fs, q, brand, sortMode, series){
+    var out = [];
+    for (var i = 0; i < list.length; i++){
+      var m = list[i];
+      if (brand && m.brand !== brand) continue;
+      if (series && (m.series || '') !== series) continue;
+      var hit = false;
+      for (var j = 0; j < fs.length; j++){ if (matLinkMatch(m, fs[j])){ hit = true; break; } }
+      if (!hit) continue;
+      if (!matQueryMatch(m, q)) continue;
+      out.push(m);
+    }
+    return matSortRows(out, sortMode || 'pop');
+  }
+  /* 자재 고르기를 열 때의 범위 — 연결 분류가 하나면 그 분류로, 여럿이면 `관련 분류`로 시작한다. */
+  function finPickLinkScope(ff){
+    state.matLink = (ff && ff.f) ? ff.f.slice() : [];
+    state.matCat = 'all'; state.matSub = ''; state.matSubs = null; state.matSubExact = false;
+    if (state.matLink.length === 1){
+      var f = state.matLink[0];
+      state.matCat = f.cat || 'all';
+      if (f.kw || f.nkw || f.note){
+        state.matScope = 'link';
+      } else {
+        state.matScope = 'cat';
+        state.matSub = f.sub || '';
+        state.matSubs = Array.isArray(f.subs) ? f.subs.slice() : null;
+        state.matSubExact = !!f.exact;
+      }
+    } else {
+      state.matScope = state.matLink.length ? 'link' : 'all';
+    }
+  }
+
   /* 필터 한 벌 — picker 는 분류/브랜드/세부/라인까지, 라이브러리는 여기에 검수·누락 필터를 더한다. */
   function matBasePool(kind, opt){
     opt = opt || {};
     var s = matKindState(kind);
+    if (!s.lib && !opt.noLink && state.matPick && state.matPick.mode === 'slot'
+      && state.matScope === 'link' && state.matLink && state.matLink.length){
+      var lk = matLinkFilter(matAll(), state.matLink, opt.noSub ? '' : s.q,
+        opt.noBrand ? '' : s.brand, 'none', opt.noSeries ? '' : s.series);
+      var lout = [];
+      for (var li = 0; li < lk.length; li++){ if (!lk[li].disabled) lout.push(lk[li]); }
+      return lout;
+    }
     var subs = (!s.lib && !opt.noSub && !s.sub && Array.isArray(state.matSubs)) ? state.matSubs.slice() : null;
     var exact = !s.lib && !opt.noSub && !!state.matSubExact;
     var list = matFilter(matAll(), s.q, s.cat, opt.noBrand ? '' : s.brand,
@@ -23107,15 +24165,24 @@
       var cpool = matBasePool(kind, { noSub: true });
       for (var c = 0; c < cpool.length; c++) catCount[cpool[c].category] = (catCount[cpool[c].category] || 0) + 1;
     }
-    var html = '<div class="cfilter"><button type="button" class="' + (s.cat === 'all' ? 'on' : '') + '" data-act="' + (kind === 'lib' ? 'lib-cat' : 'mat-cat') + '" data-cat="all">' + (kind === 'lib' ? '전체 ' + (matBasePool(kind, { noSub: true }).length) : '전체') + '</button>';
+    /* v38.19 — 연결 분류가 있는 항목은 `관련 분류`(연결된 분류 전체) · `전체 자재` · 분류별로 고른다. */
+    var linkMode = (!s.lib && !!(state.matPick && state.matPick.mode === 'slot' && state.matLink && state.matLink.length));
+    var scope = linkMode ? (state.matScope || 'link') : 'cat';
+    var html = '<div class="cfilter">';
+    if (linkMode){
+      html += '<button type="button" class="' + (scope === 'link' ? 'on' : '') + '" data-act="mat-scope" data-scope="link">관련 분류</button>';
+      html += '<button type="button" class="' + (scope === 'all' ? 'on' : '') + '" data-act="mat-scope" data-scope="all">전체 자재</button>';
+    } else {
+      html += '<button type="button" class="' + (s.cat === 'all' ? 'on' : '') + '" data-act="' + (kind === 'lib' ? 'lib-cat' : 'mat-cat') + '" data-cat="all">' + (kind === 'lib' ? '전체 ' + (matBasePool(kind, { noSub: true }).length) : '전체') + '</button>';
+    }
     for (var i = 0; i < MAT_CATS.length; i++){
       var key = MAT_CATS[i][0];
-      html += '<button type="button" class="' + (s.cat === key ? 'on' : '') + '" data-act="' + (kind === 'lib' ? 'lib-cat' : 'mat-cat') + '" data-cat="' + key + '">' + esc(MAT_CATS[i][1])
+      html += '<button type="button" class="' + (scope === 'cat' && s.cat === key ? 'on' : '') + '" data-act="' + (kind === 'lib' ? 'lib-cat' : 'mat-cat') + '" data-cat="' + key + '">' + esc(MAT_CATS[i][1])
         + (kind === 'lib' && s.cat === 'all' && catCount[key] ? ' ' + catCount[key] : '') + '</button>';
     }
     html += '</div>';
-    /* 세부분류 — 대분류 안에서만 */
-    var order = SUB_TYPE_ORDER[s.cat];
+    /* 세부분류 — 대분류(또는 연결 분류가 하나)일 때만 */
+    var order = (scope === 'cat') ? SUB_TYPE_ORDER[s.cat] : null;
     if (order && order.length){
       var subPool = matBasePool(kind, { noSub: true, noSeries: true });
       var cnt = {};
@@ -23296,14 +24363,21 @@
     state.matSubs = null;
     state.matSubExact = false;
     state.matHome = 'all';
-    var slotFilter = cfg.mode === 'slot' ? slotDefaultFilter(cfg.space, cfg.item)
-      : (cfg.mode === 'common'
+    state.matLink = null;
+    state.matScope = 'cat';
+    if (cfg.mode === 'slot'){
+      var sp0 = propSpaceOf(cfg.space);
+      finPickLinkScope(sp0 ? finFiltersOf(sp0, cfg.item) : { f: [], noLink: true });
+    } else {
+      var slotFilter = cfg.mode === 'common'
         ? slotDefaultFilter('common', ((commonItemOf(commonProposal(), cfg.itemId) || {}).slot) || '')
-        : { cat: (cfg.mode === 'grout' ? 'grout' : 'all') });
-    state.matCat = slotFilter.cat || 'all';
-    state.matSub = slotFilter.sub || '';
-    state.matSubs = Array.isArray(slotFilter.subs) ? slotFilter.subs.slice() : null;
-    state.matSubExact = !!slotFilter.exact;
+        : { cat: (cfg.mode === 'grout' ? 'grout' : 'all') };
+      state.matCat = slotFilter.cat || 'all';
+      state.matSub = slotFilter.sub || '';
+      state.matSubs = Array.isArray(slotFilter.subs) ? slotFilter.subs.slice() : null;
+      state.matSubExact = !!slotFilter.exact;
+      state.matScope = (state.matCat && state.matCat !== 'all') ? 'cat' : 'all';
+    }
     state.matShown = MAT_PAGE;
     state.matCustomForm = null;
     var ov = document.getElementById('matOverlay');
@@ -23340,7 +24414,16 @@
     if (titleEl) titleEl.textContent = pickTitle();
     if (subEl) subEl.textContent = cur ? matTitle(cur) : '아직 정하지 않았어요';
     var rows = matRows('mat');
-    var html = matSearchHTML('mat')
+    var linkNote = '';
+    if (state.matPick.mode === 'slot'){
+      var spN = propSpaceOf(state.matPick.space);
+      var ffN = spN ? finFiltersOf(spN, state.matPick.item) : null;
+      if (ffN){
+        if (ffN.noLink) linkNote = '<p class="mat-note ms-link">' + esc(ffN.note || '이 항목에 연결된 자재 분류가 없어 전체 자재에서 찾습니다.') + '</p>';
+        else linkNote = '<p class="mat-note ms-link">관련 분류 · <b>' + esc(finLinkText(ffN.f)) + '</b></p>';
+      }
+    }
+    var html = linkNote + matSearchHTML('mat')
       + matTabsHTML('mat')
       + '<div class="mbar">' + matCountHTML('mat', rows) + '</div>'
       + matChipsHTML('mat')
