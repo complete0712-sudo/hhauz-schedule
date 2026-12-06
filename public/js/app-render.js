@@ -4524,8 +4524,24 @@
     });
     var directSaved = String(a.directPhone || '').trim();
     var directDigits = directSaved.replace(/[^0-9]/g, '');
+    var siteWorkers = asNotifyContacts(site, a.process).filter(function(c){ return c && c.fromSite && c.phone; });
     var cardSmsHtml = '';
     if (a.status !== 'done'){
+      var workerBtns = '';
+      if (siteWorkers.length){
+        var bodyW = typeof asSmsBody === 'function' ? asSmsBody(site, a, siteWorkers[0]) : '';
+        workerBtns = siteWorkers.map(function(c){
+          var co = String(c.company || '').trim();
+          var nm = String(c.name || '').trim();
+          var who = (co && nm && co !== nm) ? (co + ' ' + nm) : (co || nm || '현장 작업자');
+          var dg = String(c.phone || '').replace(/[^0-9]/g, '');
+          return '<div class="as-worker-link">'
+            + '<a class="as-sms wide" href="' + esc(smsHref([dg], bodyW)) + '" data-act="as-sms-send" data-id="' + esc(a.id) + '" style="flex:1">'
+            +   '<span>' + esc(who) + ' 바로 문자</span></a>'
+            + '<a class="btn sm ghost" href="tel:' + esc(dg) + '" style="flex:0 0 auto">전화</a>'
+            + '</div>';
+        }).join('');
+      }
       var savedBtn = '';
       if (directDigits.length >= 9){
         var bodySaved = typeof asSmsBody === 'function' ? asSmsBody(site, a, null) : '';
@@ -4533,6 +4549,7 @@
           + '<span>등록 번호(' + esc(directSaved) + ')로 문자 보내기</span></a>';
       }
       cardSmsHtml = '<div class="as-card-sms">'
+        + workerBtns
         + savedBtn
         + '<div class="as-sms-direct">'
         +   '<input type="tel" inputmode="tel" class="as-sms-tel" value="' + esc(directSaved) + '" placeholder="담당자 번호 직접 등록 (010-0000-0000)" aria-label="문자 보낼 번호 직접 등록">'

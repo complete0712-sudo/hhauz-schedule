@@ -5060,6 +5060,7 @@
   .as-hold-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;font-size:11px;font-weight:800}
   .asitem.is-hold{border-left:3px solid #D97706}
   .as-card-sms{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+  .as-worker-link{display:flex;align-items:center;gap:6px;margin-bottom:6px}
   /* 상단·하단·홈 모든 아이콘 버튼 부드러운 터치 피드백 및 알람 전환 애니메이션 */
   .htile,.tbtn,.hm-hbtn,.fx-hbtn,.hgl-row{transition:transform .2s cubic-bezier(.22,1,.36,1),background-color .24s ease,border-color .24s ease,color .24s ease,box-shadow .24s ease,opacity .22s ease;-webkit-tap-highlight-color:transparent}
   .htile .ht-ico,.tbtn .ti,.hm-hbtn svg,.fx-hbtn svg,.hgl-ico{transition:transform .26s cubic-bezier(.34,1.56,.64,1),background-color .24s ease,color .24s ease,opacity .22s ease;transform-origin:center}
