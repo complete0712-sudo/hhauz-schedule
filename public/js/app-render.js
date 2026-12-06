@@ -4439,8 +4439,9 @@
   }
   function asPartnerUrl(site, process){
     if (!site || !site.partnerKey) return '';
-    return APP_URL + '/partner?site=' + encodeURIComponent(site.id) + '&k=' + encodeURIComponent(site.partnerKey)
-      + (process ? '&trade=' + encodeURIComponent(normProcName(process)) : '');
+    var proc = process ? normProcName(process) : '';
+    var payload = site.id + '~' + site.partnerKey + (proc ? '~' + proc : '');
+    return APP_URL + '/partner?q=' + encodeURIComponent(payload);
   }
   function asSmsBody(site, a, contact){
     var lines = ['[하우즈 AS 접수] ' + (site && site.name ? site.name : '') + (a.process ? ' · ' + normProcName(a.process) : '')];

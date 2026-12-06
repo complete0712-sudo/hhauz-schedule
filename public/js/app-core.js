@@ -4317,6 +4317,11 @@
   var PARTNER = (function(){
     try {
       var p = new URLSearchParams(location.search);
+      var q = p.get('q');
+      if (q && q.indexOf('~') >= 0){
+        var parts = q.split('~');
+        if (parts[0] && parts[1]) return { site: parts[0], key: parts[1], trade: parts[2] || '' };
+      }
       var site = p.get('site') || p.get('s');
       var key = p.get('k') || p.get('key');
       if (site && key) return { site: site, key: key };
@@ -4325,7 +4330,11 @@
   })();
   /* /partner 로 왔는데 링크 파라미터가 빠진 경우도 시공자용 화면으로 보고 안내한다. */
   var PARTNER_TRADE = (function(){
-    try { var q = new URLSearchParams(location.search); return String(q.get('trade') || '').trim().slice(0, 40); } catch(e){ return ''; }
+    try {
+      if (PARTNER && PARTNER.trade) return String(PARTNER.trade).trim().slice(0, 40);
+      var q = new URLSearchParams(location.search);
+      return String(q.get('trade') || '').trim().slice(0, 40);
+    } catch(e){ return ''; }
   })();
   var PARTNER_PATH = location.pathname.replace(/\/+$/, '') === '/partner';
   var PARTNER_MODE = !!PARTNER || PARTNER_PATH;
