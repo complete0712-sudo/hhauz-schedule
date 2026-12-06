@@ -297,6 +297,9 @@
     box.innerHTML = TABBAR_DEFS.map(function(d){
       var active = on === d.nav;
       var extra = (d.nav === 'push') ? (' push' + (pushOn ? ' pushon' : '')) : '';
+      if (d.nav === 'push' && window.__pushAnim){
+        extra += (window.__pushAnim === 'on' ? ' anim-bell-on' : ' anim-bell-off');
+      }
       if (d.mid) extra += ' mid';
       return '<button type="button" class="tbtn' + (active ? ' on' : '') + extra + '" data-act="tabbar" data-nav="' + d.nav + '"'
         + (d.nav === 'push' ? ' aria-pressed="' + (pushOn ? 'true' : 'false') + '"' : '')
@@ -304,6 +307,17 @@
         + '<span class="ti" aria-hidden="true">' + (UI_ICON[d.nav === 'push' ? (pushOn ? 'bell' : 'bellOff') : d.icon] || '') + '</span>'
         + '<span class="tl">' + (d.nav === 'push' ? (pushOn ? '알람켜짐' : '알람꺼짐') : d.label) + '</span></button>';
     }).join('');
+    if (window.__pushAnim){
+      var animKind = window.__pushAnim;
+      setTimeout(function(){
+        document.querySelectorAll('[data-act="push-toggle"]').forEach(function(b){
+          b.classList.remove('anim-bell-on', 'anim-bell-off');
+          void b.offsetWidth;
+          b.classList.add(animKind === 'on' ? 'anim-bell-on' : 'anim-bell-off');
+        });
+      }, 0);
+      setTimeout(function(){ window.__pushAnim = null; }, 520);
+    }
   }
 
   /* 하단 `전체` 시트 — 예전 `+ 추가옵션`의 빠른 실행을 그대로 옮겨 담는다.
