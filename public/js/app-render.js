@@ -1475,7 +1475,20 @@
             + '<span>' + esc(telDisplay(t.workerPhone)) + '</span>'
             + '<i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></i></a>';
         } else {
-          admWorker = '<button type="button" class="task-worker" data-act="partner" data-id="' + esc(t.id) + '" aria-label="담당자 정보 열기"><b>' + esc(wname) + '</b></button>';
+          admWorker = '<button type="button" class="task-worker" data-act="edit" data-id="' + esc(t.id) + '" aria-label="공정수정 열기"><b>' + esc(wname) + '</b></button>';
+        }
+      }
+      var admSupplier = '';
+      if (t.supplierName || t.supplierTitle || t.supplierPhone){
+        var sname = [t.supplierName, t.supplierTitle].filter(Boolean).join(' ');
+        if (t.supplierPhone){
+          admSupplier = '<a class="task-worker call supplier" href="' + esc(telHref(t.supplierPhone)) + '" aria-label="' + esc(sname || '자재납품') + ' 전화 걸기">'
+            + '<em class="sup-tag">자재</em>'
+            + (sname ? '<b>' + esc(sname) + '</b>' : '')
+            + '<span>' + esc(telDisplay(t.supplierPhone)) + '</span>'
+            + '<i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></i></a>';
+        } else {
+          admSupplier = '<button type="button" class="task-worker supplier" data-act="edit" data-id="' + esc(t.id) + '" aria-label="공정수정 열기"><em class="sup-tag">자재</em><b>' + esc(sname) + '</b></button>';
         }
       }
       var admThumbs = '';
@@ -1493,6 +1506,7 @@
         +   '<div class="task-line"><span class="order">' + pad2(order + 1) + '</span><h3>' + esc(t.name) + '</h3><span class="badge ' + stt.key + '">' + stt.label + '</span></div>'
         +   '<p class="task-meta">' + meta + '</p>'
         +   admWorker
+        +   admSupplier
         +   (t.memo ? '<p class="task-memo">' + esc(t.memo) + '</p>' : '')
         +   admThumbs
         + '</div>'

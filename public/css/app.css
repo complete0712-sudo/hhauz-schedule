@@ -4902,6 +4902,9 @@
   .doc-pv-img{max-width:100%;max-height:420px;border-radius:8px;object-fit:contain;display:block;margin:0 auto;background:#fff}
   .doc-pv-frame{width:100%;height:380px;border:0;border-radius:8px;background:#fff}
   .doc-pv-loading{padding:24px 10px;font-size:12px;color:var(--ink-3)}
+  /* --- v39.08 공정표 카드 자재 납품업체 배지 --- */
+  .task-worker.supplier{margin-top:3px}
+  .sup-tag{font-style:normal;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;background:#EFECE6;color:var(--ink-2);margin-right:4px}
 
 
 
