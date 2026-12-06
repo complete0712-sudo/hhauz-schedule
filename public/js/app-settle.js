@@ -1685,6 +1685,30 @@
     try { localStorage.setItem(key, String(n)); } catch(e){}
     return n;
   }
+  window.refreshTargetMarginBox = function(box, p){
+    if (!box) return;
+    var rev = Number(box.getAttribute('data-target-rev') || 0);
+    var spend = Number(box.getAttribute('data-target-spend') || 0);
+    var goal = Math.round(rev * (p / 100));
+    var limitPct = Math.round((100 - p) * 10) / 10;
+    var limit = Math.round(rev * ((100 - p) / 100));
+    var room = limit - spend;
+    var over = room < 0;
+    var plEl = box.querySelector('.ft-pct-lbl');
+    var gEl = box.querySelector('.ft-goal');
+    var llEl = box.querySelector('.ft-lim-lbl');
+    var lEl = box.querySelector('.ft-lim');
+    var rbEl = box.querySelector('.ft-room-box');
+    var rlEl = box.querySelector('.ft-room-lbl');
+    var rEl = box.querySelector('.ft-room');
+    if (plEl) plEl.textContent = '목표 마진(' + p + '%)';
+    if (gEl) gEl.innerHTML = moneyText(goal) + '<i>원</i>';
+    if (llEl) llEl.textContent = '지출 한도(' + limitPct + '%)';
+    if (lEl) lEl.innerHTML = moneyText(limit) + '<i>원</i>';
+    if (rbEl){ rbEl.classList.toggle('over', over); rbEl.classList.toggle('room', !over); }
+    if (rlEl) rlEl.textContent = over ? '한도 초과' : '지출 여유';
+    if (rEl) rEl.innerHTML = (over ? '-' : '') + moneyText(Math.abs(room)) + '<i>원</i>';
+  };
   function targetHTML(revenue, spend, pct, scope, siteId){
     var p = (pct != null && !isNaN(Number(pct))) ? Math.max(0, Math.min(99, Number(pct))) : getMarginPct(scope || 'site', siteId);
     var rev = Math.max(0, Number(revenue) || 0);
@@ -1693,11 +1717,21 @@
     var limit = Math.round(rev * ((100 - p) / 100));
     var room = limit - (Number(spend) || 0);
     var over = room < 0;
-    return '<div class="fin-target" data-target-rev="' + rev + '" data-target-spend="' + (Number(spend) || 0) + '" data-target-scope="' + esc(scope || 'site') + '" data-target-site="' + esc(siteId || '') + '">'
-      + '<div><span class="ft-pct-lbl">목표 마진 <input type="number" class="ft-pct-in" data-act="target-margin-input" min="0" max="99" step="0.5" value="' + p + '" aria-label="목표 이윤율">%</span><b class="ft-goal">' + moneyText(goal) + '<i>원</i></b></div>'
-      + '<div><span class="ft-lim-lbl">지출 한도(' + limitPct + '%)</span><b class="ft-lim">' + moneyText(limit) + '<i>원</i></b></div>'
-      + '<div class="ft-room-box ' + (over ? 'over' : 'room') + '"><span class="ft-room-lbl">' + (over ? '한도 초과' : '지출 여유') + '</span><b class="ft-room">'
-      + (over ? '-' : '') + moneyText(Math.abs(room)) + '<i>원</i></b></div>'
+    return '<div class="fin-target-wrap" data-target-rev="' + rev + '" data-target-spend="' + (Number(spend) || 0) + '" data-target-scope="' + esc(scope || 'site') + '" data-target-site="' + esc(siteId || '') + '">'
+      + '<div class="ft-ctrl-bar">'
+      +   '<span class="ft-ctrl-lbl">목표 마진율 설정</span>'
+      +   '<div class="ft-ctrl-grp">'
+      +     '<button type="button" class="ft-step-btn" data-act="target-margin-step" data-delta="-1" aria-label="목표 마진 1% 내리기">−</button>'
+      +     '<label class="ft-pct-box"><input type="number" inputmode="decimal" class="ft-pct-in" data-act="target-margin-input" min="0" max="99" step="0.5" value="' + p + '" aria-label="목표 이윤율"><span>%</span></label>'
+      +     '<button type="button" class="ft-step-btn" data-act="target-margin-step" data-delta="1" aria-label="목표 마진 1% 올리기">+</button>'
+      +   '</div>'
+      + '</div>'
+      + '<div class="fin-target">'
+      +   '<div><span class="ft-pct-lbl">목표 마진(' + p + '%)</span><b class="ft-goal">' + moneyText(goal) + '<i>원</i></b></div>'
+      +   '<div><span class="ft-lim-lbl">지출 한도(' + limitPct + '%)</span><b class="ft-lim">' + moneyText(limit) + '<i>원</i></b></div>'
+      +   '<div class="ft-room-box ' + (over ? 'over' : 'room') + '"><span class="ft-room-lbl">' + (over ? '한도 초과' : '지출 여유') + '</span><b class="ft-room">'
+      +   (over ? '-' : '') + moneyText(Math.abs(room)) + '<i>원</i></b></div>'
+      + '</div>'
       + '</div>';
   }
 

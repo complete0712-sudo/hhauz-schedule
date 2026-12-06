@@ -3135,6 +3135,21 @@
         state.partnerAsTrade = el.getAttribute('data-trade') || 'all';
         renderView();
         break;
+      case 'target-margin-step': {
+        var boxM = el.closest('.fin-target-wrap');
+        if (!boxM) break;
+        var inpM = boxM.querySelector('.ft-pct-in');
+        var curP = inpM && inpM.value !== '' ? Number(inpM.value) : 20;
+        if (isNaN(curP)) curP = 20;
+        var delta = Number(el.getAttribute('data-delta') || 0);
+        var nextP = Math.max(0, Math.min(99, Math.round((curP + delta) * 10) / 10));
+        var scopeM = boxM.getAttribute('data-target-scope') || 'site';
+        var siteIdM = boxM.getAttribute('data-target-site') || '';
+        if (typeof setMarginPct === 'function') nextP = setMarginPct(scopeM, siteIdM, nextP);
+        if (inpM) inpM.value = nextP;
+        if (typeof window.refreshTargetMarginBox === 'function') window.refreshTargetMarginBox(boxM, nextP);
+        break;
+      }
       case 'as-notify-yes': {
         var ns = currentSite();
         var na2 = ns && typeof asOf === 'function' ? asOf(ns).filter(function(x){ return x.id === id; })[0] : null;
@@ -3780,30 +3795,13 @@
       var t = e.target;
       if (!t || !t.getAttribute) return;
       if (t.getAttribute('data-act') === 'target-margin-input'){
-        var box = t.closest('.fin-target');
+        var box = t.closest('.fin-target-wrap');
         if (!box) return;
+        if (String(t.value || '').trim() === '') return;
         var scope = box.getAttribute('data-target-scope') || 'site';
         var siteId = box.getAttribute('data-target-site') || '';
         var p = typeof setMarginPct === 'function' ? setMarginPct(scope, siteId, t.value) : Math.max(0, Math.min(99, Number(t.value) || 0));
-        var rev = Number(box.getAttribute('data-target-rev') || 0);
-        var spend = Number(box.getAttribute('data-target-spend') || 0);
-        var goal = Math.round(rev * (p / 100));
-        var limitPct = Math.round((100 - p) * 10) / 10;
-        var limit = Math.round(rev * ((100 - p) / 100));
-        var room = limit - spend;
-        var over = room < 0;
-        var gEl = box.querySelector('.ft-goal');
-        var llEl = box.querySelector('.ft-lim-lbl');
-        var lEl = box.querySelector('.ft-lim');
-        var rbEl = box.querySelector('.ft-room-box');
-        var rlEl = box.querySelector('.ft-room-lbl');
-        var rEl = box.querySelector('.ft-room');
-        if (gEl) gEl.innerHTML = moneyText(goal) + '<i>원</i>';
-        if (llEl) llEl.textContent = '지출 한도(' + limitPct + '%)';
-        if (lEl) lEl.innerHTML = moneyText(limit) + '<i>원</i>';
-        if (rbEl){ rbEl.classList.toggle('over', over); rbEl.classList.toggle('room', !over); }
-        if (rlEl) rlEl.textContent = over ? '한도 초과' : '지출 여유';
-        if (rEl) rEl.innerHTML = (over ? '-' : '') + moneyText(Math.abs(room)) + '<i>원</i>';
+        if (typeof window.refreshTargetMarginBox === 'function') window.refreshTargetMarginBox(box, p);
         return;
       }
       if (t.id === 'matQuery' || t.id === 'libQuery'){
