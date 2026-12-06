@@ -4125,17 +4125,27 @@
     return n;
   }
 
-  /* 공정 선택지 — 기본 분류 + 이 현장에 등록된 공정 이름 */
+  /* 공정 선택지 — 현재 현장에 투입된 공정만 공정 일정(start/end) 순으로 반환 (등록 공정이 없을 때만 기본 목록) */
   function asProcessOptions(site){
     var seen = {}, out = [];
-    var add = function(name){
-      var n = normProcName(name);
-      if (!n || seen[n]) return;
-      seen[n] = 1; out.push(n);
-    };
-    for (var i = 0; i < AS_PROCESS_DEFAULT.length; i++) add(AS_PROCESS_DEFAULT[i]);
-    var tasks = site ? loadTasks(site.id) : [];
-    for (var j = 0; j < tasks.length; j++) add(tasks[j].name);
+    var tasks = (site ? loadTasks(site.id) : []).slice();
+    tasks.sort(function(a, b){
+      var da = (a && (a.start || a.end)) || '9999-99-99';
+      var db = (b && (b.start || b.end)) || '9999-99-99';
+      if (da !== db) return da < db ? -1 : 1;
+      return 0;
+    });
+    for (var j = 0; j < tasks.length; j++){
+      var nm = String((tasks[j] && tasks[j].name) || '').trim();
+      if (!nm || seen[nm]) continue;
+      seen[nm] = 1; out.push(nm);
+    }
+    if (!out.length){
+      for (var i = 0; i < AS_PROCESS_DEFAULT.length; i++){
+        var dnm = String(AS_PROCESS_DEFAULT[i] || '').trim();
+        if (dnm && !seen[dnm]){ seen[dnm] = 1; out.push(dnm); }
+      }
+    }
     return out;
   }
 
@@ -4540,7 +4550,8 @@
       + '<label class="as-pick"><span>공종</span><select data-act="as-process" data-id="' + esc(a.id) + '" aria-label="하자 공종 지정">'
       +   '<option value=""' + (!a.process ? ' selected' : '') + '>공정 선택 안 함</option>'
       +   asProcessOptions(site).map(function(n){
-            return '<option value="' + esc(n) + '"' + (normProcName(a.process) === n ? ' selected' : '') + '>' + esc(n) + '</option>';
+            var sel = a.process === n || (a.process && normProcName(a.process) === normProcName(n));
+            return '<option value="' + esc(n) + '"' + (sel ? ' selected' : '') + '>' + esc(n) + '</option>';
           }).join('')
       + '</select></label>'
       + (a.symptom ? '<p class="as-sym">' + esc(a.symptom) + '</p>' : '')
@@ -4789,10 +4800,10 @@
   async function setAsProcess(id, value){
     var site = currentSite();
     if (!site || !state.canEdit || !id) return;
-    var body = await apiPost({ action: 'update-as-request', siteId: site.id, requestId: id, process: String(value || '').slice(0, 40) });
-    if (body && body.sites) applyServerState(body);
-    render();
-    toast(value ? '하자 공종을 ' + value + '(으)로 표시했어요' : '하자 공종을 지웠어요');
+    var val = String(value || '').slice(0, 40);
+    var body = await mutate({ action: 'update-as-request', siteId: site.id, requestId: id, process: val }, null);
+    if (!body) return;
+    toast(val ? '하자 공종을 ' + val + '(으)로 변경했어요' : '하자 공종을 지웠어요');
   }
 
   async function openAsPhoto(id, name){
