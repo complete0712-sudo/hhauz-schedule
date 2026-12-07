@@ -1777,8 +1777,34 @@
   }
 
   /* 목표 마진 %(기본 20%) · 목표 지출 한도 · 한도 대비 여유(또는 초과) — % 직접 수정 가능 */
+  /* v39.76 — 현장별 이윤율은 서버(site.targetMargin)에 저장한다.
+     저장값이 있으면 그것을, 없으면 이 기기에 예전에 저장한 값을, 그것도 없으면 20%. */
+  function siteMarginPct(siteId){
+    var id = siteId || state.currentId;
+    var site = id ? siteById(id) : null;
+    if (site && site.targetMargin !== null && site.targetMargin !== undefined && site.targetMargin !== '' && !isNaN(Number(site.targetMargin))){
+      return Math.max(0, Math.min(99, Number(site.targetMargin)));
+    }
+    return null;
+  }
+  var siteMarginTimers = {};
+  function queueSiteMarginSave(siteId, pct){
+    if (!state.canEdit || !siteId || CLIENT_MODE || PARTNER_MODE) return;
+    var key = String(siteId);
+    if (siteMarginTimers[key]) clearTimeout(siteMarginTimers[key]);
+    siteMarginTimers[key] = setTimeout(function(){
+      delete siteMarginTimers[key];
+      apiPost({ action: 'set-target-margin', siteId: siteId, targetMargin: pct })
+        .then(function(body){ if (body) applyServerState(body); })
+        .catch(function(err){ toast((err && err.message) || '이윤율을 저장하지 못했어요', 'err', 4200); });
+    }, 650);
+  }
   function getMarginPct(scope, siteId){
     var key = scope === 'company' ? 'hhauz:margin-pct:company' : ('hhauz:margin-pct:site:' + (siteId || 'default'));
+    if (scope !== 'company'){
+      var saved = siteMarginPct(siteId);
+      if (saved !== null) return saved;
+    }
     try {
       var v = localStorage.getItem(key);
       if (v !== null && v !== '' && !isNaN(Number(v))) return Math.max(0, Math.min(99, Number(v)));
@@ -1788,8 +1814,16 @@
   function setMarginPct(scope, siteId, pct){
     var n = Math.max(0, Math.min(99, Number(pct)));
     if (isNaN(n)) n = 20;
+    /* 0.5 단위 입력을 그대로 살린다. */
+    n = Math.round(n * 10) / 10;
     var key = scope === 'company' ? 'hhauz:margin-pct:company' : ('hhauz:margin-pct:site:' + (siteId || 'default'));
     try { localStorage.setItem(key, String(n)); } catch(e){}
+    if (scope !== 'company'){
+      var id = siteId || state.currentId;
+      var site = id ? siteById(id) : null;
+      if (site) site.targetMargin = n;
+      queueSiteMarginSave(id, n);
+    }
     return n;
   }
   window.refreshTargetMarginBox = function(box, p){
@@ -2095,32 +2129,39 @@
     };
   }
 
-  function expenseRowHTML(e){
-    var confirming = state.confirmDelExpense === e.id;
+  function expenseRowHTML(e, readOnly){
+    var confirming = !readOnly && state.confirmDelExpense === e.id;
     var detail;
     if (e.proofType === 'tax') detail = '공급가 ' + moneyText(e.supplyAmount) + ' · 부가세 ' + moneyText(e.taxAmount) + (e.vatIncluded ? ' (포함 입력)' : '');
     else if (e.proofType === 'withholding') detail = '총액 ' + moneyText(e.supplyAmount) + ' · 원천세 ' + moneyText(e.taxAmount) + ' · 실지급 ' + moneyText(e.netPaid);
     else detail = '실지출 ' + moneyText(e.netPaid) + '원';
     var name = e.category ? esc(e.category) : '지출';
     if (e.vendor) name += ' <span style="font-weight:600;color:var(--faint)">· ' + esc(e.vendor) + '</span>';
+    /* v39.76 — 세금계산서 수취 표시. 읽기 전용(손익정산)에서는 누를 수 있는 칩 대신 상태만 보여 준다. */
+    var taxChip = '';
+    if (e.proofType === 'tax'){
+      var taxOn = e.taxStatus === 'received';
+      taxChip = readOnly
+        ? '<span class="taxchip static' + (taxOn ? ' on' : '') + '">' + (taxOn ? '수취 확인' : '미수취') + '</span>'
+        : '<button type="button" class="taxchip' + (taxOn ? ' on' : '') + '" data-act="exp-tax-toggle" data-id="' + esc(e.id) + '" aria-pressed="' + (taxOn ? 'true' : 'false') + '" title="눌러서 수취 확인 / 미수취 바꾸기">'
+          + (taxOn ? '수취 확인' : '미수취') + '</button>';
+    }
     return '<div class="exp' + (state.finEdit === e.id ? ' on' : '') + '">'
       + '<div class="ex-top"><span class="ex-b">' + name + '</span>'
       +   '<span class="ex-amt">' + moneyText(e.supplyAmount) + '<i>원</i></span></div>'
       + '<div class="ex-meta"><span class="pf ' + esc(e.proofType) + '">' + esc(PROOF_LABEL[e.proofType] || e.proofType) + '</span>'
-      +   (e.proofType === 'tax'
-            ? '<button type="button" class="taxchip' + (e.taxStatus === 'received' ? ' on' : '') + '" data-act="exp-tax-toggle" data-id="' + esc(e.id) + '" aria-pressed="' + (e.taxStatus === 'received' ? 'true' : 'false') + '" title="눌러서 수취 확인 / 미수취 바꾸기">'
-              + (e.taxStatus === 'received' ? '수취 확인' : '미수취') + '</button>'
-            : '')
+      +   taxChip
       +   '<span>' + esc(fmtFull(e.date)) + '</span><span class="em">' + esc(detail) + '</span></div>'
       + (e.memo ? '<div class="ex-meta"><span class="em">' + esc(e.memo) + '</span></div>' : '')
       + expRowReceiptsHTML(e)
-      + '<div class="ex-acts">'
+      + (readOnly ? '' : '<div class="ex-acts">'
       +   (confirming
           ? '<button type="button" class="btn danger sm" data-act="exp-del-confirm" data-id="' + esc(e.id) + '">삭제</button>'
             + '<button type="button" class="btn ghost sm" data-act="exp-del-cancel">취소</button>'
           : '<button type="button" class="btn sm" data-act="exp-edit" data-id="' + esc(e.id) + '">수정</button>'
             + '<button type="button" class="icon-btn sm" data-act="exp-del-ask" data-id="' + esc(e.id) + '" aria-label="지출 삭제">' + ICON_TRASH + '</button>')
-      + '</div></div>';
+      + '</div>')
+      + '</div>';
   }
 
   function expRowReceiptsHTML(e){
@@ -2213,6 +2254,131 @@
       + '<p class="fin-note">AS 보수 비용은 <b>AS 상세 → 보수 비용</b>에서 고칩니다. 금액을 비우면 이 지출도 함께 빠집니다.</p>'
       + '</section>';
     return html;
+  }
+
+  /* ===== v39.76 — 하단 바 `지출관리` 팝업 =====
+     현장을 고르고 그 자리에서 지출을 작성·수정·삭제한다. 손익정산과 같은 데이터(financeOf)를
+     그대로 쓰므로 적는 즉시 지출 합계·AS 지출·순이익·마진율·CSV/정산서에 반영된다. */
+  function expenseSheetSite(){
+    var site = state.currentId ? siteById(state.currentId) : null;
+    if (!site && state.sites && state.sites.length) site = state.sites[0];
+    return site || null;
+  }
+  function expenseSheetSiteBarHTML(site){
+    var out = '';
+    for (var i = 0; i < state.sites.length; i++){
+      var s = state.sites[i];
+      if (!s || s.locked) continue;
+      var f = financeOf(s);
+      out += '<button type="button" class="exps-site' + (s.id === site.id ? ' on' : '') + '"'
+        + ' data-act="exp-site" data-id="' + esc(s.id) + '" aria-pressed="' + (s.id === site.id ? 'true' : 'false') + '">'
+        + '<b>' + esc(s.name) + '</b><em>' + moneyText(f.spend) + '원</em></button>';
+    }
+    return '<div class="exps-sites" role="tablist" aria-label="지출을 적을 현장 선택">' + out + '</div>';
+  }
+  function expenseSheetBodyHTML(){
+    var site = expenseSheetSite();
+    if (!site) return '<p class="fin-empty">등록된 현장이 없어요. 먼저 현장을 만들어 주세요.</p>';
+    var fin = financeOf(site);
+    var html = expenseSheetSiteBarHTML(site);
+    html += '<div class="exps-sum">'
+      + '<div><span>총 지출 <em>세전</em></span><b>' + moneyText(fin.spend) + '<i>원</i></b></div>'
+      + '<div><span>부가세 포함 실지출</span><b>' + moneyText(fin.netPaid) + '<i>원</i></b></div>'
+      + '<div><span>AS 항목 지출</span><b>' + moneyText(fin.asSpend) + '<i>원</i></b></div>'
+      + '</div>';
+    html += '<div class="exps-ctx"><b>' + esc(site.name) + '</b>'
+      + '<span>지출 ' + fin.expenses.length + '건 · 일반 ' + fin.genCount + ' · AS ' + fin.asCount + '</span></div>';
+    html += '<div class="expadds top exps-adds">'
+      + '<button type="button" class="btn primary sm" data-act="exp-add" data-proof="tax">+ ' + esc(PROOF_LABEL.tax) + '</button>'
+      + '<button type="button" class="btn sm" data-act="exp-add" data-proof="withholding">+ ' + esc(PROOF_LABEL.withholding) + '</button>'
+      + '<button type="button" class="btn sm" data-act="exp-add" data-proof="simple">+ ' + esc(PROOF_LABEL.simple) + '</button>'
+      + '<button type="button" class="btn sm" data-act="exp-add" data-proof="card">+ ' + esc(PROOF_LABEL.card) + '</button>'
+      + '</div>';
+    if (state.finEdit){
+      var editing = null;
+      if (state.finEdit !== 'new'){
+        for (var q = 0; q < fin.expenses.length; q++){
+          if (fin.expenses[q].id === state.finEdit){ editing = fin.expenses[q]; break; }
+        }
+      }
+      html += expenseFormHTML(site, editing);
+    }
+    html += '<div class="exps-list">';
+    if (!fin.genExpenses.length){
+      html += '<p class="fin-empty">아직 기록한 일반 지출이 없어요. 위 버튼으로 첫 장을 남겨 보세요.</p>';
+    } else {
+      for (var r = 0; r < fin.genExpenses.length; r++) html += expenseRowHTML(fin.genExpenses[r]);
+    }
+    html += '<div class="fin-tbl"><span class="fin-total">일반 합계 <b>' + moneyText(fin.genSpend) + '원</b> (세전) · 실지출 <b>' + moneyText(fin.genNetPaid) + '원</b></span></div>';
+    html += '</div>';
+    /* AS 항목 지출은 AS 상세의 보수 비용에서 생긴다. 여기서는 그대로 보여 주고 AS 상세로 보낸다. */
+    html += asExpenseCardHTML(site, fin);
+    html += '<p class="fin-note exps-note">여기서 적은 지출은 <b>손익정산</b>의 지출 합계 · AS 항목 지출 · 순이익 · 마진율 · CSV/정산서에 그대로 반영됩니다.</p>';
+    return html;
+  }
+  function renderExpenseSheet(){
+    if (!state.expSheetOpen) return;
+    var ov = document.getElementById('expSheetOverlay');
+    var body = document.getElementById('expSheetBody');
+    if (!ov || !body || ov.hidden) return;
+    /* 지출 금액·메모를 입력하는 중이면 화면을 갈아 끼우지 않는다(초점·입력값 보존). */
+    var act = document.activeElement;
+    if (act && act.closest && act.closest('#expSheetOverlay') && typeof isTypingElement === 'function' && isTypingElement(act)) return;
+    var top = body.scrollTop;
+    body.innerHTML = expenseSheetBodyHTML();
+    body.scrollTop = top;
+  }
+  /* 방금 연 입력 폼이 화면 가운데에 오도록 본문만 스크롤한다(창 자체는 움직이지 않는다). */
+  function scrollExpenseFormIntoView(){
+    if (!state.expSheetOpen) return;
+    var body = document.getElementById('expSheetBody');
+    var fm = body ? body.querySelector('.expform') : null;
+    if (fm && fm.scrollIntoView) fm.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  function openExpenseSheet(){
+    if (PARTNER_MODE || CLIENT_MODE || !state.canEdit) return;
+    var ov = document.getElementById('expSheetOverlay');
+    var body = document.getElementById('expSheetBody');
+    if (!ov || !body) return;
+    state.expSheetOpen = true;
+    state.finEdit = null;
+    state.finProof = null;
+    state.confirmDelExpense = null;
+    state.finFocus = false;
+    clearExpFiles();
+    state.expReceipts = [];
+    body.scrollTop = 0;
+    body.innerHTML = expenseSheetBodyHTML();
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+    renderTabBar();
+  }
+  function closeExpenseSheet(){
+    var ov = document.getElementById('expSheetOverlay');
+    if (!ov) return;
+    state.expSheetOpen = false;
+    state.finEdit = null;
+    state.finProof = null;
+    state.confirmDelExpense = null;
+    state.finFocus = false;
+    clearExpFiles();
+    state.expReceipts = [];
+    ov.hidden = true;
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+    renderTabBar();
+  }
+  /* 팝업 안에서 현장을 바꾼다 — 그 현장이 앱 전체의 현재 현장도 된다(닫으면 홈이 그 현장으로). */
+  function expenseSheetPickSite(id){
+    if (!id || !state.sites.some(function(s){ return s.id === id; })) return;
+    if (id === state.currentId) return;
+    state.currentId = id;
+    state.finEdit = null;
+    state.finProof = null;
+    state.confirmDelExpense = null;
+    clearExpFiles();
+    state.expReceipts = [];
+    try { sessionStorage.setItem(SS_SITE, id); } catch(e){}
+    render();
   }
 
   /* ===== 사업 전체 손익 (v37.5) — 손익정산 탭 맨 아래 요약 =====

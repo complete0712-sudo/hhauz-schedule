@@ -23,6 +23,8 @@
     var chipsWrap = document.getElementById('chipsWrap');
     if (chipsWrap && state.tab === 'agenda' && state.canEdit && !PARTNER_MODE && !CLIENT_MODE) chipsWrap.hidden = true;
     renderView();
+    /* v39.76 — 지출관리 팝업이 열려 있으면 저장 뒤 새 값으로 다시 그린다(입력 중이면 건너뛴다). */
+    if (typeof renderExpenseSheet === 'function') renderExpenseSheet();
     /* v38.18 — 열려 있는 공통 항목 창은 저장 뒤에도 최신 값으로 다시 그린다. */
     if (state.ci.open) renderCommonSheet();
     if (state.commonScope) renderCommonScope();
@@ -244,6 +246,8 @@
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="M21.85 2.15 10.91 13.09"/></svg>',
     worker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><path d="M14 6a6 6 0 0 1 6 6v3"/></svg>',
     wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>',
+    /* v39.76 — 하단 바 `지출관리`: 영수증 모양 1.5px 라인 아이콘 */
+    expense: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.9h12v18.2l-2.4-1.8-2.4 1.8-2.4-1.8-2.4 1.8z"/><path d="M9.2 8.5h5.6M9.2 12.5h5.6"/></svg>',
     chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17V9M13 17V5M18 17v-3"/></svg>',
     fileplus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 15h6"/></svg>',
     contract: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>',
@@ -269,13 +273,14 @@
     checkcircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.4 12.3 2.5 2.5 4.9-5"/></svg>'
   };
 
-  /* v38.9 — 하단 고정 바 5칸: 홈 · 현장등록 · 공정표 · 푸시알람 · 설정.
-     현장 등록은 여기서만, 알림은 여기서 바로 켜고 끈다(상단 알약은 고객·시공자 화면에만 남긴다). */
+  /* v38.9 — 하단 고정 바 5칸: 홈 · 인쇄/PDF · 현장등록 · 지출관리 · 설정.
+     v39.76 — `알람켜짐/꺼짐`을 빼고 그 자리에 `지출관리`를 두었다(알림은 헤더 종 아이콘 → 알림 팝업).
+     현장 등록은 여기서만 한다. */
   var TABBAR_DEFS = [
     { nav: 'home', label: '홈', icon: 'home' },
     { nav: 'printpdf', label: '인쇄/PDF', icon: 'print' },
     { nav: 'newsite', label: '현장등록', icon: 'plus', mid: true },
-    { nav: 'push', label: '푸시알람', icon: 'bell' },
+    { nav: 'expense', label: '지출관리', icon: 'expense' },
     { nav: 'settings', label: '설정', icon: 'gear' }
   ];
 
@@ -284,6 +289,8 @@
     return !!state.canEdit && !PARTNER_MODE && !CLIENT_MODE && !!state.loaded;
   }
   function tabBarActive(){
+    /* v39.76 — 지출관리 팝업이 열려 있으면 그 칸을 켜진 상태로 보여 준다. */
+    if (state.expSheetOpen) return 'expense';
     if (state.tab === 'home') return 'home';
     return '';
   }
@@ -300,24 +307,18 @@
       return;
     }
     var on = tabBarActive();
-    var pushOn = pushUI.state === 'on';
     box.innerHTML = TABBAR_DEFS.map(function(d){
       var active = on === d.nav;
-      var extra = (d.nav === 'push') ? (' push' + (pushOn ? ' pushon' : '')) : '';
-      if (d.nav === 'push' && window.__pushAnim){
-        extra += (window.__pushAnim === 'on' ? ' anim-bell-on' : ' anim-bell-off');
-      }
-      if (d.mid) extra += ' mid';
+      var extra = d.mid ? ' mid' : '';
       return '<button type="button" class="tbtn' + (active ? ' on' : '') + extra + '" data-act="tabbar" data-nav="' + d.nav + '"'
-        + (d.nav === 'push' ? ' aria-pressed="' + (pushOn ? 'true' : 'false') + '"' : '')
         + (active ? ' aria-current="true"' : '') + '>'
-        + '<span class="ti" aria-hidden="true">' + (UI_ICON[d.nav === 'push' ? (pushOn ? 'bell' : 'bellOff') : d.icon] || '') + '</span>'
-        + '<span class="tl">' + (d.nav === 'push' ? (pushOn ? '알람켜짐' : '알람꺼짐') : d.label) + '</span></button>';
+        + '<span class="ti" aria-hidden="true">' + (UI_ICON[d.icon] || '') + '</span>'
+        + '<span class="tl">' + esc(d.label) + '</span></button>';
     }).join('');
     if (window.__pushAnim){
       var animKind = window.__pushAnim;
       setTimeout(function(){
-        document.querySelectorAll('[data-act="push-toggle"]').forEach(function(b){
+        document.querySelectorAll('[data-act="push-toggle"], [data-act="push-sheet-toggle"]').forEach(function(b){
           b.classList.remove('anim-bell-on', 'anim-bell-off');
           void b.offsetWidth;
           b.classList.add(animKind === 'on' ? 'anim-bell-on' : 'anim-bell-off');
@@ -408,10 +409,12 @@
 
   function navTabBar(nav){
     if (PARTNER_MODE || CLIENT_MODE || !state.canEdit) return;
-    /* v38.9 — 하단 바의 현장등록·푸시알람·설정은 창을 연다(창은 히스토리 한 칸으로 쌓여 뒤로가기로 닫힌다). */
+    /* v38.9 — 하단 바의 현장등록·설정은 창을 연다(창은 히스토리 한 칸으로 쌓여 뒤로가기로 닫힌다).
+       v39.76 — 4번째 칸은 `지출관리` 팝업을 연다. */
     if (nav === 'all'){ openAllSheet(); return; }
     if (nav === 'printpdf'){ openTabPrintPrompt(); return; }
     if (nav === 'newsite'){ openSiteModal(null); return; }
+    if (nav === 'expense'){ openExpenseSheet(); return; }
     if (nav === 'push'){ onPushToggle(); return; }
     if (nav === 'settings'){ openSettings(); return; }
     closeAllSheet(true);
@@ -704,6 +707,8 @@
     homeSitePickOverlay: 'home-site-pick-close', homeGroupOverlay: 'home-subgrp-close',
     homeNoticeOverlay: 'home-notice-close', homeStatOverlay: 'home-stat-close',
     tabPrintOverlay: 'tabbar-print-close', workerContactsOverlay: 'worker-contacts-close',
+    /* v39.76 — 하단 바 `지출관리` 팝업 · 헤더 종 아이콘의 알림 팝업 */
+    expSheetOverlay: 'exp-sheet-close', pushOverlay: 'push-close',
     /* v38.9 — 아래에서 올라오는 `전체` 시트도 같은 규칙(뒤로가기로 닫힘)을 따른다. */
     allSheet: 'all-close'
   };
@@ -997,26 +1002,111 @@
   }
 
   function renderTools(){
-    /* v38.9 — 하단 바의 `푸시알람` 칸도 같은 상태를 보여 준다. */
+    /* v39.76 — 하단 바의 `지출관리` 칸 상태도 함께 맞춘다. */
     if (typeof renderTabBar === 'function') { try { renderTabBar(); } catch(e){} }
     var top = document.getElementById('topTools');
     var side = document.getElementById('sideTools');
     var html = toolsHTML();
-    /* v38.49 — 홈 상단은 시안처럼 `HHAUZ` + 알림 벨. 벨은 지금 기기의 푸시 알람을 켜고 끈다. */
+    /* v38.49 — 홈 상단은 시안처럼 `HHAUZ` + 알림 벨.
+       v39.76 — 벨을 누르면 바로 켜고 끄지 않고 알림 팝업(켜기/끄기 + 확인 필요 소식)을 연다.
+       권한·지원 여부·차단 안내를 한 화면에서 보여 줘 '이 화면에서 켤 수 있는 알림이 아닙니다' 같은 막힘을 없앴다. */
     var homeAdmin = !!state.canEdit && !PARTNER_MODE && !CLIENT_MODE && state.tab === 'home' && !!state.loaded;
     if (homeAdmin){
       var bellOn = pushUI.state === 'on';
       /* v39.66 — 시안대로 오른쪽은 `알림 종` + `프로필` 두 버튼만. 프로필은 설정(로그아웃·보안 포함)을 연다. */
       html = '<button type="button" class="icon-btn hm-refresh" data-act="refresh-home" aria-label="새로고침" title="최신 상태로 새로고침">' + ICON_REFRESH + '</button>'
         + '<button type="button" class="icon-btn hm-bell' + (bellOn ? ' on' : '') + '"'
-        + ' data-act="push-toggle" aria-pressed="' + (bellOn ? 'true' : 'false') + '"'
-        + ' aria-label="알림" title="' + (bellOn ? '알림 켜짐' : '알림 꺼짐 (눌러서 켜기)') + '">' + (bellOn ? UI_ICON.bell : UI_ICON.bellOff) + '</button>'
+        + ' data-act="push-sheet" aria-pressed="' + (bellOn ? 'true' : 'false') + '"'
+        + ' aria-label="알림" title="' + (bellOn ? '알림 켜짐' : '알림 꺼짐') + '">' + (bellOn ? UI_ICON.bell : UI_ICON.bellOff) + '</button>'
         + '<button type="button" class="hm-avatar" data-act="settings-open" aria-label="관리자 설정" title="설정">' + UI_ICON.user + '</button>';
     }
     if (top) top.innerHTML = html;
     if (side) side.innerHTML = html;
     /* 푸시 알람을 켜고 끄면 홈의 `푸시 알람` 타일 표시도 따라 바뀐다. */
     syncHomePushTile();
+    /* 알림 팝업이 열려 있으면 상태·버튼을 그 자리에서 다시 그린다. */
+    if (state.pushSheetOpen) renderPushSheet();
+  }
+
+  /* ================= v39.76 — 알림 팝업 (헤더 종 아이콘) =================
+     홈·모든 화면의 종 아이콘을 누르면 이 창이 열린다. 이 기기의 알림을 켜고 끄고,
+     지금 확인해야 할 소식(확인 필요·서명 대기·AS 접수)을 함께 보여 준다.
+     권한 문제로 켜지 못하는 경우에도 오류 토스트 대신 이유와 해결 방법을 이 창에 적는다. */
+  function pushCenterState(){
+    var st = pushUI.state;
+    if (st === 'on') return { on: true, tone: 'on', label: '켜짐', text: '새 공정 · AS · 서명 소식이 오면 이 폰으로 알려 드려요.' };
+    if (st === 'blocked') return { on: false, tone: 'blocked', label: '브라우저에서 차단됨', text: '브라우저 설정에서 이 사이트의 알림을 허용해야 켤 수 있어요. 주소창 자물쇠(또는 ⓘ) → 알림 → 허용으로 바꾼 뒤 아래 다시 확인을 눌러 주세요.' };
+    if (st === 'unsupported') return { on: false, tone: 'blocked', label: '이 브라우저는 지원하지 않음', text: '크롬·사파리 최신 버전으로 열거나, 홈 화면에 추가한 앱으로 열면 알림을 받을 수 있어요.' };
+    return { on: false, tone: 'off', label: '꺼짐', text: '켜면 새 사진 · 일정 · 서명 소식이 올 때 이 폰으로 알려 드려요.' };
+  }
+  function pushCenterRowsHTML(){
+    var st = (typeof homeStatusData === 'function') ? homeStatusData() : { checks: 0, asOpen: 0 };
+    var chgWait = 0, chgSites = 0;
+    var sites = state.sites || [];
+    for (var i = 0; i < sites.length; i++){
+      var chgs = (typeof changesOf === 'function') ? changesOf(sites[i]) : [];
+      var n = 0;
+      for (var j = 0; j < chgs.length; j++) if (chgs[j] && !chgs[j].approved) n++;
+      chgWait += n;
+      if (n) chgSites++;
+    }
+    var rows = [
+      { key: 'check', label: '확인 필요', note: '지연 · 미배정 공정과 입금 예정일', n: Number(st.checks) || 0, tone: '' },
+      { key: 'changes', label: '서명 대기 추가공사', note: chgSites ? chgSites + '개 현장' : '고객 서명을 기다리는 항목', n: chgWait, tone: 'bronze' },
+      { key: 'as', label: 'AS 접수', note: '아직 처리하지 않은 하자', n: Number(st.asOpen) || 0, tone: 'hot' }
+    ];
+    return rows.map(function(r){
+      return '<button type="button" class="push-row' + (r.tone ? ' ' + r.tone : '') + '" data-act="push-go" data-go="' + r.key + '"'
+        + (r.n ? '' : ' data-zero="1"') + '>'
+        + '<span class="pr-n">' + r.n + '</span>'
+        + '<span class="pr-t"><b>' + esc(r.label) + '</b><em>' + esc(r.note) + '</em></span>'
+        + '<span class="pr-go" aria-hidden="true">›</span></button>';
+    }).join('');
+  }
+  function pushCenterHTML(){
+    var s = pushCenterState();
+    var html = '<div class="pushcenter">';
+    html += '<div class="pc-card ' + s.tone + '">'
+      + '<div class="pc-top"><span class="pc-ic" aria-hidden="true">' + (s.on ? UI_ICON.bell : UI_ICON.bellOff) + '</span>'
+      +   '<span class="pc-tt"><b>이 기기 알림</b><em>' + esc(s.label) + '</em></span>'
+      +   '<span class="pc-sw' + (s.on ? ' on' : '') + '" aria-hidden="true"></span></div>'
+      + '<p class="pc-text">' + esc(s.text) + '</p>'
+      + '<div class="pc-acts">'
+      +   (pushUI.state === 'unsupported'
+            ? '<button type="button" class="btn ghost sm" data-act="push-refresh">다시 확인</button>'
+            : (s.on
+              ? '<button type="button" class="btn ghost sm" data-act="push-sheet-toggle"' + (pushUI.busy ? ' disabled' : '') + '>' + (pushUI.busy ? '끄는 중…' : '알림 끄기') + '</button>'
+                + '<button type="button" class="btn sm" data-act="push-test"' + (pushUI.busy ? ' disabled' : '') + '>테스트 알림</button>'
+              : (s.tone === 'blocked'
+                ? '<button type="button" class="btn ghost sm" data-act="push-refresh">다시 확인</button>'
+                : '<button type="button" class="btn primary sm" data-act="push-sheet-toggle"' + (pushUI.busy ? ' disabled' : '') + '>' + (pushUI.busy ? '켜는 중…' : '알림 켜기') + '</button>')))
+      + '</div></div>';
+    html += '<div class="pc-sec"><b>확인할 소식</b><span>누르면 그 화면으로 갑니다</span></div>';
+    html += '<div class="push-rows">' + pushCenterRowsHTML() + '</div>';
+    html += '<p class="pc-note">알림은 새 현장·공정 완료·AS 접수·시공자 전달·추가공사 서명처럼 저장이 일어날 때만 옵니다.</p>';
+    return html + '</div>';
+  }
+  function renderPushSheet(){
+    var body = document.getElementById('pushBody');
+    if (!body) return;
+    body.innerHTML = pushCenterHTML();
+  }
+  function openPushSheet(){
+    var ov = document.getElementById('pushOverlay');
+    if (!ov) return;
+    state.pushSheetOpen = true;
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+    renderPushSheet();
+    /* 열 때 이 기기의 실제 구독 상태를 한 번 더 확인한다(권한을 바꾸고 왔을 수 있다). */
+    if (typeof refreshPushUI === 'function'){ try { refreshPushUI(); } catch(e){} }
+  }
+  function closePushSheet(){
+    var ov = document.getElementById('pushOverlay');
+    if (!ov) return;
+    state.pushSheetOpen = false;
+    ov.hidden = true;
+    if (isModalClosed()) document.body.classList.remove('modal-open');
   }
 
   /* 관리자 로그인 시에만 뜨는 상단 탭 — 공정표 / 손익정산 / 전체일정 */
@@ -2784,6 +2874,10 @@
         +     '<span class="ac-note bank-note">' + ((cbank.bankName || cbank.accountNo) ? '저장됨 · 안내 문구에 들어갑니다' : '계좌를 넣으면 안내 문구에 자동으로 들어갑니다') + '</span>'
         +   '</div>'
         + '</form></div>';
+      html += '<div class="set-sec"><b>알림</b><p>이 기기의 새 소식 알림을 켜고 끕니다. 확인이 필요한 소식도 함께 보고, 언제든 바로 그 화면으로 갑니다.</p>'
+        + '<div class="set-list">'
+        +   '<button type="button" data-act="push-sheet">알림 설정 · 확인할 소식</button>'
+        + '</div></div>';
       html += '<div class="set-sec"><b>자재 · 데이터</b><p>전체 자재 카탈로그를 조회하고 검색합니다.</p>'
         + '<div class="set-list">'
         +   '<button type="button" data-act="open-materials-from-settings">자재 라이브러리 열기</button>'

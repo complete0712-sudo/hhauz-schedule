@@ -1636,6 +1636,14 @@ function cleanSite(raw) {
     clientMoveIn: cleanText(raw.clientMoveIn, 20),
     clientFamily: cleanText(raw.clientFamily, 80),
     clientMemo: cleanText(raw.clientMemo, 500),
+    /* v39.76 — 현장별 목표 마진율(이윤율 %). 비어 있으면 기본 20%를 쓴다.
+       지출·수익 계산은 그대로이고 화면의 목표 이익·지출 한도만 이 값으로 정해진다. */
+    targetMargin: (() => {
+      const n = Number(raw.targetMargin);
+      if (raw.targetMargin === null || raw.targetMargin === undefined || raw.targetMargin === '') return null;
+      if (!Number.isFinite(n)) return null;
+      return Math.max(0, Math.min(99, Math.round(n * 10) / 10));
+    })(),
     /* 시공자 전용 링크 키 — 관리자만 받는다. 없으면 관리자 화면에서 백필한다. */
     partnerKey: (typeof raw.partnerKey === 'string' && PARTNER_KEY_RE.test(raw.partnerKey)) ? raw.partnerKey : '',
     /* 고객 전용 링크 키 — 관리자만 받는다. 없으면 읽을 때 백필한다. */
@@ -2207,6 +2215,8 @@ function sanitizeSiteForClient(site, isEditor, siteTokens) {
     out.clientMemo = site.clientMemo || '';
     /* 계약 총액·지출 내역 — 관리자에게만. 고객·시공자 응답에는 이 키가 아예 없다. */
     out.finance = site.finance || cleanFinance(null);
+    /* v39.76 — 현장별 목표 마진율(이윤율). 관리자 응답에만 싣는다. */
+    out.targetMargin = (typeof site.targetMargin === 'number' && isFinite(site.targetMargin)) ? site.targetMargin : null;
     /* 제안서 · 마감재 — 관리자에게만(고객·시공자 응답에는 이 키가 아예 없다). */
     out.proposal = site.proposal || cleanProposal(null);
   } else if (clientPay) {
@@ -3093,6 +3103,24 @@ async function handle(req, res) {
     if (!site.clientKey) site.clientKey = newClientKey();
     await writeDoc(doc);
     await pruneFiles(beforeFiles, doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  /* v39.76 — 현장별 목표 마진율(이윤율)만 저장한다. 현장 이름·기간 같은 다른 값은 건드리지 않는다
+     (update-site 는 이름이 필수라 숫자 하나 바꾸려고 그 경로를 타면 다른 값을 덮을 위험이 있다). */
+  if (action === 'set-target-margin') {
+    const site = findSite(doc, cleanId(body.siteId));
+    if (!site) return send(res, 404, { ok: false, error: '현장을 찾지 못했습니다.' });
+    const raw = body.targetMargin;
+    let pct = null;
+    if (raw !== null && raw !== undefined && raw !== '') {
+      const n = Number(raw);
+      if (!Number.isFinite(n)) return send(res, 400, { ok: false, error: '이윤율이 올바르지 않습니다.' });
+      pct = Math.max(0, Math.min(99, Math.round(n * 10) / 10));
+    }
+    site.targetMargin = pct;
+    site.updatedAt = nowIso();
+    await writeDoc(doc);
     return send(res, 200, publicDoc(doc, pin, true, null));
   }
 

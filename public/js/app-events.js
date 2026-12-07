@@ -995,6 +995,14 @@
     /* 전화 걸기 링크는 그대로 전화 앱으로 보낸다(감싸고 있는 카드 동작보다 우선). */
     if (e.target.closest && e.target.closest('a[href^="tel:"]')) return;
     if (e.target && e.target.id === 'settingsOverlay'){ closeSettings(); return; }
+    if (e.target && e.target.id === 'expSheetOverlay'){
+      if (typeof closeExpenseSheet === 'function') closeExpenseSheet();
+      return;
+    }
+    if (e.target && e.target.id === 'pushOverlay'){
+      if (typeof closePushSheet === 'function') closePushSheet();
+      return;
+    }
     if (e.target && e.target.id === 'allSheet'){ closeAllSheet(); return; }
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!el) return;
@@ -1044,6 +1052,41 @@
       case 'refresh-home': refreshHome(el); break;
       case 'push-toggle': onPushToggle(); break;
       case 'push-test': sendPushTest(); break;
+      /* v39.76 — 헤더 종 아이콘: 알림 팝업(켜기/끄기·확인할 소식) */
+      case 'push-sheet': if (typeof openPushSheet === 'function') openPushSheet(); break;
+      case 'push-close': if (typeof closePushSheet === 'function') closePushSheet(); break;
+      case 'push-sheet-toggle': onPushToggle(); break;
+      case 'push-refresh':
+        if (typeof refreshPushUI === 'function') refreshPushUI();
+        toast('알림 상태를 다시 확인했어요');
+        break;
+      case 'push-go': {
+        var goKind = el.getAttribute('data-go') || '';
+        if (typeof closePushSheet === 'function') closePushSheet();
+        if (el.getAttribute('data-zero') === '1') break;
+        if (goKind === 'check'){
+          if (typeof openHomeStat === 'function') openHomeStat('check');
+        } else if (goKind === 'as'){
+          state.tab = 'schedule';
+          state.subTab = 'as';
+          state.asFilter = 'open';
+          state.asForm = false;
+          state.asOpenId = null;
+          render();
+          window.scrollTo({ top: 0 });
+        } else if (goKind === 'changes'){
+          if (!state.currentId) break;
+          state.tab = 'schedule';
+          state.subTab = 'changes';
+          render();
+          window.scrollTo({ top: 0 });
+        }
+        break;
+      }
+      /* v39.76 — 하단 바 `지출관리` 팝업 */
+      case 'exp-sheet-open': if (typeof openExpenseSheet === 'function') openExpenseSheet(); break;
+      case 'exp-sheet-close': if (typeof closeExpenseSheet === 'function') closeExpenseSheet(); break;
+      case 'exp-site': if (typeof expenseSheetPickSite === 'function') expenseSheetPickSite(el.getAttribute('data-id') || ''); break;
       case 'pick-worker': {
         var wkForm = el.closest ? el.closest('form[data-form="task"], form[data-form="partner"]') : null;
         if (!wkForm) break;
@@ -2764,6 +2807,7 @@
         state.confirmDelExpense = null;
         state.finFocus = true;
         render();
+        if (state.expSheetOpen && typeof scrollExpenseFormIntoView === 'function') scrollExpenseFormIntoView();
         break;
       case 'exp-edit':
         if (!state.canEdit || !id) break;
@@ -2778,6 +2822,7 @@
         state.confirmDelExpense = null;
         state.finFocus = true;
         render();
+        if (state.expSheetOpen && typeof scrollExpenseFormIntoView === 'function') scrollExpenseFormIntoView();
         break;
       case 'exp-cancel':
         state.finEdit = null;
@@ -2875,6 +2920,8 @@
       case 'fin-as-open': {
         var faId = el.getAttribute('data-as') || '';
         if (!currentSite()) break;
+        /* v39.76 — 지출관리 팝업에서 누른 경우 창을 먼저 닫고 AS 탭으로 간다. */
+        if (state.expSheetOpen && typeof closeExpenseSheet === 'function') closeExpenseSheet();
         state.tab = 'schedule';
         state.subTab = 'as';
         state.asFilter = 'all';

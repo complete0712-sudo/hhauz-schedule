@@ -81,6 +81,8 @@
     payEditing: false, paySaving: false, payQueued: false, cf: null, cfRecent: null, aiKey: null, workerHidden: null, vendors: null, psSiteId: null, psText: '', psWorkers: null, psChecked: null, taskCols: null,
     tab: 'home', subTab: 'tasks', finEdit: null, finFocus: false, confirmDelExpense: null,
     finProof: null, expFiles: [], expReceipts: [],
+    /* v39.76 — 하단 바 `지출관리` 팝업 · 헤더 종 아이콘의 알림 팝업 */
+    expSheetOpen: false, pushSheetOpen: false,
     contractBusy: false, confirmDeleteDoc: null, docUrls: null,
     lightbox: null, woTaskId: null, woBusy: false, tagBusy: false, lbSwipe: null, lbSwipeAt: 0,
     zipBusy: false, zipResult: null, zipFromDelete: false,
@@ -4135,6 +4137,8 @@
         clientMoveIn: typeof s.clientMoveIn === 'string' ? s.clientMoveIn : '',
         clientFamily: typeof s.clientFamily === 'string' ? s.clientFamily : '',
         clientMemo: typeof s.clientMemo === 'string' ? s.clientMemo : '',
+        /* v39.76 — 현장별 목표 마진율(이윤율). 서버에 저장되어 새로고침·다른 기기에서도 유지된다. */
+        targetMargin: (typeof s.targetMargin === 'number' && isFinite(s.targetMargin)) ? s.targetMargin : null,
         partnerKey: typeof s.partnerKey === 'string' ? s.partnerKey : '',
         createdAt: s.createdAt || '', updatedAt: s.updatedAt || '',
         payments: (s.payments && typeof s.payments === 'object') ? s.payments : null,
@@ -4808,6 +4812,10 @@
   function pushRole(){
     if (PARTNER_MODE) return PARTNER ? 'partner' : '';
     if (CLIENT_MODE) return 'client';
+    /* v39.76 — 관리자는 경로(/admin)가 아니라 편집 권한으로 판단한다.
+       앱(APK)·저장된 홈 주소(/)에서 관리자로 로그인한 경우 ADMIN_ENTRY 가 아니어도
+       관리자 토큰으로 구독하므로 서버가 403(이 화면에서 켤 수 있는 알림이 아닙니다)으로 막지 않는다. */
+    if (state.canEdit && state.token) return 'admin';
     if (ADMIN_ENTRY) return state.canEdit ? 'admin' : '';
     return 'client';
   }

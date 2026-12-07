@@ -1095,8 +1095,7 @@
     if (site){
       var fin = financeOf(site);
       html += '<section class="fincard">'
-        + '<div class="fin-head"><b>계약매출 · ' + esc(site.name) + '</b>'
-        +   '<button type="button" class="btn primary sm" data-act="exp-add" data-proof="tax" style="margin-left:auto">+ 지출 입력</button></div>'
+        + '<div class="fin-head"><b>계약매출 · ' + esc(site.name) + '</b></div>'
         + '<form data-form="contract" data-site-id="' + esc(site.id) + '" novalidate>'
         +   '<label class="field"><span>총 계약금액 <em>입력하면 이 금액을 매출로 씀</em></span>'
         +     '<span class="moneywrap"><input name="contractTotal" inputmode="numeric" autocomplete="off" value="'
@@ -1110,6 +1109,8 @@
             items: approvedChangeItems(site),
             pendingCount: fin.changePendingCount, pendingTotal: fin.changePendingTotal, expected: fin.expectedRevenue
           })
+        /* v39.76 — 현장별 목표 이윤율을 매출 바로 아래에 둔다(서버 저장 · 새로고침 유지). */
+        + targetHTML(fin.revenue, fin.spend, getMarginPct('site', site.id), 'site', site.id)
         + '<p class="fin-note">기본 계약은 <b>' + (fin.revenueAuto ? '가계약금+착수금+중도금+잔금 자동 합계' : '직접 입력한 계약 총액') + '</b>입니다'
         +   ' · 가계약금·착수금·중도금·잔금 합계 <b>' + moneyText(fin.payTotal) + '원</b>은 공정표 탭의 <b>정산 · 계약서</b> 카드에서 입력합니다.</p>'
         + '</section>';
@@ -1134,33 +1135,20 @@
         +   fstatHTML(fin.profit >= 0 ? 'profit' : 'loss', '최종 순수익', moneyText(fin.profit) + '<i>원</i>', 'AS 지출 차감 후')
         +   fstatHTML(fin.margin >= 0 ? 'profit' : 'loss', '마진율', pctText(fin.margin), '매출 ' + moneyText(fin.revenue) + '원 기준')
         + '</div>'
-        + targetHTML(fin.revenue, fin.spend, getMarginPct('site', site.id), 'site', site.id)
         + '</section>';
 
       html += '<section class="fincard">'
         + '<div class="fin-head"><b>지출 내역</b><span class="fin-sub">일반 공사 지출 ' + fin.genCount + '건</span>'
         +   '<button type="button" class="linkbtn" data-act="fin-csv" style="margin-left:auto">CSV 내려받기</button></div>'
-        /* v38.6 — 가장 자주 쓰는 1차 액선 `지출 입력`을 카드 맨 위로. */
-        + (state.finEdit ? '' : '<div class="expadds top">'
-        +   '<button type="button" class="btn primary sm" data-act="exp-add" data-proof="tax">+ 지출 입력</button>'
-        +   '<button type="button" class="btn sm" data-act="exp-add" data-proof="withholding">+ 원천징수</button>'
-        +   '<button type="button" class="btn sm" data-act="exp-add" data-proof="simple">+ 간이영수증</button>'
-        + '</div>');
-
-      if (state.finEdit){
-        var editing = null;
-        if (state.finEdit !== 'new'){
-          for (var q = 0; q < fin.expenses.length; q++){
-            if (fin.expenses[q].id === state.finEdit){ editing = fin.expenses[q]; break; }
-          }
-        }
-        html += expenseFormHTML(site, editing);
-      }
+        /* v39.76 — 손익정산에서는 지출을 직접 추가·편집하지 않는다. 작성·수정은 하단 바 `지출관리` 팝업에서.
+           데이터는 같은 것을 쓰므로 이 화면의 합계·순이익·마진율·CSV에는 그대로 반영된다. */
+        + '<div class="finreadonly"><span>지출 작성·수정은 하단 <b>지출관리</b>에서 합니다.</span>'
+        +   '<button type="button" class="btn ghost sm" data-act="exp-sheet-open">지출관리 열기</button></div>';
 
       if (!fin.genExpenses.length){
-        html += '<p class="fin-empty">아직 기록한 일반 지출이 없어요. 아래 [+ 지출 입력]으로 첫 장을 남겨 보세요.</p>';
+        html += '<p class="fin-empty">아직 기록한 일반 지출이 없어요. 하단 <b>지출관리</b>에서 첫 장을 남겨 보세요.</p>';
       } else {
-        for (var r = 0; r < fin.genExpenses.length; r++) html += expenseRowHTML(fin.genExpenses[r]);
+        for (var r = 0; r < fin.genExpenses.length; r++) html += expenseRowHTML(fin.genExpenses[r], true);
       }
 
       html += '<div class="fin-tbl">'
@@ -1221,6 +1209,11 @@
       clearExpFiles();
       state.expReceipts = [];
       render();
+      /* v39.76 — 지출관리 팝업에서 저장했으면 맨 위 요약·목록부터 보이게 올린다. */
+      if (state.expSheetOpen){
+        var expBody = document.getElementById('expSheetBody');
+        if (expBody) expBody.scrollTop = 0;
+      }
       toast(editing ? '지출 내역을 수정했어요' : '지출을 기록했어요');
     }
   }
@@ -1232,6 +1225,10 @@
     state.confirmDelExpense = null;
     if (state.finEdit === id) state.finEdit = null;
     render();
+    if (state.expSheetOpen){
+      var delBody = document.getElementById('expSheetBody');
+      if (delBody) delBody.scrollTop = 0;
+    }
     if (body) toast('지출 내역을 지웠어요');
   }
 
@@ -2024,10 +2021,13 @@
     var cfOv = document.getElementById('cfOverlay');
     var psOv = document.getElementById('psOverlay');
     var tmOv = document.getElementById('taskMenuOverlay');
+    var expOv = document.getElementById('expSheetOverlay');
+    var pushOv = document.getElementById('pushOverlay');
     return (!a || a.hidden) && (!b || b.hidden) && (!c || c.hidden)
       && (!d || d.hidden) && (!e || e.hidden) && (!f || f.hidden) && (!g || g.hidden) && (!h || h.hidden)
       && (!p || p.hidden) && (!ph || ph.hidden) && (!ad || ad.hidden) && (!pv || pv.hidden)
-      && (!cfOv || cfOv.hidden) && (!psOv || psOv.hidden) && (!tmOv || tmOv.hidden) && isDocClosed();
+      && (!cfOv || cfOv.hidden) && (!psOv || psOv.hidden) && (!tmOv || tmOv.hidden) && isDocClosed()
+      && (!expOv || expOv.hidden) && (!pushOv || pushOv.hidden);
   }
 
   function isDocClosed(){

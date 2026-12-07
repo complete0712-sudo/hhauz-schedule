@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin>
 <input type="file" id="contactCertInput" accept="image/*,application/pdf" hidden>
-<link rel="stylesheet" href="/css/app.css?v=39.75">
+<link rel="stylesheet" href="/css/app.css?v=39.76">
 </head>
 <body>
 <div id="hhauzSplash" aria-label="HHAUZ 시작 화면">
@@ -243,6 +243,38 @@
 </div>
 
 <div class="overlay" id="settingsOverlay" hidden></div>
+
+<!-- v39.76 — 헤더 종 아이콘의 알림 팝업. 이 기기의 알림 켜기/끄기와 확인할 소식을 한 화면에.
+     뒤로가기 · X · 바깥 터치 · 아래로 당기기로 닫힌다. -->
+<div class="overlay" id="pushOverlay" hidden>
+  <div class="sheet push-sheet" role="dialog" aria-modal="true" aria-labelledby="pushTitle">
+    <div class="grab"></div>
+    <div class="pv-head">
+      <h2 id="pushTitle">알림</h2>
+      <span class="pv-task">이 기기 알림 · 확인할 소식</span>
+      <button type="button" class="pv-close" data-act="push-close" aria-label="알림 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="pushBody"></div>
+  </div>
+</div>
+
+<!-- v39.76 — 하단 바 `지출관리` 팝업. 현장을 고르고 지출을 작성·조회·수정·삭제한다.
+     손익정산과 같은 저장 데이터를 쓰므로 적는 즉시 지출 합계·순이익·마진율·CSV에 반영된다. -->
+<div class="overlay" id="expSheetOverlay" hidden>
+  <div class="sheet exp-sheet" role="dialog" aria-modal="true" aria-labelledby="expSheetTitle">
+    <div class="grab"></div>
+    <div class="pv-head">
+      <h2 id="expSheetTitle">지출관리</h2>
+      <span class="pv-task">현장별 지출 작성 · 수정 · 삭제</span>
+      <button type="button" class="pv-close" data-act="exp-sheet-close" aria-label="지출관리 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="expSheetBody"></div>
+  </div>
+</div>
 
 <!-- v38.3 — 이메일 보내기(공정표 요약 · 추가견적/입금 · 지출/손익 정산서). 서버 없이 mailto/복사만. -->
 <div class="overlay" id="mailOverlay" hidden>
@@ -815,13 +847,13 @@
 <noscript><p style="padding:24px">이 화면은 자바스크립트가 필요해요.</p></noscript>
 
 
-<script src="/js/app-core.js?v=39.75" defer></script>
-<script src="/js/app-finish.js?v=39.75" defer></script>
-<script src="/js/app-render.js?v=39.75" defer></script>
-<script src="/js/app-photos.js?v=39.75" defer></script>
-<script src="/js/app-settle.js?v=39.75" defer></script>
-<script src="/js/app-actions.js?v=39.75" defer></script>
-<script src="/js/app-events.js?v=39.75" defer></script>
+<script src="/js/app-core.js?v=39.76" defer></script>
+<script src="/js/app-finish.js?v=39.76" defer></script>
+<script src="/js/app-render.js?v=39.76" defer></script>
+<script src="/js/app-photos.js?v=39.76" defer></script>
+<script src="/js/app-settle.js?v=39.76" defer></script>
+<script src="/js/app-actions.js?v=39.76" defer></script>
+<script src="/js/app-events.js?v=39.76" defer></script>
 <script>
 /* 사진 파일을 불러오지 못했을 때(저장소 정리·이전 등) 화면이 깨지지 않게 조용한 자리표시로 바꾼다. */
 (function(){
