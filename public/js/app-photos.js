@@ -669,11 +669,12 @@
     return 5;
   }
 
-  /* 2026-12-02 → 12.02 (월) */
+  /* 2026-12-02 → 12.02 (월) · 해가 다르면 27.1.08 (금) */
   function ptDateW(v){
     var d = toDate(v);
     if (!d) return '—';
-    return (d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' (' + CAL_WD[d.getDay()] + ')';
+    var y = d.getFullYear() !== new Date().getFullYear() ? String(d.getFullYear()).slice(2) + '.' : '';
+    return y + (d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' (' + CAL_WD[d.getDay()] + ')';
   }
 
   var PT_IC = {

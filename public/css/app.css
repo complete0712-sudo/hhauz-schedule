@@ -6811,9 +6811,10 @@ body.order-dragging .fx-grid9>.fx-spc,body.order-dragging .hm2-tiles>.hm2-tile{
 .pt-badge.doing{background:#EDF1F8;color:#3A6FA8}
 .pt-badge.plan{background:#F4F0E8;color:#8B8276}
 .pt-badge.late{background:#F9E9E1;color:#A2452F}
-.pt-c-wh{white-space:nowrap}
-.pt-who{display:inline-flex;align-items:center;gap:5px;color:#4C443A;text-decoration:none}
-.pt-who b{max-width:86px;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;font-weight:750;letter-spacing:-.03em}
+.pt-c-wh{white-space:nowrap;min-width:124px}
+.pt-who{display:inline-flex;align-items:center;gap:5px;color:#4C443A;text-decoration:none;vertical-align:middle}
+.pt-who b{max-width:118px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  white-space:normal;line-height:1.25;font-size:11.5px;font-weight:750;letter-spacing:-.03em;text-align:left}
 .pt-who.flat{cursor:default}
 .pt-call{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex:0 0 24px;
   border-radius:99px;background:#F6EFE3;color:#5D4730}
