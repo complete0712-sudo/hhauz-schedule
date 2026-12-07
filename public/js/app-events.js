@@ -1309,7 +1309,7 @@
       case 'mat-compare-add': {
         var cid = el.getAttribute('data-id') || '';
         var inNow = matCompareToggle(cid);
-        toast(inNow ? '비교에 담았어요 (' + matCompareList().length + '/' + MAT_COMPARE_MAX + ')' : '비교에서 뺐어요');
+        if (inNow !== null) toast(inNow ? '비교에 담았어요 (' + matCompareList().length + '/' + MAT_COMPARE_MAX + ')' : '비교에서 뺐어요');
         matAfterChange();
         break;
       }
@@ -1573,18 +1573,28 @@
           if (wipe || which === 'quality') state.libFilter = '';
         } else {
           if (wipe || which === 'q') state.matQuery = '';
+          var wv = el.getAttribute('data-v') || '';
           if (wipe || which === 'cat'){
-            state.matCat = 'all'; state.matSub = ''; state.matSubs = null; state.matSubExact = false; state.m4open = '';
-            state.matSplit = '';
-            if (state.matScope === 'cat') state.matScope = 'all';
+            if (wv){
+              state.matCat = mpDrop(mpCats(state.matCat).join('|'), wv) || 'all';
+              if (wv === 'furniture_film' || state.matCat === 'all') state.matSplit = '';
+            } else {
+              state.matCat = 'all'; state.matSub = ''; state.matSubs = null; state.matSubExact = false; state.m4open = '';
+              state.matSplit = '';
+              if (state.matScope === 'cat') state.matScope = 'all';
+            }
           }
-          if (which === 'split') state.matSplit = '';
-          if (which === 'sub'){ state.matSub = ''; state.matSubs = null; state.matSubExact = false; }
-          if (wipe || which === 'brand') state.matBrand = '';
-          if (wipe || which === 'series') state.matSeries = '';
-          if (wipe || which === 'finish') state.matFinish = '';
-          if (wipe || which === 'color') state.matColor = '';
-          if (wipe || which === 'size') state.matSize = '';
+          if (which === 'split') state.matSplit = wv ? mpDrop(state.matSplit, wv) : '';
+          if (which === 'sub'){
+            state.matSub = wv ? mpDrop(state.matSub, wv) : '';
+            state.matSubs = null; state.matSubExact = false;
+          }
+          if (wipe || which === 'brand') state.matBrand = wv ? mpDrop(state.matBrand, wv) : '';
+          if (wipe || which === 'series') state.matSeries = wv ? mpDrop(state.matSeries, wv) : '';
+          if (wipe || which === 'finish') state.matFinish = wv ? mpDrop(state.matFinish, wv) : '';
+          if (wipe || which === 'color') state.matColor = wv ? mpDrop(state.matColor, wv) : '';
+          if (wipe || which === 'size') state.matSize = wv ? mpDrop(state.matSize, wv) : '';
+          if (wipe || which === 'thick') state.matThick = wv ? mpDrop(state.matThick, wv) : '';
           if (wipe || which === 'home') state.matHome = 'all';
           if (wipe || which === 'link'){
             state.matScope = 'all'; state.matLink = []; state.matCat = 'all';
@@ -1606,9 +1616,9 @@
       case 'm4-search-toggle': {
         var sroot = el.closest ? el.closest('.mat4') : null;
         if (sroot){
-          sroot.classList.toggle('search-on');
-          var sin = sroot.querySelector('.mp-search input') || sroot.querySelector('.m4-search input');
-          if (sin && sroot.classList.contains('search-on')) setTimeout(function(){ try { sin.focus(); } catch(e){} }, 30);
+          /* v39.83 — 검색창이 늘 떠 있으니, 돋보기는 그 칸으로 초점만 옮긴다. */
+          var sin = sroot.querySelector('.mp-searchbar input') || sroot.querySelector('.m4-search input');
+          if (sin) setTimeout(function(){ try { sin.focus(); } catch(e){} }, 30);
         }
         break;
       }
@@ -1621,7 +1631,7 @@
         state.matScope = 'cat';
         state.matCat = 'furniture_film';
         state.matSub = ''; state.matSubs = null; state.matSubExact = false;
-        state.matSplit = (state.matSplit === spv) ? '' : spv;
+        state.matSplit = mpToggle(state.matSplit, spv);
         state.matShown = MAT_PAGE;
         state.mpExist = null;
         mat4Paint('mat', { toTop: true });
@@ -1647,7 +1657,7 @@
         mpf2Set(el.getAttribute('data-tab') || 'brand', el.getAttribute('data-v') || '', el.getAttribute('data-split') === '1');
         break;
       case 'mp-draft-unset':
-        mpf2Unset(el.getAttribute('data-f') || '');
+        mpf2Unset(el.getAttribute('data-f') || '', el.getAttribute('data-v') || '');
         break;
       case 'mp-draft-clear-tab':
         mpf2ClearTab();
@@ -1731,6 +1741,7 @@
         state.matFinish = '';
         state.matColor = '';
         state.matSize = '';
+        state.matThick = '';
         state.mpExist = null;
         state.matShown = MAT_PAGE;
         state.m4open = (state.matCat === 'all' || !state.matCat) ? '' : state.matCat;
@@ -4941,17 +4952,37 @@
     return state.matCompare;
   }
   function matCompareHas(id){ return matCompareList().indexOf(id) >= 0; }
+  /* v39.83 — 비교는 같은 자재군 안에서만. 가구도어/가구필름은 나눠서 본다. */
+  function matCompareGroupOf(m){
+    if (!m) return '';
+    var c = String(m.category || '');
+    if (c === 'furniture_film') return 'furniture_film:' + (matIsDoorSub(m) ? 'door' : 'film');
+    return c;
+  }
+  function matCompareGroupName(g){
+    if (!g) return '자재';
+    if (g === 'furniture_film:door') return '가구도어';
+    if (g === 'furniture_film:film') return '가구필름';
+    return matCatLabel(g);
+  }
   function matCompareToggle(id){
     if (!id) return false;
     var list = matCompareList().slice();
     var at = list.indexOf(id);
-    if (at >= 0){ list.splice(at, 1); }
-    else {
-      if (list.length >= MAT_COMPARE_MAX){ toast('비교는 ' + MAT_COMPARE_MAX + '개까지예요'); return false; }
-      list.push(id);
+    if (at >= 0){ list.splice(at, 1); state.matCompare = list; return false; }
+    var m = matById(id);
+    if (!m) return false;
+    if (list.length){
+      var g0 = matCompareGroupOf(matById(list[0]));
+      if (g0 && g0 !== matCompareGroupOf(m)){
+        toast('같은 자재군(' + matCompareGroupName(g0) + ')끼리만 비교할 수 있어요');
+        return null;
+      }
     }
+    if (list.length >= MAT_COMPARE_MAX){ toast('비교는 ' + MAT_COMPARE_MAX + '개까지예요'); return false; }
+    list.push(id);
     state.matCompare = list;
-    return at < 0;
+    return true;
   }
   function matRecentItems(){
     var map = {}, out = [];
@@ -5077,6 +5108,7 @@
     var s = matKindState(kind);
     /* v40 — 같은 조건이면 다시 거르지 않는다(입력마다 정렬 2회 → 1회, 결과는 서명으로 재사용). */
     var sig = [kind, s.home, s.q, s.cat, s.brand, s.sub, s.series, s.sort,
+      state.matFinish || '', state.matColor || '', state.matSize || '', state.matThick || '', state.matSplit || '',
       s.lib ? (state.libFilter || '') : ((state.matPick && state.matPick.mode) || ''),
       (state.matSubs || []).join('|'), state.matSubExact ? 1 : 0,
       state.matScope || '', (state.matLink || []).length,
@@ -5313,6 +5345,7 @@
     state.matFinish = '';
     state.matColor = '';
     state.matSize = '';
+    state.matThick = '';
     state.mpExist = null;
     state.mpFacet = '';
     state.matSel = '';
@@ -5459,7 +5492,7 @@
 
   /* ---- 비교 ---- */
   function openMatCompare(){
-    if (matCompareList().length < 2){ toast('비교는 2개부터 볼 수 있어요'); return; }
+    if (!matCompareList().length){ toast('카드 왼쪽 위 비교 버튼으로 담아 주세요'); return; }
     renderMatCompare();
     var ov = document.getElementById('matCompareOverlay');
     if (ov) ov.hidden = false;
@@ -5489,18 +5522,18 @@
         + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="sw-fb">' + esc((m.categoryLabel || '').slice(0, 2)) + '</span>')
         + '</div><div class="cnm">' + esc(m.name || m.model) + '</div><div class="cbr">' + (m.brand ? esc(m.brand) : '&nbsp;') + '</div>'
         + '<button type="button" class="cdel" data-act="mat-compare-del" data-id="' + esc(m.id) + '">빼기</button>'
-        + (canPick ? '<button type="button" class="capply" data-act="mat-compare-apply" data-id="' + esc(m.id) + '">넣기</button>' : '')
+        + (canPick ? '<button type="button" class="capply" data-act="mat-compare-apply" data-id="' + esc(m.id) + '">선택하기</button>' : '')
         + '</th>';
     }).join('') + '</tr>';
+    /* 내부 수집 메모·완성률·검수 상태는 비교표에 내보내지 않는다(대표 지시). */
     var rows = [
       ['제품 코드', function(m){ return m.model; }],
       ['시리즈', function(m){ return m.series; }],
-      ['색상', function(m){ return [m.colorName, m.color].filter(Boolean).join(' '); }],
+      ['색상', function(m){ return [m.colorName || mpColorFamily(m), m.colorName ? mpColorFamily(m) : ''].filter(function(x, i, a){ return x && a.indexOf(x) === i; }).join(' · '); }],
+      ['사이즈', function(m){ return matDimTag(m); }],
+      ['두께', function(m){ return matThickTag(m); }],
       ['규격', function(m){ return m.spec; }],
       ['분류', function(m){ return [m.categoryLabel, m.subType].filter(Boolean).join(' · '); }],
-      ['설명', function(m){ return m.note; }],
-      ['완성률', function(m){ return Math.round((m.completeness || 0) * 100) + '%'; }],
-      ['검수', function(m){ return m.reviewStatus; }],
       ['사진', function(m){ return m.imgStatus === '누락' ? '없음' : '있음'; }]
     ];
     var tbody = rows.map(function(r){
@@ -6349,7 +6382,7 @@
     var rows = matRows(kind);
     var sel = state.matSel || '';
     var lib = kind === 'lib';
-    var html = '<div class="mat4' + (sel ? ' drawer' : '') + '" data-kind="' + kind + '">'
+    var html = '<div class="mat4' + (sel ? ' drawer' : '') + (kind === 'mat' ? ' search-on' : '') + '" data-kind="' + kind + '">'
       + mat4TopHTML(kind)
       + mat4FStrip(kind)
       + '<div class="m4-body">'
@@ -6469,14 +6502,36 @@
   }
   /* 가구필름·도어(furniture_film)는 화면에서 `가구도어` · `가구필름` 두 묶음으로 나눈다.
      카탈로그 category 는 그대로 두고 sub_type 의 `도어` 글자로만 가른다. */
+  /* v39.83 — 한 조건에 여러 값을 담는다(OR). 값은 `|` 로 잇고, 배열도 받는다. */
+  function mpArr(v){
+    if (Array.isArray(v)) return v.filter(Boolean).map(String);
+    return String(v == null ? '' : v).split('|').filter(function(x){ return x; });
+  }
+  function mpJoin(a){
+    var out = [];
+    for (var i = 0; i < (a || []).length; i++){ var v = String(a[i]); if (v && out.indexOf(v) < 0) out.push(v); }
+    return out.join('|');
+  }
+  function mpHas(v, val){ return mpArr(v).indexOf(String(val)) >= 0; }
+  function mpToggle(v, val){
+    var arr = mpArr(v), s = String(val), i = arr.indexOf(s);
+    if (i >= 0) arr.splice(i, 1); else arr.push(s);
+    return mpJoin(arr);
+  }
+  function mpDrop(v, val){ var arr = mpArr(v), i = arr.indexOf(String(val)); if (i >= 0) arr.splice(i, 1); return mpJoin(arr); }
+  /* 분류는 빈 값 대신 `all` 을 쓰는 자리가 많다 — 목록에서는 `all` 을 빼고 본다. */
+  function mpCats(v){ return mpArr(v).filter(function(x){ return x && x !== 'all'; }); }
   function matIsDoorSub(m){ return /도어/.test(String((m && m.subType) || '')); }
   function matSplitMatch(m, k){
     if (k === undefined) k = state.matSplit;
-    if (!k || !m) return true;
+    var ks = mpArr(k);
+    if (!ks.length || !m) return true;
     if (m.category !== 'furniture_film') return true;
-    if (k === 'door') return matIsDoorSub(m);
-    if (k === 'film') return !matIsDoorSub(m);
-    return true;
+    for (var i = 0; i < ks.length; i++){
+      if (ks[i] === 'door' && matIsDoorSub(m)) return true;
+      if (ks[i] === 'film' && !matIsDoorSub(m)) return true;
+    }
+    return false;
   }
 
   /* ---- 스펙 파싱 — 마감/재질 · 색상 계열 · 두께/규격 ---- */
@@ -6497,17 +6552,19 @@
     return out;
   }
   var MP_COLORS = [
-    ['화이트', /화이트|백색|순백|아이보리|크림|밀키|설화|오프화이트/],
-    ['우드', /우드|오크|월넛|호두|애쉬|자작|티크|참죽|원목/],
-    ['베이지', /베이지|샌드|오트|링클|살구|라떼/],
-    ['그레이', /그레이|회색|실버|메탈|스톤|콘크리트|그레이지/],
-    ['브라운', /브라운|갈색|초콜릿|모카|커피/],
-    ['블랙', /블랙|흑색|차콜/],
-    ['그린', /그린|녹색|올리브|세이지|카키/],
-    ['블루', /블루|청색|네이비|인디고/],
-    ['레드', /레드|적색|버건디|와인|테라코타/],
+    ['화이트', /화이트|백색|순백|설화|오프화이트/],
+    ['아이보리', /아이보리|크림|밀키|바닐라|엔틱화이트/],
+    ['베이지', /베이지|샌드|오트|링클|살구|라떼|모래/],
+    ['그레이', /그레이|회색|실버|메탈|스톤|콘크리트|그레이지|시멘트/],
+    ['차콜', /차콜|숯|흑회|다크그레이/],
+    ['블랙', /블랙|흑색|먹색|오닉스/],
+    ['우드', /우드|오크|월넛|호두|애쉬|자작|티크|참죽|원목|메이플|체리/],
+    ['브라운', /브라운|갈색|초콜릿|모카|커피|카멜|토프/],
+    ['그린', /그린|녹색|올리브|세이지|카키|민트/],
+    ['블루', /블루|청색|네이비|인디고|스카이/],
+    ['레드', /레드|적색|버건디|와인|테라코타|코랄/],
     ['핑크', /핑크|로즈|살몬/],
-    ['옐로', /옐로|황색|머스터드/]
+    ['옐로', /옐로|황색|머스터드|레몬/]
   ];
   function mpHexFamily(hex){
     var h = String(hex || '').replace('#', '');
@@ -6515,21 +6572,24 @@
     if (!/^[0-9a-fA-F]{6}$/.test(h)) return '';
     var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
     var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, v = mx / 255;
-    if (v > 0.93 && d < 22) return '화이트';
-    if (v < 0.17) return '블랙';
-    if (d < 14) return v > 0.6 ? '화이트' : (v > 0.3 ? '그레이' : '블랙');
-    var hue;
-    if (mx === r) hue = 60 * (((g - b) / d) % 6);
-    else if (mx === g) hue = 60 * ((b - r) / d + 2);
-    else hue = 60 * ((r - g) / d + 4);
-    if (hue < 0) hue += 360;
-    if (hue < 20 || hue >= 335) return '레드';
-    if (hue < 45) return '베이지';
+    var hue = 0;
+    if (d){
+      if (mx === r) hue = 60 * (((g - b) / d) % 6);
+      else if (mx === g) hue = 60 * ((b - r) / d + 2);
+      else hue = 60 * ((r - g) / d + 4);
+      if (hue < 0) hue += 360;
+    }
+    if (v > 0.9 && d < 10) return '화이트';
+    if (v < 0.1) return '블랙';
+    if (v < 0.26 && d < 16) return '차콜';
+    if (d < 10) return v > 0.45 ? '그레이' : '차콜';
+    if (hue >= 32 && hue < 68 && v > 0.74 && d <= 34) return '아이보리';
+    if (hue < 18 || hue >= 340) return '레드';
+    if (hue < 40) return (v < 0.55 ? '브라운' : '베이지');
     if (hue < 70) return '옐로';
     if (hue < 165) return '그린';
-    if (hue < 255) return '블루';
-    if (hue < 335) return '핑크';
-    return '레드';
+    if (hue < 250) return '블루';
+    return '핑크';
   }
   function mpColorFamily(m){
     if (!m) return '';
@@ -6537,7 +6597,14 @@
     var txt = String(m.colorName || '') + ' ' + String(m.name || '');
     var out = '';
     for (var i = 0; i < MP_COLORS.length; i++){ if (MP_COLORS[i][1].test(txt)){ out = MP_COLORS[i][0]; break; } }
-    if (!out) out = mpHexFamily(m.color);
+    var byHex = mpHexFamily(m.color);
+    /* 글자와 실제 색(hex)이 크게 어긋나면 실제 색을 따른다(화이트라고 적혀 있는 검은 판 등). */
+    if (out && byHex){
+      var darkTxt = /블랙|차콜/.test(out), lightTxt = /화이트|아이보리/.test(out);
+      if (lightTxt && /블랙|차콜/.test(byHex)) out = byHex;
+      else if (darkTxt && /화이트|아이보리/.test(byHex)) out = byHex;
+    }
+    if (!out) out = byHex;
     m._mpCol = out;
     return out;
   }
@@ -6560,29 +6627,99 @@
   }
   function matSizeTag(m){
     if (!m) return '';
-    if (m._mpSize !== undefined) return m._mpSize;
-    var spec = String(m.spec || '') + ' ' + String(m.name || '');
+    var d = matDimTag(m);
+    if (d) return d;
+    var t = matThickTag(m);
+    return t ? '두께 ' + t : '';
+  }
+  function mpFmtNum(n){
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function mpToMm(v, unit){
+    var n = parseFloat(String(v || '').replace(',', '.'));
+    if (!isFinite(n) || !n) return 0;
+    var u = String(unit || 'mm').toLowerCase();
+    if (u === 'cm' || u === '㎝') return Math.round(n * 10);
+    if (u === 'm') return Math.round(n * 1000);
+    return Math.round(n);
+  }
+  /* 사이즈(원장 규격) — 타일·세라믹·벽지·필름처럼 규격을 알 수 있는 제품군만.
+     데이터에 size_tag 가 있으면 그대로, 없으면 스펙 글자에서 읽는다. 롤 제품은 (롤)을 붙인다. */
+  var MP_DIM_CATS = { tile: 1, wallpaper: 1, film: 1, furniture_film: 1, kitchen: 1, flooring: 1 };
+  function matDimTag(m){
+    if (!m) return '';
+    if (m._mpDim !== undefined) return m._mpDim;
     var out = '';
-    var t = spec.match(/(\d{1,2}(?:\.\d)?)\s*[Tt](?![A-Za-z])/);
-    if (t) out = '두께 ' + t[1] + 'T';
-    else {
-      var sz = spec.match(/(\d{2,4})\s*[×xX*]\s*(\d{2,4})/);
-      if (sz) out = sz[1] + '×' + sz[2];
-      else {
-        var mm = spec.match(/(\d{1,3}(?:\.\d)?)\s*mm(?![A-Za-z])/);
-        if (mm) out = mm[1] + 'mm';
+    if (MP_DIM_CATS[m.category]){
+      out = String(m.sizeTag || '');
+      if (!out){
+        var spec = String(m.spec || '') + ' ' + String(m.name || '');
+        var roll = /롤|\broll\b/i.test(spec);
+        /* 1,220 × 50,000 · 1,220mm × 50m · 1,220W × 2,440L 처럼 쉼표·단위·W/L 표기가 섞여도 읽는다. */
+        var numRe = '(\\d{1,3}(?:,\\d{3})+|\\d{2,4}(?:\\.\\d+)?)';
+        var unRe = '(mm|cm|㎜|㎝|m|W|L|H)?';
+        var pr = new RegExp(numRe + '\\s*' + unRe + '\\s*[×xX*]\\s*' + numRe + '\\s*' + unRe, 'i');
+        var r = spec.match(pr);
+        if (r){
+          var u1 = (r[2] || '').toLowerCase(), u2 = (r[4] || '').toLowerCase();
+          /* `152x50cm` 처럼 뒤에만 단위가 있으면 두 값 모두 그 단위로 본다. */
+          if (!u1 && u2) u1 = u2;
+          var w = mpToMm(r[1].replace(/,/g, ''), u1 || 'mm');
+          var h = mpToMm(r[3].replace(/,/g, ''), u2 || 'mm');
+          /* 단위가 없는데 값이 작으면(122×100 같은 상품 표기) 규격으로 쓰지 않는다. */
+          if (!u1 && !u2 && (w < 200 || h < 200)) w = h = 0;
+          if (w && h){
+            out = mpFmtNum(w) + '×' + mpFmtNum(h) + (roll || (h >= 10000 && w < 5000) ? '(롤)' : '');
+          }
+        } else {
+          var p2 = spec.match(/(\d{2,4})\s*[×xX*]\s*(\d{2,4})/);
+          if (p2) out = mpFmtNum(p2[1]) + '×' + mpFmtNum(p2[2]);
+        }
       }
     }
-    m._mpSize = out;
+    m._mpDim = out;
+    return out;
+  }
+  /* 두께 — 0T·0mm 같은 무의미한 값은 빈 값으로 본다(탭·칩 숨김 판단에 쓰인다).
+     두께가 뜻 있는 자재군(타일·바닥재·가구필름/도어·필름)만 본다 — 가전 `50L`, 싱크볼 깊이 200mm 같은
+     치수가 두께로 새어 들어오지 않게. */
+  var MP_THK_CATS = { tile: 1, flooring: 1, furniture_film: 1, film: 1 };
+  function matThickTag(m){
+    if (!m) return '';
+    if (m._mpThk !== undefined) return m._mpThk;
+    var out = '';
+    if (!MP_THK_CATS[m.category]){ m._mpThk = ''; return ''; }
+    var t = String(m.thickness || '').trim();
+    if (t){
+      if (/^0(?:\.0+)?\s*(?:T|mm)$/i.test(t)) t = '';
+      else if (/^\d+(?:\.\d+)?$/.test(t)) t += 'T';
+    }
+    out = t;
+    if (!out){
+      var spec = [m.spec, m.name, m.model].join(' ');
+      var three = spec.match(/(\d{2,4})\s*[×xX*]\s*(\d{2,4})\s*[×xX*]\s*(\d{1,2}(?:\.\d)?)\s*mm/i);
+      if (three && +three[3] >= 1 && +three[3] <= 30) out = three[3] + 'T';
+      else {
+        var tt = spec.match(/(\d{1,2}(?:\.\d)?)\s*[Tt](?![A-Za-z])/);
+        if (tt && +tt[1] > 0 && +tt[1] <= 60) out = tt[1] + 'T';
+      }
+    }
+    m._mpThk = out;
     return out;
   }
   function matFacetMatch(m, skip, s){
     var f = s ? (s._finish || '') : state.matFinish;
     var c = s ? (s._color || '') : state.matColor;
     var z = s ? (s._size || '') : state.matSize;
-    if (f && skip !== 'finish' && matFinishTags(m).indexOf(f) < 0) return false;
-    if (c && skip !== 'color' && mpColorFamily(m) !== c) return false;
-    if (z && skip !== 'size' && matSizeTag(m) !== z) return false;
+    var k = s ? (s._thick || '') : state.matThick;
+    if (f && skip !== 'finish'){
+      var fl = mpArr(f), hit = false, tags = matFinishTags(m);
+      for (var fi = 0; fi < fl.length; fi++) if (tags.indexOf(fl[fi]) >= 0){ hit = true; break; }
+      if (!hit) return false;
+    }
+    if (c && skip !== 'color'){ if (mpArr(c).indexOf(mpColorFamily(m)) < 0) return false; }
+    if (z && skip !== 'size'){ if (mpArr(z).indexOf(matDimTag(m)) < 0) return false; }
+    if (k && skip !== 'thick'){ if (mpArr(k).indexOf(matThickTag(m)) < 0) return false; }
     return true;
   }
 
@@ -6613,7 +6750,7 @@
       if (favSet && !favSet[m.id]) continue;
       if (recentSet && !recentSet[m.id]) continue;
       if (home === 'pop' && !(m.pop > 0 || m.reviews >= 10)) continue;
-      if (!opt.noCat && s.cat && s.cat !== 'all' && m.category !== s.cat) continue;
+      if (!opt.noCat && s.cat && s.cat !== 'all' && mpCats(s.cat).length && mpCats(s.cat).indexOf(m.category) < 0) continue;
       /* 키워드로 연결된 항목(거울·환풍기·배수 …)은 연결 범위 안에서만 보여 준다. */
       if (!opt.noLink && scope === 'link' && state.matLink && state.matLink.length){
         var lhit = false;
@@ -6624,13 +6761,20 @@
       if (!opt.noSub){
         var dsubs = opt.s ? s._subs : state.matSubs;
         var dexact = opt.s ? s._subExact : state.matSubExact;
-        if (s.sub && String(m.subType || '').indexOf(s.sub) < 0) continue;
-        if (dexact && s.sub && String(m.subType || '') !== s.sub) continue;
-        if (!s.sub && Array.isArray(dsubs) && dsubs.length
+        var subSel = mpArr(s.sub);
+        if (subSel.length){
+          var subHit = false;
+          for (var sb = 0; sb < subSel.length; sb++){
+            var subv = String(m.subType || '');
+            if (dexact ? subv === subSel[sb] : subv.indexOf(subSel[sb]) >= 0){ subHit = true; break; }
+          }
+          if (!subHit) continue;
+        }
+        if (!subSel.length && Array.isArray(dsubs) && dsubs.length
           && dsubs.indexOf(m.subType) < 0) continue;
       }
-      if (!opt.noBrand && s.brand && m.brand !== s.brand) continue;
-      if (!opt.noSeries && s.series && (m.series || '') !== s.series) continue;
+      if (!opt.noBrand && s.brand && mpArr(s.brand).length && mpArr(s.brand).indexOf(m.brand) < 0) continue;
+      if (!opt.noSeries && s.series && mpArr(s.series).length && mpArr(s.series).indexOf(m.series || '') < 0) continue;
       if (opt.noFacet !== true && !matFacetMatch(m, typeof opt.noFacet === 'string' ? opt.noFacet : '', opt.s || null)) continue;
       if (qt){
         var okq = true;
@@ -6735,11 +6879,6 @@
       + '<button type="button" class="mp-back" data-act="mat-close" aria-label="자재 고르기 닫기">' + fxIco('back') + '</button>'
       + '<div class="mp-ttl"><b>' + esc(mpSiteText()) + '</b><span>' + esc(mpTitleText()) + '</span></div>'
       + '<div class="mp-acts">' + mpActsHTML() + '</div>'
-      + '<div class="mp-search">'
-      +   '<i class="fxi" aria-hidden="true">' + (FX_ICO.search || '') + '</i>'
-      +   '<input id="matQuery" type="search" autocomplete="off" enterkeyhint="search" placeholder="브랜드 · 제품명 · 코드로 찾기" value="' + esc(q) + '">'
-      +   (q ? '<button type="button" class="sx" data-act="mat-search-clear" data-kind="mat" aria-label="검색어 지우기">×</button>' : '')
-      + '</div>'
       + '</div>';
   }
 
@@ -6797,15 +6936,16 @@
       matAll().length, state.matDataVer || 0].join('~');
     if (state.mpExist && state.mpExistKey === key) return state.mpExist;
     var pool = mpPool({ noFacet: true, noBrand: true, noSeries: true });
-    var out = { series: 0, finish: 0, color: 0, size: 0, sub: 0 };
+    var out = { series: 0, finish: 0, color: 0, size: 0, thick: 0, sub: 0 };
     for (var i = 0; i < pool.length; i++){
       var m = pool[i];
       if (!out.series && m.series) out.series = 1;
       if (!out.finish && matFinishTags(m).length) out.finish = 1;
       if (!out.color && mpColorFamily(m)) out.color = 1;
-      if (!out.size && matSizeTag(m)) out.size = 1;
+      if (!out.size && matDimTag(m)) out.size = 1;
+      if (!out.thick && matThickTag(m)) out.thick = 1;
       if (!out.sub && m.subType) out.sub = 1;
-      if (out.series && out.finish && out.color && out.size && out.sub) break;
+      if (out.series && out.finish && out.color && out.size && out.thick && out.sub) break;
     }
     state.mpExist = out;
     state.mpExistKey = key;
@@ -6813,20 +6953,24 @@
   }
   function mpFiltersHTML(){
     var s = mpState();
-    var has = (s.cat && s.cat !== 'all') ? mpFacetExist() : null;
-    var f = function(facet, label, value, on, ico){
-      return '<button type="button" class="mp-f' + (on ? ' on' : '') + '" data-act="mp-facet" data-facet="' + facet + '">'
-        + (ico || '') + '<span>' + esc(value || label) + '</span>' + '<i class="car" aria-hidden="true">' + (FX_ICO.caret || '') + '</i></button>';
+    var has = (mpCats(s.cat).length) ? mpFacetExist() : null;
+    var f = function(facet, label, value, ico){
+      var arr = mpArr(value);
+      var on = arr.length > 0;
+      var txt = !on ? label : (arr.length > 1 ? label + ' ' + arr.length : arr[0]);
+      return '<button type="button" class="mp-f' + (on ? ' on' : '') + '" data-act="mp-facet" data-facet="' + facet + '" aria-label="' + esc(label) + ' 조건">'
+        + (ico || '') + '<span>' + esc(txt) + '</span>' + '<i class="car" aria-hidden="true">' + (FX_ICO.caret || '') + '</i></button>';
     };
     var html = '<div class="mp-filters">';
-    html += '<button type="button" class="mp-f mp-f-lead' + ((s.brand || s.series || state.matFinish || state.matColor || state.matSize || s.sub) ? ' on' : '') + '" data-act="mp-facet" data-facet="cat">'
+    html += '<button type="button" class="mp-f mp-f-lead' + ((mpArr(s.brand).length || mpArr(s.series).length || mpArr(state.matFinish).length || mpArr(state.matColor).length || mpArr(state.matSize).length || mpArr(state.matThick).length || mpArr(s.sub).length) ? ' on' : '') + '" data-act="mp-facet" data-facet="cat">'
       + fxIco('filter') + '<span>필터</span></button>';
-    html += f('brand', '브랜드', s.brand, !!s.brand);
-    if (has && has.series) html += f('series', '시리즈', s.series, !!s.series);
-    if (has && has.finish) html += f('finish', '마감', state.matFinish, !!state.matFinish);
-    if (has && has.color) html += f('color', '색상', state.matColor, !!state.matColor);
-    if (has && has.size) html += f('size', '두께', state.matSize, !!state.matSize);
-    if (has && has.sub && s.cat !== 'all') html += f('sub', '세부', s.sub, !!s.sub);
+    html += f('brand', '브랜드', s.brand);
+    if (has && has.sub && mpCats(s.cat).length) html += f('sub', '종류', s.sub);
+    if (has && has.series) html += f('series', '시리즈', s.series);
+    if (has && has.finish) html += f('finish', '마감·재질', state.matFinish);
+    if (has && has.color) html += f('color', '색상', state.matColor);
+    if (has && has.size) html += f('size', '사이즈', state.matSize);
+    if (has && has.thick) html += f('thick', '두께', state.matThick);
     html += '</div>';
     return html;
   }
@@ -6839,19 +6983,28 @@
     if (s.home === 'fav') out.push({ f: 'home', t: '찜한 자재' });
     if (s.home === 'recent') out.push({ f: 'home', t: '최근 본' });
     if (s.q) out.push({ f: 'q', t: '“' + s.q + '”' });
-    if (s.cat === 'furniture_film' && state.matSplit) out.push({ f: 'split', t: state.matSplit === 'door' ? '가구도어' : '가구필름' });
-    else if (s.cat && s.cat !== 'all') out.push({ f: 'cat', t: matCatLabel(s.cat) });
-    if (s.sub) out.push({ f: 'sub', t: s.sub });
-    if (s.brand) out.push({ f: 'brand', t: s.brand });
-    if (s.series) out.push({ f: 'series', t: s.series });
-    if (state.matFinish) out.push({ f: 'finish', t: state.matFinish });
-    if (state.matColor) out.push({ f: 'color', t: state.matColor });
-    if (state.matSize) out.push({ f: 'size', t: state.matSize });
+    var cats = mpCats(s.cat);
+    for (var ci = 0; ci < cats.length; ci++){
+      if (cats[ci] === 'furniture_film' && mpArr(s._split || state.matSplit).length){
+        var sps = mpArr(s._split || state.matSplit);
+        for (var si = 0; si < sps.length; si++) out.push({ f: 'split', v: sps[si], t: sps[si] === 'door' ? '가구도어' : '가구필름' });
+      } else {
+        out.push({ f: 'cat', v: cats[ci], t: matCatLabel(cats[ci]) });
+      }
+    }
+    var addAll = function(v, f){ mpArr(v).forEach(function(x){ out.push({ f: f, v: x, t: x }); }); };
+    addAll(s.sub, 'sub');
+    addAll(s.brand, 'brand');
+    addAll(s.series, 'series');
+    addAll(state.matFinish, 'finish');
+    addAll(state.matColor, 'color');
+    addAll(state.matSize, 'size');
+    addAll(state.matThick, 'thick');
     if (!out.length) return '';
     var x = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
     return '<span class="mp-cond-t">적용 조건</span>'
       + out.map(function(c){
-          return '<button type="button" class="m4-fchip" data-act="m4-fclear" data-f="' + c.f + '" data-kind="mat" title="이 조건 빼기">'
+          return '<button type="button" class="m4-fchip" data-act="m4-fclear" data-f="' + c.f + '" data-v="' + esc(c.v || '') + '" data-kind="mat" title="이 조건 빼기">'
             + '<span>' + esc(c.t) + '</span>' + x + '</button>';
         }).join('');
   }
@@ -6923,6 +7076,7 @@
     var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
     var sel = mpSelected(m);
     var fav = matIsFav(m.id);
+    var cmp = matCompareHas(m.id);
     var title = [p.brand, p.name].filter(Boolean).join(' ');
     var chips = mpSpecChips(m);
     return '<article class="mp-card' + (sel ? ' on' : '') + '" data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="mat" role="button" tabindex="0" aria-label="' + esc(title || m.model || '제품') + '">'
@@ -6931,6 +7085,7 @@
       +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
       +   (m.subMat ? '<span class="mp-tag">부자재</span>' : '')
       +   (sel ? '<span class="mp-tag sel">선택됨</span>' : '')
+      +   '<button type="button" class="mp-cmp' + (cmp ? ' on' : '') + '" data-act="mat-compare-add" data-id="' + esc(m.id) + '" aria-label="비교 담기" aria-pressed="' + (cmp ? 'true' : 'false') + '">' + fxIco('scale') + '</button>'
       +   '<button type="button" class="mp-fav' + (fav ? ' on' : '') + '" data-act="mat-fav" data-id="' + esc(m.id) + '" aria-label="찜" aria-pressed="' + (fav ? 'true' : 'false') + '">' + heartSvg(fav) + '</button>'
       + '</div>'
       + '<div class="mp-b">'
@@ -6951,11 +7106,13 @@
     var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
     var sel = mpSelected(m);
     var fav = matIsFav(m.id);
+    var cmp = matCompareHas(m.id);
     var chips = mpSpecChips(m);
     return '<article class="mp-row' + (sel ? ' on' : '') + '" data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="mat" role="button" tabindex="0">'
       + '<div class="mp-row-ph' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
       +   '<span class="fb">' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</span>'
       +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
+      +   '<button type="button" class="mp-cmp' + (cmp ? ' on' : '') + '" data-act="mat-compare-add" data-id="' + esc(m.id) + '" aria-label="비교 담기" aria-pressed="' + (cmp ? 'true' : 'false') + '">' + fxIco('scale') + '</button>'
       + '</div>'
       + '<div class="mp-row-m">'
       +   '<div class="mp-row-t">'
@@ -6996,11 +7153,21 @@
   }
 
   /* ---- 시트 전체 ---- */
+  /* v39.83 — 검색창은 접지 않고 배너 바로 아래에 늘 펼쳐 둔다(눈에 띄게). */
+  function mpSearchBarHTML(){
+    var q = mpState().q || '';
+    return '<div class="mp-searchbar" role="search">'
+      + '<i class="fxi" aria-hidden="true">' + (FX_ICO.search || '') + '</i>'
+      + '<input id="matQuery" type="search" autocomplete="off" enterkeyhint="search" placeholder="자재명 · 모델명 · 브랜드 검색" value="' + esc(q) + '">'
+      + (q ? '<button type="button" class="sx" data-act="mat-search-clear" data-kind="mat" aria-label="검색어 지우기">×</button>' : '')
+      + '</div>';
+  }
   function mpHTML(){
     var rows = mpRows();
     var view = state.matView || 'grid';
     return '<div class="mat4 mp" data-kind="mat">'
       + mpTopHTML()
+      + mpSearchBarHTML()
       + '<div class="mp-scroll">'
       +   mpHeroHTML()
       +   mpRailHTML()
@@ -7062,39 +7229,50 @@
     return '<button type="button" class="mpf-v' + (on ? ' on' : '') + '" data-act="mp-set" data-f="' + f + '" data-v="' + esc(v) + '">'
       + esc(label) + (n ? '<em>' + n.toLocaleString('ko-KR') + '</em>' : '') + '</button>';
   }
-  /* ===== v39.82 — `자재 찾기` 2단 필터 시트 =====
-     왼쪽 세로 탭(브랜드·분류·세부·시리즈·마감·재질·색상·두께) + 오른쪽 3열 카드.
-     시트에서 고른 값은 '초안(draft)'에만 담고, `조건 적용하기`를 눌러야 목록에 반영한다. */
+  /* ===== v39.83 — `자재 찾기` 2단 필터 시트 =====
+     왼쪽 세로 탭(자재리스트·브랜드·종류·시리즈·마감·재질·색상·사이즈·두께) + 오른쪽 3열 카드.
+     시트에서 고른 값은 '초안(draft)'에만 담고, `조건 적용하기`를 눌러야 목록에 반영한다.
+     v39.83 — 모든 탭에서 여러 값을 동시에 체크(OR)한다. 값은 `|` 로 잇는다. */
   var MPF2_TABS = [
+    ['cat', '자재리스트', 'grout'],
     ['brand', '브랜드', 'layer'],
-    ['cat', '분류', 'grout'],
-    ['sub', '세부', 'list'],
+    ['sub', '종류', 'list'],
     ['series', '시리즈', 'filter'],
     ['finish', '마감·재질', 'panel'],
     ['color', '색상', 'palette'],
-    ['size', '두께', 'plank']
+    ['size', '사이즈', 'ruler'],
+    ['thick', '두께', 'plank']
   ];
   var MPF2_PH = {
-    brand: '브랜드 검색 (예: 한솔, LX, 영림)', cat: '분류 검색', sub: '세부 분류 검색',
-    series: '시리즈 검색', finish: '마감·재질 검색', color: '색상 검색', size: '두께·규격 검색'
+    cat: '자재 분류 검색', brand: '브랜드 검색 (예: 한솔, LX, 영림)', sub: '종류 검색',
+    series: '시리즈 검색', finish: '마감·재질 검색', color: '색상 검색',
+    size: '사이즈 검색 (예: 600×600)', thick: '두께 검색 (예: 9.5)'
   };
   var MPF2_SW = {
-    '화이트': '#EFE9DE', '우드': '#A9784C', '베이지': '#D8C2A2', '그레이': '#9C9C98',
-    '브라운': '#6D4B33', '블랙': '#2C2A27', '그린': '#6E7C5B', '블루': '#4A6176',
-    '레드': '#9B4B3E', '핑크': '#D8A7A1', '옐로': '#D7B85F'
+    '화이트': '#F2EEE6', '아이보리': '#EFE4CE', '베이지': '#D8C2A2', '그레이': '#9C9C98',
+    '차콜': '#4A4844', '블랙': '#2C2A27', '우드': '#A9784C', '브라운': '#6D4B33',
+    '그린': '#6E7C5B', '블루': '#4A6176', '레드': '#9B4B3E', '핑크': '#D8A7A1', '옐로': '#D7B85F'
   };
   function mpf2TabKo(tab){
     for (var i = 0; i < MPF2_TABS.length; i++) if (MPF2_TABS[i][0] === tab) return MPF2_TABS[i][1];
     return '브랜드';
   }
-  /* 색상 카드의 동그라미 — 그 계열 실제 자재 색이 있으면 그 색을 쓴다. */
+  /* 색상 카드의 동그라미 — 그 계열 자재들의 실제 색(hex) 가운데값을 쓴다. */
   function mpf2Hex(fam){
     var m = state.mpSwHex || (state.mpSwHex = {});
     if (m[fam]) return m[fam];
-    var all = matAll(), out = MPF2_SW[fam] || '#D9D2C6';
+    var all = matAll(), rs = [], gs = [], bs = [], n = 0;
     for (var i = 0; i < all.length; i++){
       var c = all[i] && all[i].color;
-      if (typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c) && mpColorFamily(all[i]) === fam){ out = c; break; }
+      if (typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c) && mpColorFamily(all[i]) === fam){
+        rs.push(parseInt(c.slice(1, 3), 16)); gs.push(parseInt(c.slice(3, 5), 16)); bs.push(parseInt(c.slice(5, 7), 16));
+        if (++n >= 800) break;
+      }
+    }
+    var out = MPF2_SW[fam] || '#D9D2C6';
+    if (n){
+      var mid = function(a){ a.sort(function(x, y){ return x - y; }); return a[Math.floor(a.length / 2)]; };
+      out = '#' + [mid(rs), mid(gs), mid(bs)].map(function(v){ var s = v.toString(16); return s.length < 2 ? '0' + s : s; }).join('');
     }
     m[fam] = out;
     return out;
@@ -7103,11 +7281,13 @@
     var s = mpState();
     var tab = state.mpFacet || 'brand';
     if (tab === 'sort') tab = 'brand';
+    if (tab === 'size' && state.matSize && !state.matThick) tab = 'size';
     state.mpDraftTab = tab;
     state.mpDraft = {
-      cat: s.cat || 'all', split: state.matSplit || '', sub: s.sub || '',
-      brand: s.brand || '', series: s.series || '',
-      finish: state.matFinish || '', color: state.matColor || '', size: state.matSize || ''
+      cat: mpCats(s.cat).join('|'), split: mpArr(state.matSplit).join('|'), sub: mpArr(s.sub).join('|'),
+      brand: mpArr(s.brand).join('|'), series: mpArr(s.series).join('|'),
+      finish: mpArr(state.matFinish).join('|'), color: mpArr(state.matColor).join('|'),
+      size: mpArr(state.matSize).join('|'), thick: mpArr(state.matThick).join('|')
     };
     state.mpDraftBase = JSON.stringify(state.mpDraft);
     state.mpDraftQ = '';
@@ -7120,28 +7300,45 @@
   /* 초안 조건으로 목록을 거른 것과 같은 상태 — mpPool 에 넘겨 건수를 미리 센다. */
   function mpf2View(){
     var d = mpf2D(), s = mpState();
-    var cat = d.cat || 'all';
-    var subChanged = (d.sub || '') !== (s.sub || '');
+    var cats = mpCats(d.cat);
+    var subChanged = mpArr(d.sub).join('|') !== mpArr(s.sub).join('|');
     return {
       q: s.q, home: s.home, sort: s.sort, lib: false,
-      cat: cat, sub: d.sub || '', brand: d.brand || '', series: d.series || '',
-      _split: cat === 'furniture_film' ? (d.split || '') : '',
-      _finish: d.finish || '', _color: d.color || '', _size: d.size || '',
+      cat: cats.join('|'), sub: d.sub || '', brand: d.brand || '', series: d.series || '',
+      _split: cats.length ? (d.split || '') : '',
+      _finish: d.finish || '', _color: d.color || '', _size: d.size || '', _thick: d.thick || '',
       _subs: subChanged ? null : state.matSubs,
       _subExact: subChanged ? false : !!state.matSubExact,
-      _scope: cat !== (s.cat || 'all') ? (cat === 'all' ? 'all' : 'cat') : state.matScope
+      _scope: cats.join('|') !== mpCats(s.cat).join('|') ? (cats.length ? 'cat' : 'all') : state.matScope
     };
   }
   function mpf2Count(){
     try { return mpPool({ s: mpf2View() }).length; } catch(e){ return 0; }
   }
-  function mpf2SelValue(tab){
-    var d = mpf2D();
-    if (tab === 'cat'){
-      if (d.cat === 'furniture_film') return d.split || '';
-      return (d.cat && d.cat !== 'all') ? d.cat : '';
+  /* 이 조건 풀에 사이즈/두께 값이 하나라도 있는지 — 없으면 그 탭·칩을 감춘다. */
+  function mpf2FacetExist(tab){
+    var v = mpf2View();
+    var key = [tab, v.cat, v.sub, v.brand, v.series, v._finish, v._color, v._size, v._thick, state.matSplit || '',
+      (state.matSubs || []).join('|'), matAll().length, state.matDataVer || 0].join('~');
+    var cache = state.mpf2Ex || (state.mpf2Ex = {});
+    if (cache[key] !== undefined) return cache[key];
+    var pool = mpPool({ s: v, noFacet: tab === 'thick' ? 'thick' : (tab === 'size' ? 'size' : true) });
+    var out = false;
+    for (var i = 0; i < pool.length; i++){
+      if ((tab === 'thick' ? matThickTag(pool[i]) : matDimTag(pool[i]))){ out = true; break; }
     }
-    return String(d[tab] || '');
+    cache[key] = out;
+    return out;
+  }
+  function mpf2Tabs(){
+    var hasSize = mpf2FacetExist('size'), hasThick = mpf2FacetExist('thick'), out = [];
+    for (var i = 0; i < MPF2_TABS.length; i++){
+      var t = MPF2_TABS[i];
+      if (t[0] === 'size' && !hasSize) continue;
+      if (t[0] === 'thick' && !hasThick) continue;
+      out.push(t);
+    }
+    return out;
   }
   function mpf2RowLabel(tab, v){
     if (tab === 'cat') return v === 'door' ? '가구도어' : (v === 'film' ? '가구필름' : matCatLabel(v));
@@ -7149,15 +7346,20 @@
   }
   function mpf2CondList(){
     var d = mpf2D(), out = [];
-    if (d.cat && d.cat !== 'all'){
-      out.push({ f: 'cat', t: d.cat === 'furniture_film' && d.split ? (d.split === 'door' ? '가구도어' : '가구필름') : matCatLabel(d.cat) });
-    }
-    if (d.sub) out.push({ f: 'sub', t: d.sub });
-    if (d.brand) out.push({ f: 'brand', t: d.brand });
-    if (d.series) out.push({ f: 'series', t: d.series });
-    if (d.finish) out.push({ f: 'finish', t: d.finish });
-    if (d.color) out.push({ f: 'color', t: d.color });
-    if (d.size) out.push({ f: 'size', t: d.size });
+    mpCats(d.cat).forEach(function(c){
+      if (c === 'furniture_film' && mpArr(d.split).length){
+        mpArr(d.split).forEach(function(v){ out.push({ f: 'split', v: v, t: v === 'door' ? '가구도어' : '가구필름' }); });
+      } else {
+        out.push({ f: 'cat', v: c, t: matCatLabel(c) });
+      }
+    });
+    mpArr(d.sub).forEach(function(v){ out.push({ f: 'sub', v: v, t: v }); });
+    mpArr(d.brand).forEach(function(v){ out.push({ f: 'brand', v: v, t: v }); });
+    mpArr(d.series).forEach(function(v){ out.push({ f: 'series', v: v, t: v }); });
+    mpArr(d.finish).forEach(function(v){ out.push({ f: 'finish', v: v, t: v }); });
+    mpArr(d.color).forEach(function(v){ out.push({ f: 'color', v: v, t: v }); });
+    mpArr(d.size).forEach(function(v){ out.push({ f: 'size', v: v, t: v }); });
+    mpArr(d.thick).forEach(function(v){ out.push({ f: 'thick', v: v, t: v }); });
     return out;
   }
   function mpf2SortRows(rows){
@@ -7197,7 +7399,7 @@
         if (!known) rows.push({ v: kx, label: matCatLabel(kx), n: n[kx], ico: kx });
       }
     } else if (tab === 'sub'){
-      if (v.cat && v.cat !== 'all'){
+      if (mpCats(v.cat).length){
         var spool = mpPool({ s: v, noSub: true, noFacet: true });
         var sc = mpCountBy(spool, function(m){ return m.subType || ''; });
         for (var si = 0; si < sc.order.length; si++) rows.push({ v: sc.order[si], label: sc.order[si], n: sc.map[sc.order[si]] });
@@ -7210,29 +7412,51 @@
       var rpool = mpPool({ s: v, noSeries: true });
       var rc = mpCountBy(rpool, function(m){ return m.series || ''; });
       for (var ri = 0; ri < rc.order.length; ri++) rows.push({ v: rc.order[ri], label: rc.order[ri], n: rc.map[rc.order[ri]] });
-    } else {
-      var fpool = mpPool({ s: v, noFacet: tab });
-      var fc = mpCountBy(fpool, function(m){
-        if (tab === 'finish') return matFinishTags(m)[0] || '';
-        if (tab === 'color') return mpColorFamily(m);
-        return matSizeTag(m);
-      });
-      for (var fi = 0; fi < fc.order.length; fi++){
-        var fr = { v: fc.order[fi], label: fc.order[fi], n: fc.map[fc.order[fi]] };
-        if (tab === 'color') fr.hex = mpf2Hex(fc.order[fi]);
-        rows.push(fr);
+    } else if (tab === 'finish'){
+      var fpool = mpPool({ s: v, noFacet: 'finish' });
+      var fm = {}, fo = [];
+      for (var fi2 = 0; fi2 < fpool.length; fi2++){
+        var fts = matFinishTags(fpool[fi2]);
+        for (var fj = 0; fj < fts.length; fj++){
+          if (!has(fm, fts[fj])){ fm[fts[fj]] = 0; fo.push(fts[fj]); }
+          fm[fts[fj]]++;
+        }
       }
+      for (var fk = 0; fk < fo.length; fk++) rows.push({ v: fo[fk], label: fo[fk], n: fm[fo[fk]] });
+    } else {
+      var epool = mpPool({ s: v, noFacet: tab });
+      var ec = mpCountBy(epool, function(m){
+        if (tab === 'color') return mpColorFamily(m);
+        if (tab === 'size') return matDimTag(m);
+        return matThickTag(m);
+      });
+      for (var ei = 0; ei < ec.order.length; ei++){
+        var er = { v: ec.order[ei], label: ec.order[ei], n: ec.map[ec.order[ei]] };
+        if (tab === 'color') er.hex = mpf2Hex(ec.order[ei]);
+        rows.push(er);
+      }
+
     }
     rows = mpf2SortRows(rows);
+    /* v39.83 — 색상은 건수순이 아니라 눈으로 보기 좋은 순서(화이트 → 아이보리 → 베이지 → 그레이 → 차콜 → 블랙 →
+       우드 → 브라운 → 포인트 컬러)로 세운다. `이름순`을 고르면 그때만 가나다순. */
+    if (tab === 'color' && state.mpOptSort !== 'name'){
+      var ord = {};
+      for (var oi = 0; oi < MP_COLORS.length; oi++) ord[MP_COLORS[oi][0]] = oi;
+      rows.sort(function(a, b){
+        var ia = ord[a.v] === undefined ? 99 : ord[a.v], ib = ord[b.v] === undefined ? 99 : ord[b.v];
+        return ia - ib;
+      });
+    }
     /* 고른 값이 지금 조건 안에 없으면(0종) 맨 위에 그대로 세워 둔다 — 어디서 풀지 보이게. */
-    var selV = mpf2SelValue(tab);
-    if (selV){
+    var sel = mpArr(mpf2D()[tab]);
+    for (var sv = 0; sv < sel.length; sv++){
       var found = false;
-      for (var ri2 = 0; ri2 < rows.length; ri2++) if (String(rows[ri2].v) === String(selV)) found = true;
+      for (var ri2 = 0; ri2 < rows.length; ri2++) if (String(rows[ri2].v) === String(sel[sv])) found = true;
       if (!found){
-        var miss = { v: selV, label: mpf2RowLabel(tab, selV), n: 0 };
-        if (tab === 'cat'){ miss.ico = selV === 'door' ? 'door' : (selV === 'film' ? 'panel' : selV); miss.split = selV === 'door' || selV === 'film'; }
-        if (tab === 'color') miss.hex = mpf2Hex(selV);
+        var miss = { v: sel[sv], label: mpf2RowLabel(tab, sel[sv]), n: 0 };
+        if (tab === 'cat'){ miss.ico = sel[sv] === 'door' ? 'door' : (sel[sv] === 'film' ? 'panel' : sel[sv]); miss.split = sel[sv] === 'door' || sel[sv] === 'film'; }
+        if (tab === 'color') miss.hex = mpf2Hex(sel[sv]);
         rows.unshift(miss);
       }
     }
@@ -7241,35 +7465,52 @@
   function mpf2On(tab, r){
     var d = mpf2D();
     if (tab === 'cat'){
-      if (r.split) return d.cat === 'furniture_film' && (d.split || '') === String(r.v);
-      return d.cat === String(r.v) && !d.split;
+      if (r.split) return mpHas(d.split, r.v) && mpHas(d.cat, 'furniture_film');
+      return mpHas(d.cat, r.v);
     }
-    return String(d[tab] || '') === String(r.v);
+    return mpHas(d[tab], r.v);
   }
   function mpf2Card(tab, r){
     var on = mpf2On(tab, r);
     var top = '';
     if (tab === 'color') top = '<span class="mpf2-sw" style="background:' + esc(r.hex || '#D9D2C6') + '"></span>';
+    else if (tab === 'brand') top = '<span class="mpf2-logo" aria-hidden="true">' + (typeof window.mpBrandLogo === 'function' ? window.mpBrandLogo(r.label) : '') + '</span>';
     else if (tab === 'cat') top = '<i class="fxi" aria-hidden="true">' + (FX_ICO[MP_CAT_ICO[r.ico || r.v] || 'layout'] || '') + '</i>';
-    return '<button type="button" class="mpf2-card' + (on ? ' on' : '') + '" data-act="mp-draft-set" data-tab="' + tab
+    var cls = 'mpf2-card' + (on ? ' on' : '') + (tab === 'brand' ? ' brand' : '') + (tab === 'size' || tab === 'thick' ? ' val' : '');
+    var lab = esc(r.label);
+    var roll = false;
+    if (tab === 'size'){
+      /* `1,220×2,440` 을 두 줄(가로 / ×세로)로 나눠 카드 안에서 잘리지 않게. 롤은 아래 줄에 붙인다. */
+      roll = /\(롤\)$/.test(String(r.label));
+      var parts = String(r.label).replace(/\(롤\)$/, '').split('×');
+      if (parts.length === 2) lab = '<b>' + esc(parts[0]) + '</b><b>× ' + esc(parts[1]) + '</b>';
+    }
+    return '<button type="button" class="' + cls + '" data-act="mp-draft-set" data-tab="' + tab
       + '" data-v="' + esc(r.v) + '"' + (r.split ? ' data-split="1"' : '')
       + ' aria-pressed="' + (on ? 'true' : 'false') + '" data-name="' + esc(String(r.label).toLowerCase()) + '">'
       + top
-      + '<span class="mpf2-t">' + esc(r.label) + '</span>'
-      + '<span class="mpf2-n">' + r.n.toLocaleString('ko-KR') + '종</span>'
+      + '<span class="mpf2-t">' + lab + '</span>'
+      + '<span class="mpf2-n">' + r.n.toLocaleString('ko-KR') + '종' + (roll ? ' · 롤' : '') + '</span>'
       + (on ? '<i class="mpf2-ck" aria-hidden="true">' + (FX_ICO.check || '') + '</i>' : '')
       + '</button>';
   }
   function mpFacetHTML(){
     var d = mpf2D();
+    var tabs = mpf2Tabs();
     var tab = state.mpDraftTab || 'brand';
+    var tabOk = false;
+    for (var ti = 0; ti < tabs.length; ti++) if (tabs[ti][0] === tab) tabOk = true;
+    if (!tabOk){
+      tab = tabs.length ? tabs[0][0] : 'brand';
+      state.mpDraftTab = tab;
+    }
     var rows = mpf2Rows(tab);
     var conds = mpf2CondList();
     var cnt = mpf2Count();
     var tabKo = mpf2TabKo(tab);
     var head = '';
-    for (var i = 0; i < MPF2_TABS.length; i++){
-      var t = MPF2_TABS[i];
+    for (var i = 0; i < tabs.length; i++){
+      var t = tabs[i];
       head += '<button type="button" class="mpf2-tab' + (t[0] === tab ? ' on' : '') + '" data-act="mp-facet-tab" data-tab="' + t[0] + '">'
         + fxIco(t[2]) + '<span>' + t[1] + '</span></button>';
     }
@@ -7277,15 +7518,15 @@
     var chips = '';
     if (conds.length){
       for (var ci = 0; ci < conds.length; ci++){
-        chips += '<button type="button" class="mpf2-chip" data-act="mp-draft-unset" data-f="' + conds[ci].f + '" title="이 조건 빼기"'
-          + '><span>' + esc(conds[ci].t) + '</span>' + xIco + '</button>';
+        chips += '<button type="button" class="mpf2-chip" data-act="mp-draft-unset" data-f="' + conds[ci].f + '" data-v="' + esc(conds[ci].v)
+          + '" title="이 조건 빼기"><span>' + esc(conds[ci].t) + '</span>' + xIco + '</button>';
       }
     } else {
       chips = '<span class="mpf2-nochip">조건 없음 · 전체 ' + cnt.toLocaleString('ko-KR') + '종</span>';
     }
     var body = '';
-    if (tab === 'sub' && (!d.cat || d.cat === 'all')){
-      body = '<p class="mpf2-empty">분류를 먼저 고르면 세부가 나와요.</p>';
+    if (tab === 'sub' && !mpCats(d.cat).length){
+      body = '<p class="mpf2-empty">자재리스트에서 분류를 먼저 고르면 종류가 나와요.</p>';
     } else if (!rows.length){
       body = '<p class="mpf2-empty">' + esc(tabKo) + ' 정보가 아직 없어요.</p>';
     } else {
@@ -7347,50 +7588,51 @@
     var d = mpf2D();
     if (tab === 'cat'){
       if (isSplit){
-        if (d.cat === 'furniture_film' && d.split === v) d.split = '';
-        else { d.cat = 'furniture_film'; d.split = v; }
+        var cats = mpCats(d.cat);
+        if (cats.indexOf('furniture_film') < 0) cats.push('furniture_film');
+        d.cat = mpJoin(cats);
+        d.split = mpToggle(d.split, v);
         d.sub = '';
       } else {
-        d.cat = (d.cat === v) ? 'all' : v;
-        d.split = '';
+        var arr = mpCats(d.cat), at = arr.indexOf(v);
+        if (at >= 0){ arr.splice(at, 1); if (v === 'furniture_film') d.split = ''; }
+        else arr.push(v);
+        d.cat = mpJoin(arr);
         d.sub = '';
       }
     } else if (tab === 'sub'){
-      d.sub = (d.sub === v) ? '' : v;
+      d.sub = mpToggle(d.sub, v);
     } else if (tab === 'brand'){
-      d.brand = (d.brand === v) ? '' : v;
+      d.brand = mpToggle(d.brand, v);
       d.series = '';
     } else if (tab === 'series'){
-      d.series = (d.series === v) ? '' : v;
-    } else if (tab === 'finish' || tab === 'color' || tab === 'size'){
-      d[tab] = (d[tab] === v) ? '' : v;
+      d.series = mpToggle(d.series, v);
+    } else if (d[tab] !== undefined){
+      d[tab] = mpToggle(d[tab], v);
     }
     mpRefreshFacet();
   }
-  function mpf2Unset(f){
+  function mpf2Unset(f, v){
     var d = mpf2D();
-    if (f === 'cat'){ d.cat = 'all'; d.split = ''; d.sub = ''; }
-    else if (f === 'sub') d.sub = '';
-    else if (f === 'brand') d.brand = '';
-    else if (f === 'series') d.series = '';
-    else if (f === 'finish') d.finish = '';
-    else if (f === 'color') d.color = '';
-    else if (f === 'size') d.size = '';
+    if (f === 'cat'){ d.cat = v ? mpDrop(d.cat, v) : ''; if (v === 'furniture_film' || !d.cat) d.split = ''; if (v) d.sub = ''; }
+    else if (f === 'split'){
+      d.split = mpDrop(d.split, v);
+      if (!d.split) d.cat = mpDrop(d.cat, 'furniture_film');
+    }
+    else if (d[f] !== undefined) d[f] = v ? mpDrop(d[f], v) : '';
     mpRefreshFacet();
   }
   function mpf2ClearTab(){
     var tab = state.mpDraftTab || 'brand', d = mpf2D();
-    if (tab === 'cat'){ d.cat = 'all'; d.split = ''; d.sub = ''; }
-    else if (tab === 'sub') d.sub = '';
-    else if (tab === 'brand') d.brand = '';
-    else d[tab] = '';
+    if (tab === 'cat'){ d.cat = ''; d.split = ''; d.sub = ''; }
+    else if (d[tab] !== undefined) d[tab] = '';
     state.mpDraftQ = '';
     mpRefreshFacet();
   }
   function mpf2ClearAll(){
     var d = mpf2D();
-    d.cat = 'all'; d.split = ''; d.sub = ''; d.brand = ''; d.series = '';
-    d.finish = ''; d.color = ''; d.size = '';
+    d.cat = ''; d.split = ''; d.sub = ''; d.brand = ''; d.series = '';
+    d.finish = ''; d.color = ''; d.size = ''; d.thick = '';
     state.mpDraftQ = '';
     mpRefreshFacet();
   }
@@ -7398,9 +7640,10 @@
     var d = mpf2D();
     var changed = JSON.stringify(d) !== String(state.mpDraftBase || '');
     if (!changed){ closeMatFilter(); return; }
-    var prevCat = state.matCat || 'all';
-    state.matCat = d.cat || 'all';
-    state.matSplit = (state.matCat === 'furniture_film') ? (d.split || '') : '';
+    var prevCat = mpCats(state.matCat).join('|');
+    var cats = mpCats(d.cat);
+    state.matCat = cats.length ? cats.join('|') : 'all';
+    state.matSplit = cats.indexOf('furniture_film') >= 0 ? (d.split || '') : '';
     state.matSub = d.sub || '';
     state.matSubs = null; state.matSubExact = false;
     state.matBrand = d.brand || '';
@@ -7408,9 +7651,11 @@
     state.matFinish = d.finish || '';
     state.matColor = d.color || '';
     state.matSize = d.size || '';
-    if (state.matCat !== prevCat) state.matScope = state.matCat === 'all' ? 'all' : 'cat';
+    state.matThick = d.thick || '';
+    if (mpCats(state.matCat).join('|') !== prevCat) state.matScope = cats.length ? 'cat' : 'all';
     state.matShown = MAT_PAGE;
     state.mpExist = null;
+    state.mpf2Ex = null;
     closeMatFilter();
     mat4Paint('mat', { toTop: true });
     var n = 0;
@@ -7454,6 +7699,8 @@
   function mpOpenFacet(facet){
     state.matFilterFor = 'mat';
     state.mpFacet = (facet && facet !== 'sort') ? facet : 'brand';
+    state.mpDraft = null;
+    state.mpf2Ex = null;
     mpf2DraftInit();
     var t = document.getElementById('matFilterTitle');
     if (t) t.textContent = '자재 찾기';
@@ -7502,6 +7749,8 @@
   }
   function mpFacetLabel(f, v){
     if (f === 'cat') return (v === 'all' || !v) ? '전체 분류' : matCatLabel(v);
+    if (f === 'thick') return v ? ('두께 ' + v) : '전체 두께';
+    if (f === 'size') return v ? ('사이즈 ' + v) : '전체 사이즈';
     if (f === 'split') return v === 'door' ? '가구도어' : '가구필름';
     if (f === 'sort') return { pop: '추천순', name: '이름순', comp: '완성률순' }[v] || '추천순';
     return String(v || '');
@@ -7526,19 +7775,21 @@
       state.matSub = ''; state.matSubs = null; state.matSubExact = false;
       state.matSplit = (state.matSplit === v) ? '' : v;
     } else if (f === 'sub'){
-      state.matSub = (state.matSub === v) ? '' : v;
+      state.matSub = mpToggle(state.matSub, v);
       state.matSubs = null; state.matSubExact = false;
     } else if (f === 'brand'){
-      state.matBrand = (state.matBrand === v) ? '' : v;
+      state.matBrand = mpToggle(state.matBrand, v);
       state.matSeries = '';
     } else if (f === 'series'){
-      state.matSeries = (state.matSeries === v) ? '' : v;
+      state.matSeries = mpToggle(state.matSeries, v);
     } else if (f === 'finish'){
-      state.matFinish = (state.matFinish === v) ? '' : v;
+      state.matFinish = mpToggle(state.matFinish, v);
     } else if (f === 'color'){
-      state.matColor = (state.matColor === v) ? '' : v;
+      state.matColor = mpToggle(state.matColor, v);
     } else if (f === 'size'){
-      state.matSize = (state.matSize === v) ? '' : v;
+      state.matSize = mpToggle(state.matSize, v);
+    } else if (f === 'thick'){
+      state.matThick = mpToggle(state.matThick, v);
     } else if (f === 'sort'){
       state.matSort = (v === 'name' || v === 'comp') ? v : 'pop';
     }

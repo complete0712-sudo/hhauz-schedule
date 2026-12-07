@@ -493,7 +493,7 @@
 
   /* v38.45 — 마감재 DB 3.1 (13,276종 · 영림·예림 공식 4품목 교체 + 창호 4종 + 시스템에어컨 15종).
      /data 는 1년 immutable 캐시라 판 번호로 무효화한다(2.1 → 3.0). */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=39.80c-12365';
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=39.83-12365';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
@@ -1053,6 +1053,9 @@
       name: String(raw.name || ''),
       model: String(raw.model || ''),
       spec: String(raw.spec || ''),
+      /* v39.83 — 타일 규격·두께(카탈로그에 채워 둔 값). 없으면 화면이 스펙 글자에서 읽는다. */
+      sizeTag: String(raw.size_tag || raw.sizeTag || ''),
+      thickness: String(raw.thickness || ''),
       color: String(raw.color_hex || raw.color || ''),
       image: String(raw.image || raw.image_url || raw.thumb || ''),
       note: String(raw.note || ''),
@@ -1217,21 +1220,34 @@
     });
     return out;
   }
+  /* v39.83 — 한 조건에 여러 값(OR)을 담을 수 있다. 값은 `|` 로 잇는다. */
+  function matSelVals(v){
+    if (Array.isArray(v)) return v.filter(Boolean).map(String);
+    return String(v == null ? '' : v).split('|').filter(Boolean);
+  }
   function matFilter(list, q, cat, brand, sub, exactSub, subs, sortMode, series){
     var out = [];
     var tokens = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
+    var cats = matSelVals(cat).filter(function(x){ return x !== 'all'; });
+    var brands = matSelVals(brand);
+    var seriesList = matSelVals(series);
+    var subList = matSelVals(sub);
     for (var i = 0; i < list.length; i++){
       var m = list[i];
-      if (cat && cat !== 'all' && m.category !== cat) continue;
-      if (brand && m.brand !== brand) continue;
-      if (series && (m.series || '') !== series) continue;
+      if (cats.length && cats.indexOf(m.category) < 0) continue;
+      if (brands.length && brands.indexOf(m.brand) < 0) continue;
+      if (seriesList.length && seriesList.indexOf(m.series || '') < 0) continue;
       if (Array.isArray(subs) && subs.length){
         var hit = false;
         for (var si = 0; si < subs.length; si++) if (String(m.subType || '') === subs[si]){ hit = true; break; }
         if (!hit) continue;
-      } else if (sub){
-        var st = String(m.subType || '').toLowerCase(), sv = String(sub).toLowerCase();
-        if (exactSub ? st !== sv : st.indexOf(sv) < 0) continue;
+      } else if (subList.length){
+        var st = String(m.subType || '').toLowerCase(), sh = false;
+        for (var sj = 0; sj < subList.length; sj++){
+          var sv = String(subList[sj]).toLowerCase();
+          if (exactSub ? st === sv : st.indexOf(sv) >= 0){ sh = true; break; }
+        }
+        if (!sh) continue;
       }
       if (tokens.length){
         var hay = matHay(m);

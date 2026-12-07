@@ -1454,13 +1454,92 @@
     orderPress = null;
   }
 
+  /* v39.83 — 끌어서 옮기기: 손가락을 따라 떠 있는 카드(고스트) + 이웃 카드가 미끄러져 자리를 비켜 주는 FLIP 이동. */
+  function orderGhostCreate(el, r){
+    try {
+      var g = el.cloneNode(true);
+      g.removeAttribute('id');
+      var acts = g.querySelectorAll ? g.querySelectorAll('[data-act]') : [];
+      for (var i = 0; i < acts.length; i++) acts[i].removeAttribute('data-act');
+      g.className = String(el.className || '').replace(/\b(drag-on|drop-on)\b/g, '').trim() + ' order-ghost';
+      g.style.left = r.left + 'px';
+      g.style.top = r.top + 'px';
+      g.style.width = r.width + 'px';
+      g.style.height = r.height + 'px';
+      /* 화면 스타일과 별개로 떠 있는 느낌은 인라인으로도 보장한다. */
+      g.style.position = 'fixed';
+      g.style.zIndex = '9000';
+      g.style.pointerEvents = 'none';
+      g.style.margin = '0';
+      g.style.borderRadius = '14px';
+      g.style.overflow = 'hidden';
+      g.style.background = '#FFFDF9';
+      g.style.boxShadow = '0 20px 44px rgba(25,18,12,.30), 0 3px 8px rgba(25,18,12,.16)';
+      g.style.willChange = 'transform';
+      g.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(g);
+      return g;
+    } catch(e){ return null; }
+  }
+  function orderGhostMove(x, y){
+    var d = orderDrag;
+    if (!d || !d.ghost) return;
+    var dx = x - d.px, dy = y - d.py;
+    d.ghost.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(1.045)';
+  }
+  function orderGhostDone(){
+    var d = orderDrag;
+    var g = d && d.ghost;
+    if (!g) return;
+    var el = d.el, r0 = d.rect0;
+    var r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    try {
+      var ox = r && r0 ? (r.left - r0.left) : 0, oy = r && r0 ? (r.top - r0.top) : 0;
+      g.style.transition = 'transform .19s cubic-bezier(.22,1,.36,1), opacity .19s ease';
+      g.style.transform = 'translate3d(' + ox + 'px,' + oy + 'px,0) scale(1)';
+      g.style.opacity = '0';
+    } catch(e){}
+    setTimeout(function(){ if (g && g.parentNode) g.parentNode.removeChild(g); }, 210);
+    d.ghost = null;
+  }
+  /* 카드가 자리를 바꿀 때 이웃이 미끄러지듯 이동한다(측정 → 바꾸기 → 역변환 → 트랜지션). */
+  function orderFlip(container, mutate){
+    var kids = [], i;
+    for (i = 0; i < container.children.length; i++) if (container.children[i].nodeType === 1) kids.push(container.children[i]);
+    for (i = 0; i < kids.length; i++){ kids[i].style.transition = 'none'; kids[i].style.transform = ''; }
+    var before = [];
+    for (i = 0; i < kids.length; i++) before.push(kids[i].getBoundingClientRect());
+    mutate();
+    for (i = 0; i < kids.length; i++){
+      var k = kids[i], a = k.getBoundingClientRect(), b = before[i];
+      var dx = b.left - a.left, dy = b.top - a.top;
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+      k.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0)';
+      (function(el){
+        requestAnimationFrame(function(){
+          el.style.transition = 'transform .22s cubic-bezier(.22,1,.36,1)';
+          el.style.transform = '';
+          setTimeout(function(){ el.style.transition = ''; el.style.transform = ''; }, 250);
+        });
+      })(k);
+    }
+  }
   function orderDragStart(){
     if (!orderPress) return;
     var p = orderPress;
     orderPress = null;
     var box = p.el.parentNode;
-    orderDrag = { el: p.el, container: box, before: orderKeysOf(box), moved: false, touch: p.type === 'touch' };
+    var r = p.el.getBoundingClientRect ? p.el.getBoundingClientRect() : null;
+    orderDrag = { el: p.el, container: box, before: orderKeysOf(box), moved: false, touch: p.type === 'touch',
+      px: p.x, py: p.y, rect0: r, ghost: null };
+    if (r) orderDrag.ghost = orderGhostCreate(p.el, r);
     p.el.classList.add('drag-on');
+    /* 자리를 비운 카드는 흐린 점선 윤곽만 남긴다(인라인으로도 보장). */
+    p.el.style.opacity = '.22';
+    p.el.style.transform = 'none';
+    p.el.style.boxShadow = 'none';
+    p.el.style.outline = '1.5px dashed #C7B394';
+    p.el.style.outlineOffset = '-2px';
     if (orderDrag.container) orderDrag.container.classList.add('dragging');
     document.body.classList.add('order-dragging');
     try { if (navigator.vibrate) navigator.vibrate(15); } catch(e){}
@@ -1472,6 +1551,13 @@
     if (!d) return false;
     var kind = orderContainerKind(d.container);
     d.el.classList.remove('drag-on');
+    d.el.style.transition = 'none';
+    d.el.style.transform = '';
+    d.el.style.opacity = '';
+    d.el.style.boxShadow = '';
+    d.el.style.outline = '';
+    d.el.style.outlineOffset = '';
+    orderGhostDone();
     if (d.container) d.container.classList.remove('dragging');
     document.body.classList.remove('order-dragging');
     var keys = orderKeysOf(d.container);
@@ -1503,6 +1589,13 @@
     orderDrag = null;
     if (!d) return;
     d.el.classList.remove('drag-on');
+    d.el.style.transition = 'none';
+    d.el.style.transform = '';
+    d.el.style.opacity = '';
+    d.el.style.boxShadow = '';
+    d.el.style.outline = '';
+    d.el.style.outlineOffset = '';
+    orderGhostDone();
     if (d.container) d.container.classList.remove('dragging');
     document.body.classList.remove('order-dragging');
     var kind = orderContainerKind(d.container);
@@ -1541,6 +1634,7 @@
   function orderDragMoveTo(x, y, target){
     if (!orderDrag) return;
     orderDrag.moved = true;
+    orderGhostMove(x, y);
     /* 손가락 touchmove 의 target 은 처음 누른 요소라, 그 자리에서 화면 아래 요소를 직접 찾는다. */
     if ((!target || target === orderDrag.el) && document.elementFromPoint){
       target = document.elementFromPoint(x, y) || target;
@@ -1551,8 +1645,12 @@
       var horizontal = orderDrag.container.id === 'chips';
       var sized = !!(rect && (rect.width || rect.height));
       var past = !sized || (horizontal ? x > rect.left + rect.width / 2 : y > rect.top + rect.height / 2);
-      if (past) orderDrag.container.insertBefore(orderDrag.el, hit.nextSibling);
-      else orderDrag.container.insertBefore(orderDrag.el, hit);
+      var beforeNode = past ? hit.nextSibling : hit;
+      if (beforeNode !== orderDrag.el){
+        orderFlip(orderDrag.container, function(){
+          orderDrag.container.insertBefore(orderDrag.el, past ? hit.nextSibling : hit);
+        });
+      }
     }
     var box = orderDrag.container;
     if (box && box.id === 'chips'){
