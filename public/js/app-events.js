@@ -553,7 +553,7 @@
     if (!taskId) return false;
     var sel = '';
     try {
-      sel = '#view .task[data-id="' + (window.CSS && CSS.escape ? CSS.escape(String(taskId)) : String(taskId).replace(/["\\]/g, '')) + '"]';
+      sel = '#view .task[data-id="' + (window.CSS && CSS.escape ? CSS.escape(String(taskId)) : String(taskId).replace(/["\\]/g, '')) + '"], #view .pt-row[data-id="' + (window.CSS && CSS.escape ? CSS.escape(String(taskId)) : String(taskId).replace(/["\\]/g, '')) + '"]';
     } catch(e){ sel = ''; }
     var el = sel ? document.querySelector(sel) : null;
     if (!el) return false;
@@ -2874,6 +2874,10 @@
       case 'task-cols':
         setTaskCols(el.getAttribute('data-cols'));
         break;
+      /* v39.84 — 공정표 보기 전환: 간트보기(카드·막대) ↔ 일정표(테이블) */
+      case 'task-view':
+        setTaskViewMode(el.getAttribute('data-view') || 'table');
+        break;
       case 'task-same-day':
         applySameDayTask(el);
         break;
@@ -3255,6 +3259,11 @@
         break;
       case 'home-stat-close':
         closeHomeStat();
+        break;
+      /* v39.84 — 진행 현황 상태 칩(전체/진행 중/완료/예정) — 카드만 다시 그린다. */
+      case 'hp-chip':
+        state.hpFilter = el.getAttribute('data-f') || 'all';
+        renderHpBody();
         break;
       case 'home-stat-row': {
         var hsKind = el.getAttribute('data-kind') || '';
@@ -8013,6 +8022,223 @@
     }
     ov.hidden = false;
   }
+  /* ================= v39.84 — 진행 현황 시안 =================
+     홈 `오늘의 업무 현황 · 진행 현장` 칸을 누르면 열린다.
+     월 선택 · 도넛 요약(진행 현장 / 완료 / 진행 중 / 예정) · 상태 칩 · 현장 카드(대표 사진·기간·진행률) ·
+     하단 `이번 달 전체 일정 확인하기`. 모든 숫자는 실제 현장·공정 데이터에서만 센다. */
+  function hpCurMonth(){ return todayStr().slice(0, 7); }
+  function hpMonth(){
+    var v = state.hpMonth;
+    return (/^\d{4}-\d{2}$/.test(String(v || ''))) ? String(v) : hpCurMonth();
+  }
+  function hpFilter(){
+    var f = state.hpFilter;
+    return ['all', 'doing', 'done', 'plan'].indexOf(f) >= 0 ? f : 'all';
+  }
+  function hpMonthLabel(ym, cur){
+    var m = Number(String(ym).slice(5, 7));
+    var y = Number(String(ym).slice(0, 4));
+    var curD = toDate(cur + '-01'), d = toDate(ym + '-01');
+    var diff = (d.getFullYear() - curD.getFullYear()) * 12 + (d.getMonth() - curD.getMonth());
+    if (diff === 0) return '이번 달 (' + m + '월)';
+    if (diff === -1) return '지난 달 (' + m + '월)';
+    if (diff === 1) return '다음 달 (' + m + '월)';
+    return (y !== curD.getFullYear() ? y + '년 ' : '') + m + '월';
+  }
+  function hpMonthShort(ym, cur){
+    return ym === cur ? '이번 달' : (Number(String(ym).slice(5, 7)) + '월');
+  }
+  /* 월 선택지 — 이번 달 중심 앞뒤 2개월 + 현장·공정이 걸치는 달. */
+  function hpMonthList(){
+    var cur = hpCurMonth();
+    var seen = {}, out = [];
+    var add = function(ym){
+      if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return;
+      if (seen[ym]) return;
+      seen[ym] = 1; out.push(ym);
+    };
+    var base = toDate(cur + '-01');
+    for (var k = -2; k <= 2; k++){
+      var d = new Date(base.getFullYear(), base.getMonth() + k, 1);
+      add(fmtDate(d).slice(0, 7));
+    }
+    for (var i = 0; i < (state.sites || []).length; i++){
+      var s = state.sites[i] || {};
+      var tasks = loadTasks(s.id) || [];
+      var stamp = function(v){
+        var t = String(v || '').slice(0, 7);
+        if (/^\d{4}-\d{2}$/.test(t)) add(t);
+      };
+      stamp(s.start); stamp(s.end);
+      for (var j = 0; j < tasks.length; j++){ stamp(tasks[j] && tasks[j].start); stamp(tasks[j] && tasks[j].end); }
+    }
+    out.sort();
+    return out;
+  }
+
+  /* 진행 현황 데이터 — 선택한 달에 걸치는 현장만 세고, 카드의 전체/완료/진행은 그 현장 공정 전체 기준이다.
+     도넛·요약은 그 달에 걸치는 공정(task) 기준으로 센다(완료+진행 중+예정 = 전체). */
+  function hpData(ym){
+    var out = { rows: [], agg: { total: 0, done: 0, doing: 0, plan: 0 }, counts: { all: 0, doing: 0, done: 0, plan: 0 } };
+    var today = todayStr();
+    var from = ym + '-01';
+    var lastD = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0);
+    var to = fmtDate(lastD);
+    for (var i = 0; i < (state.sites || []).length; i++){
+      var s = state.sites[i] || {};
+      var tasks = loadTasks(s.id) || [];
+      var inMonth = [];
+      for (var j = 0; j < tasks.length; j++){
+        var t = tasks[j] || {};
+        var ts = String(t.start || '').slice(0, 10) || String(t.end || '').slice(0, 10);
+        var te = String(t.end || '').slice(0, 10) || ts;
+        if (!ts) continue;
+        if (te < from || ts > to) continue;
+        inMonth.push(t);
+      }
+      var siteStart = String(s.start || '').slice(0, 10), siteEnd = String(s.end || '').slice(0, 10);
+      var siteInMonth = !!(siteStart && siteEnd) ? !(siteEnd < from || siteStart > to) : inMonth.length > 0;
+      if (!inMonth.length && !siteInMonth) continue;
+      var g = schedGroups(tasks);
+      var gm = schedGroups(inMonth);
+      var done = siteIsDone(s);
+      var status = done ? 'done' : ((siteStart && siteStart > today) ? 'plan' : 'doing');
+      var pct = g.total ? Math.round(g.done / g.total * 100) : 0;
+      out.rows.push({ site: s, g: g, gm: gm, pct: pct, status: status });
+      out.agg.total += gm.total; out.agg.done += gm.done; out.agg.doing += gm.doing; out.agg.plan += gm.plan;
+      out.counts.all++;
+      out.counts[status]++;
+    }
+    /* 진행 중 → 예정 → 완료 순, 같은 무리는 시작일이 이른 현장부터. */
+    var rank = { doing: 0, plan: 1, done: 2 };
+    out.rows.sort(function(a, b){
+      if (rank[a.status] !== rank[b.status]) return rank[a.status] - rank[b.status];
+      var sa = String(a.site.start || '9999'), sb = String(b.site.start || '9999');
+      return sa < sb ? -1 : (sa > sb ? 1 : 0);
+    });
+    return out;
+  }
+
+  function hpSiteCardHTML(r){
+    var s = r.site || {};
+    var status = r.status;
+    var label = status === 'done' ? '완료' : (status === 'plan' ? '예정' : '진행 중');
+    var a = String(s.start || '').slice(0, 10), b = String(s.end || '').slice(0, 10);
+    var period = '';
+    if (a && b) period = fmtShort(a) + ' ~ ' + fmtShort(b) + ' (' + durDays(a, b) + '일)';
+    else if (a || b) period = fmtShort(a || b) + ' (기간 미정)';
+    return '<button type="button" class="hp-card" data-act="home-stat-row" data-kind="active" data-site="' + esc(s.id) + '"'
+      + ' aria-label="' + esc(s.name || '현장') + ' 공정표 열기">'
+      + '<span class="hp-ph"><img src="' + esc(siteCoverSrc(s)) + '" alt="" loading="lazy" decoding="async"></span>'
+      + '<span class="hp-b">'
+      +   '<span class="hp-r1"><b>' + esc(s.name || '현장') + '</b>'
+      +     '<span class="hp-nbadge ' + status + '">' + label + '</span>'
+      +     '<i class="hp-go">' + PT_IC.chev + '</i></span>'
+      +   (period ? '<span class="hp-dt">' + PT_IC.cal + period + '</span>' : '')
+      +   '<span class="hp-pg"><span class="hp-pb"><i style="width:' + r.pct + '%"></i></span><em>' + r.pct + '%</em></span>'
+      +   '<span class="hp-ft">'
+      +     '<span>' + PT_IC.layers + '전체 ' + r.g.total + '</span>'
+      +     '<span class="d">' + PT_IC.done + '완료 ' + r.g.done + '</span>'
+      +     '<span class="n">' + PT_IC.doing + '진행 ' + (r.g.total - r.g.done) + '</span>'
+      +   '</span>'
+      + '</span>'
+      + '</button>';
+  }
+
+  function hpBodyHTML(){
+    var ym = hpMonth();
+    var d = hpData(ym);
+    var pct = d.agg.total ? Math.round(d.agg.done / d.agg.total * 100) : 0;
+    var C = 2 * Math.PI * 41;
+    var off = C * (1 - pct / 100);
+    var f = hpFilter();
+    var chip = function(key, label, num, icon){
+      var on = f === key;
+      return '<button type="button" class="hp-chip' + (on ? ' on' : '') + '" data-act="hp-chip" data-f="' + key + '"'
+        + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + (icon || '') + label + ' <b>' + num + '</b></button>';
+    };
+    var list = d.rows.filter(function(r){ return f === 'all' || r.status === f; });
+    return '<div class="hp-sum">'
+      + '<div class="pt-donut" role="img" aria-label="전체 진행률 ' + pct + '%">'
+      +   '<svg viewBox="0 0 100 100" aria-hidden="true">'
+      +     '<circle class="bg" cx="50" cy="50" r="41"></circle>'
+      +     '<circle class="fg" cx="50" cy="50" r="41" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"></circle>'
+      +   '</svg>'
+      +   '<span class="pt-dc"><b>' + pct + '<i>%</i></b><em>전체 진행률</em></span>'
+      + '</div>'
+      + '<div class="hp-facts">'
+      +   '<span class="hp-fact lead"><span class="hp-fl">진행 현장</span><b>' + d.counts.all + '<i>건</i></b></span>'
+      +   '<span class="hp-fact done"><span class="hp-fl">' + PT_IC.done + '완료</span><b>' + d.counts.done + '<i>건</i></b></span>'
+      +   '<span class="hp-fact doing"><span class="hp-fl">' + PT_IC.doing + '진행 중</span><b>' + d.counts.doing + '<i>건</i></b></span>'
+      +   '<span class="hp-fact plan"><span class="hp-fl">' + PT_IC.plan + '예정</span><b>' + d.counts.plan + '<i>건</i></b></span>'
+      + '</div>'
+      + '</div>'
+      + '<div class="hp-chips" role="group" aria-label="현장 상태별 보기">'
+      +   chip('all', '전체', d.counts.all)
+      +   chip('doing', '진행 중', d.counts.doing, PT_IC.doing)
+      +   chip('done', '완료', d.counts.done, PT_IC.done)
+      +   chip('plan', '예정', d.counts.plan, PT_IC.plan)
+      + '</div>'
+      + (list.length
+          ? '<div class="hp-list">' + list.map(hpSiteCardHTML).join('') + '</div>'
+          : '<p class="hp-empty"><b>' + (d.counts.all ? '이 조건의 현장이 없어요' : '이 달에 걸치는 현장이 없어요') + '</b>'
+            + (d.counts.all ? '다른 상태를 눌러 보세요.' : '월을 바꿔 보면 그 달 공정이 있는 현장을 볼 수 있어요.') + '</p>');
+  }
+
+  function renderHpBody(){
+    var body = document.getElementById('hpBody');
+    if (body) body.innerHTML = hpBodyHTML();
+    var tx = document.getElementById('hpFootTx');
+    if (tx) tx.textContent = hpMonthShort(hpMonth(), hpCurMonth()) + ' 전체 일정 확인하기';
+  }
+
+  function openHpSheet(){
+    var cur = hpCurMonth();
+    /* 열 때마다 이번 달 · 전체로 시작 — 지난번에 보던 달·상태가 남아 헷갈리지 않게. */
+    state.hpMonth = cur;
+    state.hpFilter = 'all';
+    var ym = hpMonth();
+    if (!/^\d{4}-\d{2}$/.test(ym)) state.hpMonth = cur;
+    var ov = document.getElementById('homeStatOverlay');
+    if (!ov){
+      ov = document.createElement('div');
+      ov.id = 'homeStatOverlay';
+      ov.className = 'overlay';
+      ov.hidden = true;
+      ov.addEventListener('click', function(ev){ if (ev.target === ov) closeHomeStat(); });
+      document.body.appendChild(ov);
+    }
+    ov.setAttribute('data-mode', 'hp');
+    var opts = hpMonthList().map(function(m){
+      return '<option value="' + m + '"' + (m === hpMonth() ? ' selected' : '') + '>' + esc(hpMonthLabel(m, cur)) + '</option>';
+    }).join('');
+    ov.innerHTML = '<div class="sheet hp-sheet" role="dialog" aria-modal="true" aria-labelledby="hpTitle">'
+      + '<div class="grab"></div>'
+      + '<div class="hp-head">'
+      +   '<div class="hp-ht"><span class="hp-hic" aria-hidden="true">' + PT_IC.layers + '</span><h2 id="hpTitle">진행 현황</h2></div>'
+      +   '<button type="button" class="hp-close" data-act="home-stat-close" aria-label="닫기">'
+      +     '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+      + '</div>'
+      + '<p class="hp-sub">진행 중인 현장과 이번 달 공정을 한눈에 확인하세요.</p>'
+      + '<label class="hp-mo"><select id="hpMonthSel" aria-label="기준 월 선택">' + opts + '</select>'
+      +   '<i class="hp-mc" aria-hidden="true">' + PT_IC.chev + '</i></label>'
+      + '<div class="hp-body" id="hpBody"></div>'
+      + '<button type="button" class="hp-foot" data-act="home-stat-go" data-kind="active">'
+      +   PT_IC.cal + '<span id="hpFootTx"></span><i class="hp-fgo" aria-hidden="true">' + PT_IC.chev + '</i></button>'
+      + '</div>';
+    var sel = document.getElementById('hpMonthSel');
+    if (sel){
+      sel.addEventListener('change', function(){
+        state.hpMonth = sel.value;
+        state.hpFilter = 'all';
+        renderHpBody();
+      });
+    }
+    renderHpBody();
+    delete ov.__hhauzSoft;
+    ov.hidden = false;
+  }
+
   /* ================= v39.67 — 오늘의 업무 현황 4지표 팝업 =================
      지표를 누르면 그 숫자를 만든 목록 그대로 한 창에 보여 준다(건수 100% 일치).
      창은 .overlay 이므로 뒤로가기·바깥 클릭·당겨 닫기·× 가 모두 같은 규칙을 따른다.
@@ -8109,6 +8335,8 @@
     if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
     var meta = HS_META[kind];
     if (!meta) return;
+    /* v39.84 — `진행 현장` 칸은 새 `진행 현황` 시트(도넛·월 선택·현장 카드)로 연다. */
+    if (kind === 'active'){ openHpSheet(); return; }
     var st = (typeof homeStatusData === 'function') ? homeStatusData() : null;
     if (!st) return;
     var ov = document.getElementById('homeStatOverlay');
@@ -8117,19 +8345,21 @@
       ov.id = 'homeStatOverlay';
       ov.className = 'overlay';
       ov.hidden = true;
-      ov.innerHTML = '<div class="sheet hs-sheet" role="dialog" aria-modal="true" aria-labelledby="hsTitle">'
-        + '<div class="grab"></div>'
-        + '<div class="hs-h"><h2 id="hsTitle">확인 필요</h2><span class="hs-cnt" id="hsCnt">0건</span>'
-        +   '<button type="button" class="addr-close" data-act="home-stat-close" aria-label="닫기">'
-        +     '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
-        + '<p class="hs-sub" id="hsSub"></p>'
-        + '<div class="hs-list" id="hsList"></div>'
-        + '<button type="button" class="btn primary hs-foot" data-act="home-stat-go" data-kind="' + esc(kind) + '" id="hsFoot">전체일정 열기</button>'
-        + '</div>';
       ov.addEventListener('click', function(ev){ if (ev.target === ov) closeHomeStat(); });
       document.body.appendChild(ov);
     }
-    var n = kind === 'check' ? st.checks : (kind === 'active' ? st.activeSites : (kind === 'as' ? st.asOpen : st.monthDone));
+    /* v39.84 — `진행 현황` 구성이 남아 있으면 기본(지표 목록) 구성으로 되돌린 뒤 채운다. */
+    ov.removeAttribute('data-mode');
+    ov.innerHTML = '<div class="sheet hs-sheet" role="dialog" aria-modal="true" aria-labelledby="hsTitle">'
+      + '<div class="grab"></div>'
+      + '<div class="hs-h"><h2 id="hsTitle">확인 필요</h2><span class="hs-cnt" id="hsCnt">0건</span>'
+      +   '<button type="button" class="addr-close" data-act="home-stat-close" aria-label="닫기">'
+      +     '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+      + '<p class="hs-sub" id="hsSub"></p>'
+      + '<div class="hs-list" id="hsList"></div>'
+      + '<button type="button" class="btn primary hs-foot" data-act="home-stat-go" data-kind="' + esc(kind) + '" id="hsFoot">전체일정 열기</button>'
+      + '</div>';
+    var n = kind === 'check' ? st.checks : (kind === 'as' ? st.asOpen : st.monthDone);
     var titleEl = document.getElementById('hsTitle');
     if (titleEl) titleEl.textContent = meta.title;
     var cntEl = document.getElementById('hsCnt');
@@ -8175,7 +8405,8 @@
     }
     state.tab = 'agenda';
     state.calSite = 'all';
-    state.calMonth = null;
+    /* v39.84 — 진행 현황에서 고른 달의 달력을 바로 연다. */
+    state.calMonth = (kind === 'active') ? hpMonth() : null;
     render();
     window.scrollTo({ top: 0 });
   }

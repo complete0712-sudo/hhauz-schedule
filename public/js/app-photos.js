@@ -611,6 +611,210 @@
       + '</section>';
   }
 
+  /* ============================================================
+     v39.84 — 공정표 시안 개편
+     크림(#FFFDFA · #FBF6EE) + 에스프레소(#5D4730), 1.5px 라인 아이콘, 이모지 없음.
+     · 상단 요약 : 원형 도넛(공정 진행률) + 전체/완료/진행중/예정 + 전체 가로 진행 바
+     · 필터 줄   : 전체/완료/진행중/예정 칩 + 간트보기/일정표 전환
+     · 일정표     : No · 공정명 · 일정 · 기간 · 진행률 · 상태 · 담당/연락처 · 자료
+                   390px 에서는 좌측 두 칸(No·공정명)을 고정하고 나머지를 옆으로 밀어 본다.
+     기존 카드(간트) 보기와 공정 수정·완료·사진·삭제 동작은 그대로 살아 있다.
+     ============================================================ */
+  var TASK_VIEW_KEY = 'ohau:task-view';
+  function taskViewMode(){
+    var v = state.taskView;
+    if (v !== 'table' && v !== 'gantt'){
+      try { v = localStorage.getItem(TASK_VIEW_KEY) === 'gantt' ? 'gantt' : 'table'; } catch(e){ v = 'table'; }
+      state.taskView = v;
+    }
+    return v;
+  }
+  function setTaskViewMode(v){
+    state.taskView = (v === 'gantt') ? 'gantt' : 'table';
+    try { localStorage.setItem(TASK_VIEW_KEY, state.taskView); } catch(e){}
+    render();
+  }
+
+  /* 공정 상태 세 갈래 — 완료 / 진행중(지연 포함) / 예정(일정 미정 포함).
+     칩 숫자와 실제 걸러지는 목록이 언제나 같도록 한 함수에서만 판정한다. */
+  function taskGroupOf(t){
+    if (!t) return 'plan';
+    if (t.done) return 'done';
+    var today = todayStr();
+    if ((t.start && t.start <= today) || (t.end && t.end < today)) return 'doing';
+    return 'plan';
+  }
+  function schedGroups(tasks){
+    var g = { total: 0, done: 0, doing: 0, plan: 0 };
+    for (var i = 0; i < (tasks || []).length; i++){
+      g.total++;
+      g[taskGroupOf(tasks[i])]++;
+    }
+    return g;
+  }
+
+  /* 줄별 진행률 — 완료 100%, 진행중은 시작~오늘/전체 기간, 예정 0%.
+     끝났는데 체크가 안 된 공정은 95%에서 멈춘다(100%는 완료 표시의 몫). */
+  function taskPct(t){
+    if (!t) return 0;
+    if (t.done) return 100;
+    if (taskGroupOf(t) !== 'doing') return 0;
+    var today = todayStr();
+    if (t.start && t.end){
+      var len = durDays(t.start, t.end);
+      var cut = (t.end < today) ? t.end : today;
+      var el = durDays(t.start, cut);
+      return Math.min(95, Math.max(5, Math.round(el / len * 100)));
+    }
+    return 5;
+  }
+
+  /* 2026-12-02 → 12.02 (월) */
+  function ptDateW(v){
+    var d = toDate(v);
+    if (!d) return '—';
+    return (d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' (' + CAL_WD[d.getDay()] + ')';
+  }
+
+  var PT_IC = {
+    done: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="currentColor"/><path d="M7.4 12.4l3.1 3.1 6.2-6.4" fill="none" stroke="#FFFDFA" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    doing: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="currentColor"/><path d="M9.9 8.2 16.4 12l-6.5 3.8z" fill="#FFFDFA"/></svg>',
+    plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 7.4V12l3.1 1.9"/></svg>',
+    gantt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h9M7 12h10M5 17.5h7"/></svg>',
+    table: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="4.5" width="17.6" height="15" rx="2"/><path d="M3.2 9.5h17.6M9.4 9.5v10"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 16.4v2.6a2 2 0 0 1-2.2 2 19.6 19.6 0 0 1-8.5-3 19.3 19.3 0 0 1-5.9-5.9 19.6 19.6 0 0 1-3-8.6A2 2 0 0 1 3.9 1.3h2.6a2 2 0 0 1 2 1.7c.1 1 .3 1.9.7 2.8a2 2 0 0 1-.5 2.1L7.6 9a15.7 15.7 0 0 0 5.9 5.9l1.1-1.1a2 2 0 0 1 2.1-.5c.9.4 1.8.6 2.8.7a2 2 0 0 1 2 2z"/></svg>',
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="4.6" width="17.6" height="14.8" rx="2.4"/><circle cx="8.6" cy="9.6" r="1.5"/><path d="m20.4 16-4.6-4.6L5.2 19.4"/></svg>',
+    more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.2" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18.8" r="1.6"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="5" width="17.2" height="15.2" rx="2.4"/><path d="M8 3.4v3.2M16 3.4v3.2M3.4 10h17.2"/></svg>',
+    layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 8.6 4.6L12 12.4 3.4 7.8z"/><path d="m3.4 12.4 8.6 4.6 8.6-4.6"/><path d="m3.4 16.9 8.6 4.6 8.6-4.6"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg>'
+  };
+
+  function schedSummaryHTML(site, st, tasks){
+    var g = schedGroups(tasks);
+    var pct = g.total ? Math.round(g.done / g.total * 100) : 0;
+    var C = 2 * Math.PI * 41;
+    var off = C * (1 - pct / 100);
+    return '<section class="pt-sum">'
+      + '<div class="pt-donut" role="img" aria-label="공정 진행률 ' + pct + '%">'
+      +   '<svg viewBox="0 0 100 100" aria-hidden="true">'
+      +     '<circle class="bg" cx="50" cy="50" r="41"></circle>'
+      +     '<circle class="fg" cx="50" cy="50" r="41" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"></circle>'
+      +   '</svg>'
+      +   '<span class="pt-dc"><b>' + pct + '<i>%</i></b><em>공정 진행률</em></span>'
+      + '</div>'
+      + '<div class="pt-sum-r">'
+      +   '<div class="pt-sum-t">전체 <b>' + g.total + '</b>개 공정</div>'
+      +   '<div class="pt-sum-row">'
+      +     '<span class="pt-sr done">' + PT_IC.done + '완료 <b>' + g.done + '</b></span>'
+      +     '<i class="pt-div" aria-hidden="true"></i>'
+      +     '<span class="pt-sr doing">' + PT_IC.doing + '진행중 <b>' + g.doing + '</b></span>'
+      +     '<i class="pt-div" aria-hidden="true"></i>'
+      +     '<span class="pt-sr plan">' + PT_IC.plan + '예정 <b>' + g.plan + '</b></span>'
+      +   '</div>'
+      +   '<div class="pt-sum-bar" role="img" aria-label="공정 진행률 ' + pct + '%"><span style="width:' + pct + '%"></span></div>'
+      + '</div>'
+      + '</section>';
+  }
+
+  function schedToolbarHTML(tasks){
+    var g = schedGroups(tasks);
+    var n = taskCountsOf(tasks);
+    var f = state.filter;
+    var onOf = function(key){
+      if (key === 'all') return f === 'all' || ['done', 'doing', 'plan'].indexOf(f) < 0;
+      if (key === 'done') return f === 'done';
+      if (key === 'doing') return f === 'doing' || f === 'now' || f === 'late';
+      return f === 'plan' || f === 'ready' || f === 'undated';
+    };
+    var chip = function(key, label, num){
+      var on = onOf(key);
+      return '<button type="button" class="pt-chip' + (on ? ' on' : '') + '" data-act="filter" data-filter="' + key
+        + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + label + ' <b>' + num + '</b></button>';
+    };
+    var view = taskViewMode();
+    return '<div class="pt-bar">'
+      + '<div class="pt-chips" role="group" aria-label="공정 상태별 보기">'
+      +   chip('all', '전체', g.total) + chip('done', '완료', g.done) + chip('doing', '진행중', g.doing) + chip('plan', '예정', g.plan)
+      +   (n.late ? chip('late', '지연', n.late) : '')
+      + '</div>'
+      + '<div class="pt-views" role="group" aria-label="보기 방식">'
+      +   (view === 'gantt'
+            ? '<button type="button" class="pt-vbtn icon" data-act="task-cols" data-cols="' + (taskCols() === '1' ? '2' : '1') + '" aria-label="' + (taskCols() === '1' ? '간편보기' : '사진 보기') + '" title="' + (taskCols() === '1' ? '간편보기' : '사진 보기') + '">'
+              + (taskCols() === '1'
+                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="3.2" width="7.2" height="7.2" rx="1.6"/><rect x="13.6" y="3.2" width="7.2" height="7.2" rx="1.6"/><rect x="3.2" y="13.6" width="7.2" height="7.2" rx="1.6"/><rect x="13.6" y="13.6" width="7.2" height="7.2" rx="1.6"/></svg>'
+                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><path d="M3.8 6h.01M3.8 12h.01M3.8 18h.01"/></svg>')
+              + '</button>'
+            : '')
+      +   '<button type="button" class="pt-vbtn' + (view === 'gantt' ? ' on' : '') + '" data-act="task-view" data-view="gantt" aria-pressed="' + (view === 'gantt' ? 'true' : 'false') + '">' + PT_IC.gantt + '<span>간트보기</span></button>'
+      +   '<button type="button" class="pt-vbtn' + (view === 'table' ? ' on' : '') + '" data-act="task-view" data-view="table" aria-pressed="' + (view === 'table' ? 'true' : 'false') + '">' + PT_IC.table + '<span>일정표</span></button>'
+      + '</div>'
+      + '</div>';
+  }
+
+  function ptRowHTML(site, t, order){
+    var g = taskGroupOf(t);
+    var pct = taskPct(t);
+    var today = todayStr();
+    var pcount = Array.isArray(t.photos) ? t.photos.length : 0;
+    var icon = g === 'done' ? PT_IC.done : (g === 'doing' ? PT_IC.doing : PT_IC.plan);
+    var bcls = g, badge = g === 'done' ? '완료' : (g === 'doing' ? '진행 중' : '예정');
+    if (g === 'doing' && t.end && today > t.end){ bcls = 'late'; badge = '지연'; }
+    var wname = [t.workerName, t.workerTitle].filter(Boolean).join(' ');
+    var sname = [t.supplierName, t.supplierTitle].filter(Boolean).join(' ');
+    var who = '';
+    if (t.workerPhone){
+      who += '<a class="pt-who" href="' + esc(telHref(t.workerPhone)) + '" aria-label="' + esc(wname || '담당') + ' 전화 걸기">'
+        + '<b>' + esc(wname || '담당') + '</b><i class="pt-call">' + PT_IC.phone + '</i></a>';
+    } else if (wname){
+      who += '<span class="pt-who flat"><b>' + esc(wname) + '</b></span>';
+    } else {
+      who += '<span class="pt-none">담당 미지정</span>';
+    }
+    if (sname || t.supplierPhone){
+      who += '<span class="pt-sup">자재 '
+        + (t.supplierPhone
+            ? '<a href="' + esc(telHref(t.supplierPhone)) + '">' + esc(sname || '연락처') + '</a>'
+            : esc(sname)) + '</span>';
+    }
+    var dates = (t.start || t.end)
+      ? (ptDateW(t.start) + ' ~ ' + ptDateW(t.end))
+      : '<span class="pt-none">일정 미정</span>';
+    return '<tr class="pt-row ' + bcls + '" data-act="edit" data-id="' + esc(t.id) + '">'
+      + '<td class="pt-c-no">' + pad2(order + 1) + '</td>'
+      + '<td class="pt-c-nm"><span class="pt-nmw">'
+      +   '<button type="button" class="pt-st ' + bcls + '" data-act="toggle" data-id="' + esc(t.id) + '" aria-pressed="' + (t.done ? 'true' : 'false') + '" aria-label="' + esc(t.name) + ' 완료 표시">' + icon + '</button>'
+      +   '<b>' + esc(t.name) + '</b>'
+      + '</span></td>'
+      + '<td class="pt-c-dt">' + dates + '</td>'
+      + '<td class="pt-c-du">' + ((t.start && t.end) ? durDays(t.start, t.end) + '일' : '—') + '</td>'
+      + '<td class="pt-c-pg"><span class="pt-pb"><i style="width:' + pct + '%"></i></span><em>' + pct + '%</em></td>'
+      + '<td class="pt-c-st"><span class="pt-badge ' + bcls + '">' + badge + '</span></td>'
+      + '<td class="pt-c-wh">' + who + '</td>'
+      + '<td class="pt-c-fl"><button type="button" class="pt-file' + (pcount ? '' : ' off') + '" data-act="photos" data-id="' + esc(t.id) + '" aria-label="마감사진 ' + pcount + '장 관리">' + PT_IC.file + '<b>' + pcount + '</b></button></td>'
+      + '<td class="pt-c-mo"><button type="button" class="pt-more" data-act="task-menu" data-id="' + esc(t.id) + '" aria-label="공정 관리 메뉴">' + PT_IC.more + '</button></td>'
+      + '</tr>';
+  }
+
+  function taskTableHTML(site, rows, total){
+    var head = '<thead><tr>'
+      + '<th class="pt-h-no">No</th>'
+      + '<th class="pt-h-nm">공정명</th>'
+      + '<th class="pt-h-dt">일정 (시작 ~ 종료)</th>'
+      + '<th class="pt-h-du">기간</th>'
+      + '<th class="pt-h-pg">진행률</th>'
+      + '<th class="pt-h-st">상태</th>'
+      + '<th class="pt-h-wh">담당 / 연락처</th>'
+      + '<th class="pt-h-fl">자료</th>'
+      + '<th class="pt-h-mo"><span class="pt-sr-only">관리</span></th>'
+      + '</tr></thead>';
+    return '<div class="pt-shell">'
+      + '<div class="pt-wrap">'
+      + '<table class="pt-tbl">' + head + '<tbody>'
+      + rows.map(function(row){ return ptRowHTML(site, row.t, row.i); }).join('')
+      + '</tbody></table></div></div>';
+  }
+
   /* v38.14 — 홈 요약 아래 `오늘` 한 줄: 오늘 하는 공정 이름을 그대로 보여 주고, 누르면 그 공정으로 간다. */
   function homeTodayHTML(cnt){
     if (!cnt || !cnt.total) return '';
@@ -1315,7 +1519,7 @@
        v38.14 — 고객 화면에서 입금일정·하자접수를 고르면 진행률·정보 카드를 접고 얇은 머리만 남긴다. */
     var html = (PARTNER_MODE ? partnerCallHTML(site) : '')
       + ((isClientView && ctab !== 'tasks') ? clientMiniHeadHTML(site, st, ctab) : (leanSchedule ? '' : heroHTML))
-      + ((leanSchedule && sub === 'tasks') ? schedHeadHTML(site, st, tasks) : '')
+      + ((leanSchedule && sub === 'tasks') ? schedSummaryHTML(site, st, tasks) + schedToolbarHTML(tasks) : '')
       + (isAdmin && sub === 'tasks' && !leanSchedule ? siteInfoHTML(site) : '');
 
     if (site.locked){
@@ -1358,6 +1562,9 @@
 
     var rows = tasks.map(function(t, i){ return { t: t, i: i }; }).filter(function(row){
       var tk = row.t;
+      /* v39.84 — 일정표 칩과 같은 기준(완료 / 진행중·지연 / 예정·미정)으로 거른다. */
+      if (state.filter === 'doing') return taskGroupOf(tk) === 'doing';
+      if (state.filter === 'plan') return taskGroupOf(tk) === 'plan';
       if (state.filter === 'done') return tk.done === true;
       if (state.filter === 'late') return !tk.done && !!tk.end && todayStr() > tk.end;
       if (state.filter === 'ready') return !tk.done && !!tk.start && todayStr() < tk.start;
@@ -1387,11 +1594,18 @@
     }
 
     if (showTasks){
+      /* v39.84 — 일정표 보기에서 행을 누르면 그 공정의 수정 폼이 열린다.
+         폼은 넓은 카드 모양 그대로 보여야 손보기 편해서, 수정하는 동안은 카드 보기로 잠시 바꾼다. */
+      var tableMode = leanSchedule && taskViewMode() === 'table' && !(state.canEdit && state.editingTask);
       if (rows.length){
-        if (!leanSchedule && !isClientView) html += colsBarHTML();
-        html += '<div class="tasks ' + taskColsClass() + '">' + rows.map(function(row){
-          return taskHTML(site, row.t, row.i, tasks.length);
-        }).join('') + '</div>';
+        if (tableMode){
+          html += taskTableHTML(site, rows, tasks.length);
+        } else {
+          if (!leanSchedule && !isClientView) html += colsBarHTML();
+          html += '<div class="tasks ' + taskColsClass() + '">' + rows.map(function(row){
+            return taskHTML(site, row.t, row.i, tasks.length);
+          }).join('') + '</div>';
+        }
       } else {
         html += '<div class="empty-filter">'
           + '<b>해당 조건의 공정이 없어요</b>'

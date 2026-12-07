@@ -2423,7 +2423,7 @@
 
   function filterBy(f){
     if (f === 'left') f = 'now';
-    if (['all', 'now', 'ready', 'done', 'late', 'undated'].indexOf(f) < 0) f = 'all';
+    if (['all', 'now', 'ready', 'done', 'late', 'undated', 'doing', 'plan'].indexOf(f) < 0) f = 'all';
     state.filter = f;
     state.editingTask = null;
     state.confirmDeleteTask = null;
