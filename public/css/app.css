@@ -7425,3 +7425,18 @@ body.client-mode .topbar .brandline .mark,body.client-mode .topbar .brandline .t
   .fx-spec-fa button{height:40px;font-size:13.5px}
   .fx-cat-none{font-size:12.5px;padding:14px 10px}
 }
+
+/* ===== v40.02 — 마감재(4단계 이어서): 휴대폰에서 10px 아래로 작던 글자 키우기
+   공간 카드의 `0 / 9개`·`0%`(9.5px), 자재 고르기 카드의 브랜드(10px)·규격(9.5px)·태그(9px)·분류 이름(10px)·`적용 조건`(9.5px).
+   배치·기능은 그대로, 글자 크기와 태그 높이만. ===== */
+@media (max-width:600px){
+  .fx-spc-c{font-size:11.5px}
+  .fx-spc-bot em{font-size:11.5px}
+  .mp-cat{width:74px;height:70px;gap:4px}
+  .mp-cat em{font-size:10.5px;letter-spacing:-.05em;line-height:1.18;max-width:70px;white-space:normal;word-break:keep-all;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .mp-cond-t{font-size:11px;letter-spacing:.06em}
+  .mp-brand{font-size:11.5px}
+  .mp-model{font-size:11px}
+  .mp-chips span{height:21px;padding:0 6px;font-size:10.5px}
+}

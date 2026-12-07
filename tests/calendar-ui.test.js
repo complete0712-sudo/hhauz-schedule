@@ -76,3 +76,13 @@ test('v40.01 마감재: 안 고른 항목은 한 줄 안내, 휴대폰은 카테
   assert.ok(blk.includes('.fx-sp2.is-empty .fx-sp2-tb{display:none}'), '빈 스펙 줄 숨김');
   assert.ok(/max-width:600px\)\{[\s\S]*\.fx-sdleft\{display:contents\}[\s\S]*\.fx-cats\{order:1/.test(blk), '휴대폰 칩 줄');
 });
+
+test('v40.02 마감재 휴대폰 글자: 공간 카드·자재 카드가 10px 아래로 내려가지 않는다', () => {
+  const css = readFileSync(join(ROOT, 'public/css/app.css'), 'utf8');
+  const blk = css.slice(css.indexOf('v40.02 — 마감재(4단계 이어서)'));
+  for (const sel of ['.fx-spc-c', '.mp-brand', '.mp-model', '.mp-chips span']) {
+    const m = blk.match(new RegExp(sel.replace(/[.]/g, '\\.') + '\\{[^}]*font-size:([\\d.]+)px'));
+    assert.ok(m && +m[1] >= 10.5, sel + ' 글자 크기');
+  }
+  assert.ok(/\.mp-cat em\{[^}]*-webkit-line-clamp:2/.test(blk), '분류 칩 이름 두 줄');
+});
