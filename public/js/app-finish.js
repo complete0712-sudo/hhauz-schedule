@@ -822,11 +822,12 @@
         ? fxSpaceDetailHTML(p, rows, shown)
         : (fxSpaceGridHTML(p) + fxRecentHTML(p, rows));
     }
+    /* 공간 하나를 열었을 때는 배너·진행률을 접어 자재 목록이 바로 보이게 한다. */
+    var top = (v === 'space' && state.finDetail) ? '' : (fxHeroHTML(site, p) + fxProgressHTML(c));
     return '<div class="fx-live">'
       + fxHeaderHTML(site)
       + '<div class="fx-scroll">'
-      +   fxHeroHTML(site, p)
-      +   fxProgressHTML(c)
+      +   top
       +   fxTabsHTML()
       +   '<div class="fx-view">' + body + '</div>'
       + '</div>'
