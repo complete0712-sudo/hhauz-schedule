@@ -1253,6 +1253,119 @@
         window.scrollTo({ top: 0 });
         break;
       }
+      /* ---- v39.85 — 사내일정: 팀 캘린더 · 연차신청서 · 병가 · 경조사 ---- */
+      case 'team-open': teamOpen(); break;
+      case 'team-req-open': teamOpenRequestPage(el.getAttribute('data-req') || 'leave'); break;
+      case 'team-nav': teamNavMonth(Number(el.getAttribute('data-dir')) || 0); break;
+      case 'team-today': teamToday(); break;
+      case 'team-view':
+        state.teamView = el.getAttribute('data-view') === 'list' ? 'list' : 'month';
+        renderView();
+        break;
+      case 'team-filter-member':
+        state.teamMemberFilter = el.getAttribute('data-name') || 'all';
+        renderView();
+        break;
+      case 'team-filter-label':
+        state.teamLabelFilter = el.getAttribute('data-label') || 'all';
+        renderView();
+        break;
+      case 'team-day': {
+        var tmDate = el.getAttribute('data-date') || todayStr();
+        state.teamSel = tmDate;
+        renderView();
+        teamOpenDay(tmDate);
+        break;
+      }
+      case 'team-event': teamOpenEvent(el.getAttribute('data-id') || '', null); break;
+      case 'team-site': openAgendaTarget(el.getAttribute('data-site') || '', el.getAttribute('data-task') || ''); break;
+      case 'team-toggle-sites':
+        state.teamShowSites = !state.teamShowSites;
+        renderView();
+        break;
+      case 'team-event-new': teamOpenEvent('', el.getAttribute('data-date') || ''); break;
+      case 'team-members-open': teamOpenMembers(); break;
+      case 'team-member-add': teamAddMemberRow(); break;
+      case 'team-member-del': teamDeleteMember(el.getAttribute('data-id') || ''); break;
+      case 'team-sheet-close': closeTeamSheet(); break;
+      case 'team-sheet-label':
+        teamSheetSync();
+        if (state.teamSheet) state.teamSheet.draft.label = el.getAttribute('data-label') || '기타';
+        paintTeamSheet();
+        break;
+      case 'team-sheet-addlabel': teamAddLabel(); break;
+      case 'team-sheet-allday':
+        teamSheetSync();
+        if (state.teamSheet) state.teamSheet.draft.allDay = state.teamSheet.draft.allDay === false;
+        paintTeamSheet();
+        break;
+      case 'team-sheet-member': {
+        teamSheetSync();
+        var tmSheet = state.teamSheet;
+        if (tmSheet){
+          var tmName = el.getAttribute('data-name') || '';
+          var tmArr = tmSheet.draft.members || [];
+          var tmAt = tmArr.indexOf(tmName);
+          if (tmAt >= 0) tmArr.splice(tmAt, 1);
+          else if (tmName) tmArr.push(tmName);
+          tmSheet.draft.members = tmArr;
+        }
+        paintTeamSheet();
+        break;
+      }
+      case 'team-sheet-addmember': teamAddMemberToEvent(); break;
+      case 'team-sheet-addtodo': teamAddTodo(); break;
+      case 'team-sheet-todo': teamToggleTodo(el.getAttribute('data-id') || ''); break;
+      case 'team-sheet-todo-del': teamDeleteTodo(el.getAttribute('data-id') || ''); break;
+      case 'team-sheet-save': teamSaveEvent(); break;
+      case 'team-sheet-del': teamDeleteEvent(); break;
+      case 'team-sheet-open-request': {
+        var tmRk = el.getAttribute('data-kind') || 'leave';
+        var tmRid = el.getAttribute('data-id') || '';
+        closeTeamSheet();
+        teamOpenRequestPage(tmRk);
+        if (tmRid) setTimeout(function(){ teamOpenRequestSheet(tmRk, tmRid); }, 80);
+        break;
+      }
+      case 'team-req-new': teamOpenRequestSheet(el.getAttribute('data-req') || 'leave', ''); break;
+      case 'team-req-edit': teamOpenRequestSheet(state.teamReqKind || 'leave', el.getAttribute('data-id') || ''); break;
+      case 'team-req-del': {
+        var tmDid = el.getAttribute('data-id') || '';
+        if (state.teamReqDelAsk === tmDid){
+          state.teamReqDelAsk = '';
+          teamDeleteRequest(tmDid);
+        } else {
+          state.teamReqDelAsk = tmDid;
+          renderView();
+        }
+        break;
+      }
+      case 'team-req-status':
+        teamSetRequestStatus(el.getAttribute('data-id') || '', el.getAttribute('data-status') || 'waiting');
+        break;
+      case 'team-req-filter':
+        state.teamReqStatusFilter = el.getAttribute('data-status') || 'all';
+        renderView();
+        break;
+      case 'team-req-member':
+        teamSheetSync();
+        if (state.teamSheet) state.teamSheet.draft.memberName = el.getAttribute('data-name') || '';
+        paintTeamSheet();
+        break;
+      case 'team-req-subtype':
+        teamSheetSync();
+        if (state.teamSheet) state.teamSheet.draft.subtype = el.getAttribute('data-sub') || '';
+        paintTeamSheet();
+        break;
+      case 'team-req-subject':
+        teamSheetSync();
+        if (state.teamSheet) state.teamSheet.draft.subject = el.getAttribute('data-sub') || '본인';
+        paintTeamSheet();
+        break;
+      case 'team-req-addmember': teamAddMemberToRequest(); break;
+      case 'team-req-save': teamSaveRequest(); break;
+      case 'team-req-sheet-del': teamDeleteRequestSheet(); break;
+
       /* ---- v38.7 — 자재 라이브러리 · 마감재 · 제안서 ---- */
       /* v38.17 — 카드 → 제품 상세 · 즐겨찾기 · 비교 · 품질/검수 */
       case 'mat-detail': {
@@ -2547,7 +2660,7 @@
         var wantTab = el.getAttribute('data-tab');
         var nextTab = (wantTab === 'finance' || wantTab === 'agenda' || wantTab === 'home' || wantTab === 'company'
           || wantTab === 'contacts' || wantTab === 'unpaid' || wantTab === 'materials' || wantTab === 'finish'
-          || wantTab === 'proposal') ? wantTab : 'schedule';
+          || wantTab === 'proposal' || wantTab === 'team') ? wantTab : 'schedule';
         if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) nextTab = 'schedule';
         var backToTasks = nextTab === 'schedule' && normSubTab(state.subTab) !== 'tasks';
         var wantFocus = el.getAttribute('data-focus') || '';
@@ -2555,6 +2668,7 @@
         if (state.tab !== nextTab || backToTasks || (nextTab === 'unpaid' && wantFocus)){
           state.tab = nextTab;
           if (nextTab === 'schedule') state.subTab = 'tasks';
+          if (nextTab === 'team') state.teamReqKind = '';
           state.finEdit = null;
           state.confirmDelExpense = null;
           render();

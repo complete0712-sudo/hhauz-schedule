@@ -6952,3 +6952,195 @@ body.order-dragging .fx-grid9>.fx-spc,body.order-dragging .hm2-tiles>.hm2-tile{
   .hp-fact b{font-size:15.5px}
   .hp-fact .hp-fl{font-size:9.5px}
 }
+/* ================= v39.85 — 팀 캘린더 · 사내 신청서 =================
+   크림 아이보리 바탕 + 에스프레소(#5D4730) 포인트, 1.6px 라인 아이콘.
+   달력 막대는 라벨 색(--sc)으로만 물들여 한눈에 구분되고, 신청서와 연결된 일정은 점선 대기 / 실선 승인으로 보인다. */
+.tm{display:grid;gap:11px;min-width:0;--esp:#5D4730;--esp-soft:#F3ECE0;--esp-ink:#4A3826}
+@media (prefers-color-scheme: dark){ .tm,.tm-sheet{--esp:#C9A57B;--esp-soft:#2B251C;--esp-ink:#E2C69F} }
+.tm-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tm-head h2{display:flex;align-items:center;gap:7px;font-size:19px;font-weight:850;letter-spacing:-.03em;color:var(--ink);margin:0}
+.tm-hic{display:inline-flex;width:21px;height:21px;color:var(--esp)}
+.tm-hic svg{width:21px;height:21px}
+.tm-head p{font-size:11.5px;color:var(--sub);margin-top:2px;font-weight:600;line-height:1.5}
+.tm-seg{display:inline-flex;background:var(--bg-2);border-radius:999px;padding:2px;flex:0 0 auto}
+.tm-seg button{border:0;background:transparent;height:26px;padding:0 12px;border-radius:999px;font-size:11.5px;font-weight:800;color:var(--sub);white-space:nowrap}
+.tm-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.10)}
+.tm-filters{display:grid;gap:5px;min-width:0}
+.tm-frow{display:flex;align-items:center;gap:5px;overflow-x:auto;padding:1px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tm-frow::-webkit-scrollbar{display:none}
+.tm-fchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:29px;padding:0 10px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card);font-size:11.5px;font-weight:750;color:var(--sub);white-space:nowrap}
+.tm-fchip.on{background:var(--esp);border-color:var(--esp);color:#FFF8EC}
+.tm-fchip.on .tm-fdot{background:#FFF8EC}
+.tm-fdot{width:7px;height:7px;border-radius:50%;background:var(--sc,var(--bronze));display:inline-block;flex:0 0 auto}
+.tm-av{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;flex:0 0 auto;
+  background:color-mix(in srgb, var(--mc, #8B8578) 14%, var(--card));color:var(--mc, #8B8578);
+  font-size:10px;font-weight:850;line-height:1;letter-spacing:0}
+.tm-fchip .tm-av{width:17px;height:17px;font-size:9px}
+.tm-add{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 11px;margin-left:auto;border-radius:999px;
+  border:1px solid var(--esp);background:var(--esp);color:#FFF8EC;font-size:11.5px;font-weight:850;white-space:nowrap;flex:0 0 auto}
+.tm-add-ic{display:inline-flex;width:12px;height:12px}
+.tm-add-ic svg{width:12px;height:12px}
+.tm-cal{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:11px 11px 12px;min-width:0}
+.tm-cal .cal-head{margin-bottom:8px}
+.tm-cal .cal-week{min-height:88px}
+.tm-cal .cal-week-days .cal-d{min-height:88px;padding:4px 2px 4px}
+.tm-cal .cal-week-bars{padding:24px 2px 5px}
+.tm-cal .cal-span{min-height:18px;border-radius:5px}
+.tm-cal .cal-span b{font-size:9.5px;line-height:1.2}
+.tm-span.req{box-shadow:inset 3px 0 0 var(--sc)}
+.tm-span.pending{background:color-mix(in srgb, var(--sc) 9%, transparent);box-shadow:inset 0 0 0 1px var(--sc)}
+.tm-span.pending b{color:var(--sub)}
+.tm-more{grid-column:1/-1;border:0;background:transparent;text-align:left;padding:1px 4px;color:var(--sub);font-size:9.5px;font-weight:800}
+.tm-more b{font-weight:800}
+.tm-lhead{display:flex;align-items:baseline;gap:6px;padding:10px 4px 3px;border-top:1px solid var(--line)}
+.tm-lhead:first-child{border-top:0;padding-top:2px}
+.tm-lhead b{font-size:12px;font-weight:850;color:var(--ink)}
+.tm-lhead span{font-size:10.5px;font-weight:750;color:var(--faint)}
+.tm-lhead.sun b{color:var(--sun)}
+.tm-lhead.sat b{color:var(--sat)}
+.tm-list{display:grid;gap:1px;min-width:0}
+.tm-row{display:grid;grid-template-columns:9px minmax(0,1fr);align-items:start;gap:8px;width:100%;
+  padding:8px 5px;border:0;border-radius:9px;background:transparent;text-align:left;min-width:0}
+.tm-row:hover,.tm-row:active{background:var(--bg)}
+.tm-dot{width:8px;height:8px;border-radius:50%;background:var(--sc,var(--bronze));margin-top:5px}
+.tm-row-main{display:grid;gap:1px;min-width:0}
+.tm-row-1{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;min-width:0}
+.tm-row-1 b{font-size:13px;font-weight:750;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.tm-row-2{font-size:11px;color:var(--faint);line-height:1.45;overflow:hidden;text-overflow:ellipsis}
+.tm-lb{font-style:normal;font-size:9.5px;font-weight:800;color:var(--sc,var(--bronze-ink));
+  background:color-mix(in srgb, var(--sc, var(--bronze)) 12%, transparent);padding:1px 6px;border-radius:99px;white-space:nowrap}
+.tm-badge{font-style:normal;font-size:9.5px;font-weight:850;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.tm-badge.waiting{color:#8A6A2E;background:#F7EEDA}
+.tm-badge.approved{color:#3F6B4F;background:#E9F0E7}
+.tm-badge.rejected{color:#A2452F;background:#F9EBE6}
+@media (prefers-color-scheme: dark){
+  .tm-badge.waiting{color:#E7C99B;background:#332B1C}
+  .tm-badge.approved{color:#A9C6A4;background:#242B20}
+  .tm-badge.rejected{color:#E0907A;background:#33221D}
+}
+.tm-empty{text-align:center;font-size:12px;color:var(--faint);padding:22px 10px;line-height:1.65}
+.tm-empty.sm{padding:12px 6px}
+.tm-hint{font-size:11.5px;color:var(--faint)}
+.tm-foot{display:flex;justify-content:space-between;gap:10px;padding:0 2px}
+.tm-link{border:0;background:transparent;color:var(--bronze-ink);font-size:11.5px;font-weight:800;padding:4px 0;
+  text-decoration:underline;text-underline-offset:3px}
+.tm-reqfilter{flex-wrap:wrap}
+
+/* 신청 내역 카드 */
+.tm-reqlist{display:grid;gap:8px;min-width:0}
+.tm-req{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;display:grid;gap:4px;min-width:0}
+.tm-req-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tm-req-who{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--ink);margin-right:auto}
+.tm-req-main{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.tm-req-main b{font-size:13.5px;font-weight:800;color:var(--ink)}
+.tm-req-main span{font-size:11.5px;font-weight:650;color:var(--sub)}
+.tm-req-note{font-size:11.5px;color:var(--faint);line-height:1.45;overflow-wrap:anywhere}
+.tm-req-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;padding-top:8px;border-top:1px solid var(--line);flex-wrap:wrap}
+.tm-statusseg button{height:26px;padding:0 9px;font-size:11px;font-weight:800}
+.tm-statusseg button.on{background:var(--esp);color:#FFF8EC;box-shadow:none}
+.tm-statusseg button.on.waiting{background:#8A6A2E}
+.tm-statusseg button.on.approved{background:#3F6B4F}
+.tm-statusseg button.on.rejected{background:#A2452F}
+.tm-req-tools{display:flex;gap:4px;margin-left:auto}
+.tm-req-tools button{height:26px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);
+  font-size:10.5px;font-weight:800;color:var(--sub)}
+.tm-req-tools button.ask{color:#A2452F;border-color:#E0B4A5}
+
+/* 일정 · 신청서 시트 */
+.tm-sheet{--esp:#5D4730;--esp-soft:#F3ECE0;--esp-ink:#4A3826}
+.tm-sh-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.tm-sh-head h2{font-size:17px;font-weight:850;letter-spacing:-.03em;margin:0}
+.tm-sh-head p{font-size:11px;color:var(--sub);margin-top:2px;font-weight:600;line-height:1.45}
+.tm-sh-x{width:30px;height:30px;border-radius:99px;border:1px solid var(--line);background:var(--bg);
+  display:grid;place-items:center;color:var(--sub);flex:0 0 auto;padding:0}
+.tm-sh-x svg{width:14px;height:14px}
+.tm-fld{display:grid;gap:4px;margin-top:10px}
+.tm-fld > span{font-size:11px;font-weight:800;color:var(--sub)}
+.tm-fld input,.tm-fld textarea{width:100%;border:1px solid var(--line-strong);border-radius:10px;background:var(--card);
+  color:var(--ink);font-size:14px;font-weight:600;padding:9px 10px;font-family:inherit;outline:none}
+.tm-fld textarea{resize:vertical;line-height:1.5}
+.tm-fblock{margin-top:11px;display:grid;gap:6px}
+.tm-flabel{font-size:11px;font-weight:800;color:var(--sub)}
+.tm-flabel.sm{font-size:10.5px;margin-top:2px}
+.tm-lchips,.tm-mchips,.tm-schiprow{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.tm-lchip{height:28px;padding:0 10px;border-radius:99px;border:1px solid var(--line-strong);background:var(--card);
+  color:var(--sub);font-size:11px;font-weight:750;display:inline-flex;align-items:center;gap:5px}
+.tm-lchip::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--sc,var(--bronze));flex:0 0 auto}
+.tm-lchip.on{background:color-mix(in srgb, var(--sc,var(--bronze)) 13%, var(--card));border-color:var(--sc,var(--bronze));color:var(--ink);font-weight:850}
+.tm-mchip{height:30px;padding:0 9px 0 5px;border-radius:99px;border:1px solid var(--line-strong);background:var(--card);
+  color:var(--sub);font-size:11.5px;font-weight:750;display:inline-flex;align-items:center;gap:5px}
+.tm-mchip.on{border-color:var(--esp);background:var(--esp-soft);color:var(--ink);font-weight:850}
+.tm-schip{height:28px;padding:0 11px;border-radius:99px;border:1px solid var(--line-strong);background:var(--card);
+  color:var(--sub);font-size:11.5px;font-weight:750}
+.tm-schip.on{background:var(--esp);color:#FFF8EC;border-color:var(--esp)}
+.tm-swrow{display:flex;align-items:center;gap:8px;margin-top:12px}
+.tm-switch{width:40px;height:23px;border-radius:99px;border:1px solid var(--line-strong);background:var(--bg-2);position:relative;padding:0}
+.tm-switch i{position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.18);transition:left .16s ease}
+.tm-switch.on{background:var(--esp);border-color:var(--esp)}
+.tm-switch.on i{left:19px}
+.tm-swrow b{font-size:12.5px;font-weight:800;color:var(--ink)}
+.tm-daterow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}
+.tm-daterow.two{grid-template-columns:minmax(0,1fr) 96px}
+.tm-date,.tm-time{display:grid;gap:4px;min-width:0}
+.tm-date > span,.tm-time > span{font-size:10.5px;font-weight:800;color:var(--sub)}
+.tm-date input,.tm-time input{height:38px;border:1px solid var(--line-strong);border-radius:10px;background:var(--card);
+  color:var(--ink);font-size:13px;font-weight:650;padding:0 9px;font-family:inherit;width:100%;outline:none}
+.tm-addrow{display:flex;gap:6px;margin-top:2px;align-items:center;flex-wrap:wrap}
+.tm-addrow input[type="text"],.tm-addrow input:not([type]){flex:1 1 110px;min-width:0;height:36px;border:1px solid var(--line-strong);
+  border-radius:10px;background:var(--card);padding:0 10px;font-size:13px;font-family:inherit;color:var(--ink);outline:none}
+.tm-lnew{display:flex;gap:6px;align-items:center}
+.tm-lnew input[type="color"]{width:38px;height:36px;padding:2px;border:1px solid var(--line-strong);border-radius:10px;background:var(--card);flex:0 0 auto}
+.tm-lnew input[type="text"],.tm-lnew input:not([type]){flex:1 1 auto;min-width:0;height:36px;border:1px solid var(--line-strong);
+  border-radius:10px;background:var(--card);padding:0 10px;font-size:13px;font-family:inherit;color:var(--ink);outline:none}
+.tm-mini{flex:0 0 auto;height:36px;padding:0 11px;border-radius:10px;border:1px solid var(--line-strong);
+  background:var(--card);color:var(--ink);font-size:11.5px;font-weight:800;white-space:nowrap}
+.tm-mini.primary{background:var(--esp);color:#FFF8EC;border-color:var(--esp)}
+.tm-todo{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.tm-tcheck{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line-strong);background:var(--card);
+  display:grid;place-items:center;padding:0;color:#FFF8EC;flex:0 0 auto}
+.tm-tcheck svg{width:13px;height:13px}
+.tm-todo.done .tm-tcheck{background:var(--esp);border-color:var(--esp)}
+.tm-ttx{flex:1 1 auto;font-size:13px;font-weight:600;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.tm-todo.done .tm-ttx{color:var(--faint);text-decoration:line-through}
+.tm-tdel{width:24px;height:24px;border:0;background:transparent;color:var(--faint);padding:0;display:grid;place-items:center;flex:0 0 auto}
+.tm-tdel svg{width:12px;height:12px}
+.tm-sh-actions{display:flex;gap:8px;margin-top:16px}
+.tm-sh-actions .btn{flex:1}
+.tm-sh-actions .btn.tm-del{flex:0 0 108px;background:var(--card);color:#A2452F;border:1px solid #E0B4A5}
+.tm-sh-actions .btn.tm-del.ask{background:#A2452F;color:#FFF8EC;border-color:#A2452F}
+.tm-linked{margin-top:10px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2);display:grid;gap:5px;justify-items:start}
+.tm-linked b{font-size:12.5px;font-weight:850;color:var(--ink)}
+.tm-linked p{font-size:11.5px;color:var(--sub);line-height:1.5;margin:0}
+.tm-daysheet .tm-row{padding:7px 3px}
+.tm-mlist{display:grid;gap:2px}
+.tm-mrow{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--line)}
+.tm-mrow-main{flex:1 1 auto;min-width:0;display:grid}
+.tm-mrow-main b{font-size:13px;font-weight:750;color:var(--ink)}
+.tm-mrow-main span{font-size:11px;color:var(--faint)}
+.tm-mrow-x{border:0;background:transparent;color:#A2452F;font-size:11px;font-weight:800;padding:4px 2px}
+@media (min-width:900px){
+  .tm-cal .cal-week{min-height:104px}
+  .tm-cal .cal-week-days .cal-d{min-height:104px}
+  .tm-cal .cal-span b{font-size:10.5px}
+}
+/* v39.85 — 막대 글자는 한 줄로(긴 제목은 …), 주 높이는 날짜 칸이 정한다(월 전체가 한눈에). */
+.tm-cal .cal-span b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:1;display:block}
+.tm-cal .cal-week{min-height:74px}
+.tm-cal .cal-week-days .cal-d{min-height:74px}
+.tm-cal .cal-week-bars{padding-top:22px}
+@media (min-width:900px){
+  .tm-cal .cal-week{min-height:92px}
+  .tm-cal .cal-week-days .cal-d{min-height:92px}
+}
+/* v39.85 — `현장 일정` 토글: 팀 일정과 구분되는 회색 막대(누르면 그 현장 공정표로) */
+.tm-span.site{background:color-mix(in srgb, #A99E8E 13%, var(--card));box-shadow:inset 3px 0 0 #A99E8E}
+.tm-span.site b{color:var(--sub);font-weight:700}
+.tm-row.site .tm-row-1 b{color:var(--sub);font-weight:700}
+.tm-row.site .tm-lb{color:#6E675E;background:color-mix(in srgb, #A99E8E 13%, transparent)}
+.tm-fchip.site{color:var(--sub)}
+/* 하루짜리 일정은 띠가 아니라 알약(pill)으로 */
+.tm-cal .tm-span.one{border-radius:99px;box-shadow:none;background:color-mix(in srgb,var(--sc) 22%,var(--card))}
+.tm-cal .tm-span.one.pending{box-shadow:inset 0 0 0 1px var(--sc)}
+.tm-cal .tm-span.one .cal-span-c{padding-left:7px}

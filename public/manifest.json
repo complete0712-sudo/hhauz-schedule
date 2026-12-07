@@ -1,6 +1,6 @@
 {
-  "name": "현장공정표 · 오하우",
-  "short_name": "현장공정표",
+  "name": "오:하우!",
+  "short_name": "오:하우!",
   "description": "오하우 실시간 현장별 공사 공정표 및 마감사진 관리",
   "start_url": "/",
   "scope": "/",
@@ -21,5 +21,6 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "lang": "ko"
 }

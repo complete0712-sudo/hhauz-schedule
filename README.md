@@ -25,9 +25,10 @@
 | `public/js/app-photos.js` | 사진 · 작업지시서 · 라이트박스 · 그림판 |
 | `public/js/app-settle.js` | 입금 · 계약서 |
 | `public/js/app-actions.js` | 변경(mutations) · 정렬 · 현장 창 · 로그인 · 내보내기 |
+| `public/js/app-team.js` | 팀 캘린더 · 사내 신청서(연차 · 병가 · 경조사) — v39.85 |
 | `public/js/app-events.js` | 이벤트 · 전체일정 · 정산 화면 · 자재 화면 · 관리자 · 시작(init) |
 
-- 실행 순서는 위 표의 core → render → photos → settle → actions → events 이고, `index.html` 의 `<script defer>` 줄 순서가 곧 실행 순서입니다. **순서를 바꾸지 마세요.**
+- 실행 순서는 위 표의 core → render → photos → settle → actions → team → events 이고, `index.html` 의 `<script defer>` 줄 순서가 곧 실행 순서입니다. **순서를 바꾸지 마세요.**
 - 스크립트는 더 이상 IIFE로 감싸지 않습니다. 각 파일이 `'use strict'`로 시작하고, top-level `var`·`function`은 원래처럼 서로 보입니다.
   (분리 전 검사: top-level 문장의 forward 참조 0건 · window 전역 이름 중복 0건)
 - 관리자/시공자 화면 구분은 **경로**로 합니다(`/admin` → 로그인 창, `/partner` → 시공자 화면). 그래서 세 HTML이 같은 js를 씁니다.

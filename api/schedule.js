@@ -4,6 +4,10 @@
 //                       create-site | update-site | delete-site | reorder-sites | client-link | save-tasks | toggle-task |
 //                       save-payments | save-contracts | save-workorders | replace-file |
 //                       delete-photo-tag | add-expense | update-expense | delete-expense | set-contract-total
+// v39.85 팀 캘린더 · 사내 신청서:
+//   save-team-event | delete-team-event | save-team-member | delete-team-member |
+//   save-team-label | delete-team-label | save-team-request | set-team-request-status | delete-team-request
+//   신청서(연차·병가·경조사)를 저장하면 같은 기간의 달력 일정이 서버에서 함께 생성·수정·삭제된다.
 // 손익정산(finance: 계약 총액·지출 내역)은 관리자 응답에만 실린다 — 고객·시공자 응답에서는 통째로 빠진다.
 // replace-file 은 낙서(주석)를 합성해 새로 올린 파일 id로 기존 항목을 갈아끼우고, 그 이미지의 태그를 옮긴다.
 // add-photo-tag 는 관리자 토큰이 없어도 해당 현장의 동·호수 열람 토큰이 있으면 허용한다(고객 태그).
@@ -58,6 +62,19 @@ const LIMITS = {
   accountHolder: 40,
   asRepairVendor: 40,
   asRepairMemo: 200,
+  /* v39.85 — 팀 캘린더 · 사내 신청서 */
+  teamEvents: 800,
+  teamMembers: 60,
+  teamLabels: 40,
+  teamRequests: 600,
+  teamTitle: 60,
+  teamPlace: 80,
+  teamMemo: 1000,
+  teamTodos: 30,
+  teamTodoText: 120,
+  teamMemberName: 20,
+  teamReason: 300,
+  teamHandover: 300,
   tagsPerFile: 30,
   tagText: 40,
   tagBy: 20,
@@ -398,6 +415,195 @@ function cleanBudgetByTask(raw) {
     n++;
   }
   return out;
+}
+
+/* ================= v39.85 — 팀 캘린더 · 사내 신청서 =================
+   회사 사람들의 일정(연차·병가·경조사·회의·실측·외근 …)을 한 달력에 모은다.
+   저장은 공정표와 같은 state 문서 안의 teamEvents · teamMembers · teamLabels · teamRequests —
+   현장·공정·정산 데이터는 건드리지 않는다.
+   연차신청서·병가·경조사는 신청서를 저장할 때 서버가 같은 기간의 달력 일정을 함께 만들고,
+   수정·반려·삭제할 때도 그 일정을 같이 고친다(두 화면이 어긋나지 않게). */
+const TEAM_LABEL_COLOR = {
+  '연차/휴무': '#4A6C8C',
+  '병가': '#A2604F',
+  '경조사': '#7C6A9A',
+  '회의': '#5D4730',
+  '실측/미팅': '#7A6A3A',
+  '외근/본사': '#4F6E5A',
+  '인증/행사': '#9A7B4F',
+  '현장/AS': '#8E6B58',
+  '기타': '#8B8578'
+};
+const TEAM_REQ_KIND = ['leave', 'sick', 'family'];
+const TEAM_REQ_STATUS = ['waiting', 'approved', 'rejected'];
+const TEAM_LEAVE_TYPE = ['연차', '반차-오전', '반차-오후', '공가'];
+const TEAM_FAMILY_TYPE = ['결혼', '조의', '출산', '돌잔치', '기타'];
+const TEAM_REQ_LABEL = { leave: '연차/휴무', sick: '병가', family: '경조사' };
+
+function cleanTeamColor(value) {
+  return (typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value)) ? value.toUpperCase() : '';
+}
+function teamLabelColor(label) {
+  return TEAM_LABEL_COLOR[label] || TEAM_LABEL_COLOR['기타'];
+}
+/* 날짜(YYYY-MM-DD) 또는 날짜+시각(YYYY-MM-DDTHH:mm) — 실제로 있는 날짜만 통과시킨다. */
+function cleanTeamWhen(value) {
+  const s = typeof value === 'string' ? value : '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return cleanDay(s);
+  const m = s.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/);
+  if (!m) return '';
+  const day = cleanDay(m[1]);
+  if (!day) return '';
+  const hh = Math.min(23, Math.max(0, Number(m[2]) || 0));
+  const mm = Math.min(59, Math.max(0, Number(m[3]) || 0));
+  return day + 'T' + pad2(hh) + ':' + pad2(mm);
+}
+function cleanTeamTodos(raw) {
+  const out = [];
+  for (const t of Array.isArray(raw) ? raw : []) {
+    if (out.length >= LIMITS.teamTodos) break;
+    const text = cleanText(t && t.text, LIMITS.teamTodoText);
+    if (!text) continue;
+    out.push({ id: cleanId(t && t.id) || newId('todo'), text, done: !!(t && t.done === true) });
+  }
+  return out;
+}
+function cleanTeamMemberNames(raw) {
+  const out = [];
+  for (const v of Array.isArray(raw) ? raw : []) {
+    const name = cleanText(typeof v === 'string' ? v : (v && v.name), LIMITS.teamMemberName);
+    if (!name || out.indexOf(name) >= 0) continue;
+    out.push(name);
+    if (out.length >= 20) break;
+  }
+  return out;
+}
+function cleanTeamEvent(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const title = cleanText(raw.title, LIMITS.teamTitle);
+  if (!title) return null;
+  const label = cleanText(raw.label, 20) || '기타';
+  const allDay = raw.allDay !== false;
+  let start = cleanTeamWhen(raw.start);
+  if (!start) return null;
+  let end = cleanTeamWhen(raw.end) || start;
+  if (end < start) end = start;
+  if (allDay) { start = start.slice(0, 10); end = end.slice(0, 10); }
+  return {
+    id: cleanId(raw.id) || newId('tev'),
+    title,
+    label,
+    color: cleanTeamColor(raw.color) || teamLabelColor(label),
+    allDay,
+    start,
+    end,
+    members: cleanTeamMemberNames(raw.members),
+    place: cleanText(raw.place, LIMITS.teamPlace),
+    memo: cleanText(raw.memo, LIMITS.teamMemo),
+    todos: cleanTeamTodos(raw.todos),
+    requestId: cleanId(raw.requestId),
+    reqStatus: TEAM_REQ_STATUS.indexOf(raw.reqStatus) >= 0 ? raw.reqStatus : '',
+    createdAt: isoText(raw.createdAt),
+    updatedAt: isoText(raw.updatedAt)
+  };
+}
+function cleanTeamMember(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const name = cleanText(raw.name, LIMITS.teamMemberName);
+  if (!name) return null;
+  return {
+    id: cleanId(raw.id) || newId('tmem'),
+    name,
+    role: cleanText(raw.role, 20),
+    phone: cleanText(raw.phone, LIMITS.managerPhone),
+    color: cleanTeamColor(raw.color)
+  };
+}
+function cleanTeamLabel(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const name = cleanText(raw.name, 20);
+  if (!name) return null;
+  return { id: cleanId(raw.id) || newId('tlb'), name, color: cleanTeamColor(raw.color) || teamLabelColor(name) };
+}
+function cleanTeamRequest(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const kind = TEAM_REQ_KIND.indexOf(raw.kind) >= 0 ? raw.kind : '';
+  const memberName = cleanText(raw.memberName, LIMITS.teamMemberName);
+  if (!kind || !memberName) return null;
+  const start = cleanDay(raw.start);
+  if (!start) return null;
+  let end = cleanDay(raw.end) || start;
+  if (end < start) end = start;
+  let subtype = '';
+  if (kind === 'leave') subtype = TEAM_LEAVE_TYPE.indexOf(raw.subtype) >= 0 ? raw.subtype : '연차';
+  if (kind === 'family') subtype = TEAM_FAMILY_TYPE.indexOf(raw.subtype) >= 0 ? raw.subtype : '결혼';
+  const status = TEAM_REQ_STATUS.indexOf(raw.status) >= 0 ? raw.status : 'waiting';
+  return {
+    id: cleanId(raw.id) || newId('treq'),
+    kind,
+    memberName,
+    subtype,
+    subject: kind === 'family' ? (cleanText(raw.subject, 20) || '본인') : '',
+    start,
+    end,
+    reason: cleanText(raw.reason, LIMITS.teamReason),
+    handover: cleanText(raw.handover, LIMITS.teamHandover),
+    memo: cleanText(raw.memo, LIMITS.teamMemo),
+    status,
+    eventId: cleanId(raw.eventId),
+    createdAt: isoText(raw.createdAt),
+    updatedAt: isoText(raw.updatedAt)
+  };
+}
+
+/* 신청서 하나 → 달력 일정 하나. 제목·라벨·기간·신청자가 그대로 옮겨진다. */
+function teamEventOfRequest(req, eventId) {
+  const label = TEAM_REQ_LABEL[req.kind] || '기타';
+  const title = req.memberName + ' ' + (req.kind === 'leave' ? req.subtype : (req.kind === 'sick' ? '병가' : '경조사'));
+  const memo = [];
+  if (req.kind === 'family') memo.push('경조사 · ' + req.subtype + (req.subject ? ' · ' + req.subject : ''));
+  if (req.reason) memo.push(req.reason);
+  if (req.handover) memo.push('인수인계: ' + req.handover);
+  if (req.memo && req.kind !== 'leave') memo.push(req.memo);
+  return cleanTeamEvent({
+    id: eventId || '',
+    title,
+    label,
+    color: teamLabelColor(label),
+    allDay: true,
+    start: req.start,
+    end: req.end,
+    members: [req.memberName],
+    place: '',
+    memo: memo.join('\n'),
+    todos: [],
+    requestId: req.id,
+    reqStatus: req.status,
+    createdAt: req.createdAt,
+    updatedAt: req.updatedAt
+  });
+}
+
+/* 신청서 상태에 맞춰 연결된 달력 일정을 만들거나 고치거나 지운다. */
+function syncTeamRequestEvent(doc, req) {
+  const list = Array.isArray(doc.teamEvents) ? doc.teamEvents : (doc.teamEvents = []);
+  let idx = -1;
+  if (req.eventId) idx = list.findIndex((e) => e.id === req.eventId);
+  if (req.status === 'rejected') {
+    if (idx >= 0) list.splice(idx, 1);
+    req.eventId = '';
+    return;
+  }
+  const ev = teamEventOfRequest(req, idx >= 0 ? req.eventId : '');
+  if (!ev) return;
+  if (idx >= 0) {
+    ev.createdAt = list[idx].createdAt || ev.createdAt;
+    ev.updatedAt = nowIso();
+    list[idx] = ev;
+  } else {
+    list.push(ev);
+  }
+  req.eventId = ev.id;
 }
 
 function isoText(value, fallback) {
@@ -1688,7 +1894,24 @@ function sampleSite() {
 }
 
 function seedDoc() {
-  return { version: 1, rev: 1, updatedAt: nowIso(), companyBank: cleanCompanyBank(null), sites: [sampleSite()] };
+  return {
+    version: 1, rev: 1, updatedAt: nowIso(), companyBank: cleanCompanyBank(null), sites: [sampleSite()],
+    teamEvents: [], teamMembers: [], teamLabels: [], teamRequests: []
+  };
+}
+
+/* 목록 하나를 정리하면서 id 중복을 막는다(신청서·일정·팀원·라벨 공통). */
+function cleanTeamList(raw, max, cleanOne) {
+  const out = [];
+  const seen = new Set();
+  for (const item of Array.isArray(raw) ? raw : []) {
+    if (out.length >= max) break;
+    const c = cleanOne(item);
+    if (!c || seen.has(c.id)) continue;
+    seen.add(c.id);
+    out.push(c);
+  }
+  return out;
 }
 
 function normalizeDoc(raw) {
@@ -1704,6 +1927,11 @@ function normalizeDoc(raw) {
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : nowIso(),
     /* v39.69 — 회사 입금 계좌(설정 화면). 관리자 응답에만 실린다. */
     companyBank: cleanCompanyBank(raw.companyBank),
+    /* v39.85 — 팀 캘린더 · 사내 신청서(관리자 응답에만 실린다). */
+    teamEvents: cleanTeamList(raw.teamEvents, LIMITS.teamEvents, cleanTeamEvent),
+    teamMembers: cleanTeamList(raw.teamMembers, LIMITS.teamMembers, cleanTeamMember),
+    teamLabels: cleanTeamList(raw.teamLabels, LIMITS.teamLabels, cleanTeamLabel),
+    teamRequests: cleanTeamList(raw.teamRequests, LIMITS.teamRequests, cleanTeamRequest),
     sites
   };
 }
@@ -1839,6 +2067,12 @@ function mergeSite(base, mine, latest) {
   });
 }
 
+function mergeTeamEvent(base, mine, latest) {
+  return mergePlain(base, mine, latest, {
+    todos: (b, m, l) => mergeList(b, m, l)
+  });
+}
+
 function mergeDoc(base, mine, latest) {
   const sites = mergeList(base.sites, mine.sites, latest.sites, mergeSite);
   return {
@@ -1849,6 +2083,11 @@ function mergeDoc(base, mine, latest) {
     companyBank: (mine && mine.companyBank && jsonEq((base || {}).companyBank, mine.companyBank))
       ? ((latest || {}).companyBank || cleanCompanyBank(null))
       : cleanCompanyBank(mine && mine.companyBank),
+    /* v39.85 — 팀 캘린더는 항목(id) 단위로 합친다 — 두 기기에서 다른 일정을 넣어도 서로 지워지지 않는다. */
+    teamEvents: mergeList((base || {}).teamEvents, (mine || {}).teamEvents, (latest || {}).teamEvents, mergeTeamEvent),
+    teamMembers: mergeList((base || {}).teamMembers, (mine || {}).teamMembers, (latest || {}).teamMembers),
+    teamLabels: mergeList((base || {}).teamLabels, (mine || {}).teamLabels, (latest || {}).teamLabels),
+    teamRequests: mergeList((base || {}).teamRequests, (mine || {}).teamRequests, (latest || {}).teamRequests),
     sites
   };
 }
@@ -2237,6 +2476,11 @@ function publicDoc(doc, pin, isEditor, siteTokens) {
       homeHeroImage: typeof doc.homeHeroImage === 'string' ? doc.homeHeroImage : '',
       /* v39.69 — 회사 입금 계좌(설정). 고객·시공자 응답에는 넣지 않는다. */
       companyBank: cleanCompanyBank(doc.companyBank),
+      /* v39.85 — 팀 캘린더 · 사내 신청서(관리자 응답에만 실린다). */
+      teamEvents: doc.teamEvents || [],
+      teamMembers: doc.teamMembers || [],
+      teamLabels: doc.teamLabels || [],
+      teamRequests: doc.teamRequests || [],
       sites: (doc.sites || []).map((s) => sanitizeSiteForClient(s, true, null))
     };
   }
@@ -3688,6 +3932,137 @@ async function handle(req, res) {
     const out = publicDoc(doc, pin, true, null);
     out.companyBank = next;
     return send(res, 200, out);
+  }
+
+  /* ================= v39.85 — 팀 캘린더 · 사내 신청서 ================= */
+  if (action === 'save-team-event') {
+    const clean = cleanTeamEvent(body.event || {});
+    if (!clean) return send(res, 400, { ok: false, error: '일정 제목과 날짜를 넣어 주세요.' });
+    const list = doc.teamEvents;
+    const idx = list.findIndex((e) => e.id === clean.id);
+    if (idx >= 0) {
+      if (list[idx].requestId) return send(res, 400, { ok: false, error: '신청서와 연결된 일정은 신청서 화면에서 수정해 주세요.' });
+      clean.createdAt = list[idx].createdAt || clean.createdAt;
+      clean.updatedAt = nowIso();
+      list[idx] = clean;
+    } else {
+      if (list.length >= LIMITS.teamEvents) return send(res, 400, { ok: false, error: '팀 일정은 최대 ' + LIMITS.teamEvents + '개까지 저장할 수 있습니다.' });
+      list.push(clean);
+    }
+    await writeDoc(doc);
+    const out = publicDoc(doc, pin, true, null);
+    out.eventId = clean.id;
+    return send(res, 200, out);
+  }
+
+  if (action === 'delete-team-event') {
+    const id = cleanId(body.id);
+    const idx = doc.teamEvents.findIndex((e) => e.id === id);
+    if (idx < 0) return send(res, 404, { ok: false, error: '일정을 찾지 못했습니다.' });
+    if (doc.teamEvents[idx].requestId) return send(res, 400, { ok: false, error: '신청서와 연결된 일정은 신청서 화면에서 삭제해 주세요.' });
+    doc.teamEvents.splice(idx, 1);
+    await writeDoc(doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  if (action === 'save-team-member') {
+    const clean = cleanTeamMember(body.member || {});
+    if (!clean) return send(res, 400, { ok: false, error: '팀원 이름을 넣어 주세요.' });
+    const list = doc.teamMembers;
+    const idx = list.findIndex((m) => m.id === clean.id || m.name === clean.name);
+    if (idx >= 0) list[idx] = Object.assign({}, list[idx], clean, { id: list[idx].id });
+    else {
+      if (list.length >= LIMITS.teamMembers) return send(res, 400, { ok: false, error: '팀원은 최대 ' + LIMITS.teamMembers + '명까지 저장할 수 있습니다.' });
+      list.push(clean);
+    }
+    await writeDoc(doc);
+    const out = publicDoc(doc, pin, true, null);
+    out.memberId = idx >= 0 ? list[idx].id : clean.id;
+    return send(res, 200, out);
+  }
+
+  if (action === 'delete-team-member') {
+    const id = cleanId(body.id);
+    const before = doc.teamMembers.length;
+    doc.teamMembers = doc.teamMembers.filter((m) => m.id !== id);
+    if (doc.teamMembers.length === before) return send(res, 404, { ok: false, error: '팀원을 찾지 못했습니다.' });
+    await writeDoc(doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  if (action === 'save-team-label') {
+    const clean = cleanTeamLabel(body.label || {});
+    if (!clean) return send(res, 400, { ok: false, error: '라벨 이름을 넣어 주세요.' });
+    const list = doc.teamLabels;
+    const idx = list.findIndex((l) => l.id === clean.id || l.name === clean.name);
+    if (idx >= 0) list[idx] = Object.assign({}, list[idx], clean, { id: list[idx].id });
+    else {
+      if (list.length >= LIMITS.teamLabels) return send(res, 400, { ok: false, error: '라벨은 최대 ' + LIMITS.teamLabels + '개까지 저장할 수 있습니다.' });
+      list.push(clean);
+    }
+    await writeDoc(doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  if (action === 'delete-team-label') {
+    const id = cleanId(body.id);
+    const before = doc.teamLabels.length;
+    doc.teamLabels = doc.teamLabels.filter((l) => l.id !== id);
+    if (doc.teamLabels.length === before) return send(res, 404, { ok: false, error: '라벨을 찾지 못했습니다.' });
+    await writeDoc(doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  if (action === 'save-team-request') {
+    const clean = cleanTeamRequest(body.request || {});
+    if (!clean) return send(res, 400, { ok: false, error: '신청자와 기간을 넣어 주세요.' });
+    const list = doc.teamRequests;
+    const idx = list.findIndex((r) => r.id === clean.id);
+    if (idx >= 0) {
+      /* 수정 — 상태는 상태 변경 메뉴에서만 바뀐다(수정 저장이 승인을 되돌리지 않게). */
+      clean.status = list[idx].status;
+      clean.eventId = list[idx].eventId;
+      clean.createdAt = list[idx].createdAt || clean.createdAt;
+      clean.updatedAt = nowIso();
+      list[idx] = clean;
+      syncTeamRequestEvent(doc, list[idx]);
+    } else {
+      if (list.length >= LIMITS.teamRequests) return send(res, 400, { ok: false, error: '신청 내역은 최대 ' + LIMITS.teamRequests + '건까지 저장할 수 있습니다.' });
+      clean.updatedAt = nowIso();
+      list.push(clean);
+      syncTeamRequestEvent(doc, clean);
+    }
+    await writeDoc(doc);
+    const out = publicDoc(doc, pin, true, null);
+    out.requestId = clean.id;
+    out.eventId = clean.eventId;
+    return send(res, 200, out);
+  }
+
+  if (action === 'set-team-request-status') {
+    const id = cleanId(body.id);
+    const status = TEAM_REQ_STATUS.indexOf(body.status) >= 0 ? body.status : '';
+    if (!status) return send(res, 400, { ok: false, error: '상태 값이 올바르지 않습니다.' });
+    const req = doc.teamRequests.find((r) => r.id === id);
+    if (!req) return send(res, 404, { ok: false, error: '신청서를 찾지 못했습니다.' });
+    req.status = status;
+    req.updatedAt = nowIso();
+    syncTeamRequestEvent(doc, req);
+    await writeDoc(doc);
+    const out = publicDoc(doc, pin, true, null);
+    out.requestId = req.id;
+    out.eventId = req.eventId;
+    return send(res, 200, out);
+  }
+
+  if (action === 'delete-team-request') {
+    const id = cleanId(body.id);
+    const req = doc.teamRequests.find((r) => r.id === id);
+    if (!req) return send(res, 404, { ok: false, error: '신청서를 찾지 못했습니다.' });
+    doc.teamRequests = doc.teamRequests.filter((r) => r.id !== id);
+    if (req.eventId) doc.teamEvents = doc.teamEvents.filter((e) => e.id !== req.eventId);
+    await writeDoc(doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
   }
 
   if (action === 'save-contracts') {

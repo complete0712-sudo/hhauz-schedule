@@ -21,7 +21,7 @@
     renderTabs();
     /* 전체일정 탭은 달력이 화면을 넓게 쓰도록 현장 칩 줄을 접는다(필터는 화면 안에 있음). */
     var chipsWrap = document.getElementById('chipsWrap');
-    if (chipsWrap && state.tab === 'agenda' && state.canEdit && !PARTNER_MODE && !CLIENT_MODE) chipsWrap.hidden = true;
+    if (chipsWrap && (state.tab === 'agenda' || state.tab === 'team') && state.canEdit && !PARTNER_MODE && !CLIENT_MODE) chipsWrap.hidden = true;
     renderView();
     /* v39.76 — 지출관리 팝업이 열려 있으면 저장 뒤 새 값으로 다시 그린다(입력 중이면 건너뛴다). */
     if (typeof renderExpenseSheet === 'function') renderExpenseSheet();
@@ -272,7 +272,11 @@
     user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.7"/><path d="M4.8 20.4a7.4 7.4 0 0 1 14.4 0"/></svg>',
     megaphone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>',
     image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.8" cy="8.8" r="1.6"/><path d="m21 15-4.6-4.6L4 22"/></svg>',
-    checkcircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.4 12.3 2.5 2.5 4.9-5"/></svg>'
+    checkcircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.4 12.3 2.5 2.5 4.9-5"/></svg>',
+    /* v39.85 — 사내일정: 연차신청서 · 병가 · 경조사 (같은 1.6px 라인) */
+    leave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg>',
+    sick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/><path d="M11.5 8v6"/></svg>',
+    family: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 4.8 0 0 1 12 8a4.8 4.8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>'
   };
 
   /* v38.9 — 하단 고정 바 5칸: 홈 · 인쇄/PDF · 현장등록 · 지출관리 · 설정.
@@ -499,11 +503,13 @@
     if (tab === 'home') return 'home';
     if (tab === 'schedule') return 'schedule:' + normSubTab(state.subTab);
     if (tab === 'unpaid') return 'unpaid:' + (state.unpaidFocus === 'as' ? 'as' : 'due');
+    /* v39.85 — 팀 캘린더 안에서도 연차신청서 · 병가 · 경조사가 각자의 화면(뒤로가기 한 칸)이다. */
+    if (tab === 'team') return 'team:' + (state.teamReqKind || '');
     return tab;
   }
   function navEntry(){
     return { key: navKeyOf(), tab: state.tab || 'home', subTab: state.subTab || '',
-      sub: state.sub || '', unpaidFocus: state.unpaidFocus || '' };
+      sub: state.sub || '', unpaidFocus: state.unpaidFocus || '', teamReq: state.teamReqKind || '' };
   }
   /* 홈으로 — 남은 화면 칸을 한꺼번에 걷어 낸다(X·당겨 닫기·탭 바 홈).
      extra 는 화면 칸 위에 더 쌓인 상세 칸 수(마감재 공간 상세)다. */
@@ -521,6 +527,8 @@
     state.tab = entry.tab || 'home';
     if (state.tab === 'schedule') state.subTab = entry.subTab || 'tasks';
     if (state.tab === 'unpaid') state.unpaidFocus = entry.unpaidFocus === 'as' ? 'as' : 'due';
+    /* v39.85 — 팀 캘린더 안의 신청서 화면도 돌아올 때 그대로 복원한다. */
+    if (state.tab === 'team') state.teamReqKind = entry.teamReq || '';
     state.pv = null;
     state.finEdit = null;
     state.confirmDelExpense = null;
@@ -543,6 +551,12 @@
     }
     if (state.tab === 'finance') return '손익정산';
     if (state.tab === 'agenda') return '전체일정';
+    if (state.tab === 'team'){
+      if (state.teamReqKind === 'leave') return '연차신청서';
+      if (state.teamReqKind === 'sick') return '병가';
+      if (state.teamReqKind === 'family') return '경조사';
+      return '팀 캘린더';
+    }
     if (state.tab === 'company') return '사업 전체 손익';
     if (state.tab === 'contacts') return '거래처 · 담당자';
     if (state.tab === 'unpaid') return '미수금 · AS';
@@ -730,7 +744,9 @@
        v39.77 — 그 앞에 먼저 뜨는 지출관리 현장 선택 팝업 */
     expSheetOverlay: 'exp-sheet-close', expPickOverlay: 'exp-pick-close', pushOverlay: 'push-close',
     /* v38.9 — 아래에서 올라오는 `전체` 시트도 같은 규칙(뒤로가기로 닫힘)을 따른다. */
-    allSheet: 'all-close'
+    allSheet: 'all-close',
+    /* v39.85 — 팀 캘린더의 일정 · 신청서 · 팀원 시트도 같은 규칙(뒤로가기·당겨서 닫기) */
+    teamSheetOverlay: 'team-sheet-close'
   };
   function closeModalForNav(ovId){
     var ov = document.getElementById(ovId);
@@ -1156,7 +1172,7 @@
     }
     var html = '';
     if (admin){
-      var tab = ['finance', 'agenda', 'home', 'company', 'contacts', 'unpaid', 'materials', 'finish', 'proposal'].indexOf(state.tab) >= 0
+      var tab = ['finance', 'agenda', 'home', 'company', 'contacts', 'unpaid', 'materials', 'finish', 'proposal', 'team'].indexOf(state.tab) >= 0
         ? state.tab : 'schedule';
       if (state.tab !== tab) state.tab = tab;
       /* v37.7 — 관리자 화면의 상단 2줄 탭은 화면에서 걷어냈다(위쪽 공간 확보).

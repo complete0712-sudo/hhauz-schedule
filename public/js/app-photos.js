@@ -1105,6 +1105,7 @@
       + (t.scope ? ' data-scope="' + t.scope + '"' : '')
       + (t.focus ? ' data-focus="' + t.focus + '"' : '')
       + (t.grp ? ' data-grp="' + t.grp + '"' : '')
+      + (t.req ? ' data-req="' + t.req + '"' : '')
       + (t.pickSite ? ' data-pick-site="1"' : '')
       + (t.asForm ? ' data-as-form="1"' : '');
     var badge = (t.badge && t.badge > 0) ? '<span class="hm2-badge">' + (t.badge > 99 ? '99+' : t.badge) + '</span>' : '';
@@ -1198,6 +1199,13 @@
         { label: '고객발송', icon: 'send', act: 'share-site', site: true, pickSite: true },
         { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true, pickSite: true },
         { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true, pickSite: true }
+      ] },
+      /* v39.85 — 사내일정: 팀 캘린더 + 연차신청서 · 병가 · 경조사(신청하면 달력에 바로 표시) */
+      { title: '사내일정', icon: 'calendar', cols: 4, items: [
+        { label: '팀 캘린더', icon: 'calendar', act: 'team-open' },
+        { label: '연차신청서', icon: 'leave', act: 'team-req-open', req: 'leave' },
+        { label: '병가', icon: 'sick', act: 'team-req-open', req: 'sick' },
+        { label: '경조사', icon: 'family', act: 'team-req-open', req: 'family' }
       ] },
       { title: '회사 관리', icon: 'contract', cols: 4, items: [
         { label: '거래처 관리', icon: 'users', act: 'tab', tab: 'contacts' },
@@ -1352,6 +1360,13 @@
     /* 손익정산 탭 — 현장별 손익 (관리자 전용 화면) */
     if (!PARTNER_MODE && state.canEdit && state.tab === 'finance'){
       renderFinanceView(view);
+      return;
+    }
+
+    /* v39.85 — 사내일정: 팀 캘린더 · 연차신청서 · 병가 · 경조사 */
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'team' && typeof renderTeamView === 'function'){
+      if (state.teamReqKind && typeof renderTeamRequestView === 'function') renderTeamRequestView(view, state.teamReqKind);
+      else renderTeamView(view);
       return;
     }
 

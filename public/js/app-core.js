@@ -125,7 +125,11 @@
     matFilterOpen: false, faFilter: '', ask: null,
     finFlashKey: '', finFlashAt: 0, finFlashTimer: null,
     /* v39.69 — 회사 입금 계좌(설정) · AS 보수비 저장 중 */
-    companyBank: null, bankBusy: false, asCostBusy: false
+    companyBank: null, bankBusy: false, asCostBusy: false,
+    /* v39.85 — 팀 캘린더 · 사내 신청서(연차 · 병가 · 경조사) */
+    teamEvents: [], teamMembers: [], teamLabels: [], teamRequests: [],
+    teamMonth: null, teamSel: null, teamView: 'month', teamMemberFilter: 'all', teamLabelFilter: 'all',
+    teamSheet: null, teamBusy: false, teamReqKind: '', teamReqStatusFilter: 'all', teamShowSites: false, teamReqDelAsk: ''
   };
   var refreshTimer = null;
   var autoTimer = null;
@@ -4236,6 +4240,12 @@
         accountHolder: typeof body.companyBank.accountHolder === 'string' ? body.companyBank.accountHolder : ''
       };
     }
+    /* v39.85 — 팀 캘린더 · 사내 신청서(관리자 응답에만 실린다).
+       고객·시공자 응답에는 없으므로, 없을 때는 지금 값을 그대로 둔다. */
+    if (Array.isArray(body.teamEvents)) state.teamEvents = body.teamEvents;
+    if (Array.isArray(body.teamMembers)) state.teamMembers = body.teamMembers;
+    if (Array.isArray(body.teamLabels)) state.teamLabels = body.teamLabels;
+    if (Array.isArray(body.teamRequests)) state.teamRequests = body.teamRequests;
     if (!state.currentId || !map.hasOwnProperty(state.currentId)) {
       state.currentId = state.sites.length ? state.sites[0].id : null;
     }
