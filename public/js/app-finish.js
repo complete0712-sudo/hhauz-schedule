@@ -601,8 +601,8 @@
       var title = finMatName(v) || v.model || x.label;
       return '<button type="button" class="fx-rc" data-act="mat-open" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '">'
         + '<span class="fx-rc-ph">' + matSwatchHTML(v, 'fx-thumb') + '</span>'
-        + '<b>' + esc(specShort(title)) + '</b>'
-        + '<em>' + esc(x.label) + ' · ' + esc(x.spaceKo) + '</em>'
+        + '<span class="fx-rc-b"><b>' + esc(specShort(title)) + '</b>'
+        + '<em>' + esc(x.label) + ' · ' + esc(x.spaceKo) + '</em></span>'
         + '</button>';
     }).join('');
     return '<section class="fx-recent">'
