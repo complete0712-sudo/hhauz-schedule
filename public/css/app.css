@@ -5351,6 +5351,8 @@
   .hs-badge.go{background:#E4EBF1;color:#33566F}
   .hs-badge.done{background:#ECE9E2;color:#6B655A}
   .hs-badge.late{background:#F8E3DA;color:#A2452F}
+  /* v39.68 — 확인 필요의 미수금 배지(입금 예정일 지남) */
+  .hs-badge.pay{background:#F6EBCF;color:#8A5A14}
   .hs-r2{font-size:12px;font-weight:650;line-height:1.4;color:#3A3026;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hs-r3{font-size:10.5px;font-weight:600;letter-spacing:-.01em;color:#8B7A63;

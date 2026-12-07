@@ -2801,15 +2801,16 @@
       case 'home-notice-close':
         closeHomeNotice();
         break;
-      /* v39.67 — 공지 창의 미수금 줄 → 그 현장 입금일정으로. */
-      case 'home-notice-pay': {
+      /* v39.68 — 공지 창의 `오늘 시작/마감`·`최근 변경` 줄 → 그 현장 공정표로.
+         (지연·미수금·AS는 `확인 필요`·`AS 접수` 지표 칸이 맡는다) */
+      case 'home-notice-task': {
         var npSite = el.getAttribute('data-site') || '';
         if (typeof closeModalForNav === 'function') closeModalForNav('homeNoticeOverlay');
         else closeHomeNotice();
         if (npSite){
           selectSite(npSite);
           state.tab = 'schedule';
-          state.subTab = 'payment';
+          state.subTab = 'tasks';
           render();
           window.scrollTo({ top: 0 });
         }
@@ -2836,7 +2837,8 @@
           state.asOpenId = hsAs;
         } else if (hsSite){
           state.tab = 'schedule';
-          state.subTab = 'tasks';
+          /* v39.68 — 확인 필요의 미수금 줄은 그 현장 입금일정으로 바로 간다. */
+          state.subTab = (hsKind === 'check' && el.getAttribute('data-pay') === '1') ? 'payment' : 'tasks';
         }
         if (typeof closeModalForNav === 'function') closeModalForNav('homeStatOverlay');
         else closeHomeStat();
@@ -2903,15 +2905,19 @@
         } else {
           var pickedSite = (state.sites || []).filter(function(x){ return x.id === pickedId; })[0];
           var sName = pickedSite && pickedSite.name ? pickedSite.name : '';
+          /* v39.68 — 고객정보 입력 확인 창만 제목·문구를 `고객정보` / `고객정보를 확인하시겠습니까?` 로. */
+          var isClientInfo = pAct === 'client-info';
+          var cfmK = isClientInfo ? '고객정보' : (pLabel || '현장 확인');
+          var cfmQ = isClientInfo ? '고객정보를 확인하시겠습니까?' : '내용을 확인하시겠습니까?';
           var p0 = document.getElementById('asNotifyPortal');
           if (!p0){ p0 = document.createElement('div'); p0.id = 'asNotifyPortal'; document.body.appendChild(p0); }
           p0.innerHTML = '<div class="as-notify-ov" data-act="site-confirm-no">'
             + '<div class="as-notify-modal" role="dialog" aria-modal="true">'
             +   '<button type="button" class="as-notify-x" data-act="site-confirm-no" aria-label="안내 닫기">×</button>'
             +   '<div class="as-notify-badge" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>'
-            +   '<div class="as-notify-k">' + esc(pLabel || '현장 확인') + '</div>'
+            +   '<div class="as-notify-k">' + esc(cfmK) + '</div>'
             +   (sName ? '<div class="as-notify-loc">현장명 : ' + esc(sName) + '</div>' : '')
-            +   '<p class="as-notify-q">내용을 확인하시겠습니까?</p>'
+            +   '<p class="as-notify-q">' + esc(cfmQ) + '</p>'
             +   '<div class="as-notify-yn">'
             +     '<button type="button" class="btn primary" id="siteConfirmYesBtn">예</button>'
             +     '<button type="button" class="btn ghost" id="siteConfirmNoBtn">아니오</button>'
@@ -6193,7 +6199,7 @@
         + '<div class="hm2-note-h"><h2 id="hm2NoteTitle">공지 · 알림</h2>'
         + '<button type="button" class="addr-close" data-act="home-notice-close" aria-label="닫기">'
         + '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
-        + '<p class="hm2-note-sub">오늘 확인이 필요한 것부터 모았어요</p>'
+        + '<p class="hm2-note-sub">상단 지표와 같은 항목은 빼고, 새 소식만 모았어요</p>'
         + '<div class="hm2-note-list" id="hm2NoteList"></div>'
         + '</div>';
       ov.addEventListener('click', function(ev){ if (ev.target === ov) closeHomeNotice(); });
@@ -6217,16 +6223,17 @@
   }
   /* ================= v39.67 — 오늘의 업무 현황 4지표 팝업 =================
      지표를 누르면 그 숫자를 만든 목록 그대로 한 창에 보여 준다(건수 100% 일치).
-     창은 .overlay 이므로 뒤로가기·바깥 클릭·당겨 닫기·× 가 모두 같은 규칙을 따른다. */
+     창은 .overlay 이므로 뒤로가기·바깥 클릭·당겨 닫기·× 가 모두 같은 규칙을 따른다.
+     v39.68 — 첫 칸 `오늘 업무` → `확인 필요`(지연·미배정·미수금), `완료(이번달)`은 완공 현장 단위. */
   var HS_META = {
-    today: { title: '오늘 업무', sub: '오늘 진행 중인 공정이에요', foot: '전체일정 열기', footKind: 'agenda',
-      empty: '오늘 진행 중인 공정이 없어요' },
+    check: { title: '확인 필요', sub: '지연 · 미배정 · 미수금을 한 번에 봐요', foot: '전체일정 열기', footKind: 'agenda',
+      empty: '확인할 것이 없어요 — 지연 공정도, 작업자 미배정도, 지난 미수금도 없습니다' },
     active: { title: '진행 현장', sub: '끝나지 않은 현장과 이번 달 공정이에요', foot: '이번달 전체일정확인 열기', footKind: 'agenda',
       empty: '진행 중인 현장이 없어요' },
     as: { title: 'AS 접수', sub: '아직 처리되지 않은 AS 접수예요', foot: 'AS 접수 관리 열기', footKind: 'as',
       empty: '미처리 AS 접수가 없어요' },
-    done: { title: '완료 · 이번달', sub: '이번 달에 끝낸 공정이에요', foot: '전체일정 열기', footKind: 'agenda',
-      empty: '이번 달 완료한 공정이 없어요' }
+    done: { title: '완료(이번달)', sub: '이번 달에 공사가 통째로 끝난 현장이에요', foot: '전체일정 열기', footKind: 'agenda',
+      empty: '이번 달에 완공한 현장이 없어요' }
   };
   function hsRange(a, b){
     if (!a && !b) return '';
@@ -6246,17 +6253,25 @@
   function homeStatRowsHTML(kind, st){
     var today = todayStr();
     var rows = [];
-    if (kind === 'today'){
-      for (var i = 0; i < st.todayRows.length; i++){
-        var r = st.todayRows[i], t = r.task || {};
-        var who = [String(t.workerName || '').trim(), String(t.workerTitle || '').trim()].filter(Boolean).join(' ');
-        var b = t.start === today && t.end === today ? { c: 'today', l: '오늘 하루' }
-          : (t.start === today ? { c: 'today', l: '오늘 시작' }
-          : (t.end === today ? { c: 'late', l: '오늘 마감' } : { c: 'now', l: '진행 중' }));
-        rows.push(hsRowHTML('today', r.site.name || '현장', r.site.id, '',
-          b.c, b.l,
-          (t.name || '공정') + (who ? ' · 담당 ' + who : ' · 담당 미지정'),
-          hsRange(t.start, t.end)));
+    /* v39.68 — 확인 필요: 지연·미배정 공정 → 미수금 순. 배지로 무엇인지 바로 보이게. */
+    if (kind === 'check'){
+      for (var i = 0; i < st.checkRows.length; i++){
+        var r = st.checkRows[i];
+        if (r.kind === 'pay'){
+          rows.push(hsRowHTML('check', r.site.name || '현장', r.site.id, ' data-pay="1"',
+            r.badgeCls, r.badge,
+            (r.label || '입금') + ' · ' + homeMoneyShort(r.amount),
+            '예정 ' + fmtShort(r.dueDate) + ' · ' + Math.max(1, daysBetween(toDate(r.dueDate), toDate(today))) + '일 지남'));
+        } else {
+          var t = r.task || {};
+          var who = [String(t.workerName || '').trim(), String(t.workerTitle || '').trim()].filter(Boolean).join(' ');
+          var late = r.badgeCls === 'late';
+          var r2 = (t.name || '공정') + (who ? ' · ' + who : ' · 담당 미지정');
+          var r3 = late
+            ? ('예정 ' + fmtShort(r.date) + ' · ' + Math.max(1, daysBetween(toDate(r.date), toDate(today))) + '일 지남')
+            : hsRange(t.start, t.end);
+          rows.push(hsRowHTML('check', r.site.name || '현장', r.site.id, '', r.badgeCls, r.badge, r2, r3));
+        }
       }
       return rows.join('');
     }
@@ -6284,13 +6299,13 @@
       }
       return rows.join('');
     }
-    for (var m = 0; m < st.doneRows.length; m++){
-      var dr = st.doneRows[m], dk = dr.task || {};
-      var who2 = [String(dk.workerName || '').trim(), String(dk.workerTitle || '').trim()].filter(Boolean).join(' ');
-      rows.push(hsRowHTML('done', dr.site.name || '현장', dr.site.id, '',
-        'done', '완료',
-        (dk.name || '공정') + (who2 ? ' · ' + who2 : ''),
-        '완료일 ' + fmtShort(dr.day)));
+    /* v39.68 — 완료(이번달): 공정 낱개가 아니라 공사가 통째로 끝난 현장. */
+    for (var m = 0; m < st.doneSiteRows.length; m++){
+      var dr = st.doneSiteRows[m], ds = dr.site || {};
+      rows.push(hsRowHTML('done', ds.name || '현장', ds.id, '',
+        'done', '완공',
+        (ds.pyeong ? ds.pyeong + ' · ' : '') + '공정 ' + dr.total + '건 모두 완료',
+        '최종 완료 ' + fmtShort(dr.lastDay)));
     }
     return rows.join('');
   }
@@ -6312,7 +6327,7 @@
       ov.hidden = true;
       ov.innerHTML = '<div class="sheet hs-sheet" role="dialog" aria-modal="true" aria-labelledby="hsTitle">'
         + '<div class="grab"></div>'
-        + '<div class="hs-h"><h2 id="hsTitle">오늘 업무</h2><span class="hs-cnt" id="hsCnt">0건</span>'
+        + '<div class="hs-h"><h2 id="hsTitle">확인 필요</h2><span class="hs-cnt" id="hsCnt">0건</span>'
         +   '<button type="button" class="addr-close" data-act="home-stat-close" aria-label="닫기">'
         +     '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
         + '<p class="hs-sub" id="hsSub"></p>'
@@ -6322,7 +6337,7 @@
       ov.addEventListener('click', function(ev){ if (ev.target === ov) closeHomeStat(); });
       document.body.appendChild(ov);
     }
-    var n = kind === 'today' ? st.today : (kind === 'active' ? st.activeSites : (kind === 'as' ? st.asOpen : st.monthDone));
+    var n = kind === 'check' ? st.checks : (kind === 'active' ? st.activeSites : (kind === 'as' ? st.asOpen : st.monthDone));
     var titleEl = document.getElementById('hsTitle');
     if (titleEl) titleEl.textContent = meta.title;
     var cntEl = document.getElementById('hsCnt');
@@ -6330,10 +6345,13 @@
     var subEl = document.getElementById('hsSub');
     if (subEl){
       var sub = meta.sub;
-      if (kind === 'done' && n){
-        var siteSet = {};
-        st.doneRows.forEach(function(x){ siteSet[x.site.id] = 1; });
-        sub = '현장 ' + Object.keys(siteSet).length + '곳 · 공정 ' + n + '건을 끝냈어요';
+      /* v39.68 — 확인 필요는 종류별 건수까지 같이 보여 준다(합계는 지표 숫자와 같다). */
+      if (kind === 'check' && n){
+        var bits = [];
+        if (st.checkLate) bits.push('지연 ' + st.checkLate);
+        if (st.checkMiss) bits.push('미배정 ' + st.checkMiss);
+        if (st.checkPay) bits.push('미수금 ' + st.checkPay + (st.checkPayAmount ? ' · ' + homeMoneyShort(st.checkPayAmount) : ''));
+        sub = bits.join(' · ');
       }
       subEl.textContent = sub;
     }

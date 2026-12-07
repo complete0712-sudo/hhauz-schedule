@@ -686,22 +686,26 @@
     return html;
   }
 
-  /* v39.66 — 홈 한 페이지 시안. 아래 지표는 모두 실제 데이터에서 센다(임의 값 없음).
-     · 오늘 업무     : 오늘이 공사 기간 안에 있는, 아직 안 끝난 공정 (모든 현장 합계)
+  /* v39.68 — 홈 한 페이지(시안). 아래 지표는 모두 실제 데이터에서 센다(임의 값 없음).
+     · 확인 필요     : 지연 공정 + 작업자 미배정 공정 + 입금 예정일 지난 미수금 (지표 값 = 팝업 행 수)
      · 진행 현장     : 공정이 남아 있는 현장
      · AS 접수       : 아직 `처리 완료`가 아닌 AS (모든 현장 합계) — 오늘 접수분도 따로 센다
-     · 완료(이번달)  : 이번 달에 완료 표시한 공정 (doneAt 기준, 이 기기 시간대) */
+     · 완료(이번달)  : 공정이 1개 이상이고 전부 끝난 현장(공사 자체가 완공) 중 최종 완료일이 이번 달인 곳 */
   function homeLocalDay(v){
     if (!v) return '';
     var d = new Date(v);
     return isNaN(d.getTime()) ? String(v).slice(0, 10) : fmtDate(d);
   }
 
-  /* v39.67 — 홈 지표 4칸의 `숫자`와 `팝업 목록`은 같은 배열에서 나온다.
+  /* v39.68 — 홈 지표 4칸의 `숫자`와 `팝업 목록`은 같은 배열에서 나온다.
      (지표 값 = 목록 길이 · 지표를 누르면 그 배열을 그대로 그리므로 건수가 어긋날 수 없다) */
   function homeStatusData(){
-    var d = { today: 0, activeSites: 0, asOpen: 0, asToday: 0, monthDone: 0, late: 0, duePay: 0, duePayAmount: 0, duePayItems: [], latestSite: null,
-      todayRows: [], activeRows: [], asRows: [], doneRows: [] };
+    var d = {
+      activeSites: 0, asOpen: 0, monthDone: 0, latestSite: null,
+      activeRows: [], asRows: [], checkRows: [], doneSiteRows: [],
+      todayStarts: [], todayEnds: [],
+      checks: 0, checkLate: 0, checkMiss: 0, checkPay: 0, checkPayAmount: 0
+    };
     var sites = state.sites || [];
     var today = todayStr();
     var ym = today.slice(0, 7);
@@ -709,15 +713,40 @@
       var s = sites[i] || {};
       var tasks = loadTasks(s.id);
       var n = taskCountsOf(tasks);
-      d.late += n.late;
-      /* 오늘 업무 — taskCountsOf 의 `today` 와 같은 조건(완료 아님 · 시작<=오늘<=끝). */
+      var allDone = tasks.length > 0;
+      var lastDoneRaw = '';
+      /* 완공 판정은 현장 필터(siteIsDone)와 같은 기준(done === true)을 쓴다. */
       for (var t = 0; t < tasks.length; t++){
         var tk = tasks[t] || {};
-        if (!tk.done && tk.start && tk.end && tk.start <= today && today <= tk.end){
-          d.todayRows.push({ site: s, task: tk });
+        var tkStart = String(tk.start || '').slice(0, 10);
+        var tkEnd = String(tk.end || '').slice(0, 10);
+        /* 완료된 공정은 확인 필요·오늘 일정에서 빼고, 마지막 완료일만 모은다. */
+        if (tk.done === true){
+          if (tk.doneAt && String(tk.doneAt) > lastDoneRaw) lastDoneRaw = String(tk.doneAt);
+          continue;
         }
-        if (tk.done && tk.doneAt && homeLocalDay(tk.doneAt).slice(0, 7) === ym){
-          d.doneRows.push({ site: s, task: tk, day: homeLocalDay(tk.doneAt) });
+        allDone = false;
+        /* v39.68 — 공지 `오늘 시작 / 오늘 마감` 용. (지표가 아니라 공지에만 쓴다) */
+        if (tkStart === today) d.todayStarts.push({ site: s, task: tk });
+        if (tkEnd === today) d.todayEnds.push({ site: s, task: tk });
+        /* v39.68 — `확인 필요` ①②. 같은 공정은 한 번만 센다(지연이면 미배정이어도 1건). */
+        var unassigned = !String(tk.workerName || '').trim() && !String(tk.workerPhone || '').trim();
+        if (tkEnd && tkEnd < today){
+          d.checkRows.push({ kind: 'task', site: s, task: tk,
+            badge: unassigned ? '지연·미배정' : '지연', badgeCls: 'late',
+            date: tkEnd, order: 0 });
+        } else if ((tkStart || tkEnd) && unassigned){
+          /* 진행 예정·진행 중인 미완료 공정 중 작업자가 비어 있는 건(일정 미정 공정은 뺀다). */
+          d.checkRows.push({ kind: 'task', site: s, task: tk,
+            badge: '미배정', badgeCls: 'now', date: tkStart || tkEnd, order: 1 });
+        }
+      }
+      /* v39.68 — 완료(이번달) = 공사 자체가 끝난 현장.
+         공정이 1개 이상 · 전부 완료 · 마지막 완료일(없으면 현장 종료일)이 이번 달. */
+      if (allDone){
+        var lastDay = lastDoneRaw ? homeLocalDay(lastDoneRaw) : String(s.end || '').slice(0, 10);
+        if (lastDay && lastDay.slice(0, 7) === ym){
+          d.doneSiteRows.push({ site: s, total: tasks.length, lastDay: lastDay });
         }
       }
       if (!siteIsDone(s)) d.activeRows.push({ site: s, tasks: tasks, counts: n });
@@ -726,37 +755,44 @@
         var ar = asList[a] || {};
         if (ar.status === 'done') continue;
         d.asRows.push({ site: s, as: ar });
-        if (homeLocalDay(ar.createdAt) === today) d.asToday++;
       }
+      /* v39.68 — `확인 필요` ③: 입금 예정일이 지난 미입금 건(가계약금·착수금·중도금·잔금). */
       if (s.payments){
         var payList = payRows(s.payments) || [];
         for (var p = 0; p < payList.length; p++){
           var it = (payList[p] && payList[p].item) || {};
           var pd = String(it.date || it.dueDate || '').slice(0, 10);
           var amt = Number(it.amount) || 0;
-          /* v39.67 — 예정일이 오늘보다 지난 미입금 건은 공지·팝업으로 바로 안내한다. */
           if (pd && pd < today && !it.paid && amt > 0){
-            d.duePay++;
-            d.duePayAmount += amt;
-            d.duePayItems.push({ siteId: s.id, siteName: s.name || '현장',
-              label: (payList[p] && payList[p].label) || '입금', amount: amt, dueDate: pd });
+            d.checkRows.push({ kind: 'pay', site: s, label: (payList[p] && payList[p].label) || '입금',
+              amount: amt, dueDate: pd, badge: '미수금', badgeCls: 'pay', date: pd, order: 2 });
           }
         }
       }
       if (!d.latestSite || String(s.updatedAt || '') > String(d.latestSite.updatedAt || '')) d.latestSite = s;
     }
-    d.today = d.todayRows.length;
     d.activeSites = d.activeRows.length;
     d.asOpen = d.asRows.length;
-    d.monthDone = d.doneRows.length;
+    d.checks = d.checkRows.length;
+    d.monthDone = d.doneSiteRows.length;
+    for (var ci = 0; ci < d.checkRows.length; ci++){
+      var cr = d.checkRows[ci];
+      if (cr.kind === 'pay'){ d.checkPay++; d.checkPayAmount += cr.amount; }
+      else if (cr.badgeCls === 'late') d.checkLate++;
+      else d.checkMiss++;
+    }
     /* 최근 것부터 — 팝업에서 위쪽이 가장 최근 접수·완료가 되게. */
     d.asRows.sort(function(x, y){ return String(y.as.createdAt || '').localeCompare(String(x.as.createdAt || '')); });
-    d.doneRows.sort(function(x, y){ return String(y.day || '').localeCompare(String(x.day || '')); });
-    d.duePayItems.sort(function(x, y){ return String(x.dueDate).localeCompare(String(y.dueDate)); });
+    d.doneSiteRows.sort(function(x, y){ return String(y.lastDay || '').localeCompare(String(x.lastDay || '')); });
+    /* 확인 필요 — 지연 → 미배정 → 미수금 순, 같은 종류에서는 예정일이 오래된 것부터. */
+    d.checkRows.sort(function(x, y){
+      if (x.order !== y.order) return x.order - y.order;
+      return String(x.date || '').localeCompare(String(y.date || ''));
+    });
     return d;
   }
 
-  /* 금액을 짧게 — 공지 한 줄에 들어가게(만 원 단위). */
+  /* 금액을 짧게 — 팝업·공지 한 줄에 들어가게(만 원 단위). */
   function homeMoneyShort(n){
     n = Number(n) || 0;
     if (n >= 10000){
@@ -793,40 +829,59 @@
     return out;
   }
 
-  /* 공지 한 줄 + 공지 창에 들어갈 목록. 위에서부터 급한 것 → 최근 변경 → 이번 업데이트 순. */
+  /* 공지 한 줄 + 공지 창에 들어갈 목록.
+     v39.68 — 대표님 지시 `공지랑 중복항목은 공지에서 제거할것`.
+     `확인 필요`(지연·미배정·미수금)와 `AS 접수`(미처리 AS)는 위 지표 칸이 이미 보여 주므로
+     공지에서는 빼고, 지표에 없는 소식(오늘 시작/마감 · 최근 바뀐 현장 · 이번 업데이트)만 담는다. */
   function homeNoticeData(st){
     if (!state.sites || !state.sites.length){
       return { text: '등록된 현장이 없어요 · 먼저 현장을 등록해 주세요', tone: '',
         rows: [{ k: '안내', t: '가운데 + 버튼으로 현장을 등록하면 표준 공정이 자동으로 짜여요' }] };
     }
     var rows = [];
-    if (st.asOpen){
-      rows.push({ k: 'AS', tone: 'hot',
-        t: st.asToday ? '오늘 AS 접수 ' + st.asToday + '건 · 미처리 ' + st.asOpen + '건이 있어요'
-                      : '미처리 AS ' + st.asOpen + '건 · 처리 상태를 확인해 주세요' });
-    }
-    /* v39.67 — 예정일이 지난 미수금은 건별로 풀어서 안내한다(공지 줄 누르면 그 현장 입금일정으로). */
-    if (st.duePay){
-      rows.push({ k: '미수금', tone: 'hot',
-        t: '입금 예정일 지난 미수금 ' + st.duePay + '건(총 ' + homeMoneyShort(st.duePayAmount) + ') · 확인해 주세요' });
-      var payItems = st.duePayItems || [];
-      for (var pi = 0; pi < payItems.length; pi++){
-        var it0 = payItems[pi];
-        rows.push({ k: it0.label, tone: '', act: 'home-notice-pay', siteId: it0.siteId,
-          t: (it0.siteName || '현장') + ' · ' + homeMoneyShort(it0.amount) + ' · 예정 ' + fmtShort(it0.dueDate) });
+
+    /* ① 오늘 시작/마감 공정 — 지표(확인 필요)와 겹치지 않는 `오늘의 일정` 소식. */
+    var starts = st.todayStarts || [], ends = st.todayEnds || [];
+    if (starts.length || ends.length){
+      var bits = [];
+      if (starts.length) bits.push('오늘 시작 ' + starts.length + '건');
+      if (ends.length) bits.push('오늘 마감 ' + ends.length + '건');
+      rows.push({ k: '오늘', t: bits.join(' · ') + ' 공정이 있어요' });
+      var map = {}, order = [];
+      var put = function(r, tag){
+        var t = r.task || {};
+        var key = String((r.site && r.site.id) || '') + '|' + String(t.id || t.name || '');
+        if (!map[key]){ map[key] = { site: r.site || {}, task: t, tags: [] }; order.push(key); }
+        if (map[key].tags.indexOf(tag) < 0) map[key].tags.push(tag);
+      };
+      for (var si = 0; si < starts.length; si++) put(starts[si], '시작');
+      for (var ei = 0; ei < ends.length; ei++) put(ends[ei], '마감');
+      for (var oi = 0; oi < order.length; oi++){
+        var m = map[order[oi]];
+        rows.push({ k: m.tags.join('·'), act: 'home-notice-task', siteId: (m.site && m.site.id) || '',
+          t: ((m.site && m.site.name) || '현장') + ' · ' + (m.task.name || '공정') });
       }
     }
-    if (st.late) rows.push({ k: '지연', tone: 'hot', t: '일정이 지난 공정 ' + st.late + '건 · 일정을 다시 확인해 주세요' });
+
+    /* ② 최근 사흘 안에 바뀐 현장 정보 — 오래된 변경을 `최근`이라고 하지 않는다. */
     if (st.latestSite){
       var day = homeLocalDay(st.latestSite.updatedAt);
-      rows.push({ k: '변경', t: (st.latestSite.name || '현장') + ' 정보가 최근에 바뀌었어요' + (day ? ' · ' + fmtShort(day) : '') });
+      if (day && daysBetween(toDate(day), toDate(todayStr())) <= 3){
+        rows.push({ k: '변경', act: 'home-notice-task', siteId: st.latestSite.id || '',
+          t: (st.latestSite.name || '현장') + ' 정보가 최근에 바뀌었어요 · ' + fmtShort(day) });
+      }
     }
-    rows.push({ k: '업데이트', t: '홈 화면을 시안대로 한 페이지로 정리했어요 (12.07)' });
+
+    /* ③ 앱 업데이트 안내 — 새 소식이 없을 때 공지 줄이 비지 않게 마지막에 둔다. */
+    if (todayStr() <= '2026-12-20'){
+      rows.push({ k: '업데이트', t: '홈 화면 개편 및 확인 필요 · 완공 현장 기준 반영 (12.07)' });
+    }
+    if (!rows.length) rows.push({ k: '안내', t: '새로 알릴 소식이 없어요' });
     var top = rows[0];
     return { text: top.t, tone: top.tone || '', rows: rows };
   }
 
-  /* v39.67 — 지표 한 칸이 각자 자기 팝업을 여는 버튼이다(카드 머리는 전체일정). */
+  /* v39.68 — 지표 한 칸이 각자 자기 팝업을 여는 버튼이다(카드 머리는 전체일정). */
   function homeMetricHTML(icon, label, n, kind){
     return '<button type="button" class="hm2-metric" data-act="home-stat" data-kind="' + esc(kind || '') + '"'
       + ' aria-label="' + esc(label) + ' ' + (n || 0) + '건 · 자세히 보기">'
@@ -910,7 +965,7 @@
       + '<button type="button" class="hm2-stat-h" data-act="home-agenda" data-scope="all" aria-label="오늘의 업무 현황 · 전체일정 열기">'
       +   '<b>오늘의 업무 현황</b><span class="hm2-chev" aria-hidden="true">›</span></button>'
       + '<div class="hm2-metrics">'
-      +   homeMetricHTML('schedule', '오늘 업무', st.today, 'today')
+      +   homeMetricHTML('inbox', '확인 필요', st.checks, 'check')
       +   homeMetricHTML('worker', '진행 현장', st.activeSites, 'active')
       +   homeMetricHTML('tool', 'AS 접수', st.asOpen, 'as')
       +   homeMetricHTML('checkcircle', '완료(이번달)', st.monthDone, 'done')
