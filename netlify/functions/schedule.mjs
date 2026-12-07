@@ -1,4 +1,4 @@
-// 하우즈 현장공정표 — Netlify Function + Netlify Blobs
+// 오하우 현장공정표 — Netlify Function + Netlify Blobs
 // GET  /api/schedule  : 전체 현장·공정 조회 (누구나, 읽기 전용)
 // POST /api/schedule  : action=login | session | create-site | update-site |
 //                       delete-site | save-tasks | toggle-task

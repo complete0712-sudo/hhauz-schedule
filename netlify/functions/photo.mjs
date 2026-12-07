@@ -1,4 +1,4 @@
-// 하우즈 현장공정표 — 공정별 마감사진 API (Netlify Function + Blobs)
+// 오하우 현장공정표 — 공정별 마감사진 API (Netlify Function + Blobs)
 // POST   /api/photo            : 사진 업로드 (팀장 토큰 필요)  body { data: "data:image/jpeg;base64,..." } 또는 원본 바이너리
 // GET    /api/photo?id=...     : 사진 바이너리 반환 (누구나 — 보기 전용 화면에서 사용)
 // DELETE /api/photo?id=...     : 사진 삭제 (팀장 토큰 필요)

@@ -1,4 +1,4 @@
-/* 하우즈 현장공정표 — 화면 그리기 (render · 창 · 설정 · 추가공사 · AS · 히어로)
+/* 오하우 현장공정표 — 화면 그리기 (render · 창 · 설정 · 추가공사 · AS · 히어로)
    (public/index.html 한 파일에서 분리 · 원래 실행 순서 그대로)
    index.html > app-core > app-render > app-photos > app-settle > app-actions > app-events 순서로 실행된다. */
 'use strict';
@@ -1011,7 +1011,7 @@
     var top = document.getElementById('topTools');
     var side = document.getElementById('sideTools');
     var html = toolsHTML();
-    /* v38.49 — 홈 상단은 시안처럼 `HHAUZ` + 알림 벨.
+    /* v38.49 — 홈 상단은 시안처럼 `OHAU!` + 알림 벨.
        v39.76 — 벨을 누르면 바로 켜고 끄지 않고 알림 팝업(켜기/끄기 + 확인 필요 소식)을 연다.
        권한·지원 여부·차단 안내를 한 화면에서 보여 줘 '이 화면에서 켤 수 있는 알림이 아닙니다' 같은 막힘을 없앴다. */
     var homeAdmin = !!state.canEdit && !PARTNER_MODE && !CLIENT_MODE && state.tab === 'home' && !!state.loaded;
@@ -2823,15 +2823,15 @@
     }
   }
 
-  /* 화면 이름 — 관리자(/admin·편집 모드)는 '하우즈 업무지원', 고객·시공자는 '현장공정표'. */
+  /* 화면 이름 — 관리자(/admin·편집 모드)는 '오하우 업무지원', 고객·시공자는 '현장공정표'. */
   function syncBrandTitle(){
     var ttl = document.querySelector('.brandline .title');
     if (!ttl) return;
-    /* v38.49 — 관리자 홈은 시안처럼 워드마크 `HHAUZ`만. */
-    if (state.tab === 'home' && !PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.loaded){ ttl.textContent = 'HHAUZ'; return; }
+    /* v38.49 — 관리자 홈은 시안처럼 워드마크 `OHAU!`만. */
+    if (state.tab === 'home' && !PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.loaded){ ttl.textContent = 'OHAU!'; return; }
     if (PARTNER_MODE){ ttl.textContent = '현장공정표 · 시공자용'; return; }
     if (CLIENT_MODE){ ttl.textContent = '현장공정표'; return; }
-    ttl.textContent = (state.canEdit || ADMIN_ENTRY) ? '하우즈 업무지원' : '현장공정표';
+    ttl.textContent = (state.canEdit || ADMIN_ENTRY) ? '오하우 업무지원' : '현장공정표';
   }
 
   function viewModeIsPc(){
@@ -2870,7 +2870,7 @@
         + '<form class="bankform" data-form="company-bank" novalidate>'
         +   '<div class="two">'
         +     '<label class="field"><span>은행명</span><input name="bankName" maxlength="40" autocomplete="off" placeholder="예: 국민은행" value="' + esc(cbank.bankName || '') + '"></label>'
-        +     '<label class="field"><span>예금주</span><input name="accountHolder" maxlength="40" autocomplete="off" placeholder="예: 하우즈(주)" value="' + esc(cbank.accountHolder || '') + '"></label>'
+        +     '<label class="field"><span>예금주</span><input name="accountHolder" maxlength="40" autocomplete="off" placeholder="예: 오하우" value="' + esc(cbank.accountHolder || '') + '"></label>'
         +   '</div>'
         +   '<label class="field"><span>계좌번호</span><input name="accountNo" maxlength="40" inputmode="numeric" autocomplete="off" placeholder="예: 123456-01-234567" value="' + esc(cbank.accountNo || '') + '"></label>'
         +   '<div class="ed-actions" style="margin-top:4px">'
@@ -2901,7 +2901,7 @@
         + '</div></div>';
     }
     html += aiKeySectionHTML();
-    html += '<div class="set-sec"><b>앱 정보</b><p>하우즈 현장공정표 · 실시간 공유<br>자료는 누르는 즉시 저장됩니다.</p></div>';
+    html += '<div class="set-sec"><b>앱 정보</b><p>오하우 현장공정표 · 실시간 공유<br>자료는 누르는 즉시 저장됩니다.</p></div>';
     return html + '</div>';
   }
 
@@ -3003,15 +3003,15 @@
   }
   function pdfFileName(){
     var tab = state.tab || 'schedule';
-    var base = '하우즈';
+    var base = '오하우';
     if (tab === 'agenda'){
       var ag = pvSiteForAgenda();
       base = ag ? String(ag.name || '현장') : '전체현장';
     } else if (tab === 'company' || tab === 'contacts' || tab === 'unpaid' || tab === 'materials'){
-      base = '하우즈';
+      base = '오하우';
     } else {
       var site = currentSite();
-      base = site ? String(site.name || '현장') : '하우즈';
+      base = site ? String(site.name || '현장') : '오하우';
     }
     var safe = base.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || '현장';
     return safe + '-' + pvFileLabel() + '-' + todayStr() + '.pdf';
@@ -3204,14 +3204,14 @@
     }
     return '<div class="pv-sheet pv-sheet-cal">'
       + '<div class="pv-sheet-head">'
-      +   '<div class="pv-brand"><span class="mk">HHAUZ</span><b>' + esc(oneSite ? oneSite.name : '전체 현장') + '</b>'
+      +   '<div class="pv-brand"><span class="mk">OHAU!</span><b>' + esc(oneSite ? oneSite.name : '전체 현장') + '</b>'
       +     (oneSite ? '<i>' + esc([oneSite.pyeong, oneSite.unit || oneSite.viewPin].filter(Boolean).join(' · ')) + '</i>' : '')
       +   '</div>'
       +   '<div class="pv-range">' + esc(pvRangeText(months, anchor)) + ' · 공정 달력</div>'
       + '</div>'
       + (sites.length > 1 ? pvTaskLegendHTML(months, sites) : '')
       + '<div class="pv-months ' + (months > 1 ? 'two' : 'one') + '">' + inner + '</div>'
-      + '<div class="pv-sheet-foot"><span>하우즈 · hhauz-schedule.vercel.app</span><span>' + pvStampLabel() + ' 기준</span></div>'
+      + '<div class="pv-sheet-foot"><span>오하우 · hhauz-schedule.vercel.app</span><span>' + pvStampLabel() + ' 기준</span></div>'
       + '</div>';
   }
 
@@ -3295,7 +3295,7 @@
     var filterNote = pvFilterLabel();
     return '<div class="pv-sheet pv-sheet-sch">'
       + '<div class="pv-sheet-head">'
-      +   '<div class="pv-brand"><span class="mk">HHAUZ</span><b>' + esc(site.name) + '</b>'
+      +   '<div class="pv-brand"><span class="mk">OHAU!</span><b>' + esc(site.name) + '</b>'
       +     '<i>' + esc([site.pyeong, site.unit || site.viewPin].filter(Boolean).join(' · ')) + '</i></div>'
       +   '<div class="pv-range">' + esc(periodText(site)) + '</div>'
       + '</div>'
@@ -3309,7 +3309,7 @@
       + (tasks.length
           ? '<table class="pv-sch-table"><thead><tr><th class="n">#</th><th class="nm">공정</th><th class="per">기간</th><th class="st">상태</th><th class="wk">시공담당</th><th class="sup">자재납품</th></tr></thead><tbody>' + rows + '</tbody></table>'
           : '<p class="pv-sch-empty">' + (allTasks.length ? '이 조건에 해당하는 공정이 없어요.' : '등록된 공정이 없어요.') + '</p>')
-      + '<div class="pv-sheet-foot" style="margin-top:auto"><span>하우즈 · hhauz-schedule.vercel.app</span><span>' + pvStampLabel() + ' 기준</span></div>'
+      + '<div class="pv-sheet-foot" style="margin-top:auto"><span>오하우 · hhauz-schedule.vercel.app</span><span>' + pvStampLabel() + ' 기준</span></div>'
       + '</div>';
   }
 
@@ -3335,14 +3335,14 @@
         + '</tr>';
     }
     return '<div class="pv-sheet pv-sheet-flow">'
-      + '<div class="pv-fhead"><div class="pv-brand"><span class="mk">HHAUZ</span><b>자재 라이브러리</b></div>'
+      + '<div class="pv-fhead"><div class="pv-brand"><span class="mk">OHAU!</span><b>자재 라이브러리</b></div>'
       +   '<div class="pv-fmeta"><b>' + esc(filt.join(' · ') || '전체') + '</b><span>' + pvStampLabel() + ' 기준' + (rows.length ? ' · ' + rows.length.toLocaleString('ko-KR') + '종 중 ' + list.length + '종' : '') + '</span></div></div>'
       + '<div class="pv-fbody">'
       + (list.length
           ? '<table class="pv-mat-table"><thead><tr><th class="c">분류</th><th class="b">브랜드</th><th class="nm">제품</th><th class="md">모델 · 규격</th><th class="sp">색 · 재질</th></tr></thead><tbody>' + body + '</tbody></table>'
           : '<p class="pv-flow-empty">' + (rows.length ? '조건에 맞는 자재가 없어요.' : '자재 목록을 아직 불러오지 못했어요. 화면에서 목록을 연 뒤 다시 인쇄해 주세요.') + '</p>')
       + '</div>'
-      + '<div class="pv-ffoot"><span>하우즈 · hhauz-schedule.vercel.app</span><span class="pv-fpnum"></span></div>'
+      + '<div class="pv-ffoot"><span>오하우 · hhauz-schedule.vercel.app</span><span class="pv-fpnum"></span></div>'
       + '</div>';
   }
 
@@ -3432,9 +3432,9 @@
 
   function pvFlowHTML(){
     return '<div class="pv-sheet pv-sheet-flow">'
-      + '<div class="pv-fhead"><div class="pv-brand"><span class="mk">HHAUZ</span><b>' + esc(pvScreenLabel()) + '</b></div>' + pvFlowMetaHTML() + '</div>'
+      + '<div class="pv-fhead"><div class="pv-brand"><span class="mk">OHAU!</span><b>' + esc(pvScreenLabel()) + '</b></div>' + pvFlowMetaHTML() + '</div>'
       + '<div class="pv-fbody">' + pvFlowCleanHTML() + '</div>'
-      + '<div class="pv-ffoot"><span>하우즈 · hhauz-schedule.vercel.app</span><span class="pv-fpnum"></span></div>'
+      + '<div class="pv-ffoot"><span>오하우 · hhauz-schedule.vercel.app</span><span class="pv-fpnum"></span></div>'
       + '</div>';
   }
 
@@ -4711,7 +4711,7 @@
   }
   function asSmsBody(site, a, contact){
     var siteLabel = (site && site.name ? site.name : '') + (site && site.address ? ' (' + site.address + ')' : '');
-    var lines = ['[하우즈 AS 요청] ' + siteLabel];
+    var lines = ['[오하우 AS 요청] ' + siteLabel];
     if (a.process) lines.push('공종: ' + normProcName(a.process));
     if (a.location) lines.push('위치: ' + a.location);
     if (a.symptom) lines.push('내용: ' + String(a.symptom).slice(0, 140));
@@ -5504,7 +5504,7 @@
   /* 관리자 → 시공자용 링크(카톡 전달 문구) 복사 */
   function partnerShareText(site, key){
     return [
-      '[하우즈 현장공정표 · 시공자용]',
+      '[오하우 현장공정표 · 시공자용]',
       '아래 링크를 누르면 로그인 없이 「' + site.name + '」 현장의 일정·작업지시서·현장사진을 바로 볼 수 있습니다.',
       '',
       '🔗 ' + APP_URL + '/partner?site=' + encodeURIComponent(site.id) + '&k=' + encodeURIComponent(key),
@@ -5690,7 +5690,7 @@
       return;
     }
     try {
-      await navigator.share({ title: '하우즈 현장공정표 · 시공자용', text: text });
+      await navigator.share({ title: '오하우 현장공정표 · 시공자용', text: text });
     } catch(err){
       if (err && err.name === 'AbortError') return;
       toast('공유 창을 열지 못했어요 · 링크 복사를 눌러 주세요', null, 4600);

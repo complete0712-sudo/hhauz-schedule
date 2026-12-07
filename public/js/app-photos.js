@@ -1,4 +1,4 @@
-/* 하우즈 현장공정표 — 사진 · 작업지시서 · 라이트박스 · 그림판
+/* 오하우 현장공정표 — 사진 · 작업지시서 · 라이트박스 · 그림판
    (public/index.html 한 파일에서 분리 · 원래 실행 순서 그대로)
    index.html > app-core > app-render > app-photos > app-settle > app-actions > app-events 순서로 실행된다. */
 'use strict';

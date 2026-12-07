@@ -1,4 +1,4 @@
-/* 하우즈 현장공정표 — 화면 스타일 (public/index.html <style> 에서 분리) */
+/* 오하우 현장공정표 — 화면 스타일 (public/index.html <style> 에서 분리) */
   :root{
     color-scheme: light;
     --bg:#FAF8F4; --bg-2:#F3EEE6; --card:#FFFFFF;
@@ -3278,6 +3278,7 @@
   .pp-logo{display:flex;flex-direction:column;align-items:flex-end;gap:.5mm;flex:0 0 auto}
   .pp-logo b{font-size:4.4mm;font-weight:850;letter-spacing:.13em;line-height:1}
   .pp-logo i{font-style:normal;font-size:2.1mm;font-weight:750;letter-spacing:.26em;color:#8C8579}
+  .pp-logo .pp-tag{margin-top:2.2mm;font-size:2.1mm;font-weight:700;letter-spacing:.04em;color:#A0917A;line-height:1.45;text-align:left}
   .pp-body{flex:1 1 auto;min-height:0;display:flex;gap:8mm;padding-top:6mm}
   .pp-visual{flex:0 0 96mm;display:flex;flex-direction:column;min-height:0}
   .pp-page[data-layout="wide"] .pp-visual{flex:1 1 auto}
@@ -4292,7 +4293,7 @@
   .m4-search .msearch-x{position:absolute;right:5px;top:5px;width:28px;height:28px;border:0;border-radius:50%;
     background:#E9EDF1;color:#5B6472;font-size:14px;font-weight:800;line-height:1;display:grid;place-items:center;padding:0}
 
-  /* ---- v38.33 아이보리 바탕 · 귀여운 하우즈 캐릭터 통통 로딩창 ---- */
+  /* ---- v38.33 아이보리 바탕 · 귀여운 오하우 캐릭터 통통 로딩창 ---- */
   #hhauzSplash{
     position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
     padding:28px 24px env(safe-area-inset-bottom,24px);
@@ -4315,6 +4316,8 @@
     opacity:0;animation:spUp .55s cubic-bezier(.22,1,.36,1) 1.95s forwards}
   .sp-sub{margin-top:4px;font-size:11px;font-weight:700;letter-spacing:.18em;color:#8C6D46;
     opacity:0;animation:spUp .55s ease 2.08s forwards}
+  .sp-tag{margin-top:7px;font-size:10px;font-weight:700;letter-spacing:.02em;color:#A0917A;
+    opacity:0;animation:spUp .55s ease 2.16s forwards}
   .sp-prog{width:150px;height:4px;margin-top:22px;border-radius:999px;background:#EAE4D8;overflow:hidden}
   .sp-bar{width:0%;height:100%;background:linear-gradient(90deg,#B59264,#E4A08E);border-radius:999px;
     animation:spBar 3.55s cubic-bezier(.4,0,.2,1) forwards}
@@ -5113,7 +5116,7 @@
     .tbtn.mid .tl{font-size:9px; color:var(--sub); margin-top:1px; font-weight:700}
     .tbtn.mid:active .ti{transform:scale(.95)}
 
-    /* --- 홈: HHAUZ 헤더 --- */
+    /* --- 홈: OHAU! 헤더 --- */
     body.home-view .topbar{background:rgba(250,248,244,.94); border-bottom:0; padding-top:calc(12px + env(safe-area-inset-top, 0px)); padding-bottom:2px}
     body.home-view .brandline .mark{display:none}
     body.home-view .brandline .title{font-size:20px; font-weight:800; letter-spacing:.16em; color:var(--ink)}
@@ -5654,7 +5657,7 @@
 
   /* ============================================================
      v39.66 — 홈 한 페이지 시안
-     집 라인 아이콘 + HHAUZ 헤더 / 오늘의 업무 현황 4지표 / 공지 한 줄 / 4개 카테고리 카드.
+     집 라인 아이콘 + OHAU! 헤더 / 오늘의 업무 현황 4지표 / 공지 한 줄 / 4개 카테고리 카드.
      폰 세로 화면에서는 `100dvh` 안에 스크롤 없이 들어간다 — 남는 높이를 네 카드가 똑같이 나눠 갖고,
      아이콘·글자는 화면 높이에 맞춰 조금씩 줄어든다(카드가 넘치지 않게 min-height:0).
      ============================================================ */
@@ -5710,7 +5713,7 @@
     display:grid;place-items:center;box-shadow:0 0 0 2px #FFFDF9}
   .hm2-tile.off{opacity:.38;cursor:default}
 
-  /* 홈 헤더 — 집 아이콘 + HHAUZ / 오른쪽 알림 · 프로필 */
+  /* 홈 헤더 — 집 아이콘 + OHAU! / 오른쪽 알림 · 프로필 */
   .hm-brand{display:none}
   body.home-view .brandline > .mark,body.home-view .brandline > .title{display:none}
   body.home-view .brandline{overflow:visible}
@@ -5986,8 +5989,9 @@
   .expp-sheet{display:flex;flex-direction:column;max-height:88dvh;padding:8px 0 0}
   .expp-sheet .pv-head{flex:0 0 auto;padding:0 18px 6px;margin-bottom:0}
   .expp-sheet .pv-head h2{color:#241C12}
-  #expPickBody{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
-    padding:2px 18px calc(16px + env(safe-area-inset-bottom, 0px))}
+  #expPickBody{display:flex;flex-direction:column;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 2px 2px}
+  #expPickBody .spk-grid{overflow:visible}
+  #expPickBody .spk-sum{margin:0 2px 12px}
   .expp-sum{display:flex;align-items:baseline;gap:8px;margin:2px 0 10px;padding:9px 12px;
     border-radius:12px;background:#FBF7F0;border:1px solid #E9E0D2}
   .expp-sum span{font-size:10.5px;font-weight:750;color:#8B7A63;white-space:nowrap}
@@ -6017,6 +6021,58 @@
   .exps-change{flex:0 0 auto;border:1px solid #E1D8CA;border-radius:8px;background:#fff;
     padding:2px 7px;font-size:9.5px;font-weight:800;color:#6E655A;font-family:inherit;
     -webkit-tap-highlight-color:transparent}
+
+  /* ================= v39.80 — 현장 선택 창 (가운데 · 동그라미) =================
+     메뉴 타일·지출관리·추가공사에서 현장을 고르는 창은 바닥에서 올라오지 않고,
+     블러 배경 위 화면 한가운데 둥근 모달로 뜬다. 현장은 동그라미 사진 썸네일 그리드로
+     띡띡 놓이고, 한 번 누르면 확인 창 없이 바로 그 화면이 열린다. */
+  .spk-ov{align-items:center!important;justify-content:center;padding:18px 16px;
+    background:rgba(24,22,19,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+  .spk-modal{position:relative;width:100%;max-width:392px;max-height:84dvh;display:flex;flex-direction:column;
+    margin:0;padding:16px 14px 12px;border-radius:22px;background:#FFFDFA;
+    box-shadow:0 26px 60px rgba(24,22,19,.3);animation:spkPop .2s cubic-bezier(.2,.9,.3,1.02)}
+  @keyframes spkPop{0%{opacity:0;transform:scale(.9) translateY(10px)}100%{opacity:1;transform:none}}
+  .spk-head{display:flex;align-items:flex-start;gap:8px;padding:0 4px 10px}
+  .spk-tt{min-width:0;flex:1 1 auto}
+  .spk-tt h2{margin:0;font-size:16px;font-weight:850;letter-spacing:-.03em;color:#241C12;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spk-tt small{display:block;margin-top:3px;font-size:10.5px;font-weight:700;color:#9A8B75}
+  .spk-x{flex:0 0 auto;width:29px;height:29px;border-radius:50%;border:1px solid #E7DECD;background:#fff;
+    color:#6B5B45;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .spk-x svg{width:13px;height:13px}
+  .spk-sum{display:flex;align-items:baseline;gap:8px;margin:0 4px 12px;padding:8px 11px;
+    border-radius:12px;background:#FBF7F0;border:1px solid #E9E0D2}
+  .spk-sum span{font-size:10.5px;font-weight:750;color:#8B7A63;white-space:nowrap}
+  .spk-sum b{margin-left:auto;font-size:14.5px;font-weight:850;letter-spacing:-.03em;color:#2A2118;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .spk-sum b i{font-style:normal;font-size:10px;font-weight:700;color:#8B7A63;margin-left:1px}
+  .spk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 6px;
+    min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 4px 6px;justify-items:center;align-content:start}
+  @media (max-width:359px){.spk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .spk-cell{position:relative;display:grid;justify-items:center;gap:3px;width:100%;min-width:0}
+  .spk-item{display:grid;justify-items:center;gap:3px;width:100%;min-width:0;padding:0;border:0;
+    background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .spk-photo{position:relative;width:70px;height:70px;border-radius:50%;overflow:hidden;
+    background:#F1EADF;border:1.5px solid #EDE4D6;display:grid;place-items:center;
+    transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease}
+  .spk-item:active .spk-photo{transform:scale(.94)}
+  .spk-item.on .spk-photo{border-color:#5D4730;box-shadow:0 0 0 3px rgba(93,71,48,.14)}
+  .spk-photo img{width:100%;height:100%;object-fit:cover;display:block;background:#F1EADF}
+  .spk-photo .spk-ph{font-size:20px;font-weight:850;color:#B6A78F;letter-spacing:-.04em}
+  .spk-now{position:absolute;left:50%;transform:translateX(-50%);bottom:3px;padding:1px 6px;border-radius:999px;
+    background:rgba(93,71,48,.92);color:#fff;font-size:8px;font-weight:800;letter-spacing:0;white-space:nowrap}
+  .spk-nm{max-width:100%;font-size:11.5px;font-weight:850;letter-spacing:-.03em;color:#241C12;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spk-meta{max-width:100%;font-size:9.5px;font-weight:750;color:#9A8B75;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spk-edit{padding:0 4px;border:0;background:none;font:inherit;font-size:9px;font-weight:800;
+    color:#AC9B82;text-decoration:underline;text-underline-offset:2px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  .spk-empty{padding:16px 6px;text-align:center;font-size:11.5px;font-weight:700;color:#9A8B75;line-height:1.6}
+  .spk-foot{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 4px 0;border-top:1px solid #EFE7DA}
+  .spk-foot .btn{height:36px;font-size:12px;border-radius:11px}
+  .spk-foot .spk-sp{flex:1 1 auto}
+  .spk-foot .btn.ghost{flex:0 0 auto;padding:0 14px}
 
   /* ================= v39.76 — 알림 팝업 (헤더 종 아이콘) ================= */
   .push-sheet{display:flex;flex-direction:column;max-height:88dvh;padding:8px 18px calc(18px + env(safe-area-inset-bottom, 0px))}

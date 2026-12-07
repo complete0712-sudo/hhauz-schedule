@@ -1,4 +1,4 @@
-/* 하우즈 현장공정표 — 입금 · 계약서 (payments · contracts)
+/* 오하우 현장공정표 — 입금 · 계약서 (payments · contracts)
    (public/index.html 한 파일에서 분리 · 원래 실행 순서 그대로)
    index.html > app-core > app-render > app-photos > app-settle > app-actions > app-events 순서로 실행된다. */
 'use strict';
@@ -1117,7 +1117,7 @@
     var row = payRowOf(site, key);
     if (!row) return '';
     var it = row.item || {};
-    var lines = ['[하우즈 인테리어] ' + ((site && site.name) ? site.name : '현장') + ' ' + row.label + ' 안내드립니다.'];
+    var lines = ['[오하우] ' + ((site && site.name) ? site.name : '현장') + ' ' + row.label + ' 안내드립니다.'];
     if (site && site.clientName) lines.push(site.clientName + ' 고객님,');
     lines.push('금액: ' + moneyText(it.amount) + '원');
     lines.push('예정일: ' + (payDateText(it.date) || '미정'));
@@ -2256,33 +2256,33 @@
     return html;
   }
 
-  /* ===== v39.77 — `지출관리` 앞에 먼저 뜨는 현장 선택 팝업 =====
-     하단 바 `지출관리`를 누르면 장부를 바로 열지 않고, 먼저 이 팝업에서 현장을 고른다.
-     현장마다 누적 지출(세전)과 지출 건수를 한 줄에 보여 주고, 고른 현장의 지출관리 팝업이 바로 이어진다.
-     손익정산의 `지출관리 열기`는 이미 그 현장을 보고 있으므로 이 팝업을 거치지 않는다. */
+  /* ===== v39.77 — `지출관리` 앞에 먼저 뜨는 현장 선택 창 =====
+     하단 바 `지출관리`를 누르면 장부를 바로 열지 않고, 먼저 이 창에서 현장을 고른다.
+     v39.80 — 화면 가운데 모달에 동그라미 사진 그리드로 띡띡, 한 번 누르면 확인 없이 바로 장부가 열린다.
+     손익정산의 `지출관리 열기`는 이미 그 현장을 보고 있으므로 이 창을 거치지 않는다. */
   function expPickBodyHTML(){
-    var rows = '', spend = 0, count = 0, n = 0;
+    var cells = '', spend = 0, count = 0, n = 0;
     for (var i = 0; i < state.sites.length; i++){
       var s = state.sites[i];
       if (!s || s.locked) continue;
       var f = financeOf(s);
       spend += f.spend; count += f.expenses.length; n++;
-      var meta = [s.pyeong, s.address].filter(Boolean).join(' · ');
       var now = s.id === state.currentId;
-      rows += '<button type="button" class="expp-row' + (now ? ' on' : '') + '" data-act="exp-pick-site" data-id="' + esc(s.id) + '">'
-        + '<span class="expp-nm">'
-        +   '<b>' + esc(s.name) + (now ? '<i class="expp-now">현재</i>' : '') + '</b>'
-        +   '<small>' + esc(meta || '주소 미등록') + '</small>'
-        + '</span>'
-        + '<span class="expp-amt"><b>' + moneyText(f.spend) + '<i>원</i></b>'
-        +   '<small>' + (f.expenses.length ? '지출 ' + f.expenses.length + '건' : '지출 없음') + '</small></span>'
-        + '</button>';
+      var meta = f.expenses.length ? ('지출 ' + moneyText(f.spend) + '원') : '지출 없음';
+      cells += '<div class="spk-cell">'
+        + '<button type="button" class="spk-item' + (now ? ' on' : '') + '" data-act="exp-pick-site" data-id="' + esc(s.id) + '">'
+        +   '<span class="spk-photo"><img src="' + esc(siteCoverSrc(s)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
+        +     (now ? '<span class="spk-now">현재</span>' : '') + '</span>'
+        +   '<span class="spk-nm">' + esc(s.name) + '</span>'
+        +   '<span class="spk-meta">' + esc(meta) + '</span>'
+        + '</button>'
+        + '</div>';
     }
     if (!n){
-      return '<p class="fin-empty expp-empty">등록된 현장이 없어요.<br>하단 <b>현장등록</b>에서 먼저 현장을 만들어 주세요.</p>';
+      return '<p class="spk-empty">등록된 현장이 없어요.<br>하단 <b>현장등록</b>에서 먼저 현장을 만들어 주세요.</p>';
     }
-    return '<div class="expp-sum"><span>현장 ' + n + '곳 · 지출 ' + count + '건</span><b>' + moneyText(spend) + '<i>원</i></b></div>'
-      + '<div class="expp-list">' + rows + '</div>';
+    return '<div class="spk-sum"><span>현장 ' + n + '곳 · 지출 ' + count + '건</span><b>' + moneyText(spend) + '<i>원</i></b></div>'
+      + '<div class="spk-grid">' + cells + '</div>';
   }
   function renderExpPickSheet(){
     if (!state.expPickOpen) return;
@@ -2563,8 +2563,8 @@
     return MAIL_KINDS[0].label;
   }
   function mailSubjectText(site, kind){
-    var base = site ? site.name : '하우즈';
-    if (kind === 'money') return '[하우즈] ' + base + ' 추가견적 · 입금 내역';
-    if (kind === 'finance') return '[하우즈] ' + base + ' 지출 · 손익 정산서';
-    return '[하우즈] ' + base + ' 공정표 요약';
+    var base = site ? site.name : '오하우';
+    if (kind === 'money') return '[오하우] ' + base + ' 추가견적 · 입금 내역';
+    if (kind === 'finance') return '[오하우] ' + base + ' 지출 · 손익 정산서';
+    return '[오하우] ' + base + ' 공정표 요약';
   }

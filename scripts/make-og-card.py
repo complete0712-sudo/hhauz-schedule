@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""하우즈 현장공정표 OG 카드(1200x630) 생성 스크립트.
+"""오하우 현장공정표 OG 카드(1200x630) 생성 스크립트.
 
 브랜드 톤: 크림/아이보리 바탕(#FAF8F5), 브론즈 포인트(#8C6D46), 얇은 선의 아치 심볼.
 시공자용은 어두운 스튜디오 톤 + 브론즈 라인.
@@ -47,7 +47,7 @@ def arch(d, cx, base_y, width, height, color, w=3):
 
 
 def make_partner_card(out_path):
-    """시공자용 — 어두운 스튜디오 톤, 상단 `협력업체용` 배지, 하단 HHAUZ · PARTNER."""
+    """시공자용 — 어두운 스튜디오 톤, 상단 `협력업체용` 배지, 하단 OHAU! · PARTNER."""
     img = Image.new("RGB", (W, H), DARK)
     d = ImageDraw.Draw(img)
 
@@ -67,7 +67,7 @@ def make_partner_card(out_path):
     d.line([(742, 500), (1162, 500)], fill=arch_color, width=3)
 
     left = 96
-    w_brand = text(d, (left, 132), "하우즈", font(30), BRONZE_LIGHT, spacing=9)
+    w_brand = text(d, (left, 132), "오하우", font(30), BRONZE_LIGHT, spacing=9)
 
     # 상단 배지 — 협력업체용 (브론즈 채움)
     bx = left + w_brand + 14
@@ -86,7 +86,7 @@ def make_partner_card(out_path):
 
     d.line([(left, 512), (left + 1008, 512)], fill=(58, 51, 42), width=1)
     text(d, (left, 540), "hhauz-schedule.vercel.app/partner", font(21), (140, 130, 116), spacing=1.2)
-    right_txt = "HHAUZ  ·  PARTNER"
+    right_txt = "OHAU!  ·  PARTNER"
     tw = d.textlength(right_txt, font=font(18))
     text(d, (left + 1008 - tw - len(right_txt) * 1.1, 542), right_txt, font(18), BRONZE_LIGHT, spacing=2.2)
 
@@ -115,7 +115,7 @@ def make_card(out_path, is_admin=False):
 
     # 좌측 텍스트 블록
     left = 96
-    w_brand = text(d, (left, 132), "하우즈", font(30), BRONZE, stroke=0, spacing=9)
+    w_brand = text(d, (left, 132), "오하우", font(30), BRONZE, stroke=0, spacing=9)
 
     # 배지 — 관리자용: 진한 브론즈 / 고객용: 아이보리 바탕 + 브론즈 테두리
     bx = left + w_brand + 14
@@ -130,7 +130,7 @@ def make_card(out_path, is_admin=False):
         d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=23, fill=(241, 232, 218), outline=BRONZE, width=2)
         text(d, (bx + (bw - tw_b) / 2, by + 5), label, font(24), (110, 84, 52), stroke=1)
 
-    title_txt = "하우즈 업무지원" if is_admin else "현장공정표"
+    title_txt = "오하우 업무지원" if is_admin else "현장공정표"
     text(d, (left - 3, 186), title_txt, font(96 if is_admin else 104), INK, stroke=2, spacing=-1)
 
     # 얇은 브론즈 구분선
@@ -143,7 +143,7 @@ def make_card(out_path, is_admin=False):
     d.line([(left, 512), (left + 1008, 512)], fill=(232, 226, 216), width=1)
     url_txt = "hhauz-schedule.vercel.app/admin" if is_admin else "hhauz-schedule.vercel.app"
     text(d, (left, 540), url_txt, font(21), FAINT, spacing=1.2)
-    right_txt = "HHAUZ  ·  ADMIN" if is_admin else "HHAUZ  ·  INTERIOR"
+    right_txt = "OHAU!  ·  ADMIN" if is_admin else "OHAU!  ·  INTERIOR"
     tw = d.textlength(right_txt, font=font(18))
     text(d, (left + 1008 - tw - len(right_txt) * 1.1, 542), right_txt, font(18), BRONZE, spacing=2.2)
 

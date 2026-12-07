@@ -1,4 +1,4 @@
-// 하우즈 현장공정표 — 전체 백업 · 복구 API (관리자 전용)
+// 오하우 현장공정표 — 전체 백업 · 복구 API (관리자 전용)
 //
 //   GET  /api/backup                     → 전체 현장 데이터(JSON) + 저장된 파일 목록(manifest)
 //   POST /api/backup  {action:'verify'}   → 데이터·파일이 저장소에 온전히 있는지 검사

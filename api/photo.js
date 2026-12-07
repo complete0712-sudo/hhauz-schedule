@@ -1,4 +1,4 @@
-// 하우즈 현장공정표 — 마감사진 · 계약서 · 작업지시서 파일 API (Vercel Serverless Function + Upstash Redis)
+// 오하우 현장공정표 — 마감사진 · 계약서 · 작업지시서 파일 API (Vercel Serverless Function + Upstash Redis)
 // POST   /api/photo            : 사진 업로드 (관리자 토큰 또는 해당 현장의 시공자 링크 키)
 // POST   /api/photo?kind=contract : 계약서(PDF·사진) 업로드 (관리자 토큰 필요)
 // POST   /api/photo?kind=workorder : 작업지시서(PDF·사진) 업로드 (관리자 토큰 필요)

@@ -1,4 +1,4 @@
-// 하우즈 현장공정표 — Vercel Serverless Function + Vercel Blob (v5)
+// 오하우 현장공정표 — Vercel Serverless Function + Vercel Blob (v5)
 // GET  /api/schedule  : 전체 현장·공정 조회 (누구나, 읽기 전용 — 정산 금액/계약서는 관리자에게만)
 // POST /api/schedule  : action=login | session | unlock-site | add-photo-tag |
 //                       create-site | update-site | delete-site | reorder-sites | client-link | save-tasks | toggle-task |

@@ -1,4 +1,4 @@
-// 하우즈 현장공정표 — 자재 라이브러리 API (v38.32 · 마감재 DB 3.0)
+// 오하우 현장공정표 — 자재 라이브러리 API (v38.32 · 마감재 DB 3.0)
 //
 // GET  /api/materials                       : 직접 추가분 + 기본 카탈로그 관리자 오버라이드 (관리자 토큰)
 // POST /api/materials {action:'save',   material:{id?, category, subType, brand, name, model, spec, color, image, note, sourceUrl}}

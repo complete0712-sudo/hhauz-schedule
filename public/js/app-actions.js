@@ -1,4 +1,4 @@
-/* 하우즈 현장공정표 — 변경(mutations) · 정렬 · 현장 창 · 로그인 · 내보내기
+/* 오하우 현장공정표 — 변경(mutations) · 정렬 · 현장 창 · 로그인 · 내보내기
    (public/index.html 한 파일에서 분리 · 원래 실행 순서 그대로)
    index.html > app-core > app-render > app-photos > app-settle > app-actions > app-events 순서로 실행된다. */
 'use strict';
@@ -21,7 +21,7 @@
       if (who) L.push('   · 담당: ' + who);
     }
     L.push('');
-    L.push('— 하우즈 ' + (todayStr().replace(/-/g, '.')) + ' 기준');
+    L.push('— 오하우 ' + (todayStr().replace(/-/g, '.')) + ' 기준');
     return L.join('\n');
   }
   function mailMoneyBody(site){
@@ -60,7 +60,7 @@
     L.push('  합의 완료 ' + moneyText(appr) + '원 · 대기 ' + moneyText(pend) + '원');
     L.push('');
     L.push('총 매출(계약 + 합의된 추가) = ' + moneyText(f.revenue) + '원');
-    L.push('— 하우즈 ' + (todayStr().replace(/-/g, '.')) + ' 기준');
+    L.push('— 오하우 ' + (todayStr().replace(/-/g, '.')) + ' 기준');
     return L.join('\n');
   }
   function mailFinanceBody(site){
@@ -109,7 +109,7 @@
     L.push('공사 순수익(AS 제외): ' + moneyText(f.profitExAs) + '원');
     L.push('최종 순수익(AS 차감 후): ' + moneyText(f.profit) + '원 (마진 ' + pctText(f.margin) + ')');
     L.push('');
-    L.push('— 하우즈 ' + (todayStr().replace(/-/g, '.')) + ' 기준');
+    L.push('— 오하우 ' + (todayStr().replace(/-/g, '.')) + ' 기준');
     return L.join('\n');
   }
   function mailBodyText(site, kind){
@@ -1938,18 +1938,20 @@
     try { sessionStorage.setItem(SS_FILTER, state.filter); } catch(e){}
   }
 
-  /* v38.11 — 추가공사 현장 선택 시트. */
+  /* v38.11 — 추가공사 현장 선택. v39.80 — 화면 가운데 동그라미 그리드, 누르면 바로. */
   function sitePickHTML(){
     var list = (state.sites && state.sites.length) ? state.sites : ((state.doc && state.doc.sites) ? state.doc.sites : []);
-    if (!list.length) return '<p class="mat-note">등록된 현장이 없어요. 먼저 현장을 만들어 주세요.</p>';
+    if (!list.length) return '<p class="spk-empty">등록된 현장이 없어요.<br>먼저 현장을 만들어 주세요.</p>';
     return list.map(function(si){
       var cnt = Array.isArray(si.changes) ? si.changes.length : 0;
-      var meta = [si.pyeong, si.viewPin, si.address].filter(Boolean).join(' · ').slice(0, 46);
-      return '<button type="button" data-act="site-pick" data-id="' + esc(si.id) + '"' + (si.id === state.currentId ? ' class="on"' : '') + '>'
-        + '<b>' + esc(si.name) + '</b>'
-        + '<small>' + esc(meta || '주소 미등록') + '</small>'
-        + '<em>추가공사 ' + cnt + '건</em>'
-        + '</button>';
+      return '<div class="spk-cell">'
+        + '<button type="button" class="spk-item' + (si.id === state.currentId ? ' on' : '') + '" data-act="site-pick" data-id="' + esc(si.id) + '">'
+        +   '<span class="spk-photo"><img src="' + esc(siteCoverSrc(si)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
+        +     (si.id === state.currentId ? '<span class="spk-now">현재</span>' : '') + '</span>'
+        +   '<span class="spk-nm">' + esc(si.name) + '</span>'
+        +   '<span class="spk-meta">' + esc((si.pyeong ? si.pyeong + ' · ' : '') + '추가공사 ' + cnt + '건') + '</span>'
+        + '</button>'
+        + '</div>';
     }).join('');
   }
   function openSitePick(){
@@ -2632,7 +2634,7 @@
     var line = '';
     var money = function(v){ return moneyText(v) + '원'; };
 
-    L.push('하우즈 현장공정표 — 현장 백업');
+    L.push('오하우 현장공정표 — 현장 백업');
     L.push('백업 일시: ' + fmtFull(todayStr()) + ' ' + fmtClock(nowIso()));
     L.push('');
     L.push('[현장 정보]');

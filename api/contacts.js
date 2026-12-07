@@ -1,4 +1,4 @@
-// 하우즈 현장공정표 — 거래처 · 담당자 장부 API (v38.6)
+// 오하우 현장공정표 — 거래처 · 담당자 장부 API (v38.6)
 //
 // GET  /api/contacts                       : 저장한 거래처 목록 (관리자 토큰)
 // POST /api/contacts {action:'save',   contact:{id?, company, name, role, trade, phone, memo, sites[]}}

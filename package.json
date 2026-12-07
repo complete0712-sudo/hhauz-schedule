@@ -2,7 +2,7 @@
   "name": "hhauz-schedule",
   "version": "1.0.0",
   "private": true,
-  "description": "하우즈 실시간 현장공정표 (Vercel + Netlify)",
+  "description": "오하우 실시간 현장공정표 (Vercel + Netlify)",
   "type": "module",
   "engines": {
     "node": ">=20"

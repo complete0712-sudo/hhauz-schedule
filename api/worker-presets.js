@@ -1,4 +1,4 @@
-// 하우즈 현장공정표 — '자주 쓰는 담당' 프리셋 숨김 API (v37.5)
+// 오하우 현장공정표 — '자주 쓰는 담당' 프리셋 숨김 API (v37.5)
 //
 // GET  /api/worker-presets            : 숨긴 담당 키 목록 (관리자 토큰)
 // POST /api/worker-presets {action:'hide',   key} : 프리셋 하나 숨기기

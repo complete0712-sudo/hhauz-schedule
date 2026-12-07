@@ -22,19 +22,19 @@ SRC = ROOT / "public" / "index.html"
 BASE_URL = "https://hhauz-schedule.vercel.app"
 
 ADMIN_REPLACEMENTS = [
-    ('<h2 id="loginTitle">관리자 비밀번호</h2>', '<h2 id="loginTitle">하우즈 업무지원</h2>'),
-    ("<title>현장공정표 · 하우즈</title>", "<title>하우즈 업무지원</title>"),
+    ('<h2 id="loginTitle">관리자 비밀번호</h2>', '<h2 id="loginTitle">오하우 업무지원</h2>'),
+    ("<title>현장공정표 · 오하우</title>", "<title>오하우 업무지원</title>"),
     (
         '<meta name="description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">',
         '<meta name="description" content="전체 현장 일정 등록 · 수정 · 정산·계약서 관리 (관리자 전용)">',
     ),
     (
-        '<meta property="og:site_name" content="하우즈 현장공정표">',
-        '<meta property="og:site_name" content="하우즈 업무지원">',
+        '<meta property="og:site_name" content="오하우 현장공정표">',
+        '<meta property="og:site_name" content="오하우 업무지원">',
     ),
     (
-        '<meta property="og:title" content="하우즈 현장공정표">',
-        '<meta property="og:title" content="하우즈 업무지원">',
+        '<meta property="og:title" content="오하우 현장공정표">',
+        '<meta property="og:title" content="오하우 업무지원">',
     ),
     (
         '<meta property="og:description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">',
@@ -53,12 +53,12 @@ ADMIN_REPLACEMENTS = [
         '<meta property="og:image:secure_url" content="https://hhauz-schedule.vercel.app/og-card-admin.png">',
     ),
     (
-        '<meta property="og:image:alt" content="하우즈 현장공정표 — 우리 집 공사 일정 · 마감사진 실시간 확인">',
-        '<meta property="og:image:alt" content="하우즈 현장공정표 — 관리자용 — 전체 현장 일정 등록 · 수정 · 마감사진 관리">',
+        '<meta property="og:image:alt" content="오하우 현장공정표 — 우리 집 공사 일정 · 마감사진 실시간 확인">',
+        '<meta property="og:image:alt" content="오하우 현장공정표 — 관리자용 — 전체 현장 일정 등록 · 수정 · 마감사진 관리">',
     ),
     (
-        '<meta name="twitter:title" content="하우즈 현장공정표">',
-        '<meta name="twitter:title" content="하우즈 업무지원">',
+        '<meta name="twitter:title" content="오하우 현장공정표">',
+        '<meta name="twitter:title" content="오하우 업무지원">',
     ),
     (
         '<meta name="twitter:description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">',
@@ -70,23 +70,23 @@ ADMIN_REPLACEMENTS = [
     ),
     (
         '<meta name="apple-mobile-web-app-title" content="현장공정표">',
-        '<meta name="apple-mobile-web-app-title" content="하우즈 업무지원">',
+        '<meta name="apple-mobile-web-app-title" content="오하우 업무지원">',
     ),
 ]
 
 PARTNER_REPLACEMENTS = [
-    ("<title>현장공정표 · 하우즈</title>", "<title>현장공정표 (시공자용) · 하우즈</title>"),
+    ("<title>현장공정표 · 오하우</title>", "<title>현장공정표 (시공자용) · 오하우</title>"),
     (
         '<meta name="description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">',
         '<meta name="description" content="현장 일정 · 작업지시서 · 마감사진 · 하자 처리 (시공자용)">',
     ),
     (
-        '<meta property="og:site_name" content="하우즈 현장공정표">',
-        '<meta property="og:site_name" content="하우즈 현장공정표 (시공자용)">',
+        '<meta property="og:site_name" content="오하우 현장공정표">',
+        '<meta property="og:site_name" content="오하우 현장공정표 (시공자용)">',
     ),
     (
-        '<meta property="og:title" content="하우즈 현장공정표">',
-        '<meta property="og:title" content="하우즈 현장공정표 (시공자용)">',
+        '<meta property="og:title" content="오하우 현장공정표">',
+        '<meta property="og:title" content="오하우 현장공정표 (시공자용)">',
     ),
     (
         '<meta property="og:description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">',
@@ -105,12 +105,12 @@ PARTNER_REPLACEMENTS = [
         '<meta property="og:image:secure_url" content="https://hhauz-schedule.vercel.app/og-card-partner.png">',
     ),
     (
-        '<meta property="og:image:alt" content="하우즈 현장공정표 — 우리 집 공사 일정 · 마감사진 실시간 확인">',
-        '<meta property="og:image:alt" content="하우즈 현장공정표 — 시공자용 — 현장 일정 · 작업지시서 · 사진">',
+        '<meta property="og:image:alt" content="오하우 현장공정표 — 우리 집 공사 일정 · 마감사진 실시간 확인">',
+        '<meta property="og:image:alt" content="오하우 현장공정표 — 시공자용 — 현장 일정 · 작업지시서 · 사진">',
     ),
     (
-        '<meta name="twitter:title" content="하우즈 현장공정표">',
-        '<meta name="twitter:title" content="하우즈 현장공정표 (시공자용)">',
+        '<meta name="twitter:title" content="오하우 현장공정표">',
+        '<meta name="twitter:title" content="오하우 현장공정표 (시공자용)">',
     ),
     (
         '<meta name="twitter:description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">',

@@ -1,4 +1,4 @@
-/* 하우즈 현장공정표 — 이벤트 · 전체일정 · 정산 화면 · 자재 화면 · 관리자 · 시작
+/* 오하우 현장공정표 — 이벤트 · 전체일정 · 정산 화면 · 자재 화면 · 관리자 · 시작
    (public/index.html 한 파일에서 분리 · 원래 실행 순서 그대로)
    index.html > app-core > app-render > app-photos > app-settle > app-actions > app-events 순서로 실행된다. */
 'use strict';
@@ -6,7 +6,7 @@
   /* 05_AS접수/AS접수요약.txt */
   function asSummaryText(site){
     var L = [];
-    L.push('하우즈 현장공정표 — AS·하자 접수');
+    L.push('오하우 현장공정표 — AS·하자 접수');
     L.push('현장: ' + (site.name || ''));
     if (site.address) L.push('주소: ' + site.address);
     L.push('내보낸 시각: ' + fmtStamp(nowIso()));
@@ -26,7 +26,7 @@
   /* 06_추가공사/추가공사_내역.txt */
   function changeSummaryText(site){
     var L = [];
-    L.push('하우즈 현장공정표 — 추가공사·변경 내역 (고객 확인 서명)');
+    L.push('오하우 현장공정표 — 추가공사·변경 내역 (고객 확인 서명)');
     L.push('현장: ' + (site.name || ''));
     if (site.address) L.push('주소: ' + site.address);
     L.push('내보낸 시각: ' + fmtStamp(nowIso()));
@@ -342,7 +342,7 @@
       var entries = [
         { name: 'state.json', data: zipBytes(JSON.stringify(data.state, null, 2)) },
         { name: '00_백업요약.txt', data: zipBytes(
-            '하우즈 현장공정표 — 전체 백업\r\n'
+            '오하우 현장공정표 — 전체 백업\r\n'
             + '백업 시각: ' + fmtFull(todayStr()) + ' ' + fmtClock(nowIso()) + '\r\n'
             + '데이터 리비전: ' + (data.rev || 0) + '\r\n'
             + '현장: ' + ((data.state && data.state.sites) ? data.state.sites.length : 0) + '개\r\n'
@@ -370,7 +370,7 @@
       zipSetBar(94);
       zipSetNote('ZIP 파일로 묶는 중…');
       var blob = buildZip(entries);
-      var filename = '하우즈_전체백업_' + todayStr() + '.zip';
+      var filename = '오하우_전체백업_' + todayStr() + '.zip';
       triggerDownload(blob, filename);
       zipSetBar(100);
       zipSetNote('✅ ' + filename + ' (' + fmtBytes(blob.size) + ') · 현장 '
@@ -2807,7 +2807,7 @@
         if (!(Number(pkRow.item && pkRow.item.amount) > 0)){ toast('먼저 금액을 입력해 주세요'); break; }
         var pkText = payGuideText(pkSite, pkKey);
         if (!pkText) break;
-        var pkTitle = '[하우즈 인테리어] ' + (pkSite.name || '') + ' ' + pkRow.label;
+        var pkTitle = '[오하우] ' + (pkSite.name || '') + ' ' + pkRow.label;
         if (!state.companyBank || !bankLineText(state.companyBank)) toast('회사 입금 계좌가 비어 있어요 · 설정에서 넣으면 자동으로 들어갑니다', null, 4200);
         var pkCopied = function(){ toast('안내 문구를 복사했어요 · 카톡 대화방에 붙여넣어 주세요', null, 4600); };
         if (navigator.share){
@@ -3133,8 +3133,6 @@
         var pTab = pending ? pending.getAttribute('data-tab') : '';
         var pScope = pending ? pending.getAttribute('data-scope') : '';
         var pAsForm = pending ? pending.getAttribute('data-as-form') === '1' : false;
-        var pLblEl = pending ? pending.querySelector('.ht-lbl, .hgl-t, b, span') : null;
-        var pLabel = pLblEl ? String(pLblEl.textContent || '').trim() : '';
         pendingHomePickTile = null;
         if (typeof closeModalForNav === 'function') closeModalForNav('homeSitePickOverlay');
         else closeHomeSitePicker();
@@ -3144,8 +3142,9 @@
             if (state.tab !== 'schedule') state.tab = 'schedule';
             state.subTab = pSub;
             if (pSub === 'as' && pAsForm && state.canEdit && !CLIENT_MODE && !PARTNER_MODE){
-              state.asAskPrompt = true;
-              state.asForm = false;
+              /* v39.80 — `A/S 접수하시겠습니까?` 확인 창 없이 접수 증상 작성창을 바로 연다. */
+              state.asForm = true;
+              state.asAskPrompt = false;
               state.asEdit = null;
               state.asMore = null;
             } else if (pSub !== 'as'){
@@ -3174,39 +3173,9 @@
             if (typeof openClientInfoModal === 'function') openClientInfoModal(currentSite() || state.sites[0] || null);
           }
         };
-        if (pSub === 'as' && pAsForm && state.canEdit && !CLIENT_MODE && !PARTNER_MODE){
-          runPickedAction();
-        } else {
-          var pickedSite = (state.sites || []).filter(function(x){ return x.id === pickedId; })[0];
-          var sName = pickedSite && pickedSite.name ? pickedSite.name : '';
-          /* v39.68 — 고객정보 입력 확인 창만 제목·문구를 `고객정보` / `고객정보를 확인하시겠습니까?` 로. */
-          var isClientInfo = pAct === 'client-info';
-          var cfmK = isClientInfo ? '고객정보' : (pLabel || '현장 확인');
-          var cfmQ = isClientInfo ? '고객정보를 확인하시겠습니까?' : '내용을 확인하시겠습니까?';
-          var p0 = document.getElementById('asNotifyPortal');
-          if (!p0){ p0 = document.createElement('div'); p0.id = 'asNotifyPortal'; document.body.appendChild(p0); }
-          p0.innerHTML = '<div class="as-notify-ov" data-act="site-confirm-no">'
-            + '<div class="as-notify-modal" role="dialog" aria-modal="true">'
-            +   '<button type="button" class="as-notify-x" data-act="site-confirm-no" aria-label="안내 닫기">×</button>'
-            +   '<div class="as-notify-badge" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>'
-            +   '<div class="as-notify-k">' + esc(cfmK) + '</div>'
-            +   (sName ? '<div class="as-notify-loc">현장명 : ' + esc(sName) + '</div>' : '')
-            +   '<p class="as-notify-q">' + esc(cfmQ) + '</p>'
-            +   '<div class="as-notify-yn">'
-            +     '<button type="button" class="btn primary" id="siteConfirmYesBtn">예</button>'
-            +     '<button type="button" class="btn ghost" id="siteConfirmNoBtn">아니오</button>'
-            +   '</div>'
-            + '</div></div>';
-          var yesBtn = document.getElementById('siteConfirmYesBtn');
-          var noBtn = document.getElementById('siteConfirmNoBtn');
-          var closeCfm = function(){ var px = document.getElementById('asNotifyPortal'); if (px) px.remove(); };
-          if (yesBtn) yesBtn.onclick = function(ev){ ev.stopPropagation(); closeCfm(); runPickedAction(); };
-          if (noBtn) noBtn.onclick = function(ev){ ev.stopPropagation(); closeCfm(); };
-          var ov = p0.querySelector('.as-notify-ov');
-          var xBtn = p0.querySelector('.as-notify-x');
-          if (ov) ov.onclick = function(ev){ if (ev.target === ov) closeCfm(); };
-          if (xBtn) xBtn.onclick = function(ev){ ev.stopPropagation(); closeCfm(); };
-        }
+        /* v39.80 — 현장 동그라미를 한 번 누르면 `내용을 확인하시겠습니까?` 확인 창 없이 그 화면으로 바로 들어간다.
+           A/S 접수만 `A/S 접수하시겠습니까?` 없이 바로 접수 작성창을 연다(아래 runPickedAction 안에서 처리). */
+        runPickedAction();
         break;
       }
       case 'home-site-pick-close':
@@ -3594,7 +3563,7 @@
         p0.innerHTML = '<div class="as-notify-ov h-sheet-ov" data-act="as-proc-sheet-close">'
           + '<div class="h-trade-sheet" data-act="as-modal-noop" role="dialog" aria-modal="true">'
           +   '<div class="h-trade-head">'
-          +     '<div><span class="h-trade-eyebrow">HHAUZ · SELECT TRADE</span><b>공종 선택</b></div>'
+          +     '<div><span class="h-trade-eyebrow">OHAU! · SELECT TRADE</span><b>공종 선택</b></div>'
           +     '<button type="button" class="h-trade-x" data-act="as-proc-sheet-close" aria-label="닫기">×</button>'
           +   '</div>'
           +   '<div class="h-trade-grid">'
@@ -3673,7 +3642,7 @@
         };
         if (navigator.share){
           navigator.share({
-            title: '[하우즈 AS] ' + (ks && ks.name ? ks.name : ''),
+            title: '[오하우 AS] ' + (ks && ks.name ? ks.name : ''),
             text: kBody
           }).then(function(){
             markAssigned();
@@ -4141,6 +4110,8 @@
     /* v39.77 — 지출관리 현장 선택 팝업·지출관리 팝업도 바깥을 누르면 닫힌다. */
     var expPickOv = document.getElementById('expPickOverlay');
     if (expPickOv) expPickOv.addEventListener('click', function(e){ if (e.target === expPickOv && typeof closeExpPickSheet === 'function') closeExpPickSheet(); });
+    var sitePickOv = document.getElementById('sitePickOverlay');
+    if (sitePickOv) sitePickOv.addEventListener('click', function(e){ if (e.target === sitePickOv && typeof closeSitePick === 'function') closeSitePick(); });
     var expSheetOv = document.getElementById('expSheetOverlay');
     if (expSheetOv) expSheetOv.addEventListener('click', function(e){ if (e.target === expSheetOv && typeof closeExpenseSheet === 'function') closeExpenseSheet(); });
 
@@ -7651,15 +7622,15 @@
     if (!ov){
       ov = document.createElement('div');
       ov.id = 'homeSitePickOverlay';
-      ov.className = 'overlay';
-      ov.innerHTML = '<div class="sheet hsp-sheet" role="dialog" aria-modal="true" aria-labelledby="hspTitle">'
-        + '<div class="grab"></div>'
-        + '<div class="hsp-head"><h2 id="hspTitle"></h2>'
-        + '<button type="button" class="addr-close" data-act="home-site-pick-close" aria-label="닫기">'
-        + '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
-        + '<div class="hsp-grid" id="hspGrid"></div>'
-        + '<div class="hsp-foot"><button type="button" class="btn ghost sm" data-act="home-site-pick-new">+ 새 현장 추가</button>'
-        + '<button type="button" class="btn sm" data-act="home-site-pick-close">닫기</button></div>'
+      ov.className = 'overlay spk-ov';
+      ov.innerHTML = '<div class="spk-modal" role="dialog" aria-modal="true" aria-labelledby="hspTitle">'
+        + '<div class="spk-head"><div class="spk-tt"><h2 id="hspTitle"></h2>'
+        +   '<small>현장을 누르면 바로 열려요</small></div>'
+        + '<button type="button" class="spk-x" data-act="home-site-pick-close" aria-label="닫기">'
+        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+        + '<div class="spk-grid" id="hspGrid"></div>'
+        + '<div class="spk-foot"><button type="button" class="btn ghost spk-sp" data-act="home-site-pick-new" style="justify-content:flex-start">+ 새 현장 추가</button>'
+        + '<button type="button" class="btn ghost" data-act="home-site-pick-close">닫기</button></div>'
         + '</div>';
       ov.addEventListener('click', function(ev){ if (ev.target === ov) closeHomeSitePicker(); });
       document.body.appendChild(ov);
@@ -7673,20 +7644,21 @@
       for (var i = 0; i < state.sites.length; i++){
         var s = state.sites[i];
         var cnt = taskCountsOf(loadTasks(s.id));
-        var pct = cnt.total ? Math.round((cnt.done / cnt.total) * 100) : 0;
         var imgSrc = siteCoverSrc(s);
         var period = (s.start && s.end) ? (s.start.slice(5).replace('-', '.') + ' ~ ' + s.end.slice(5).replace('-', '.')) : '';
-        html += '<div class="hsp-card' + (s.id === curId ? ' on' : '') + '">'
-          + '<button type="button" class="hsp-card-go" data-act="home-site-pick-go" data-id="' + esc(s.id) + '">'
-          + '<div class="hsp-thumb"><img data-site-cover="' + esc(s.id) + '" src="' + esc(imgSrc) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
-          + (s.id === curId ? '<span class="hsp-now">현재</span>' : '')
-          + '</div>'
-          + '<div class="hsp-body">'
-          +   '<strong class="hsp-nm">' + esc(s.name) + '</strong>'
-          +   (s.pyeong ? '<span class="hsp-sub">' + esc(s.pyeong) + '</span>' : '')
-          +   (period ? '<span class="hsp-dt">' + esc(period) + '</span>' : '')
-          + '</div></button>'
-          + '<button type="button" class="hsp-cover-btn" data-act="pick-site-cover" data-id="' + esc(s.id) + '" aria-label="' + esc(s.name) + ' 대표 이미지 변경">사진변경</button>'
+        var metaBits = [];
+        if (s.pyeong) metaBits.push(s.pyeong);
+        if (cnt.total) metaBits.push(cnt.done + '/' + cnt.total + ' 공정');
+        if (period) metaBits.push(period);
+        html += '<div class="spk-cell">'
+          + '<button type="button" class="spk-item' + (s.id === curId ? ' on' : '') + '" data-act="home-site-pick-go" data-id="' + esc(s.id) + '">'
+          + '<span class="spk-photo"><img data-site-cover="' + esc(s.id) + '" src="' + esc(imgSrc) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
+          + (s.id === curId ? '<span class="spk-now">현재</span>' : '')
+          + '</span>'
+          + '<span class="spk-nm">' + esc(s.name) + '</span>'
+          + '<span class="spk-meta">' + esc(metaBits.join(' · ') || '주소 미등록') + '</span>'
+          + '</button>'
+          + '<button type="button" class="spk-edit" data-act="pick-site-cover" data-id="' + esc(s.id) + '" aria-label="' + esc(s.name) + ' 대표 이미지 변경">사진변경</button>'
           + '</div>';
       }
       grid.innerHTML = html;

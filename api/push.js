@@ -1,4 +1,4 @@
-// 하우즈 현장공정표 — Web Push 알림 API (v36)
+// 오하우 현장공정표 — Web Push 알림 API (v36)
 //
 // GET  /api/push?action=vapid-public-key   : VAPID 공개키 (구독 화면이 쓴다)
 // POST /api/push  { action:'subscribe' }   : 이 기기를 알림 구독자로 등록 (endpoint 기준 upsert)

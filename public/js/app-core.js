@@ -1,4 +1,4 @@
-/* 하우즈 현장공정표 — 설정·상태·마감재 데이터 (config · state · catalog · proposal)
+/* 오하우 현장공정표 — 설정·상태·마감재 데이터 (config · state · catalog · proposal)
    (public/index.html 한 파일에서 분리 · 원래 실행 순서 그대로)
    index.html > app-core > app-render > app-photos > app-settle > app-actions > app-events 순서로 실행된다. */
 'use strict';
@@ -525,7 +525,7 @@
     grout: ['케라폭시·에폭시 줄눈', '시멘트계 줄눈']
   };
 
-  /* 제안서 공간·슬롯 구성 — 사용자가 준 13장 참고 양식의 순서를 그대로 따르되 브랜드는 하우즈.
+  /* 제안서 공간·슬롯 구성 — 사용자가 준 13장 참고 양식의 순서를 그대로 따르되 브랜드는 오하우.
      kind: palette(자재) / product(제품·가전). layout: stack(세로 사진) / wide(가로 사진). */
   /* v39.70 — `공통` 구역은 쓰지 않는다(대표 지시). 기본 목록에서는 빼고, 예전에 저장된 현장의
      `common` 구역·슬롯 값은 지우지 않고 화면에서만 감춘다(HIDDEN_SPACES). */
@@ -3305,7 +3305,7 @@
     groups.forEach(function(g){ count += g.rows.length; });
     return '<div class="fin-paper">'
       + '<div class="fp-head">'
-      +   '<div class="fp-logo"><b>HHAUZ</b><span>하우즈(주)</span></div>'
+      +   '<div class="fp-logo"><b>OHAU!</b><span>오하우</span></div>'
       +   '<span class="fp-kind">FINISH SCHEDULE</span>'
       + '</div>'
       + '<h1 class="fp-title">공간별 마감재 리스트</h1>'
@@ -3314,7 +3314,7 @@
       +   '<th class="sp">공간</th><th>품목/위치</th><th>브랜드</th><th>제품명 · 모델</th><th>규격 / 옵션</th><th class="ph">자재 사진</th><th class="st">상태</th>'
       + '</tr></thead><tbody>' + body + '</tbody></table>'
       + '<p class="fp-note">본 화면은 실제 제품과 다소 차이가 있을 수 있으니 반드시 상담 후 선택 부탁드립니다.</p>'
-      + '<div class="fp-foot"><span>HHAUZ / MATERIAL LIBRARY</span><b>하우즈(주)</b></div>'
+      + '<div class="fp-foot"><span>OHAU! / MATERIAL LIBRARY</span><b>오하우</b></div>'
       + '</div>';
   }
 
@@ -3351,7 +3351,7 @@
     return '<footer class="pp-foot"><span>| ' + esc(pg.foot || 'INTERIOR PROPOSAL') + '</span><b>' + pad2(pg.no) + ' / ' + pad2(pg.total) + '</b></footer>';
   }
   function propLogoHTML(){
-    return '<div class="pp-logo"><b>HHAUZ</b><i>하우즈(주)</i></div>';
+    return '<div class="pp-logo"><b>OHAU!</b><i>오하우</i></div>';
   }
   function propBoxHTML(spaceKey, item, v){
     var label = item[1];
@@ -3462,7 +3462,7 @@
     return '<section class="pp-page pp-cover">'
       + '<div class="pp-rule"></div>'
       + '<div class="pp-cover-mid">'
-      +   '<div class="pp-logo"><b>HHAUZ</b><i>하우즈(주)</i></div>'
+      +   '<div class="pp-logo"><b>OHAU!</b><i>오하우</i><span class="pp-tag">오! 우리 집, 더 예쁘게.<br>인테리어부터 홈스타일링까지, 우리 집의 모든 것</span></div>'
       +   '<div class="pp-cover-title"><h1>인테리어 제안서</h1><span>고객용</span></div>'
       +   '<div class="pp-cover-meta">'
       +     '<b>' + esc(site.name) + '</b>'
@@ -4737,7 +4737,7 @@
     var pin = site.viewPin || sitePins()[site.id] || '';
     var link = clientLinkOf(site) || (APP_URL + '/');
     var lines = [
-      '[하우즈 현장공정표 앱]',
+      '[오하우 현장공정표 앱]',
       '아래 링크를 눌러 우리 집 공사 일정과 마감사진을 확인하세요.',
       '',
       '🔗 ' + link,
@@ -4774,7 +4774,7 @@
       } catch(err){}
     }
     var text = shareText(site);
-    var title = '하우즈 현장공정표 · ' + site.name;
+    var title = '오하우 현장공정표 · ' + site.name;
 
     if (navigator.share){
       try {
