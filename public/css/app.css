@@ -5435,3 +5435,39 @@
     body.home-view #view{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
     body.home-view #view > .hm2{flex:1 1 auto;min-height:0}
   }
+
+  /* ================= v39.69 — 입금 안내 · 세금계산서 수취 · AS 보수 ================= */
+  /* 입금일정 각 줄의 카톡·문자 아이콘 (AS 접수 카드와 같은 무색 테두리) */
+  .pay-guide{display:inline-flex;align-items:center;gap:5px;margin-left:1px}
+  .pay-ico{width:24px;height:24px;border-radius:6px}
+  /* 세금계산서 수취 확인 — 지출 요약 아래 한 줄 */
+  .taxsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:9px 11px;
+    border:1px solid var(--line);border-radius:11px;background:var(--bg-2)}
+  .taxsum .tx-s{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:750;color:var(--faint);white-space:nowrap}
+  .taxsum .tx-s b{font-size:13px;font-weight:850;color:var(--ink);letter-spacing:-.02em}
+  .taxsum .tx-s b i{font-style:normal;font-size:10.5px;font-weight:750;color:var(--faint);margin-left:1px}
+  .taxsum .tx-s.ok b{color:var(--bronze-ink)}
+  .taxsum .tx-s.warn b{color:var(--danger)}
+  .taxsum .tx-bar{flex:1 1 60px;min-width:50px;height:5px;border-radius:99px;background:#EDE6DA;overflow:hidden}
+  .taxsum .tx-bar i{display:block;height:100%;background:var(--bronze);border-radius:99px}
+  /* 지출 목록의 수취 확인 배지(눌러서 바꾸기) */
+  .taxchip{display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:999px;
+    border:1px solid var(--line-strong);background:var(--bg-2);color:var(--faint);font-size:10.5px;font-weight:800;
+    letter-spacing:-.02em;cursor:pointer;white-space:nowrap}
+  .taxchip.on{border-color:transparent;background:var(--bronze-soft);color:var(--bronze-ink)}
+  .taxchip:active{transform:scale(.97)}
+  /* AS 상세의 보수 비용 카드 */
+  .as-cost .hd-sec-head .as-cost-total{margin-left:auto;font-size:12.5px;font-weight:850;color:var(--bronze,#8C6D46)}
+  .as-cost-foot{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .as-cost-hint{flex:1 1 120px;font-size:10.5px;font-weight:700;color:var(--faint);line-height:1.35}
+  .as-cost-save{flex:0 0 auto}
+  /* AS 목록의 보수 비용 금액 */
+  .as-row-cost{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#8C6D46;white-space:nowrap}
+  /* 설정의 회사 입금 계좌 */
+  .bankform{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .bankform .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .bankform .ac-note{font-size:11px;font-weight:700;color:var(--faint);line-height:1.35}
+  .pv-sheet-flow .pay-guide,.pv-sheet-flow .taxchip{display:none!important}
+  @media print{
+    .pay-guide,.taxchip,.as-cost-foot .btn{display:none!important}
+  }

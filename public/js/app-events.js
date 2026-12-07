@@ -2648,6 +2648,51 @@
         toast('중도금 차수를 지웠어요');
         break;
       }
+      /* v39.69 — 입금 안내: 카톡(Web Share, 없으면 복사) · 문자(sms:) */
+      case 'pay-kakao': {
+        var pkSite = currentSite();
+        if (!state.canEdit || !pkSite) break;
+        var pkKey = el.getAttribute('data-key') || '';
+        var pkRow = typeof payRowOf === 'function' ? payRowOf(pkSite, pkKey) : null;
+        if (!pkRow) break;
+        if (!(Number(pkRow.item && pkRow.item.amount) > 0)){ toast('먼저 금액을 입력해 주세요'); break; }
+        var pkText = payGuideText(pkSite, pkKey);
+        if (!pkText) break;
+        var pkTitle = '[하우즈 인테리어] ' + (pkSite.name || '') + ' ' + pkRow.label;
+        if (!state.companyBank || !bankLineText(state.companyBank)) toast('회사 입금 계좌가 비어 있어요 · 설정에서 넣으면 자동으로 들어갑니다', null, 4200);
+        var pkCopied = function(){ toast('안내 문구를 복사했어요 · 카톡 대화방에 붙여넣어 주세요', null, 4600); };
+        if (navigator.share){
+          navigator.share({ title: pkTitle, text: pkText }).catch(function(err){
+            if (err && err.name === 'AbortError') return;
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pkText).then(pkCopied).catch(function(){ openShareSheet(pkText, pkTitle); });
+            else openShareSheet(pkText, pkTitle);
+          });
+        } else if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(pkText).then(pkCopied).catch(function(){ openShareSheet(pkText, pkTitle); });
+        } else {
+          openShareSheet(pkText, pkTitle);
+        }
+        break;
+      }
+      case 'pay-sms': {
+        var psSite = currentSite();
+        if (!state.canEdit || !psSite) break;
+        var psKey = el.getAttribute('data-key') || '';
+        var psRow = typeof payRowOf === 'function' ? payRowOf(psSite, psKey) : null;
+        if (!psRow) break;
+        if (!(Number(psRow.item && psRow.item.amount) > 0)){ toast('먼저 금액을 입력해 주세요'); break; }
+        var psText = payGuideText(psSite, psKey);
+        var psDigits = String(psSite.clientPhone || '').replace(/[^0-9]/g, '');
+        var psGo = function(digits){ window.location.href = smsHref([digits], psText); };
+        if (psDigits.length >= 9){ psGo(psDigits); break; }
+        openAsk({ title: '문자 보낼 번호', note: '고객 연락처가 비어 있어요. 입력한 번호로 이번 안내 문자만 갑니다.', value: '', max: 20 }).then(function(r){
+          var d = r && r.value ? String(r.value).replace(/[^0-9]/g, '') : '';
+          if (!d) return;
+          if (d.length < 9){ toast('번호를 확인해 주세요', 'err'); return; }
+          psGo(d);
+        });
+        break;
+      }
       case 'exp-add':
         if (!state.canEdit) break;
         state.finEdit = 'new';
@@ -2711,6 +2756,58 @@
         render();
         break;
       case 'exp-del-confirm': deleteExpense(id); break;
+      /* v39.69 — 세금계산서 수취 확인 ↔ 미수취 한 번에 */
+      case 'exp-tax-toggle': {
+        if (!state.canEdit || !id) break;
+        var txSite = currentSite();
+        var txList = (txSite && txSite.finance && txSite.finance.expenses) || [];
+        var txE = null;
+        for (var txI = 0; txI < txList.length; txI++) if (txList[txI].id === id){ txE = txList[txI]; break; }
+        if (!txE || txE.proofType !== 'tax') break;
+        var txNext = txE.taxStatus === 'received' ? 'pending' : 'received';
+        apiPost({ action: 'update-expense', siteId: txSite.id, expense: {
+          id: txE.id, date: txE.date, category: txE.category, vendor: txE.vendor,
+          proofType: txE.proofType, amountInput: txE.amountInput, vatIncluded: txE.vatIncluded === true,
+          memo: txE.memo, receipts: txE.receipts || [], taxStatus: txNext, asRequestId: txE.asRequestId || ''
+        } }).then(function(body){
+          if (!body || body.ok === false) throw new Error((body && body.error) || '바꾸지 못했어요');
+          applyServerState(body);
+          render();
+          toast(txNext === 'received' ? '세금계산서 수취 확인으로 바꿨어요' : '미수취로 돌렸어요');
+        }).catch(function(err){ toast((err && err.message) || '바꾸지 못했어요', 'err', 4000); });
+        break;
+      }
+      /* v39.69 — AS 보수 비용 저장 → 그 현장 손익 지출에 [AS 보수]로 반영 */
+      case 'as-cost-save': {
+        if (!state.canEdit || state.asCostBusy) break;
+        var cSite = currentSite();
+        if (!cSite) break;
+        var portal = document.getElementById('asNotifyPortal');
+        var cIn = portal ? portal.querySelector('.as-cost-in') : null;
+        var cVendor = portal ? portal.querySelector('.as-cost-vendor') : null;
+        var cMemo = portal ? portal.querySelector('.as-cost-memo') : null;
+        var cCost = cIn ? moneyValue(cIn.value) : 0;
+        var cBtn = el, cPrev = cBtn.textContent;
+        state.asCostBusy = true;
+        cBtn.disabled = true;
+        cBtn.textContent = '저장 중…';
+        apiPost({ action: 'update-as-request', siteId: cSite.id, requestId: id,
+          repairCost: cCost, repairVendor: cVendor ? cVendor.value.trim().slice(0, 40) : '',
+          repairMemo: cMemo ? cMemo.value.trim().slice(0, 200) : ''
+        }).then(function(body){
+          if (!body || body.ok === false) throw new Error((body && body.error) || '저장하지 못했어요');
+          applyServerState(body);
+          render();
+          toast(cCost > 0 ? '보수 비용 ' + moneyText(cCost) + '원을 저장했어요 · 손익 지출에 [AS 보수]로 들어갑니다'
+            : '보수 비용을 비웠어요 · 손익 지출에서도 뺐습니다');
+        }).catch(function(err){
+          toast((err && err.message) || '보수 비용을 저장하지 못했어요', 'err', 4200);
+        }).then(function(){
+          state.asCostBusy = false;
+          if (cBtn.isConnected){ cBtn.disabled = false; cBtn.textContent = cPrev; }
+        });
+        break;
+      }
       case 'fin-csv': exportFinanceCsv(); break;
       case 'contract-reset': saveContractTotal(''); break;
       case 'login': openLogin(); break;
@@ -3545,6 +3642,11 @@
       clearTimeout(payTimer);
       payTimer = null;
       savePaymentsForm(form, true);
+      return;
+    }
+    if (form.getAttribute('data-form') === 'company-bank'){
+      e.preventDefault();
+      saveCompanyBank(form);
       return;
     }
     if (form.getAttribute('data-form') === 'expense'){

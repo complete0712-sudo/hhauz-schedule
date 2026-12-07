@@ -58,6 +58,9 @@
   /* 손익정산 증빙구분 — 서버(api/schedule.js PROOF_TYPES)와 같은 순서·키 */
   var PROOF_ORDER = ['tax', 'withholding', 'simple', 'card'];
   var PROOF_LABEL = { tax: '세금계산서', withholding: '원천징수 3.3%', simple: '간이영수증·현금', card: '카드·기타' };
+  /* v39.69 — 세금계산서 수취 확인 상태(증빙구분이 세금계산서인 지출만) */
+  var TAX_STATUS_LABEL = { received: '수취 확인', pending: '미수취' };
+  function taxStatusLabel(k){ return TAX_STATUS_LABEL[k] || '미수취'; }
   var MAX_EXPENSES = 300;
 
   var state = {
@@ -112,7 +115,9 @@
     m4open: '', m4brandAll: false, matSel: '', matImgNonce: 0, matRowsMemo: null,
     matIdIndex: null, matIdIndexVer: -1,
     matFilterOpen: false, faFilter: '', ask: null,
-    finFlashKey: '', finFlashAt: 0, finFlashTimer: null
+    finFlashKey: '', finFlashAt: 0, finFlashTimer: null,
+    /* v39.69 — 회사 입금 계좌(설정) · AS 보수비 저장 중 */
+    companyBank: null, bankBusy: false, asCostBusy: false
   };
   var refreshTimer = null;
   var autoTimer = null;
@@ -4079,6 +4084,14 @@
     if (typeof body.pinIsDefault === 'boolean') state.pinIsDefault = body.pinIsDefault;
     if (typeof body.pinConfigured === 'boolean') state.pinConfigured = body.pinConfigured;
     if (typeof body.homeHeroImage === 'string') state.homeHeroImage = body.homeHeroImage;
+    /* v39.69 — 회사 입금 계좌(관리자 응답에만 실린다). */
+    if (body.companyBank && typeof body.companyBank === 'object'){
+      state.companyBank = {
+        bankName: typeof body.companyBank.bankName === 'string' ? body.companyBank.bankName : '',
+        accountNo: typeof body.companyBank.accountNo === 'string' ? body.companyBank.accountNo : '',
+        accountHolder: typeof body.companyBank.accountHolder === 'string' ? body.companyBank.accountHolder : ''
+      };
+    }
     if (!state.currentId || !map.hasOwnProperty(state.currentId)) {
       state.currentId = state.sites.length ? state.sites[0].id : null;
     }

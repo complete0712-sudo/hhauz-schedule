@@ -1088,12 +1088,59 @@
       + '<div class="left"><span>미수금</span><b>' + moneyText(left) + '<i>원</i></b></div>';
   }
 
-  function payRowHTML(row){
+  /* ===== v39.69 — 입금 안내(카톡·문자) =====
+     고객정보 입력(clientName · clientPhone)과 설정의 회사 입금 계좌(companyBank)를 그대로 쓴다.
+     계좌가 비어 있으면 계좌 줄만 빠지고 나머지는 그대로 나간다. */
+  function bankLineText(bank){
+    bank = bank || {};
+    var b = String(bank.bankName || '').trim();
+    var a = String(bank.accountNo || '').trim();
+    var h = String(bank.accountHolder || '').trim();
+    if (!b && !a) return '';
+    var line = (b ? b + ' ' : '') + a;
+    if (h) line += ' (예금주 ' + h + ')';
+    return line.replace(/\s+\(/, ' (').trim();
+  }
+  function payDateText(s){
+    var d = toDate(s);
+    if (!d) return '';
+    var wd = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + wd + ')';
+  }
+  function payRowOf(site, key){
+    var rows = payRows(sitePayments(site));
+    for (var i = 0; i < rows.length; i++) if (rows[i].key === key) return rows[i];
+    return null;
+  }
+  /* 안내 문구 한 통 — 카톡 공유·문자 본문이 같은 문장을 쓴다. */
+  function payGuideText(site, key){
+    var row = payRowOf(site, key);
+    if (!row) return '';
+    var it = row.item || {};
+    var lines = ['[하우즈 인테리어] ' + ((site && site.name) ? site.name : '현장') + ' ' + row.label + ' 안내드립니다.'];
+    if (site && site.clientName) lines.push(site.clientName + ' 고객님,');
+    lines.push('금액: ' + moneyText(it.amount) + '원');
+    lines.push('예정일: ' + (payDateText(it.date) || '미정'));
+    var bank = bankLineText(state.companyBank);
+    if (bank) lines.push('입금계좌: ' + bank);
+    return lines.join('\n');
+  }
+
+  function payRowHTML(row, site){
     var k = row.key, it = row.item || {};
     var head = '<div class="payrow-head"><b>' + row.label + '</b>'
       + (row.extra
           ? '<button type="button" class="btn ghost sm paydel" data-act="pay-extra-del" data-idx="' + row.idx + '">삭제</button>'
           : '')
+      /* v39.69 — 카톡(앞) · 문자(뒤) 안내 — AS 접수 카드와 같은 무색 테두리 아이콘. */
+      +   '<span class="pay-guide">'
+      +     '<button type="button" class="as-row-ico pay-ico" data-act="pay-kakao" data-key="' + esc(k) + '" aria-label="카톡으로 안내" title="카톡으로 안내">'
+      +       '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.84 5.31 4.62 6.74-.2.74-.73 2.68-.84 3.1-.13.52.19.51.4.37.17-.11 2.63-1.78 3.69-2.5.69.1 1.4.15 2.13.15 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>'
+      +     '</button>'
+      +     '<button type="button" class="as-row-ico pay-ico" data-act="pay-sms" data-key="' + esc(k) + '" aria-label="문자로 안내" title="문자로 안내">'
+      +       '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>'
+      +     '</button>'
+      +   '</span>'
       +   '<label class="payswitch' + (it.paid ? ' on' : '') + '"><input type="checkbox" name="' + k + '.paid"' + (it.paid ? ' checked' : '') + '><span>입금 완료</span></label>'
       + '</div>';
     return '<div class="payrow" data-key="' + k + '"' + (row.extra ? ' data-extra="1" data-id="' + esc(row.id) + '"' : '') + '>'
@@ -1119,7 +1166,7 @@
       if (rows[i].key === 'balance' && p.extraInterims.length < MAX_EXTRA_INTERIMS){
         html += '<button type="button" class="btn ghost sm payadd" data-act="pay-extra-add">+ 중도금 추가</button>';
       }
-      html += payRowHTML(rows[i]);
+      html += payRowHTML(rows[i], site);
     }
 
     html += '<div class="paysum">' + paySumInner(p) + '</div>';
@@ -1607,6 +1654,7 @@
       by[PROOF_ORDER[p]] = { count: 0, supply: 0, tax: 0, net: 0 };
     }
     var spend = 0, netPaid = 0;
+    var taxCount = 0, taxDone = 0, taxPending = 0;
     for (var j = 0; j < list.length; j++){
       var e = list[j] || {};
       var supply = Number(e.supplyAmount) || 0;
@@ -1615,6 +1663,11 @@
       var g = by[e.proofType] || by.simple;
       spend += supply; netPaid += net;
       g.count++; g.supply += supply; g.tax += tax; g.net += net;
+      /* v39.69 — 세금계산서 수취 확인 건수 */
+      if (e.proofType === 'tax'){
+        taxCount++;
+        if (e.taxStatus === 'received') taxDone++; else taxPending++;
+      }
     }
     list.sort(function(a, b){
       var da = String(a.date || ''), db = String(b.date || '');
@@ -1642,6 +1695,9 @@
       netPaid: netPaid,
       vat: by.tax.tax,
       withholdingTax: by.withholding.tax,
+      taxCount: taxCount,
+      taxDone: taxDone,
+      taxPending: taxPending,
       profit: profit,
       margin: revenue > 0 ? profit / revenue * 100 : 0,
       targetMargin: targetMargin,
@@ -1797,6 +1853,18 @@
       + '</div>';
   }
 
+  /* v39.69 — 세금계산서 수취 현황 한 줄(지출 요약 바로 아래). */
+  function taxSummaryHTML(fin){
+    var total = fin.taxCount || 0, done = fin.taxDone || 0, pend = fin.taxPending || 0;
+    var pct = total ? Math.round((done / total) * 100) : 0;
+    return '<div class="taxsum' + (pend ? ' has-pend' : '') + '">'
+      + '<div class="tx-s"><span>세금계산서</span><b>' + total + '<i>건</i></b></div>'
+      + '<div class="tx-s ok"><span>수취 확인</span><b>' + done + '<i>건</i></b></div>'
+      + '<div class="tx-s' + (pend ? ' warn' : '') + '"><span>미수취 · 미확인</span><b>' + pend + '<i>건</i></b></div>'
+      + '<div class="tx-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
+      + '</div>';
+  }
+
   function proofCardsHTML(fin){
     var out = '';
     for (var i = 0; i < PROOF_ORDER.length; i++){
@@ -1829,6 +1897,23 @@
     return '<div class="pl pt"><span>실지출</span><b>' + moneyText(c.netPaid) + '원</b></div>';
   }
 
+  /* v39.69 — 지출 입력의 `업체`에 등록 거래처를 자동완성으로 붙인다(직접 입력도 그대로 가능). */
+  function expVendorOptionsHTML(){
+    var list = (typeof contactsList === 'function') ? contactsList() : [];
+    var seen = {}, out = [];
+    for (var i = 0; i < list.length && out.length < 200; i++){
+      var c = list[i] || {};
+      var co = String(c.company || '').trim();
+      var nm = String(c.name || '').trim();
+      var value = co || nm;
+      if (!value || seen[value]) continue;
+      seen[value] = 1;
+      var hint = [co && nm ? nm : '', c.trade || ''].filter(Boolean).join(' · ');
+      out.push('<option value="' + esc(value) + '"' + (hint ? ' label="' + esc(hint) + '"' : '') + '></option>');
+    }
+    return '<datalist id="expVendorList">' + out.join('') + '</datalist>';
+  }
+
   function expenseFormHTML(site, exp){
     var e = exp || {};
     var pt = PROOF_ORDER.indexOf(e.proofType) >= 0 ? e.proofType : (state.finProof || 'tax');
@@ -1851,14 +1936,21 @@
       + '</div>'
       + '<div class="two">'
       +   '<label class="field"><span>공종 · 항목</span><input name="category" maxlength="40" autocomplete="off" placeholder="예: 목공" value="' + esc(e.category || '') + '"></label>'
-      +   '<label class="field"><span>업체 · 작업자 <em>선택</em></span><input name="vendor" maxlength="40" autocomplete="off" placeholder="예: ○○목공" value="' + esc(e.vendor || '') + '"></label>'
+      +   '<label class="field"><span>업체 · 작업자 <em>선택</em></span><input name="vendor" maxlength="40" autocomplete="off" list="expVendorList" placeholder="예: ○○목공" value="' + esc(e.vendor || '') + '"></label>'
       + '</div>'
+      + expVendorOptionsHTML()
       + '<label class="field"><span class="exp-amt-label">' + esc(amtLabel) + '</span>'
       +   '<span class="moneywrap"><input class="exp-amount" name="amountInput" inputmode="numeric" autocomplete="off" placeholder="0" value="' + (amount ? esc(moneyText(amount)) : '') + '"><em>원</em></span></label>'
       + '<label class="switchrow exp-vat"' + (pt === 'tax' ? '' : ' hidden') + '>'
       +   '<span class="sw' + (vat ? ' on' : '') + '"><input type="checkbox" name="vatIncluded"' + (vat ? ' checked' : '') + '><i></i></span>'
       +   '<span class="swtext"><b>부가세 포함 금액으로 입력</b><em>켜면 총액에서 공급가·부가세를 역산합니다.</em></span>'
       + '</label>'
+      /* v39.69 — 세금계산서 수취 확인(증빙구분이 세금계산서일 때만) */
+      + '<label class="field exp-taxf"' + (pt === 'tax' ? '' : ' hidden') + '><span>세금계산서 수취 <em>거래처에서 받았는지</em></span>'
+      +   '<select class="finsel" name="taxStatus">'
+      +     '<option value="pending"' + (e.taxStatus === 'received' ? '' : ' selected') + '>미수취 · 아직 못 받음</option>'
+      +     '<option value="received"' + (e.taxStatus === 'received' ? ' selected' : '') + '>수취 확인</option>'
+      +   '</select></label>'
       + '<div class="exp-preview">' + expensePreviewHTML(pt, amount, vat) + '</div>'
       + '<label class="field"><span>메모 <em>선택</em></span><input name="memo" maxlength="200" autocomplete="off" placeholder="예: 3차 목공 잔금" value="' + esc(e.memo || '') + '"></label>'
       + expReceiptsHTML()
@@ -1921,6 +2013,8 @@
     var useVat = pt === 'tax' && vatOn;
     var vatBox = form.querySelector('.exp-vat');
     if (vatBox) vatBox.hidden = pt !== 'tax';
+    var taxBox = form.querySelector('.exp-taxf');
+    if (taxBox) taxBox.hidden = pt !== 'tax';
     var lbl = form.querySelector('.exp-amt-label');
     if (lbl) lbl.textContent = pt === 'withholding' ? '총 인건비 (세전)' : (pt === 'tax' ? (useVat ? '총액 (부가세 포함)' : '공급가액 (세전)') : '금액');
     var amount = form.elements.amountInput ? moneyValue(form.elements.amountInput.value) : 0;
@@ -1939,6 +2033,8 @@
       category: form.elements.category ? String(form.elements.category.value || '').trim().slice(0, 40) : '',
       vendor: form.elements.vendor ? String(form.elements.vendor.value || '').trim().slice(0, 40) : '',
       proofType: pt,
+      /* v39.69 — 세금계산서 수취 확인 상태 */
+      taxStatus: pt === 'tax' ? (form.elements.taxStatus && form.elements.taxStatus.value === 'received' ? 'received' : 'pending') : '',
       amountInput: amount,
       vatIncluded: vat,
       memo: form.elements.memo ? String(form.elements.memo.value || '').trim().slice(0, 200) : ''
@@ -1957,6 +2053,10 @@
       + '<div class="ex-top"><span class="ex-b">' + name + '</span>'
       +   '<span class="ex-amt">' + moneyText(e.supplyAmount) + '<i>원</i></span></div>'
       + '<div class="ex-meta"><span class="pf ' + esc(e.proofType) + '">' + esc(PROOF_LABEL[e.proofType] || e.proofType) + '</span>'
+      +   (e.proofType === 'tax'
+            ? '<button type="button" class="taxchip' + (e.taxStatus === 'received' ? ' on' : '') + '" data-act="exp-tax-toggle" data-id="' + esc(e.id) + '" aria-pressed="' + (e.taxStatus === 'received' ? 'true' : 'false') + '" title="눌러서 수취 확인 / 미수취 바꾸기">'
+              + (e.taxStatus === 'received' ? '수취 확인' : '미수취') + '</button>'
+            : '')
       +   '<span>' + esc(fmtFull(e.date)) + '</span><span class="em">' + esc(detail) + '</span></div>'
       + (e.memo ? '<div class="ex-meta"><span class="em">' + esc(e.memo) + '</span></div>' : '')
       + expRowReceiptsHTML(e)

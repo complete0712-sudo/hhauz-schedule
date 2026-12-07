@@ -1028,6 +1028,8 @@
         +   fstatHTML('', '원천세 납부', moneyText(fin.withholdingTax) + '<i>원</i>')
         + '</div>'
         + '<div class="proofgrid">' + proofCardsHTML(fin) + '</div>'
+        /* v39.69 — 세금계산서 수취 확인 / 미수취 건수 */
+        + taxSummaryHTML(fin)
         + '<div class="fin-grid two" style="margin-top:8px">'
         +   fstatHTML(fin.profit >= 0 ? 'profit' : 'loss', '순이익', moneyText(fin.profit) + '<i>원</i>')
         +   fstatHTML(fin.margin >= 0 ? 'profit' : 'loss', '마진율', pctText(fin.margin), '매출 ' + moneyText(fin.revenue) + '원 기준')
@@ -1141,6 +1143,41 @@
     }
   }
 
+  /* v39.69 — 설정: 회사 입금 계좌 저장(관리자만). 성공하면 창을 그대로 두고 입력값·안내만 맞춘다. */
+  async function saveCompanyBank(form){
+    if (!state.canEdit || !form) return;
+    var val = function(n){ return form.elements[n] ? String(form.elements[n].value || '').trim() : ''; };
+    var payload = {
+      bankName: val('bankName').slice(0, 40),
+      accountNo: val('accountNo').replace(/\s+/g, '').slice(0, 40),
+      accountHolder: val('accountHolder').slice(0, 40)
+    };
+    var btn = form.querySelector('button[type="submit"]');
+    var note = form.querySelector('.bank-note');
+    if (btn){ btn.disabled = true; btn.textContent = '저장 중…'; }
+    try {
+      var body = await apiPost({ action: 'save-company-bank', companyBank: payload });
+      if (!body || body.ok === false) throw new Error((body && body.error) || '계좌를 저장하지 못했어요');
+      var saved = body.companyBank || payload;
+      state.companyBank = {
+        bankName: typeof saved.bankName === 'string' ? saved.bankName : '',
+        accountNo: typeof saved.accountNo === 'string' ? saved.accountNo : '',
+        accountHolder: typeof saved.accountHolder === 'string' ? saved.accountHolder : ''
+      };
+      if (form.elements.bankName) form.elements.bankName.value = state.companyBank.bankName;
+      if (form.elements.accountNo) form.elements.accountNo.value = state.companyBank.accountNo;
+      if (form.elements.accountHolder) form.elements.accountHolder.value = state.companyBank.accountHolder;
+      if (note) note.textContent = (state.companyBank.bankName || state.companyBank.accountNo)
+        ? '저장했어요 · 입금 안내에 바로 반영됩니다'
+        : '계좌를 넣으면 안내 문구에 자동으로 들어갑니다';
+      toast('회사 입금 계좌를 저장했어요');
+    } catch(err){
+      toast((err && err.message) || '계좌를 저장하지 못했어요', 'err', 4200);
+    } finally {
+      if (btn && btn.isConnected){ btn.disabled = false; btn.textContent = '저장'; }
+    }
+  }
+
   function csvCell(v){
     var s = String(v == null ? '' : v);
     return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -1154,7 +1191,7 @@
       if (da !== db) return da < db ? -1 : 1;
       return String(a.createdAt || '') < String(b.createdAt || '') ? -1 : 1;
     });
-    var head = ['날짜', '증빙구분', '공종/항목', '업체/작업자', '입력금액', '부가세포함', '공급가(세전)', '부가세', '원천세', '실지출', '메모'];
+    var head = ['날짜', '증빙구분', '세금계산서 수취', '공종/항목', '업체/작업자', '입력금액', '부가세포함', '공급가(세전)', '부가세', '원천세', '실지출', '메모'];
     var rows = [head.map(csvCell).join(',')];
     var tot = { input: 0, supply: 0, vat: 0, wh: 0, net: 0 };
     for (var i = 0; i < list.length; i++){
@@ -1169,6 +1206,7 @@
       rows.push([
         e.date || '',
         PROOF_LABEL[e.proofType] || e.proofType || '',
+        e.proofType === 'tax' ? taxStatusLabel(e.taxStatus) : '',
         e.category || '',
         e.vendor || '',
         String(Number(e.amountInput) || 0),
@@ -1181,7 +1219,7 @@
       ].map(csvCell).join(','));
     }
     rows.push('');
-    rows.push(['합계', '', '', '', String(tot.input), '', String(tot.supply), String(tot.vat), String(tot.wh), String(tot.net), ''].map(csvCell).join(','));
+    rows.push(['합계', '', '', '', '', String(tot.input), '', String(tot.supply), String(tot.vat), String(tot.wh), String(tot.net), ''].map(csvCell).join(','));
     rows.push('');
     rows.push(['추가공사·변경', '등록일', '항목', '상세', '금액', '부가세', '상태', '서명자', '합의일시'].map(csvCell).join(','));
     var chgs = changesOf(site);

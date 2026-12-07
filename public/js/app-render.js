@@ -2709,6 +2709,20 @@
       +     '<button type="button" class="btn sm' + (pc ? ' primary' : '') + '" data-act="set-view" data-view="pc" aria-pressed="' + (pc ? 'true' : 'false') + '">PC 보기</button>'
       +   '</div></div>';
     if (state.canEdit && !PARTNER_MODE && !CLIENT_MODE){
+      /* v39.69 — 회사 입금 계좌. 입금 안내(카톡·문자) 문구에 그대로 들어간다. */
+      var cbank = state.companyBank || {};
+      html += '<div class="set-sec"><b>회사 입금 계좌</b><p>입금 안내 카톡·문자에 이 계좌가 자동으로 들어갑니다.</p>'
+        + '<form class="bankform" data-form="company-bank" novalidate>'
+        +   '<div class="two">'
+        +     '<label class="field"><span>은행명</span><input name="bankName" maxlength="40" autocomplete="off" placeholder="예: 국민은행" value="' + esc(cbank.bankName || '') + '"></label>'
+        +     '<label class="field"><span>예금주</span><input name="accountHolder" maxlength="40" autocomplete="off" placeholder="예: 하우즈(주)" value="' + esc(cbank.accountHolder || '') + '"></label>'
+        +   '</div>'
+        +   '<label class="field"><span>계좌번호</span><input name="accountNo" maxlength="40" inputmode="numeric" autocomplete="off" placeholder="예: 123456-01-234567" value="' + esc(cbank.accountNo || '') + '"></label>'
+        +   '<div class="ed-actions" style="margin-top:4px">'
+        +     '<button type="submit" class="btn primary sm">저장</button>'
+        +     '<span class="ac-note bank-note">' + ((cbank.bankName || cbank.accountNo) ? '저장됨 · 안내 문구에 들어갑니다' : '계좌를 넣으면 안내 문구에 자동으로 들어갑니다') + '</span>'
+        +   '</div>'
+        + '</form></div>';
       html += '<div class="set-sec"><b>자재 · 데이터</b><p>전체 자재 카탈로그를 조회하고 검색합니다.</p>'
         + '<div class="set-list">'
         +   '<button type="button" data-act="open-materials-from-settings">자재 라이브러리 열기</button>'
@@ -4482,6 +4496,12 @@
       +   '<input name="customerPhone" type="tel" inputmode="tel" maxlength="30" autocomplete="off" value="' + esc(asEditVal(a, 'customerPhone')) + '" placeholder="예: 010-1234-5678"></label>'
       + '<label class="switchrow as-share"><span class="sw"><input type="checkbox" name="sharePhone"' + (asEditVal(a, 'sharePhone') ? ' checked' : '') + '><i></i></span>'
       +   '<span class="swtext"><b>작업자에게 연락처 공개</b><em>켜면 시공자 화면에도 고객님 연락처가 보입니다.</em></span></label>'
+      + '<div class="two">'
+      +   '<label class="field"><span>보수 비용 <em>손익 지출로 자동 반영</em></span><span class="moneywrap"><input name="repairCost" inputmode="numeric" autocomplete="off" placeholder="0" value="' + (a.repairCost ? esc(moneyText(a.repairCost)) : '') + '"><em>원</em></span></label>'
+      +   '<label class="field"><span>처리 업체</span><input name="repairVendor" maxlength="40" autocomplete="off" list="expVendorList" placeholder="예: ○○목공" value="' + esc(a.repairVendor || '') + '"></label>'
+      + '</div>'
+      + '<label class="field"><span>보수 메모 <em>선택</em></span><input name="repairMemo" maxlength="200" autocomplete="off" placeholder="예: 방문 2회 · 자재비 포함" value="' + esc(asEditVal(a, 'repairMemo')) + '"></label>'
+      + expVendorOptionsHTML()
       + '<div class="ed-actions">'
       +   '<button type="submit" class="btn primary sm">저장</button>'
       +   '<button type="button" class="btn ghost sm" data-act="as-edit-cancel">취소</button>'
@@ -4703,6 +4723,20 @@
       +   '<div class="hd-stepper">' + stepHtml + '</div>'
       +   '<p class="hd-tip">시공자 전달부터 시공자 화면에 노출됩니다.</p>'
       + '</div>'
+      /* v39.69 — AS 보수 비용·처리 업체. 저장하면 그 현장 손익의 지출로 자동 반영된다. */
+      + '<div class="hd-sec-card as-cost">'
+      +   '<div class="hd-sec-head"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><b>보수 비용</b> <em>손익 지출로 자동 반영</em></span>'
+      +     (a.repairCost ? '<b class="as-cost-total">' + moneyText(a.repairCost) + '원</b>' : '') + '</div>'
+      +   '<div class="two">'
+      +     '<label class="field"><span>보수 비용</span><span class="moneywrap"><input class="as-cost-in" inputmode="numeric" autocomplete="off" placeholder="0" value="' + (a.repairCost ? esc(moneyText(a.repairCost)) : '') + '"><em>원</em></span></label>'
+      +     '<label class="field"><span>처리 업체</span><input class="as-cost-vendor" maxlength="40" autocomplete="off" list="expVendorList" placeholder="예: ○○목공" value="' + esc(a.repairVendor || '') + '"></label>'
+      +   '</div>'
+      +   '<label class="field"><span>보수 메모 <em>선택</em></span><input class="as-cost-memo" maxlength="200" autocomplete="off" placeholder="예: 방문 2회 · 자재비 포함" value="' + esc(a.repairMemo || '') + '"></label>'
+      +   '<div class="as-cost-foot">'
+      +     '<span class="as-cost-hint">' + (a.repairCost ? '저장하면 손익 지출의 [AS 보수] 항목이 갱신됩니다.' : '금액을 넣으면 손익 지출에 [AS 보수] 항목이 생깁니다.') + '</span>'
+      +     '<button type="button" class="btn primary sm as-cost-save" data-act="as-cost-save" data-id="' + esc(a.id) + '">보수 비용 저장</button>'
+      +   '</div>'
+      + '</div>'
       + (donePhotos.length
           ? '<div class="hd-sec-card">'
             +   '<div class="hd-sec-head"><span><b>처리 완료 사진</b> <em>' + donePhotos.length + '장' + (a.doneAt ? ' · ' + esc(fmtStamp(a.doneAt)) : '') + '</em></span></div>'
@@ -4746,6 +4780,7 @@
       +     '<span class="as-row-proc">' + esc(procLbl) + '</span>'
       +     '<span class="as-row-sum">' + esc(sumTxt) + '</span>'
       +     thumbHtml
+      +     (a.repairCost ? '<span class="as-row-cost">' + moneyText(a.repairCost) + '원</span>' : '')
       +     (dateShort ? '<span class="as-row-date">' + esc(dateShort) + '</span>' : '')
       +   '</button>'
       +   smsBtn
@@ -5155,6 +5190,10 @@
     var note = val('note').trim().slice(0, 300);
     var customerPhone = val('customerPhone').trim().slice(0, 30);
     var sharePhone = !!(form.elements.sharePhone && form.elements.sharePhone.checked);
+    /* v39.69 — AS 보수 비용 · 처리 업체 · 메모 */
+    var repairCost = form.elements.repairCost ? moneyValue(form.elements.repairCost.value) : 0;
+    var repairVendor = val('repairVendor').trim().slice(0, 40);
+    var repairMemo = val('repairMemo').trim().slice(0, 200);
     var kept = (state.asEditPhotos || []).slice(0, 5);
     var files = (state.asFiles || []).slice(0, Math.max(0, 5 - kept.length));
     var btn = form.querySelector('button[type="submit"]');
@@ -5173,7 +5212,8 @@
       var body = await apiPost({ action: 'update-as-request', siteId: site.id, requestId: state.asEdit,
         location: location, process: process, symptom: symptom, moveIn: moveIn,
         wantDate: wantDate, wantTime: wantTime, note: note, customerPhone: customerPhone,
-        sharePhoneWithWorker: sharePhone, photos: photos });
+        sharePhoneWithWorker: sharePhone, photos: photos,
+        repairCost: repairCost, repairVendor: repairVendor, repairMemo: repairMemo });
       if (!body || body.ok === false) throw new Error((body && body.error) || '수정하지 못했어요');
       applyServerState(body);
       resetAsEdit();

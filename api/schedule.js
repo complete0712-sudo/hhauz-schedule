@@ -52,6 +52,12 @@ const LIMITS = {
   expenseVendor: 40,
   expenseMemo: 200,
   expenseReceipts: 5,
+  /* v39.69 — 회사 입금 계좌(설정) · AS 보수 비용 */
+  bankName: 40,
+  accountNo: 40,
+  accountHolder: 40,
+  asRepairVendor: 40,
+  asRepairMemo: 200,
   tagsPerFile: 30,
   tagText: 40,
   tagBy: 20,
@@ -336,6 +342,11 @@ function cleanExpense(raw) {
     taxAmount: calc.taxAmount,
     netPaid: calc.netPaid,
     memo: cleanText(raw.memo, LIMITS.expenseMemo),
+    /* v39.69 — 세금계산서 수취 확인: received(수취 완료) · pending(미수취) · ''(해당 없음).
+       증빙구분이 세금계산서(tax)인 지출만 값이 남는다. */
+    taxStatus: proofType === 'tax' ? (raw.taxStatus === 'received' ? 'received' : 'pending') : '',
+    /* v39.69 — AS 보수 비용에서 자동으로 만들어진 지출이면 그 AS id 가 붙는다(중복 방지). */
+    asRequestId: cleanId(raw.asRequestId),
     /* 영수증·계산서 사진 — 선택(없어도 저장). */
     receipts: cleanPhotoListLimit(raw.receipts, LIMITS.expenseReceipts || 5),
     createdAt: typeof raw.createdAt === 'string' ? raw.createdAt.slice(0, 40) : nowIso(),
@@ -354,6 +365,16 @@ function cleanFinance(raw) {
   }
   /* v38.9 — 공정별 예상 원가(실행예산). { 공정명: 금액 } — 없는 현장도 그대로 호환된다. */
   return { contractTotal: cleanExpenseAmount(o.contractTotal), expenses, budgetByTask: cleanBudgetByTask(o.budgetByTask) };
+}
+
+/* 회사 입금 계좌 — `설정`에서 관리자만 저장한다. 입금 안내(카톡·문자) 문구에 그대로 쓰인다. */
+function cleanCompanyBank(raw) {
+  const o = (raw && typeof raw === 'object') ? raw : {};
+  return {
+    bankName: cleanText(o.bankName, LIMITS.bankName),
+    accountNo: cleanText(o.accountNo, LIMITS.accountNo),
+    accountHolder: cleanText(o.accountHolder, LIMITS.accountHolder)
+  };
 }
 
 /* 공정명 → 예상 원가. 이름은 40자, 줄 수는 공정 한도(60)까지만 받는다. 0 은 지운 것으로 본다. */
@@ -465,6 +486,11 @@ function cleanAsRequest(raw) {
     customerPhone: cleanText(raw.customerPhone, LIMITS.asPhone),
     sharePhoneWithWorker: raw.sharePhoneWithWorker === true,
     memo: cleanText(raw.memo, LIMITS.asMemo),
+    /* v39.69 — AS 보수 비용 · 처리 업체 · 메모. 0보다 크면 그 현장 손익의 지출로 자동 반영된다
+       (관리자 응답에만 실린다 — 고객·시공자 응답에는 이 값이 없다). */
+    repairCost: cleanAmount(raw.repairCost),
+    repairVendor: cleanText(raw.repairVendor, LIMITS.asRepairVendor),
+    repairMemo: cleanText(raw.repairMemo, LIMITS.asRepairMemo),
     hold: raw.hold === true,
     directPhone: cleanText(raw.directPhone, LIMITS.asPhone),
     partnerVisible: raw.partnerVisible === true,
@@ -483,6 +509,50 @@ function cleanAsList(raw) {
     if (a && !seen.has(a.id)) { seen.add(a.id); out.push(a); }
   }
   return out;
+}
+
+/*
+ * v39.69 — AS 보수 비용 → 현장 손익(지출) 자동 연동.
+ * repairCost 가 0보다 크면 finance.expenses 에 `[AS 보수] 공정 - 위치` 한 건을 만들거나 갱신하고,
+ * 0 이 되면 그 연결 지출을 지운다. 지출에는 asRequestId 가 붙어 중복으로 쌓이지 않는다.
+ * (AS 를 지우면 호출하는 쪽에서 asRequestId 로 한 번 더 정리한다.)
+ */
+function syncAsRepairExpense(site, req) {
+  if (!site || !req || !req.id) return;
+  const f = (site.finance && typeof site.finance === 'object') ? site.finance : cleanFinance(null);
+  const list = Array.isArray(f.expenses) ? f.expenses : [];
+  const at = list.findIndex((e) => e && e.asRequestId === req.id);
+  const cost = cleanAmount(req.repairCost);
+  if (!cost) {
+    if (at >= 0) {
+      list.splice(at, 1);
+      f.expenses = list;
+      site.finance = f;
+    }
+    return;
+  }
+  const proc = cleanText(req.process, LIMITS.asProcess) || '공정미정';
+  const where = cleanText(req.location, LIMITS.asLocation) || cleanText(req.symptom, 60) || 'AS';
+  const old = at >= 0 ? list[at] : null;
+  const expense = cleanExpense({
+    id: old ? old.id : '',
+    date: (req.doneAt && /^\d{4}-\d{2}-\d{2}/.test(String(req.doneAt))) ? String(req.doneAt).slice(0, 10) : (old ? old.date : kstToday()),
+    category: '[AS 보수] ' + proc,
+    vendor: req.repairVendor || (old ? old.vendor : ''),
+    proofType: 'simple',
+    amountInput: cost,
+    memo: ('[AS 보수] ' + proc + ' - ' + where + (req.repairMemo ? ' · ' + req.repairMemo : '')),
+    asRequestId: req.id,
+    receipts: old ? old.receipts : [],
+    createdAt: old ? old.createdAt : nowIso(),
+    updatedAt: nowIso()
+  });
+  if (!expense) return;
+  if (at >= 0) list[at] = expense;
+  else if (list.length >= LIMITS.expenses) return;
+  else list.push(expense);
+  f.expenses = list;
+  site.finance = f;
 }
 
 function cleanContract(raw) {
@@ -1602,7 +1672,7 @@ function sampleSite() {
 }
 
 function seedDoc() {
-  return { version: 1, rev: 1, updatedAt: nowIso(), sites: [sampleSite()] };
+  return { version: 1, rev: 1, updatedAt: nowIso(), companyBank: cleanCompanyBank(null), sites: [sampleSite()] };
 }
 
 function normalizeDoc(raw) {
@@ -1616,6 +1686,8 @@ function normalizeDoc(raw) {
     version: 1,
     rev: Number.isFinite(raw.rev) ? raw.rev : 1,
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : nowIso(),
+    /* v39.69 — 회사 입금 계좌(설정 화면). 관리자 응답에만 실린다. */
+    companyBank: cleanCompanyBank(raw.companyBank),
     sites
   };
 }
@@ -1757,6 +1829,10 @@ function mergeDoc(base, mine, latest) {
     version: 1,
     rev: latest.rev,
     updatedAt: latest.updatedAt,
+    /* v39.69 — 회사 입금 계좌는 마지막에 저장한 값을 쓴다. */
+    companyBank: (mine && mine.companyBank && jsonEq((base || {}).companyBank, mine.companyBank))
+      ? ((latest || {}).companyBank || cleanCompanyBank(null))
+      : cleanCompanyBank(mine && mine.companyBank),
     sites
   };
 }
@@ -2141,6 +2217,8 @@ function publicDoc(doc, pin, isEditor, siteTokens) {
       pinIsDefault: false,
       pinConfigured: pin.configured,
       homeHeroImage: typeof doc.homeHeroImage === 'string' ? doc.homeHeroImage : '',
+      /* v39.69 — 회사 입금 계좌(설정). 고객·시공자 응답에는 넣지 않는다. */
+      companyBank: cleanCompanyBank(doc.companyBank),
       sites: (doc.sites || []).map((s) => sanitizeSiteForClient(s, true, null))
     };
   }
@@ -3303,6 +3381,11 @@ async function handle(req, res) {
     const hasHold = typeof body.hold === 'boolean';
     const hasDirectPhone = typeof body.directPhone === 'string';
     const hasPhotos = Array.isArray(body.photos);
+    /* v39.69 — AS 보수 비용 · 처리 업체 · 메모. 보낸 경우에만 갱신한다. */
+    const hasRepairCost = body.repairCost !== undefined;
+    const nextRepairCost = hasRepairCost ? cleanAmount(body.repairCost) : 0;
+    const hasRepairVendor = typeof body.repairVendor === 'string';
+    const hasRepairMemo = typeof body.repairMemo === 'string';
     const nextLocation = hasLocation ? cleanText(body.location, LIMITS.asLocation) : '';
     if (hasLocation && !nextLocation) return send(res, 400, { ok: false, error: '위치를 입력해 주세요.' });
     const nextSymptom = hasSymptom ? cleanText(body.symptom, LIMITS.asSymptom) : '';
@@ -3344,6 +3427,11 @@ async function handle(req, res) {
       if (hasPhone) req.customerPhone = nextPhone;
       if (hasShare) req.sharePhoneWithWorker = body.sharePhoneWithWorker === true;
       if (hasPhotos) req.photos = nextPhotos;
+      if (hasRepairCost) req.repairCost = nextRepairCost;
+      if (hasRepairVendor) req.repairVendor = cleanText(body.repairVendor, LIMITS.asRepairVendor);
+      if (hasRepairMemo) req.repairMemo = cleanText(body.repairMemo, LIMITS.asRepairMemo);
+      /* v39.69 — 보수 비용이 있으면 그 현장 손익의 지출로 자동 반영(0 이면 연결 지출 삭제). */
+      if (hasRepairCost || hasRepairVendor || hasRepairMemo) syncAsRepairExpense(s, req);
       req.updatedAt = nowIso();
       s.sample = false;
       s.updatedAt = nowIso();
@@ -3367,7 +3455,8 @@ async function handle(req, res) {
       const phoneOk = !hasPhone || got.customerPhone === nextPhone;
       const shareOk = !hasShare || got.sharePhoneWithWorker === (body.sharePhoneWithWorker === true);
       const photosOk = !hasPhotos || (got.photos || []).length === nextPhotos.length;
-      if (statusOk && memoOk && visOk && doneOk && locOk && symOk && moveOk && dateOk && timeOk && noteOk && phoneOk && shareOk && photosOk) break;
+      const costOk = !hasRepairCost || (Number(got.repairCost) || 0) === nextRepairCost;
+      if (statusOk && memoOk && visOk && doneOk && locOk && symOk && moveOk && dateOk && timeOk && noteOk && phoneOk && shareOk && photosOk && costOk) break;
     }
     /* 상태가 실제로 바뀐 경우에만 — 시공자 전달은 시공자에게, 진행 상황은 고객에게. */
     if (wantsStatus && oldStatus !== null && wantsStatus !== oldStatus) {
@@ -3412,6 +3501,10 @@ async function handle(req, res) {
     const before = (s0.asRequests || []).length;
     s0.asRequests = (s0.asRequests || []).filter((a) => a.id !== requestId);
     if (s0.asRequests.length === before) return send(res, 404, { ok: false, error: 'AS 접수를 찾지 못했습니다.' });
+    /* v39.69 — 이 AS 로 만들어진 보수 비용 지출도 함께 정리한다. */
+    if (s0.finance && Array.isArray(s0.finance.expenses)) {
+      s0.finance.expenses = s0.finance.expenses.filter((e) => e && e.asRequestId !== requestId);
+    }
     s0.sample = false;
     s0.updatedAt = nowIso();
     await writeDoc(doc);
@@ -3460,6 +3553,8 @@ async function handle(req, res) {
       if (at < 0) return { status: 404, error: '지출 내역을 찾지 못했습니다.' };
       next.id = expId;
       next.createdAt = f.expenses[at].createdAt;
+      /* v39.69 — AS 보수로 자동 만들어진 지출을 고쳐도 연결(asRequestId)은 남긴다. */
+      if (!next.asRequestId) next.asRequestId = f.expenses[at].asRequestId || '';
       next.updatedAt = nowIso();
       f.expenses[at] = next;
       site.finance = f;
@@ -3544,6 +3639,16 @@ async function handle(req, res) {
     }
     const out = publicDoc(result.doc, pin, true, null);
     out.contractTotal = result.finance.contractTotal;
+    return send(res, 200, out);
+  }
+
+  /* 회사 입금 계좌 — `설정` 화면에서 저장한다. 입금 안내(카톡·문자) 문구에 그대로 쓰인다. */
+  if (action === 'save-company-bank') {
+    const next = cleanCompanyBank(body.companyBank || body);
+    doc.companyBank = next;
+    await writeDoc(doc);
+    const out = publicDoc(doc, pin, true, null);
+    out.companyBank = next;
     return send(res, 200, out);
   }
 
