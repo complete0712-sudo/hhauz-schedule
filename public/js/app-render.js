@@ -5260,7 +5260,7 @@
           }
         }
         var locStr = [na.location, na.process ? normProcName(na.process) : ''].filter(Boolean).join(' · ');
-        notifyOverlayHtml = '<div class="as-notify-ov" data-act="as-notify-bg">'
+        notifyOverlayHtml = '<div class="as-notify-ov" data-act="as-notify-close">'
           + '<div class="as-notify-modal" role="dialog" aria-modal="true">'
           +   '<button type="button" class="as-notify-x" data-act="as-notify-close" aria-label="안내 닫기">×</button>'
           +   '<div class="as-notify-badge" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>'
