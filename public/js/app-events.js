@@ -8491,7 +8491,7 @@
             '예정 ' + fmtShort(r.dueDate) + ' · ' + Math.max(1, daysBetween(toDate(r.dueDate), toDate(today))) + '일 지남'));
         } else {
           var t = r.task || {};
-          var who = [String(t.workerName || '').trim(), String(t.workerTitle || '').trim()].filter(Boolean).join(' ');
+          var who = [String(t.workerName || t.assignee || '').trim(), String(t.workerTitle || '').trim()].filter(Boolean).join(' ');
           var late = r.badgeCls === 'late';
           var r2 = (t.name || '공정') + (who ? ' · ' + who : ' · 담당 미지정');
           var r3 = late

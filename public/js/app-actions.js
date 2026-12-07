@@ -1606,7 +1606,8 @@
       return;
     }
     var editing = !!expense.id;
-    if (!expense.id) expense.id = uid('exp');
+    /* v39.92 — 같은 내용으로 다시 누르면 같은 id(연결 끊김 뒤 재시도 때 지출 두 번 기록 방지). */
+    if (!expense.id) expense.id = retryId('exp', [site.id, expense, (state.expFiles || []).length]);
     var btn = form.querySelector('button[type="submit"]');
     if (btn){ btn.disabled = true; btn.textContent = '저장 중…'; }
     /* 영수증은 선택 — 고른 사진만 먼저 올리고 id 를 지출에 붙인다. */
@@ -1627,6 +1628,7 @@
     var body = await mutate({ action: editing ? 'update-expense' : 'add-expense', siteId: site.id, expense: expense });
     if (btn){ btn.disabled = false; btn.textContent = editing ? '수정 저장' : '지출 기록'; }
     if (body){
+      if (!editing) retryIdDone('exp');
       state.finEdit = null;
       state.finProof = null;
       state.confirmDelExpense = null;

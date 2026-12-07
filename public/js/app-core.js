@@ -3864,6 +3864,19 @@
   function uid(prefix){
     return (prefix || 'id') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
+  /* v39.92 — 새로 만드는 기록(지출·AS 접수)의 id 를 "같은 내용이면 같은 id" 로 준다.
+     저장 응답을 받지 못해(연결 끊김) 다시 누르면 서버가 이미 저장된 같은 id 를 알아보고 새로 만들지 않는다.
+     내용을 하나라도 바꾸면 새 id 라 다른 기록이 막히지 않는다. 성공하면 retryIdDone 으로 비운다. */
+  var RETRY_IDS = {};
+  function retryId(kind, payload){
+    var fp = '';
+    try { fp = JSON.stringify(payload); } catch (e) { fp = String(Math.random()); }
+    var cur = RETRY_IDS[kind];
+    if (cur && cur.fp === fp) return cur.id;
+    RETRY_IDS[kind] = { fp: fp, id: uid(kind) };
+    return RETRY_IDS[kind].id;
+  }
+  function retryIdDone(kind){ delete RETRY_IDS[kind]; }
   function nowIso(){ return new Date().toISOString(); }
   function clamp(n, lo, hi){ return Math.min(hi, Math.max(lo, n)); }
   function has(obj, key){ return Object.prototype.hasOwnProperty.call(obj, key); }

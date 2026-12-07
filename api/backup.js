@@ -79,6 +79,18 @@ function fileSummary(files) {
 }
 
 /* 복구할 데이터의 뼈대만 검사한다(모르는 필드는 그대로 보존). */
+/* 복구할 때 옮겨 담는 최상위 값 — 판·리비전·시각은 서버가 새로 매긴다. */
+function restorableTop(doc) {
+  const out = {};
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return out;
+  for (const k of Object.keys(doc)) {
+    if (k === 'version' || k === 'rev' || k === 'updatedAt') continue;
+    if (doc[k] === undefined) continue;
+    out[k] = doc[k];
+  }
+  return out;
+}
+
 function validState(state) {
   if (!state || typeof state !== 'object' || Array.isArray(state)) return '백업 데이터 형식이 올바르지 않습니다.';
   if (!Array.isArray(state.sites)) return '현장 목록(sites)이 없습니다.';
@@ -208,15 +220,19 @@ export default async function handler(req, res) {
     if (bad) return send(res, 400, { ok: false, error: bad });
     const snap = await readStateSnapshot();
     let currentRev = 0;
+    let current = null;
     if (snap.text) {
-      try { currentRev = Number(JSON.parse(snap.text).rev) || 0; } catch (e) { currentRev = 0; }
+      try { current = JSON.parse(snap.text); currentRev = Number(current.rev) || 0; } catch (e) { currentRev = 0; current = null; }
     }
-    const next = {
+    /* v39.92 — 예전에는 sites 만 옮겨 담아, 복구하면 회사 전체 데이터(팀 캘린더·신청서·팀원·라벨·
+       회사 계좌·홈 대표 이미지)가 사라졌다. 이제 백업에 든 최상위 값을 모두 되돌리고,
+       백업에 없는 값(그 기능이 생기기 전에 만든 ZIP)은 지금 값을 그대로 둔다. */
+    const next = Object.assign({}, restorableTop(current), restorableTop(input), {
       version: 1,
       rev: Math.max(currentRev, Number(input.rev) || 0) + 1,
       updatedAt: new Date().toISOString(),
       sites: input.sites
-    };
+    });
     /* 이 ZIP 을 받았을 때의 상태(head)와 지금 상태가 다르면 — 그 사이 저장이 있었다는 뜻이다.
        expectedHead 를 보내지 않은 복구는 "읽은 지금 상태"로 CAS 해서 그 틈의 덮어쓰기를 막는다. */
     const expectedHead = typeof body.expectedHead === 'string' && body.expectedHead
@@ -233,7 +249,8 @@ export default async function handler(req, res) {
       const check = await readStateSnapshot();
       let saved = null;
       try { saved = check.text ? JSON.parse(check.text) : null; } catch (e) { saved = null; }
-      const same = !!(saved && Array.isArray(saved.sites) && JSON.stringify(saved.sites) === JSON.stringify(next.sites));
+      const same = !!(saved && Array.isArray(saved.sites)
+        && JSON.stringify(restorableTop(saved)) === JSON.stringify(restorableTop(next)));
       const files = fileList(next);
       const keys = files.map((f) => fileKey(f.kind, f.id));
       const have = await existingKeys(keys);

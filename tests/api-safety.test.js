@@ -129,6 +129,53 @@ test('백업 → 저장소 비우기 → 복구: 데이터·파일이 그대로 
   assert.ok(photoBack.buf.equals(img), '사진 바이트가 같아야 합니다');
 });
 
+test('v39.92 — 전체 백업으로 복구해도 팀 캘린더·신청서·회사 계좌가 지워지지 않는다', async () => {
+  const ev = await call('POST', '/api/schedule', { token, body: { action: 'save-team-event', event: { title: '복구검증 일정', start: '2026-12-21', end: '2026-12-21', label: '점검' } } });
+  assert.equal(ev.status, 200);
+  const rq = await call('POST', '/api/schedule', { token, body: { action: 'save-team-request', request: { kind: 'leave', subtype: '연차', memberName: '복구검증', start: '2026-12-23', end: '2026-12-23', reason: '검증' } } });
+  assert.equal(rq.status, 200);
+  const bk = (await call('GET', '/api/backup', { token })).body;
+  assert.ok(Array.isArray(bk.state.teamEvents) && bk.state.teamEvents.length > 0, '백업에 팀 일정이 있어야 합니다');
+  const rs = await call('POST', '/api/backup', { token, body: { action: 'restore-state', state: bk.state } });
+  assert.equal(rs.status, 200);
+  assert.equal(rs.body.verified, true);
+  const after = (await call('GET', '/api/backup', { token })).body.state;
+  for (const k of Object.keys(bk.state)) {
+    if (k === 'rev' || k === 'updatedAt') continue;
+    assert.deepEqual(after[k], bk.state[k], k + ' 값이 복구 후에도 같아야 합니다');
+  }
+  /* 팀 기능이 생기기 전 ZIP(최상위에 sites 만) — 지금 팀 데이터는 그대로 둔다. */
+  const old = { version: 1, rev: 1, sites: bk.state.sites };
+  const rs2 = await call('POST', '/api/backup', { token, body: { action: 'restore-state', state: old } });
+  assert.equal(rs2.status, 200);
+  const after2 = (await call('GET', '/api/backup', { token })).body.state;
+  assert.deepEqual(after2.teamEvents, bk.state.teamEvents, '옛 백업 복구 뒤에도 팀 일정이 남아야 합니다');
+  assert.deepEqual(after2.teamRequests, bk.state.teamRequests);
+});
+
+test('v39.92 — 같은 현장 만들기를 두 번 보내도(두 번 탭·재전송) 현장은 하나만 생긴다', async () => {
+  const s = { id: 'site_dupcheck1', name: '중복방지검증', start: '2026-12-01', end: '2026-12-31' };
+  await Promise.all([
+    call('POST', '/api/schedule', { token, body: { action: 'create-site', site: s } }),
+    call('POST', '/api/schedule', { token, body: { action: 'create-site', site: s } })
+  ]);
+  const again = await call('POST', '/api/schedule', { token, body: { action: 'create-site', site: s } });
+  assert.equal(again.status, 200);
+  const st = (await call('GET', '/api/schedule', { token })).body;
+  assert.equal(st.sites.filter((x) => x.name === '중복방지검증').length, 1);
+});
+
+test('v39.92 — 달력에 없는 공정 날짜(2/31·13월)는 빈 날짜로 저장된다', async () => {
+  const r = await call('POST', '/api/schedule', { token, body: { action: 'save-tasks', siteId: site.id,
+    tasks: [{ id: 'bad-day', name: '이상날짜', start: '2026-02-31', end: '2026-13-01' }, { id: 'ok-day', name: '정상', start: '2026-12-10', end: '2026-12-12' }] } });
+  assert.equal(r.status, 200);
+  const s = r.body.sites.find((x) => x.id === site.id);
+  const bad = s.tasks.find((t) => t.id === 'bad-day');
+  const ok = s.tasks.find((t) => t.id === 'ok-day');
+  assert.equal(bad.start, ''); assert.equal(bad.end, '');
+  assert.equal(ok.start, '2026-12-10'); assert.equal(ok.end, '2026-12-12');
+});
+
 test('거래처 — 두 기기가 동시에 다른 거래처를 저장해도 둘 다 남는다', async () => {
   const [a, b] = await Promise.all([
     call('POST', '/api/contacts', { token, body: { action: 'save', contact: { company: '동시상회A', phone: '010-1' } } }),

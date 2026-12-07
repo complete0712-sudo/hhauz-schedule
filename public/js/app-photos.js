@@ -762,7 +762,7 @@
     var icon = g === 'done' ? PT_IC.done : (g === 'doing' ? PT_IC.doing : PT_IC.plan);
     var bcls = g, badge = g === 'done' ? '완료' : (g === 'doing' ? '진행 중' : '예정');
     if (g === 'doing' && t.end && today > t.end){ bcls = 'late'; badge = '지연'; }
-    var wname = [t.workerName, t.workerTitle].filter(Boolean).join(' ');
+    var wname = [t.workerName || t.assignee, t.workerTitle].filter(Boolean).join(' ');
     var sname = [t.supplierName, t.supplierTitle].filter(Boolean).join(' ');
     var who = '';
     if (t.workerPhone){
@@ -936,7 +936,8 @@
         if (tkStart === today) d.todayStarts.push({ site: s, task: tk });
         if (tkEnd === today) d.todayEnds.push({ site: s, task: tk });
         /* v39.68 — `확인 필요` ①②. 같은 공정은 한 번만 센다(지연이면 미배정이어도 1건). */
-        var unassigned = !String(tk.workerName || '').trim() && !String(tk.workerPhone || '').trim();
+        /* v39.92 — 예전 판에서 넣은 `assignee`(담당) 도 배정으로 본다. 공정표·고객 화면과 같은 기준. */
+        var unassigned = !String(tk.workerName || '').trim() && !String(tk.workerPhone || '').trim() && !String(tk.assignee || '').trim();
         if (tkEnd && tkEnd < today){
           d.checkRows.push({ kind: 'task', site: s, task: tk,
             badge: unassigned ? '지연·미배정' : '지연', badgeCls: 'late',

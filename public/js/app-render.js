@@ -5569,10 +5569,14 @@
       var before = {};
       var beforeList = asOf(site);
       for (var bi = 0; bi < beforeList.length; bi++) before[beforeList[bi].id] = 1;
-      var body = await apiPost({ action: 'create-as-request', siteId: site.id, location: location, process: process, symptom: symptom,
+      /* v39.92 — 이 접수 한 건의 id 를 화면이 먼저 정해 보낸다. 연결이 끊겨 실패로 보였는데 실제로는
+         저장된 경우, 같은 내용으로 다시 누르면 같은 id 라 서버가 새로 만들지 않는다(AS 중복 접수 방지). */
+      var asReqId = retryId('as', [site.id, location, process, symptom, moveIn, wantDate, wantTime, note, customerPhone, sharePhone, files.length]);
+      var body = await apiPost({ action: 'create-as-request', siteId: site.id, requestId: asReqId, location: location, process: process, symptom: symptom,
         moveIn: moveIn, wantDate: wantDate, wantTime: wantTime, note: note, customerPhone: customerPhone,
         sharePhoneWithWorker: sharePhone, photos: ids });
       applyServerState(body);
+      retryIdDone('as');
       clearAsFiles();
       asDraftClear();
       state.asForm = false;

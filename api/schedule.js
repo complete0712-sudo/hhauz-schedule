@@ -1469,12 +1469,15 @@ function buildTasks(start, end) {
   });
 }
 
-function cleanTask(raw, index) {
+function cleanTask(raw, index, strictDay) {
   if (!raw || typeof raw !== 'object') return null;
   const name = cleanText(raw.name, LIMITS.name);
   if (!name) return null;
-  let start = cleanDate(raw.start);
-  let end = cleanDate(raw.end);
+  /* v39.92 — 공정 저장(save-tasks)으로 새로 들어오는 값만, 2026-02-31 · 2026-13-01 처럼 달력에 없는 날짜를
+     빈 값(일정 미정)으로 거른다. 이미 저장된 값을 읽을 때는 예전 규칙 그대로 둔다(기존 데이터 불변). */
+  const pickDay = strictDay ? cleanDay : cleanDate;
+  let start = pickDay(raw.start);
+  let end = pickDay(raw.end);
   if (start && end && end < start) end = start;
   const photos = cleanPhotoList(raw.photos);
   const workOrders = cleanWorkOrderList(raw.workOrders);
@@ -3369,7 +3372,13 @@ async function handle(req, res) {
     const site = cleanSite(body.site || {});
     if (!site) return send(res, 400, { ok: false, error: '단지명을 입력해 주세요.' });
     if (!site.tasks.length) site.tasks = buildTasks(site.start, site.end);
-    if (findSite(doc, site.id)) site.id = newId('site');
+    /* v39.92 — 화면이 만든 id 로 같은 현장이 이미 있으면(버튼 두 번 · 연결이 끊긴 뒤 자동 재전송)
+       새로 만들지 않고 이미 저장된 상태를 돌려준다. 이름까지 다른 우연한 id 충돌만 새 id 를 쓴다. */
+    const sameId = findSite(doc, site.id);
+    if (sameId && String(sameId.name || '') === String(site.name || '')) {
+      return send(res, 200, publicDoc(doc, pin, true, null));
+    }
+    if (sameId) site.id = newId('site');
     if (!site.partnerKey) site.partnerKey = newPartnerKey();
     if (!site.clientKey) site.clientKey = newClientKey();
     doc.sites.push(site);
@@ -4395,7 +4404,7 @@ async function handle(req, res) {
     const listArr = Array.isArray(body.tasks) ? body.tasks.slice(0, LIMITS.tasks) : [];
     const tasks = [];
     for (let i = 0; i < listArr.length; i++) {
-      const t = cleanTask(listArr[i], i);
+      const t = cleanTask(listArr[i], i, true);
       if (t) tasks.push(t);
     }
     /* 표시(주석)는 전용 액션(add/delete-photo-annotation)으로만 바뀐다 —
