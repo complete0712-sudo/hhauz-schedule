@@ -525,14 +525,18 @@
      `common` 구역·슬롯 값은 지우지 않고 화면에서만 감춘다(HIDDEN_SPACES). */
   var HIDDEN_SPACES = { common: 1 };
   var PROP_SPACES = [
-    /* v38.51 — 기본 구역: 현관 → 입구방 → 중간방 → 거실 → 주방 → 안방 → 거실욕실 → 안방욕실 → 안방발코니 → 주방발코니.
-       (v39.70 — 맨 앞 `공통` 구역 제거) */
+    /* v39.71 — 기본 9개 공간(대표 지시): 현관 → 거실욕실 → 입구방 → 중간방 → 거실 → 주방 → 안방 → 거실발코니 → 주방발코니.
+       (v39.70 — 맨 앞 `공통` 구역 제거. 안방욕실·안방발코니는 기본에서 빠지고, 예전에 저장된 값은
+        LEGACY_SPACES 로 그대로 살아난다) */
     { key: 'common', ko: '공통', en: 'COMMON', foot: 'COMMON FINISH SCHEDULE', layout: 'stack',
       palette: [['baseboard', '걸레받이'], ['molding', '몰딩'], ['doorframe', '문틀'], ['doorleaf', '문짝'], ['handle', '방문손잡이']],
       products: [] },
     { key: 'entry', ko: '현관', en: 'ENTRANCE', foot: 'ENTRANCE INTERIOR PROPOSAL', layout: 'stack',
       palette: [['film', '현관 필름'], ['tile', '바닥 타일'], ['furn1', '가구 필름']],
       products: [['door', '중문'], ['lock', '도어락']] },
+    { key: 'lbath', ko: '거실욕실', en: 'LIVING BATHROOM', foot: 'LIVING BATHROOM INTERIOR PROPOSAL', layout: 'stack',
+      palette: [['tile1', '타일'], ['tile2', '타일 / 필름'], ['film', '문·문틀 필름']],
+      products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
     { key: 'entrance', ko: '입구방', en: 'ENTRY ROOM', foot: 'ENTRY ROOM INTERIOR PROPOSAL', layout: 'wide',
       palette: [['wallpaper', '도배'], ['flooring', '마루'], ['film', '가구 필름'], ['curtainbox', '커튼박스'], ['wallpad', '조명']],
       products: [['switch', '스위치'], ['outlet', '콘센트'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
@@ -548,13 +552,7 @@
     { key: 'master', ko: '안방', en: 'MASTER BEDROOM', foot: 'MASTER BEDROOM INTERIOR PROPOSAL', layout: 'wide',
       palette: [['wallpaper', '도배'], ['flooring', '마루'], ['film', '가구 필름'], ['curtainbox', '커튼박스'], ['wallpad', '조명']],
       products: [['switch', '스위치'], ['outlet', '콘센트'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
-    { key: 'lbath', ko: '거실욕실', en: 'LIVING BATHROOM', foot: 'LIVING BATHROOM INTERIOR PROPOSAL', layout: 'stack',
-      palette: [['tile1', '타일'], ['tile2', '타일 / 필름'], ['film', '문·문틀 필름']],
-      products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
-    { key: 'mbath', ko: '안방욕실', en: 'MASTER BATHROOM', foot: 'MASTER BATHROOM INTERIOR PROPOSAL', layout: 'stack',
-      palette: [['tile1', '타일'], ['tile2', '타일 / 필름'], ['film', '문·문틀 필름']],
-      products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
-    { key: 'mbalcony', ko: '안방발코니', en: 'MASTER BALCONY', foot: 'MASTER BALCONY PROPOSAL', layout: 'stack',
+    { key: 'lbalcony', ko: '거실발코니', en: 'LIVING BALCONY', foot: 'LIVING BALCONY PROPOSAL', layout: 'stack',
       palette: [['tile', '바닥 타일'], ['paint', '탄성코트 · 페인트'], ['dryer', '빨래건조대'], ['wallpad', '조명']],
       products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3']] },
     { key: 'kbalcony', ko: '주방발코니', en: 'KITCHEN BALCONY', foot: 'KITCHEN BALCONY PROPOSAL', layout: 'stack',
@@ -567,6 +565,13 @@
     bath: { key: 'bath', ko: '욕실', en: 'BATHROOM', foot: 'BATHROOM INTERIOR PROPOSAL', layout: 'stack',
       palette: [['tile1', '타일'], ['tile2', '타일 / 필름'], ['film', '문·문틀 필름']],
       products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
+    /* v39.71 — 기본 9공간에서 빠진 예전 구역. 저장된 슬롯 값이 있으면 목록에 그대로 살아난다. */
+    mbath: { key: 'mbath', ko: '안방욕실', en: 'MASTER BATHROOM', foot: 'MASTER BATHROOM INTERIOR PROPOSAL', layout: 'stack',
+      palette: [['tile1', '타일'], ['tile2', '타일 / 필름'], ['film', '문·문틀 필름']],
+      products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
+    mbalcony: { key: 'mbalcony', ko: '안방발코니', en: 'MASTER BALCONY', foot: 'MASTER BALCONY PROPOSAL', layout: 'stack',
+      palette: [['tile', '바닥 타일'], ['paint', '탄성코트 · 페인트'], ['dryer', '빨래건조대'], ['wallpad', '조명']],
+      products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3']] },
     small: { key: 'small', ko: '작은방', en: 'ROOM', foot: 'ROOM INTERIOR PROPOSAL', layout: 'wide',
       palette: [['film', '가구 필름']],
       products: [['switch', '스위치'], ['outlet', '콘센트'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
@@ -628,7 +633,8 @@
       for (var sk in p.slots) if (has(p.slots, sk) && sk.indexOf(k + '.') === 0) return true;
       return false;
     };
-    ['bath', 'small', 'balcony'].forEach(function(k){ if (hasData(k)) out.push(LEGACY_SPACES[k]); });
+    /* v39.71 — 예전 기본 구역(안방욕실·안방발코니 포함)에 값이 남아 있으면 목록 끝에 그대로 살린다. */
+    ['bath', 'small', 'balcony', 'mbath', 'mbalcony'].forEach(function(k){ if (hasData(k)) out.push(LEGACY_SPACES[k]); });
     return out;
   }
 
@@ -815,9 +821,10 @@
   var FIN_KIND_LABEL = { entry: '현관', living: '거실', kitchen: '주방', master: '안방',
     room: '방', bath: '욕실', balcony: '발코니', blank: '빈 공간' };
   var FIN_KIND_SPACES = { entry: '현관', living: '거실', kitchen: '주방', master: '안방',
-    room: '입구방 · 중간방 · 작은방', bath: '거실욕실 · 안방욕실 · 욕실', balcony: '안방발코니 · 주방발코니 · 발코니' };
+    room: '입구방 · 중간방 · 작은방', bath: '거실욕실 · 안방욕실 · 욕실', balcony: '거실발코니 · 주방발코니 · 발코니' };
   var FIN_SPACE_KIND = { common: 'common', entry: 'entry', living: 'living', kitchen: 'kitchen', master: 'master',
-    entrance: 'room', middle: 'room', small: 'room', lbath: 'bath', mbath: 'bath', bath: 'bath', kbalcony: 'balcony', mbalcony: 'balcony', balcony: 'balcony' };
+    entrance: 'room', middle: 'room', small: 'room', lbath: 'bath', mbath: 'bath', bath: 'bath',
+    kbalcony: 'balcony', lbalcony: 'balcony', mbalcony: 'balcony', balcony: 'balcony' };
   var FIN_TEMPLATE_KIND = { room: 'room', bath: 'bath', balcony: 'balcony', empty: 'blank' };
 
   function finNormFilter(f){
@@ -2090,6 +2097,8 @@
     if (!site) return;
     var p = proposalOf(site);
     p.slots[propSlotKey(spaceKey, itemKey)] = snapshotOf(mat);
+    /* v39.71 — 마감재 리스트 `최근 선택한 마감재` 줄에 남긴다(이 기기 기준). */
+    if (typeof fxRecentPush === 'function'){ try { fxRecentPush(spaceKey, itemKey); } catch(e){} }
     saveProposal(p);
   }
   function clearSlot(spaceKey, itemKey){

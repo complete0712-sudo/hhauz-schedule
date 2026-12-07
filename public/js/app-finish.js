@@ -1,4 +1,4 @@
-/* 하우즈 현장공정표 — 마감재 관리 화면 (v38.47 시안 개편)
+/* 하우즈 현장공정표 — 마감재 관리 화면 (v39.71 공간별 시안 전면 개편)
    (public/index.html 한 파일에서 분리 · 원래 실행 순서 그대로)
    index.html > app-core > app-finish > app-render > ... 순서로 실행된다.
 
@@ -28,7 +28,13 @@
     alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5"/><path d="M12 16.6h.01"/></svg>',
     circle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="7.2"/></svg>',
     chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 7 6.5-7 6.5"/></svg>',
-    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 6.5 3 3"/></svg>'
+    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 6.5 3 3"/></svg>',
+    /* v39.71 — 5개 보기 탭 아이콘(1.5px 라인) */
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.4 12 4l8 6.4V19a1.4 1.4 0 0 1-1.4 1.4h-3.2v-6h-6.8v6H5.4A1.4 1.4 0 0 1 4 19z"/></svg>',
+    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.6 6.5h.01M4.6 12h.01M4.6 17.5h.01" stroke-width="2.1"/></svg>',
+    checkCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.6"/><path d="m8.8 12.2 2.3 2.3 4.1-4.5"/></svg>',
+    scale: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M7.5 19h9M5 8.4h14"/><path d="m5 8.4-2 4.2h4z"/><path d="m19 8.4-2 4.2h4z"/></svg>',
+    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="7.2" width="17.6" height="12.4" rx="2.6"/><circle cx="12" cy="13.4" r="3.3"/><path d="M9 7.2 10.2 4.6h3.6L15 7.2"/></svg>'
   };
   function fxIco(k, cls){ return '<i class="fxi' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + (FX_ICO[k] || '') + '</i>'; }
   function fxS(k){ return '<i class="fxi" aria-hidden="true">' + (FX_ICO[k] || '') + '</i>'; }
@@ -109,10 +115,27 @@
   }
   function fxPct(c){ return c.n ? Math.round((c.done / c.n) * 100) : 0; }
 
-  /* 대표 사진 — 현장에 넣어 둔 마감사진이 있으면 그 사진, 없으면 기본 웜톤 인테리어. */
+  /* 대표 사진 — v39.71 부터 시안용 가로 배너(크림·오크 하이엔드 톤) 한 장을 쓴다. */
   function fxHeroSrc(p){
-    /* v38.49 — 현장에 넣어 둔 시공 중 사진 대신, 항상 같은 세련된 웜톤 인테리어 기본 이미지를 쓴다. */
-    return '/img/finish-hero.jpg';
+    return '/img/spaces/hero-banner.jpg';
+  }
+  /* 공간 카드 사진 — 현장에서 올린 사진이 있으면 그 사진, 없으면 그 공간에 맞는 기본 인테리어. */
+  var FX_SPACE_IMG = {
+    entry: 'entrance', lbath: 'living-bath', bath: 'living-bath',
+    entrance: 'front-room', middle: 'middle-room', small: 'middle-room',
+    living: 'living', kitchen: 'kitchen', master: 'master',
+    lbalcony: 'living-balcony', mbalcony: 'living-balcony', balcony: 'living-balcony', kbalcony: 'kitchen-balcony'
+  };
+  function fxSpacePhoto(p, sp){
+    var id = (p && p.images) ? p.images[sp.key] : '';
+    var custom = id ? matImageSrc(id) : '';
+    if (custom) return { src: custom, custom: true };
+    var name = FX_SPACE_IMG[sp.key];
+    if (!name){
+      var t = finKindOfSpace(sp);
+      name = t === 'bath' ? 'living-bath' : (t === 'balcony' ? 'living-balcony' : (t === 'room' ? 'front-room' : 'living'));
+    }
+    return { src: '/img/spaces/' + name + '.jpg', custom: false };
   }
   /* 타일 그림 — 고른 자재 사진 → (이미 받아 둔 카탈로그의) 그 품목 첫 사진 → 빈칸 아이콘. */
   function fxItemThumb(p, rows, label){
@@ -171,8 +194,8 @@
     var menu = ''
       + '<button type="button" data-act="fin-admin"><span>항목 관리</span><em>공간별 품목 구성</em></button>'
       + '<button type="button" data-act="space-add"><span>공간 추가</span><em>욕실 · 방 · 발코니</em></button>'
-      + '<button type="button" data-act="fx-scroll" data-to="fxCommon"><span>공통 항목</span><em>여러 공간 함께 적용</em></button>'
-      + '<button type="button" data-act="fx-scroll" data-to="fxTail"><span>줄눈 · 추가 항목</span><em>케라폭시 · 자재/제품</em></button>'
+      + '<button type="button" data-act="fxv-go" data-to="fxCommon"><span>공통 항목</span><em>여러 공간 함께 적용</em></button>'
+      + '<button type="button" data-act="fxv-go" data-to="fxTail"><span>줄눈 · 추가 항목</span><em>케라폭시 · 자재/제품</em></button>'
       + '<button type="button" data-act="prop-open-finish"><span>고객 제안서</span><em>A4 13장</em></button>'
       + '<button type="button" data-act="fin-print"><span>PDF · 인쇄</span><em>마감재 리스트</em></button>';
     return '<header class="fx-head">'
@@ -192,36 +215,60 @@
     return '<div class="fx-hero">'
       + '<img src="' + esc(fxHeroSrc(p)) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
       + '<div class="fx-hero-shade" aria-hidden="true"></div>'
-      + '<div class="fx-hero-t"><h1>' + esc(site.name) + '</h1><p>인테리어 마감재 관리</p></div>'
+      + '<div class="fx-hero-t">'
+      +   '<span class="fx-hero-badge">' + esc(site.name) + '</span>'
+      +   '<h1>마감재 리스트</h1><p>공간별 자재 선정 · 관리</p>'
+      + '</div>'
+      + '</div>';
+  }
+  /* 진행률 — 원형 도넛 + 선택 완료 / 미선택 */
+  function fxDonutHTML(pct){
+    var r = 15.4, len = 2 * Math.PI * r, left = len * (1 - Math.min(100, Math.max(0, pct)) / 100);
+    return '<div class="fx-donut" aria-hidden="true">'
+      + '<svg viewBox="0 0 40 40">'
+      +   '<circle class="bg" cx="20" cy="20" r="' + r + '"/>'
+      +   '<circle class="fg" cx="20" cy="20" r="' + r + '" stroke-dasharray="' + len.toFixed(1) + '" stroke-dashoffset="' + left.toFixed(1) + '" transform="rotate(-90 20 20)"/>'
+      + '</svg>'
+      + '<b>' + pct + '%</b>'
       + '</div>';
   }
   function fxProgressHTML(c){
     var pct = fxPct(c);
+    var left = Math.max(0, c.n - c.done);
     return '<section class="fx-prog">'
+      + fxDonutHTML(pct)
       + '<div class="fx-prog-l">'
       +   '<span class="fx-prog-k">마감재 진행률</span>'
-      +   '<div class="fx-pctrow">'
-      +     '<b class="fx-pct">' + pct + '%</b>'
-      +     '<span class="fx-prog-sub">전체 <b>' + c.n + '</b>개 중 <b>' + c.done + '</b>개 진행</span>'
-      +   '</div>'
-      +   '<div class="fx-pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span style="width:' + pct + '%"></span></div>'
+      +   '<span class="fx-prog-sub"><b>' + c.done + '</b> / ' + c.n + '개 선택완료</span>'
       + '</div>'
       + '<div class="fx-prog-r">'
       +   '<div class="fx-strow"><i class="fx-dot is-done">' + fxS('check') + '</i><span>선택 완료</span><b>' + c.done + '</b></div>'
-      +   '<div class="fx-strow"><i class="fx-dot is-empty">' + fxS('circle') + '</i><span>미선택</span><b>' + c.empty + '</b></div>'
-      +   (c.todo ? '<div class="fx-strow"><i class="fx-dot is-todo">' + fxS('circle') + '</i><span>미정</span><b>' + c.todo + '</b></div>' : '')
+      +   '<div class="fx-strow"><i class="fx-dot is-empty">' + fxS('circle') + '</i><span>미선택</span><b>' + left + '</b></div>'
       + '</div>'
       + '</section>';
   }
-  function fxChipsHTML(){
-    var scope = fxScope();
-    var f = state.finStatus || '';
-    return '<div class="fx-pills">'
-      + '<button type="button" class="fx-pill' + (!scope ? ' on' : '') + '" data-act="fx-scope" data-scope="" aria-pressed="' + (!scope ? 'true' : 'false') + '">전체</button>'
-      + '<button type="button" class="fx-pill' + (scope === 'common' ? ' on' : '') + '" data-act="fx-scope" data-scope="common" aria-pressed="' + (scope === 'common' ? 'true' : 'false') + '">공통 적용</button>'
-      + '<button type="button" class="fx-pill' + (scope === '__indiv' ? ' on' : '') + '" data-act="fx-scope" data-scope="__indiv" aria-pressed="' + (scope === '__indiv' ? 'true' : 'false') + '">개별 설정</button>'
-      + '<button type="button" class="fx-pill-f' + (f ? ' on' : '') + '" data-act="fx-filter" aria-label="상태 필터" aria-pressed="' + (f ? 'true' : 'false') + '">' + fxS('filter') + '</button>'
-      + '</div>';
+  /* ---------- 5개 보기 탭 ---------- */
+  function fxView(){
+    var v = state.finView;
+    return (v === 'mat' || v === 'all' || v === 'status' || v === 'compare') ? v : 'space';
+  }
+  var FX_TABS = [
+    ['space', '공간별', 'home'],
+    ['mat', '자재별', 'layer'],
+    ['all', '전체목록', 'list'],
+    ['status', '선택현황', 'checkCircle'],
+    ['compare', '비교담기', 'scale']
+  ];
+  function fxTabsHTML(){
+    var cur = fxView();
+    return '<nav class="fx-tabs" role="tablist" aria-label="마감재 보기">'
+      + FX_TABS.map(function(d){
+          var on = cur === d[0];
+          return '<button type="button" role="tab" class="fx-tab' + (on ? ' on' : '') + '"'
+            + ' data-act="fxv-tab" data-view="' + d[0] + '" aria-selected="' + (on ? 'true' : 'false') + '">'
+            + '<i class="fxi" aria-hidden="true">' + (FX_ICO[d[2]] || '') + '</i><em>' + d[1] + '</em></button>';
+        }).join('')
+      + '</nav>';
   }
   function fxTilesHTML(p, rows){
     var labels = fxTileLabels(rows);
@@ -342,6 +389,7 @@
     var html = '';
     var totalShown = shown.length;
     spacesOf(p).forEach(function(sp){
+      if (state.finDetail && sp.key !== state.finDetail) return;
       if (scope === 'common' && sp.key !== 'common') return;
       if (scope === '__indiv' && sp.key === 'common') return;
       var groups = finSpaceGroups(p, sp);
@@ -390,7 +438,7 @@
   function fxBelowHTML(p, rows, shown){
     var gs = groutOf(p);
     return fxListHTML(p, rows, shown)
-      + ((state.finItem || state.finStatus || state.finQ) ? ''
+      + ((state.finItem || state.finStatus || state.finQ || state.finDetail) ? ''
           : ('<div id="fxCommon">' + commonCardHTML(p) + '</div>' + fxSpaceToolsHTML(p, rows) + fxTailHTML(p, gs)));
   }
   function fxBarHTML(rows, shown){
@@ -513,23 +561,242 @@
     return s.length > 26 ? s.slice(0, 25) + '…' : s;
   }
 
+  /* ================= v39.71 — 공간별 시안 ================= */
+
+  /* ---------- 최근 선택한 마감재 (이 기기 기준) ---------- */
+  var FX_RECENT_KEY = 'hhauz:finish:recent:';
+  function fxRecentStore(){
+    try {
+      var a = JSON.parse(localStorage.getItem(FX_RECENT_KEY + (state.currentId || '')) || '[]');
+      return Array.isArray(a) ? a.filter(function(x){ return typeof x === 'string'; }) : [];
+    } catch(e){ return []; }
+  }
+  function fxRecentPush(spaceKey, itemKey){
+    var key = spaceKey + '.' + itemKey;
+    var list = fxRecentStore().filter(function(x){ return x !== key; });
+    list.unshift(key);
+    try { localStorage.setItem(FX_RECENT_KEY + (state.currentId || ''), JSON.stringify(list.slice(0, 12))); } catch(e){}
+  }
+  function fxRecentRows(p, rows, max){
+    var byKey = {};
+    rows.forEach(function(x){ byKey[x.spaceKey + '.' + x.itemKey] = x; });
+    var out = [], seen = {};
+    fxRecentStore().forEach(function(k){
+      var x = byKey[k];
+      if (x && x.v && !seen[k]){ seen[k] = 1; out.push(x); }
+    });
+    /* 이 기기에 기록이 없으면 — 슬롯에 담긴 순서의 뒤쪽(최근)부터 채운다. */
+    for (var i = rows.length - 1; i >= 0; i--){
+      var x = rows[i], k2 = x.spaceKey + '.' + x.itemKey;
+      if (!x.v || seen[k2]) continue;
+      seen[k2] = 1; out.push(x);
+    }
+    return out.slice(0, max || 10);
+  }
+  function fxRecentHTML(p, rows){
+    var list = fxRecentRows(p, rows, 10);
+    if (!list.length) return '';
+    var cards = list.map(function(x){
+      var v = x.v;
+      var title = finMatName(v) || v.model || x.label;
+      return '<button type="button" class="fx-rc" data-act="mat-open" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '">'
+        + '<span class="fx-rc-ph">' + matSwatchHTML(v, 'fx-thumb') + '</span>'
+        + '<b>' + esc(specShort(title)) + '</b>'
+        + '<em>' + esc(x.label) + ' · ' + esc(x.spaceKo) + '</em>'
+        + '</button>';
+    }).join('');
+    return '<section class="fx-recent">'
+      + '<div class="fx-recent-h"><b>최근 선택한 마감재</b>'
+      +   '<button type="button" class="fx-recent-more" data-act="fxv-tab" data-view="all">더보기' + fxS('chev') + '</button></div>'
+      + '<div class="fx-recent-r">' + cards + '</div>'
+      + '</section>';
+  }
+
+  /* ---------- 공간별 3열 카드 ---------- */
+  function fxSpaceCardHTML(p, sp){
+    var s = finSpaceStat(p, sp);
+    var pct = s.n ? Math.round((s.done / s.n) * 100) : 0;
+    var ph = fxSpacePhoto(p, sp);
+    return '<div class="fx-spc">'
+      + '<button type="button" class="fx-spc-main" data-act="fxv-open" data-space="' + esc(sp.key) + '">'
+      +   '<span class="fx-spc-ph"><img src="' + esc(ph.src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>'
+      +   '<span class="fx-spc-b">'
+      +     '<span class="fx-spc-t"><b>' + esc(sp.ko) + '</b><i class="fx-spc-go" aria-hidden="true">' + fxS('chev') + '</i></span>'
+      +     '<span class="fx-spc-c">' + s.done + ' / ' + s.n + '개</span>'
+      +     '<span class="fx-spc-bot"><span class="fx-spc-bar"><span style="width:' + pct + '%"></span></span><em>' + pct + '%</em></span>'
+      +   '</span>'
+      + '</button>'
+      + '<button type="button" class="fx-spc-cam" data-act="prop-img" data-space="' + esc(sp.key) + '" aria-label="' + esc(sp.ko) + ' 공간 사진 바꾸기">' + fxS('camera') + '</button>'
+      + '</div>';
+  }
+  function fxSpaceGridHTML(p){
+    var spaces = spacesOf(p);
+    var off = state.finProgOn === false;
+    return '<section class="fx-sec">'
+      + '<h2 class="fx-sec-t">공간별 마감재 <em>(총 ' + spaces.length + '개 공간)</em></h2>'
+      + '<div class="fx-sec-a">'
+      +   '<button type="button" class="fx-progt' + (off ? '' : ' on') + '" data-act="fxv-prog" aria-pressed="' + (off ? 'false' : 'true') + '"><span>진행률 보기</span><i aria-hidden="true"></i></button>'
+      +   '<button type="button" class="fx-sec-add" data-act="space-add">+ 공간 추가</button>'
+      + '</div>'
+      + '</section>'
+      + '<div class="fx-grid9' + (off ? ' no-prog' : '') + '">'
+      +   spaces.map(function(sp){ return fxSpaceCardHTML(p, sp); }).join('')
+      + '</div>';
+  }
+
+  /* ---------- 공간 하나 — 사진 · 진행률 · 자재 목록 ---------- */
+  function fxSpaceDetailHTML(p, rows, shown){
+    var spaces = spacesOf(p), sp = null;
+    for (var i = 0; i < spaces.length; i++) if (spaces[i].key === state.finDetail) sp = spaces[i];
+    if (!sp) return fxSpaceGridHTML(p);
+    var s = finSpaceStat(p, sp);
+    var pct = s.n ? Math.round((s.done / s.n) * 100) : 0;
+    var ph = fxSpacePhoto(p, sp);
+    return '<div class="fx-sd">'
+      + '<div class="fx-sd-h">'
+      +   '<button type="button" class="fx-sd-back" data-act="fxv-back" aria-label="공간 목록으로">' + fxS('back') + '</button>'
+      +   '<b>' + esc(sp.ko) + '</b><em>' + s.done + ' / ' + s.n + '개 선택</em>'
+      +   '<button type="button" class="fx-sd-add" data-act="fin-add-slot" data-space="' + esc(sp.key) + '">' + fxS('plus') + '항목</button>'
+      + '</div>'
+      + '<div class="fx-sd-ph">'
+      +   '<img src="' + esc(ph.src) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
+      +   '<span class="fx-sd-sh" aria-hidden="true"></span>'
+      +   '<div class="fx-sd-acts">'
+      +     '<button type="button" data-act="prop-img" data-space="' + esc(sp.key) + '">' + fxS('camera') + (ph.custom ? '사진 변경' : '공간 사진') + '</button>'
+      +     (ph.custom ? '<button type="button" data-act="prop-img-clear" data-space="' + esc(sp.key) + '">기본으로</button>' : '')
+      +   '</div>'
+      +   '<div class="fx-sd-pg"><em>' + pct + '%</em><span class="fx-pbar"><span style="width:' + pct + '%"></span></span><b>' + s.done + ' / ' + s.n + '</b></div>'
+      + '</div>'
+      + '<div class="fx-sd-tools">'
+      +   '<button type="button" data-act="manual-open" data-space="' + esc(sp.key) + '">수기 항목</button>'
+      +   '<button type="button" data-act="space-menu" data-space="' + esc(sp.key) + '">이름 · 삭제</button>'
+      + '</div>'
+      + '<div class="fx-cards" id="fxCards">' + fxListHTML(p, rows, shown) + '</div>'
+      + '</div>';
+  }
+
+  /* ---------- 선택현황 ---------- */
+  function fxStatusHTML(p, rows, c){
+    var spaces = spacesOf(p);
+    var srows = spaces.map(function(sp){
+      var s = finSpaceStat(p, sp), pct = s.n ? Math.round((s.done / s.n) * 100) : 0;
+      return '<button type="button" class="fx-srow2" data-act="fxv-open" data-space="' + esc(sp.key) + '">'
+        + '<span class="fx-srow2-n">' + esc(sp.ko) + '</span>'
+        + '<span class="fx-srow2-bar"><span style="width:' + pct + '%"></span></span>'
+        + '<em>' + s.done + ' / ' + s.n + '</em><b>' + pct + '%</b>'
+        + '<i class="fx-srow2-go" aria-hidden="true">' + fxS('chev') + '</i></button>';
+    }).join('');
+    var miss = rows.filter(function(x){ var st = fxStatusOf(x); return st === 'empty' || st === 'todo'; });
+    var mrows = miss.slice(0, 60).map(function(x){
+      return '<div class="fx-mrow">'
+        + '<span class="fx-mrow-s">' + esc(x.spaceKo) + '</span>'
+        + '<b>' + esc(x.label) + '</b>'
+        + '<button type="button" class="fx-mrow-b" data-act="mat-open" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '">고르기</button>'
+        + '</div>';
+    }).join('');
+    var info = rows.filter(function(x){ return x.info; });
+    var irows = info.map(function(x){
+      return '<div class="fx-mrow is-info">'
+        + '<span class="fx-mrow-s">' + esc(x.spaceKo) + '</span>'
+        + '<b>' + esc(x.label) + '</b>'
+        + '<button type="button" class="fx-mrow-b" data-act="mat-open" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '">확인</button>'
+        + '</div>';
+    }).join('');
+    return '<section class="fx-sec"><h2 class="fx-sec-t">공간별 진행률 <em>' + spaces.length + '곳</em></h2></section>'
+      + '<div class="fx-srows">' + srows + '</div>'
+      + (info.length ? '<section class="fx-sec"><h2 class="fx-sec-t">확인 필요 <em>' + info.length + '개</em></h2></section><div class="fx-mrows">' + irows + '</div>' : '')
+      + '<section class="fx-sec"><h2 class="fx-sec-t">미선택 항목 <em>' + miss.length + '개</em></h2></section>'
+      + (miss.length
+          ? '<div class="fx-mrows">' + mrows + '</div>'
+              + (miss.length > 60 ? '<p class="fx-none">' + (miss.length - 60) + '개는 공간별에서 하나씩 고르면 됩니다.</p>' : '')
+          : '<p class="fx-none">모든 항목을 골랐어요.</p>');
+  }
+
+  /* ---------- 비교담기 ---------- */
+  function fxCompareHTML(p, rows){
+    var keys = Array.isArray(state.finCompare) ? state.finCompare : [];
+    var byKey = {};
+    rows.forEach(function(x){ byKey[x.spaceKey + '.' + x.itemKey] = x; });
+    var picked = [];
+    keys.forEach(function(k){ var x = byKey[k]; if (x && x.v) picked.push(x); });
+    var head = '<section class="fx-sec"><h2 class="fx-sec-t">비교담기 <em>' + picked.length + ' / 4</em></h2>'
+      + (picked.length ? '<div class="fx-sec-a"><button type="button" class="fx-sec-clear" data-act="fxv-cmp-clear">비우기</button></div>' : '')
+      + '</section>';
+    var body;
+    if (picked.length){
+      var cell = function(x){
+        return '<div class="fx-cmp-c">'
+          + '<span class="fx-cmp-ph">' + matSwatchHTML(x.v, 'fx-thumb') + '</span>'
+          + '<b>' + esc(specShort(finMatName(x.v) || x.v.model || x.label)) + '</b>'
+          + '<em>' + esc(x.spaceKo) + ' · ' + esc(x.label) + '</em>'
+          + '<button type="button" class="fx-cmp-x" data-act="fxv-cmp-del" data-key="' + esc(x.spaceKey + '.' + x.itemKey) + '" aria-label="비교에서 빼기">×</button>'
+          + '</div>';
+      };
+      var fields = [
+        ['브랜드', function(x){ return x.v.brand || '—'; }],
+        ['제품명', function(x){ return finMatName(x.v) || '—'; }],
+        ['모델', function(x){ return x.v.model || '—'; }],
+        ['규격', function(x){ return x.v.spec || '—'; }],
+        ['색상', function(x){ return x.v.colorName || x.v.color || '—'; }],
+        ['공간', function(x){ return x.spaceKo + ' · ' + x.label; }]
+      ].map(function(f){
+        return '<div class="fx-cmp-r"><span class="fx-cmp-k">' + f[0] + '</span>'
+          + picked.map(function(x){ return '<span class="fx-cmp-v">' + esc(String(f[1](x))) + '</span>'; }).join('')
+          + '</div>';
+      }).join('');
+      body = '<div class="fx-cmp-t" style="--n:' + picked.length + '">'
+        + '<div class="fx-cmp-r fx-cmp-h"><span class="fx-cmp-k"></span>' + picked.map(cell).join('') + '</div>'
+        + fields + '</div>';
+    } else {
+      body = '<p class="fx-cmp-none">아래에서 자재를 담으면 브랜드 · 모델 · 규격을 나란히 놓고 비교할 수 있어요. (최대 4개)</p>';
+    }
+    var picks = rows.filter(function(x){ return x.v; });
+    var addRows = picks.map(function(x){
+      var k = x.spaceKey + '.' + x.itemKey;
+      var on = keys.indexOf(k) >= 0;
+      return '<div class="fx-prow">'
+        + '<span class="fx-prow-ph">' + matSwatchHTML(x.v, 'fx-thumb') + '</span>'
+        + '<span class="fx-prow-b"><b>' + esc(specShort(finMatName(x.v) || x.v.model || x.label)) + '</b>'
+        +   '<em>' + esc(x.spaceKo) + ' · ' + esc(x.label) + '</em></span>'
+        + (on ? '<span class="fx-prow-on">담김</span>'
+              : '<button type="button" class="fx-prow-add" data-act="fxv-cmp-add" data-key="' + esc(k) + '">담기</button>')
+        + '</div>';
+    }).join('');
+    return head + body
+      + '<section class="fx-sec"><h2 class="fx-sec-t">담을 수 있는 자재 <em>' + picks.length + '개</em></h2></section>'
+      + (picks.length ? '<div class="fx-picks">' + addRows + '</div>'
+                      : '<p class="fx-none">아직 고른 자재가 없어요. 공간별에서 자재를 먼저 골라 주세요.</p>');
+  }
+
   /* ---------- 화면 ---------- */
   function fxLiveHTML(site, p){
     var rows = fxRows(p);
     var c = fxStats(rows);
     var shown = fxFiltered(rows);
-    var gs = groutOf(p);
+    var v = fxView();
+    var body;
+    if (v === 'mat'){
+      body = fxTilesHTML(p, rows) + fxBarHTML(rows, shown)
+        + '<div class="fx-cards" id="fxCards">' + fxListHTML(p, rows, shown) + '</div>';
+    } else if (v === 'all'){
+      body = fxBarHTML(rows, shown)
+        + '<div class="fx-cards" id="fxCards">' + fxBelowHTML(p, rows, shown) + '</div>';
+    } else if (v === 'status'){
+      body = fxStatusHTML(p, rows, c);
+    } else if (v === 'compare'){
+      body = fxCompareHTML(p, rows);
+    } else {
+      body = state.finDetail
+        ? fxSpaceDetailHTML(p, rows, shown)
+        : (fxSpaceGridHTML(p) + fxRecentHTML(p, rows));
+    }
     return '<div class="fx-live">'
       + fxHeaderHTML(site)
       + '<div class="fx-scroll">'
-      +   '<div class="fx-top">'
-      +     fxHeroHTML(site, p)
-      +     fxProgressHTML(c)
-      +   '</div>'
-      +   fxChipsHTML()
-      +   fxTilesHTML(p, rows)
-      +   fxBarHTML(rows, shown)
-      +   '<div class="fx-cards" id="fxCards">' + fxBelowHTML(p, rows, shown) + '</div>'
+      +   fxHeroHTML(site, p)
+      +   fxProgressHTML(c)
+      +   fxTabsHTML()
+      +   '<div class="fx-view">' + body + '</div>'
       + '</div>'
       + '</div>';
   }
@@ -565,8 +832,76 @@
     fxAfterPaint(document.getElementById('view'));
   }
   var fxPanelBound = false;
+  /* v39.71 — 5개 탭 · 공간 카드 · 비교담기 동작. (다른 화면 동작과 섞이지 않게 fxAfterPaint 한 곳에서만 붙인다) */
+  var fxvBound = false;
+  function fxBindView(){
+    if (fxvBound) return;
+    fxvBound = true;
+    document.addEventListener('click', function(e){
+      var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!el) return;
+      var act = el.getAttribute('data-act') || '';
+      if (act.indexOf('fxv-') !== 0) return;
+      if (act === 'fxv-tab'){
+        var v = el.getAttribute('data-view') || 'space';
+        state.finView = v;
+        if (v !== 'space') state.finDetail = '';
+        if (v !== 'mat') state.finItem = '';
+        render();
+        fxScrollTop();
+      } else if (act === 'fxv-open'){
+        state.finView = 'space';
+        state.finDetail = el.getAttribute('data-space') || '';
+        render();
+        fxScrollTop();
+      } else if (act === 'fxv-back'){
+        state.finDetail = '';
+        render();
+        fxScrollTop();
+      } else if (act === 'fxv-prog'){
+        state.finProgOn = state.finProgOn === false;
+        render();
+      } else if (act === 'fxv-cmp-add'){
+        var k = el.getAttribute('data-key') || '';
+        var list = Array.isArray(state.finCompare) ? state.finCompare.slice() : [];
+        if (k && list.indexOf(k) < 0){
+          if (list.length >= 4){ if (typeof toast === 'function') toast('비교는 4개까지 담을 수 있어요'); return; }
+          list.push(k);
+        }
+        state.finCompare = list;
+        render();
+      } else if (act === 'fxv-cmp-del'){
+        var dk = el.getAttribute('data-key') || '';
+        state.finCompare = (Array.isArray(state.finCompare) ? state.finCompare : []).filter(function(x){ return x !== dk; });
+        render();
+      } else if (act === 'fxv-go'){
+        var to = el.getAttribute('data-to') || '';
+        state.finView = 'all';
+        state.finDetail = '';
+        render();
+        if (to) setTimeout(function(){
+          var el2 = document.getElementById(to);
+          if (el2 && el2.scrollIntoView){ try { el2.scrollIntoView({ block: 'start' }); } catch(e){} }
+        }, 30);
+      } else if (act === 'fxv-cmp-clear'){
+        state.finCompare = [];
+        render();
+      }
+    });
+  }
+  function fxScrollTop(){
+    setTimeout(function(){
+      try {
+        var el = document.querySelector('.fx-live');
+        while (el){ if (el.scrollTop) el.scrollTop = 0; el = el.parentElement; }
+        if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+        window.scrollTo(0, 0);
+      } catch(e){}
+    }, 0);
+  }
   function fxAfterPaint(view){
     if (!view) return;
+    fxBindView();
     if (!fxPanelBound){
       fxPanelBound = true;
       /* 메뉴·현장 패널은 바깥을 누르거나 항목을 고르면 닫는다. */
