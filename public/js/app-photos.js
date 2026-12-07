@@ -154,7 +154,7 @@
           dayCells += '<button type="button" class="' + cls + '" data-act="cal-day" data-date="' + ds + '"'
             + ' title="' + esc(label) + '" aria-label="' + esc(label) + '">'
             + '<span class="dn">' + d.getDate() + '</span>'
-            + (rows.length ? '<span class="cal-dcn">' + rows.length + '</span>' : '')
+            + (rows.length ? '<span class="cal-dcn' + (rows.length === 1 ? ' one' : '') + '">' + rows.length + '</span>' : '')
             + (hol ? '<span class="cal-hol">' + esc(hol) + '</span>' : '')
             + '</button>';
         } else {
