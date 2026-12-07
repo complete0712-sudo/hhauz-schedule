@@ -23,6 +23,7 @@ import {
   incrCounter, getCounter, resetCounter
 } from '../lib/store.js';
 import { notifySite } from '../lib/push.js';
+import { stateFileSets } from '../lib/filerefs.js';
 import {
   pinConfig, prepareAuth, authReady,
   issueAdminToken, verifyAdminToken, issueSiteToken, verifySiteToken,
@@ -608,6 +609,46 @@ function syncTeamRequestEvent(doc, req) {
 
 function isoText(value, fallback) {
   return typeof value === 'string' && value ? value.slice(0, 40) : (fallback || nowIso());
+}
+
+/*
+ * v39.88 — 같은 일정·신청이 두 번 쌓인 것을 한 번으로 접는다.
+ * 두 기기가 같은 순간에 같은 일정·신청을 보내면, 각자 저장에 성공한 뒤 3-way 병합으로
+ * 둘 다 남는 경우가 있다(id 가 달라서 서로 다른 항목으로 보임). 저장 직후 한 번 접고,
+ * 바뀌었으면 한 번 더 저장해 모든 기기가 같은 목록을 보게 한다.
+ *   · 일정: 제목·기간·라벨·참석자가 같은 것(신청서와 연결된 일정은 신청서 id 로 구분)
+ *   · 신청: 반려되지 않은 것 중 신청자·종류·기간이 같은 것
+ * 중복 신청을 끄고 그 신청서의 달력 일정도 함께 정리한다.
+ */
+function collapseTeamDuplicates(doc) {
+  let changed = false;
+  const droppedReqIds = new Set();
+  const seenReq = new Set();
+  const reqs = [];
+  for (const r of Array.isArray(doc.teamRequests) ? doc.teamRequests : []) {
+    if (r.status === 'rejected') { reqs.push(r); continue; }
+    const key = [r.kind, r.memberName, r.subtype || '', r.start, r.end].join('\u0001');
+    if (seenReq.has(key)) { droppedReqIds.add(r.id); continue; }
+    seenReq.add(key);
+    reqs.push(r);
+  }
+  if (reqs.length !== (doc.teamRequests || []).length) changed = true;
+  doc.teamRequests = reqs;
+
+  const seenEv = new Set();
+  const events = [];
+  for (const e of Array.isArray(doc.teamEvents) ? doc.teamEvents : []) {
+    if (e.requestId && droppedReqIds.has(e.requestId)) { changed = true; continue; }
+    const key = e.requestId
+      ? 'req:' + e.requestId
+      : [e.title, e.start, e.end, e.label || '', (e.members || []).join('|')].join('\u0001');
+    if (seenEv.has(key)) { changed = true; continue; }
+    seenEv.add(key);
+    events.push(e);
+  }
+  if (events.length !== (doc.teamEvents || []).length) changed = true;
+  doc.teamEvents = events;
+  return changed;
 }
 
 function cleanPhotoListLimit(raw, max) {
@@ -2187,43 +2228,10 @@ function storageReport(usage) {
 }
 
 function fileIds(doc) {
-  const photos = new Set();
-  const docs = new Set();
-  const workOrders = new Set();
-  const signatures = new Set();
-  for (const s of doc.sites || []) {
-    for (const t of s.tasks || []) {
-      for (const id of t.photos || []) photos.add(id);
-      for (const w of t.workOrders || []) workOrders.add(w.id);
-    }
-    for (const c of s.contracts || []) docs.add(c.id);
-    /* AS 접수사진·처리 완료사진은 일반 마감사진과 같은 photo 종류로 저장된다. */
-    for (const a of s.asRequests || []) {
-      for (const id of a.photos || []) photos.add(id);
-      for (const id of a.donePhotos || []) photos.add(id);
-    }
-    /* 지출 영수증 사진. */
-    for (const e of (s.finance && s.finance.expenses) || []) {
-      for (const id of e.receipts || []) photos.add(id);
-    }
-    /* v38.12 — 제안서 대표 이미지·슬롯 이미지는 같은 사진 저장소의 id 다.
-       공정에서 사진을 지웠다고 그 파일까지 지우면 제안서 칸이 빈 채로 깨진다 — 참조가 있는 한 남긴다. */
-    const prop = (s.proposal && typeof s.proposal === 'object') ? s.proposal : null;
-    if (prop) {
-      for (const key of Object.keys(prop.images || {})) {
-        const id = cleanPhotoId(prop.images[key]);
-        if (id) photos.add(id);
-      }
-      for (const key of Object.keys(prop.slots || {})) {
-        const slot = prop.slots[key];
-        const id = slot && typeof slot === 'object' ? cleanPhotoId(slot.image) : '';
-        if (id) photos.add(id);
-      }
-    }
-    /* 고객 손가락 서명 이미지. */
-    for (const c of s.changes || []) if (c.sig) signatures.add(c.sig);
-  }
-  return { photos, docs, workOrders, signatures };
+  /* v39.88 — 파일 목록은 lib/filerefs.js 한 곳에서 만든다.
+     백업(/api/backup)과 이 파일의 정리(pruneFiles)·용량 계산이 같은 목록을 쓰게 해서,
+     "백업에는 빠졌는데 정리에서는 지워지는" 어긋남(제안서 사진·홈 대표 이미지)을 없앴다. */
+  return stateFileSets(doc);
 }
 
 /*
@@ -3946,12 +3954,31 @@ async function handle(req, res) {
       clean.updatedAt = nowIso();
       list[idx] = clean;
     } else {
+      /*
+       * v39.88 — 같은 일정이 두 번 쌓이지 않게 한다. 저장 버튼을 두 번 눌렀거나(네트워크 재전송)
+       * 두 기기에서 같은 일정을 넣으면, 제목·날짜·라벨·참석자가 모두 같은 일정이 둘이 되었다.
+       * 그럴 때는 새로 만들지 않고 이미 있는 일정을 그대로 돌려준다(duplicate 표시).
+       */
+      const dup = list.find((e) => e.title === clean.title
+        && e.start === clean.start && e.end === clean.end
+        && (e.label || '') === (clean.label || '')
+        && (e.members || []).join('|') === (clean.members || []).join('|'));
+      if (dup) {
+        const out = publicDoc(doc, pin, true, null);
+        out.eventId = dup.id;
+        out.duplicate = true;
+        return send(res, 200, out);
+      }
       if (list.length >= LIMITS.teamEvents) return send(res, 400, { ok: false, error: '팀 일정은 최대 ' + LIMITS.teamEvents + '개까지 저장할 수 있습니다.' });
       list.push(clean);
     }
     await writeDoc(doc);
+    /* 동시 제출로 같은 일정이 둘 생겼으면 하나로 접고, 응답은 살아남은 일정을 가리킨다. */
+    if (collapseTeamDuplicates(doc)) await writeDoc(doc);
+    const kept = (doc.teamEvents || []).find((e) => e.title === clean.title && e.start === clean.start
+      && e.end === clean.end && (e.label || '') === (clean.label || '')) || null;
     const out = publicDoc(doc, pin, true, null);
-    out.eventId = clean.id;
+    out.eventId = kept ? kept.id : clean.id;
     return send(res, 200, out);
   }
 
@@ -4027,15 +4054,37 @@ async function handle(req, res) {
       list[idx] = clean;
       syncTeamRequestEvent(doc, list[idx]);
     } else {
+      /*
+       * v39.88 — 같은 신청이 두 번 쌓이지 않게 한다(버튼 두 번·네트워크 재전송·두 기기 동시 제출).
+       * 신청자·종류·기간이 모두 같고 반려되지 않은 신청이 있으면 그 신청을 그대로 돌려준다.
+       * 같은 사람이 같은 기간에 정말 두 번 낼 일은 없고, 필요하면 반려 뒤 다시 내면 된다.
+       */
+      const dup = list.find((r) => r.status !== 'rejected'
+        && r.kind === clean.kind && r.memberName === clean.memberName
+        && (r.subtype || '') === (clean.subtype || '')
+        && r.start === clean.start && r.end === clean.end);
+      if (dup) {
+        const out = publicDoc(doc, pin, true, null);
+        out.requestId = dup.id;
+        out.eventId = dup.eventId || '';
+        out.duplicate = true;
+        return send(res, 200, out);
+      }
       if (list.length >= LIMITS.teamRequests) return send(res, 400, { ok: false, error: '신청 내역은 최대 ' + LIMITS.teamRequests + '건까지 저장할 수 있습니다.' });
       clean.updatedAt = nowIso();
       list.push(clean);
       syncTeamRequestEvent(doc, clean);
     }
     await writeDoc(doc);
+    /* 동시 제출로 같은 신청이 둘 생겼으면 하나로 접고, 응답은 살아남은 신청서를 가리킨다. */
+    if (collapseTeamDuplicates(doc)) await writeDoc(doc);
+    const keptReq = (doc.teamRequests || []).find((r) => r.status !== 'rejected'
+      && r.kind === clean.kind && r.memberName === clean.memberName
+      && (r.subtype || '') === (clean.subtype || '')
+      && r.start === clean.start && r.end === clean.end) || null;
     const out = publicDoc(doc, pin, true, null);
-    out.requestId = clean.id;
-    out.eventId = clean.eventId;
+    out.requestId = keptReq ? keptReq.id : clean.id;
+    out.eventId = keptReq ? (keptReq.eventId || '') : clean.eventId;
     return send(res, 200, out);
   }
 

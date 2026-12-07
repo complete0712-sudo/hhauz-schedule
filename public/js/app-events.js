@@ -4279,7 +4279,13 @@
     (function initSplash(){
       var sp = document.getElementById('hhauzSplash');
       if (!sp) return;
-      if (PARTNER_MODE || CLIENT_MODE) return;
+      /*
+       * v39.88 — 시공자·고객(1현장) 링크 화면에는 인트로를 쓰지 않는다.
+       * v38.48 에서 로딩창 깜박임을 없애려고 HTML 의 hidden 을 뗐는데, 여기서는 그냥 return 해 버려
+       * 고객 링크(?c=) 화면이 시작 화면에 영원히 가려졌다(그 현장 화면이 안 보임).
+       * 두 화면에서는 시작 화면을 바로 감춘다.
+       */
+      if (PARTNER_MODE || CLIENT_MODE) { sp.hidden = true; return; }
       sp.hidden = false;
       var spDone = false;
       var spStart = Date.now();

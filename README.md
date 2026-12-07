@@ -4,12 +4,13 @@
 피클 앱 없이 `https://hhauz-schedule.vercel.app` 주소로 열립니다.
 
 - 프런트: `public/index.html` + `public/css/app.css` + `public/js/app-*.js` (v38.26 부터 파일 분리 · 사진 글자용 Pretendard만 CDN, 없으면 기기 폰트로 폴백) · `public/admin.html`·`public/partner.html` 은 같은 코드에서 파생
-- API: `api/schedule.js`, `api/photo.js` (Vercel Serverless Functions + Vercel Blob)
-- 저장소: Vercel Blob
-  - `schedule/state.json` — 현장·공정·정산·계약서·작업지시서 목록과 이미지별 태그·표시(그림·글자) JSON (파일은 id만 들어가 가볍게 유지)
-  - `photos/{id}` — 공정별 마감사진 바이너리 (JPEG/PNG/WebP, 4MB 이하)
-  - `docs/{id}` — 계약서 파일 바이너리 (PDF/JPEG/PNG/WebP, 4MB 이하) · 관리자 전용
-  - `workorders/{id}` — 작업지시서 파일 바이너리 (PDF/JPEG/PNG/WebP, 4MB 이하) · 고객도 열람
+- API: `api/*.js` (Vercel Serverless Functions) — `schedule`(공정표) · `photo`(파일) · `backup`(전체 백업·복구) · `contacts`(거래처) · `materials` · `finish-items` · `worker-presets` · `contract-parse`(계약서 AI) · `push`(웹 푸시)
+- 저장소: **Upstash Redis (REST)** — `lib/store.js` 하나가 읽기·쓰기를 맡습니다(환경변수 `KV_REST_API_URL`·`KV_REST_API_TOKEN`, 또는 `UPSTASH_REDIS_REST_*`).
+  - `hhauz:state` — 현장·공정·정산·계약서·작업지시서·팀 캘린더와 이미지별 태그·표시(그림·글자) JSON 한 덩어리. 40만 자 단위 청크로 나뉘어 들어가고(`hhauz:state:c0…`), 헤더에는 `V1:<청크수>|g=<세대>|rv=<리비전>|p=<이전세대>~<청크수>` 가 들어갑니다(헤더 = CAS 토큰).
+  - `hhauz:f:<kind>:<id>` — 파일 바이너리를 base64 로. `kind` 는 `photo`(마감사진·AS 사진·영수증·제안서 사진) · `contract`(계약서, 관리자 전용) · `workorder`(작업지시서, 고객도 열람) · `signature`(추가공사 고객 서명). 헤더 메타에 MIME·`sz`(원본 길이)를 남깁니다.
+  - `hhauz:contacts` — 거래처·담당자 장부 `{ v: 버전, at: 저장시각, list: [...] }` (v39.88 부터 버전 기반 CAS, 예전 배열 형식도 그대로 읽음)
+  - `hhauz:edit:secret` · `hhauz:auth:token_epoch` · `hhauz:auth:fail:*` · `hhauz:rl:*` · `hhauz:vapid:keys` · `hhauz:push:subs` · `hhauz:gemini:key` — 보안·알림·AI 키
+  - 파일 목록(백업·복구·정리 공통)은 `lib/filerefs.js` 한 곳에서 만듭니다 — 공정 사진, 계약서, 작업지시서, AS 사진, 영수증, 제안서(대표·슬롯·수기·추가 항목) 사진, 홈 대표 이미지, 추가공사 서명.
 - 옛 Netlify 배포본은 코드에서 제거했습니다(`netlify/`·`netlify.toml` 삭제, 배포는 Vercel 한 곳). 테스트는 `npm test`(Node 내장 러너, 추가 의존성 없음).
 
 ## 화면 파일 구조 (v38.26)
@@ -93,16 +94,31 @@
 - 교체가 끝나면 이전 세대 청크와, 청크 수가 줄어서 남은 옛 청크(`…:cN` 이상)를 `DEL` 합니다.
   저장·검증이 실패하면 새 청크만 지우고 기존 값은 그대로 둡니다.
 - 예전(v16) 서버도 같은 값을 읽을 수 있도록 legacy 청크 자리(`…:c0..`)에도 함께 씁니다.
+- **v39.88 저장 확정 규칙**
+  - Lua `EVAL`(CAS)이 실패하면 **저장을 멈추고 오류(5xx)로 알립니다.** 예전에는 `GET → SET` 으로 대신했는데,
+    읽기와 쓰기 사이에 다른 사람이 끼어들면 그 저장을 덮어썼습니다(비원자적). 이제 그 대체 경로는 없습니다.
+  - 교체 응답을 받지 못한 경우(네트워크·5xx)는 헤더를 다시 읽어 내 세대이면 성공으로 처리합니다
+    (실제로는 반영됐는데 실패로 보고, 그 데이터를 지우는 일을 막습니다).
+  - 읽는 도중 다른 사람의 저장이 끝나 이전 세대 청크가 정리되면 한 번 다시 읽습니다(간헐 500 방지).
+  - 거래처 장부도 같은 방식(CAS)입니다 — 두 기기가 다른 거래처를 동시에 고쳐도 서로 지우지 않습니다.
 
 ## 전체 백업 · 복구 (관리자)
 
 - **현장별 📦 현장 백업(ZIP)** 은 그대로입니다.
 - **🗄 전체 백업(ZIP)** — 관리자 화면 아래 `전체 백업(ZIP)`: 모든 현장 데이터(`state.json`)와
-  저장소에 든 사진·계약서·작업지시서·서명(`files/…`)을 ZIP 하나로 묶어 내려받습니다.
-- **♻ 백업으로 복구** — 그 ZIP 을 고르면 파일을 하나씩 되돌려 쓴 뒤 데이터를 원자적으로 교체하고,
+  저장소에 든 모든 파일을 ZIP 하나로 묶어 내려받습니다. 파일은 `files/{kind}/{id}.{ext}`:
+  - `photo` — 공정 마감사진 + AS 접수·처리 사진 + 지출 영수증 + 제안서 사진(공간 대표·슬롯·수기·추가 항목) + 홈 대표 이미지
+  - `contract` — 계약서 · `workorder` — 작업지시서 · `signature` — 추가공사 고객 서명
+  - ZIP 안 `00_백업요약.txt` 에 백업 시각·리비전·현장 수·파일 수가, 받지 못한 파일은 `누락파일안내.txt` 에 들어갑니다.
+- **♻ 백업으로 복구** — 그 ZIP 을 고르면 파일을 하나씩 되돌려 쓴 뒤 데이터를 **마지막에 한 번** 교체하고,
   다시 읽어 원본과 같은지(현장 수·요청 상태·파일 존재) 검증합니다.
-- API: `GET /api/backup`(관리자 토큰) → `{format:'hhauz-full-backup', state, files}`,
+  - 파일 단계에서 끊기거나 실패하면 저장된 공정표는 **예전 그대로**입니다(파일 id 는 같은 파일이라 겹쳐 써도 해가 없습니다).
+  - 데이터 교체는 `읽은 상태에서만(CAS)` — 복구하는 사이 관리자가 저장했으면 덮어쓰지 않고 `409` 로 알립니다.
+- API: `GET /api/backup`(관리자 토큰) → `{format:'hhauz-full-backup', rev, head, fileCount:{photo,contract,workorder,signature}, state, files}`,
   `POST /api/backup {action:'verify'|'restore-file'|'restore-state'}`.
+  - `verify` — 문서가 가리키는 모든 파일이 저장소에 있는지 `EXISTS` 로 묶어 확인(수백 개도 10초 안).
+  - `restore-file` — 한 파일을 원래 id 로 다시 씀. 응답에 `sha256`·`size` 가 있어 원본과 비교할 수 있습니다.
+  - `restore-state` — 전체 데이터 교체. 응답 `{ok, verified, complete, missing}`.
 
 ## 정산 · 계약서 (관리자 전용)
 
@@ -464,6 +480,28 @@ PIN 은 **4자리 그대로** 두고, 4자리가 가진 위험(10,000가지)을 
 - **운영 토큰을 파일로 두지 않음** — 작업공간의 평문 토큰 파일(`login.json`, `.tok`)을 없앴습니다. 운영 확인 스크립트는 `HHAUZ_PIN`(그때그때 로그인) 또는 `HHAUZ_TOKEN` 환경변수를 씁니다.
 - **service worker** — `hhauz-schedule-v37`. v35 의 자동 새로고침 금지·v36 의 push/notificationclick 은 그대로.
 
+## v39.88 — 코어 안정화 (저장 확정 · 백업 완전성 · 보안 헤더 · 권한 점검)
+
+기존 화면·데이터·링크는 그대로 두고, 저장·백업·보안의 빈틈만 막았습니다.
+
+- **저장 확정(CAS) 강화** — `lib/store.js`. `EVAL` 실패 시 `GET→SET` 비원자 대체 제거, 응답 유실 시 헤더 재확인,
+  읽기 경쟁 시 1회 재시도. (자세한 규칙은 위 `동시 수정 · 저장 안정성` 참고)
+- **거래처 장부 CAS** — `api/contacts.js`. `{v, at, list}` 형식 + 원문 CAS, 충돌 시 최신을 다시 읽어 내 변경만 얹고 최대 4회.
+- **팀 일정·신청 중복 방지** — 같은 내용 두 번 저장은 기존 항목을 돌려주고(`duplicate: true`),
+  동시 제출로 둘이 생기면 저장 직후 한 건으로 접습니다(`collapseTeamDuplicates`).
+- **백업 완전성** — `lib/filerefs.js` 하나에서 파일 목록을 만들어 백업·복구·정리(`pruneFiles`)가 같은 목록을 씁니다.
+  v39.88 이전에는 백업에 **제안서 사진·홈 대표 이미지가 빠져** 그 ZIP 으로 복구하면 대표 이미지가 깨졌습니다.
+- **복구 안전성** — 데이터 교체는 읽은 상태에서만(CAS), 응답에 `verified`·`complete`·`missing`·파일별 `sha256`.
+- **보안 헤더** — `vercel.json` 에 `Content-Security-Policy` 와 `Strict-Transport-Security` 추가.
+  CSP 는 지금 쓰는 외부 자원만 허용합니다: Pretendard·jsPDF·html2canvas·heic2any(`cdn.jsdelivr.net`),
+  카카오 우편번호(`t1.kakaocdn.net`, `postcode.map.kakao.com`), Blob/Data 이미지, 서비스 워커.
+  인라인 스크립트·스타일은 기존 화면 구조상 `'unsafe-inline'` 을 허용하고, HEIC 변환(WebAssembly)을 위해 `'wasm-unsafe-eval'` 을 둡니다.
+  `object-src 'none'` · `base-uri 'self'` · `form-action 'self'` 로 외부 스크립트 주입·폼 전송을 막습니다.
+- **인증 전수 점검** — `api/*.js` 의 모든 엔드포인트를 토큰 없이 호출해 401/403 인지 확인했고,
+  현장 열람 토큰(동·호수)으로는 관리자 액션이 모두 401, 시공자 헤더로는 허용된 두 가지만 200 임을 테스트로 고정했습니다.
+- **고객 1현장 링크(`?c=`) 시작 화면 가림 수정** — v38.48 에서 로딩창의 `hidden` 을 떼면서, 고객 링크 화면이
+  시작 화면에 영원히 가려지던 문제를 고쳤습니다(고객이 자기 현장을 못 봄).
+
 ## 작업지시서 · 이미지별 태그
 
 - **작업지시서**: 공정 행의 `시공담당자정보` 버튼(v24)으로 연 패널의 `📋 작업지시서` 칸에서 사진·PDF를 공정당 20개(파일당 4MB)까지 올리고 보기·삭제할 수 있습니다.
@@ -513,7 +551,8 @@ PIN 은 **4자리 그대로** 두고, 4자리가 가진 위험(10,000가지)을 
 
 | 이름 | 필수 | 설명 |
 |---|---|---|
-| `BLOB_READ_WRITE_TOKEN` | 필수 | Vercel Blob 스토어 연결 시 자동 주입됩니다. |
+| `KV_REST_API_URL` · `KV_REST_API_TOKEN` | **필수** | Upstash Redis REST 주소·토큰(Vercel 에서 Upstash 를 연결하면 자동 주입). `UPSTASH_REDIS_REST_URL`·`UPSTASH_REDIS_REST_TOKEN` 도 같은 값으로 읽습니다. 없으면 저장소 연결 오류로 저장이 멈춥니다. |
+| `BLOB_ARCHIVE_BASE` | 선택 | 옛 Vercel Blob 스토어(무료 한도 초과로 차단)에만 남은 파일을 읽을 때 쓰는 주소. 비우면 기본 아카이브 주소를 씁니다. |
 | `EDIT_PIN` | **필수** | 관리자 편집 PIN. **v17 부터 기본값이 없습니다.** 설정하지 않으면 로그인·토큰 발급·파일 쓰기가 모두 503/401 로 잠깁니다(기본 PIN `0000` 으로 열리지 않음). |
 | `EDIT_SECRET` | 선택 | 토큰 서명 비밀값. **v37 부터는 비워 두면** Redis `hhauz:edit:secret` 에 무작위 키를 1회 만들어 씁니다(v17~v36 처럼 PIN 에서 파생하지 않습니다). |
 | `GEMINI_API_KEY` | 선택 | **v37.5** 계약서 자동 입력용 Gemini 무료 키. 비워 두고 설정 ⚙ → AI 연동에서 넣어도 됩니다(Redis `hhauz:gemini:key`). 없으면 PDF 글자 인식만 동작합니다. |
@@ -589,7 +628,7 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
   - `GET /api/photo?id=...&kind=workorder` — 작업지시서 바이너리 (공개 · 고객 열람용)
   - `GET /api/photo?id=...&kind=contract` — **`Authorization: Bearer <token>` 필수**
   - `DELETE /api/photo?id=...&kind=contract` — 관리자 토큰 필요
-  - 공정 하나에 사진 최대 20장, 현장 하나에 계약서 최대 10개. 문서에서 떼어내면 Blob에서도 정리됩니다.
+  - 공정 하나에 사진 최대 20장, 현장 하나에 계약서 최대 10개. 문서에서 떼어내면 저장소(Redis)에서도 정리됩니다(`pruneFiles` — 백업·복구와 같은 `lib/filerefs.js` 목록을 씀).
   - 마감사진은 업로드 전 브라우저에서 **긴 변 1000px · JPEG 0.78** 로, 계약서 사진은 **1600px · 0.85** 로 압축합니다.
 
 로그인 실패는 IP 기준 10분에 8회까지로 제한합니다(함수 인스턴스 단위).

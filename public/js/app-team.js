@@ -833,7 +833,7 @@ function teamSaveEvent(){
     state.teamBusy = false;
     closeTeamSheet();
     render();
-    toast(s.eventId ? '일정을 저장했어요' : '일정을 추가했어요');
+    toast(s.eventId ? '일정을 저장했어요' : (body.duplicate ? '같은 일정이 이미 있어요' : '일정을 추가했어요'));
   }).catch(function(err){
     state.teamBusy = false;
     toast(err && err.message ? err.message : '일정을 저장하지 못했어요', null, 4600);
@@ -942,7 +942,7 @@ function teamSaveRequest(){
     state.teamBusy = false;
     closeTeamSheet();
     render();
-    toast(s.requestId ? '신청서를 저장했어요' : '신청했어요 · 팀 캘린더에 표시됩니다');
+    toast(s.requestId ? '신청서를 저장했어요' : (body.duplicate ? '같은 기간의 신청이 이미 있어요' : '신청했어요 · 팀 캘린더에 표시됩니다'));
   }).catch(function(err){
     state.teamBusy = false;
     toast(err && err.message ? err.message : '신청서를 저장하지 못했어요', null, 4600);

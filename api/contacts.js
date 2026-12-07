@@ -10,7 +10,7 @@
 // 고객·시공자에게는 이 목록도, 이 API 도 열리지 않는다(401).
 
 import { prepareAuth, verifyAdminToken } from '../lib/auth.js';
-import { readKey, writeKey, deleteKey, incrCounter } from '../lib/store.js';
+import { readKey, incrCounter, compareAndSetKey } from '../lib/store.js';
 
 const KEY = 'hhauz:contacts';
 const MAX_CONTACTS = 200;
@@ -105,29 +105,27 @@ function cleanContact(raw) {
   return c;
 }
 
-async function readContacts() {
-  try {
-    const raw = await readKey(KEY);
-    if (!raw) return [];
-    const list = JSON.parse(raw);
-    if (!Array.isArray(list)) return [];
-    const out = [];
-    const seen = new Set();
-    for (const it of list) {
-      const c = cleanContact(it);
-      if (!c) continue;
-      const key = c.id || (c.company + '|' + c.name + '|' + c.phone).toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push(c);
-      if (out.length >= MAX_CONTACTS) break;
-    }
-    return out;
-  } catch (e) {}
-  return [];
+/*
+ * 저장 형식 — { v: 버전, at: 저장시각, list: [거래처…] }
+ * 예전(배열만) 데이터도 그대로 읽는다(v=0).
+ *
+ * v39.88 — 예전에는 읽기→수정→쓰기(GET→SET)라, 두 기기가 다른 거래처를 동시에 고치면
+ * 나중에 저장한 하나가 앞의 것을 통째로 덮어썼다. 지금은 버전·원문을 CAS 토큰으로 써서
+ * "읽었을 때 그대로일 때만" 저장하고, 아니면 최신을 다시 읽어 내 변경만 옹기는 방식으로
+ * 최대 4회 재시도한다(변경이 한 건(id) 단위라 다시 옹기는 안전하다).
+ */
+const CAS_TRIES = 4;
+
+function parseContactsRaw(raw) {
+  if (!raw) return { v: 0, list: [], raw: null };
+  let parsed = null;
+  try { parsed = JSON.parse(raw); } catch (e) { return { v: 0, list: [], raw }; }
+  const arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.list) ? parsed.list : []);
+  const v = (!Array.isArray(parsed) && parsed && Number.isFinite(Number(parsed.v))) ? Number(parsed.v) : 0;
+  return { v, list: arr, raw };
 }
 
-async function writeContacts(list) {
+function cleanedList(list) {
   const out = [];
   const seen = new Set();
   for (const raw of Array.isArray(list) ? list : []) {
@@ -138,9 +136,46 @@ async function writeContacts(list) {
     out.push(c);
     if (out.length >= MAX_CONTACTS) break;
   }
-  if (out.length) await writeKey(KEY, JSON.stringify(out));
-  else await deleteKey(KEY);
   return out;
+}
+
+async function readContactsRaw() {
+  let raw = null;
+  try { raw = await readKey(KEY); } catch (e) { raw = null; }
+  const parsed = parseContactsRaw(raw);
+  return { v: parsed.v, list: cleanedList(parsed.list), raw: parsed.raw };
+}
+
+async function readContacts() {
+  return (await readContactsRaw()).list;
+}
+
+/*
+ * 거래처 목록에 내 변경 하나를 옹기는 함수(mutate)를 받아, CAS 로 저장할 때까지
+ * 최신 목록을 다시 읽어 재시도한다. 성공하면 { ok:true, contacts, v }.
+ */
+async function commitContacts(mutate) {
+  let lastErr = null;
+  for (let attempt = 0; attempt < CAS_TRIES; attempt++) {
+    const cur = await readContactsRaw();
+    const list = cleanedList(cur.list);
+    mutate(list);
+    const out = cleanedList(list);
+    const next = JSON.stringify({ v: cur.v + 1, at: new Date().toISOString(), list: out });
+    let saved = null;
+    try {
+      saved = await compareAndSetKey(KEY, cur.raw, next);
+    } catch (e) {
+      /* 저장소가 확정하지 못했다 — 동시 수정이었을 수도 있으니 다시 읽어 한 번 더. */
+      lastErr = e;
+    }
+    if (saved && saved.ok) return { ok: true, contacts: out, v: cur.v + 1 };
+    await new Promise((r) => setTimeout(r, 40 + attempt * 40));
+  }
+  const e = new Error('다른 기기에서 먼저 저장했어요. 잠시 뒤 다시 시도해 주세요.');
+  e.code = 'CONTACT_CONFLICT';
+  e.cause = lastErr;
+  throw e;
 }
 
 function newId() {
@@ -175,22 +210,36 @@ export default async function handler(req, res) {
     if (action === 'save') {
       const incoming = cleanContact(body.contact);
       if (!incoming) return send(res, 400, { ok: false, error: '업체명 · 담당자 · 연락처 중 하나는 넣어 주세요.' });
-      const list = await readContacts();
-      let id = incoming.id;
-      if (!id) id = newId();
-      /* 같은 id 가 있으면 그 자리를 그대로 바꾸고, 없으면 맨 앞에 넣는다. */
-      const idx = list.findIndex((c) => c.id === id);
+      const id = incoming.id || newId();
       const saved = Object.assign({}, incoming, { id });
-      if (idx >= 0) list[idx] = saved; else list.unshift(saved);
-      const contacts = await writeContacts(list);
-      return send(res, 200, { ok: true, contacts, contact: saved });
+      let result = null;
+      try {
+        result = await commitContacts((list) => {
+          /* 같은 id 가 있으면 그 자리를 그대로 바꾸고, 없으면 맨 앞에 넣는다. */
+          const idx = list.findIndex((c) => c.id === id);
+          if (idx >= 0) list[idx] = saved; else list.unshift(saved);
+        });
+      } catch (e) {
+        if (e && e.code === 'CONTACT_CONFLICT') return send(res, 409, { ok: false, code: 'conflict', error: e.message });
+        throw e;
+      }
+      return send(res, 200, { ok: true, contacts: result.contacts, contact: saved, version: result.v });
     }
 
     if (action === 'delete') {
       const id = cleanText(body.id, MAX_ID);
       if (!id) return send(res, 400, { ok: false, error: '지울 거래처를 찾지 못했어요.' });
-      const contacts = await writeContacts((await readContacts()).filter((c) => c.id !== id));
-      return send(res, 200, { ok: true, contacts, id });
+      let result = null;
+      try {
+        result = await commitContacts((list) => {
+          const idx = list.findIndex((c) => c.id === id);
+          if (idx >= 0) list.splice(idx, 1);
+        });
+      } catch (e) {
+        if (e && e.code === 'CONTACT_CONFLICT') return send(res, 409, { ok: false, code: 'conflict', error: e.message });
+        throw e;
+      }
+      return send(res, 200, { ok: true, contacts: result.contacts, id, version: result.v });
     }
 
     return send(res, 400, { ok: false, error: '알 수 없는 요청이에요.' });

@@ -12,8 +12,9 @@
 // 복구는 그 ZIP 을 풀어 파일을 하나씩 되돌려 쓴 뒤, 마지막에 데이터를 한 번에 교체한다.
 // 기존 현장별 ZIP 백업(📦 현장 백업(ZIP))은 그대로 유지된다.
 
-import { timingSafeEqual } from 'node:crypto';
-import { readStateSnapshot, writeState, restoreFile, valueExists, fileKey } from '../lib/store.js';
+import { timingSafeEqual, createHash } from 'node:crypto';
+import { readStateSnapshot, writeState, restoreFile, valueExists, existingKeys, fileKey } from '../lib/store.js';
+import { stateFileRefs } from '../lib/filerefs.js';
 import { prepareAuth, verifyAdminToken } from '../lib/auth.js';
 
 const LIMITS = { sites: 40, tasks: 60, photos: 20, contracts: 10, workOrders: 20, asRequests: 60, changes: 40 };
@@ -62,32 +63,17 @@ function cleanPhotoId(v) {
   return (typeof v === 'string' && /^[0-9a-f-]{20,64}$/i.test(v)) ? v : '';
 }
 
-/* 백업에 담을 파일 목록 — 현장 데이터가 가리키는 모든 파일(사진·계약서·작업지시서·서명). */
+/* 백업에 담을 파일 목록 — api/schedule.js 의 파일 정리(pruneFiles)와 같은 함수를 쓴다.
+   (공정 사진·계약서·작업지시서·서명 + AS 사진·영수증·제안서 사진·홈 대표 이미지) */
 function fileList(state) {
-  const out = [];
-  const seen = new Set();
-  function add(kind, id, extra) {
-    if (typeof id !== 'string' || !id) return;
-    const key = kind + ':' + id;
-    if (seen.has(key)) return;
-    seen.add(key);
-    out.push(Object.assign({ kind, id }, extra || {}));
-  }
-  for (const s of (state && state.sites) || []) {
-    for (const t of s.tasks || []) {
-      for (const id of t.photos || []) add('photo', id);
-      for (const w of t.workOrders || []) add('workorder', w.id, { name: w.name, type: w.type, size: w.size });
-    }
-    for (const c of s.contracts || []) add('contract', c.id, { name: c.name, type: c.type, size: c.size });
-    for (const a of s.asRequests || []) {
-      for (const id of a.photos || []) add('photo', id);
-      for (const id of a.donePhotos || []) add('photo', id);
-    }
-    for (const c of s.changes || []) if (c.sig) add('signature', c.sig, { type: 'image/png' });
-    /* 지출 영수증 사진 — 백업 ZIP 에도 함께 담는다. */
-    for (const e of (s.finance && s.finance.expenses) || []) {
-      for (const id of e.receipts || []) add('photo', id);
-    }
+  return stateFileRefs(state);
+}
+
+/* 백업 요약 — 받는 사람이 파일 수를 바로 확인할 수 있게 종류별로 센다. */
+function fileSummary(files) {
+  const out = { total: files.length, photo: 0, contract: 0, workorder: 0, signature: 0 };
+  for (const f of files) {
+    if (Object.prototype.hasOwnProperty.call(out, f.kind)) out[f.kind] += 1;
   }
   return out;
 }
@@ -130,6 +116,9 @@ export default async function handler(req, res) {
         exportedAt: new Date().toISOString(),
         rev: state.rev || 0,
         updatedAt: state.updatedAt || '',
+        /* v39.88 — 복구할 때 이 ZIP 이 어느 저장 상태에서 뜨였는지(CAS 토큰)를 되돌려 준다. */
+        head: snap.head || '',
+        fileCount: fileSummary(files),
         state,
         files
       });
@@ -158,15 +147,16 @@ export default async function handler(req, res) {
       const bad = validState(state);
       if (bad) return send(res, 400, { ok: false, error: bad });
       const files = fileList(state);
-      const missing = [];
-      for (const f of files) {
-        if (!(await valueExists(fileKey(f.kind, f.id)))) missing.push(f);
-      }
+      /* 파일이 수백 개여도 한 번에 확인한다(하나씩 GET 하면 10초 제한을 넘긴다). */
+      const keys = files.map((f) => fileKey(f.kind, f.id));
+      const have = await existingKeys(keys);
+      const missing = files.filter((f, i) => !have.has(keys[i]));
       return send(res, 200, {
         ok: missing.length === 0,
         rev: state.rev || 0,
         sites: state.sites.length,
         files: files.length,
+        byKind: fileSummary(files),
         checked: files.length - missing.length,
         missing
       });
@@ -195,13 +185,23 @@ export default async function handler(req, res) {
       await restoreFile(kind, id, buf.toString('base64'), type);
       const ok = await valueExists(fileKey(kind, id));
       if (!ok) return send(res, 500, { ok: false, error: '파일을 저장하지 못했습니다.' });
-      return send(res, 200, { ok: true, kind, id, size: buf.length, type });
+      /* 올린 바이트의 SHA-256 을 받는 쪽에 돌려준다 — 복구 후 원본과 같은지 비교할 수 있게. */
+      const sha256 = createHash('sha256').update(buf).digest('hex');
+      return send(res, 200, { ok: true, kind, id, size: buf.length, type, sha256 });
     } catch (e) {
       return send(res, 500, { ok: false, error: '파일을 저장하지 못했습니다: ' + (e && e.message ? e.message : 'unknown') });
     }
   }
 
-  /* 전체 현장 데이터를 한 번에 교체(복구)하고, 다시 읽어 일치하는지 확인한다. */
+  /*
+   * 전체 현장 데이터를 한 번에 교체(복구)하고, 다시 읽어 일치하는지 확인한다.
+   *
+   * v39.88 — 복구 도중 중단되더라도 기존 데이터가 훼손되지 않도록 두 가지를 지킨다.
+   *   ① 파일(restore-file)은 항상 "데이터 교체 전"에 끝나 있어야 한다. 데이터 교체는 마지막 한 번이라
+   *      그전에 끊기면 저장된 공정표는 예전 그대로다(올라간 파일은 같은 id 의 같은 파일이라 해가 없다).
+   *   ② 데이터 교체는 body.expectedHead 가 있으면 그 상태일 때만, 없으면 "지금 읽은 상태"일 때만 한다.
+   *      그 사이 관리자가 저장했으면 덮어쓰지 않고 409 로 돌려보낸다(조용한 덮어쓰기 금지).
+   */
   if (action === 'restore-state') {
     const input = body.state;
     const bad = validState(input);
@@ -217,9 +217,14 @@ export default async function handler(req, res) {
       updatedAt: new Date().toISOString(),
       sites: input.sites
     };
+    /* 이 ZIP 을 받았을 때의 상태(head)와 지금 상태가 다르면 — 그 사이 저장이 있었다는 뜻이다.
+       expectedHead 를 보내지 않은 복구는 "읽은 지금 상태"로 CAS 해서 그 틈의 덮어쓰기를 막는다. */
+    const expectedHead = typeof body.expectedHead === 'string' && body.expectedHead
+      ? body.expectedHead
+      : (snap.head || null);
     try {
       const result = await writeState(JSON.stringify(next), {
-        expectedHead: typeof body.expectedHead === 'string' ? body.expectedHead : undefined,
+        expectedHead: expectedHead === null ? undefined : expectedHead,
         rev: next.rev
       });
       if (!result.ok) {
@@ -230,10 +235,9 @@ export default async function handler(req, res) {
       try { saved = check.text ? JSON.parse(check.text) : null; } catch (e) { saved = null; }
       const same = !!(saved && Array.isArray(saved.sites) && JSON.stringify(saved.sites) === JSON.stringify(next.sites));
       const files = fileList(next);
-      const missing = [];
-      for (const f of files) {
-        if (!(await valueExists(fileKey(f.kind, f.id)))) missing.push(f);
-      }
+      const keys = files.map((f) => fileKey(f.kind, f.id));
+      const have = await existingKeys(keys);
+      const missing = files.filter((f, i) => !have.has(keys[i]));
       return send(res, 200, {
         ok: same,
         verified: same,
@@ -241,6 +245,8 @@ export default async function handler(req, res) {
         sites: next.sites.length,
         files: files.length,
         missing,
+        /* 복구 후에도 데이터·파일이 모두 맞을 때만 ok — 화면·테스트가 같은 판단을 쓰게. */
+        complete: same && missing.length === 0,
         error: same ? '' : '복구한 데이터가 저장된 내용과 다릅니다.'
       });
     } catch (e) {
