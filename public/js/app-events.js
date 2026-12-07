@@ -521,6 +521,25 @@
 
   /* 헤더 바로가기 — 해당 섹션으로 부드럽게 이동하고 잠깐 강조한다. */
   var secFlashTimer = null;
+  /* v39.69 — 그 공정 카드로 이동해 잠깐 테두리를 강조한다(수정은 카드를 한 번 누르면 된다). */
+  var taskFlashTimer = null;
+  function focusTaskCard(taskId){
+    if (!taskId) return false;
+    var sel = '';
+    try {
+      sel = '#view .task[data-id="' + (window.CSS && CSS.escape ? CSS.escape(String(taskId)) : String(taskId).replace(/["\\]/g, '')) + '"]';
+    } catch(e){ sel = ''; }
+    var el = sel ? document.querySelector(sel) : null;
+    if (!el) return false;
+    if (taskFlashTimer){ clearTimeout(taskFlashTimer); taskFlashTimer = null; }
+    var prev = document.querySelector('.task-flash');
+    if (prev) prev.classList.remove('task-flash');
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){ try { el.scrollIntoView(); } catch(e2){} }
+    void el.offsetWidth;
+    el.classList.add('task-flash');
+    taskFlashTimer = setTimeout(function(){ el.classList.remove('task-flash'); taskFlashTimer = null; }, 2600);
+    return true;
+  }
   function jumpToSection(target){
     var el = target ? document.getElementById(target) : null;
     if (!el){ toast('해당 항목을 찾지 못했어요', 'err'); return; }
@@ -2902,14 +2921,18 @@
          (지연·미수금·AS는 `확인 필요`·`AS 접수` 지표 칸이 맡는다) */
       case 'home-notice-task': {
         var npSite = el.getAttribute('data-site') || '';
+        var npTask = el.getAttribute('data-task') || '';
         if (typeof closeModalForNav === 'function') closeModalForNav('homeNoticeOverlay');
         else closeHomeNotice();
         if (npSite){
           selectSite(npSite);
           state.tab = 'schedule';
           state.subTab = 'tasks';
+          if (npTask) state.filter = 'all';
           render();
-          window.scrollTo({ top: 0 });
+          /* v39.69 — 공정 줄이면 그 공정 카드로 부드럽게 내려가 잠깐 강조한다. */
+          if (npTask && typeof focusTaskCard === 'function') setTimeout(function(){ focusTaskCard(npTask); }, 60);
+          else window.scrollTo({ top: 0 });
         }
         break;
       }
@@ -2924,6 +2947,7 @@
         var hsKind = el.getAttribute('data-kind') || '';
         var hsSite = el.getAttribute('data-site') || '';
         var hsAs = el.getAttribute('data-as') || '';
+        var hsTask = el.getAttribute('data-task') || '';
         if (hsSite) selectSite(hsSite);
         if (hsKind === 'as' && hsAs){
           state.tab = 'schedule';
@@ -2936,11 +2960,15 @@
           state.tab = 'schedule';
           /* v39.68 — 확인 필요의 미수금 줄은 그 현장 입금일정으로 바로 간다. */
           state.subTab = (hsKind === 'check' && el.getAttribute('data-pay') === '1') ? 'payment' : 'tasks';
+          /* v39.69 — 공정 줄은 목록 필터를 풀어 그 공정이 반드시 보이게 한다. */
+          if (hsTask) state.filter = 'all';
         }
         if (typeof closeModalForNav === 'function') closeModalForNav('homeStatOverlay');
         else closeHomeStat();
         render();
-        window.scrollTo({ top: 0 });
+        /* v39.69 — 그 공정 카드로 부드럽게 내려가 잠깐 테두리를 강조한다. */
+        if (hsTask && typeof focusTaskCard === 'function') setTimeout(function(){ focusTaskCard(hsTask); }, 60);
+        else window.scrollTo({ top: 0 });
         break;
       }
       case 'home-stat-go':
@@ -6315,7 +6343,8 @@
         var cls = 'hm2-note-row' + (r.tone === 'hot' ? ' hot' : '') + (r.act ? ' link' : '');
         /* v39.67 — 미수금 건별 줄은 눌러서 그 현장 입금일정으로 갈 수 있다. */
         if (r.act){
-          return '<button type="button" class="' + cls + '" data-act="' + esc(r.act) + '" data-site="' + esc(r.siteId || '') + '">'
+          return '<button type="button" class="' + cls + '" data-act="' + esc(r.act) + '" data-site="' + esc(r.siteId || '') + '"'
+            + (r.taskId ? ' data-task="' + esc(r.taskId) + '"' : '') + '>'
             + inner + '<i class="hm2-note-go" aria-hidden="true">›</i></button>';
         }
         return '<div class="' + cls + '">' + inner + '</div>';
@@ -6372,7 +6401,7 @@
           var r3 = late
             ? ('예정 ' + fmtShort(r.date) + ' · ' + Math.max(1, daysBetween(toDate(r.date), toDate(today))) + '일 지남')
             : hsRange(t.start, t.end);
-          rows.push(hsRowHTML('check', r.site.name || '현장', r.site.id, '', r.badgeCls, r.badge, r2, r3));
+          rows.push(hsRowHTML('check', r.site.name || '현장', r.site.id, (t.id ? ' data-task="' + esc(t.id) + '"' : ''), r.badgeCls, r.badge, r2, r3));
         }
       }
       return rows.join('');

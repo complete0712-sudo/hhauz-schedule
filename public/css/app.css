@@ -5487,3 +5487,14 @@
   @media (prefers-reduced-motion: reduce){
     .hm2-notice .hm2-nt.rot-out,.hm2-notice .hm2-nt.rot-in{animation:none!important}
   }
+  /* v39.69 — 확인 필요·공지에서 공정을 눌렀을 때 그 카드로 이동해 잠깐 강조 */
+  .task.task-flash{animation:taskFlash 2.4s ease-out 1}
+  @keyframes taskFlash{
+    0%{box-shadow:0 0 0 0 rgba(138,106,69,0)}
+    8%{box-shadow:0 0 0 3px var(--bronze),0 0 0 9px rgba(138,106,69,.12)}
+    55%{box-shadow:0 0 0 3px var(--bronze),0 0 0 9px rgba(138,106,69,.10)}
+    100%{box-shadow:0 0 0 0 rgba(138,106,69,0)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .task.task-flash{animation:none;box-shadow:0 0 0 3px var(--bronze)}
+  }

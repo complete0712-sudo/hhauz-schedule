@@ -859,6 +859,7 @@
       for (var oi = 0; oi < order.length; oi++){
         var m = map[order[oi]];
         rows.push({ k: m.tags.join('·'), act: 'home-notice-task', siteId: (m.site && m.site.id) || '',
+          taskId: (m.task && m.task.id) || '',
           t: ((m.site && m.site.name) || '현장') + ' · ' + (m.task.name || '공정') });
       }
     }
