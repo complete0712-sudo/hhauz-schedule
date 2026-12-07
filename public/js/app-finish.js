@@ -687,8 +687,10 @@
     var html = labels.map(function(lb){
       var list = map[lb];
       var gk = 'mat|' + lb;
-      var open = state.finClosed[gk] !== true;
       var done = list.filter(function(x){ return !!x.v; }).length;
+      /* v39.71 — 자재별은 기본적으로 '고른 것이 있는 품목'만 펼침. 나머지는 머리만 보이고 눌러서 연다. */
+      var flag = state.finClosed[gk];
+      var open = (flag === undefined) ? done > 0 : flag !== true;
       var cards = list.map(function(x){ return fxCardHTML(x, p); }).join('');
       /* 한 공간에만 있는 품목은 머리 없이 카드만 — 머리만 늘어놓으면 목록만 길어진다. */
       if (list.length < 2) return cards;
