@@ -6754,7 +6754,13 @@
     var cur = mpCur();
     if (!cur) return '';
     var t = matTitle(cur) || cur.model || '';
-    var sub = [cur.model, cur.spec].filter(Boolean).join(' · ') || cur.categoryLabel || '';
+    /* 예전에 저장된 값은 `가구필름·도어` 라벨을 그대로 들고 있다 — 카탈로그에서 다시 찾아 나눠 쓴다. */
+    var cl = String(cur.categoryLabel || '');
+    if (cl === '가구필름·도어' || (cur.category === 'furniture_film' && cl.indexOf('가구') === 0)){
+      var cm0 = cur.materialId ? matById(String(cur.materialId)) : null;
+      cl = cm0 ? (matIsDoorSub(cm0) ? '가구도어' : '가구필름') : '가구도어·가구필름';
+    }
+    var sub = [cur.model, cur.spec].filter(Boolean).join(' · ') || cl;
     return '<div class="mp-cur">'
       + matSwatchHTML(cur, 'mp-cur-sw')
       + '<span class="mp-cur-t"><span>지금 지정' + (cur.status === 'todo' ? ' · 미정' : '') + '</span>'
