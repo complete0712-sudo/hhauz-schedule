@@ -7353,3 +7353,75 @@ body.client-mode .topbar .brandline .mark,body.client-mode .topbar .brandline .t
   .pt-sum{background:var(--card);border-color:var(--line)}
   .agenda .cal-d.sel .cal-dcn{background:var(--act)}
 }
+
+/* ===== v40.01 — 마감재 공간 상세(4단계): 휴대폰에서 읽기 쉽게
+   ① 휴대폰(600px 이하): 왼쪽 세부 카테고리 열(35%) 때문에 자재 카드가 좁고 글자가 7.5~10.5px 였다.
+      → 카테고리는 맨 위 가로로 넘기는 칩 줄, 자재 카드는 화면 폭 전체, 글자 12~14px, 사진 72px.
+      공간 선택 현황(도넛)은 카드 아래로. PC 는 예전 2단 그대로.
+   ② 아직 안 고른 항목: 스펙 네 줄(—) 대신 `아직 고르지 않았어요 · 눌러서 고르기` 한 줄 + 점선 테두리.
+      고른 항목: 진한 갈색 테두리 + 옅은 바탕 — 한눈에 구분. ===== */
+.fx-sp2-hint{display:none}
+.fx-sp2.is-empty .fx-sp2-tb{display:none}
+.fx-sp2.is-empty .fx-sp2-hint{display:block;margin-top:3px;font-size:9px;font-weight:700;color:#A0927F;letter-spacing:-.02em}
+.fx-sp2.is-empty{border-style:dashed;border-color:#D9CEBD;box-shadow:none;background:#FFFEFC}
+.fx-sp2:not(.is-empty){border:1.5px solid #5D4730;background:#FFFBF5}
+@media (max-width:600px){
+  .fx-sdbody{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:10px 12px 18px;min-width:0}
+  .fx-sdleft{display:contents}
+  .fx-cats{order:1;min-width:0;align-self:stretch;flex-direction:row;gap:7px;overflow-x:auto;margin:0 -12px;padding:0 12px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .fx-cats::-webkit-scrollbar{display:none}
+  .fx-cat{flex:0 0 auto;max-width:72vw;border-radius:999px}
+  .fx-cat.is-edit{border-radius:14px}
+  .fx-cat-main{align-items:center;gap:6px;padding:6px 12px 6px 6px}
+  .fx-cat-ic{width:26px;height:26px;flex-basis:26px;border-radius:50%}
+  .fx-cat-b{display:flex;align-items:center;gap:6px}
+  .fx-cat-t{font-size:13px;-webkit-line-clamp:1;white-space:nowrap}
+  .fx-cat-s{display:none}
+  .fx-cat-c{margin-top:0;font-size:11px}
+  .fx-cat-c i{display:none}
+  .fx-cat-ed{padding:0 8px 7px}
+  .fx-cat-ed button{height:26px;padding:0 10px;font-size:11.5px}
+  .fx-catbar{order:2;justify-content:flex-end}
+  .fx-catadd,.fx-catedit{flex:0 0 auto;height:30px;padding:0 12px;font-size:12px;border-radius:999px}
+  .fx-catadd .fxi{width:13px;height:13px}
+  .fx-sdright{order:3}
+  .fx-sum{order:4}
+  .fx-sum-h b{font-size:13px}
+  .fx-sum .fx-donut{width:52px;height:52px}
+  .fx-sum .fx-donut b{font-size:12px}
+  .fx-sum-r em{font-size:12px}
+  .fx-sum-r b{font-size:12.5px}
+  .fx-sum-r i{width:12px;height:12px;flex-basis:12px}
+  .fx-sdrh{padding:0 2px 8px}
+  .fx-sdrh b{font-size:15px}
+  .fx-sdrh em{font-size:12px}
+  .fx-sdmini{height:30px;padding:0 12px;font-size:12px;border-radius:999px}
+  .fx-sdadd{height:30px;padding:0 13px;font-size:12px}
+  .fx-sdadd .fxi{width:13px;height:13px}
+  .fx-sdcards{gap:9px}
+  .fx-sp2{gap:12px;padding:10px 12px;border-radius:14px}
+  .fx-sp2-ph{width:72px;height:72px;flex-basis:72px;border-radius:11px}
+  .fx-sp2-empty .fxi{width:24px;height:24px}
+  .fx-sp2-b{padding-right:18px}
+  .fx-sp2-t{gap:6px}
+  .fx-sp2-t b{font-size:14.5px}
+  .fx-bd{height:22px;padding:0 8px;font-size:11px;gap:3px}
+  .fx-bd .fxi{width:10px;height:10px}
+  .fx-sp2-tb{gap:3px;margin-top:6px}
+  .fx-spec-r{gap:8px}
+  .fx-spec-r i{flex-basis:52px;font-size:11px}
+  .fx-spec-r em{font-size:12px}
+  .fx-col{width:11px;height:11px}
+  .fx-sp2.is-empty .fx-sp2-hint{font-size:12px;margin-top:6px}
+  .fx-sp2-go{width:14px;height:14px;flex-basis:14px}
+  .fx-specw .fx-more{top:6px;right:6px;width:30px;height:26px;font-size:16px}
+  .fx-specw .fx-m2{top:34px;right:6px;min-width:170px}
+  .fx-specw .fx-m2 button{font-size:13.5px;padding:10px 12px}
+  .fx-spec-form{gap:8px;padding:12px}
+  .fx-spec-ft{font-size:13.5px}
+  .fx-spec-ft em{font-size:11px}
+  .fx-spec-f span{flex-basis:64px;font-size:12px}
+  .fx-spec-f input{height:38px;font-size:16px;padding:0 10px}
+  .fx-spec-fa button{height:40px;font-size:13.5px}
+  .fx-cat-none{font-size:12.5px;padding:14px 10px}
+}

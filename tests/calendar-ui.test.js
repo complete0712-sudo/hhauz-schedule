@@ -66,3 +66,13 @@ test('v40.00 버튼·카드 통일 묶음: 채운 버튼 한 색 · 칩 32px · 
   assert.ok(blk.includes('.admincard{border-radius:18px}'), '카드 18px');
   assert.ok(/prefers-color-scheme: light\)\{[\s\S]*\.btn\.primary/.test(blk), '색은 밝은 화면에서만');
 });
+
+test('v40.01 마감재: 안 고른 항목은 한 줄 안내, 휴대폰은 카테고리 칩 줄', () => {
+  const fin = readFileSync(join(ROOT, 'public/js/app-finish.js'), 'utf8');
+  const card = fnSource(fin, 'fxSpecCardHTML');
+  assert.ok(card.includes("(v ? '' : '<span class=\"fx-sp2-hint\">"), '안 고른 항목 안내');
+  const css = readFileSync(join(ROOT, 'public/css/app.css'), 'utf8');
+  const blk = css.slice(css.indexOf('v40.01 — 마감재 공간 상세'));
+  assert.ok(blk.includes('.fx-sp2.is-empty .fx-sp2-tb{display:none}'), '빈 스펙 줄 숨김');
+  assert.ok(/max-width:600px\)\{[\s\S]*\.fx-sdleft\{display:contents\}[\s\S]*\.fx-cats\{order:1/.test(blk), '휴대폰 칩 줄');
+});

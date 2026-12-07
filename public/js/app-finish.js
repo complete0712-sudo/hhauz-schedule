@@ -914,6 +914,8 @@
       +   '<span class="fx-sp2-b">'
       +     '<span class="fx-sp2-t"><b>' + esc(title) + '</b>' + badge + '</span>'
       +     '<span class="fx-sp2-tb">' + rows + '</span>'
+      /* v40.01 — 아직 안 고른 항목은 빈 스펙 네 줄(—) 대신 한 줄 안내(CSS 가 빈 줄을 숨김). */
+      +     (v ? '' : '<span class="fx-sp2-hint">아직 고르지 않았어요 · 눌러서 고르기</span>')
       +     (common ? '<span class="fx-sp2-common">' + common + '</span>' : '')
       +   '</span>'
       +   '<span class="fx-sp2-go" aria-hidden="true">' + fxS('chev') + '</span>'
