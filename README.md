@@ -33,6 +33,7 @@
   (분리 전 검사: top-level 문장의 forward 참조 0건 · window 전역 이름 중복 0건)
 - 관리자/시공자 화면 구분은 **경로**로 합니다(`/admin` → 로그인 창, `/partner` → 시공자 화면). 그래서 세 HTML이 같은 js를 씁니다.
 - `public/admin.html`·`public/partner.html` 은 `python3 scripts/make-admin.py` 로 `index.html` 에서 다시 만듭니다(제목·OG 메타만 다름). **직접 고치지 마세요.**
+  v39.87: 스크립트가 문구가 아니라 태그 자리를 찾아 바꾸므로 `index.html` 문구가 바뀌어도 깨지지 않습니다. `python3 scripts/make-admin.py --check` 로 어긋남만 점검할 수 있고, `npm test` 가 같은 점검을 합니다.
 - 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판을 올립니다(지금 `hhauz-schedule-v38.29`).
 
 ## 화면 모드

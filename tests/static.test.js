@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { Script } from 'node:vm';
+import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -66,4 +67,10 @@ test('vercel.json 에 보안 헤더가 들어 있다', () => {
 test('삭제한 Netlify 흔적이 남지 않았다', () => {
   const pk = JSON.parse(read('package.json'));
   assert.equal(Object.keys(pk.dependencies).some((d) => d.startsWith('@netlify')), false);
+});
+
+test('make-admin.py --check: admin/partner.html 이 index.html 에서 만든 결과와 같다', (t) => {
+  const r = spawnSync('python3', ['scripts/make-admin.py', '--check'], { cwd: ROOT, encoding: 'utf8' });
+  if (r.error) return t.skip('python3 를 실행할 수 없어 건너뜀');
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
 });
