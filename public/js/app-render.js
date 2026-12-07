@@ -1521,6 +1521,7 @@
     if (e.button != null && e.button !== 0) return;
     /* 손가락은 touch 이벤트로 처리한다(pointercancel 에 끊기지 않게). */
     if (e.pointerType === 'touch') return;
+    if (e.target && e.target.closest && e.target.closest('.fx-spc-cam')) return;
     var el = orderChip(e.target);
     if (!el || !el.parentNode) return;
     var id = el.getAttribute('data-id');
@@ -1582,9 +1583,10 @@
     if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
     var t = e.touches && e.touches[0];
     if (!t) return;
+    if (e.target && e.target.closest && e.target.closest('.fx-spc-cam')) return;
     var el = orderChip(e.target);
     if (!el || !el.parentNode) return;
-    var id = el.getAttribute('data-id');
+    var id = orderKeyOf(el);
     if (!id) return;
     orderPressCancel();
     orderPress = { el: el, x: t.clientX, y: t.clientY, type: 'touch', timer: null };
@@ -1606,14 +1608,21 @@
   }
 
   function orderTouchEnd(){
-    if (orderDrag){ if (orderDragFinish()) suppressOrderClick(); return; }
+    if (orderDrag){
+      var kd = orderContainerKind(orderDrag.container);
+      orderDragFinish();
+      if (kd !== 'site') suppressOrderClick();
+      return;
+    }
     orderPressCancel();
   }
 
   function orderUp(){
     if ((orderPress && orderPress.type === 'touch') || (orderDrag && orderDrag.touch)) return;
     if (orderDrag){
-      if (orderDragFinish()) suppressOrderClick();
+      var ku = orderContainerKind(orderDrag.container);
+      orderDragFinish();
+      if (ku !== 'site') suppressOrderClick();
       return;
     }
     orderPressCancel();
