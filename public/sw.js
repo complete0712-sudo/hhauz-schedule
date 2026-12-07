@@ -162,12 +162,15 @@
  *   기본 9개 공간(현관·거실욕실·입구방·중간방·거실·주방·안방·거실발코니·주방발코니) 3열 카드 그리드
  *   (공간별 기본 인테리어 사진 + 카드에서 사진 업로드/변경/기본 복원), 최근 선택한 마감재 가로 카드,
  *   공간 하나를 열어 자재를 고르는 상세 화면, 비교담기(최대 4개 규격 비교). 폰 한 화면에 배너·진행률·5탭·9공간이 들어온다.
+ * v39.74: 자재 카탈로그 항목·이미지 분류 정리 — 인테리어와 무관한 172종(노트북 액정필름·포스트잇·
+ *   운동화·목걸이·차량부품·청소기 부품 등) 삭제, 조명에 섞여 있던 가전 17종을 `가전`으로 이동,
+ *   이동한 항목의 정상 제품컷 15장 복원. 자료 캐시 이름을 올려 옛 카탈로그 사본을 버린다.
  * v39.73: 마감재 카탈로그 이미지 전수 검사·정리(플레이스홀더·홍보배너·가격표·도면·부속품 오매칭 226건 이미지 삭제),
  *   자료 판 번호(?v=39.73d-13256)로 캐시를 가른다. 화면 캐시만 올린다.
  * v39.72: 마감재 리스트 공간 상세를 열면 히스토리 한 칸을 쌓아, 휴대폰 뒤로가기·헤더 `←` 가 홈이 아니라
  *   공간 목록으로 돌아온다(상세 위에 열린 자재·사진 시트는 한 겹씩 먼저 닫힘). 화면 코드만 바뀐다.
  */
-const CACHE = 'hhauz-schedule-v39.73d';
+const CACHE = 'hhauz-schedule-v39.74';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -193,7 +196,9 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.startsWith('/data/')) {
     e.respondWith(
       caches.open(CACHE).then((c) => c.match(req).then((hit) => {
-        const net = fetch(req)
+        /* v39.74 — 자료 파일 주소에 박힌 판 번호가 그대로면 CDN이 `immutable`로 1년 캐시한다.
+           새 판(캐시 비어 있음)일 때는 조건부 요청으로 서버에 실제로 물어 새 사본을 받는다. */
+        const net = fetch(hit ? req : new Request(req.url, { cache: 'no-cache' }))
           .then((res) => {
             if (res && res.ok) c.put(req, res.clone());
             return res;
