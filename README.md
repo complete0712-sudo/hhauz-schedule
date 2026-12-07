@@ -10,7 +10,7 @@
   - `photos/{id}` — 공정별 마감사진 바이너리 (JPEG/PNG/WebP, 4MB 이하)
   - `docs/{id}` — 계약서 파일 바이너리 (PDF/JPEG/PNG/WebP, 4MB 이하) · 관리자 전용
   - `workorders/{id}` — 작업지시서 파일 바이너리 (PDF/JPEG/PNG/WebP, 4MB 이하) · 고객도 열람
-- 옛 Netlify 배포본(`netlify/`, `hhauz-schedule.netlify.app`)은 무료 크레딧 소진으로 멈춰 있고, 최신 본선은 Vercel입니다.
+- 옛 Netlify 배포본은 코드에서 제거했습니다(`netlify/`·`netlify.toml` 삭제, 배포는 Vercel 한 곳). 테스트는 `npm test`(Node 내장 러너, 추가 의존성 없음).
 
 ## 화면 파일 구조 (v38.26)
 

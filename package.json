@@ -2,14 +2,15 @@
   "name": "hhauz-schedule",
   "version": "1.0.0",
   "private": true,
-  "description": "오하우 실시간 현장공정표 (Vercel + Netlify)",
+  "description": "오하우 실시간 현장공정표 (Vercel)",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
-    "@netlify/blobs": "^8.1.0",
-    "@vercel/blob": "^2.9.0",
     "web-push": "^4.0.0"
+  },
+  "scripts": {
+    "test": "node --test"
   }
 }
