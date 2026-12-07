@@ -519,6 +519,29 @@
     if (isModalClosed()) document.body.classList.remove('modal-open');
   }
 
+  /* v39.69 — 홈 헤더 새로고침.
+     아이콘을 잠간 돌리고(회전 피드백) 서버를 다시 읽으며, 서비스 워커가 새 판을 받아 왔는지도 확인한다. */
+  var homeRefreshBusy = false;
+  async function refreshHome(el){
+    if (homeRefreshBusy) return;
+    homeRefreshBusy = true;
+    if (el && el.classList) el.classList.add('spinning');
+    var swUpdate = null;
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration){
+        swUpdate = navigator.serviceWorker.getRegistration().then(function(reg){
+          return (reg && reg.update) ? reg.update() : null;
+        }).catch(function(){ return null; });
+      }
+    } catch(e){}
+    /* 회전이 눈에 보이게 잠간 기다린 뒤 서버를 다시 읽는다(화면이 다시 그려져도 동작은 끝까지 간다). */
+    await new Promise(function(r){ setTimeout(r, 420); });
+    try { await refreshNow(false, true); } catch(e){}
+    if (typeof toast === 'function') toast('최신 상태로 새로고침했어요');
+    try { if (swUpdate) await swUpdate; } catch(e){}
+    homeRefreshBusy = false;
+  }
+
   /* 헤더 바로가기 — 해당 섹션으로 부드럽게 이동하고 잠깐 강조한다. */
   var secFlashTimer = null;
   /* v39.69 — 그 공정 카드로 이동해 잠깐 테두리를 강조한다(수정은 카드를 한 번 누르면 된다). */
@@ -1014,6 +1037,8 @@
 
     switch (act){
       case 'refresh': refreshNow(true); break;
+      /* v39.69 — 홈 헤더 새로고침: 서버 재조회 + 서비스워커 업데이트 확인 + 회전 피드백 */
+      case 'refresh-home': refreshHome(el); break;
       case 'push-toggle': onPushToggle(); break;
       case 'push-test': sendPushTest(); break;
       case 'pick-worker': {

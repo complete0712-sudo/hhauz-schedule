@@ -5498,3 +5498,13 @@
   @media (prefers-reduced-motion: reduce){
     .task.task-flash{animation:none;box-shadow:0 0 0 3px var(--bronze)}
   }
+  /* v39.69 — 홈 헤더 새로고침(종 왼쪽) — 종·프로필과 같은 36px·무색 원형 */
+  body.home-view .hm-refresh{width:36px;height:36px;min-width:36px;border:0;border-radius:50%;
+    background:transparent;color:#3B2E1E;margin-right:2px}
+  body.home-view .hm-refresh svg{width:21px;height:21px;stroke-width:1.5;transform-origin:50% 50%}
+  body.home-view .hm-refresh:active{background:#F1E6D5}
+  body.home-view .hm-refresh.spinning svg{animation:hmSpin .6s ease}
+  @keyframes hmSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){
+    body.home-view .hm-refresh.spinning svg{animation:none}
+  }

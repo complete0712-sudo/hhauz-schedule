@@ -947,7 +947,8 @@
     if (homeAdmin){
       var bellOn = pushUI.state === 'on';
       /* v39.66 — 시안대로 오른쪽은 `알림 종` + `프로필` 두 버튼만. 프로필은 설정(로그아웃·보안 포함)을 연다. */
-      html = '<button type="button" class="icon-btn hm-bell' + (bellOn ? ' on' : '') + '"'
+      html = '<button type="button" class="icon-btn hm-refresh" data-act="refresh-home" aria-label="새로고침" title="최신 상태로 새로고침">' + ICON_REFRESH + '</button>'
+        + '<button type="button" class="icon-btn hm-bell' + (bellOn ? ' on' : '') + '"'
         + ' data-act="push-toggle" aria-pressed="' + (bellOn ? 'true' : 'false') + '"'
         + ' aria-label="알림" title="' + (bellOn ? '알림 켜짐' : '알림 꺼짐 (눌러서 켜기)') + '">' + (bellOn ? UI_ICON.bell : UI_ICON.bellOff) + '</button>'
         + '<button type="button" class="hm-avatar" data-act="settings-open" aria-label="관리자 설정" title="설정">' + UI_ICON.user + '</button>';
