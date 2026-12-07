@@ -79,6 +79,29 @@
       + ' title="' + esc(label) + '" aria-label="' + esc(label) + '">' + inner + '</button>';
   }
 
+  /* v39.99 — 달력 막대용 짧은 현장 이름. 이름 첫 단어(예: '위례')를 쓰고,
+     다른 현장과 겹치면 다음 단어(예: '미사강변 센트럴자이' → '센트럴자이')로 구분한다. */
+  function calShortNames(){
+    var all = state.sites || [], cands = [], count = {}, out = {};
+    for (var i = 0; i < all.length; i++){
+      var full = String(all[i].name || '').trim() || '현장';
+      var tk = full.split(/\s+/), list = [tk[0]];
+      if (tk[1]) list.push(tk[1]);
+      if (tk[2]) list.push(tk[1] + ' ' + tk[2]);
+      list.push(full);
+      var seen = {};
+      list = list.filter(function(c){ if (seen[c]) return false; seen[c] = 1; return true; });
+      for (var j = 0; j < list.length; j++) count[list[j]] = (count[list[j]] || 0) + 1;
+      cands.push(list);
+    }
+    for (var k = 0; k < all.length; k++){
+      var pick = cands[k][cands[k].length - 1];
+      for (var m = 0; m < cands[k].length; m++){ if (count[cands[k][m]] === 1){ pick = cands[k][m]; break; } }
+      out[all[k].id] = pick;
+    }
+    return out;
+  }
+
   function calMonthHTML(anchor){
     var y = anchor.getFullYear(), m = anchor.getMonth();
     var first = new Date(y, m, 1);
@@ -102,6 +125,7 @@
       }
     }
 
+    var shortNm = calShortNames();
     var html = '<div class="cal-wd-row">';
     for (var w = 0; w < 7; w++){
       html += '<span class="cal-w' + (w === 0 ? ' sun' : (w === 6 ? ' sat' : '')) + '">' + CAL_WD[w] + '</span>';
@@ -130,11 +154,14 @@
           dayCells += '<button type="button" class="' + cls + '" data-act="cal-day" data-date="' + ds + '"'
             + ' title="' + esc(label) + '" aria-label="' + esc(label) + '">'
             + '<span class="dn">' + d.getDate() + '</span>'
+            + (rows.length ? '<span class="cal-dcn">' + rows.length + '</span>' : '')
             + (hol ? '<span class="cal-hol">' + esc(hol) + '</span>' : '')
             + '</button>';
         } else {
           weekDates.push(null);
-          dayCells += '<span class="cal-d out" aria-hidden="true"></span>';
+          /* v39.99 — 앞뒤 달 날짜는 흐리게 '11.30' 처럼 보여 준다(누르지 않음). */
+          var od = new Date(y, m, n);
+          dayCells += '<span class="cal-d out" aria-hidden="true"><span class="dn">' + (od.getMonth() + 1) + '.' + od.getDate() + '</span></span>';
         }
       }
 
@@ -178,16 +205,22 @@
         laneEnds[lane] = sg.eCol;
         var tk = sg.item.task;
         var stt = sg.item.stt;
-        var barTitle = (calOneSite() ? '' : sg.item.site.name + ' · ') + (tk.name || '');
+        var siteShort = calOneSite() ? '' : (shortNm[sg.item.site.id] || sg.item.site.name || '');
         var tip = sg.item.site.name + ' · ' + (tk.name || '') + (calPeriod(tk) ? ' · ' + calPeriod(tk) : '');
-        var bCls = 'cal-span'
+        var bCls = 'cal-span cal-bar'
+          + (sg.span === 1 ? ' s1' : (sg.span === 2 ? ' s2' : ''))
           + (sg.contL ? ' cont-l' : '')
           + (sg.contR ? ' cont-r' : '')
           + (stt.key === 'done' ? ' done' : '');
-        var segCells = '';
-        for (var sc = 0; sc < sg.span; sc++){
-          segCells += '<span class="cal-span-c' + (sc > 0 ? ' is-cont' : '') + '"><b>' + esc(barTitle) + '</b></span>';
-        }
+        /* v39.99 — 막대 하나에 한 줄: '현장 : 공정 (12.1 – 12.10)'. 지난주에서 이어지면 '(계속)',
+           다음 주로 넘어가면 끝에 →. 하루짜리 막대는 휴대폰에서 공정명만(CSS). */
+        var per = sg.contL ? '(계속)'
+          : (sg.item.a !== sg.item.b ? '(' + fmtShort(sg.item.a) + ' – ' + fmtShort(sg.item.b) + ')' : '');
+        var segCells = '<span class="cal-bl">'
+          + '<b class="cal-bl-nm">' + (siteShort ? '<span class="cal-bl-site">' + esc(siteShort) + '</span><i class="cal-bl-sep">:</i>' : '') + '<span class="cal-bl-tk">' + esc(tk.name || '') + '</span></b>'
+          + (per ? '<small class="cal-bl-per">' + esc(per) + '</small>' : '')
+          + '</span>'
+          + (sg.contR ? '<i class="cal-bl-ar" aria-hidden="true">→</i>' : '');
         barsHtml += '<button type="button" class="' + bCls + '"'
           + ' style="grid-column:' + (sg.sCol + 1) + ' / span ' + sg.span + ';grid-row:' + (lane + 1) + ';--cols:' + sg.span + ';' + calTaskStyle(tk) + '"'
           + ' data-act="cal-day" data-date="' + sg.pickDate + '"'
@@ -270,20 +303,25 @@
       + body + '</div>';
   }
 
+  /* v39.99 — 선택한 날 일정 한 줄: 현장 | 공정 | 담당 | 상태 | ›  (시간 칸은 두지 않는다).
+     기간·전화·메모는 예전처럼 그대로 보여 준다(전화는 담당 이름을 누르면 걸림). */
   function dayRowHTML(r){
     var t = r.task, w = calWorker(t);
     var period = calPeriod(t);
     var memo = String(t.memo || '').trim();
-    return '<div class="dl-row" role="button" tabindex="0" data-act="agenda-go"'
+    var who = w.name || w.phone
+      ? (w.phone
+        ? '<a class="dl2-who" href="' + esc(telHref(w.phone)) + '"><svg class="dl2-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>' + esc(w.name || w.phone) + '</a>'
+        : '<span class="dl2-who"><svg class="dl2-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>' + esc(w.name) + '</span>')
+      : '<span class="dl2-who none"><svg class="dl2-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>담당 미정</span>';
+    return '<div class="dl-row dl2" role="button" tabindex="0" data-act="agenda-go"'
       + ' data-site="' + esc(r.site.id) + '" data-id="' + esc(t.id) + '">'
-      + '<div class="dl-l1"><span class="dl-site"><i class="ag-dot" style="' + calTaskStyle(t) + '"></i>' + (calOneSite() ? '' : esc(r.site.name)) + '</span>'
-      +   '<b class="dl-task">' + esc(t.name) + '</b>'
-      +   '<span class="badge ' + r.stt.key + '">' + r.stt.label + '</span></div>'
-      + '<div class="dl-info">' + (period ? '<span>' + esc(period) + '</span>' : '<span>기간 미정</span>')
-      +   (w.name ? '<span class="who">' + esc(w.name) + '</span>' : '')
-      +   (w.phone ? '<a href="' + esc(telHref(w.phone)) + '">' + esc(w.phone) + '</a>' : '')
-      + '</div>'
-      + (memo ? '<div class="dl-memo">' + esc(memo) + '</div>' : '')
+      + '<span class="dl2-site"><i class="ag-dot" style="' + calTaskStyle(t) + '"></i>' + (calOneSite() ? '' : '<span>' + esc(r.site.name) + '</span>') + '</span>'
+      + '<b class="dl2-task">' + esc(t.name) + '</b>'
+      + who
+      + '<span class="badge ' + r.stt.key + '">' + r.stt.label + '</span>'
+      + '<span class="dl2-go" aria-hidden="true">›</span>'
+      + '<span class="dl2-sub">' + (period ? esc(period) : '기간 미정') + (memo ? ' · ' + esc(memo) : '') + '</span>'
       + '</div>';
   }
 
@@ -399,10 +437,11 @@
       +   (isWeek ? calWeekHTML(sel) : calMonthHTML(anchor))
       + '</div>'
       + '<div class="daylist">'
-      +   '<div class="dl-head' + (selHol ? ' hol' : '') + '"><b>' + dayLabel + '</b>'
+      +   '<div class="dl-head dl2-head' + (selHol ? ' hol' : '') + '"><svg class="dl2-cal" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg><b>' + dayLabel + '</b>'
+      +     '<span class="dl2-what">· ' + (sel === today ? '오늘 일정' : '선택한 날 일정') + '</span>'
       +     (selHol ? '<span class="dl-hol">' + esc(selHol) + '</span>' : '') + '<span class="d">'
       +     (rows.length ? '현장 ' + Object.keys(daySites).length + '곳 · 공정 ' + rows.length + '개' : '공정 없음')
-      +   '</span><span class="cnt">날짜를 누르면 그 날 공정이 여기 펼쳐져요</span></div>'
+      +   '</span></div>'
       +   listHTML
       + '</div>'
       + '</section>'

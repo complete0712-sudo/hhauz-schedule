@@ -1,0 +1,57 @@
+// v39.99 — 전체일정 달력·현장 화면 이동 (화면 코드에서 함수만 떼어 node 에서 확인)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const photos = readFileSync(join(ROOT, 'public/js/app-photos.js'), 'utf8');
+const render = readFileSync(join(ROOT, 'public/js/app-render.js'), 'utf8');
+const events = readFileSync(join(ROOT, 'public/js/app-events.js'), 'utf8');
+
+function fnSource(src, name) {
+  const at = src.indexOf('function ' + name + '(');
+  assert.ok(at >= 0, name + ' 함수가 없다');
+  let i = src.indexOf('{', at), depth = 0;
+  for (; i < src.length; i++) {
+    if (src[i] === '{') depth++;
+    else if (src[i] === '}' && --depth === 0) break;
+  }
+  return src.slice(at, i + 1);
+}
+function shortNames(names) {
+  const state = { sites: names.map((n, i) => ({ id: 's' + i, name: n })) };
+  const fn = new Function('state', fnSource(photos, 'calShortNames') + '; return calShortNames();');
+  const out = fn(state);
+  return names.map((_, i) => out['s' + i]);
+}
+
+test('달력 막대 짧은 현장 이름: 첫 단어, 겹치면 다음 단어로 구분', () => {
+  assert.deepEqual(
+    shortNames(['미사강변 센트럴자이 101동', '미사강변 푸르지오 101동', '위례 자이 305동']),
+    ['센트럴자이', '푸르지오', '위례']);
+  assert.deepEqual(
+    shortNames(['미사강변 푸르지오 101동', '미사강변 푸르지오 102동']),
+    ['푸르지오 101동', '푸르지오 102동']);
+  assert.deepEqual(shortNames(['한남더힐', '한남더힐']), ['한남더힐', '한남더힐']);
+  assert.deepEqual(shortNames(['', '송파 헬리오시티']), ['현장', '송파']);
+});
+
+test('달력 막대는 칸마다 이름을 반복하지 않고 한 번만 쓴다 · 선택한 날 목록에 시간 칸이 없다', () => {
+  const month = fnSource(photos, 'calMonthHTML');
+  assert.ok(month.includes('cal-bl-nm') && !month.includes('is-cont'), '막대 이름은 cal-bl 한 번');
+  assert.ok(month.includes("'(계속)'"), '이어지는 막대는 (계속)');
+  const row = fnSource(photos, 'dayRowHTML');
+  assert.ok(!/time|시간/.test(row), '목록 줄에 시간 칸이 생겼다');
+  assert.ok(row.includes('telHref'), '담당자 전화 걸기는 그대로');
+});
+
+test('창 머리 제목으로 같은 현장의 다른 화면 이동 · 현장 카드는 한 번에 들어간다', () => {
+  assert.ok(render.includes("data-act=\"win-screen-pick\""), '제목 버튼');
+  assert.ok(render.includes("state.allMode === 'screens'"), '화면 목록');
+  const go = events.slice(events.indexOf("case 'win-screen-go'"), events.indexOf("case 'win-site-pick'"));
+  assert.ok(go.includes('applyHomePick('), '홈 타일과 같은 길로 연다');
+  const sel = events.slice(events.indexOf("case 'home-site-pick-sel'"), events.indexOf("case 'home-site-pick-go'"));
+  assert.ok(sel.includes('applyHomePick(hsId)') && !sel.includes('spkSetSel'), '카드 한 번에 들어간다');
+});

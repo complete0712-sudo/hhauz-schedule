@@ -354,6 +354,31 @@
         { act: 'quick-newsite', label: '현장 등록', icon: 'plus' }
       ];
     }
+    /* v39.99 — 창 머리 제목(예: 공정표 ⌄)을 누르면 같은 현장의 다른 화면으로 바로 간다(홈 → 현장 고르기를 거치지 않음). */
+    if (state.allMode === 'screens'){
+      var now = winTitle();
+      var defs = [
+        { label: '공정표', icon: 'schedule', go: 'subtab', sub: 'tasks' },
+        { label: 'AS접수', icon: 'tool', go: 'subtab', sub: 'as' },
+        { label: '추가견적', icon: 'fileplus', go: 'subtab', sub: 'changes' },
+        { label: '입금일정', icon: 'wallet', go: 'subtab', sub: 'payment' },
+        { label: '계약서', icon: 'contract', go: 'subtab', sub: 'contract' },
+        { label: '현장별 손익', icon: 'chart', go: 'tab', tab: 'finance', now: '손익정산' },
+        { sep: true },
+        { label: '현장일정', icon: 'calendar', go: 'home-agenda', scope: 'site' },
+        { label: '마감재 리스트', icon: 'finish', go: 'tab', tab: 'finish' },
+        { label: '고객 제안서', icon: 'proposal', go: 'tab', tab: 'proposal' },
+        { sep: true },
+        { label: '현장별정보', icon: 'image', go: 'edit-site' },
+        { label: '고객정보 입력', icon: 'users', go: 'client-info' }
+      ];
+      return defs.map(function(d){
+        if (d.sep) return d;
+        var attrs = ' data-go="' + d.go + '"' + (d.sub ? ' data-sub="' + d.sub + '"' : '')
+          + (d.tab ? ' data-tab="' + d.tab + '"' : '') + (d.scope ? ' data-scope="' + d.scope + '"' : '');
+        return { act: 'win-screen-go', label: d.label, icon: d.icon, attrs: attrs, key: (d.now || d.label) === now ? '지금' : '' };
+      });
+    }
     /* v39.95 — 하단 더보기 */
     if (state.allMode === 'more'){
       return [
@@ -387,7 +412,7 @@
     if (!list) return;
     list.innerHTML = allSheetItems().map(function(it){
       if (it.sep) return '<span class="sep" role="separator"></span>';
-      return '<button type="button" role="menuitem" data-act="' + it.act + '">'
+      return '<button type="button" role="menuitem" data-act="' + it.act + '"' + (it.attrs || '') + '>'
         + '<span class="ic" aria-hidden="true">' + (UI_ICON[it.icon] || '') + '</span>'
         + '<span>' + esc(it.label) + '</span>'
         + (it.key ? '<span class="kbd">' + esc(it.key) + '</span>' : '') + '</button>';
@@ -396,9 +421,11 @@
   function openAllSheet(mode){
     var el = document.getElementById('allSheet');
     if (!el || !tabBarVisible()) return;
-    state.allMode = (mode === 'quick' || mode === 'more') ? mode : '';
+    state.allMode = (mode === 'quick' || mode === 'more' || mode === 'screens') ? mode : '';
     var ttl = document.getElementById('allSheetTitle');
-    if (ttl) ttl.textContent = state.allMode === 'quick' ? '빠른 추가' : (state.allMode === 'more' ? '더보기' : '전체');
+    var cs = state.allMode === 'screens' ? currentSite() : null;
+    if (ttl) ttl.textContent = state.allMode === 'quick' ? '빠른 추가' : (state.allMode === 'more' ? '더보기'
+      : (state.allMode === 'screens' ? '다른 화면' + (cs ? ' · ' + String(cs.name || '') : '') : '전체'));
     renderAllSheet();
     state.allOpen = true;
     el.hidden = false;
@@ -621,7 +648,12 @@
     /* v39.81 — 거래처 · 담당자 창은 시안처럼 제목 앞에 사람 아이콘을 둔다. */
     var lead = state.tab === 'contacts'
       ? '<span class="winbar-ic" aria-hidden="true">' + (UI_ICON.users || '') + '</span>' : '';
-    return '<div class="winbar" data-winbar="1"><span class="winbar-l">' + lead + '<span class="wt">' + esc(winTitle()) + '</span>' + winSiteHTML() + '</span>'
+    /* v39.99 — 현장 화면에서는 제목을 누르면 같은 현장의 다른 화면 목록이 열린다. */
+    var tt = (winSiteScoped() && currentSite())
+      ? '<button type="button" class="wt wt-btn" data-act="win-screen-pick" aria-label="다른 화면으로 · 지금 ' + esc(winTitle()) + '" title="다른 화면으로">'
+        + esc(winTitle()) + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>'
+      : '<span class="wt">' + esc(winTitle()) + '</span>';
+    return '<div class="winbar" data-winbar="1"><span class="winbar-l">' + lead + tt + winSiteHTML() + '</span>'
       + '<span class="wgrab" aria-hidden="true"></span>'
       + '<button type="button" class="wx" data-act="go-home" aria-label="홈으로 돌아가기" title="홈으로 돌아가기">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'

@@ -3434,10 +3434,9 @@
       case 'home-site-pick-sel': {
         var hsId = el.getAttribute('data-id') || '';
         if (!hsId) break;
-        /* 이미 체크된 카드를 한 번 더 누르면 바로 들어간다. 아니면 체크만 바꾼다. */
-        if (spkSel('home') === hsId){ applyHomePick(hsId); break; }
-        spkSetSel('home', hsId);
-        if (pendingHomePickTile) openHomeSitePicker(pendingHomePickTile);
+        /* v39.99 — 카드를 한 번 누르면 바로 그 현장으로 들어간다(예전: 체크 → `선택 완료` 두 번).
+           `선택 완료` 버튼은 미리 체크된 현장(지금 현장)으로 바로 가는 용도로 남겨 둔다. */
+        applyHomePick(hsId);
         break;
       }
       case 'home-site-pick-go': {
@@ -3463,6 +3462,19 @@
       case 'quick-print': promptPrintSite(); break;
       case 'quick-share': quickPick({ 'data-act': 'share-site' }, '고객발송'); break;
       case 'quick-partner': quickPick({ 'data-act': 'copy-partner-link' }, '시공자발송'); break;
+      case 'win-screen-pick': openAllSheet('screens'); break;
+      case 'win-screen-go': {
+        /* v39.99 — 지금 현장 그대로, 홈 메뉴 타일과 같은 길(applyHomePick)로 그 화면을 연다. */
+        var wgId = state.currentId || (currentSite() || {}).id || '';
+        if (!wgId) break;
+        var wg = document.createElement('button');
+        wg.setAttribute('data-act', el.getAttribute('data-go') || '');
+        ['data-sub', 'data-tab', 'data-scope'].forEach(function(k){ var v = el.getAttribute(k); if (v) wg.setAttribute(k, v); });
+        pendingHomePickTile = wg;
+        pickerCtx = null;
+        applyHomePick(wgId);
+        break;
+      }
       case 'win-site-pick': {
         /* 창 머리의 현장 이름 — 지금 화면(공정표의 AS·입금 같은 하위 화면 포함)은 그대로 두고 현장만 바꾼다. */
         var wsTab = state.tab, wsSub = state.subTab;
