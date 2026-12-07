@@ -7786,9 +7786,7 @@
       var html = '';
       for (var i = 0; i < state.sites.length; i++){
         var s = state.sites[i];
-        var cnt = taskCountsOf(loadTasks(s.id));
         var sub = [s.pyeong, s.unit || s.viewPin].filter(Boolean).join(' · ');
-        if (cnt.total) sub = (sub ? sub + ' · ' : '') + cnt.done + '/' + cnt.total + ' 완료';
         html += spkCardHTML({
           act: 'home-site-pick-sel', id: s.id, name: s.name, sub: sub || '주소 미등록',
           period: spkPeriodText(s), img: siteCoverSrc(s), on: s.id === sel, edit: true
