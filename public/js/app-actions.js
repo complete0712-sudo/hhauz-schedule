@@ -267,7 +267,8 @@
     var t = {
       revenue: 0, baseRevenue: 0, changeTotal: 0, changeCount: 0,
       changePendingTotal: 0, changePendingCount: 0,
-      spend: 0, vat: 0, withholdingTax: 0, netPaid: 0, count: 0, profit: 0, margin: 0
+      spend: 0, vat: 0, withholdingTax: 0, netPaid: 0, count: 0, profit: 0, margin: 0,
+      doneRevenue: 0, doneSpend: 0, doneSites: 0, doneMargin: 0
     };
     var u = { due: 0, paid: 0, dueSites: 0 };
     var rows = periodSites.map(function(s){
@@ -288,11 +289,14 @@
         u.due += un.due;
         u.paid += un.paid;
         if (un.due > 0) u.dueSites++;
+        /* v39.98 — 공사가 끝난 현장만 따로 모은다(공사 중 현장은 지출이 덜 들어와 마진율이 부풀려 보임). */
+        if (siteIsDone(s)){ t.doneRevenue += f.revenue; t.doneSpend += f.spend; t.doneSites++; }
       }
       return { site: s, f: f, u: un, checked: checked };
     }).sort(function(a, b){ return b.f.profit - a.f.profit; });
     t.profit = t.revenue - t.spend;
     t.margin = t.revenue > 0 ? Math.round((t.profit / t.revenue) * 1000) / 10 : 0;
+    t.doneMargin = t.doneRevenue > 0 ? Math.round(((t.doneRevenue - t.doneSpend) / t.doneRevenue) * 1000) / 10 : 0;
 
     var pDefs = [
       ['all', '전체'], ['year', curYear + '년'], ['q1', '1분기'], ['q2', '2분기'], ['q3', '3분기'], ['q4', '4분기']
@@ -335,7 +339,10 @@
       +     fstatHTML('rev', '총 매출', moneyText(t.revenue) + '<i>원</i>')
       +     fstatHTML('', '총 지출 (세전)', moneyText(t.spend) + '<i>원</i>')
       +     fstatHTML(t.profit >= 0 ? 'profit' : 'loss', '총 순이익', moneyText(t.profit) + '<i>원</i>')
-      +     fstatHTML(t.margin >= 0 ? 'profit' : 'loss', '평균 마진율', pctText(t.margin))
+      /* v39.98 — 마진율은 완공 현장 기준을 크게, 진행 중 포함 값은 아래 작은 글씨로. 완공 현장이 없으면 `—`. */
+      +     (t.doneSites
+          ? fstatHTML(t.doneMargin >= 0 ? 'profit' : 'loss', '마진율 (완공 ' + t.doneSites + '곳)', pctText(t.doneMargin), '진행 중 포함 ' + pctText(t.margin))
+          : fstatHTML('', '마진율 (완공 현장)', '—', '완공 현장 없음 · 진행 중 포함 ' + pctText(t.margin)))
       +   '</div>'
       +   '<div class="fin-grid two" style="margin-top:8px">'
       +     fstatHTML('', '미수금 (입금 예정)', moneyText(u.due) + '<i>원</i>', u.dueSites + '개 현장')

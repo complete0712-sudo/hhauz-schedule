@@ -893,7 +893,7 @@
   }
 
   /* v39.68 — 홈 한 페이지(시안). 아래 지표는 모두 실제 데이터에서 센다(임의 값 없음).
-     · 확인 필요     : 지연 공정 + 작업자 미배정 공정 + 입금 예정일 지난 미수금 (지표 값 = 팝업 행 수)
+     · 확인 필요     : 지연 공정 + 7일 안에 시작(또는 진행 중)인 작업자 미배정 공정 + 입금 예정일 지난 미수금 (지표 값 = 팝업 행 수)
      · 진행 현장     : 공정이 남아 있는 현장
      · AS 접수       : 아직 `처리 완료`가 아닌 AS (모든 현장 합계) — 오늘 접수분도 따로 센다
      · 완료(이번달)  : 공정이 1개 이상이고 전부 끝난 현장(공사 자체가 완공) 중 최종 완료일이 이번 달인 곳 */
@@ -915,6 +915,8 @@
     var sites = state.sites || [];
     var today = todayStr();
     var ym = today.slice(0, 7);
+    /* v39.98 — `확인 필요` 의 미배정은 오늘부터 7일 안에 시작(또는 진행 중)인 공정만 센다. */
+    var soon = addDays(today, 7);
     for (var i = 0; i < sites.length; i++){
       var s = sites[i] || {};
       var tasks = loadTasks(s.id);
@@ -942,8 +944,9 @@
           d.checkRows.push({ kind: 'task', site: s, task: tk,
             badge: unassigned ? '지연·미배정' : '지연', badgeCls: 'late',
             date: tkEnd, order: 0 });
-        } else if ((tkStart || tkEnd) && unassigned){
-          /* 진행 예정·진행 중인 미완료 공정 중 작업자가 비어 있는 건(일정 미정 공정은 뺀다). */
+        } else if ((tkStart || tkEnd) && unassigned && (tkStart || tkEnd) <= soon){
+          /* 진행 중이거나 7일 안에 시작하는 미완료 공정 중 작업자가 비어 있는 건(일정 미정 공정은 뺀다).
+             v39.98 — 한참 뒤 공정의 미배정까지 세면 숫자가 커져 진짜 급한 일이 묻혔다(현장 3곳에 27건). */
           d.checkRows.push({ kind: 'task', site: s, task: tk,
             badge: '미배정', badgeCls: 'now', date: tkStart || tkEnd, order: 1 });
         }
