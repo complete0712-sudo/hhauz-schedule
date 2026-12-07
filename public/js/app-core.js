@@ -498,7 +498,7 @@
     ['paint', '도료·페인트'],
     ['flooring', '바닥재·마루'],
     ['film', '인테리어필름'],
-    ['furniture_film', '가구필름·도어'],
+    ['furniture_film', '가구도어·가구필름'],
     ['hardware', '도어·하드웨어'],
     ['window', '창호'],
     ['tile', '타일'],
@@ -1093,6 +1093,11 @@
     m.srcBad = m.flags.indexOf('source_generic_page') >= 0 || m.flags.indexOf('source_ad_link') >= 0;
     if (m.flags.indexOf('image_ad_or_logo') >= 0) m.image = '';
     if (!m.brand && !m.name && !m.model) return null;
+    /* v39.78 — 카탈로그가 `가구필름·도어` 한 덩어리여도 화면에서는 제품마다
+       `가구도어` / `가구필름` 으로 나눠 보여 준다(카탈로그 파일은 건드리지 않는다). */
+    if (m.category === 'furniture_film'){
+      m.categoryLabel = /도어/.test(m.subType) ? '가구도어' : '가구필름';
+    }
     /* 검색·정렬용 글자 — 1만 3천 종을 검색어마다 다시 만들지 않고 한 번만 만들어 둔다.
        2.1 정규화 키(search_brand·search_name·search_code)와 색상명·시리즈·규격까지 담고,
        띄어쓰기·하이픈을 뺀 사본(_hayz)도 둔다 — `PR00201` 로 `PR002-01` 을 찾는다. */
