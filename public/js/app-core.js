@@ -475,6 +475,8 @@
     var snap = isUserEditing() ? captureEditSnapshot() : null;
     /* v38.6 — 홈에서 연 화면에는 어디서든 같은 창 머리(손잡이 · X)를 붙인다. */
     view.innerHTML = (winBarOn() ? winBarHTML() : '') + html;
+    /* v39.81 — 거래처 화면을 띄우지 않았으면 `거래처 등록` 버튼도 감순다. */
+    if (typeof window.cxFabSync === 'function') window.cxFabSync();
     captureViewBaseline();
     var d = readDraft();
     if (d) applyDraftForms(d, view);

@@ -1040,14 +1040,35 @@
     }
     html += '<div class="cx-list" id="cxList">' + cxListInner() + '</div>';
     html += '</div>';
-    if (!formOpen){
-      html += '<button type="button" class="cx-fab" data-act="contact-new" aria-label="거래처 등록">'
-        + '<span class="cx-fab-ic" aria-hidden="true">' + CX_IC.plus + '</span><span class="cx-fab-lb">거래처 등록</span></button>';
-    }
     paintView(view, html);
-    if (!formOpen) view.classList.add('has-cx-fab');
-    else view.classList.remove('has-cx-fab');
+    view.classList.toggle('has-cx-fab', !formOpen);
+    cxFabHost();
+    if (window.cxFabSync) window.cxFabSync();
   }
+
+  /* v39.81 — `거래처 등록` 버튼은 #view 밖(body)에 둔다.
+     #view 가 will-change:transform 이라 그 안의 position:fixed 는 화면이 아니라 #view 기준이 돼 버린다
+     ( 라이브에서 카드 위에 둥둥 떴다 ). body 에 하나만 만들어 두고 화면에 맞춰 보이/숨긴다. */
+  function cxFabHost(){
+    var el = document.getElementById('cxFab');
+    if (el) return el;
+    el = document.createElement('button');
+    el.id = 'cxFab';
+    el.type = 'button';
+    el.className = 'cx-fab';
+    el.setAttribute('data-act', 'contact-new');
+    el.setAttribute('aria-label', '거래처 등록');
+    el.innerHTML = '<span class="cx-fab-ic" aria-hidden="true">' + CX_IC.plus + '</span><span class="cx-fab-lb">거래처 등록</span>';
+    document.body.appendChild(el);
+    return el;
+  }
+  window.cxFabSync = function(){
+    var el = document.getElementById('cxFab');
+    if (!el) return;
+    var view = document.getElementById('view');
+    var on = !!(view && view.querySelector('.cx-screen') && !view.querySelector('.cx-formcard'));
+    el.hidden = !on;
+  };
 
   function submitContactForm(form){
     if (!state.canEdit) return;

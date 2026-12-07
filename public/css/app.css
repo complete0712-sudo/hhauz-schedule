@@ -2846,6 +2846,7 @@
   .cx-fab-ic svg{width:19px;height:19px;display:block}
   .cx-fab-lb{font-size:9.3px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px;white-space:nowrap}
   .cx-fab:active{transform:scale(.96)}
+  .cx-fab[hidden]{display:none}
   html[data-view="mobile"] .cx-fab{right:max(14px, calc(50% - 230px + 14px))}
   @media (orientation:landscape) and (max-height:540px){
     .cx-fab{bottom:calc(66px + env(safe-area-inset-bottom,0px));width:62px;height:62px}
