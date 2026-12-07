@@ -990,9 +990,45 @@
     var html = '<div class="hm2">' + statusHTML + noticeHTML + catsHTML + '</div>';
     paintView(view, html);
     syncHomePushTile();
+    /* v39.69 — 공지 한 줄을 8초마다 다음 소식으로 넘긴다(소식 2개 이상일 때만). */
+    startNoticeRotation(notice);
+  }
+
+  /* v39.69 — 홈 `공지` 한 줄 순환.
+     homeNoticeData().rows 를 8초 간격으로 위로 살짝 밀어 올리며 바꿔 보여 준다.
+     소식이 1개면 그대로 두고, 홈을 벗어나거나 화면을 다시 그리면 타이머를 먼저 정리한다
+     (renderView 맨 앞의 stopNoticeRotation — 타이머가 겹쳐 빨라지는 일을 막는다).
+     한 줄을 눌러 `공지 · 알림` 시트를 여는 동작(버튼 하나)은 그대로다. */
+  var noticeTimer = null, noticeSwap = null;
+  function stopNoticeRotation(){
+    if (noticeTimer){ clearInterval(noticeTimer); noticeTimer = null; }
+    if (noticeSwap){ clearTimeout(noticeSwap); noticeSwap = null; }
+  }
+  function startNoticeRotation(notice){
+    stopNoticeRotation();
+    var rows = (notice && Array.isArray(notice.rows)) ? notice.rows : [];
+    if (rows.length < 2) return;
+    var idx = 0;
+    noticeTimer = setInterval(function(){
+      if (state.tab !== 'home' || !document.body.classList.contains('home-view')){ stopNoticeRotation(); return; }
+      var cur = document.querySelector('.hm2-notice .hm2-nt');
+      if (!cur){ stopNoticeRotation(); return; }
+      idx = (idx + 1) % rows.length;
+      var next = rows[idx] || {};
+      cur.classList.add('rot-out');
+      noticeSwap = setTimeout(function(){
+        noticeSwap = null;
+        var el = document.querySelector('.hm2-notice .hm2-nt');
+        if (!el){ stopNoticeRotation(); return; }
+        el.textContent = next.t || '';
+        el.className = 'hm2-nt rot-in' + (next.tone ? ' ' + next.tone : '');
+      }, 280);
+    }, 8000);
   }
 
   function renderView(){
+    /* 화면을 다시 그리면 공지 순환 타이머를 먼저 정리한다(홈을 벗어나면 새로 걸지 않는다). */
+    stopNoticeRotation();
     /* 홈에서만 흰 블록·연회색 바탕(오더체크식). 다른 화면은 기존 크림 톤 그대로. */
     document.body.classList.toggle('home-view',
       state.tab === 'home' && !PARTNER_MODE && !CLIENT_MODE && !!state.canEdit);

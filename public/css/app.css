@@ -5471,3 +5471,19 @@
   @media print{
     .pay-guide,.taxchip,.as-cost-foot .btn{display:none!important}
   }
+  /* v39.69 — 홈 공지 한 줄 순환(8초마다 위로 넘김) */
+  .hm2-notice{overflow:hidden}
+  .hm2-notice .hm2-nt{transition:none}
+  .hm2-notice .hm2-nt.rot-out{animation:hm2NoticeOut .28s ease forwards}
+  .hm2-notice .hm2-nt.rot-in{animation:hm2NoticeIn .32s ease both}
+  @keyframes hm2NoticeOut{
+    from{transform:translateY(0);opacity:1}
+    to{transform:translateY(-115%);opacity:0}
+  }
+  @keyframes hm2NoticeIn{
+    from{transform:translateY(115%);opacity:0}
+    to{transform:translateY(0);opacity:1}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .hm2-notice .hm2-nt.rot-out,.hm2-notice .hm2-nt.rot-in{animation:none!important}
+  }
