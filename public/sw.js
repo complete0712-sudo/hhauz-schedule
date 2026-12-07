@@ -179,6 +179,14 @@
  * v39.82: 자재 고르기의 `자재 조건` 바텀시트를 `자재 찾기` 2단 시트로 개편 — 왼쪽 세로 탭(브랜드·분류·세부·시리즈·마감·재질·색상·두께),
  *   오른쪽 검색·조건 칩·3열 카드(선택 시 에스프레소 테두리·✓), 아래 `전체 초기화`·`조건 적용하기 (N종)`.
  *   시트 안에서 고른 값은 초안으로만 두고 적용을 눌러야 목록에 반영된다. 화면 캐시 올림.
+ * v39.96: 홈 묶음 정리 — `사내 관리`(팀 캘린더·연차·병가/경조사·직원등록), `계약 · 정산`. 팀 일정·신청서 사람 목록에서 거래처 담당자 분리.
+ * v39.95: 하단 탭 — 홈 · 공정표 · ＋(빠른 추가: 지출·AS·공정·팀 일정·현장 등록) · 일정 · 더보기(인쇄/PDF·발송·설정).
+ * v39.94: 쓰기 편하게 — 창 머리에 지금 현장 이름(2곳 이상이면 눌러서 바꾸기), 현장 1곳이면 선택 창 생략,
+ *   중복 제목·`홈으로 돌아가기` 정리, 입금일정 저장 줄 겹침, 시공자 화면 로고 깨짐.
+ * v39.93: 공정표 화면에서 페이지 전체가 옆으로 밀리던 문제 — 표 스크롤 상자에 위치 기준(position:relative) + 휴대폰 가로 넘침 안전망.
+ * v39.92: 회사 고유값을 brand.json 한 곳으로 — 화면·HTML·알림·서버가 같은 값을 읽는다. 보이는 내용은 그대로.
+ * v39.91: 자재 카탈로그를 공식 홈페이지 기준 14,247종으로 다시 채웠다(제안서 승인 6,239종). 화면이 다시 만들 수 있는
+ *   기본값·검색어는 파일에서 빼 두고, 자료 판 번호 `?v=39.96-14247` 로 캐시를 가른다. 화면 캐시 올림.
  * v39.86: 하자 접수 완료 안내창의 바깥(어두운 배경)을 눌러도 닫히게 — 다른 시트·창과 같은 동작.
  *   그 배경에는 닫기 동작(`as-notify-bg`)이 붙어 있었지만 처리하는 곳이 없어 눌러도 아무 일이 없었다. 화면 캐시만 올린다.
  * v39.85: 홈에 `사내일정` 카테고리(팀 캘린더 · 연차신청서 · 병가 · 경조사) — 연차·병가·경조사를 신청하면
@@ -242,7 +250,9 @@
  *     (분류 기본 이름·검수대기·보유/누락·검색 정규화)만 빼고, 보이는 내용은 그대로다.
  *   · 데이터 판 번호 `?v=39.90-12361-slim`. 화면 캐시 올림.
  */
-const CACHE = 'hhauz-schedule-v39.90';
+/* v39.92 — 회사 이름(BRAND)은 brand.js 에서 읽는다. 못 읽어도 서비스워커는 그대로 동작한다. */
+try { importScripts('/js/brand.js?v=39.96'); } catch (e) {}
+const CACHE = 'hhauz-schedule-v39.96';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -335,7 +345,7 @@ function readPushPayload(event) {
 
 self.addEventListener('push', (event) => {
   const payload = readPushPayload(event);
-  const title = (typeof payload.title === 'string' && payload.title) ? payload.title : '오하우 현장공정표';
+  const title = (typeof payload.title === 'string' && payload.title) ? payload.title : ((self.BRAND && self.BRAND.app) || '현장공정표');
   const body = typeof payload.body === 'string' ? payload.body : '';
   const url = (typeof payload.url === 'string' && payload.url) ? payload.url : '/';
   const tag = (typeof payload.tag === 'string' && payload.tag) ? payload.tag : 'hhauz';

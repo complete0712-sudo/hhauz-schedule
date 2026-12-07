@@ -36,11 +36,11 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin>
 <input type="file" id="contactCertInput" accept="image/*,application/pdf" hidden>
-<link rel="stylesheet" href="/css/app.css?v=39.90">
+<link rel="stylesheet" href="/css/app.css?v=39.96">
 </head>
 <body>
 <div id="hhauzSplash" aria-label="OHAU! 시작 화면">
-<script src="/js/boot.js?v=39.90"></script>
+<script src="/js/boot.js?v=39.96"></script>
   <div class="sp-inner">
     <div class="sp-stage" aria-hidden="true">
       <div class="sp-ground"></div>
@@ -58,9 +58,9 @@
         </g>
       </svg>
     </div>
-    <h1 class="sp-logo">OHAU!</h1>
-    <div class="sp-sub">오! 우리 집, 더 예쁘게.</div>
-    <div class="sp-tag">인테리어부터 홈스타일링까지, 우리 집의 모든 것</div>
+    <h1 class="sp-logo" data-brand="mark">OHAU!</h1>
+    <div class="sp-sub" data-brand="slogan">오! 우리 집, 더 예쁘게.</div>
+    <div class="sp-tag" data-brand="tagline">인테리어부터 홈스타일링까지, 우리 집의 모든 것</div>
     <div class="sp-prog" id="spProg"><div class="sp-bar"></div></div>
     <div class="sp-status" id="spStatus">현장 불러오는 중…</div>
     <form class="sp-login" id="spLoginForm" hidden novalidate>
@@ -75,7 +75,7 @@
 <div class="app">
   <aside class="sidebar">
     <div class="side-brand">
-      <div class="mark">오하우</div>
+      <div class="mark" data-brand="name">오하우</div>
       <h2>현장공정표</h2>
       <p>단지별 공정 · 진행률 한눈에</p>
     </div>
@@ -94,12 +94,12 @@
   <main class="main">
     <div class="topbar">
       <div class="brandline">
-        <span class="mark">오하우</span>
+        <span class="mark" data-brand="name">오하우</span>
         <span class="title">현장공정표</span>
         <!-- v39.66 — 홈 상단은 시안처럼 `집 라인 아이콘 + OHAU! + 인테리어 · 홈스타일링`. 다른 화면은 기존 브랜드 줄 그대로. -->
         <span class="hm-brand">
           <svg class="hm-brand-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20.4V10.4L12 4.6l6 5.8v9.9"/><path d="M2.6 20.6h18.8"/><circle cx="10.1" cy="14.4" r=".85" fill="currentColor" stroke="none"/><circle cx="13.9" cy="14.4" r=".85" fill="currentColor" stroke="none"/></svg>
-          <span class="hm-brand-tx"><b>OHAU!</b><i>인테리어 · 홈스타일링</i></span>
+          <span class="hm-brand-tx"><b data-brand="mark">OHAU!</b><i data-brand="category">인테리어 · 홈스타일링</i></span>
         </span>
       </div>
       <div class="tb-tools" id="topTools"></div>
@@ -127,7 +127,7 @@
   </nav>
 </div>
 
-<!-- `전체` 탭 시트 — 공정 추가 · PDF 저장 · 인쇄 · (고객발송·시공자발송) · 설정(맨 아래)
+<!-- 하단 ＋(빠른 추가) · 더보기 시트 (v39.95) — 예전 `전체` 시트를 그대로 쓴다. 제목은 openAllSheet 가 바꾼다.
      창(.overlay)이 아니라 빠른 실행 메뉴라 히스토리를 쌓지 않는다(뒤로가기와 얽히지 않게). -->
 <div class="sheetwrap" id="allSheet" hidden aria-hidden="true">
   <div class="sheet all-sheet" role="dialog" aria-modal="true" aria-labelledby="allSheetTitle">
@@ -868,15 +868,16 @@
 <noscript><p style="padding:24px">이 화면은 자바스크립트가 필요해요.</p></noscript>
 
 
-<script src="/js/app-core.js?v=39.90" defer></script>
-<script src="/js/app-finish.js?v=39.90" defer></script>
-<script src="/js/app-render.js?v=39.90" defer></script>
-<script src="/js/app-photos.js?v=39.90" defer></script>
-<script src="/js/app-settle.js?v=39.90" defer></script>
-<script src="/js/app-actions.js?v=39.90" defer></script>
-<script src="/js/brand-logos.js?v=39.90" defer></script>
-<script src="/js/app-team.js?v=39.90" defer></script>
-<script src="/js/app-events.js?v=39.90" defer></script>
-<script src="/js/img-fallback.js?v=39.90"></script>
+<script src="/js/brand.js?v=39.96" defer></script>
+<script src="/js/app-core.js?v=39.96" defer></script>
+<script src="/js/app-finish.js?v=39.96" defer></script>
+<script src="/js/app-render.js?v=39.96" defer></script>
+<script src="/js/app-photos.js?v=39.96" defer></script>
+<script src="/js/app-settle.js?v=39.96" defer></script>
+<script src="/js/app-actions.js?v=39.96" defer></script>
+<script src="/js/brand-logos.js?v=39.96" defer></script>
+<script src="/js/app-team.js?v=39.96" defer></script>
+<script src="/js/app-events.js?v=39.96" defer></script>
+<script src="/js/img-fallback.js?v=39.96"></script>
 </body>
 </html>

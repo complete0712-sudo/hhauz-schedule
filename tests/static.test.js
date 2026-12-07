@@ -24,7 +24,7 @@ test('public/js/*.js 전부 문법 오류가 없다', () => {
 });
 
 test('서버 js 파일도 문법 오류가 없다(ESM은 import 로 확인)', async () => {
-  for (const f of ['lib/auth.js', 'lib/store.js', 'lib/contract.js']) {
+  for (const f of ['lib/auth.js', 'lib/store.js', 'lib/contract.js', 'lib/brand.js']) {
     await assert.doesNotReject(import('../' + f), f);
   }
 });
@@ -36,6 +36,9 @@ for (const page of ['index.html', 'admin.html', 'partner.html']) {
     const app = srcs.filter((s) => EXPECTED_ORDER.includes(s));
     assert.deepEqual(app, EXPECTED_ORDER);
     assert.ok(srcs.indexOf('app-core.js') < srcs.indexOf('app-events.js'));
+    /* v39.92 — 화면 코드가 BRAND 를 읽으므로 brand.js 가 앱 코드보다 먼저 실행돼야 한다. */
+    assert.ok(srcs.includes('brand.js'), page + ' 에 brand.js 가 없습니다');
+    assert.ok(srcs.indexOf('brand.js') < srcs.indexOf('app-core.js'), page + ': brand.js 가 app-core.js 보다 먼저 와야 합니다');
   });
 }
 
@@ -45,7 +48,8 @@ test('세 HTML 은 <head> 밖(본문)이 서로 같다 — make-admin.py 로만 
     return h.slice(h.indexOf('<body'));
   };
   const idx = body('index.html');
-  assert.equal(body('admin.html'), idx.replace('<h2 id="loginTitle">관리자 비밀번호</h2>', '<h2 id="loginTitle">오하우 업무지원</h2>'),
+  const brand = JSON.parse(read('brand.json'));
+  assert.equal(body('admin.html'), idx.replace('<h2 id="loginTitle">관리자 비밀번호</h2>', '<h2 id="loginTitle">' + brand.name + ' ' + brand.adminName + '</h2>'),
     'admin.html 본문이 index.html 과 어긋났습니다. python3 scripts/make-admin.py 를 다시 실행하세요.');
   assert.equal(body('partner.html'), idx, 'partner.html 본문이 index.html 과 어긋났습니다.');
 });
@@ -119,4 +123,22 @@ test('make-admin.py --check: admin/partner.html 이 index.html 에서 만든 결
   const r = spawnSync('python3', ['scripts/make-admin.py', '--check'], { cwd: ROOT, encoding: 'utf8' });
   if (r.error) return t.skip('python3 를 실행할 수 없어 건너뜀');
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
+
+/* v39.92 — 회사 고유값은 brand.json 한 곳에만 둔다(README 개발 원칙 1).
+   화면 코드·서버 코드에 회사 이름·로고 글자·앱 주소를 직접 쓰면 여기서 잡는다(주석 줄은 뺀다). */
+test('회사 고유값은 brand.json 한 곳에만 — 화면·서버 코드에 회사 이름을 직접 쓰지 않는다', () => {
+  const brand = JSON.parse(read('brand.json'));
+  const words = [brand.name, brand.mark, brand.title, brand.baseUrl.replace(/^https?:\/\//, '')];
+  const files = ['public/sw.js', 'lib/push.js']
+    .concat(readdirSync(join(ROOT, 'public/js')).filter((f) => /^app-.*\.js$/.test(f)).map((f) => 'public/js/' + f));
+  const hits = [];
+  for (const f of files) {
+    read(f).split('\n').forEach((line, i) => {
+      const t = line.trim();
+      if (t.startsWith('//') || t.startsWith('*') || t.startsWith('/*')) return;
+      for (const w of words) if (w && line.includes(w)) hits.push(f + ':' + (i + 1) + ' ' + w);
+    });
+  }
+  assert.deepEqual(hits, [], '회사 이름은 BRAND 값으로 읽어 주세요(README 개발 원칙 1)');
 });

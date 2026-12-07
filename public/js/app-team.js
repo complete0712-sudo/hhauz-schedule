@@ -56,14 +56,8 @@ function teamMemberNames(){
   var out = [];
   var list = teamMembersList();
   for (var i = 0; i < list.length; i++) if (list[i].name && out.indexOf(list[i].name) < 0) out.push(list[i].name);
-  /* 거래처 · 담당자도 참석자로 고를 수 있다(서버 장부는 건드리지 않고 이름만 쓴다). */
-  if (typeof contactsList === 'function'){
-    var cs = contactsList();
-    for (var j = 0; j < cs.length && out.length < 60; j++){
-      var nm = String(cs[j].name || '').trim();
-      if (nm && out.indexOf(nm) < 0) out.push(nm);
-    }
-  }
+  /* v39.96 — 사내 일정·신청서의 사람 목록은 `직원등록`(팀원 관리)에 넣은 직원만 쓴다.
+     예전에는 거래처 · 담당자 이름을 뒤에 덧붙여 참석자·신청자·필터에 거래처 사람이 섞여 나왔다. */
   return out;
 }
 function teamInitial(name){ return String(name || '').trim().slice(0, 1) || '?'; }
@@ -202,12 +196,9 @@ function renderTeamView(view){
   if (state.teamMemberFilter !== 'all' && teamMemberNames().indexOf(state.teamMemberFilter) < 0) state.teamMemberFilter = 'all';
   var anchor = teamAnchor();
   var c = teamCounts(anchor);
-  /* v39.87 — 머리말 인원은 필터 칩과 같은 목록(teamMemberNames: 등록 팀원 + 거래처 담당자)에서 센다.
-     예전에는 등록 팀원 수만 세서 `팀원 0명`인데 칩에는 담당자 3명이 뜨는 불일치가 있었다. */
-  var peopleN = teamMemberNames().length;
   var html = '<section class="tm">'
     + '<div class="tm-head">'
-    +   '<div><h2>팀 캘린더</h2><p>팀원 ' + peopleN + '명 · 이번 달 일정 ' + c.month + '건'
+    +   '<div><h2>팀 캘린더</h2><p>팀원 ' + teamMembersList().length + '명 · 이번 달 일정 ' + c.month + '건'
     +     (c.pending ? ' · 승인 대기 ' + c.pending + '건' : '') + '</p></div>'
     +   '<div class="tm-seg" role="group" aria-label="보기 방식">'
     +     '<button type="button" data-act="team-view" data-view="month" class="' + (state.teamView === 'list' ? '' : 'on') + '">일정</button>'
@@ -226,7 +217,7 @@ function renderTeamView(view){
     +   (state.teamView === 'list' ? teamListHTML(anchor) : teamMonthHTML(anchor))
     + '</div>'
     + '<div class="tm-foot">'
-    +   '<button type="button" class="tm-link" data-act="team-members-open">팀원 관리</button>'
+    +   '<button type="button" class="tm-link" data-act="team-members-open">직원등록</button>'
     +   (c.pending ? '<button type="button" class="tm-link" data-act="team-req-open" data-req="leave">승인 대기 ' + c.pending + '건</button>' : '')
     + '</div>'
     + '</section>';
@@ -569,10 +560,10 @@ function teamMembersSheetHTML(s){
       + '</span>'
       + '<button type="button" class="tm-mrow-x" data-act="team-member-del" data-id="' + esc(m.id) + '">삭제</button>'
       + '</div>';
-  }).join('') : '<p class="tm-empty sm">아직 등록한 팀원이 없어요.<br>이름을 넣으면 일정·신청서에서 고를 수 있어요.</p>';
+  }).join('') : '<p class="tm-empty sm">아직 등록한 직원이 없어요.<br>이름을 넣으면 일정·신청서에서 고를 수 있어요.</p>';
   return '<div class="sheet tm-sheet">'
     + '<div class="grab"></div>'
-    + teamSheetHeadHTML('팀원 관리', '일정과 신청서의 담당자 · 신청자로 쓰입니다')
+    + teamSheetHeadHTML('직원등록', '여기 등록한 직원만 일정 참석자 · 신청자로 나옵니다')
     + '<div class="tm-mlist">' + rows + '</div>'
     + '<div class="tm-addrow">'
     +   '<input data-field="mName" value="' + esc(s.draft.mName || '') + '" placeholder="이름" maxlength="20">'
@@ -642,9 +633,9 @@ function teamEventSheetHTML(s){
     + dateFields
     + '<div class="tm-fblock"><div class="tm-flabel">담당 · 참석자</div>'
     +   '<div class="tm-mchips">' + (memberChips || '<span class="tm-hint">팀원을 먼저 등록해 주세요.</span>') + '</div>'
-    +   (linked ? '' : '<div class="tm-addrow"><input data-field="newMember" value="' + esc(d.newMember || '') + '" placeholder="팀원 이름 직접 추가" maxlength="20">'
+    +   (linked ? '' : '<div class="tm-addrow"><input data-field="newMember" value="' + esc(d.newMember || '') + '" placeholder="직원 이름 직접 추가" maxlength="20">'
       + '<button type="button" class="tm-mini" data-act="team-sheet-addmember">추가</button>'
-      + '<button type="button" class="tm-mini" data-act="team-members-open">팀원 관리</button></div>')
+      + '<button type="button" class="tm-mini" data-act="team-members-open">직원등록</button></div>')
     + '</div>'
     + (linked ? '' : '<label class="tm-fld"><span>장소</span><input data-field="place" value="' + esc(d.place || '') + '" placeholder="예: 본사 · 현장 주소" maxlength="80"></label>')
     + (linked ? '' : '<label class="tm-fld"><span>메모</span><textarea data-field="memo" rows="3" maxlength="1000" placeholder="준비물 · 참고 사항">' + esc(d.memo || '') + '</textarea></label>')

@@ -282,12 +282,14 @@
   /* v38.9 — 하단 고정 바 5칸: 홈 · 인쇄/PDF · 현장등록 · 지출관리 · 설정.
      v39.76 — `알람켜짐/꺼짐`을 빼고 그 자리에 `지출관리`를 두었다(알림은 헤더 종 아이콘 → 알림 팝업).
      현장 등록은 여기서만 한다. */
+  /* v39.95 — 하단 탭을 자주 쓰는 것 위주로: 홈 · 공정표 · ＋(빠른 추가) · 일정 · 더보기.
+     예전 칸(인쇄/PDF · 현장등록 · 지출관리 · 설정)은 ＋ 와 더보기 안으로 옮겼다(설정은 홈의 사람 아이콘으로도 열린다). */
   var TABBAR_DEFS = [
     { nav: 'home', label: '홈', icon: 'home' },
-    { nav: 'printpdf', label: '인쇄/PDF', icon: 'print' },
-    { nav: 'newsite', label: '현장등록', icon: 'plus', mid: true },
-    { nav: 'expense', label: '지출관리', icon: 'expense' },
-    { nav: 'settings', label: '설정', icon: 'gear' }
+    { nav: 'tasks', label: '공정표', icon: 'schedule' },
+    { nav: 'quick', label: '추가', icon: 'plus', mid: true },
+    { nav: 'agenda', label: '일정', icon: 'calendar' },
+    { nav: 'more', label: '더보기', icon: 'menu' }
   ];
 
   /* 관리자 화면에서만 — 고객·시공자 화면은 예전 그대로 둔다(하단 도구 버튼 유지). */
@@ -297,8 +299,11 @@
   function tabBarActive(){
     /* v39.76 — 지출관리 팝업이 열려 있으면 그 칸을 켜진 상태로 보여 준다.
        v39.77 — 그 앞의 현장 선택 팝업도 같은 칸이다. */
-    if (state.expSheetOpen || state.expPickOpen) return 'expense';
+    if (state.allOpen) return state.allMode === 'quick' ? 'quick' : 'more';
+    if (state.expSheetOpen || state.expPickOpen) return 'quick';
     if (state.tab === 'home') return 'home';
+    if (state.tab === 'schedule' && normSubTab(state.subTab) === 'tasks') return 'tasks';
+    if (state.tab === 'agenda') return 'agenda';
     return '';
   }
   function renderTabBar(){
@@ -338,6 +343,28 @@
   /* 하단 `전체` 시트 — 예전 `+ 추가옵션`의 빠른 실행을 그대로 옮겨 담는다.
      `설정`은 늘 맨 마지막(구분선 아래)에 둔다. */
   function allSheetItems(){
+    /* v39.95 — 하단 ＋ (빠른 추가) — 무엇을 넣을지 먼저 고르고, 현장이 필요한 것은 그다음 현장을 고른다. */
+    if (state.allMode === 'quick'){
+      return [
+        { act: 'quick-expense', label: '지출 입력', icon: 'expense' },
+        { act: 'quick-as', label: 'AS 접수', icon: 'tool' },
+        { act: 'quick-task', label: '공정 추가', icon: 'taskadd' },
+        { act: 'quick-team', label: '팀 일정 추가', icon: 'calendar' },
+        { sep: true },
+        { act: 'quick-newsite', label: '현장 등록', icon: 'plus' }
+      ];
+    }
+    /* v39.95 — 하단 더보기 */
+    if (state.allMode === 'more'){
+      return [
+        { act: 'quick-print', label: '인쇄 · PDF 저장', icon: 'print' },
+        { sep: true },
+        { act: 'quick-share', label: '고객발송', icon: 'send' },
+        { act: 'quick-partner', label: '시공자발송', icon: 'worker' },
+        { sep: true },
+        { act: 'settings-open', label: '설정', icon: 'gear' }
+      ];
+    }
     var site = currentSite();
     var items = [
       { act: 'add-task', label: '공정 추가', icon: 'taskadd' },
@@ -366,9 +393,12 @@
         + (it.key ? '<span class="kbd">' + esc(it.key) + '</span>' : '') + '</button>';
     }).join('');
   }
-  function openAllSheet(){
+  function openAllSheet(mode){
     var el = document.getElementById('allSheet');
     if (!el || !tabBarVisible()) return;
+    state.allMode = (mode === 'quick' || mode === 'more') ? mode : '';
+    var ttl = document.getElementById('allSheetTitle');
+    if (ttl) ttl.textContent = state.allMode === 'quick' ? '빠른 추가' : (state.allMode === 'more' ? '더보기' : '전체');
     renderAllSheet();
     state.allOpen = true;
     el.hidden = false;
@@ -387,6 +417,12 @@
 
   /* v39.80 — 인쇄/PDF도 현장을 골라야 하므로, 다른 현장 선택과 같은 가운데 3열 창을 먼저 연다. */
   function promptPrintSite(){
+    /* v39.95 — 현장이 1곳이면 고르는 창 없이 바로 인쇄 · PDF 창을 연다. */
+    if (state.sites && state.sites.length === 1){
+      selectSite(state.sites[0].id);
+      openTabPrintPrompt();
+      return;
+    }
     if (state.sites && state.sites.length && typeof openHomeSitePicker === 'function'){
       openHomeSitePicker(null, {
         title: '현장 선택',
@@ -432,6 +468,22 @@
     /* v38.9 — 하단 바의 현장등록·설정은 창을 연다(창은 히스토리 한 칸으로 쌓여 뒤로가기로 닫힌다).
        v39.76 — 4번째 칸은 `지출관리` 팝업을 연다. */
     if (nav === 'all'){ openAllSheet(); return; }
+    if (nav === 'quick' || nav === 'more'){
+      if (state.allOpen && state.allMode === nav){ closeAllSheet(); return; }
+      openAllSheet(nav);
+      return;
+    }
+    if (nav === 'agenda'){
+      closeAllSheet(true);
+      if (state.tab !== 'agenda'){
+        state.tab = 'agenda';
+        state.calSite = 'all';
+        state.calMonth = null;
+        render();
+      } else renderTabBar();
+      window.scrollTo({ top: 0 });
+      return;
+    }
     if (nav === 'printpdf'){ promptPrintSite(); return; }
     if (nav === 'newsite'){ openSiteModal(null); return; }
     if (nav === 'expense'){ openExpPickSheet(); return; }
@@ -550,7 +602,7 @@
       return '공정표';
     }
     if (state.tab === 'finance') return '손익정산';
-    if (state.tab === 'agenda') return '전체일정';
+    if (state.tab === 'agenda') return (state.calSite && state.calSite !== 'all') ? '현장일정' : '전체일정';
     if (state.tab === 'team'){
       if (state.teamReqKind === 'leave') return '연차신청서';
       if (state.teamReqKind === 'sick') return '병가';
@@ -569,11 +621,41 @@
     /* v39.81 — 거래처 · 담당자 창은 시안처럼 제목 앞에 사람 아이콘을 둔다. */
     var lead = state.tab === 'contacts'
       ? '<span class="winbar-ic" aria-hidden="true">' + (UI_ICON.users || '') + '</span>' : '';
-    return '<div class="winbar" data-winbar="1"><span class="winbar-l">' + lead + '<span class="wt">' + esc(winTitle()) + '</span></span>'
+    return '<div class="winbar" data-winbar="1"><span class="winbar-l">' + lead + '<span class="wt">' + esc(winTitle()) + '</span>' + winSiteHTML() + '</span>'
       + '<span class="wgrab" aria-hidden="true"></span>'
       + '<button type="button" class="wx" data-act="go-home" aria-label="홈으로 돌아가기" title="홈으로 돌아가기">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
       + '</button></div>';
+  }
+  /* v39.94 — 현장에 딸린 화면(공정표·AS·추가견적·입금·계약서·손익·제안서)은 창 머리에
+     지금 현장 이름을 보여 준다. 현장이 2곳 이상이면 눌러서 그 화면 그대로 현장만 바꾼다. */
+  function winSiteScoped(){
+    return state.tab === 'schedule' || state.tab === 'finance' || state.tab === 'proposal';
+  }
+  function winSiteHTML(){
+    if (!winSiteScoped()) return '';
+    var s = currentSite();
+    if (!s) return '';
+    var name = String(s.name || '현장');
+    if ((state.sites || []).length < 2){
+      return '<span class="wsite one" title="' + esc(name) + '"><span class="wsn">' + esc(name) + '</span></span>';
+    }
+    return '<button type="button" class="wsite" data-act="win-site-pick" aria-label="현장 바꾸기 · 지금 ' + esc(name) + '" title="현장 바꾸기">'
+      + '<span class="wsn">' + esc(name) + '</span>'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>'
+      + '</button>';
+  }
+  /* v39.94 — 창 머리 제목과 같은 글자의 큰 제목이 화면 안에 또 있으면 숨긴다(예: 팀 캘린더 · 전체일정).
+     제목 아래 요약 줄(팀원 수·현장 수 등)은 그대로 둔다. */
+  function hideDupTitle(){
+    if (!winBarOn()) return;
+    var view = document.getElementById('view');
+    if (!view) return;
+    var t = String(winTitle()).replace(/\s+/g, '');
+    var hs = view.querySelectorAll('h1, h2, .fin-head > b');
+    for (var i = 0; i < hs.length && i < 4; i++){
+      if (String(hs[i].textContent || '').replace(/\s+/g, '') === t) hs[i].classList.add('dup-title');
+    }
   }
   /* 홈으로 — 탭 바 `홈`·창의 X·하위 화면의 `홈으로 돌아가기`가 모두 이 길로 온다. */
   function goHome(){
@@ -602,6 +684,7 @@
   /* render() 끝에서 — 지금 화면이 홈 위에 열린 화면이면 히스토리 한 칸을 쌓는다.
      같은 화면을 다시 그리는 것(폴링·입력)은 칸을 늘리지 않는다(key 비교). */
   function syncWinHistory(){
+    try { hideDupTitle(); } catch(e){}
     var on = winBarOn();
     document.body.classList.toggle('win-view', on);
     if (navRestoring){ navRestoring = false; return; }
@@ -3019,10 +3102,10 @@
     var ttl = document.querySelector('.brandline .title');
     if (!ttl) return;
     /* v38.49 — 관리자 홈은 시안처럼 워드마크 `OHAU!`만. */
-    if (state.tab === 'home' && !PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.loaded){ ttl.textContent = 'OHAU!'; return; }
+    if (state.tab === 'home' && !PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.loaded){ ttl.textContent = BRAND.mark; return; }
     if (PARTNER_MODE){ ttl.textContent = '현장공정표 · 시공자용'; return; }
     if (CLIENT_MODE){ ttl.textContent = '현장공정표'; return; }
-    ttl.textContent = (state.canEdit || ADMIN_ENTRY) ? '오하우 업무지원' : '현장공정표';
+    ttl.textContent = (state.canEdit || ADMIN_ENTRY) ? BRAND.admin : BRAND.appName;
   }
 
   function viewModeIsPc(){
@@ -3064,7 +3147,7 @@
         + '<form class="bankform" data-form="company-bank" novalidate>'
         +   '<div class="two">'
         +     '<label class="field"><span>은행명</span><input name="bankName" maxlength="40" autocomplete="off" placeholder="예: 국민은행" value="' + esc(cbank.bankName || '') + '"></label>'
-        +     '<label class="field"><span>예금주</span><input name="accountHolder" maxlength="40" autocomplete="off" placeholder="예: 오하우" value="' + esc(cbank.accountHolder || '') + '"></label>'
+        +     '<label class="field"><span>예금주</span><input name="accountHolder" maxlength="40" autocomplete="off" placeholder="예: ' + esc(BRAND.name) + '" value="' + esc(cbank.accountHolder || '') + '"></label>'
         +   '</div>'
         +   '<label class="field"><span>계좌번호</span><input name="accountNo" maxlength="40" inputmode="numeric" autocomplete="off" placeholder="예: 123456-01-234567" value="' + esc(cbank.accountNo || '') + '"></label>'
         +   '<div class="ed-actions" style="margin-top:4px">'
@@ -3095,7 +3178,7 @@
         + '</div></div>';
     }
     html += aiKeySectionHTML();
-    html += '<div class="set-sec"><b>앱 정보</b><p>오하우 현장공정표 · 실시간 공유<br>자료는 누르는 즉시 저장됩니다.</p></div>';
+    html += '<div class="set-sec"><b>앱 정보</b><p>' + esc(BRAND.app) + ' · 실시간 공유<br>자료는 누르는 즉시 저장됩니다.</p></div>';
     return html + '</div>';
   }
 
@@ -3197,15 +3280,15 @@
   }
   function pdfFileName(){
     var tab = state.tab || 'schedule';
-    var base = '오하우';
+    var base = BRAND.name;
     if (tab === 'agenda'){
       var ag = pvSiteForAgenda();
       base = ag ? String(ag.name || '현장') : '전체현장';
     } else if (tab === 'company' || tab === 'contacts' || tab === 'unpaid' || tab === 'materials'){
-      base = '오하우';
+      base = BRAND.name;
     } else {
       var site = currentSite();
-      base = site ? String(site.name || '현장') : '오하우';
+      base = site ? String(site.name || '현장') : BRAND.name;
     }
     var safe = base.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || '현장';
     return safe + '-' + pvFileLabel() + '-' + todayStr() + '.pdf';
@@ -3398,14 +3481,14 @@
     }
     return '<div class="pv-sheet pv-sheet-cal">'
       + '<div class="pv-sheet-head">'
-      +   '<div class="pv-brand"><span class="mk">OHAU!</span><b>' + esc(oneSite ? oneSite.name : '전체 현장') + '</b>'
+      +   '<div class="pv-brand"><span class="mk">' + esc(BRAND.mark) + '</span><b>' + esc(oneSite ? oneSite.name : '전체 현장') + '</b>'
       +     (oneSite ? '<i>' + esc([oneSite.pyeong, oneSite.unit || oneSite.viewPin].filter(Boolean).join(' · ')) + '</i>' : '')
       +   '</div>'
       +   '<div class="pv-range">' + esc(pvRangeText(months, anchor)) + ' · 공정 달력</div>'
       + '</div>'
       + (sites.length > 1 ? pvTaskLegendHTML(months, sites) : '')
       + '<div class="pv-months ' + (months > 1 ? 'two' : 'one') + '">' + inner + '</div>'
-      + '<div class="pv-sheet-foot"><span>오하우 · hhauz-schedule.vercel.app</span><span>' + pvStampLabel() + ' 기준</span></div>'
+      + '<div class="pv-sheet-foot"><span>' + esc(BRAND.name + ' · ' + BRAND.host) + '</span><span>' + pvStampLabel() + ' 기준</span></div>'
       + '</div>';
   }
 
@@ -3489,7 +3572,7 @@
     var filterNote = pvFilterLabel();
     return '<div class="pv-sheet pv-sheet-sch">'
       + '<div class="pv-sheet-head">'
-      +   '<div class="pv-brand"><span class="mk">OHAU!</span><b>' + esc(site.name) + '</b>'
+      +   '<div class="pv-brand"><span class="mk">' + esc(BRAND.mark) + '</span><b>' + esc(site.name) + '</b>'
       +     '<i>' + esc([site.pyeong, site.unit || site.viewPin].filter(Boolean).join(' · ')) + '</i></div>'
       +   '<div class="pv-range">' + esc(periodText(site)) + '</div>'
       + '</div>'
@@ -3503,7 +3586,7 @@
       + (tasks.length
           ? '<table class="pv-sch-table"><thead><tr><th class="n">#</th><th class="nm">공정</th><th class="per">기간</th><th class="st">상태</th><th class="wk">시공담당</th><th class="sup">자재납품</th></tr></thead><tbody>' + rows + '</tbody></table>'
           : '<p class="pv-sch-empty">' + (allTasks.length ? '이 조건에 해당하는 공정이 없어요.' : '등록된 공정이 없어요.') + '</p>')
-      + '<div class="pv-sheet-foot" style="margin-top:auto"><span>오하우 · hhauz-schedule.vercel.app</span><span>' + pvStampLabel() + ' 기준</span></div>'
+      + '<div class="pv-sheet-foot" style="margin-top:auto"><span>' + esc(BRAND.name + ' · ' + BRAND.host) + '</span><span>' + pvStampLabel() + ' 기준</span></div>'
       + '</div>';
   }
 
@@ -3529,14 +3612,14 @@
         + '</tr>';
     }
     return '<div class="pv-sheet pv-sheet-flow">'
-      + '<div class="pv-fhead"><div class="pv-brand"><span class="mk">OHAU!</span><b>자재 라이브러리</b></div>'
+      + '<div class="pv-fhead"><div class="pv-brand"><span class="mk">' + esc(BRAND.mark) + '</span><b>자재 라이브러리</b></div>'
       +   '<div class="pv-fmeta"><b>' + esc(filt.join(' · ') || '전체') + '</b><span>' + pvStampLabel() + ' 기준' + (rows.length ? ' · ' + rows.length.toLocaleString('ko-KR') + '종 중 ' + list.length + '종' : '') + '</span></div></div>'
       + '<div class="pv-fbody">'
       + (list.length
           ? '<table class="pv-mat-table"><thead><tr><th class="c">분류</th><th class="b">브랜드</th><th class="nm">제품</th><th class="md">모델 · 규격</th><th class="sp">색 · 재질</th></tr></thead><tbody>' + body + '</tbody></table>'
           : '<p class="pv-flow-empty">' + (rows.length ? '조건에 맞는 자재가 없어요.' : '자재 목록을 아직 불러오지 못했어요. 화면에서 목록을 연 뒤 다시 인쇄해 주세요.') + '</p>')
       + '</div>'
-      + '<div class="pv-ffoot"><span>오하우 · hhauz-schedule.vercel.app</span><span class="pv-fpnum"></span></div>'
+      + '<div class="pv-ffoot"><span>' + esc(BRAND.name + ' · ' + BRAND.host) + '</span><span class="pv-fpnum"></span></div>'
       + '</div>';
   }
 
@@ -3626,9 +3709,9 @@
 
   function pvFlowHTML(){
     return '<div class="pv-sheet pv-sheet-flow">'
-      + '<div class="pv-fhead"><div class="pv-brand"><span class="mk">OHAU!</span><b>' + esc(pvScreenLabel()) + '</b></div>' + pvFlowMetaHTML() + '</div>'
+      + '<div class="pv-fhead"><div class="pv-brand"><span class="mk">' + esc(BRAND.mark) + '</span><b>' + esc(pvScreenLabel()) + '</b></div>' + pvFlowMetaHTML() + '</div>'
       + '<div class="pv-fbody">' + pvFlowCleanHTML() + '</div>'
-      + '<div class="pv-ffoot"><span>오하우 · hhauz-schedule.vercel.app</span><span class="pv-fpnum"></span></div>'
+      + '<div class="pv-ffoot"><span>' + esc(BRAND.name + ' · ' + BRAND.host) + '</span><span class="pv-fpnum"></span></div>'
       + '</div>';
   }
 
@@ -4905,7 +4988,7 @@
   }
   function asSmsBody(site, a, contact){
     var siteLabel = (site && site.name ? site.name : '') + (site && site.address ? ' (' + site.address + ')' : '');
-    var lines = ['[오하우 AS 요청] ' + siteLabel];
+    var lines = ['[' + BRAND.name + ' AS 요청] ' + siteLabel];
     if (a.process) lines.push('공종: ' + normProcName(a.process));
     if (a.location) lines.push('위치: ' + a.location);
     if (a.symptom) lines.push('내용: ' + String(a.symptom).slice(0, 140));
@@ -5698,7 +5781,7 @@
   /* 관리자 → 시공자용 링크(카톡 전달 문구) 복사 */
   function partnerShareText(site, key){
     return [
-      '[오하우 현장공정표 · 시공자용]',
+      '[' + BRAND.app + ' · 시공자용]',
       '아래 링크를 누르면 로그인 없이 「' + site.name + '」 현장의 일정·작업지시서·현장사진을 바로 볼 수 있습니다.',
       '',
       '🔗 ' + APP_URL + '/partner?site=' + encodeURIComponent(site.id) + '&k=' + encodeURIComponent(key),
@@ -5884,7 +5967,7 @@
       return;
     }
     try {
-      await navigator.share({ title: '오하우 현장공정표 · 시공자용', text: text });
+      await navigator.share({ title: BRAND.app + ' · 시공자용', text: text });
     } catch(err){
       if (err && err.name === 'AbortError') return;
       toast('공유 창을 열지 못했어요 · 링크 복사를 눌러 주세요', null, 4600);

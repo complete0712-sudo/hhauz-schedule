@@ -6771,7 +6771,9 @@ body.order-dragging .fx-grid9>.fx-spc,body.order-dragging .hm2-tiles>.hm2-tile{
 .pt-shell{position:relative}
 .pt-shell::after{content:'';position:absolute;top:1px;bottom:1px;right:1px;width:26px;pointer-events:none;
   border-radius:0 15px 15px 0;background:linear-gradient(90deg,rgba(255,253,250,0),rgba(255,253,250,.96))}
-.pt-wrap{overflow-x:auto;overflow-y:hidden;border:1px solid #EFE6D9;border-radius:16px;background:#FFFDFA;
+/* v39.93 — position:relative: 표 안의 숨김 글자(.pt-sr-only, absolute)가 이 스크롤 상자를 기준으로 잡히게.
+   없으면 바깥(.pt-shell) 기준으로 붙어 페이지 전체가 가로 700px 로 늘어나 화면이 옆으로 밀렸다. */
+.pt-wrap{position:relative;overflow-x:auto;overflow-y:hidden;border:1px solid #EFE6D9;border-radius:16px;background:#FFFDFA;
   -webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .pt-tbl{width:100%;min-width:752px;border-collapse:separate;border-spacing:0;font-size:12px}
 .pt-tbl th,.pt-tbl td{padding:9px 10px;text-align:left;vertical-align:middle;border-bottom:1px solid #F3EDE3}
@@ -7203,3 +7205,40 @@ body.home-view .hm2-notice{background:#EFE6D6;border-color:transparent;box-shado
 /* 검수 전 자재의 `넣기` 자리 — 눌리지 않는 버튼임이 보이게 눌러 둔 색으로. */
 .mat4 button[disabled][title^="검수 완료 자재만"]{background:#F3EDE2;border:1px solid #E5DBCB;color:#8E7E68;cursor:default}
 .mat4 .m4-quick button[disabled][title^="검수 완료 자재만"]{border-radius:8px;font-weight:800}
+
+/* v39.93 — 안전망: 휴대폰·태블릿에서 페이지 전체가 옆으로 밀리지 않게.
+   clip 은 스크롤 상자를 만들지 않아 sticky 머리글·하단 탭바가 그대로 동작한다.
+   표처럼 일부러 옆으로 밀어 보는 상자(overflow-x:auto)는 영향이 없다. */
+@media (max-width:1024px){
+  html,body{overflow-x:clip}
+}
+
+/* ============================================================
+   v39.94 — 쓰기 편하게 다듬기 (A: 깨진·겹친 곳 · B: 현장 표시)
+   ============================================================ */
+/* B — 창 머리: 제목 옆에 지금 현장 이름. 2곳 이상이면 눌러서 바꾼다. */
+.winbar .winbar-l{flex:1 1 auto;min-width:0}
+.winbar .wt{flex:none}
+.winbar .wsite{display:inline-flex;align-items:center;gap:2px;min-width:0;max-width:100%;height:26px;padding:0 8px 0 10px;
+  border-radius:99px;border:1px solid #E6DCCB;background:#FFFDF9;color:#5B4630;font:inherit;font-size:12px;font-weight:700;
+  letter-spacing:-.02em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.winbar .wsite.one{cursor:default;padding:0 10px;background:transparent;border-color:transparent;color:#7A6A55}
+.winbar .wsite .wsn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.winbar .wsite svg{flex:none;width:14px;height:14px}
+.winbar .wsite:active{background:#F5EDDF}
+/* A — 창 머리와 같은 큰 제목은 숨긴다(요약 줄은 남김) */
+.dup-title{display:none!important}
+body.win-view .as-page-head{display:none}
+/* A — 입금일정: 입력하면 자동 저장되므로 저장 줄을 화면 아래에 띄우지 않는다(입력칸을 가렸음) */
+form[data-form="payments"] .ed-actions{position:static;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:none;padding:0;margin:11px 0 0}
+form[data-form="payments"] .ed-actions .ac-note{flex:1 1 180px;font-size:11px;line-height:1.4;color:#8B7A63}
+/* A — 시공자·고객 화면 머리: 오른쪽 버튼들이 로고 자리를 눌러 글자가 세로로 쌓이던 것.
+   로고는 한 줄을 지키고, 좁은 화면에서는 제목과 겹치는 `시공자용 · 현장 화면` 표시를 숨긴다. */
+body.partner-mode .topbar .brandline,body.client-mode .topbar .brandline{flex:1 1 auto;min-width:96px}
+body.partner-mode .topbar .brandline .mark,body.partner-mode .topbar .brandline .title,
+body.client-mode .topbar .brandline .mark,body.client-mode .topbar .brandline .title{
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+@media (max-width:480px){
+  body.partner-mode .topbar .tb-tools .pill.live,body.client-mode .topbar .tb-tools .pill.live{display:none}
+}

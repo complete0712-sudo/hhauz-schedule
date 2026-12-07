@@ -21,7 +21,7 @@
       if (who) L.push('   · 담당: ' + who);
     }
     L.push('');
-    L.push('— 오하우 ' + (todayStr().replace(/-/g, '.')) + ' 기준');
+    L.push('— ' + BRAND.name + ' ' + (todayStr().replace(/-/g, '.')) + ' 기준');
     return L.join('\n');
   }
   function mailMoneyBody(site){
@@ -60,7 +60,7 @@
     L.push('  합의 완료 ' + moneyText(appr) + '원 · 대기 ' + moneyText(pend) + '원');
     L.push('');
     L.push('총 매출(계약 + 합의된 추가) = ' + moneyText(f.revenue) + '원');
-    L.push('— 오하우 ' + (todayStr().replace(/-/g, '.')) + ' 기준');
+    L.push('— ' + BRAND.name + ' ' + (todayStr().replace(/-/g, '.')) + ' 기준');
     return L.join('\n');
   }
   function mailFinanceBody(site){
@@ -109,7 +109,7 @@
     L.push('공사 순수익(AS 제외): ' + moneyText(f.profitExAs) + '원');
     L.push('최종 순수익(AS 차감 후): ' + moneyText(f.profit) + '원 (마진 ' + pctText(f.margin) + ')');
     L.push('');
-    L.push('— 오하우 ' + (todayStr().replace(/-/g, '.')) + ' 기준');
+    L.push('— ' + BRAND.name + ' ' + (todayStr().replace(/-/g, '.')) + ' 기준');
     return L.join('\n');
   }
   function mailBodyText(site, kind){
@@ -3062,7 +3062,7 @@
     var line = '';
     var money = function(v){ return moneyText(v) + '원'; };
 
-    L.push('오하우 현장공정표 — 현장 백업');
+    L.push(BRAND.app + ' — 현장 백업');
     L.push('백업 일시: ' + fmtFull(todayStr()) + ' ' + fmtClock(nowIso()));
     L.push('');
     L.push('[현장 정보]');

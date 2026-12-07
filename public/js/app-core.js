@@ -95,7 +95,7 @@
     quickDel: null, partnerTask: null, photoTask: null, taskDrag: null, suppressTaskClick: false, pdfBusy: false,
     partnerAsBusy: null,
     calMonth: null, calSel: null, calView: 'month', calSite: 'all',
-    optOpen: false, menuOpen: false, allOpen: false, pv: null, mailKind: 'schedule',
+    optOpen: false, menuOpen: false, allOpen: false, allMode: '', pv: null, mailKind: 'schedule',
     edCalMonth: null, edCalFor: null,
     inlineField: null, inlineDraft: null,
     sign: null,
@@ -500,7 +500,7 @@
 
   /* v38.45 — 마감재 DB 3.1 (13,276종 · 영림·예림 공식 4품목 교체 + 창호 4종 + 시스템에어컨 15종).
      /data 는 1년 immutable 캐시라 판 번호로 무효화한다(2.1 → 3.0). */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=39.90-12361-slim';
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=39.96-14247';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
@@ -3402,7 +3402,7 @@
     groups.forEach(function(g){ count += g.rows.length; });
     return '<div class="fin-paper">'
       + '<div class="fp-head">'
-      +   '<div class="fp-logo"><b>OHAU!</b><span>오하우</span></div>'
+      +   '<div class="fp-logo"><b>' + esc(BRAND.mark) + '</b><span>' + esc(BRAND.name) + '</span></div>'
       +   '<span class="fp-kind">FINISH SCHEDULE</span>'
       + '</div>'
       + '<h1 class="fp-title">공간별 마감재 리스트</h1>'
@@ -3411,7 +3411,7 @@
       +   '<th class="sp">공간</th><th>품목/위치</th><th>브랜드</th><th>제품명 · 모델</th><th>규격 / 옵션</th><th class="ph">자재 사진</th><th class="st">상태</th>'
       + '</tr></thead><tbody>' + body + '</tbody></table>'
       + '<p class="fp-note">본 화면은 실제 제품과 다소 차이가 있을 수 있으니 반드시 상담 후 선택 부탁드립니다.</p>'
-      + '<div class="fp-foot"><span>OHAU! / MATERIAL LIBRARY</span><b>오하우</b></div>'
+      + '<div class="fp-foot"><span>' + esc(BRAND.mark) + ' / MATERIAL LIBRARY</span><b>' + esc(BRAND.name) + '</b></div>'
       + '</div>';
   }
 
@@ -3448,7 +3448,7 @@
     return '<footer class="pp-foot"><span>| ' + esc(pg.foot || 'INTERIOR PROPOSAL') + '</span><b>' + pad2(pg.no) + ' / ' + pad2(pg.total) + '</b></footer>';
   }
   function propLogoHTML(){
-    return '<div class="pp-logo"><b>OHAU!</b><i>오하우</i></div>';
+    return '<div class="pp-logo"><b>' + esc(BRAND.mark) + '</b><i>' + esc(BRAND.name) + '</i></div>';
   }
   function propBoxHTML(spaceKey, item, v){
     var label = item[1];
@@ -3559,7 +3559,7 @@
     return '<section class="pp-page pp-cover">'
       + '<div class="pp-rule"></div>'
       + '<div class="pp-cover-mid">'
-      +   '<div class="pp-logo"><b>OHAU!</b><i>오하우</i><span class="pp-tag">오! 우리 집, 더 예쁘게.<br>인테리어부터 홈스타일링까지, 우리 집의 모든 것</span></div>'
+      +   '<div class="pp-logo"><b>' + esc(BRAND.mark) + '</b><i>' + esc(BRAND.name) + '</i><span class="pp-tag">' + esc(BRAND.slogan) + '<br>' + esc(BRAND.tagline) + '</span></div>'
       +   '<div class="pp-cover-title"><h1>인테리어 제안서</h1><span>고객용</span></div>'
       +   '<div class="pp-cover-meta">'
       +     '<b>' + esc(site.name) + '</b>'
@@ -4557,7 +4557,8 @@
   var ICON_REFRESH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
 
   /* ================= install · external browser · share ================= */
-  var APP_URL = 'https://hhauz-schedule.vercel.app';
+  /* v39.92 — 공유 링크의 앱 주소는 brand.json(baseUrl) 에서 읽는다. */
+  var APP_URL = String(BRAND.baseUrl).replace(/\/+$/, '');
 
   /*
    * 시공자(협력업체) 전용 화면 — /partner?site=<현장 id>&k=<시공자 키>
@@ -4650,7 +4651,7 @@
 
   function intentUrl(){
     var rest = location.search + location.hash;
-    return 'intent://hhauz-schedule.vercel.app/' + rest + '#Intent;scheme=https;package=com.android.chrome;end';
+    return 'intent://' + BRAND.host + '/' + rest + '#Intent;scheme=https;package=com.android.chrome;end';
   }
 
   function extTried(){
@@ -4882,7 +4883,7 @@
     var pin = site.viewPin || sitePins()[site.id] || '';
     var link = clientLinkOf(site) || (APP_URL + '/');
     var lines = [
-      '[오하우 현장공정표 앱]',
+      '[' + BRAND.app + ' 앱]',
       '아래 링크를 눌러 우리 집 공사 일정과 마감사진을 확인하세요.',
       '',
       '🔗 ' + link,
@@ -4919,7 +4920,7 @@
       } catch(err){}
     }
     var text = shareText(site);
-    var title = '오하우 현장공정표 · ' + site.name;
+    var title = BRAND.app + ' · ' + site.name;
 
     if (navigator.share){
       try {
@@ -5124,7 +5125,7 @@
     var on = pushUI.state === 'on';
     var label = role === 'admin'
       ? (on ? '🔔 알람켜짐' : '🔕 알람꺼짐')
-      : (on ? '🔔 진행 알림 받는 중' : '🔕 알림 꺼짐 (눌러서 켜기)');
+      : (on ? '🔔 알림 받는 중' : '🔕 알림 켜기');
     var html = '<button type="button" class="pill pushpill' + (on ? ' on' : '') + '" data-act="push-toggle"'
       + ' aria-pressed="' + (on ? 'true' : 'false') + '"'
       + (pushUI.busy ? ' disabled' : '')

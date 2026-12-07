@@ -6,7 +6,7 @@
   /* 05_AS접수/AS접수요약.txt */
   function asSummaryText(site){
     var L = [];
-    L.push('오하우 현장공정표 — AS·하자 접수');
+    L.push(BRAND.app + ' — AS·하자 접수');
     L.push('현장: ' + (site.name || ''));
     if (site.address) L.push('주소: ' + site.address);
     L.push('내보낸 시각: ' + fmtStamp(nowIso()));
@@ -26,7 +26,7 @@
   /* 06_추가공사/추가공사_내역.txt */
   function changeSummaryText(site){
     var L = [];
-    L.push('오하우 현장공정표 — 추가공사·변경 내역 (고객 확인 서명)');
+    L.push(BRAND.app + ' — 추가공사·변경 내역 (고객 확인 서명)');
     L.push('현장: ' + (site.name || ''));
     if (site.address) L.push('주소: ' + site.address);
     L.push('내보낸 시각: ' + fmtStamp(nowIso()));
@@ -342,7 +342,7 @@
       var entries = [
         { name: 'state.json', data: zipBytes(JSON.stringify(data.state, null, 2)) },
         { name: '00_백업요약.txt', data: zipBytes(
-            '오하우 현장공정표 — 전체 백업\r\n'
+            BRAND.app + ' — 전체 백업\r\n'
             + '백업 시각: ' + fmtFull(todayStr()) + ' ' + fmtClock(nowIso()) + '\r\n'
             + '데이터 리비전: ' + (data.rev || 0) + '\r\n'
             + '현장: ' + ((data.state && data.state.sites) ? data.state.sites.length : 0) + '개\r\n'
@@ -370,7 +370,7 @@
       zipSetBar(94);
       zipSetNote('ZIP 파일로 묶는 중…');
       var blob = buildZip(entries);
-      var filename = '오하우_전체백업_' + todayStr() + '.zip';
+      var filename = BRAND.name + '_전체백업_' + todayStr() + '.zip';
       triggerDownload(blob, filename);
       zipSetBar(100);
       zipSetNote('✅ ' + filename + ' (' + fmtBytes(blob.size) + ') · 현장 '
@@ -1027,6 +1027,13 @@
     var id = el.getAttribute('data-id');
 
     /* v38.62 — 공정·현장 / 고객관리 / 계약·정산 타일은 먼저 대표 이미지 현장 선택 창을 띄운다. */
+    /* v39.94 — 현장이 1곳뿐이면 고르는 창 없이 그 현장으로 바로 연다. */
+    if (el.getAttribute('data-pick-site') === '1' && state.sites && state.sites.length === 1){
+      pendingHomePickTile = el;
+      pickerCtx = null;
+      applyHomePick(state.sites[0].id);
+      return;
+    }
     if (el.getAttribute('data-pick-site') === '1' && state.sites && state.sites.length > 0){
       if (typeof closeModalForNav === 'function') closeModalForNav('homeGroupOverlay');
       else closeHomeGroupModal();
@@ -3101,7 +3108,7 @@
         if (!(Number(pkRow.item && pkRow.item.amount) > 0)){ toast('먼저 금액을 입력해 주세요'); break; }
         var pkText = payGuideText(pkSite, pkKey);
         if (!pkText) break;
-        var pkTitle = '[오하우] ' + (pkSite.name || '') + ' ' + pkRow.label;
+        var pkTitle = '[' + BRAND.name + '] ' + (pkSite.name || '') + ' ' + pkRow.label;
         if (!state.companyBank || !bankLineText(state.companyBank)) toast('회사 입금 계좌가 비어 있어요 · 설정에서 넣으면 자동으로 들어갑니다', null, 4200);
         var pkCopied = function(){ toast('안내 문구를 복사했어요 · 카톡 대화방에 붙여넣어 주세요', null, 4600); };
         if (navigator.share){
@@ -3440,6 +3447,33 @@
       case 'home-site-pick-close':
         closeHomeSitePicker();
         break;
+      /* v39.95 — 하단 ＋ (빠른 추가) · 더보기 메뉴 */
+      case 'quick-expense': openExpPickSheet(); break;
+      case 'quick-as': quickPick({ 'data-act': 'subtab', 'data-sub': 'as', 'data-as-form': '1' }, 'AS 접수'); break;
+      case 'quick-task':
+        if (state.sites.length === 1){ selectSite(state.sites[0].id); addTask(); break; }
+        if (state.sites.length > 1){ openHomeSitePicker(null, { onPick: function(){ addTask(); } }); break; }
+        openSiteModal(null);
+        break;
+      case 'quick-team':
+        teamOpen();
+        setTimeout(function(){ teamOpenEvent('', todayStr()); }, 60);
+        break;
+      case 'quick-newsite': openSiteModal(null); break;
+      case 'quick-print': promptPrintSite(); break;
+      case 'quick-share': quickPick({ 'data-act': 'share-site' }, '고객발송'); break;
+      case 'quick-partner': quickPick({ 'data-act': 'copy-partner-link' }, '시공자발송'); break;
+      case 'win-site-pick': {
+        /* 창 머리의 현장 이름 — 지금 화면(공정표의 AS·입금 같은 하위 화면 포함)은 그대로 두고 현장만 바꾼다. */
+        var wsTab = state.tab, wsSub = state.subTab;
+        openHomeSitePicker(null, { onPick: function(){
+          state.tab = wsTab;
+          state.subTab = wsSub;
+          render();
+          window.scrollTo({ top: 0 });
+        } });
+        break;
+      }
       case 'home-site-pick-new':
         pendingHomePickTile = null;
         spkSetSel('home', '');
@@ -3823,7 +3857,7 @@
         p0.innerHTML = '<div class="as-notify-ov h-sheet-ov" data-act="as-proc-sheet-close">'
           + '<div class="h-trade-sheet" data-act="as-modal-noop" role="dialog" aria-modal="true">'
           +   '<div class="h-trade-head">'
-          +     '<div><span class="h-trade-eyebrow">OHAU! · SELECT TRADE</span><b>공종 선택</b></div>'
+          +     '<div><span class="h-trade-eyebrow">' + esc(BRAND.mark) + ' · SELECT TRADE</span><b>공종 선택</b></div>'
           +     '<button type="button" class="h-trade-x" data-act="as-proc-sheet-close" aria-label="닫기">×</button>'
           +   '</div>'
           +   '<div class="h-trade-grid">'
@@ -3902,7 +3936,7 @@
         };
         if (navigator.share){
           navigator.share({
-            title: '[오하우 AS] ' + (ks && ks.name ? ks.name : ''),
+            title: '[' + BRAND.name + ' AS] ' + (ks && ks.name ? ks.name : ''),
             text: kBody
           }).then(function(){
             markAssigned();
@@ -8846,6 +8880,24 @@
   /* v38.62 — 메뉴 타일을 누르면 먼저 현장을 고른다.
      v39.80 — 화면 가운데 3열 카드 창. 카드를 누르면 체크, `선택 완료`(또는 체크된 카드를 한 번 더)로
      확인 창 없이 그 화면이 바로 열린다. 카드 왼쪽 위 카메라 버튼은 대표 이미지 변경. */
+  /* v39.95 — 하단 메뉴에서 현장이 필요한 일을 고르면, 홈 메뉴 타일과 같은 길(현장 고르기 → 그 화면)로 보낸다.
+     현장이 1곳이면 고르는 창 없이 바로 간다. */
+  function quickPick(attrs, label){
+    var t = document.createElement('button');
+    for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) t.setAttribute(k, attrs[k]);
+    var hl = document.createElement('b');
+    hl.className = 'hl';
+    hl.textContent = label || '';
+    t.appendChild(hl);
+    if (!state.sites || !state.sites.length){ openSiteModal(null); return; }
+    if (state.sites.length === 1){
+      pendingHomePickTile = t;
+      pickerCtx = null;
+      applyHomePick(state.sites[0].id);
+      return;
+    }
+    openHomeSitePicker(t);
+  }
   function openHomeSitePicker(tileEl, opts){
     opts = opts || {};
     pendingHomePickTile = tileEl || null;

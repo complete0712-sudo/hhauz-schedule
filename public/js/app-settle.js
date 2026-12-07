@@ -1117,7 +1117,7 @@
     var row = payRowOf(site, key);
     if (!row) return '';
     var it = row.item || {};
-    var lines = ['[오하우] ' + ((site && site.name) ? site.name : '현장') + ' ' + row.label + ' 안내드립니다.'];
+    var lines = ['[' + BRAND.name + '] ' + ((site && site.name) ? site.name : '현장') + ' ' + row.label + ' 안내드립니다.'];
     if (site && site.clientName) lines.push(site.clientName + ' 고객님,');
     lines.push('금액: ' + moneyText(it.amount) + '원');
     lines.push('예정일: ' + (payDateText(it.date) || '미정'));
@@ -1182,7 +1182,7 @@
       + '</label>'
       + '<div class="ed-actions" style="margin-top:11px">'
       +   '<button type="submit" class="btn primary sm">정산 저장</button>'
-      +   '<span class="grow"></span><span class="ac-note">입력하면 자동 저장돼요</span>'
+      +   '<span class="grow"></span><span class="ac-note">직접 입력하면 자동 저장돼요 · 계약서로 채운 값은 확인 후 눌러 주세요</span>'
       + '</div>'
       + '</form>';
 
@@ -2562,8 +2562,8 @@
     return MAIL_KINDS[0].label;
   }
   function mailSubjectText(site, kind){
-    var base = site ? site.name : '오하우';
-    if (kind === 'money') return '[오하우] ' + base + ' 추가견적 · 입금 내역';
-    if (kind === 'finance') return '[오하우] ' + base + ' 지출 · 손익 정산서';
-    return '[오하우] ' + base + ' 공정표 요약';
+    var base = site ? site.name : BRAND.name;
+    if (kind === 'money') return '[' + BRAND.name + '] ' + base + ' 추가견적 · 입금 내역';
+    if (kind === 'finance') return '[' + BRAND.name + '] ' + base + ' 지출 · 손익 정산서';
+    return '[' + BRAND.name + '] ' + base + ' 공정표 요약';
   }

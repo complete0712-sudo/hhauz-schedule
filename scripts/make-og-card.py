@@ -6,7 +6,18 @@
 실행: python3 scripts/make-og-card.py
 결과: public/og-card.png, public/og-card-admin.png, public/og-card-partner.png
 """
+import json
+import pathlib
 import random
+
+# v39.92 — 회사 이름·로고 글자·주소는 brand.json 에서 읽는다.
+_BRAND = json.loads((pathlib.Path(__file__).resolve().parent.parent / "brand.json").read_text(encoding="utf-8"))
+B_NAME = _BRAND["name"]
+B_MARK = _BRAND["mark"]
+B_ADMIN = f"{_BRAND['name']} {_BRAND['adminName']}"
+B_APPNAME = _BRAND["appName"]
+B_HOST = _BRAND["baseUrl"].split("://", 1)[-1].rstrip("/")
+
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1200, 630
@@ -67,7 +78,7 @@ def make_partner_card(out_path):
     d.line([(742, 500), (1162, 500)], fill=arch_color, width=3)
 
     left = 96
-    w_brand = text(d, (left, 132), "오하우", font(30), BRONZE_LIGHT, spacing=9)
+    w_brand = text(d, (left, 132), B_NAME, font(30), BRONZE_LIGHT, spacing=9)
 
     # 상단 배지 — 협력업체용 (브론즈 채움)
     bx = left + w_brand + 14
@@ -79,14 +90,14 @@ def make_partner_card(out_path):
     d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=23, fill=BRONZE)
     text(d, (bx + (bw - tw_b) / 2, by + 5), label, font(24), (255, 253, 250), stroke=1)
 
-    text(d, (left - 3, 186), "현장공정표", font(104), CREAM, stroke=2, spacing=-1)
+    text(d, (left - 3, 186), B_APPNAME, font(104), CREAM, stroke=2, spacing=-1)
 
     d.line([(left, 336), (left + 64, 336)], fill=BRONZE_LIGHT, width=3)
     text(d, (left, 372), "현장 일정 · 작업지시서 · 현장사진", font(34), (206, 196, 181), spacing=-0.5)
 
     d.line([(left, 512), (left + 1008, 512)], fill=(58, 51, 42), width=1)
-    text(d, (left, 540), "hhauz-schedule.vercel.app/partner", font(21), (140, 130, 116), spacing=1.2)
-    right_txt = "OHAU!  ·  PARTNER"
+    text(d, (left, 540), f"{B_HOST}/partner", font(21), (140, 130, 116), spacing=1.2)
+    right_txt = f"{B_MARK}  ·  PARTNER"
     tw = d.textlength(right_txt, font=font(18))
     text(d, (left + 1008 - tw - len(right_txt) * 1.1, 542), right_txt, font(18), BRONZE_LIGHT, spacing=2.2)
 
@@ -115,7 +126,7 @@ def make_card(out_path, is_admin=False):
 
     # 좌측 텍스트 블록
     left = 96
-    w_brand = text(d, (left, 132), "오하우", font(30), BRONZE, stroke=0, spacing=9)
+    w_brand = text(d, (left, 132), B_NAME, font(30), BRONZE, stroke=0, spacing=9)
 
     # 배지 — 관리자용: 진한 브론즈 / 고객용: 아이보리 바탕 + 브론즈 테두리
     bx = left + w_brand + 14
@@ -130,7 +141,7 @@ def make_card(out_path, is_admin=False):
         d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=23, fill=(241, 232, 218), outline=BRONZE, width=2)
         text(d, (bx + (bw - tw_b) / 2, by + 5), label, font(24), (110, 84, 52), stroke=1)
 
-    title_txt = "오하우 업무지원" if is_admin else "현장공정표"
+    title_txt = B_ADMIN if is_admin else B_APPNAME
     text(d, (left - 3, 186), title_txt, font(96 if is_admin else 104), INK, stroke=2, spacing=-1)
 
     # 얇은 브론즈 구분선
@@ -141,9 +152,9 @@ def make_card(out_path, is_admin=False):
 
     # 하단 푸터
     d.line([(left, 512), (left + 1008, 512)], fill=(232, 226, 216), width=1)
-    url_txt = "hhauz-schedule.vercel.app/admin" if is_admin else "hhauz-schedule.vercel.app"
+    url_txt = f"{B_HOST}/admin" if is_admin else B_HOST
     text(d, (left, 540), url_txt, font(21), FAINT, spacing=1.2)
-    right_txt = "OHAU!  ·  ADMIN" if is_admin else "OHAU!  ·  INTERIOR"
+    right_txt = f"{B_MARK}  ·  ADMIN" if is_admin else f"{B_MARK}  ·  INTERIOR"
     tw = d.textlength(right_txt, font=font(18))
     text(d, (left + 1008 - tw - len(right_txt) * 1.1, 542), right_txt, font(18), BRONZE, spacing=2.2)
 

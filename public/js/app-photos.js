@@ -487,6 +487,7 @@
       + (t.grp ? ' data-grp="' + t.grp + '"' : '')
       + (t.pickSite ? ' data-pick-site="1"' : '')
       + (t.asForm ? ' data-as-form="1"' : '')
+      + (t.req ? ' data-req="' + t.req + '"' : '')
       + (off ? ' disabled aria-disabled="true"' : '');
     var badge = (t.badge && t.badge > 0) ? '<span class="hn">' + (t.badge > 99 ? '99+' : t.badge) + '</span>' : '';
     return '<button type="button" class="' + cls + '"' + attrs + '>'
@@ -1173,6 +1174,11 @@
         { label: '추가견적', icon: 'fileplus', act: 'subtab', sub: 'changes', badge: badges.chgWait, site: true, pickSite: true },
         { label: '입금일정', icon: 'wallet', act: 'subtab', sub: 'payment', site: true, pickSite: true }
       ] },
+      /* v39.96 — 병가·경조사는 `사내 관리` 의 한 칸 안으로(누르면 둘 중 고른다) */
+      sickfam: { title: '병가 · 경조사 신청', items: [
+        { label: '병가', icon: 'sick', act: 'team-req-open', req: 'sick' },
+        { label: '경조사', icon: 'family', act: 'team-req-open', req: 'family' }
+      ] },
       finance: { title: '손익 관리', items: [
         { label: '현장별 손익', icon: 'chart', act: 'tab', tab: 'finance', pickSite: true },
         { label: '사업 전체 손익', icon: 'chart', act: 'tab', tab: 'company' },
@@ -1186,6 +1192,8 @@
 
     /* 시안 4개 카테고리 — 항목·동작은 기존 홈 타일과 같은 함수를 그대로 부른다. */
     var cats = [
+      /* v39.96 — 묶음을 하는 일 기준으로 다시 나눴다(기능·동작은 그대로).
+         사내 일은 `사내 관리`, 계약·손익·거래처는 `계약 · 정산`. 전체일정은 하단 `일정` 탭이 맡는다. */
       { title: '공정 · 현장', g: 'site', icon: 'finish', cols: 4, items: [
         { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks', pickSite: true },
         { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true, pickSite: true },
@@ -1202,18 +1210,18 @@
         { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true, pickSite: true },
         { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true, pickSite: true }
       ] },
-      /* v39.85 — 사내일정: 팀 캘린더 + 연차신청서 · 병가 · 경조사(신청하면 달력에 바로 표시) */
-      { title: '사내일정', g: 'team', icon: 'calendar', cols: 4, items: [
+      /* v39.96 — 사내 관리: 팀 캘린더 · 연차 · 병가/경조사(한 칸) · 직원등록(팀원 관리 창).
+         신청서를 저장하면 팀 캘린더에 바로 표시된다. */
+      { title: '사내 관리', g: 'team', icon: 'calendar', cols: 4, items: [
         { label: '팀 캘린더', icon: 'calendar', act: 'team-open' },
         { label: '연차신청서', icon: 'leave', act: 'team-req-open', req: 'leave' },
-        { label: '병가', icon: 'sick', act: 'team-req-open', req: 'sick' },
-        { label: '경조사', icon: 'family', act: 'team-req-open', req: 'family' }
+        { label: '병가·경조사', icon: 'family', act: 'home-subgrp', grp: 'sickfam' },
+        { label: '직원등록', icon: 'user', act: 'team-members-open' }
       ] },
-      { title: '회사 관리', g: 'company', icon: 'contract', cols: 4, items: [
-        { label: '거래처 관리', icon: 'users', act: 'tab', tab: 'contacts' },
+      { title: '계약 · 정산', g: 'company', icon: 'contract', cols: 3, items: [
         { label: '계약 관리', icon: 'contract', act: 'home-subgrp', grp: 'contract', badge: badges.chgWait },
         { label: '손익 관리', icon: 'chart', act: 'home-subgrp', grp: 'finance' },
-        { label: '전체일정확인', icon: 'calendar', act: 'home-agenda', scope: 'all' }
+        { label: '거래처 관리', icon: 'users', act: 'tab', tab: 'contacts' }
       ] }
     ];
 
@@ -1647,7 +1655,7 @@
       }
     }
 
-    if (isAdmin && sub !== 'tasks'){
+    if (isAdmin && sub !== 'tasks' && !winBarOn()){
       html += '<div class="subback"><button type="button" class="linkbtn" data-act="go-home">← 홈으로 돌아가기</button></div>';
     }
     /* 시공자 화면 — 상세 정보는 공정 아래에 두고, 맨 위는 원터치 복사 카드가 맡는다. */
