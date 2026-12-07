@@ -536,8 +536,11 @@
     } catch(e){}
     /* 회전이 눈에 보이게 잠간 기다린 뒤 서버를 다시 읽는다(화면이 다시 그려져도 동작은 끝까지 간다). */
     await new Promise(function(r){ setTimeout(r, 420); });
-    try { await refreshNow(false, true); } catch(e){}
-    if (typeof toast === 'function') toast('최신 상태로 새로고침했어요');
+    var ok = false;
+    try { ok = await refreshNow(false); } catch(e){}
+    if (typeof toast === 'function'){
+      toast(ok ? '최신 상태로 새로고침했어요' : '작성 중인 내용이 지워지지 않게 잠시 미뤘어요');
+    }
     try { if (swUpdate) await swUpdate; } catch(e){}
     homeRefreshBusy = false;
   }
