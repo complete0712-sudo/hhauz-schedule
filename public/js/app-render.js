@@ -381,6 +381,19 @@
     if (!silent) renderTabBar();
   }
 
+  /* v39.80 — 인쇄/PDF도 현장을 골라야 하므로, 다른 현장 선택과 같은 가운데 3열 창을 먼저 연다. */
+  function promptPrintSite(){
+    if (state.sites && state.sites.length && typeof openHomeSitePicker === 'function'){
+      openHomeSitePicker(null, {
+        title: '현장 선택',
+        sub: '인쇄 · PDF로 저장할 현장을 선택해 주세요.',
+        onPick: function(){ setTimeout(openTabPrintPrompt, 40); }
+      });
+      return;
+    }
+    openTabPrintPrompt();
+  }
+
   /* 하단 탭 바에서 화면을 고른다. */
   function openTabPrintPrompt(){
     var ov = document.getElementById('tabPrintOverlay');
@@ -415,17 +428,7 @@
     /* v38.9 — 하단 바의 현장등록·설정은 창을 연다(창은 히스토리 한 칸으로 쌓여 뒤로가기로 닫힌다).
        v39.76 — 4번째 칸은 `지출관리` 팝업을 연다. */
     if (nav === 'all'){ openAllSheet(); return; }
-    if (nav === 'printpdf'){
-      /* v39.80 — 인쇄/PDF도 현장을 골라야 하므로, 다른 현장 선택과 같은 가운데 3열 창을 먼저 연다. */
-      if (state.sites && state.sites.length && typeof openHomeSitePicker === 'function'){
-        openHomeSitePicker(null, {
-          title: '현장 선택',
-          sub: '인쇄 · PDF로 저장할 현장을 선택해 주세요.',
-          onPick: function(){ setTimeout(openTabPrintPrompt, 40); }
-        });
-      } else openTabPrintPrompt();
-      return;
-    }
+    if (nav === 'printpdf'){ promptPrintSite(); return; }
     if (nav === 'newsite'){ openSiteModal(null); return; }
     if (nav === 'expense'){ openExpPickSheet(); return; }
     if (nav === 'push'){ onPushToggle(); return; }
