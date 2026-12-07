@@ -675,6 +675,36 @@
       + '</div>';
   }
 
+  /* ---------- 자재별 — 같은 품목을 공간끼리 모아 본다 ---------- */
+  function fxMatGroupsHTML(p, rows, shown){
+    var labels = [], map = {};
+    shown.forEach(function(x){
+      if (x.manual) return;
+      if (!map[x.label]){ map[x.label] = []; labels.push(x.label); }
+      map[x.label].push(x);
+    });
+    var manuals = shown.filter(function(x){ return x.manual; });
+    var html = labels.map(function(lb){
+      var list = map[lb];
+      var gk = 'mat|' + lb;
+      var open = state.finClosed[gk] !== true;
+      var done = list.filter(function(x){ return !!x.v; }).length;
+      var cards = list.map(function(x){ return fxCardHTML(x, p); }).join('');
+      /* 한 공간에만 있는 품목은 머리 없이 카드만 — 머리만 늘어놓으면 목록만 길어진다. */
+      if (list.length < 2) return cards;
+      return '<div class="fx-grp' + (open ? '' : ' closed') + '">'
+        + '<button type="button" class="fx-grp-h" data-act="fxv-mgroup" data-group="' + esc(lb) + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
+        +   '<span class="fx-grp-n">' + esc(lb) + '</span>'
+        +   '<span class="fx-grp-s">선택 <b>' + done + '</b> / ' + list.length + '</span>'
+        +   '<i class="fx-grp-c" aria-hidden="true">' + fxS('chev') + '</i>'
+        + '</button>'
+        + '<div class="fx-grp-b">' + cards + '</div>'
+        + '</div>';
+    }).join('');
+    if (manuals.length) html += manuals.map(function(x){ return fxCardHTML(x, p); }).join('');
+    return html || '<p class="fx-none">조건에 맞는 항목이 없어요.</p>';
+  }
+
   /* ---------- 선택현황 ---------- */
   function fxStatusHTML(p, rows, c){
     var spaces = spacesOf(p);
@@ -777,7 +807,7 @@
     var body;
     if (v === 'mat'){
       body = fxTilesHTML(p, rows) + fxBarHTML(rows, shown)
-        + '<div class="fx-cards" id="fxCards">' + fxListHTML(p, rows, shown) + '</div>';
+        + '<div class="fx-cards" id="fxCards">' + fxMatGroupsHTML(p, rows, shown) + '</div>';
     } else if (v === 'all'){
       body = fxBarHTML(rows, shown)
         + '<div class="fx-cards" id="fxCards">' + fxBelowHTML(p, rows, shown) + '</div>';
@@ -873,6 +903,10 @@
       } else if (act === 'fxv-cmp-del'){
         var dk = el.getAttribute('data-key') || '';
         state.finCompare = (Array.isArray(state.finCompare) ? state.finCompare : []).filter(function(x){ return x !== dk; });
+        render();
+      } else if (act === 'fxv-mgroup'){
+        var gname = 'mat|' + (el.getAttribute('data-group') || '');
+        state.finClosed[gname] = state.finClosed[gname] !== true;
         render();
       } else if (act === 'fxv-go'){
         var to = el.getAttribute('data-to') || '';
