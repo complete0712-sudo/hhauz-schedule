@@ -88,7 +88,9 @@ function cleanContact(raw) {
   const cert = cleanBizCert(raw.bizCert);
   const c = {
     id: cleanText(raw.id, MAX_ID),
-    kind: raw.kind === 'material' ? 'material' : 'partner',
+    /* v39.81 — 분류는 시공협력 · 자재납품 · 기타. 즐겨찾기(fav)는 거래처 화면의 별표를 그대로 저장한다. */
+    kind: raw.kind === 'material' ? 'material' : (raw.kind === 'etc' ? 'etc' : 'partner'),
+    fav: raw.fav === true,
     company: cleanText(raw.company, MAX_COMPANY),
     name: cleanText(raw.name, MAX_NAME),
     role: cleanText(raw.role, MAX_ROLE),

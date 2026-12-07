@@ -102,6 +102,9 @@
     asDraft: {}, asFocus: null,
     draw: null, siOpen: false, clientTab: 'tasks',
     contacts: null, contactLoaded: false, contactEdit: null, contactFilter: 'all',
+    /* v39.81 — 거래처 · 담당자: 위 탭(거래처/연락처/즐겨찾기) · 검색 · 정렬 · 분류 칩 */
+    contactTab: 'vendors', contactQuery: '', contactSort: 'recent', contactKind: 'all',
+    contactFiltersOpen: true, cxSortOpen: false,
     contactConfirmDel: null, contactBusy: false, taskMenuId: null, taskMenuDel: null,
     matSort: 'pop', libSort: 'pop', libSub: '', matSeries: '', libBrand: '', libSeries: '', slotMenu: null, spaceMenu: null, finMenuBusy: false,
     ci: { open: false, id: '', showHist: false }, commonScope: null,

@@ -992,8 +992,9 @@
 
   /* ================= events ================= */
   function handleClick(e){
-    /* 전화 걸기 링크는 그대로 전화 앱으로 보낸다(감싸고 있는 카드 동작보다 우선). */
+    /* 전화 걸기 · 문자 링크는 그대로 기기 앱으로 보낸다(감싸고 있는 카드 동작보다 우선). */
     if (e.target.closest && e.target.closest('a[href^="tel:"]')) return;
+    if (e.target.closest && e.target.closest('a[href^="sms:"]')) return;
     if (e.target && e.target.id === 'settingsOverlay'){ closeSettings(); return; }
     if (e.target && e.target.id === 'expSheetOverlay'){
       if (typeof closeExpenseSheet === 'function') closeExpenseSheet();
@@ -1004,6 +1005,12 @@
       return;
     }
     if (e.target && e.target.id === 'allSheet'){ closeAllSheet(); return; }
+    /* v39.81 — 정렬 메뉴는 바깥을 누르면 접는다. */
+    if (state.cxSortOpen && !(e.target.closest && e.target.closest('.cx-sortwrap'))){
+      state.cxSortOpen = false;
+      var cxs = document.querySelector('.cx-sortmenu');
+      if (cxs) cxs.classList.remove('on');
+    }
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!el) return;
     if (navigator.vibrate) try { navigator.vibrate(10); } catch(_){}
@@ -1192,6 +1199,37 @@
       case 'contact-kind':
         state.contactKind = (state.contactKind === id) ? 'all' : (id || 'all');
         render();
+        break;
+      /* v39.81 — 거래처 · 담당자: 탭 · 검색 · 정렬 · 필터 · 즐겨찾기 */
+      case 'contact-tab':
+        state.contactTab = (id === 'book' || id === 'fav') ? id : 'vendors';
+        state.cxSortOpen = false;
+        render();
+        window.scrollTo({ top: 0 });
+        break;
+      case 'cx-filter-toggle':
+        state.contactFiltersOpen = !state.contactFiltersOpen;
+        render();
+        break;
+      case 'cx-sort-toggle': {
+        state.cxSortOpen = !state.cxSortOpen;
+        var sm = document.querySelector('.cx-sortmenu');
+        var sb = document.querySelector('[data-act="cx-sort-toggle"]');
+        if (sm) sm.classList.toggle('on', state.cxSortOpen);
+        if (sb) sb.setAttribute('aria-expanded', state.cxSortOpen ? 'true' : 'false');
+        break;
+      }
+      case 'cx-sort-set':
+        state.contactSort = (id === 'name' || id === 'site') ? id : 'recent';
+        state.cxSortOpen = false;
+        render();
+        break;
+      case 'cx-query-clear':
+        state.contactQuery = '';
+        render();
+        break;
+      case 'contact-star':
+        if (typeof toggleContactFav === 'function') toggleContactFav(id);
         break;
       /* 공정 입력(시공담당자정보)에서 거래처 칩을 누르면 업체명·성함·연락처를 채운다. */
       case 'pick-contact': {
@@ -4368,6 +4406,12 @@
         if (typeof window.refreshTargetMarginBox === 'function') window.refreshTargetMarginBox(box, p);
         return;
       }
+      /* v39.81 — 거래처 · 담당자 검색: 목록 칸만 다시 그리고 입력 칸(커서)은 건드리지 않는다. */
+      if (t.id === 'cxQuery'){
+        state.contactQuery = String(t.value || '');
+        if (typeof window.cxPaintList === 'function') window.cxPaintList();
+        return;
+      }
       if (t.id === 'matQuery' || t.id === 'libQuery'){
         /* v40 — 120ms 디바운스: 글자마다 13,277건을 다시 거르지 않는다. */
         var qk = t.id === 'libQuery' ? 'lib' : 'mat';
@@ -7087,6 +7131,56 @@
       document.body.classList.add('modal-open');
     }
   }
+  /* v39.81 — 자재 조건 시트에서 칩을 누를 때마다 "적용 완료 · N개"를 잠깐 띄운다.
+     시트(z-index 130)보다 위(420)에서, 화면 위쪽에 뜨기 때문에 시트에 가려지지 않는다. */
+  var mpFlashTimer = null;
+  function mpFlash(text, tone){
+    var el = document.getElementById('mpFlash');
+    if (!el){
+      el = document.createElement('div');
+      el.id = 'mpFlash';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+    }
+    var okIco = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.4 4.4L19 7.5"/></svg>';
+    var offIco = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 10.4a8 8 0 1 1 2 8.2"/><path d="M3.4 5.4v5h5"/></svg>';
+    el.className = 'mp-flash' + (tone === 'off' ? ' off' : '');
+    el.innerHTML = '<span class="mp-flash-ic" aria-hidden="true">' + (tone === 'off' ? offIco : okIco) + '</span><span>' + esc(text) + '</span>';
+    el.hidden = false;
+    /* 시트의 머리글을 가리지 않게 — 시트 위쪽 경계 바로 밖에 띄운다. */
+    try {
+      var sheet = document.querySelector('#matFilterOverlay .sheet');
+      el.style.top = '';
+      if (sheet){
+        var r = sheet.getBoundingClientRect();
+        var top = Math.round(r.top - 52);
+        el.style.top = (top >= 10 ? top : Math.round(r.top + 54)) + 'px';
+      }
+    } catch(e){}
+    void el.offsetWidth;
+    el.classList.add('show');
+    if (mpFlashTimer) clearTimeout(mpFlashTimer);
+    mpFlashTimer = setTimeout(function(){
+      el.classList.remove('show');
+      setTimeout(function(){ if (!el.classList.contains('show')) el.hidden = true; }, 220);
+    }, 1350);
+  }
+  function mpFacetLabel(f, v){
+    if (f === 'cat') return (v === 'all' || !v) ? '전체 분류' : matCatLabel(v);
+    if (f === 'split') return v === 'door' ? '가구도어' : '가구필름';
+    if (f === 'sort') return { pop: '추천순', name: '이름순', comp: '완성률순' }[v] || '추천순';
+    return String(v || '');
+  }
+  function mpFlashFacet(f, v){
+    var n = 0;
+    try { n = matRows('mat').length; } catch(e){}
+    var cnt = n.toLocaleString('ko-KR') + '개';
+    var cleared = (v === '' || v == null || (f === 'cat' && v === 'all'));
+    if (f === 'sort'){ mpFlash(mpFacetLabel(f, v) + ' 정렬 · ' + cnt, 'on'); return; }
+    if (cleared){ mpFlash('전체 보기로 변경 · ' + cnt, 'off'); return; }
+    mpFlash(mpFacetLabel(f, v) + ' 적용 완료 · ' + cnt, 'on');
+  }
   function mpSetFacet(f, v){
     if (f === 'cat'){
       state.matCat = v || 'all';
@@ -7117,6 +7211,7 @@
     state.matShown = MAT_PAGE;
     state.mpExist = null;
     mat4Paint('mat', { toTop: true });
+    mpFlashFacet(f, v);
   }
 
   /* ---- 모바일 분류·필터 시트 ---- */

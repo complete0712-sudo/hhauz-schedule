@@ -552,7 +552,10 @@
     return '홈';
   }
   function winBarHTML(){
-    return '<div class="winbar" data-winbar="1"><span class="wt">' + esc(winTitle()) + '</span>'
+    /* v39.81 — 거래처 · 담당자 창은 시안처럼 제목 앞에 사람 아이콘을 둔다. */
+    var lead = state.tab === 'contacts'
+      ? '<span class="winbar-ic" aria-hidden="true">' + (UI_ICON.users || '') + '</span>' : '';
+    return '<div class="winbar" data-winbar="1"><span class="winbar-l">' + lead + '<span class="wt">' + esc(winTitle()) + '</span></span>'
       + '<span class="wgrab" aria-hidden="true"></span>'
       + '<button type="button" class="wx" data-act="go-home" aria-label="홈으로 돌아가기" title="홈으로 돌아가기">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'

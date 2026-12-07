@@ -380,7 +380,9 @@
     if (!raw || typeof raw !== 'object') return null;
     var c = {
       id: cleanContactText(raw.id, 40),
-      kind: raw.kind === 'material' ? 'material' : 'partner',
+      /* v39.81 — 분류는 시공협력 · 자재납품 · 기타 세 가지. 즐겨찾기는 서버(contact.fav)에 함께 저장한다. */
+      kind: raw.kind === 'material' ? 'material' : (raw.kind === 'etc' ? 'etc' : 'partner'),
+      fav: raw.fav === true,
       company: cleanContactText(raw.company, 40),
       name: cleanContactText(raw.name, 20),
       role: cleanContactText(raw.role, 20),
@@ -462,7 +464,7 @@
           || (cName && (wn === cName || wt === cName));
         if (!hit) continue;
         var dt = (t.start && t.end) ? (t.start.slice(5).replace('-', '.') + '~' + t.end.slice(5).replace('-', '.')) : (t.start ? t.start.slice(5).replace('-', '.') : '');
-        out.push({ site: s.name, task: t.name, date: dt });
+        out.push({ site: s.name, siteId: s.id, task: t.name, date: dt, start: t.start || '', end: t.end || '' });
       }
     }
     return out;
@@ -509,7 +511,7 @@
         var key = s.id + '|' + (a.process || '') + '|' + (a.status || '') + '|' + (a.hold ? 'h' : '');
         if (seen[key]) continue;
         seen[key] = 1;
-        out.push({ site: s.name, process: a.process || '', status: a.status || 'received', hold: a.hold === true });
+        out.push({ site: s.name, siteId: s.id, process: a.process || '', status: a.status || 'received', hold: a.hold === true, start: s.start || '', end: s.end || '' });
       }
     }
     /* 진행 중인 건을 먼저, 끝난 건을 뒤로 */
@@ -533,37 +535,159 @@
       + '<em class="c-as-st">' + contactAsStatusLabel(a) + '</em></span>';
   }
 
-  function contactRowHTML(c){
-    var isMat = c.kind === 'material';
-    var siteNames = contactSiteNames(c);
-    var sub = [c.role, c.trade].filter(Boolean).join(' · ');
-    if (!isMat) sub += (sub ? ' · ' : '') + (siteNames.length ? siteNames.join(', ') : '현장 공통');
+  /* ================= v39.81 — 거래처 · 담당자 시안 개편 =================
+     시안: 위 3탭(거래처 · 연락처 · 즐겨찾기) → 검색·필터 → 분류 칩·정렬 → 한 줄 카드
+     (왼쪽 담당 정보 · 가운데 연결 현장/일정/상태 · 오른쪽 전화·문자) → 우측 하단 `거래처 등록`.
+     저장 구조는 그대로 `hhauz:contacts` — 즐겨찾기(contact.fav)만 이번에 함께 저장한다. */
+  var CX_IC = {
+    building: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 21V6.3A1.3 1.3 0 0 1 5.9 5h7.2a1.3 1.3 0 0 1 1.3 1.3V21"/><path d="M2.6 21h18.8"/><path d="M14.4 10.2h3.7a1.3 1.3 0 0 1 1.3 1.3V21"/><path d="M7.4 9.2h3.6M7.4 12.8h3.6M7.4 16.4h3.6"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.6 21.5a2 2 0 0 0 2-.5l1.3-1.3a1.7 1.7 0 0 0 0-2.4l-2.1-2.1a1.7 1.7 0 0 0-2.4 0l-.7.7a12.7 12.7 0 0 1-5.6-5.6l.7-.7a1.7 1.7 0 0 0 0-2.4L6.7 4.1a1.7 1.7 0 0 0-2.4 0L3 5.4a2 2 0 0 0-.5 2C3.7 14.1 9.9 20.3 15.6 21.5z"/></svg>',
+    sms: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8 8 0 0 1-11.8 7.1l-4.6 1.4 1.4-4.5a8 8 0 1 1 15-4z"/><path d="M8.6 11.9h.01M12 11.9h.01M15.4 11.9h.01"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.6"/><path d="m20 20-4.4-4.4"/></svg>',
+    sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h8.4M17.2 7H20"/><circle cx="14.8" cy="7" r="2.2"/><path d="M4 17h2.8M11.6 17H20"/><circle cx="9.2" cy="17" r="2.2"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.8 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z"/></svg>',
+    starOn: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.8 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.4 20.6v-1.8a3.6 3.6 0 0 0-3.6-3.6H6.2a3.6 3.6 0 0 0-3.6 3.6v1.8"/><circle cx="9" cy="7.4" r="3.6"/><path d="M21.4 20.6v-1.8a3.6 3.6 0 0 0-2.7-3.48"/><path d="M15.4 3.9a3.6 3.6 0 0 1 0 6.97"/></svg>',
+    card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="5" width="18.4" height="14" rx="2.2"/><circle cx="9" cy="11" r="1.9"/><path d="M6.2 15.2a2.9 2.9 0 0 1 5.6 0"/><path d="M15.2 10.4h3.3M15.2 13.8h3.3"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></svg>',
+    caret: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="5" width="17.2" height="16" rx="2"/><path d="M8 3v4M16 3v4M3.4 10.2h17.2"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 2.6H6.4a1.8 1.8 0 0 0-1.8 1.8v15.2a1.8 1.8 0 0 0 1.8 1.8h11.2a1.8 1.8 0 0 0 1.8-1.8V7.4z"/><path d="M14.4 2.6v4.8h4.8"/><path d="M8.6 13h6.8M8.6 16.6h4.6"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+
+  var CX_KIND = {
+    partner: { label: '시공협력', cls: 'pt' },
+    material: { label: '자재납품', cls: 'mt' },
+    etc: { label: '기타', cls: 'et' }
+  };
+  function cxKindOf(c){ var k = c && c.kind; return (k === 'material' || k === 'etc') ? k : 'partner'; }
+  function cxKindLabel(c){ return CX_KIND[cxKindOf(c)].label; }
+  function cxKindCls(c){ return CX_KIND[cxKindOf(c)].cls; }
+  function cxToday(){ return todayStr(); }
+  function cxShortDate(d){ return d ? (String(d).slice(5, 7) + '.' + String(d).slice(8, 10)) : ''; }
+  function cxRangeText(start, end){
+    if (!start && !end) return '';
+    if (start && end) return cxShortDate(start) + ' ~ ' + cxShortDate(end);
+    return cxShortDate(start || end);
+  }
+
+  /* 카드 가운데 칸 — 이 거래처가 지금 어느 현장·공정에 들어가 있고 어떤 상태인지.
+     AS 건이 열려 있으면 AS, 아니면 진행 중 → 예정 → 완료 순으로 가장 가까운 공정을 고른다. */
+  function cxInfo(c){
+    var kind = cxKindOf(c);
+    var today = cxToday();
     var assigned = contactAssignedRows(c);
     var asRows = contactAsRows(c);
-    var assignHTML = '';
-    if (!isMat && (assigned.length || asRows.length)){
-      assignHTML = '<span class="c-assigns">'
-        + assigned.map(function(a){
-            return '<span class="c-assign"><b>' + esc(a.site) + '</b> ' + esc(a.task) + (a.date ? ' · ' + esc(a.date) : '') + '</span>';
-          }).join('')
-        + asRows.slice(0, 4).map(contactAsChipHTML).join('')
-        + (asRows.length > 4 ? '<span class="c-assign as more">+' + (asRows.length - 4) + '</span>' : '')
-        + '</span>';
+    var info = { site: '', task: '', date: '', start: '', end: '', status: { text: '', tone: 'mute' }, activity: assigned.length + asRows.length };
+    var openAs = [], doneAs = [], nowTask = null, nextTask = null, pastTask = null;
+    for (var i = 0; i < asRows.length; i++){
+      var a = asRows[i];
+      if (a.status === 'done' && !a.hold) doneAs.push(a); else openAs.push(a);
     }
-    var hasCert = !!(c.bizCert && c.bizCert.id);
-    return '<div class="crow-wrap"><button type="button" class="crow" data-act="contact-view" data-id="' + esc(c.id) + '">'
-      + '<span class="c-main">'
-      +   '<span class="c-name"><span class="c-kind ' + (isMat ? 'mat' : 'pt') + '">' + (isMat ? '자재납품' : '시공협력') + '</span>' + esc(c.company || c.name) + (c.company && c.name ? '<em>' + esc(c.name) + '</em>' : '') + '</span>'
-      +   '<span class="c-sub">' + esc(sub || (isMat ? '자재납품업체' : '시공협력업체')) + '</span>'
-      +   assignHTML
-      + '</span>'
-      + '<span class="c-right">'
-      +   (c.phone ? '<span class="c-v">' + esc(telDisplay(c.phone)) + '</span>' : '')
-      +   (c.trade ? '<span class="c-k">' + esc(c.trade) + '</span>' : '')
-      + '</span>'
-      + '<span class="c-more" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span>'
-      + '</button>'
-      + (hasCert ? '<button type="button" class="c-cert-btn" data-act="contact-cert-open" data-id="' + esc(c.id) + '">📄 사업자등록증</button>' : '')
+    for (var j = 0; j < assigned.length; j++){
+      var r = assigned[j];
+      if (r.start && r.end && r.start <= today && today <= r.end){ if (!nowTask) nowTask = r; }
+      else if (r.start && r.start > today){ if (!nextTask || r.start < nextTask.start) nextTask = r; }
+      else pastTask = r;
+    }
+    var pick = null, pickKind = '';
+    if (openAs.length){ pick = openAs[0]; pickKind = 'as'; }
+    else if (nowTask){ pick = nowTask; pickKind = 'task'; }
+    else if (nextTask){ pick = nextTask; pickKind = 'task'; }
+    else if (doneAs.length){ pick = doneAs[0]; pickKind = 'asdone'; }
+    else if (pastTask){ pick = pastTask; pickKind = 'task'; }
+
+    if (pick){
+      info.site = pick.site || '';
+      if (pickKind === 'as' || pickKind === 'asdone'){
+        info.task = pick.process ? normProcName(pick.process) : '';
+        var s0 = (state.sites || []).filter(function(x){ return x.id === pick.siteId; })[0];
+        if (s0 && s0.start){ info.start = s0.start; info.end = s0.end || s0.start; }
+        else {
+          var ar = assigned.filter(function(x){ return x.site === pick.site; })[0];
+          if (ar){ info.start = ar.start; info.end = ar.end; }
+        }
+        info.status = pickKind === 'as' ? { text: 'AS 진행중', tone: 'as' } : { text: 'AS 완료', tone: 'mute' };
+      } else {
+        info.task = pick.task || '';
+        info.start = pick.start || '';
+        info.end = pick.end || pick.start || '';
+        if (pick.start && pick.end && pick.start <= today && today <= pick.end) info.status = { text: '진행중', tone: 'now' };
+        else if (pick.start && pick.start > today) info.status = { text: '진행예정', tone: 'soon' };
+        else info.status = { text: '완료', tone: 'mute' };
+      }
+      info.date = cxRangeText(info.start, info.end);
+    } else {
+      /* 공정·AS 로 잡힌 건이 없으면 거래처에 체크한 현장 → 분류 순으로 채운다. */
+      var linked = (c.sites || []).map(function(id){
+        return (state.sites || []).filter(function(x){ return x.id === id; })[0];
+      }).filter(Boolean);
+      if (linked.length){
+        var ls = linked[0];
+        info.site = ls.name;
+        if (kind === 'material') info.task = c.trade || '';
+        info.start = ls.start || '';
+        info.end = ls.end || '';
+        info.date = cxRangeText(info.start, info.end) || '일정 미정';
+        if (kind === 'material') info.status = (ls.start && ls.start > today) ? { text: '납품대기', tone: 'wait' } : { text: '거래중', tone: 'deal' };
+        else info.status = { text: '진행예정', tone: 'soon' };
+      } else if (kind === 'material'){
+        info.site = c.trade ? c.trade + ' 납품' : '자재 납품';
+        info.date = '상시거래';
+        info.status = { text: '거래중', tone: 'deal' };
+      } else {
+        info.site = c.trade || '';
+        info.date = '일정 없음';
+        info.status = { text: '대기', tone: 'mute' };
+      }
+    }
+    return info;
+  }
+
+  function cxCallBtn(c, cls){
+    var d = contactDigits(c.phone);
+    if (d.length < 9) return '';
+    return '<a class="' + cls + '" href="tel:' + esc(d) + '" aria-label="' + esc((c.company || c.name || '') + ' 전화')
+      + '" title="전화">' + CX_IC.phone + '</a>';
+  }
+  function cxSmsBtn(c, cls){
+    var d = contactDigits(c.phone);
+    if (d.length < 9) return '';
+    return '<a class="' + cls + '" href="sms:' + esc(d) + '" aria-label="' + esc((c.company || c.name || '') + ' 문자')
+      + '" title="문자">' + CX_IC.sms + '</a>';
+  }
+
+  /* 거래처 카드 1줄 — 시안 그대로. 카드 전체를 누르면 기존 정보/수정 팝업이 열린다. */
+  function contactRowHTML(c){
+    var info = cxInfo(c);
+    var kind = cxKindOf(c);
+    var co = String(c.company || '').trim();
+    var nm = String(c.name || '').trim();
+    var who = co ? [nm, String(c.role || '').trim()].filter(Boolean).join(' ') : String(c.role || '').trim();
+    var tel = c.phone ? telDisplay(c.phone) : '';
+    var siteLine = info.site ? (info.site + (info.task ? ' ' + info.task : '')) : '현장 미지정';
+    var hasPhone = contactDigits(c.phone).length >= 9;
+    return '<div class="cx-card' + (c.fav ? ' fav' : '') + '" data-act="contact-view" data-id="' + esc(c.id) + '" role="button" tabindex="0"'
+      + ' aria-label="' + esc((co || nm) + ' 정보 보기') + '">'
+      + '<button type="button" class="cx-star' + (c.fav ? ' on' : '') + '" data-act="contact-star" data-id="' + esc(c.id) + '"'
+      +   ' aria-pressed="' + (c.fav ? 'true' : 'false') + '" aria-label="즐겨찾기">' + (c.fav ? CX_IC.starOn : CX_IC.star) + '</button>'
+      + '<div class="cx-c-main">'
+      +   '<span class="cx-kb ' + cxKindCls(c) + '">' + cxKindLabel(c) + '</span>'
+      +   '<b class="cx-co">' + esc(co || nm || '이름 없음') + '</b>'
+      +   (who ? '<span class="cx-who">' + esc(who) + '</span>' : '')
+      +   (tel ? '<a class="cx-tel" href="tel:' + esc(contactDigits(c.phone)) + '">' + CX_IC.phone + '<span>' + esc(tel) + '</span></a>' : '<span class="cx-tel empty">연락처 없음</span>')
+      + '</div>'
+      + '<div class="cx-c-mid">'
+      +   '<span class="cx-ml">' + CX_IC.building + '<span>' + esc(siteLine) + '</span></span>'
+      +   '<span class="cx-ml">' + CX_IC.cal + '<span>' + esc(info.date || '일정 없음') + '</span></span>'
+      +   '<span class="cx-st ' + info.status.tone + '">' + esc(info.status.text) + '</span>'
+      + '</div>'
+      + '<div class="cx-c-side">'
+      +   '<span class="cx-chev" aria-hidden="true">' + CX_IC.chev + '</span>'
+      +   (hasPhone ? cxCallBtn(c, 'cx-ib') + cxSmsBtn(c, 'cx-ib') : '')
+      + '</div>'
       + '</div>';
   }
 
@@ -573,6 +697,7 @@
     for (var i = 0; i < list.length; i++) if (list[i].id === id) { c = list[i]; break; }
     if (!c) return;
     var isMat = c.kind === 'material';
+    var kindLabel = cxKindLabel(c);
     var title = c.company || c.name || '거래처 정보';
     var subName = (c.company && c.name) ? (c.name + (c.role ? ' · ' + c.role : '')) : (c.role || '');
     var phoneStr = c.phone ? telDisplay(c.phone) : '';
@@ -602,14 +727,16 @@
         + '</div>';
     }
     if (hasCert){
-      quickBtns += '<div class="ci-quick" style="margin-top:6px"><button type="button" class="btn sm ghost" id="ciCertBtn" style="width:100%;justify-content:center">📄 사업자등록증 보기</button></div>';
+      quickBtns += '<div class="ci-quick" style="margin-top:6px"><button type="button" class="btn sm ghost" id="ciCertBtn" style="width:100%;justify-content:center">' + CX_IC.doc + '사업자등록증 보기</button></div>';
     }
     var p = document.getElementById('contactInfoPortal');
     if (!p){ p = document.createElement('div'); p.id = 'contactInfoPortal'; document.body.appendChild(p); }
     p.innerHTML = '<div class="as-notify-ov" id="ciOverlay">'
       + '<div class="as-notify-modal ci-modal" role="dialog" aria-modal="true">'
       +   '<button type="button" class="as-notify-x" id="ciXBtn" aria-label="닫기">×</button>'
-      +   '<div class="as-notify-k">' + (isMat ? '자재납품업체' : '시공협력업체') + '</div>'
+      +   '<button type="button" class="ci-star' + (c.fav ? ' on' : '') + '" id="ciStarBtn" aria-pressed="' + (c.fav ? 'true' : 'false') + '"'
+      +     ' aria-label="즐겨찾기" title="즐겨찾기">' + (c.fav ? CX_IC.starOn : CX_IC.star) + '</button>'
+      +   '<div class="as-notify-k">' + esc(cxKindOf(c) === 'etc' ? '기타 업체' : kindLabel + '업체') + '</div>'
       +   '<div class="ci-title">' + esc(title) + '</div>'
       +   (rows ? '<div class="ci-rows">' + rows + '</div>' : '')
       +   quickBtns
@@ -622,6 +749,11 @@
     document.getElementById('ciOverlay').onclick = function(ev){ if (ev.target.id === 'ciOverlay') closeIt(); };
     document.getElementById('ciXBtn').onclick = closeIt;
     document.getElementById('ciCloseBtn').onclick = closeIt;
+    var starBtn = document.getElementById('ciStarBtn');
+    if (starBtn) starBtn.onclick = function(){
+      closeIt();
+      if (typeof toggleContactFav === 'function') toggleContactFav(c.id);
+    };
     document.getElementById('ciEditBtn').onclick = function(){
       closeIt();
       state.contactEdit = c.id;
@@ -643,8 +775,8 @@
       state.contactDraftCert = c.bizCert ? Object.assign({}, c.bizCert) : null;
     }
     var cert = state.contactDraftCert;
-    var isMat = c.kind === 'material';
-    var sites = state.sites.map(function(s){
+    var kind = cxKindOf(c);
+    var sites = (state.sites || []).map(function(s){
       var on = (c.sites || []).indexOf(s.id) >= 0;
       return '<label class="sitecheck' + (on ? ' on' : '') + '">'
         + '<input type="checkbox" name="sites" value="' + esc(s.id) + '"' + (on ? ' checked' : '') + '>'
@@ -655,9 +787,10 @@
       + '<datalist id="contactTradeList">' + trades + '</datalist>'
       + '<form data-form="contact" data-id="' + esc(c.id) + '" novalidate>'
       +   '<div class="field"><span>구분</span>'
-      +     '<div class="ckind-row">'
-      +       '<label class="ckind-opt"><input type="radio" name="kind" value="partner"' + (!isMat ? ' checked' : '') + '><span>시공협력업체</span></label>'
-      +       '<label class="ckind-opt"><input type="radio" name="kind" value="material"' + (isMat ? ' checked' : '') + '><span>자재납품업체</span></label>'
+      +     '<div class="ckind-row cx-ckind">'
+      +       '<label class="ckind-opt"><input type="radio" name="kind" value="partner"' + (kind === 'partner' ? ' checked' : '') + '><span>시공협력</span></label>'
+      +       '<label class="ckind-opt"><input type="radio" name="kind" value="material"' + (kind === 'material' ? ' checked' : '') + '><span>자재납품</span></label>'
+      +       '<label class="ckind-opt"><input type="radio" name="kind" value="etc"' + (kind === 'etc' ? ' checked' : '') + '><span>기타</span></label>'
       +     '</div>'
       +   '</div>'
       +   '<div class="two">'
@@ -669,10 +802,11 @@
       +     '<label class="field"><span>공종 <em>선택</em></span><input name="trade" list="contactTradeList" maxlength="20" value="' + esc(c.trade) + '" placeholder="예: 목공" autocomplete="off"></label>'
       +   '</div>'
       +   '<label class="field"><span>연락처</span><input name="phone" type="tel" inputmode="tel" maxlength="24" value="' + esc(c.phone) + '" placeholder="010-0000-0000" autocomplete="off"></label>'
+      +   (sites ? '<div class="field"><span>연결 현장 <em>선택</em></span><div class="sitechecks">' + sites + '</div></div>' : '')
       +   '<div class="field"><span>사업자등록증 <em>선택 · 사진 또는 PDF</em></span>'
       +     '<div class="ccert-box">'
       +       (cert && cert.id
-                  ? '<div class="ccert-info"><b>📄 ' + esc(cert.name || '사업자등록증') + '</b>'
+                  ? '<div class="ccert-info"><b>' + CX_IC.doc + esc(cert.name || '사업자등록증') + '</b>'
                     + '<button type="button" class="btn ghost sm" data-act="contact-cert-preview">보기</button>'
                     + '<button type="button" class="btn ghost sm" data-act="contact-cert-pick">교체</button>'
                     + '<button type="button" class="btn ghost sm" data-act="contact-cert-clear">삭제</button></div>'
@@ -689,42 +823,230 @@
       + '</div>';
   }
 
+  /* ---------- v39.81 — 거래처 화면 조각들 ---------- */
+  var CX_SORT_LABEL = { recent: '최근등록순', name: '이름순', site: '현장투입순' };
+
+  function cxTabHTML(key, icon, label, count){
+    var on = (state.contactTab || 'vendors') === key;
+    return '<button type="button" class="cx-tab' + (on ? ' on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '"'
+      + ' data-act="contact-tab" data-id="' + key + '">'
+      + '<span class="cx-tab-ic" aria-hidden="true">' + icon + '</span>'
+      + '<span>' + esc(label) + (count ? '<b>' + count + '</b>' : '') + '</span></button>';
+  }
+  function cxHeadHTML(all){
+    var tab = state.contactTab || 'vendors';
+    var q = String(state.contactQuery || '');
+    var html = '<div class="cx-tabs" role="tablist" aria-label="거래처 보기">'
+      + cxTabHTML('vendors', CX_IC.card, '거래처', all.length)
+      + cxTabHTML('book', CX_IC.phone, '연락처', 0)
+      + cxTabHTML('fav', CX_IC.star, '즐겨찾기', 0)
+      + '</div>';
+    html += '<div class="cx-searchrow">'
+      + '<div class="cx-search">' + CX_IC.search
+      +   '<input id="cxQuery" type="search" autocomplete="off" enterkeyhint="search" aria-label="업체명 · 담당자 검색"'
+      +     ' placeholder="업체명 · 담당자 검색" value="' + esc(q) + '">'
+      +   (q ? '<button type="button" class="cx-qx" data-act="cx-query-clear" aria-label="검색어 지우기">' + CX_IC.x + '</button>' : '')
+      + '</div>'
+      + '<button type="button" class="cx-filterbtn' + (state.contactFiltersOpen ? ' on' : '') + '" data-act="cx-filter-toggle" aria-pressed="' + (state.contactFiltersOpen ? 'true' : 'false') + '"'
+      +   (tab === 'book' ? ' hidden' : '') + '>' + CX_IC.sliders + '<span>필터</span></button>'
+      + '</div>';
+    if (tab !== 'book' && state.contactFiltersOpen){
+      var nPt = 0, nMat = 0, nEt = 0;
+      for (var i = 0; i < all.length; i++){
+        var k = cxKindOf(all[i]);
+        if (k === 'material') nMat++; else if (k === 'etc') nEt++; else nPt++;
+      }
+      var kind = state.contactKind || 'all';
+      var chip = function(id, label, n){
+        return '<button type="button" class="cx-chip' + (kind === id ? ' on' : '') + '" data-act="contact-kind" data-id="' + id + '">'
+          + esc(label) + '<b>' + n + '</b></button>';
+      };
+      var sort = CX_SORT_LABEL[state.contactSort] ? state.contactSort : 'recent';
+      html += '<div class="cx-filters">'
+        + '<div class="cx-chips">'
+        +   chip('all', '전체', all.length) + chip('partner', '시공협력', nPt) + chip('material', '자재납품', nMat) + chip('etc', '기타', nEt)
+        + '</div>'
+        + '<div class="cx-sortwrap">'
+        +   '<button type="button" class="cx-sortbtn" data-act="cx-sort-toggle" aria-haspopup="listbox" aria-expanded="' + (state.cxSortOpen ? 'true' : 'false') + '">'
+        +     '<span>' + esc(CX_SORT_LABEL[sort]) + '</span>' + CX_IC.caret + '</button>'
+        +   '<div class="cx-sortmenu' + (state.cxSortOpen ? ' on' : '') + '" role="listbox" aria-label="정렬">'
+        +     ['recent', 'name', 'site'].map(function(id){
+                return '<button type="button" role="option" aria-selected="' + (sort === id ? 'true' : 'false') + '"'
+                  + ' class="' + (sort === id ? 'on' : '') + '" data-act="cx-sort-set" data-id="' + id + '">' + esc(CX_SORT_LABEL[id]) + '</button>';
+              }).join('')
+        +   '</div>'
+        + '</div>'
+        + '</div>';
+    }
+    return html;
+  }
+
+  function cxSortRows(rows){
+    var sort = CX_SORT_LABEL[state.contactSort] ? state.contactSort : 'recent';
+    if (sort === 'name'){
+      rows.sort(function(a, b){ return String(a.company || a.name || '').localeCompare(String(b.company || b.name || ''), 'ko'); });
+      return;
+    }
+    if (sort === 'site'){
+      var memo = {};
+      var inf = function(c){ return memo[c.id] || (memo[c.id] = cxInfo(c)); };
+      rows.sort(function(a, b){
+        var x = inf(a), y = inf(b);
+        if (x.activity !== y.activity) return y.activity - x.activity;
+        var xs = String(x.start || ''), ys = String(y.start || '');
+        if (xs !== ys) return xs < ys ? 1 : -1;
+        return String(a.company || a.name || '').localeCompare(String(b.company || b.name || ''), 'ko');
+      });
+      return;
+    }
+    rows.sort(function(a, b){ return String(b.at || '').localeCompare(String(a.at || '')); });
+  }
+
+  function cxVendorListHTML(){
+    var all = contactsList();
+    var tab = state.contactTab === 'fav' ? 'fav' : 'vendors';
+    var q = String(state.contactQuery || '').trim().toLowerCase();
+    var kind = state.contactKind || 'all';
+    var rows = all.filter(function(c){
+      if (tab === 'fav' && !c.fav) return false;
+      if (kind !== 'all' && cxKindOf(c) !== kind) return false;
+      if (!q) return true;
+      var hay = [c.company, c.name, c.role, c.trade, c.phone, cxKindLabel(c), (contactSiteNames(c) || []).join(' ')].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    cxSortRows(rows);
+    if (!rows.length){
+      var msg;
+      if (!all.length) msg = '아직 저장한 거래처가 없어요.<br>오른쪽 아래 <b>거래처 등록</b>을 누르면 업체명 · 담당자 · 연락처를 저장해 두고 공정 입력에서 바로 불러올 수 있어요.';
+      else if (q) msg = '‘' + esc(state.contactQuery) + '’에 맞는 거래처가 없어요.';
+      else if (tab === 'fav') msg = '즐겨찾기한 거래처가 없어요.<br>카드 왼쪽 <b>별</b>을 누르면 여기에 모여요.';
+      else msg = '이 분류에 맞는 거래처가 없어요.';
+      return '<p class="cx-empty">' + msg + '</p>';
+    }
+    return rows.map(contactRowHTML).join('');
+  }
+
+  /* 연락처 탭 — 거래처 담당자 · 현장 담당자 · 공정 작업자까지, 이름·번호가 있는 사람을 모두 모아
+     가나다 순으로 보여 준다. 번호가 같으면 한 번만(거래처 담당자를 먼저). */
+  function cxInitialOf(name){
+    var ch = String(name || '').trim().charAt(0);
+    if (!ch) return '';
+    var code = ch.charCodeAt(0);
+    if (code >= 0xAC00 && code <= 0xD7A3){
+      var INIT = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+      var jamo = INIT.charAt(Math.floor((code - 0xAC00) / 588));
+      return ({ 'ㄲ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ' })[jamo] || jamo;
+    }
+    if (/[A-Za-z]/.test(ch)) return ch.toUpperCase();
+    if (/[0-9]/.test(ch)) return '#';
+    return '기타';
+  }
+  function cxBookEntries(){
+    var out = [], byPhone = {}, byName = {};
+    var push = function(e){
+      var name = String(e.name || '').trim();
+      var ph = contactDigits(e.phone);
+      if (!name && !ph) return;
+      if (ph && byPhone[ph]) return;
+      var nkey = name.replace(/\s+/g, '');
+      if (nkey && byName[nkey]){
+        /* 같은 이름이 이미 있으면 번호가 있는 쪽을 남긴다. */
+        var old = byName[nkey];
+        if (contactDigits(old.phone).length >= 9 || ph.length < 9) return;
+        var idx = out.indexOf(old);
+        if (idx >= 0) out.splice(idx, 1);
+      }
+      if (ph) byPhone[ph] = 1;
+      if (nkey) byName[nkey] = e;
+      out.push(e);
+    };
+    contactsList().forEach(function(c){
+      push({ name: c.name || c.company, role: c.role || '', org: c.name ? c.company : (c.trade || ''), phone: c.phone, src: cxKindLabel(c), cid: c.id, fav: !!c.fav });
+    });
+    (state.sites || []).forEach(function(s){
+      if (!s.managerName && !s.managerPhone) return;
+      push({ name: s.managerName || s.name, role: s.managerTitle || '', org: s.name, phone: s.managerPhone, src: '현장 담당', cid: '' });
+    });
+    (state.sites || []).forEach(function(s){
+      (loadTasks(s.id) || []).forEach(function(t){
+        if (!t.workerName && !t.workerPhone) return;
+        push({ name: t.workerName || '', role: t.workerTitle || '', org: s.name + (t.name ? ' · ' + t.name : ''), phone: t.workerPhone, src: '공정 담당', cid: '' });
+      });
+    });
+    return out;
+  }
+  function cxBookRowHTML(e){
+    var ph = contactDigits(e.phone);
+    var has = ph.length >= 9;
+    return '<div class="cx-brow"' + (e.cid ? ' data-act="contact-view" data-id="' + esc(e.cid) + '" role="button" tabindex="0"' : '') + '>'
+      + '<span class="cx-av" aria-hidden="true">' + esc(cxInitialOf(e.name) || '·') + '</span>'
+      + '<div class="cx-binfo">'
+      +   '<div class="cx-btop"><b>' + esc(e.name || '이름 없음') + '</b>' + (e.role ? '<em>' + esc(e.role) + '</em>' : '') + (e.src ? '<span class="cx-bsrc">' + esc(e.src) + '</span>' : '') + '</div>'
+      +   '<span class="cx-borg">' + esc(e.org || '') + '</span>'
+      + '</div>'
+      + (has ? '<div class="cx-bacts">'
+        + '<a class="cx-ib" href="tel:' + esc(ph) + '" aria-label="' + esc(e.name || '') + ' 전화">' + CX_IC.phone + '</a>'
+        + '<a class="cx-ib" href="sms:' + esc(ph) + '" aria-label="' + esc(e.name || '') + ' 문자">' + CX_IC.sms + '</a></div>' : '')
+      + '</div>';
+  }
+  function cxBookListHTML(){
+    var q = String(state.contactQuery || '').trim().toLowerCase();
+    var list = cxBookEntries().filter(function(e){
+      if (!q) return true;
+      return [e.name, e.role, e.org, e.phone, e.src].join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+    list.sort(function(a, b){
+      var ia = cxInitialOf(a.name), ib = cxInitialOf(b.name);
+      if (ia !== ib) return ia < ib ? -1 : 1;
+      return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+    });
+    if (!list.length){
+      return '<p class="cx-empty">' + (q ? '‘' + esc(state.contactQuery) + '’에 맞는 연락처가 없어요.' : '보여 줄 연락처가 없어요.') + '</p>';
+    }
+    var html = '<div class="cx-bookhead"><span class="cx-bh-t">전체 연락처 <b>' + list.length + '</b>명</span><span class="cx-bh-s">거래처 · 현장 · 공정 담당</span></div>';
+    var last = '';
+    for (var i = 0; i < list.length; i++){
+      var ini = cxInitialOf(list[i].name);
+      if (ini !== last){ last = ini; html += '<div class="cx-grp">' + esc(ini || '기타') + '</div>'; }
+      html += cxBookRowHTML(list[i]);
+    }
+    return html;
+  }
+  function cxListInner(){
+    return (state.contactTab === 'book') ? cxBookListHTML() : cxVendorListHTML();
+  }
+  /* 검색어를 칠 때 목록 칸만 다시 그린다 — 입력 중인 칸(커서)은 건드리지 않는다. */
+  window.cxPaintList = function(){
+    var box = document.getElementById('cxList');
+    if (!box) return;
+    box.innerHTML = cxListInner();
+  };
+
   function renderContactsView(view){
     if (!state.canEdit || PARTNER_MODE || CLIENT_MODE){
       view.innerHTML = '<div class="empty"><h2>관리자만 볼 수 있어요</h2></div>';
       return;
     }
     var all = contactsList();
-    var kindFilter = (state.contactKind === 'partner' || state.contactKind === 'material') ? state.contactKind : 'all';
-    var rows = all.filter(function(c){
-      return kindFilter === 'all' || (c.kind || 'partner') === kindFilter;
-    });
-    rows.sort(function(a, b){ return String(a.company || a.name || '').localeCompare(String(b.company || b.name || ''), 'ko'); });
     var editing = state.contactEdit === 'new' ? null : (state.contactEdit ? contactById(state.contactEdit) : null);
     var formOpen = state.contactEdit === 'new' || !!editing;
-
-    var html = '<section class="fincard">'
-      + '<div class="fin-head"><b>거래처 ' + all.length + '곳</b>'
-      +   '<button type="button" class="btn sm ghost" data-act="' + (formOpen ? 'contact-cancel' : 'contact-new') + '" style="margin-left:auto;background:#fff;color:var(--ink)">'
-      +   (formOpen ? '닫기' : '+ 거래처 추가') + '</button></div>';
-    if (!all.length){
-      html += '<p class="fin-note">아직 저장한 거래처가 없어요. 거래처 추가를 누르면 업체명 · 담당자 · 연락처 · 공종을 저장해 두고, 공정 입력에서 바로 불러올 수 있어요.</p>';
-    }
-    if (formOpen) html += contactFormHTML(editing);
-    html += '</section>';
-
-    if (all.length){
-      var ptN = all.filter(function(c){ return (c.kind || 'partner') !== 'material'; }).length;
-      var matN = all.length - ptN;
-      var kindChips = '<button type="button" class="' + (kindFilter === 'partner' ? 'on' : '') + '" data-act="contact-kind" data-id="partner">시공협력업체 ' + ptN + '</button>'
-        + '<button type="button" class="' + (kindFilter === 'material' ? 'on' : '') + '" data-act="contact-kind" data-id="material">자재납품업체 ' + matN + '</button>';
-      html += '<section class="fincard">'
-        + '<div class="fin-head"><b>연락처</b><span class="ac-note">누르면 수정 · 삭제</span></div>'
-        + '<div class="cfilter">' + kindChips + '</div>'
-        + (rows.length ? rows.map(contactRowHTML).join('') : '<p class="c-empty">해당 구분에 맞는 거래처가 없어요.</p>')
+    var html = '<div class="cx-screen">' + cxHeadHTML(all);
+    if (formOpen){
+      html += '<section class="cx-formcard">'
+        + '<div class="cx-formcard-h"><b>' + (editing ? '거래처 수정' : '거래처 등록') + '</b>'
+        + '<button type="button" class="cx-x" data-act="contact-cancel" aria-label="닫기">' + CX_IC.x + '</button></div>'
+        + contactFormHTML(editing)
         + '</section>';
     }
+    html += '<div class="cx-list" id="cxList">' + cxListInner() + '</div>';
+    html += '</div>';
+    if (!formOpen){
+      html += '<button type="button" class="cx-fab" data-act="contact-new" aria-label="거래처 등록">'
+        + '<span class="cx-fab-ic" aria-hidden="true">' + CX_IC.plus + '</span><span class="cx-fab-lb">거래처 등록</span></button>';
+    }
     paintView(view, html);
+    if (!formOpen) view.classList.add('has-cx-fab');
+    else view.classList.remove('has-cx-fab');
   }
 
   function submitContactForm(form){
@@ -738,7 +1060,13 @@
     var boxes = form.querySelectorAll('input[name="sites"]');
     for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) checked.push(boxes[i].value);
     var kindEl = form.querySelector('input[name="kind"]:checked');
-    var c = { id: id, kind: (kindEl && kindEl.value === 'material') ? 'material' : 'partner', company: val('company'), name: val('name'), role: val('role'), trade: val('trade'), phone: val('phone'), memo: '', bizCert: state.contactDraftCert || null, sites: checked };
+    var kindVal = kindEl ? kindEl.value : 'partner';
+    var prev = id ? contactById(id) : null;
+    var c = { id: id, kind: (kindVal === 'material' ? 'material' : (kindVal === 'etc' ? 'etc' : 'partner')),
+      company: val('company'), name: val('name'), role: val('role'), trade: val('trade'), phone: val('phone'), memo: '',
+      bizCert: state.contactDraftCert || null, sites: checked,
+      fav: prev ? prev.fav === true : false,
+      at: prev && prev.at ? prev.at : new Date().toISOString() };
     if (!c.company && !c.name && !c.phone){
       var err = form.querySelector('.err');
       if (err){ err.textContent = '업체명 · 담당자 · 연락처 중 하나는 넣어 주세요.'; err.hidden = false; }
@@ -751,12 +1079,14 @@
     state.contactBusy = true;
     var isNew = !c.id;
     if (isNew) c.id = uid('ct');
+    if (!c.at) c.at = new Date().toISOString();
     var list = contactsList().filter(function(x){ return x.id !== c.id; });
     list.unshift(c);
     saveContactsCache(list);
     state.contactEdit = null;
+    state.contactDraftFor = undefined;
     render();
-    toast(isNew ? '거래처를 추가했어요' : '거래처를 저장했어요');
+    toast(isNew ? '거래처를 등록했어요' : '거래처를 저장했어요');
     try {
       var body = await apiPost({ action: 'save', contact: c }, '/api/contacts');
       if (body && Array.isArray(body.contacts)) saveContactsCache(body.contacts);
@@ -766,6 +1096,23 @@
       toast(err && err.message ? err.message : '서버에 저장하지 못했어요 — 이 기기에만 남아 있어요', null, 4600);
     }
     state.contactBusy = false;
+  }
+  /* v39.81 — 즐겨찾기 별. 화면은 바로 바꾸고, 서버(contact.fav)에 차곡차곡 저장한다. */
+  async function toggleContactFav(id){
+    if (!state.canEdit || !id) return;
+    var c = contactById(id);
+    if (!c) return;
+    c.fav = !c.fav;
+    saveContactsCache(contactsList());
+    render();
+    if (navigator.vibrate) try { navigator.vibrate(8); } catch(e){}
+    try {
+      var body = await apiPost({ action: 'save', contact: c }, '/api/contacts');
+      if (body && Array.isArray(body.contacts)) saveContactsCache(body.contacts);
+      state.contactLoaded = true;
+    } catch(err){
+      toast('즐겨찾기를 서버에 저장하지 못했어요 — 이 기기에만 남아 있어요', null, 3800);
+    }
   }
   async function deleteContact(id){
     if (!state.canEdit || !id) return;

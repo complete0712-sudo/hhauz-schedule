@@ -2678,6 +2678,231 @@
   .cfilter button.on{background:#7A5E42;border-color:#7A5E42;color:#fff}
   .c-empty{padding:14px 2px 6px;font-size:11.5px;font-weight:650;color:var(--faint);line-height:1.55}
 
+  /* ===== v39.81 — 거래처 · 담당자 시안 개편 (크림 · 에스프레소 #5D4730) =====
+     위 3탭 → 검색·필터 → 분류 칩·정렬 → 한 줄 카드(담당 · 현장/일정/상태 · 전화/문자) → 우측 하단 거래처 등록.
+     하단 5탭 바(홈·인쇄/PDF·현장등록·지출관리·설정)는 그대로 두고, 등록 버튼은 그 위에 떠 있게만 둔다. */
+  .cx-screen{
+    --cx-esp:#5D4730; --cx-esp-2:#77593A; --cx-line:#EEE5D7; --cx-ink:#2A231B; --cx-sub:#6E6455; --cx-mut:#A08F79;
+    padding-bottom:4px;
+  }
+  .winbar-l{display:flex;align-items:center;gap:7px;min-width:0}
+  .winbar-ic{display:grid;place-items:center;width:19px;height:19px;color:#5D4730;flex:0 0 auto}
+  .winbar-ic svg{width:19px;height:19px;display:block}
+
+  /* 상단 3탭 */
+  .cx-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 11px}
+  .cx-tab{display:flex;align-items:center;justify-content:center;gap:5px;height:46px;padding:0 6px;
+    border-radius:12px;border:1px solid var(--cx-line);background:#fff;color:#5B5347;
+    font-size:12.5px;font-weight:750;letter-spacing:-.03em;white-space:nowrap;
+    box-shadow:0 1px 2px rgba(24,22,19,.02)}
+  .cx-tab .cx-tab-ic{display:grid;place-items:center;flex:0 0 auto}
+  .cx-tab .cx-tab-ic svg{width:17px;height:17px;display:block}
+  .cx-tab b{margin-left:3px;font-weight:850;font-variant-numeric:tabular-nums}
+  .cx-tab.on{background:linear-gradient(180deg,#77593A,#5D4730);border-color:#5D4730;color:#FCF7EE;
+    box-shadow:0 8px 18px -10px rgba(93,71,48,.8)}
+  .cx-tab:active{transform:translateY(1px)}
+
+  /* 검색 + 필터 */
+  .cx-searchrow{display:flex;gap:7px;align-items:center;margin:0 0 9px}
+  .cx-search{flex:1 1 auto;display:flex;align-items:center;gap:8px;min-width:0;height:44px;padding:0 13px;
+    border-radius:12px;border:1px solid var(--cx-line);background:#fff;box-shadow:0 1px 2px rgba(24,22,19,.02)}
+  .cx-search > svg{width:17px;height:17px;flex:0 0 auto;color:#A08F79}
+  .cx-search input{flex:1 1 auto;min-width:0;height:100%;border:0;outline:0;background:none;
+    font-size:13.5px;font-weight:650;color:var(--cx-ink);letter-spacing:-.02em}
+  .cx-search input::placeholder{color:#A89E8C;font-weight:600}
+  .cx-search input::-webkit-search-cancel-button,.cx-search input::-webkit-search-decoration{display:none}
+  .cx-qx{display:grid;place-items:center;flex:0 0 auto;width:20px;height:20px;padding:0;border:0;border-radius:50%;
+    background:#F1EADF;color:#6E6455}
+  .cx-qx svg{width:10px;height:10px}
+  .cx-filterbtn{display:flex;align-items:center;gap:5px;flex:0 0 auto;height:44px;padding:0 13px;
+    border-radius:12px;border:1px solid var(--cx-line);background:#fff;color:#5B5347;font-size:12.5px;font-weight:750}
+  .cx-filterbtn svg{width:16px;height:16px;color:#7A6A55}
+  .cx-filterbtn.on{border-color:#5D4730;color:#5D4730;background:#FBF6EE}
+  .cx-filterbtn.on svg{color:#5D4730}
+  .cx-filterbtn[hidden]{display:none}
+
+  /* 분류 칩 + 정렬 */
+  .cx-filters{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  .cx-chips{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;flex:1 1 auto;min-width:0;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain}
+  .cx-chips::-webkit-scrollbar{display:none}
+  .cx-chips button{touch-action:pan-x}
+  .cx-chip{flex:0 0 auto;height:31px;padding:0 9px;border-radius:999px;border:1px solid var(--cx-line);
+    background:#fff;color:#6E6455;font-size:11px;font-weight:750;white-space:nowrap}
+  .cx-chip b{margin-left:4px;font-weight:850;color:#A3957F}
+  .cx-chip.on{background:#5D4730;border-color:#5D4730;color:#FCF7EE}
+  .cx-chip.on b{color:#E4D3BB}
+  .cx-sortwrap{position:relative;flex:0 0 auto}
+  .cx-sortbtn{display:flex;align-items:center;gap:2px;height:31px;padding:0 8px 0 9px;border-radius:999px;
+    border:1px solid var(--cx-line);background:#fff;color:#6E6455;font-size:11px;font-weight:750;white-space:nowrap}
+  .cx-sortbtn svg{width:13px;height:13px;color:#A08F79}
+  .cx-sortmenu{position:absolute;right:0;top:37px;z-index:20;display:none;min-width:132px;padding:5px;
+    border-radius:12px;border:1px solid var(--cx-line);background:#fff;box-shadow:0 16px 34px -16px rgba(24,22,19,.34)}
+  .cx-sortmenu.on{display:block}
+  .cx-sortmenu button{display:block;width:100%;height:34px;padding:0 10px;border:0;border-radius:8px;background:none;
+    text-align:left;font-size:12.5px;font-weight:700;color:#5B5347}
+  .cx-sortmenu button.on{background:#F6EFE3;color:#5D4730;font-weight:800}
+
+  /* 거래처 카드 1줄 */
+  .cx-list{display:grid;gap:8px}
+  .cx-card{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1.12fr) auto;
+    align-items:center;gap:8px;padding:11px 9px 11px 6px;border-radius:14px;background:#fff;
+    border:1px solid #F1E9DC;box-shadow:0 1px 2px rgba(24,22,19,.03),0 10px 22px -20px rgba(24,22,19,.4);
+    cursor:pointer;overflow:hidden}
+  .cx-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#D3B591}
+  .cx-card.fav::before{background:#B4823F}
+  .cx-card:active{background:#FDFAF4}
+  .cx-star{display:grid;place-items:center;width:20px;height:28px;padding:0;border:0;background:none;color:#BCAE97}
+  .cx-star svg{width:18px;height:18px;display:block}
+  .cx-star.on{color:#B4823F}
+  .cx-star:active{transform:scale(.9)}
+  .cx-c-main{min-width:0;padding-left:1px}
+  .cx-kb{display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:5px;
+    font-size:9.5px;font-weight:800;letter-spacing:-.01em}
+  .cx-kb.pt{background:#F4E3CB;color:#8A5E2C}
+  .cx-kb.mt{background:#DCE7F2;color:#3E6484}
+  .cx-kb.et{background:#E8E5DC;color:#6E6455}
+  .cx-co{display:block;margin-top:3px;font-size:15px;font-weight:800;letter-spacing:-.035em;line-height:1.15;
+    color:var(--cx-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cx-who{display:block;margin-top:2px;font-size:11.5px;font-weight:650;color:var(--cx-sub);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cx-tel{display:inline-flex;align-items:center;gap:4px;margin-top:3px;max-width:100%;text-decoration:none;
+    font-size:11.5px;font-weight:750;color:#4A4238;font-variant-numeric:tabular-nums}
+  .cx-tel svg{width:11px;height:11px;flex:0 0 auto;color:#A08F79}
+  .cx-tel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cx-tel.empty{color:#A89E8C;font-weight:650}
+  .cx-c-mid{min-width:0;display:grid;gap:3px;justify-items:start;padding-left:8px;border-left:1px solid #F2EADD}
+  .cx-ml{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%;
+    font-size:10.8px;font-weight:650;color:#4A4238;line-height:1.3;letter-spacing:-.02em}
+  .cx-ml svg{width:11px;height:11px;flex:0 0 auto;color:#A08F79}
+  .cx-ml span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cx-st{display:inline-flex;align-items:center;height:19px;padding:0 8px;border-radius:999px;margin-top:1px;
+    font-size:9.8px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+  .cx-st.as{background:#6B4F33;color:#FBF3E5}
+  .cx-st.now{background:#7FA3CF;color:#fff}
+  .cx-st.soon{background:#AFC8E4;color:#20405F}
+  .cx-st.deal{background:#7F9B74;color:#fff}
+  .cx-st.wait{background:#A79AC7;color:#fff}
+  .cx-st.mute{background:#C6BFB2;color:#fff}
+  .cx-c-side{display:flex;align-items:center;gap:4px}
+  .cx-chev{display:grid;place-items:center;color:#C6BAA6;margin-right:1px}
+  .cx-chev svg{width:14px;height:14px;display:block}
+  .cx-ib{display:grid;place-items:center;width:32px;height:32px;border-radius:11px;
+    border:1px solid #EFE5D5;background:#FDFAF4;color:#5D4730;text-decoration:none}
+  .cx-ib svg{width:16px;height:16px;display:block}
+  .cx-ib:active{background:#F2E9DA}
+  .cx-empty{margin:0;padding:24px 16px;border-radius:14px;border:1px dashed #E7DCC9;background:#FDFAF4;
+    text-align:center;font-size:12px;font-weight:650;color:#8A8172;line-height:1.65}
+  .cx-empty b{color:#5D4730;font-weight:800}
+
+  /* 연락처 탭 — 이름 사전 */
+  .cx-bookhead{display:flex;align-items:baseline;gap:5px;margin:2px 0 6px;font-size:11.5px;font-weight:750;color:#6E6455}
+  .cx-bh-t{display:inline}
+  .cx-bh-t b{font-size:13px;font-weight:850;color:var(--cx-ink);margin:0 3px}
+  .cx-bh-s{margin-left:auto;font-size:10.5px;font-weight:650;color:#A89E8C}
+  .cx-grp{margin:12px 0 5px;padding-left:2px;font-size:11px;font-weight:850;letter-spacing:.04em;color:#A08F79}
+  .cx-brow{display:flex;align-items:center;gap:10px;padding:9px 10px 9px 9px;border-radius:13px;background:#fff;
+    border:1px solid #F1E9DC;margin-bottom:6px}
+  .cx-brow[data-act]{cursor:pointer}
+  .cx-brow:active{background:#FDFAF4}
+  .cx-av{display:grid;place-items:center;flex:0 0 auto;width:34px;height:34px;border-radius:11px;
+    background:#F5EDE0;color:#7A6041;font-size:13px;font-weight:850}
+  .cx-binfo{flex:1 1 auto;min-width:0}
+  .cx-btop{display:flex;align-items:center;gap:5px;min-width:0}
+  .cx-btop b{font-size:13.5px;font-weight:800;letter-spacing:-.03em;color:var(--cx-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cx-btop em{font-style:normal;font-size:11px;font-weight:650;color:#6E6455;white-space:nowrap}
+  .cx-bsrc{flex:0 0 auto;margin-left:auto;padding:1px 6px;border-radius:5px;background:#F7F1E6;
+    font-size:9.5px;font-weight:800;color:#A08F79;white-space:nowrap}
+  .cx-borg{display:block;margin-top:2px;font-size:11px;font-weight:650;color:#8A8172;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cx-bacts{display:flex;gap:4px;flex:0 0 auto}
+
+  /* 등록/수정 카드 */
+  .cx-formcard{margin:0 0 12px;padding:12px 12px 10px;border-radius:16px;background:#fff;
+    border:1px solid #EFE6D8;box-shadow:0 14px 30px -24px rgba(24,22,19,.55)}
+  .cx-formcard-h{display:flex;align-items:center;margin:0 2px 4px}
+  .cx-formcard-h b{font-size:13.5px;font-weight:850;letter-spacing:-.03em;color:var(--cx-ink)}
+  .cx-x{margin-left:auto;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;
+    background:#F4EEE3;color:#6E6455}
+  .cx-x svg{width:12px;height:12px}
+  .cx-formcard .cform{margin-top:2px;background:#FDFBF6;border-color:#F3EBDE}
+  .ckind-row.cx-ckind{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cx-ckind .ckind-opt{padding:7px 5px;justify-content:center;font-size:11.5px}
+  .ccert-info b{display:inline-flex;align-items:center;gap:5px}
+  .ccert-info b svg{width:14px;height:14px;flex:0 0 auto;color:#7A6A55}
+  #ciCertBtn{display:flex;align-items:center;justify-content:center;gap:6px}
+  #ciCertBtn svg{width:14px;height:14px}
+  .ci-star{position:absolute;top:12px;right:44px;display:grid;place-items:center;width:30px;height:30px;padding:0;
+    border:0;border-radius:50%;background:transparent;color:#BCAE97}
+  .ci-star svg{width:19px;height:19px;display:block}
+  .ci-star.on{color:#B4823F}
+
+  /* 우측 하단 거래처 등록 — 하단 탭 바 위에 뜨고 겹치지 않는다 */
+  .cx-fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:41;
+    display:grid;grid-template-rows:auto auto;place-items:center;width:70px;height:70px;padding:0;
+    border:0;border-radius:50%;background:linear-gradient(180deg,#77593A,#5A4530);color:#FCF7EE;
+    box-shadow:0 16px 30px -14px rgba(93,71,48,.8),0 2px 6px rgba(24,22,19,.12)}
+  .cx-fab-ic{display:grid;place-items:center;margin-top:7px}
+  .cx-fab-ic svg{width:19px;height:19px;display:block}
+  .cx-fab-lb{font-size:9.3px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px;white-space:nowrap}
+  .cx-fab:active{transform:scale(.96)}
+  html[data-view="mobile"] .cx-fab{right:max(14px, calc(50% - 230px + 14px))}
+  @media (orientation:landscape) and (max-height:540px){
+    .cx-fab{bottom:calc(66px + env(safe-area-inset-bottom,0px));width:62px;height:62px}
+    .cx-fab-lb{font-size:8.6px;margin-bottom:6px}
+  }
+
+  /* ===== v39.81 — 자재 조건 시트 피드백 ("한솔홈데코 적용 완료 · 24개") ===== */
+  .mp-flash{position:fixed;left:50%;top:calc(16% + env(safe-area-inset-top, 0px));z-index:420;
+    transform:translate(-50%,-8px) scale(.96);opacity:0;pointer-events:none;
+    display:flex;align-items:center;gap:7px;max-width:calc(100vw - 44px);
+    padding:10px 16px;border-radius:999px;background:rgba(45,36,27,.95);color:#FBF6EE;
+    font-size:12.5px;font-weight:750;letter-spacing:-.02em;white-space:nowrap;
+    box-shadow:0 16px 36px -12px rgba(0,0,0,.5);
+    transition:opacity .16s ease, transform .16s ease}
+  .mp-flash.show{opacity:1;transform:translate(-50%,0) scale(1)}
+  .mp-flash[hidden]{display:none}
+  .mp-flash-ic{display:grid;place-items:center;color:#E7C79A}
+  .mp-flash-ic svg{width:14px;height:14px;display:block}
+  .mp-flash.off{background:rgba(255,253,250,.98);color:#4A4238;border:1px solid #E7DCC9;
+    box-shadow:0 14px 30px -16px rgba(24,22,19,.42)}
+  .mp-flash.off .mp-flash-ic{color:#8A6A45}
+
+  /* 넓은 화면 — 카드를 두 줄로 펼쳐 한눈에 더 보이게. */
+  @media (min-width:900px){
+    .cx-screen{max-width:1000px}
+    .cx-tabs,.cx-searchrow{max-width:600px}
+    .cx-filters{max-width:700px}
+    .cx-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cx-brow{max-width:760px}
+  }
+
+  @media (prefers-color-scheme:dark){
+    .cx-tab,.cx-search,.cx-filterbtn,.cx-chip,.cx-sortbtn,.cx-sortmenu,.cx-card,.cx-brow,.cx-formcard{background:#211E18;border-color:#332C23}
+    .cx-tab{color:#CFC5B5}
+    .cx-tab.on{background:linear-gradient(180deg,#6B5133,#57422C);color:#FBF3E7}
+    .cx-search input{color:#F3EEE6}
+    .cx-search input::placeholder{color:#7F766B}
+    .cx-filterbtn.on{background:#2B251C;border-color:#6B5133;color:#E2C69F}
+    .cx-chip{color:#B3A896}
+    .cx-chip.on{background:#6B5133;border-color:#6B5133;color:#FBF3E7}
+    .cx-sortbtn{color:#B3A896}
+    .cx-sortmenu button{color:#CFC5B5}
+    .cx-sortmenu button.on{background:#2B251C;color:#E2C69F}
+    .cx-card{box-shadow:none}
+    .cx-card:active,.cx-brow:active{background:#2A251E}
+    .cx-co,.cx-bookhead b,.cx-btop b,.cx-formcard-h b{color:#F3EEE6}
+    .cx-c-mid{border-left-color:#332C23}
+    .cx-ml,.cx-tel{color:#D8CFC1}
+    .cx-ib{background:#26221B;border-color:#3A3228;color:#E2C69F}
+    .cx-av{background:#2B251C;color:#D8B98F}
+    .cx-bsrc{background:#2B251C;color:#A99E8C}
+    .cx-empty{background:#1D1A15;border-color:#332C23;color:#9C9385}
+    .cx-formcard .cform{background:#1D1A15;border-color:#332C23}
+    .cx-x{background:#2B251C;color:#CFC5B5}
+    .cx-fab{background:linear-gradient(180deg,#6B5133,#57422C)}
+  }
+
   /* 가로 회전(844×390) — 탭 바와 본문 여백을 낮은 화면에 맞춘다 */
   @media (orientation:landscape) and (max-height:540px){
     .tabbar{padding:2px 6px calc(2px + env(safe-area-inset-bottom, 0px))}
