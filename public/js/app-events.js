@@ -2801,6 +2801,54 @@
       case 'home-notice-close':
         closeHomeNotice();
         break;
+      /* v39.67 — 공지 창의 미수금 줄 → 그 현장 입금일정으로. */
+      case 'home-notice-pay': {
+        var npSite = el.getAttribute('data-site') || '';
+        if (typeof closeModalForNav === 'function') closeModalForNav('homeNoticeOverlay');
+        else closeHomeNotice();
+        if (npSite){
+          selectSite(npSite);
+          state.tab = 'schedule';
+          state.subTab = 'payment';
+          render();
+          window.scrollTo({ top: 0 });
+        }
+        break;
+      }
+      /* v39.67 — `오늘의 업무 현황` 4지표 → 각자 팝업 · 항목 이동 · 하단 버튼. */
+      case 'home-stat':
+        openHomeStat(el.getAttribute('data-kind') || '');
+        break;
+      case 'home-stat-close':
+        closeHomeStat();
+        break;
+      case 'home-stat-row': {
+        var hsKind = el.getAttribute('data-kind') || '';
+        var hsSite = el.getAttribute('data-site') || '';
+        var hsAs = el.getAttribute('data-as') || '';
+        if (hsSite) selectSite(hsSite);
+        if (hsKind === 'as' && hsAs){
+          state.tab = 'schedule';
+          state.subTab = 'as';
+          state.asFilter = 'open';
+          state.asForm = false;
+          state.asAskPrompt = false;
+          state.asOpenId = hsAs;
+        } else if (hsSite){
+          state.tab = 'schedule';
+          state.subTab = 'tasks';
+        }
+        if (typeof closeModalForNav === 'function') closeModalForNav('homeStatOverlay');
+        else closeHomeStat();
+        render();
+        window.scrollTo({ top: 0 });
+        break;
+      }
+      case 'home-stat-go':
+        if (typeof closeModalForNav === 'function') closeModalForNav('homeStatOverlay');
+        else closeHomeStat();
+        homeStatGo(el.getAttribute('data-kind') || '');
+        break;
       case 'home-site-pick-go': {
         var pickedId = el.getAttribute('data-id') || '';
         var pending = pendingHomePickTile;
@@ -6154,13 +6202,174 @@
     var list = document.getElementById('hm2NoteList');
     if (list){
       list.innerHTML = (notice.rows || []).map(function(r){
-        return '<div class="hm2-note-row' + (r.tone === 'hot' ? ' hot' : '') + '">'
-          + '<span class="hm2-note-k">' + esc(r.k) + '</span>'
-          + '<span class="hm2-note-t">' + esc(r.t) + '</span></div>';
+        var inner = '<span class="hm2-note-k">' + esc(r.k) + '</span>'
+          + '<span class="hm2-note-t">' + esc(r.t) + '</span>';
+        var cls = 'hm2-note-row' + (r.tone === 'hot' ? ' hot' : '') + (r.act ? ' link' : '');
+        /* v39.67 — 미수금 건별 줄은 눌러서 그 현장 입금일정으로 갈 수 있다. */
+        if (r.act){
+          return '<button type="button" class="' + cls + '" data-act="' + esc(r.act) + '" data-site="' + esc(r.siteId || '') + '">'
+            + inner + '<i class="hm2-note-go" aria-hidden="true">›</i></button>';
+        }
+        return '<div class="' + cls + '">' + inner + '</div>';
       }).join('') || '<p class="hm2-note-empty">새로 알릴 소식이 없어요</p>';
     }
     ov.hidden = false;
   }
+  /* ================= v39.67 — 오늘의 업무 현황 4지표 팝업 =================
+     지표를 누르면 그 숫자를 만든 목록 그대로 한 창에 보여 준다(건수 100% 일치).
+     창은 .overlay 이므로 뒤로가기·바깥 클릭·당겨 닫기·× 가 모두 같은 규칙을 따른다. */
+  var HS_META = {
+    today: { title: '오늘 업무', sub: '오늘 진행 중인 공정이에요', foot: '전체일정 열기', footKind: 'agenda',
+      empty: '오늘 진행 중인 공정이 없어요' },
+    active: { title: '진행 현장', sub: '끝나지 않은 현장과 이번 달 공정이에요', foot: '이번달 전체일정확인 열기', footKind: 'agenda',
+      empty: '진행 중인 현장이 없어요' },
+    as: { title: 'AS 접수', sub: '아직 처리되지 않은 AS 접수예요', foot: 'AS 접수 관리 열기', footKind: 'as',
+      empty: '미처리 AS 접수가 없어요' },
+    done: { title: '완료 · 이번달', sub: '이번 달에 끝낸 공정이에요', foot: '전체일정 열기', footKind: 'agenda',
+      empty: '이번 달 완료한 공정이 없어요' }
+  };
+  function hsRange(a, b){
+    if (!a && !b) return '';
+    if (!a || !b || a === b) return fmtShort(a || b);
+    return fmtShort(a) + ' ~ ' + fmtShort(b);
+  }
+  function hsRowHTML(kind, name, siteId, extraAttrs, badgeCls, badgeTxt, r2, r3){
+    return '<button type="button" class="hs-row" data-act="home-stat-row" data-kind="' + kind + '"'
+      + (siteId ? ' data-site="' + esc(siteId) + '"' : '') + (extraAttrs || '') + '>'
+      + '<span class="hs-r1"><b>' + esc(name || '') + '</b>'
+      +   (badgeTxt ? '<span class="hs-badge ' + badgeCls + '">' + esc(badgeTxt) + '</span>' : '')
+      + '</span>'
+      + (r2 ? '<span class="hs-r2">' + esc(r2) + '</span>' : '')
+      + (r3 ? '<span class="hs-r3">' + esc(r3) + '</span>' : '')
+      + '</button>';
+  }
+  function homeStatRowsHTML(kind, st){
+    var today = todayStr();
+    var rows = [];
+    if (kind === 'today'){
+      for (var i = 0; i < st.todayRows.length; i++){
+        var r = st.todayRows[i], t = r.task || {};
+        var who = [String(t.workerName || '').trim(), String(t.workerTitle || '').trim()].filter(Boolean).join(' ');
+        var b = t.start === today && t.end === today ? { c: 'today', l: '오늘 하루' }
+          : (t.start === today ? { c: 'today', l: '오늘 시작' }
+          : (t.end === today ? { c: 'late', l: '오늘 마감' } : { c: 'now', l: '진행 중' }));
+        rows.push(hsRowHTML('today', r.site.name || '현장', r.site.id, '',
+          b.c, b.l,
+          (t.name || '공정') + (who ? ' · 담당 ' + who : ' · 담당 미지정'),
+          hsRange(t.start, t.end)));
+      }
+      return rows.join('');
+    }
+    if (kind === 'active'){
+      for (var j = 0; j < st.activeRows.length; j++){
+        var ar = st.activeRows[j], s = ar.site || {};
+        var ms = homeMonthTaskSummary(ar.tasks);
+        var badge = { c: 'now', l: '진행 중' };
+        if (s.end && s.end < today) badge = { c: 'late', l: '공기 지남' };
+        else if (s.end && daysBetween(toDate(today), toDate(s.end)) <= 3) badge = { c: 'late', l: '마감 임박' };
+        var r2 = '이번 달 공정 ' + ms.total + '건' + (ms.total ? ' · 완료 ' + ms.done + ' · 진행 ' + ms.open : '');
+        var r3 = ms.total ? (hsRange(ms.start, ms.end) + ' · 전체 ' + hsRange(s.start, s.end)) : ('전체 ' + hsRange(s.start, s.end));
+        rows.push(hsRowHTML('active', s.name || '현장', s.id, '', badge.c, badge.l, r2, r3));
+      }
+      return rows.join('');
+    }
+    if (kind === 'as'){
+      for (var k = 0; k < st.asRows.length; k++){
+        var row = st.asRows[k], a = row.as || {};
+        var stt = a.status === 'assigned' ? { c: 'go', l: '시공자 전달' } : { c: 'now', l: '접수됨' };
+        if (a.hold) stt = { c: 'late', l: '보류' };
+        var body = [a.process ? normProcName(a.process) : '공종미정', a.symptom || a.location || '내용 없음'].join(' · ');
+        rows.push(hsRowHTML('as', row.site.name || '현장', row.site.id, ' data-as="' + esc(a.id) + '"',
+          stt.c, stt.l, body, '접수 ' + fmtShort(homeLocalDay(a.createdAt))));
+      }
+      return rows.join('');
+    }
+    for (var m = 0; m < st.doneRows.length; m++){
+      var dr = st.doneRows[m], dk = dr.task || {};
+      var who2 = [String(dk.workerName || '').trim(), String(dk.workerTitle || '').trim()].filter(Boolean).join(' ');
+      rows.push(hsRowHTML('done', dr.site.name || '현장', dr.site.id, '',
+        'done', '완료',
+        (dk.name || '공정') + (who2 ? ' · ' + who2 : ''),
+        '완료일 ' + fmtShort(dr.day)));
+    }
+    return rows.join('');
+  }
+  function closeHomeStat(){
+    var ov = document.getElementById('homeStatOverlay');
+    if (ov) ov.hidden = true;
+  }
+  function openHomeStat(kind){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+    var meta = HS_META[kind];
+    if (!meta) return;
+    var st = (typeof homeStatusData === 'function') ? homeStatusData() : null;
+    if (!st) return;
+    var ov = document.getElementById('homeStatOverlay');
+    if (!ov){
+      ov = document.createElement('div');
+      ov.id = 'homeStatOverlay';
+      ov.className = 'overlay';
+      ov.hidden = true;
+      ov.innerHTML = '<div class="sheet hs-sheet" role="dialog" aria-modal="true" aria-labelledby="hsTitle">'
+        + '<div class="grab"></div>'
+        + '<div class="hs-h"><h2 id="hsTitle">오늘 업무</h2><span class="hs-cnt" id="hsCnt">0건</span>'
+        +   '<button type="button" class="addr-close" data-act="home-stat-close" aria-label="닫기">'
+        +     '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+        + '<p class="hs-sub" id="hsSub"></p>'
+        + '<div class="hs-list" id="hsList"></div>'
+        + '<button type="button" class="btn primary hs-foot" data-act="home-stat-go" data-kind="' + esc(kind) + '" id="hsFoot">전체일정 열기</button>'
+        + '</div>';
+      ov.addEventListener('click', function(ev){ if (ev.target === ov) closeHomeStat(); });
+      document.body.appendChild(ov);
+    }
+    var n = kind === 'today' ? st.today : (kind === 'active' ? st.activeSites : (kind === 'as' ? st.asOpen : st.monthDone));
+    var titleEl = document.getElementById('hsTitle');
+    if (titleEl) titleEl.textContent = meta.title;
+    var cntEl = document.getElementById('hsCnt');
+    if (cntEl) cntEl.textContent = n + '건';
+    var subEl = document.getElementById('hsSub');
+    if (subEl){
+      var sub = meta.sub;
+      if (kind === 'done' && n){
+        var siteSet = {};
+        st.doneRows.forEach(function(x){ siteSet[x.site.id] = 1; });
+        sub = '현장 ' + Object.keys(siteSet).length + '곳 · 공정 ' + n + '건을 끝냈어요';
+      }
+      subEl.textContent = sub;
+    }
+    var listEl = document.getElementById('hsList');
+    if (listEl){
+      listEl.innerHTML = n ? homeStatRowsHTML(kind, st) : '<p class="hs-empty">' + esc(meta.empty) + '</p>';
+    }
+    var footEl = document.getElementById('hsFoot');
+    if (footEl){
+      footEl.textContent = meta.foot;
+      footEl.setAttribute('data-kind', kind);
+    }
+    delete ov.__hhauzSoft;
+    ov.hidden = false;
+  }
+  function homeStatGo(kind){
+    var st = (typeof homeStatusData === 'function') ? homeStatusData() : null;
+    if (kind === 'as'){
+      var first = st && st.asRows.length ? st.asRows[0].site.id : '';
+      if (first) selectSite(first);
+      state.tab = 'schedule';
+      state.subTab = 'as';
+      state.asFilter = 'open';
+      state.asForm = false;
+      state.asAskPrompt = false;
+      render();
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    state.tab = 'agenda';
+    state.calSite = 'all';
+    state.calMonth = null;
+    render();
+    window.scrollTo({ top: 0 });
+  }
+
   function openHomeGroupModal(grpKey){
     var groups = window.__hhauzCompanyGroups || {};
     var grp = groups[grpKey];

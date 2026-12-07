@@ -655,7 +655,7 @@
     matOverlay: 'mat-close', matDetailOverlay: 'mat-detail-close', matCompareOverlay: 'mat-compare-close',
     askOverlay: 'ask-cancel', matFilterOverlay: 'mat-filter-close',
     homeSitePickOverlay: 'home-site-pick-close', homeGroupOverlay: 'home-subgrp-close',
-    homeNoticeOverlay: 'home-notice-close',
+    homeNoticeOverlay: 'home-notice-close', homeStatOverlay: 'home-stat-close',
     tabPrintOverlay: 'tabbar-print-close', workerContactsOverlay: 'worker-contacts-close',
     /* v38.9 — 아래에서 올라오는 `전체` 시트도 같은 규칙(뒤로가기로 닫힘)을 따른다. */
     allSheet: 'all-close'

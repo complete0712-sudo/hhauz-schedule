@@ -697,8 +697,11 @@
     return isNaN(d.getTime()) ? String(v).slice(0, 10) : fmtDate(d);
   }
 
+  /* v39.67 — 홈 지표 4칸의 `숫자`와 `팝업 목록`은 같은 배열에서 나온다.
+     (지표 값 = 목록 길이 · 지표를 누르면 그 배열을 그대로 그리므로 건수가 어긋날 수 없다) */
   function homeStatusData(){
-    var d = { today: 0, activeSites: 0, asOpen: 0, asToday: 0, monthDone: 0, late: 0, duePay: 0, latestSite: null };
+    var d = { today: 0, activeSites: 0, asOpen: 0, asToday: 0, monthDone: 0, late: 0, duePay: 0, duePayAmount: 0, duePayItems: [], latestSite: null,
+      todayRows: [], activeRows: [], asRows: [], doneRows: [] };
     var sites = state.sites || [];
     var today = todayStr();
     var ym = today.slice(0, 7);
@@ -706,31 +709,88 @@
       var s = sites[i] || {};
       var tasks = loadTasks(s.id);
       var n = taskCountsOf(tasks);
-      d.today += n.today;
       d.late += n.late;
-      if (!siteIsDone(s)) d.activeSites++;
+      /* 오늘 업무 — taskCountsOf 의 `today` 와 같은 조건(완료 아님 · 시작<=오늘<=끝). */
       for (var t = 0; t < tasks.length; t++){
         var tk = tasks[t] || {};
-        if (tk.done && tk.doneAt && homeLocalDay(tk.doneAt).slice(0, 7) === ym) d.monthDone++;
+        if (!tk.done && tk.start && tk.end && tk.start <= today && today <= tk.end){
+          d.todayRows.push({ site: s, task: tk });
+        }
+        if (tk.done && tk.doneAt && homeLocalDay(tk.doneAt).slice(0, 7) === ym){
+          d.doneRows.push({ site: s, task: tk, day: homeLocalDay(tk.doneAt) });
+        }
       }
+      if (!siteIsDone(s)) d.activeRows.push({ site: s, tasks: tasks, counts: n });
       var asList = asOf(s);
       for (var a = 0; a < asList.length; a++){
         var ar = asList[a] || {};
         if (ar.status === 'done') continue;
-        d.asOpen++;
+        d.asRows.push({ site: s, as: ar });
         if (homeLocalDay(ar.createdAt) === today) d.asToday++;
       }
       if (s.payments){
         var payList = payRows(s.payments) || [];
         for (var p = 0; p < payList.length; p++){
           var it = (payList[p] && payList[p].item) || {};
-          var pd = String(it.date || '').slice(0, 10);
-          if (pd && !it.paid && pd <= today) d.duePay++;
+          var pd = String(it.date || it.dueDate || '').slice(0, 10);
+          var amt = Number(it.amount) || 0;
+          /* v39.67 — 예정일이 오늘보다 지난 미입금 건은 공지·팝업으로 바로 안내한다. */
+          if (pd && pd < today && !it.paid && amt > 0){
+            d.duePay++;
+            d.duePayAmount += amt;
+            d.duePayItems.push({ siteId: s.id, siteName: s.name || '현장',
+              label: (payList[p] && payList[p].label) || '입금', amount: amt, dueDate: pd });
+          }
         }
       }
       if (!d.latestSite || String(s.updatedAt || '') > String(d.latestSite.updatedAt || '')) d.latestSite = s;
     }
+    d.today = d.todayRows.length;
+    d.activeSites = d.activeRows.length;
+    d.asOpen = d.asRows.length;
+    d.monthDone = d.doneRows.length;
+    /* 최근 것부터 — 팝업에서 위쪽이 가장 최근 접수·완료가 되게. */
+    d.asRows.sort(function(x, y){ return String(y.as.createdAt || '').localeCompare(String(x.as.createdAt || '')); });
+    d.doneRows.sort(function(x, y){ return String(y.day || '').localeCompare(String(x.day || '')); });
+    d.duePayItems.sort(function(x, y){ return String(x.dueDate).localeCompare(String(y.dueDate)); });
     return d;
+  }
+
+  /* 금액을 짧게 — 공지 한 줄에 들어가게(만 원 단위). */
+  function homeMoneyShort(n){
+    n = Number(n) || 0;
+    if (n >= 10000){
+      var man = n / 10000;
+      var txt = (Math.round(man) === man) ? String(Math.round(man)) : String(Math.round(man * 10) / 10);
+      return txt.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '만 원';
+    }
+    return moneyText(n) + '원';
+  }
+
+  /* 이번 달 안에 걸치는 공정만 추린다 — 진행 현장 팝업의 `이번 달 공정` 요약. */
+  function homeMonthTaskSummary(tasks){
+    var today = todayStr();
+    var ym = today.slice(0, 7);
+    var from = ym + '-01';
+    var d0 = toDate(from);
+    var last = new Date(d0.getFullYear(), d0.getMonth() + 1, 0);
+    var to = fmtDate(last);
+    var out = { total: 0, done: 0, open: 0, start: '', end: '' };
+    for (var i = 0; i < (tasks || []).length; i++){
+      var t = tasks[i] || {};
+      var s = String(t.start || '').slice(0, 10);
+      var e = String(t.end || '').slice(0, 10) || s;
+      if (!s && !e) continue;
+      if (!s) s = e;
+      if (e < from || s > to) continue;
+      out.total++;
+      if (t.done) out.done++; else out.open++;
+      var bs = s < from ? from : s;
+      var be = e > to ? to : e;
+      if (!out.start || bs < out.start) out.start = bs;
+      if (!out.end || be > out.end) out.end = be;
+    }
+    return out;
   }
 
   /* 공지 한 줄 + 공지 창에 들어갈 목록. 위에서부터 급한 것 → 최근 변경 → 이번 업데이트 순. */
@@ -745,8 +805,18 @@
         t: st.asToday ? '오늘 AS 접수 ' + st.asToday + '건 · 미처리 ' + st.asOpen + '건이 있어요'
                       : '미처리 AS ' + st.asOpen + '건 · 처리 상태를 확인해 주세요' });
     }
+    /* v39.67 — 예정일이 지난 미수금은 건별로 풀어서 안내한다(공지 줄 누르면 그 현장 입금일정으로). */
+    if (st.duePay){
+      rows.push({ k: '미수금', tone: 'hot',
+        t: '입금 예정일 지난 미수금 ' + st.duePay + '건(총 ' + homeMoneyShort(st.duePayAmount) + ') · 확인해 주세요' });
+      var payItems = st.duePayItems || [];
+      for (var pi = 0; pi < payItems.length; pi++){
+        var it0 = payItems[pi];
+        rows.push({ k: it0.label, tone: '', act: 'home-notice-pay', siteId: it0.siteId,
+          t: (it0.siteName || '현장') + ' · ' + homeMoneyShort(it0.amount) + ' · 예정 ' + fmtShort(it0.dueDate) });
+      }
+    }
     if (st.late) rows.push({ k: '지연', tone: 'hot', t: '일정이 지난 공정 ' + st.late + '건 · 일정을 다시 확인해 주세요' });
-    if (st.duePay) rows.push({ k: '입금', t: '입금일이 지난 건 ' + st.duePay + '건 · 입금일정을 확인해 주세요' });
     if (st.latestSite){
       var day = homeLocalDay(st.latestSite.updatedAt);
       rows.push({ k: '변경', t: (st.latestSite.name || '현장') + ' 정보가 최근에 바뀌었어요' + (day ? ' · ' + fmtShort(day) : '') });
@@ -756,12 +826,14 @@
     return { text: top.t, tone: top.tone || '', rows: rows };
   }
 
-  function homeMetricHTML(icon, label, n){
-    return '<span class="hm2-metric">'
+  /* v39.67 — 지표 한 칸이 각자 자기 팝업을 여는 버튼이다(카드 머리는 전체일정). */
+  function homeMetricHTML(icon, label, n, kind){
+    return '<button type="button" class="hm2-metric" data-act="home-stat" data-kind="' + esc(kind || '') + '"'
+      + ' aria-label="' + esc(label) + ' ' + (n || 0) + '건 · 자세히 보기">'
       + '<span class="hm2-mic" aria-hidden="true">' + (UI_ICON[icon] || '') + '</span>'
       + '<span class="hm2-mlb">' + esc(label) + '</span>'
       + '<span class="hm2-mv"><b>' + (n || 0) + '</b><i>건</i></span>'
-      + '</span>';
+      + '</button>';
   }
 
   /* 시안 타일 — 흰 카드 위 얇은 아이콘 + 라벨, 우상단에 미처리 건수 원형 배지. */
@@ -813,7 +885,7 @@
       { title: '공정 · 현장', icon: 'finish', cols: 4, items: [
         { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks', pickSite: true },
         { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true, pickSite: true },
-        { label: '현장사진/정보', icon: 'image', act: 'edit-site', pickSite: true },
+        { label: '현장별정보', icon: 'image', act: 'edit-site', pickSite: true },
         { label: 'AS접수', icon: 'tool', act: 'subtab', sub: 'as', asForm: true, badge: st.asOpen, site: true, pickSite: true }
       ] },
       { title: '고객 관리', icon: 'user', cols: 3, items: [
@@ -834,13 +906,14 @@
       ] }
     ];
 
-    var statusHTML = '<section class="hm2-stat" role="button" tabindex="0" data-act="home-agenda" data-scope="all" aria-label="오늘의 업무 현황 · 전체일정 열기">'
-      + '<div class="hm2-stat-h"><b>오늘의 업무 현황</b><span class="hm2-chev" aria-hidden="true">›</span></div>'
+    var statusHTML = '<section class="hm2-stat">'
+      + '<button type="button" class="hm2-stat-h" data-act="home-agenda" data-scope="all" aria-label="오늘의 업무 현황 · 전체일정 열기">'
+      +   '<b>오늘의 업무 현황</b><span class="hm2-chev" aria-hidden="true">›</span></button>'
       + '<div class="hm2-metrics">'
-      +   homeMetricHTML('schedule', '오늘 업무', st.today)
-      +   homeMetricHTML('worker', '진행 현장', st.activeSites)
-      +   homeMetricHTML('tool', 'AS 접수', st.asOpen)
-      +   homeMetricHTML('checkcircle', '완료(이번달)', st.monthDone)
+      +   homeMetricHTML('schedule', '오늘 업무', st.today, 'today')
+      +   homeMetricHTML('worker', '진행 현장', st.activeSites, 'active')
+      +   homeMetricHTML('tool', 'AS 접수', st.asOpen, 'as')
+      +   homeMetricHTML('checkcircle', '완료(이번달)', st.monthDone, 'done')
       + '</div></section>';
 
     var noticeHTML = '<button type="button" class="hm2-notice" data-act="home-notice" aria-label="공지 · 알림 열기">'
