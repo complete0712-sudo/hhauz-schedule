@@ -126,6 +126,51 @@
       + '?subject=' + encodeURIComponent(subject || '')
       + '&body=' + encodeURIComponent(b);
   }
+  /* ===== v39.80 — 이메일 `자주 보낸 사람` =====
+     보낸 주소를 이 기기에 빈도·최근 사용순으로 기억해 두고, 받는 사람 칸 아래에 칩으로 띄운다.
+     탭하면 바로 채워지고, 칩의 × 로 목록에서 지운다. */
+  var MAIL_FREC_KEY = 'ohau:mail-recipients';
+  function mailFrecList(){
+    try { var a = JSON.parse(localStorage.getItem(MAIL_FREC_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+    catch(e){ return []; }
+  }
+  function mailFrecStore(list){
+    try { localStorage.setItem(MAIL_FREC_KEY, JSON.stringify((list || []).slice(0, 12))); } catch(e){}
+  }
+  function mailFrecRemember(raw){
+    var parts = String(raw || '').split(/[,;\s]+/).filter(function(x){ return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x); });
+    if (!parts.length) return;
+    var list = mailFrecList();
+    parts.forEach(function(em){
+      var row = null;
+      for (var i = 0; i < list.length; i++) if (String(list[i].email || '').toLowerCase() === em.toLowerCase()) row = list[i];
+      if (!row){ row = { email: em, count: 0, last: 0 }; list.push(row); }
+      row.count = (Number(row.count) || 0) + 1;
+      row.last = Date.now();
+    });
+    list.sort(function(a, b){ return (Number(b.count) || 0) - (Number(a.count) || 0) || (Number(b.last) || 0) - (Number(a.last) || 0); });
+    mailFrecStore(list);
+  }
+  function mailFrecForget(email){
+    var em = String(email || '').toLowerCase();
+    mailFrecStore(mailFrecList().filter(function(r){ return String(r.email || '').toLowerCase() !== em; }));
+    renderMailFrec();
+  }
+  function renderMailFrec(){
+    var box = document.getElementById('mailFrec');
+    if (!box) return;
+    var list = mailFrecList();
+    if (!list.length){ box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<span class="mf-k">자주 보낸 사람</span>' + list.slice(0, 6).map(function(r){
+      var em = String(r.email || '');
+      return '<span class="mf-chip">'
+        + '<button type="button" class="mf-go" data-act="mail-frec" data-mail="' + esc(em) + '">' + esc(em) + '</button>'
+        + '<button type="button" class="mf-del" data-act="mail-frec-del" data-mail="' + esc(em) + '" aria-label="목록에서 지우기">×</button>'
+        + '</span>';
+    }).join('');
+  }
+
   function renderMailSheet(){
     var site = currentSite();
     var kind = mailKind();
@@ -140,6 +185,7 @@
     var body = document.getElementById('mailBody');
     if (subj) subj.value = site ? mailSubjectText(site, kind) : '';
     if (body) body.value = site ? mailBodyText(site, kind) : '';
+    renderMailFrec();
   }
   function openMailSheet(){
     if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
@@ -165,6 +211,7 @@
     if (!site) return;
     var kind = mailKind();
     var to = (document.getElementById('mailTo') || {}).value || '';
+    mailFrecRemember(to);
     var url = mailtoUrl(to, mailSubjectText(site, kind), mailBodyText(site, kind));
     var link = document.getElementById('mailLink');
     if (link){
@@ -989,7 +1036,7 @@
     var cls = !hasB ? '' : (diff < 0 ? 'over' : 'room');
     return '<div class="brow' + (r.extra ? ' extra' : '') + '" data-brow="' + esc(r.name) + '">'
       + '<span class="bname">' + esc(r.name) + (r.extra ? '<em>직접</em>' : '') + '</span>'
-      + '<label class="binput"><input data-budget="' + esc(r.name) + '" inputmode="numeric" autocomplete="off" value="'
+      + '<label class="binput"><input data-budget="' + esc(r.name) + '" data-money="1" inputmode="numeric" autocomplete="off" value="'
       +   (r.budget ? esc(moneyText(r.budget)) : '') + '" placeholder="0"><i>원</i></label>'
       + '<span class="bact">' + (r.actual ? moneyText(r.actual) + '원' : '—') + (r.count ? '<em>' + r.count + '건</em>' : '') + '</span>'
       + '<span class="bdiff ' + cls + '">' + (!hasB ? '<em>예상 없음</em>' : (diff < 0 ? '초과 ' : '여유 ') + moneyText(Math.abs(diff)) + '원') + '</span>'
@@ -1497,8 +1544,8 @@
       assignee: '', memo: '', photos: [], workOrders: [], woPublic: true, tags: {},
       done: false, doneAt: null
     };
-    var next = loadTasks(site.id).slice();
-    next.push(task);
+    /* v39.80 — 새 공정도 날짜 순서 자리에 들어간다. */
+    var next = sortTasksByDate(loadTasks(site.id).concat([task]));
 
     state.filter = 'all';
     state.editingTask = null;
@@ -1562,6 +1609,8 @@
       done: !!next[idx].done, doneAt: next[idx].doneAt || null
     };
 
+    /* v39.80 — 날짜를 고쳐 저장하면 시작일 순서로 다시 정렬해 번호도 따라 바뀐다. */
+    next = sortTasksByDate(next);
     var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: next }, null);
     if (!body) return;
     state.editingTask = null;

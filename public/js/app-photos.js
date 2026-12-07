@@ -894,7 +894,7 @@
 
   /* 시안 타일 — 흰 카드 위 얇은 아이콘 + 라벨, 우상단에 미처리 건수 원형 배지. */
   function homeTile2HTML(t, off){
-    var attrs = ' data-act="' + t.act + '"'
+    var attrs = ' data-act="' + t.act + '" data-tile="' + esc(t.label) + '"'
       + (t.sub ? ' data-sub="' + t.sub + '"' : '')
       + (t.tab ? ' data-tab="' + t.tab + '"' : '')
       + (t.scope ? ' data-scope="' + t.scope + '"' : '')
@@ -907,6 +907,46 @@
       + (off ? ' disabled aria-disabled="true"' : '') + '>'
       + '<span class="hm2-ic" aria-hidden="true">' + (UI_ICON[t.icon] || '') + '</span>'
       + '<b class="hm2-lb hl">' + esc(t.label) + '</b>' + badge + '</button>';
+  }
+
+  /* ===== v39.80 — 홈 메뉴 타일 순서 (이 기기에 저장) =====
+     타일을 350~400ms 꾹 누르면 들리며, 같은 그룹 안에서 끌어다 놓은 순서를 그룹별로 기억한다. */
+  var HOME_TILE_ORDER_KEY = 'ohau:home-tile-order';
+  function homeTileOrder(){
+    try {
+      var raw = localStorage.getItem(HOME_TILE_ORDER_KEY);
+      var o = raw ? JSON.parse(raw) : null;
+      return (o && typeof o === 'object') ? o : {};
+    } catch(e){ return {}; }
+  }
+  function homeTileOrderWrite(o){
+    try { localStorage.setItem(HOME_TILE_ORDER_KEY, JSON.stringify(o || {})); } catch(e){}
+  }
+  function clearHomeTileOrder(){
+    try { localStorage.removeItem(HOME_TILE_ORDER_KEY); } catch(e){}
+    render();
+    toast('홈 메뉴 순서를 기본으로 되돌렸어요');
+  }
+  function saveHomeTileOrder(container, keys){
+    if (!container || !Array.isArray(keys) || !keys.length) return;
+    var cat = container.closest ? container.closest('.hm2-cat') : null;
+    var title = cat ? (cat.getAttribute('data-cat') || '') : '';
+    if (!title) return;
+    var o = homeTileOrder();
+    o[title] = keys;
+    homeTileOrderWrite(o);
+    render();
+    toast('메뉴 순서를 저장했어요');
+  }
+  /* 저장된 순서를 그룹 항목에 적용 — 모르는 새 타일은 뒤에 기본 순서대로 붙인다. */
+  function homeTilesOrdered(title, items){
+    var saved = homeTileOrder()[title];
+    if (!Array.isArray(saved) || !saved.length) return items;
+    var by = {}, out = [];
+    for (var i = 0; i < items.length; i++) by[items[i].label] = items[i];
+    saved.forEach(function(lb){ if (by[lb]){ out.push(by[lb]); delete by[lb]; } });
+    for (var j = 0; j < items.length; j++) if (by[items[j].label]) out.push(items[j]);
+    return out;
   }
 
   function renderHomeView(view){
@@ -979,12 +1019,13 @@
       + '<span class="hm2-chev" aria-hidden="true">›</span></button>';
 
     var catsHTML = cats.map(function(c){
-      return '<section class="hm2-cat">'
+      var ordered = homeTilesOrdered(c.title, c.items);
+      return '<section class="hm2-cat" data-cat="' + esc(c.title) + '">'
         + '<div class="hm2-cat-h"><span class="hm2-cic" aria-hidden="true">' + (UI_ICON[c.icon] || '') + '</span>'
         +   '<i class="hm2-cdiv" aria-hidden="true"></i>'
         +   '<b>' + esc(c.title) + '</b></div>'
         + '<div class="hm2-tiles c' + c.cols + '">'
-        +   c.items.map(function(t){ return homeTile2HTML(t, !hasSite && t.site); }).join('')
+        +   ordered.map(function(t){ return homeTile2HTML(t, !hasSite && t.site); }).join('')
         + '</div></section>';
     }).join('');
 

@@ -642,7 +642,8 @@
     var s = finSpaceStat(p, sp);
     var pct = s.n ? Math.round((s.done / s.n) * 100) : 0;
     var ph = fxSpacePhoto(p, sp);
-    return '<div class="fx-spc">'
+    /* v39.80 — 카드를 350~400ms 꾹 누르면 끌어서 공간 순서를 바꾼다(data-space 가 그 카드의 키). */
+    return '<div class="fx-spc" data-space="' + esc(sp.key) + '">'
       + '<button type="button" class="fx-spc-main" data-act="fxv-open" data-space="' + esc(sp.key) + '">'
       +   '<span class="fx-spc-ph"><img src="' + esc(ph.src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>'
       +   '<span class="fx-spc-b">'
@@ -654,6 +655,24 @@
       + '<button type="button" class="fx-spc-cam" data-act="prop-img" data-space="' + esc(sp.key) + '" aria-label="' + esc(sp.ko) + ' 공간 사진 바꾸기">' + fxS('camera') + '</button>'
       + '</div>';
   }
+  /* v39.80 — 공간 카드를 끌어 놓은 순서를 그대로 저장한다.
+     순서는 제안서·마감재 목록·공간 상세 스트립이 함께 쓰는 p.spaces 배열 순서다. */
+  function fxReorderSpaces(keys){
+    var site = currentSite();
+    if (!site || !state.canEdit || !Array.isArray(keys) || !keys.length) return;
+    var p = proposalOf(site);
+    var list = materializeSpaces(p).slice();
+    var by = {};
+    for (var i = 0; i < list.length; i++) by[list[i].k] = list[i];
+    var next = [];
+    keys.forEach(function(k){ if (by[k]){ next.push(by[k]); delete by[k]; } });
+    Object.keys(by).forEach(function(k){ next.push(by[k]); });
+    if (next.length !== list.length) return;
+    p.spaces = next;
+    saveProposal(p, '공간 순서를 저장했어요');
+    render();
+  }
+
   function fxSpaceGridHTML(p){
     var spaces = spacesOf(p);
     var off = state.finProgOn === false;

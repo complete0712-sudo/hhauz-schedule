@@ -4360,6 +4360,23 @@
   /* ================= data helpers ================= */
   function loadTasks(id){ return state.tasks[id] || []; }
 
+  /* v39.80 — 공정은 날짜 순서대로. 시작일 오름차순, 같으면 끝일 오름차순, 날짜가 없는 공정은 뒤로.
+     저장할 때 이 순서로 넣어 두면 화면의 번호(01·02·03…)도 날짜 순서를 따른다. */
+  function sortTasksByDate(list){
+    var arr = (list || []).slice();
+    arr.sort(function(a, b){
+      var as = String((a && a.start) || ''), bs = String((b && b.start) || '');
+      if (!as && !bs) return 0;
+      if (!as) return 1;
+      if (!bs) return -1;
+      if (as !== bs) return as < bs ? -1 : 1;
+      var ae = String((a && a.end) || as), be = String((b && b.end) || bs);
+      if (ae !== be) return ae < be ? -1 : 1;
+      return 0;
+    });
+    return arr;
+  }
+
   function buildTasks(start, end){
     var s = toDate(start), e = toDate(end);
     var span = (s && e) ? Math.max(0, daysBetween(s, e)) : 0;

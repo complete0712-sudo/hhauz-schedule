@@ -1411,7 +1411,30 @@
 
   function orderChip(target){
     if (!target || !target.closest) return null;
-    return target.closest('.site-chip') || target.closest('.site-item');
+    /* v39.80 — 현장 칩·목록에 더해 마감재 공간 카드와 홈 메뉴 타일도 같은 방식으로 끌어서 바꾼다. */
+    return target.closest('.site-chip') || target.closest('.site-item')
+      || target.closest('.fx-grid9 > .fx-spc') || target.closest('.fx-spc')
+      || target.closest('.hm2-tiles > .hm2-tile') || target.closest('.hm2-tile');
+  }
+
+  /* 어느 목록을 끌고 있는지 — site(현장) · space(마감재 공간) · tile(홈 메뉴 타일) */
+  function orderContainerKind(c){
+    if (!c || !c.classList) return '';
+    if (c.classList.contains('fx-grid9')) return 'space';
+    if (c.classList.contains('hm2-tiles')) return 'tile';
+    return 'site';
+  }
+  function orderKeyOf(el){
+    if (!el || !el.getAttribute) return '';
+    return el.getAttribute('data-id') || el.getAttribute('data-space') || el.getAttribute('data-tile') || '';
+  }
+  function orderKeysOf(container){
+    var out = [], nodes = container && container.children ? container.children : [];
+    for (var i = 0; i < nodes.length; i++){
+      var k = orderKeyOf(nodes[i]);
+      if (k && out.indexOf(k) < 0) out.push(k);
+    }
+    return out;
   }
 
   function orderIdsOf(container){
@@ -1432,25 +1455,37 @@
     if (!orderPress) return;
     var p = orderPress;
     orderPress = null;
-    orderDrag = { el: p.el, container: p.el.parentNode, before: orderIdsOf(p.el.parentNode), moved: false, touch: p.type === 'touch' };
+    var box = p.el.parentNode;
+    orderDrag = { el: p.el, container: box, before: orderKeysOf(box), moved: false, touch: p.type === 'touch' };
     p.el.classList.add('drag-on');
     if (orderDrag.container) orderDrag.container.classList.add('dragging');
     document.body.classList.add('order-dragging');
-    try { if (navigator.vibrate) navigator.vibrate(12); } catch(e){}
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch(e){}
   }
 
   function orderDragFinish(){
     var d = orderDrag;
     orderDrag = null;
     if (!d) return false;
+    var kind = orderContainerKind(d.container);
     d.el.classList.remove('drag-on');
     if (d.container) d.container.classList.remove('dragging');
     document.body.classList.remove('order-dragging');
-    var ids = orderIdsOf(d.container);
-    var same = ids.length === d.before.length;
-    for (var i = 0; same && i < ids.length; i++) if (ids[i] !== d.before[i]) same = false;
-    if (!d.moved || same){ renderChips(); renderSidebar(); return false; }
-    applyOrder(ids);
+    var keys = orderKeysOf(d.container);
+    var same = keys.length === d.before.length;
+    for (var i = 0; same && i < keys.length; i++) if (keys[i] !== d.before[i]) same = false;
+    if (!d.moved || same){ if (kind === 'site'){ renderChips(); renderSidebar(); } return false; }
+
+    if (kind === 'space'){
+      if (typeof fxReorderSpaces === 'function') fxReorderSpaces(keys);
+      return true;
+    }
+    if (kind === 'tile'){
+      if (typeof saveHomeTileOrder === 'function') saveHomeTileOrder(d.container, keys);
+      return true;
+    }
+
+    applyOrder(keys);
     setOrderManual(true);
     renderChips();
     renderSidebar();
@@ -1467,6 +1502,8 @@
     d.el.classList.remove('drag-on');
     if (d.container) d.container.classList.remove('dragging');
     document.body.classList.remove('order-dragging');
+    var kind = orderContainerKind(d.container);
+    if (kind !== 'site'){ render(); return; }
     applyOrder(d.before);
     renderChips();
     renderSidebar();
@@ -1490,12 +1527,20 @@
     if (!id) return;
     orderPressCancel();
     orderPress = { el: el, x: e.clientX, y: e.clientY, type: 'mouse', timer: null };
-    /* 데스크톱 마우스는 바로 끌 수 있게, 손가락은 350ms 꾹 누르면 시작 */
+    /* 현장 칩은 데스크톱 마우스로 바로 끌 수 있게 두고,
+       v39.80 — 마감재 공간 카드·홈 메뉴 타일은 마우스도 350ms 꾹 누른 뒤에 들린다. */
+    if (orderContainerKind(el.parentNode) !== 'site'){
+      orderPress.timer = setTimeout(orderDragStart, ORDER_PRESS_MS);
+    }
   }
 
   function orderDragMoveTo(x, y, target){
     if (!orderDrag) return;
     orderDrag.moved = true;
+    /* 손가락 touchmove 의 target 은 처음 누른 요소라, 그 자리에서 화면 아래 요소를 직접 찾는다. */
+    if ((!target || target === orderDrag.el) && document.elementFromPoint){
+      target = document.elementFromPoint(x, y) || target;
+    }
     var hit = orderChip(target);
     if (hit && hit !== orderDrag.el && hit.parentNode === orderDrag.container){
       var rect = hit.getBoundingClientRect ? hit.getBoundingClientRect() : null;
@@ -1520,6 +1565,11 @@
     if (!orderDrag){
       if (!orderPress || orderPress.type !== 'mouse') return;
       var dx = Math.abs(e.clientX - orderPress.x), dy = Math.abs(e.clientY - orderPress.y);
+      if (orderPress.timer){
+        /* 꾹 누르기 전에 손이 움직이면 그냥 넘긴다(스크롤·짧은 탭). */
+        if (dx + dy > 8) orderPressCancel();
+        return;
+      }
       if (dx + dy < 5) return;
       orderDragStart();
     }
@@ -2875,7 +2925,10 @@
       +   '<div class="set-row">'
       +     '<button type="button" class="btn sm' + (pc ? '' : ' primary') + '" data-act="set-view" data-view="mobile" aria-pressed="' + (!pc ? 'true' : 'false') + '">모바일 보기</button>'
       +     '<button type="button" class="btn sm' + (pc ? ' primary' : '') + '" data-act="set-view" data-view="pc" aria-pressed="' + (pc ? 'true' : 'false') + '">PC 보기</button>'
-      +   '</div></div>';
+      +   '</div></div>'
+      /* v39.80 — 홈 메뉴 타일을 꾹 눌러 끌어 바꾼 순서를 기본으로 되돌린다. */
+      + '<div class="set-sec"><b>홈 메뉴 순서</b><p>홈에서 메뉴 타일을 꾹 누른 채 끌면 순서를 바꿀 수 있어요.</p>'
+      +   '<div class="set-row"><button type="button" class="btn sm" data-act="home-tile-reset">기본 순서로 되돌리기</button></div></div>';
     if (state.canEdit && !PARTNER_MODE && !CLIENT_MODE){
       /* v39.69 — 회사 입금 계좌. 입금 안내(카톡·문자) 문구에 그대로 들어간다. */
       var cbank = state.companyBank || {};

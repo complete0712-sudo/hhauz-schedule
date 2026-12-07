@@ -2562,6 +2562,20 @@
       case 'mail-close':
         closeMailSheet();
         break;
+      case 'home-tile-reset':
+        if (typeof clearHomeTileOrder === 'function') clearHomeTileOrder();
+        break;
+      /* v39.80 — 자주 보낸 사람 칩: 탭하면 받는 사람 칸에 채우고, × 로 목록에서 지운다. */
+      case 'mail-frec': {
+        var mfEm = el.getAttribute('data-mail') || '';
+        var mfIn = document.getElementById('mailTo');
+        if (mfIn && mfEm){ mfIn.value = mfEm; try { mfIn.focus(); } catch(e){} }
+        break;
+      }
+      case 'mail-frec-del': {
+        if (typeof mailFrecForget === 'function') mailFrecForget(el.getAttribute('data-mail') || '');
+        break;
+      }
       case 'mail-kind':
         state.mailKind = el.getAttribute('data-kind') || 'schedule';
         renderMailSheet();
@@ -4001,6 +4015,16 @@
       orderBoxes[ob].addEventListener('touchend', orderTouchEnd);
       orderBoxes[ob].addEventListener('touchcancel', orderTouchEnd);
     }
+    /* v39.80 — 마감재 공간 카드 · 홈 메뉴 타일도 같은 끌어서 바꾸기(화면이 다시 그려지므로 위임). */
+    var orderView = document.getElementById('view');
+    if (orderView){
+      orderView.addEventListener('pointerdown', orderDown);
+      orderView.addEventListener('touchstart', orderTouchStart, { passive: true });
+      orderView.addEventListener('touchmove', orderTouchMove, { passive: false });
+      orderView.addEventListener('touchend', orderTouchEnd);
+      orderView.addEventListener('touchcancel', orderTouchEnd);
+      orderView.addEventListener('contextmenu', function(e){ if (orderPress || orderDrag) e.preventDefault(); });
+    }
     document.addEventListener('pointermove', orderMove);
     document.addEventListener('pointerup', orderUp);
     document.addEventListener('pointercancel', orderCancel);
@@ -4556,6 +4580,19 @@
         }
         break;
       }
+    });
+
+    /* ---- v39.80 — 모든 원화 금액칸: 타자마다 천 단위 쉼표(2,440,000) ---- */
+    document.addEventListener('input', function(e){
+      var mt = e.target;
+      if (!mt || mt.tagName !== 'INPUT' || mt.type === 'number') return;
+      var mcls = (typeof mt.className === 'string') ? mt.className : '';
+      var isMoney = mt.getAttribute('data-money') === '1'
+        || /amount|cost|total|budget|price|deposit|balance|fee|salary/i.test(mt.name || '')
+        || /amount|cost|money|budget/i.test(mcls)
+        || !!(mt.parentNode && mt.parentNode.classList && mt.parentNode.classList.contains('moneywrap'));
+      if (!isMoney) return;
+      if (typeof formatMoneyField === 'function') formatMoneyField(mt);
     });
 
     /* ---- 정산 · 계약서 ---- */
