@@ -603,11 +603,18 @@
       info.site = pick.site || '';
       if (pickKind === 'as' || pickKind === 'asdone'){
         info.task = pick.process ? normProcName(pick.process) : '';
-        var s0 = (state.sites || []).filter(function(x){ return x.id === pick.siteId; })[0];
-        if (s0 && s0.start){ info.start = s0.start; info.end = s0.end || s0.start; }
+        /* AS 건은 같은 현장·공종 공정의 날짜를 먼저 쓰고, 없으면 현장 공사기간을 쓴다. */
+        var same = assigned.filter(function(x){
+          return x.siteId === pick.siteId && budgetMatchTask([String(x.task || '')], pick.process);
+        })[0];
+        if (same && same.start){ info.start = same.start; info.end = same.end || same.start; }
         else {
-          var ar = assigned.filter(function(x){ return x.site === pick.site; })[0];
-          if (ar){ info.start = ar.start; info.end = ar.end; }
+          var s0 = (state.sites || []).filter(function(x){ return x.id === pick.siteId; })[0];
+          if (s0 && s0.start){ info.start = s0.start; info.end = s0.end || s0.start; }
+          else {
+            var ar = assigned.filter(function(x){ return x.site === pick.site; })[0];
+            if (ar){ info.start = ar.start; info.end = ar.end; }
+          }
         }
         info.status = pickKind === 'as' ? { text: 'AS 진행중', tone: 'as' } : { text: 'AS 완료', tone: 'mute' };
       } else {

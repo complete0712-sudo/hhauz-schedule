@@ -189,7 +189,7 @@
  * v39.72: 마감재 리스트 공간 상세를 열면 히스토리 한 칸을 쌓아, 휴대폰 뒤로가기·헤더 `←` 가 홈이 아니라
  *   공간 목록으로 돌아온다(상세 위에 열린 자재·사진 시트는 한 겹씩 먼저 닫힘). 화면 코드만 바뀐다.
  */
-const CACHE = 'hhauz-schedule-v39.81';
+const CACHE = 'hhauz-schedule-v39.81b';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
