@@ -1071,6 +1071,12 @@
         break;
       /* 홈에서 연 화면을 닫고 홈으로 — X 버튼 · 하위 화면 `홈으로 돌아가기` */
       case 'go-home':
+        /* v39.72 — 마감재 공간 상세가 열려 있으면 홈이 아니라 공간 목록으로 돌아온다. */
+        if (state.tab === 'finish' && state.finDetail){
+          if (fxDetailClose()) render();
+          if (typeof fxScrollTop === 'function') fxScrollTop();
+          break;
+        }
         goHome();
         break;
       /* 전체 미수금 · AS 현황에서 그 현장의 입금일정 · 하자접수로 바로 이동 */
@@ -2294,6 +2300,7 @@
         delete dp2.images[dk];
         delete dp2.manual[dk];
         if (state.finSpace === dk) state.finSpace = 'common';
+        if (typeof fxDetailClose === 'function') fxDetailClose();
         state.spaceMenu = null;
         saveProposal(dp2, '공간을 지웠어요');
         render();

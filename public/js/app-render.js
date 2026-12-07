@@ -47,6 +47,8 @@
     else if (draftBooted && state.loaded) clearDraft();
     /* v38.6 — 홈 ↔ 창 전환을 히스토리에 맞춘다(뒤로가기 = 홈으로). */
     syncWinHistory();
+    /* v39.72 — 마감재 공간 상세도 히스토리 한 칸(뒤로가기 = 공간 목록). */
+    syncFxDetailHistory();
   }
 
   /* ================= 추가옵션 플로팅 버튼 (관리자) =================
@@ -417,6 +419,12 @@
     var nextSub = nav === 'as' ? 'as' : 'tasks';
     var same = state.tab === nextTab && (nextTab !== 'schedule' || normSubTab(state.subTab) === nextSub);
     if (!same){
+      /* v39.72 — 마감재 공간 상세에서 다른 탭으로 나가면 그 히스토리 칸을 다음 화면이 물려받는다. */
+      if (state.tab === 'finish' && state.finDetail){
+        state.finDetail = '';
+        fxDetailHist = '';
+        histReplacePending = true;
+      }
       state.tab = nextTab;
       if (nextTab === 'schedule') state.subTab = nextSub;
       state.finEdit = null;
@@ -478,9 +486,10 @@
     return { key: navKeyOf(), tab: state.tab || 'home', subTab: state.subTab || '',
       sub: state.sub || '', unpaidFocus: state.unpaidFocus || '' };
   }
-  /* 홈으로 — 남은 화면 칸을 한꺼번에 걷어 낸다(X·당겨 닫기·탭 바 홈). */
-  function navTrimToHome(){
-    var n = navStack.length;
+  /* 홈으로 — 남은 화면 칸을 한꺼번에 걷어 낸다(X·당겨 닫기·탭 바 홈).
+     extra 는 화면 칸 위에 더 쌓인 상세 칸 수(마감재 공간 상세)다. */
+  function navTrimToHome(extra){
+    var n = navStack.length + (extra || 0);
     navStack = [];
     if (n > 0){
       histGuard();
@@ -533,12 +542,16 @@
   /* 홈으로 — 탭 바 `홈`·창의 X·하위 화면의 `홈으로 돌아가기`가 모두 이 길로 온다. */
   function goHome(){
     winResetView();
+    /* v39.72 — 공간 상세가 열려 있으면 그 히스토리 칸까지 함께 걷어 낸다(홈 복귀가 한 번에). */
+    var fxExtra = fxDetailHist ? 1 : 0;
+    fxDetailHist = '';
+    state.finDetail = '';
     state.tab = 'home';
     state.pv = null;
     closeAllSheet(true);
     closeOptFab();
     closeMenuFab();
-    navTrimToHome();
+    navTrimToHome(fxExtra);
     render();
     window.scrollTo({ top: 0 });
   }
@@ -566,6 +579,37 @@
     if (top && top.key === key) return;
     navStack.push(navEntry());
     histPush({ hhauzWin: 1, hhauzNav: navStack.length });
+  }
+
+  /* ================= v39.72 — 마감재 공간 상세 뒤로가기 =================
+     마감재 화면 안에서 공간 카드를 눌러 들어간 `공간 상세`도 히스토리 한 칸을 쌓는다.
+     그래서 휴대폰 뒤로가기와 헤더 `←` 는 홈으로 나가지 않고 공간 목록(공간별)으로 돌아온다.
+     상세가 모달(자재·사진 시트)을 위에 열었다 닫혀도 칸 순서는 그대로 유지된다. */
+  function fxDetailWant(){
+    if (state.tab !== 'finish' || PARTNER_MODE || CLIENT_MODE || !state.canEdit) return '';
+    if (state.finView && state.finView !== 'space') return '';
+    return state.finDetail || '';
+  }
+  function fxDetailHistDrop(){
+    if (!fxDetailHist) return;
+    fxDetailHist = '';
+    histGuard();
+    try { history.back(); } catch(e){}
+  }
+  /* render() 끝에서 — 상세가 열려 있으면 칸을 쌓고, 닫혔으면 쌓아 둔 칸을 걷어 낸다.
+     같은 상세를 다시 그리는 것(입력·저장·폴링)은 칸을 늘리지 않는다. */
+  function syncFxDetailHistory(){
+    var want = fxDetailWant();
+    if (want === fxDetailHist) return;
+    if (!want){ fxDetailHistDrop(); return; }
+    fxDetailHist = want;
+    histPush({ hhauzWin: 1, hhauzNav: navStack.length, hhauzFx: 1 });
+  }
+  /* 앱 안에서 상세를 닫는 길(상세 머리의 뒤로 · 탭 바꿈 · 공간 지움)은 모두 이 상태 비우기를 거친다. */
+  function fxDetailClose(){
+    if (!state.finDetail) return false;
+    state.finDetail = '';
+    return true;
   }
 
   /* --- 손잡이 바 또는 화면 맨 위에서 아래로 당겨 닫기 (모바일 터치) --- */
@@ -672,6 +716,9 @@
   }
   var modalStack = [];
   var modalSwipe = null;
+  /* v39.72 — 마감재 리스트의 공간 상세(카드를 눌러 들어간 화면)가 히스토리에 쌓아 둔 칸의 공간 key.
+     빈 값이면 쌓인 칸이 없다. 상세를 열면 한 칸, 닫으면 그 칸을 걷어 낸다. */
+  var fxDetailHist = '';
 
   function modalRoots(){
     var list = document.querySelectorAll(MODAL_SEL);
@@ -795,6 +842,14 @@
     }
     /* 맨 위 창을 닫았으면 거기서 멈춘다 — 화면은 다음 뒤로가기에서 닫힌다. */
     if (modalStack.length) return;
+    /* 1.5) v39.72 — 마감재 공간 상세: 상세 칸에서 내려오면 화면을 닫지 않고 상세만 닫는다. */
+    if (fxDetailHist){
+      if (st && st.hhauzFx) return;   /* 상세 칸으로 되돌아온 경우(앞으로가기) — 그대로 둔다 */
+      fxDetailHist = '';
+      state.finDetail = '';
+      render();
+      return;
+    }
     /* 2) 화면(탭·창) — 히스토리 칸 수만큼 남기고 그 화면으로 되돌린다. */
     var target = (st && st.hhauzNav) ? Number(st.hhauzNav) : 0;
     if (!(target >= 0)) target = 0;
@@ -803,6 +858,8 @@
     if (target === 0){
       if (state.tab !== 'home'){
         navRestoring = true;
+        fxDetailHist = '';
+        state.finDetail = '';
         state.tab = 'home';
         state.pv = null;
         closeAllSheet(true);
