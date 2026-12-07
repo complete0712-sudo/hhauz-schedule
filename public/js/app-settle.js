@@ -2427,7 +2427,7 @@
     state.finEdit = null;
     state.finProof = null;
     state.confirmDelExpense = null;
-    state.finFocus = false;
+    state.expFocus = false;
     clearExpFiles();
     state.expReceipts = [];
     body.scrollTop = 0;
@@ -2443,7 +2443,7 @@
     state.finEdit = null;
     state.finProof = null;
     state.confirmDelExpense = null;
-    state.finFocus = false;
+    state.expFocus = false;
     clearExpFiles();
     state.expReceipts = [];
     ov.hidden = true;

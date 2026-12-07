@@ -1588,8 +1588,8 @@
     /* v38.2 — 사업 전체 손익은 `회사 관리 → 사업 전체 손익`으로 옮겼다(이 탭은 현장별 손익만). */
     paintView(view, html);
 
-    if (state.finFocus){
-      state.finFocus = false;
+    if (state.expFocus){
+      state.expFocus = false;
       var fm = view.querySelector('.expform');
       if (fm && fm.scrollIntoView) fm.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
@@ -2775,10 +2775,11 @@
     if (state.loginBusy) return;
     var errEl = document.getElementById('loginErr');
     var input = form.elements.pin;
-    var pin = String(input.value || '').replace(/\D/g, '').slice(0, 4);
+    var pin = String(input.value || '').replace(/\D/g, '').slice(0, 12);
 
-    if (pin.length !== 4){
-      if (errEl){ errEl.textContent = '비밀번호 4자리를 입력해 주세요.'; errEl.hidden = false; }
+    /* v39.88 — 4~12자리. 서버 EDIT_PIN 을 6자리 이상으로 바꿔도 그대로 들어간다. */
+    if (pin.length < 4){
+      if (errEl){ errEl.textContent = '비밀번호를 4자리 이상 입력해 주세요.'; errEl.hidden = false; }
       input.focus();
       return;
     }
@@ -2802,7 +2803,7 @@
       await refreshNow(false, true);
       render();
       refreshPushUI();
-      toast('편집 모드로 들어왔어요');
+      toast(body.pinWeak ? '편집 모드로 들어왔어요 · 보안을 위해 비밀번호를 6자리 이상으로 바꿔 주세요' : '편집 모드로 들어왔어요');
     } catch(err){
       state.loginBusy = false;
       if (btn){ btn.disabled = false; btn.textContent = '편집 시작'; }

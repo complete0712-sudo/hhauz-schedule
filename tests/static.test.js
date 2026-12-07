@@ -45,7 +45,7 @@ test('세 HTML 은 <head> 밖(본문)이 서로 같다 — make-admin.py 로만 
     return h.slice(h.indexOf('<body'));
   };
   const idx = body('index.html');
-  assert.equal(body('admin.html'), idx.replace('관리자 비밀번호', '오하우 업무지원'),
+  assert.equal(body('admin.html'), idx.replace('<h2 id="loginTitle">관리자 비밀번호</h2>', '<h2 id="loginTitle">오하우 업무지원</h2>'),
     'admin.html 본문이 index.html 과 어긋났습니다. python3 scripts/make-admin.py 를 다시 실행하세요.');
   assert.equal(body('partner.html'), idx, 'partner.html 본문이 index.html 과 어긋났습니다.');
 });
@@ -59,8 +59,41 @@ test('서비스워커 캐시 판이 있고 정해진 형식이다', () => {
 test('vercel.json 에 보안 헤더가 들어 있다', () => {
   const v = JSON.parse(read('vercel.json'));
   const all = v.headers.find((h) => h.source === '/(.*)').headers.map((h) => h.key);
-  for (const k of ['X-Robots-Tag', 'X-Content-Type-Options', 'Referrer-Policy']) {
+  for (const k of ['X-Robots-Tag', 'X-Content-Type-Options', 'Referrer-Policy', 'Strict-Transport-Security']) {
     assert.ok(all.includes(k), k);
+  }
+});
+
+test('HTML 에 인라인 스크립트·인라인 이벤트 속성이 없다(CSP 준비)', () => {
+  for (const p of ['index.html', 'admin.html', 'partner.html']) {
+    const h = read('public/' + p);
+    assert.equal((h.match(/<script(?![^>]*\bsrc=)[^>]*>/g) || []).length, 0, p + ' 인라인 <script>');
+    assert.equal((h.match(/\son[a-z]+\s*=/g) || []).length, 0, p + ' on*= 속성');
+  }
+  for (const f of readdirSync(join(ROOT, 'public/js')).filter((x) => x.endsWith('.js'))) {
+    const s = read('public/js/' + f);
+    assert.equal((s.match(/\son(click|change|input|load|error|submit|focus|blur|key\w+|mouse\w+)\s*=\s*\\?["']/g) || []).length, 0, f + ' 문자열 속 on*= 속성');
+  }
+});
+
+test('vercel.json: 막는 헤더(프레임·object·base) + CSP 시험 운영(Report-Only)', () => {
+  const v = JSON.parse(read('vercel.json'));
+  const all = Object.fromEntries(v.headers.find((h) => h.source === '/(.*)').headers.map((h) => [h.key, h.value]));
+  assert.equal(all['X-Frame-Options'], 'DENY');
+  assert.ok(all['Permissions-Policy'] && all['Permissions-Policy'].includes('geolocation=()'), 'Permissions-Policy');
+  for (const d of ["object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'"]) {
+    assert.ok(all['Content-Security-Policy'].includes(d), d);
+  }
+  assert.equal(/script-src[^;]*'unsafe-inline'/.test(all['Content-Security-Policy']), false, '인라인 스크립트 허용이 남아 있다');
+  const ro = all['Content-Security-Policy-Report-Only'];
+  assert.ok(ro && ro.includes("script-src 'self'") && !/script-src[^;]*'unsafe-inline'/.test(ro), 'Report-Only 스크립트 정책');
+});
+
+test('서비스워커·HTML 판(?v=)이 서로 같다', () => {
+  const cache = read('public/sw.js').match(/const CACHE = 'hhauz-schedule-v([^']+)'/)[1];
+  for (const p of ['index.html', 'admin.html', 'partner.html']) {
+    const vs = new Set([...read('public/' + p).matchAll(/\?v=([0-9.]+)/g)].map((m) => m[1]));
+    assert.deepEqual([...vs], [cache], p);
   }
 });
 

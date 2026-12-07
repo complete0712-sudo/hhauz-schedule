@@ -13,7 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { createFakeRedis } from './fake-redis.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const PUBLIC = join(ROOT, 'public');
+/* 테스트에서 압축 빌드 결과(public 사본)를 보고 싶을 때만 바꾼다 — 기본은 저장소의 public/. */
+const PUBLIC = process.env.HHAUZ_PUBLIC || join(ROOT, 'public');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',

@@ -14,6 +14,7 @@
   var SS_SITE = 'ui:currentSite';
   var SS_FILTER = 'ui:filter';
   var AUTO_REFRESH_MS = 20000;
+  var FULL_REFRESH_MS = 3 * 60 * 1000; /* v39.89 — 가벼운 확인만 하다가도 이 간격마다 한 번은 전체를 받는다 */
 
   /* v38.15 — 첫 화면을 그린 뒤로 미뤄 두는 일(담당·거래처 같은 보조 목록).
      로딩 직후에 서버를 여러 번 두드리지 않아 첫 화면이 빨리 뜬다. */
@@ -74,12 +75,14 @@
     /* v38.12 — 서버가 지금 몇 번째 리비전인지. 이보다 옛 응답은 화면에 반영하지 않는다
        (저장 직후 도착한 옛 조회 응답이 방금 지운 사진·공정을 되살리는 일을 막는다). */
     rev: 0,
+    /* v39.89 — 마지막으로 전체를 받은 시각. 가벼운 확인만 하다가도 이로부터 3분이 지나면 한 번은 전체를 받는다. */
+    fullAt: 0,
     /* v38.12 — 사진은 올라갔는데 공정에 붙이는 저장이 실패한 경우(연결 대기)·실패한 파일(다시 올리기). */
     photoPending: null, photoRetry: null,
     loginOpen: false, loginError: '', loginBusy: false, addrTarget: null, pcView: null,
     wantLogin: false, photoTaskId: null, photoBusy: false,
     payEditing: false, paySaving: false, payQueued: false, cf: null, cfRecent: null, aiKey: null, workerHidden: null, vendors: null, psSiteId: null, psText: '', psWorkers: null, psChecked: null, taskCols: null,
-    tab: 'home', subTab: 'tasks', finEdit: null, finFocus: false, confirmDelExpense: null,
+    tab: 'home', subTab: 'tasks', finEdit: null, expFocus: false, confirmDelExpense: null,
     finProof: null, expFiles: [], expReceipts: [],
     /* v39.76 — 하단 바 `지출관리` 팝업 · 헤더 종 아이콘의 알림 팝업
        v39.77 — 지출관리 앞에 먼저 뜨는 `현장 선택` 팝업 */
@@ -4027,12 +4030,18 @@
     return next;
   }
 
-  async function apiGet(){
+  /* v39.89 — since: 지금 화면이 가진 rev. 서버 rev 가 같으면 전체 대신 { unchanged:true } 만 온다. */
+  function sinceQuery(since, first){
+    var n = Number(since) || 0;
+    return n > 0 ? (first ? '?' : '&') + 'since=' + n : '';
+  }
+
+  async function apiGet(since){
     var headers = { 'Accept': 'application/json' };
     if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
     var st = readSiteTokens();
     if (st && Object.keys(st).length) headers['X-Site-Tokens'] = JSON.stringify(st);
-    var got = await fetchGet(API, headers, '현장 정보를 불러오지 못했어요');
+    var got = await fetchGet(API + sinceQuery(since, true), headers, '현장 정보를 불러오지 못했어요');
     var res = got.res, body = got.body;
     if (!res.ok || !body || body.ok !== true) {
       throw apiError((body && body.error) || '현장 정보를 불러오지 못했어요', res.status === 401 ? 'unauthorized' : 'failed');
@@ -4040,8 +4049,8 @@
     return body;
   }
 
-  async function apiGetPartner(){
-    var url = API + '?partner=1&site=' + encodeURIComponent(PARTNER.site) + '&k=' + encodeURIComponent(PARTNER.key);
+  async function apiGetPartner(since){
+    var url = API + '?partner=1&site=' + encodeURIComponent(PARTNER.site) + '&k=' + encodeURIComponent(PARTNER.key) + sinceQuery(since, false);
     var got = await fetchGet(url, { 'Accept': 'application/json' }, '현장 정보를 불러오지 못했어요');
     var res = got.res, body = got.body;
     if (res.status === 403) throw apiError((body && body.error) || '링크가 올바르지 않습니다.', 'forbidden');
@@ -4051,19 +4060,20 @@
     return body;
   }
 
-  function fetchState(){
-    if (CLIENT_MODE) return apiGetClient();
-    if (!PARTNER_MODE) return apiGet();
+  /* since(선택) — 20초 자동 새로고침만 준다. 저장 충돌 뒤·로그인·수동 새로고침은 항상 전체를 받는다. */
+  function fetchState(since){
+    if (CLIENT_MODE) return apiGetClient(since);
+    if (!PARTNER_MODE) return apiGet(since);
     if (!PARTNER) return Promise.reject(apiError('링크에 현장 정보가 없습니다. 담당자에게 시공자용 링크를 다시 받아 주세요.', 'forbidden'));
-    return apiGetPartner();
+    return apiGetPartner(since);
   }
 
   /* 고객 전용 링크(?c=) — 그 현장 하나만 받는다. */
-  async function apiGetClient(){
+  async function apiGetClient(since){
     var headers = { 'Accept': 'application/json' };
     var st = readSiteTokens();
     if (st && Object.keys(st).length) headers['X-Site-Tokens'] = JSON.stringify(st);
-    var got = await fetchGet(API + '?c=' + encodeURIComponent(CLIENT_KEY), headers, '현장 정보를 불러오지 못했어요');
+    var got = await fetchGet(API + '?c=' + encodeURIComponent(CLIENT_KEY) + sinceQuery(since, false), headers, '현장 정보를 불러오지 못했어요');
     var res = got.res, body = got.body;
     if (res.status === 404) throw apiError((body && body.error) || '링크가 올바르지 않습니다.', 'forbidden');
     if (!res.ok || !body || body.ok !== true) throw apiError((body && body.error) || '현장 정보를 불러오지 못했어요', 'failed');
@@ -4257,6 +4267,7 @@
     if (incomingRev && incomingRev > prevRev){
       try { localStorage.setItem(SYNC_KEY, incomingRev + ':' + Date.now()); } catch(e){}
     }
+    state.fullAt = Date.now();
     return true;
   }
 
@@ -4320,7 +4331,24 @@
       refreshTimer = setTimeout(async function(){
         refreshTimer = null;
         try {
-          var body = await fetchState();
+          /* v39.89 — 자동(20초) 새로고침은 '바뀐 게 있나'만 먼저 묻는다. 수동·강제·3분에 한 번은 전체를 받는다
+             (저장소 사용량·권한 만료처럼 rev 가 안 바뀌어도 달라지는 것을 따라잡기 위해). */
+          var lite = !manual && !force && state.loaded && Number(state.rev) > 0 &&
+            (Date.now() - (Number(state.fullAt) || 0)) < FULL_REFRESH_MS;
+          var body = await fetchState(lite ? state.rev : 0);
+          if (body && body.unchanged === true){
+            /* 관리자 화면의 토큰 유효 여부가 화면 상태와 다르면(만료·전체 로그아웃) 전체를 다시 받는다. */
+            var editorMismatch = (typeof body.editor === 'boolean') && body.editor !== !!state.token;
+            if (!editorMismatch && Number(body.rev) === Number(state.rev)){
+              if (manual) toast('최신 상태에요');
+              resolve(true);
+              return;
+            }
+            body = await fetchState(0);
+          }
+          /* 전체를 받은 시각 — rev 가 같아 화면에 반영하지 않는 경우에도 기록해야
+             3분 주기 전체 받기가 매번 반복되지 않는다. */
+          if (body && body.unchanged !== true) state.fullAt = Date.now();
           /* 받아 오는 사이에 작성을 시작했으면 화면에 바로 덮지 않고 보류해 둔다. */
           if (!force && isUserEditing()){
             state.pendingServerState = body;

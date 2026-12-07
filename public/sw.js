@@ -222,8 +222,15 @@
  *   · 복구: 데이터 교체는 항상 CAS(읽은 상태일 때만) — 복구 중 관리자 저장을 덮어쓰지 않는다.
  *   · 보안: CSP·HSTS 헤더 추가, 백업 파일 검증을 EXISTS 로 묶어 대량 파일에서도 시간 안에 끝낸다.
  *   · 고객 1현장 링크(?c=)가 시작 화면에 가려지던 문제를 고친다(v38.48 회귀). 화면 캐시 올림.
+ * v39.89: 폴링 절감 + 보안 보강 + 성능 —
+ *   · 앱 코드·스타일·이미지를 캐시 먼저(뒤에서 갱신)로 바꿈. 배포 때 JS·CSS 를 압축(esbuild, vercel buildCommand).
+ *   · 화면의 20초 자동 새로고침은 `GET /api/schedule?since=<지금 화면의 rev>` 로 먼저 묻는다. 서버는 저장소 헤더 한 줄만 읽고
+ *     rev 가 같으면 `{ unchanged:true, rev }` 로 끝낸다(문서 청크·파싱 없음). 수동·로그인·저장 충돌 뒤와 3분마다 한 번은 전체를 받는다.
+ *   · 인라인 스크립트를 `/js/boot.js`·`/js/img-fallback.js` 로 옮겨 CSP 에서 인라인 실행을 막을 준비를 마친다.
+ *   · 관리자 비밀번호 4~12자리 허용(6자리 미만이면 로그인 뒤 변경 안내), 전체 로그인 잠금(15분 20회 / 24시간 100회),
+ *     현장별 동·호수 잠금(1시간 20회). 화면 캐시 올림.
  */
-const CACHE = 'hhauz-schedule-v39.88';
+const CACHE = 'hhauz-schedule-v39.89';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -258,6 +265,31 @@ self.addEventListener('fetch', (e) => {
           })
           .catch(() => hit);
         return hit || net;
+      }))
+    );
+    return;
+  }
+
+  /*
+   * v39.89 — 앱 코드·스타일·이미지(/js · /css · /img)는 캐시 먼저 + 뒤에서 새로 받기.
+   * 예전에는 화면을 열 때마다 JS 9개 + CSS(압축 전 2.1MB)를 `no-store` 로 전부 다시 받았다.
+   * 이제 캐시에 있으면 바로 쓰고, 뒤에서 서버에 조건부로 물어(바뀐 게 없으면 304) 다음번을 위해 갈아 둔다.
+   * 판을 올리면(`?v=`) 주소가 달라져 캐시에 없으므로 곧바로 새 파일을 받는다.
+   */
+  if (url.pathname.startsWith('/js/') || url.pathname.startsWith('/css/') || url.pathname.startsWith('/img/')) {
+    e.respondWith(
+      caches.open(CACHE).then((c) => c.match(req).then((hit) => {
+        const net = fetch(req, { cache: 'no-cache' })
+          .then((res) => {
+            if (res && res.ok) c.put(req, res.clone());
+            return res;
+          })
+          .catch(() => hit);
+        if (hit) {
+          e.waitUntil(net.catch(() => {}));
+          return hit;
+        }
+        return net;
       }))
     );
     return;

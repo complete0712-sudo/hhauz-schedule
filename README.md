@@ -35,7 +35,7 @@
 - 관리자/시공자 화면 구분은 **경로**로 합니다(`/admin` → 로그인 창, `/partner` → 시공자 화면). 그래서 세 HTML이 같은 js를 씁니다.
 - `public/admin.html`·`public/partner.html` 은 `python3 scripts/make-admin.py` 로 `index.html` 에서 다시 만듭니다(제목·OG 메타만 다름). **직접 고치지 마세요.**
   v39.87: 스크립트가 문구가 아니라 태그 자리를 찾아 바꾸므로 `index.html` 문구가 바뀌어도 깨지지 않습니다. `python3 scripts/make-admin.py --check` 로 어긋남만 점검할 수 있고, `npm test` 가 같은 점검을 합니다.
-- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판을 올립니다(지금 `hhauz-schedule-v38.29`).
+- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `hhauz-schedule-v39.89` · `?v=39.89`). **둘이 다르면 `npm test` 가 실패합니다.**
 
 ## 화면 모드
 
@@ -480,6 +480,14 @@ PIN 은 **4자리 그대로** 두고, 4자리가 가진 위험(10,000가지)을 
 - **운영 토큰을 파일로 두지 않음** — 작업공간의 평문 토큰 파일(`login.json`, `.tok`)을 없앴습니다. 운영 확인 스크립트는 `HHAUZ_PIN`(그때그때 로그인) 또는 `HHAUZ_TOKEN` 환경변수를 씁니다.
 - **service worker** — `hhauz-schedule-v37`. v35 의 자동 새로고침 금지·v36 의 push/notificationclick 은 그대로.
 
+## v39.89 — 성능 (배포 압축 · 캐시 먼저 · 가벼운 자동 새로고침) + 보안 보강
+
+- **배포 때 JS·CSS 압축** — `vercel.json` 의 `buildCommand` 가 `node scripts/build.mjs` 를 돌려, Vercel 빌드 사본 안에서만 `public/js/*.js`·`public/css/app.css` 를 esbuild 로 압축합니다(2.1MB → 1.6MB, gzip 전송량 약 25% 감소). **저장소의 원본은 그대로** 읽기 좋은 형태라 지금처럼 고치면 됩니다. 맨 바깥 이름(`var`·`function`)은 바꾸지 않아 9개 스크립트의 연결 방식도 그대로입니다. 로컬에서 결과를 보려면 `node scripts/build.mjs --out /tmp/dist`.
+- **앱 파일 캐시 먼저** (`public/sw.js`) — 예전에는 화면을 열 때마다 JS 9개 + CSS 를 `no-store` 로 전부 다시 받았습니다. 이제 `/js`·`/css`·`/img` 는 캐시에 있으면 바로 쓰고, 뒤에서 조용히 새 사본을 받아 둡니다. 판(`?v=`)을 올리면 주소가 바뀌어 곳바로 새 파일을 받습니다 — **코드를 고치면 `?v=` 와 `CACHE` 를 꼭 함께 올리세요**(`tests/version.test.js` 가 확인).
+- **자동 새로고침 단축** — 20초마다 전체 상태를 내려받던 것을, 화면이 가진 `rev` 를 `?since=` 로 보내 **바뀐 게 없으면 `{ unchanged }` 만**(수십 바이트, Redis GET 1회) 받게 했습니다. 바뀌었을 때만 전체를 받습니다. 무료 Redis 월 명령 한도와 휴대폰 데이터를 아낍니다. (`lib/store.js` `readStateRev`)
+- **보안 보강** — 전체 로그인 잠금(15분 20회 / 24시간 100회), 현장별 동·호수 잠금(1시간 20회), 관리자 비밀번호 4~12자리(6자리 미만이면 로그인 뒤 변경 안내). 인라인 스크립트를 `/js/boot.js`·`/js/img-fallback.js` 로 옮겨 CSP 의 `script-src` 에서 `'unsafe-inline'` 을 뺐고, `X-Frame-Options: DENY`·`Permissions-Policy`·CSP `frame-ancestors 'none'` 와 `Content-Security-Policy-Report-Only` 를 더했습니다.
+- **버그 수정** — `state.finFocus` 를 지출 입력창(참/거짓)과 마감재 리스트(항목 키)가 함께 써서 한쪽이 다른 쪽 표시를 지울 수 있었습니다. 지출 쪽을 `state.expFocus` 로 분리했습니다.
+
 ## v39.88 — 코어 안정화 (저장 확정 · 백업 완전성 · 보안 헤더 · 권한 점검)
 
 기존 화면·데이터·링크는 그대로 두고, 저장·백업·보안의 빈틈만 막았습니다.
@@ -917,6 +925,7 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
 
 1. GitHub `complete0712-sudo/hhauz-schedule` `main` 에 푸시하면 Vercel이 자동으로 프로덕션 배포합니다.
    (자동 배포가 안 걸리면 Vercel 대시보드에서 `main` 브랜치로 직접 배포)
+   Vercel 이 배포할 때 `node scripts/build.mjs` 로 JS·CSS 를 압축합니다(npx 로 esbuild 를 받음 — 따로 설치할 것 없음). 빌드가 실패하면 이전 배포가 그대로 유지됩니다.
 2. `https://hhauz-schedule.vercel.app/` 은 고객용, `https://hhauz-schedule.vercel.app/admin` 은 관리자용,
    `https://hhauz-schedule.vercel.app/partner?site=…&k=…` 은 시공자용입니다.
 3. `admin.html`·`partner.html` 은 `index.html` 을 고친 뒤 `python3 scripts/make-admin.py` 로 다시 만들어 주세요(제목·OG 메타·`/admin` 로그인 한 줄만 다릅니다).

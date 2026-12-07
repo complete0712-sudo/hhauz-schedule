@@ -36,11 +36,11 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin>
 <input type="file" id="contactCertInput" accept="image/*,application/pdf" hidden>
-<link rel="stylesheet" href="/css/app.css?v=39.88">
+<link rel="stylesheet" href="/css/app.css?v=39.89">
 </head>
 <body>
 <div id="hhauzSplash" aria-label="OHAU! 시작 화면">
-<script>(function(){try{var p=location.pathname||'';var q=new URLSearchParams(location.search);if(p.indexOf('/partner')===0||q.has('site')||q.has('s')){var el=document.getElementById('hhauzSplash');if(el)el.hidden=true;}}catch(e){}})();</script>
+<script src="/js/boot.js?v=39.89"></script>
   <div class="sp-inner">
     <div class="sp-stage" aria-hidden="true">
       <div class="sp-ground"></div>
@@ -65,8 +65,8 @@
     <div class="sp-status" id="spStatus">현장 불러오는 중…</div>
     <form class="sp-login" id="spLoginForm" hidden novalidate>
       <div class="sp-login-t">관리자 접속</div>
-      <div class="sp-login-d">4자리 비밀번호를 입력해 주세요</div>
-      <input class="sp-pin" id="spPin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="4자리 비밀번호">
+      <div class="sp-login-d">비밀번호를 입력해 주세요</div>
+      <input class="sp-pin" id="spPin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" placeholder="••••" aria-label="비밀번호">
       <p class="sp-err" id="spErr" hidden></p>
       <button type="submit" class="sp-btn" id="spSubmit">입장하기</button>
     </form>
@@ -152,7 +152,7 @@
       </div>
       <div class="swb-track"><div class="swb-fill" id="swbFill" style="width:25%"></div></div>
     </div>
-    <form id="siteForm" novalidate onsubmit="return false;">
+    <form id="siteForm" novalidate data-no-submit>
       <input type="hidden" name="id" value="">
       <div class="site-hero-row" id="siteHeroRow">
         <img id="siteHeroImg" src="/img/finish-hero.jpg" alt="현장 대표 이미지">
@@ -358,10 +358,10 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <div class="grab"></div>
     <h2 id="loginTitle">오하우 업무지원</h2>
-    <p class="login-desc">4자리 비밀번호를 넣으면 현장 추가, 공정 체크, 일정 수정을 할 수 있어요.<br>이 링크를 받은 다른 사람은 보기만 합니다.</p>
+    <p class="login-desc">비밀번호를 넣으면 현장 추가, 공정 체크, 일정 수정을 할 수 있어요.<br>이 링크를 받은 다른 사람은 보기만 합니다.</p>
     <form id="loginForm" novalidate>
       <label class="field"><span>비밀번호</span>
-        <input class="pin-input" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="4자리 비밀번호">
+        <input class="pin-input" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" placeholder="••••" aria-label="비밀번호">
       </label>
       <p class="err" id="loginErr" hidden></p>
       <div class="sheet-actions">
@@ -766,7 +766,7 @@
     <div class="grab"></div>
     <h2 id="askTitle">이름 바꾸기</h2>
     <p class="ask-note" id="askNote"></p>
-    <form id="askForm" novalidate onsubmit="return false;">
+    <form id="askForm" novalidate data-no-submit>
       <input id="askInput" type="text" maxlength="40" autocomplete="off" enterkeyhint="done">
       <div class="ask-kinds" id="askKinds" hidden>
         <button type="button" data-act="ask-kind" data-kind="palette">자재(마감)</button>
@@ -868,33 +868,15 @@
 <noscript><p style="padding:24px">이 화면은 자바스크립트가 필요해요.</p></noscript>
 
 
-<script src="/js/app-core.js?v=39.88" defer></script>
-<script src="/js/app-finish.js?v=39.88" defer></script>
-<script src="/js/app-render.js?v=39.88" defer></script>
-<script src="/js/app-photos.js?v=39.88" defer></script>
-<script src="/js/app-settle.js?v=39.88" defer></script>
-<script src="/js/app-actions.js?v=39.88" defer></script>
-<script src="/js/brand-logos.js?v=39.88" defer></script>
-<script src="/js/app-team.js?v=39.88" defer></script>
-<script src="/js/app-events.js?v=39.88" defer></script>
-<script>
-/* 사진 파일을 불러오지 못했을 때(저장소 정리·이전 등) 화면이 깨지지 않게 조용한 자리표시로 바꾼다. */
-(function(){
-  var MISSING = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360">' +
-    '<rect width="100%" height="100%" fill="#ece9e4"/>' +
-    '<text x="50%" y="47%" font-family="sans-serif" font-size="17" fill="#9a938a" text-anchor="middle">사진을 불러오는 중이에요</text>' +
-    '<text x="50%" y="58%" font-family="sans-serif" font-size="12" fill="#b3aca2" text-anchor="middle">잠시 뒤 새로고침해 주세요</text>' +
-    '</svg>');
-  document.addEventListener('error', function(e){
-    var t = e.target;
-    if (!t || t.tagName !== 'IMG' || t.getAttribute('data-photo-missing') === '1') return;
-    var src = t.getAttribute('src') || '';
-    if (src.indexOf('/api/photo') !== 0) return;
-    t.setAttribute('data-photo-missing', '1');
-    t.setAttribute('src', MISSING);
-  }, true);
-})();
-</script>
+<script src="/js/app-core.js?v=39.89" defer></script>
+<script src="/js/app-finish.js?v=39.89" defer></script>
+<script src="/js/app-render.js?v=39.89" defer></script>
+<script src="/js/app-photos.js?v=39.89" defer></script>
+<script src="/js/app-settle.js?v=39.89" defer></script>
+<script src="/js/app-actions.js?v=39.89" defer></script>
+<script src="/js/brand-logos.js?v=39.89" defer></script>
+<script src="/js/app-team.js?v=39.89" defer></script>
+<script src="/js/app-events.js?v=39.89" defer></script>
+<script src="/js/img-fallback.js?v=39.89"></script>
 </body>
 </html>

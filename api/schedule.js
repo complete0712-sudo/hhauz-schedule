@@ -20,7 +20,7 @@ import {
   readStateSnapshot, writeState,
   deleteFile as deleteStoredFile, deleteFiles as deleteStoredFiles, writeFile as writeStoredFile,
   storageUsage, measureStoredBytes, fileKey, valueExists,
-  incrCounter, getCounter, resetCounter
+  incrCounter, getCounter, resetCounter, readStateRev
 } from '../lib/store.js';
 import { notifySite } from '../lib/push.js';
 import { stateFileSets } from '../lib/filerefs.js';
@@ -1091,6 +1091,39 @@ async function noteFailure(key) {
 async function clearFailures(key) {
   attempts.delete(key);
   try { await resetCounter(failureKey(key)); } catch (e) {}
+}
+
+/*
+ * v39.88 — 현장별 동·호수 잠금.
+ * IP당 제한(10분 8회)만 있으면 IP를 바꿔 가며 한 현장의 동·호수를 계속 맞혀 볼 수 있다.
+ * 현장 하나에 대해 (모든 IP 합산) 1시간에 20회 틀리면 그 현장 열람 확인을 1시간 잠근다.
+ * 이미 열람 토큰을 받은 고객(90일)은 영향이 없다.
+ */
+const SITE_LOCK_MAX = 20;
+const SITE_LOCK_S = 3600;
+
+function siteLockKey(siteId) {
+  return 'hhauz:rl:site:' + createHash('sha256').update(String(siteId)).digest('hex').slice(0, 32);
+}
+
+async function siteLocked(siteId) {
+  const key = 'site:' + siteId;
+  const row = attempts.get(key);
+  if (row && row.resetAt >= Date.now() && row.count >= SITE_LOCK_MAX) return true;
+  try {
+    return (await getCounter(siteLockKey(siteId))) >= SITE_LOCK_MAX;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function noteSiteFailure(siteId) {
+  const key = 'site:' + siteId;
+  const now = Date.now();
+  const row = attempts.get(key);
+  if (!row || row.resetAt < now) attempts.set(key, { count: 1, resetAt: now + SITE_LOCK_S * 1000 });
+  else row.count += 1;
+  try { await incrCounter(siteLockKey(siteId), SITE_LOCK_S); } catch (e) {}
 }
 
 /* 고객 태그는 비밀번호 없이 들어오므로 IP당 시간당 횟수만 느슨하게 제한한다. */
@@ -2553,6 +2586,23 @@ function partnerDoc(doc, site) {
   };
 }
 
+/*
+ * v39.89 — 가벼운 변경 확인. 화면이 `?since=<rev>` 를 붙여 물었는데 저장소의 rev 가 그대로면
+ * 문서 전체(청크 여러 개 + 파싱 + 응답 조립) 대신 헤더 한 번만 읽고 `{ unchanged: true }` 로 끝낸다.
+ * rev 를 모르거나(0) 다르면 null — 부른 쪽이 평소처럼 전체를 내려준다.
+ * 열람 권한이 필요한 내용은 이 응답에 들어 있지 않다(rev 숫자와 편집 토큰 유효 여부뿐).
+ */
+async function unchangedSince(q) {
+  const since = Number(q && q.since);
+  if (!Number.isFinite(since) || since <= 0) return 0;
+  try {
+    const rev = await readStateRev();
+    return rev > 0 && rev === since ? rev : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
 function readAuthHeaders(req) {
   const auth = req.headers['authorization'] || '';
   const token = (typeof auth === 'string' && auth.slice(0, 7).toLowerCase() === 'bearer ') ? auth.slice(7).trim() : '';
@@ -2591,6 +2641,8 @@ async function handle(req, res) {
        */
       const q = readQuery(req);
       if (q && (q.partner !== undefined || q.s !== undefined)) {
+        const sameRev = await unchangedSince(q);
+        if (sameRev) return send(res, 200, { ok: true, unchanged: true, rev: sameRev });
         const doc = await readDoc();
         const siteId = cleanId(q.site || q.partner || q.s);
         const key = typeof q.k === 'string' ? q.k.trim().toLowerCase() : '';
@@ -2612,6 +2664,8 @@ async function handle(req, res) {
        * 동·호수 PIN 이 걸린 현장은 지금처럼 잠긴 상태로 내려가고, unlock-site 로 열린다.
        */
       if (q && typeof q.c === 'string' && q.c.trim()) {
+        const sameRev = await unchangedSince(q);
+        if (sameRev) return send(res, 200, { ok: true, unchanged: true, rev: sameRev });
         const doc = await readDoc();
         const site = findSiteByClientKey(doc, q.c);
         if (!site) return send(res, 404, { ok: false, error: '링크가 올바르지 않습니다. 담당자에게 새 링크를 받아 주세요.' });
@@ -2625,6 +2679,12 @@ async function handle(req, res) {
           pinConfigured: pin.configured,
           sites: [sanitizeSiteForClient(site, false, siteTokens)]
         });
+      }
+
+      const sameRev = await unchangedSince(q);
+      if (sameRev) {
+        /* editor — 이 요청의 관리자 토큰이 지금도 유효한가. 화면이 자기 상태와 다르면 전체를 다시 받는다. */
+        return send(res, 200, { ok: true, unchanged: true, rev: sameRev, editor: readAuthHeaders(req).isEditor });
       }
 
       const doc = await readDoc();
@@ -2674,9 +2734,12 @@ async function handle(req, res) {
     const lock = await loginLock(ip);
     if (lock.blocked) {
       const mins = Math.max(1, Math.ceil(lock.retryAfter / 60));
+      const wait = mins >= 120 ? Math.ceil(mins / 60) + '시간' : mins + '분';
       return send(res, 429, {
-        ok: false, code: 'locked', retryAfter: lock.retryAfter,
-        error: '비밀번호를 ' + LOGIN_MAX + '번 틀려 ' + mins + '분 동안 잠겼습니다. 잠시 뒤 다시 시도해 주세요.'
+        ok: false, code: 'locked', scope: lock.scope, retryAfter: lock.retryAfter,
+        error: lock.scope === 'global'
+          ? '로그인 실패가 너무 많아 보안을 위해 전체 로그인이 ' + wait + ' 동안 잠겼습니다. 이미 로그인된 기기는 그대로 쓸 수 있습니다.'
+          : '비밀번호를 ' + LOGIN_MAX + '번 틀려 ' + wait + ' 동안 잠겼습니다. 잠시 뒤 다시 시도해 주세요.'
       });
     }
     const candidate = typeof body.pin === 'string' ? body.pin.trim() : '';
@@ -2694,13 +2757,14 @@ async function handle(req, res) {
     const token = issueAdminToken();
     if (!token) return send(res, 503, { ok: false, error: '보안 키를 준비하지 못했습니다. 잠시 뒤 다시 시도해 주세요.' });
     return send(res, 200, {
-      ok: true, token, pinIsDefault: false, pinConfigured: true,
+      ok: true, token, pinIsDefault: false, pinConfigured: true, pinWeak: !!pin.weak,
       expiresAt: new Date(Date.now() + ADMIN_TTL_MS).toISOString(), ttlDays: Math.round(ADMIN_TTL_MS / 86400000)
     });
   }
 
   if (action === 'session') {
-    return send(res, 200, { ok: true, valid: verifyAdminToken(body.token), pinIsDefault: false, pinConfigured: pin.configured });
+    const valid = verifyAdminToken(body.token);
+    return send(res, 200, { ok: true, valid, pinIsDefault: false, pinConfigured: pin.configured, pinWeak: valid ? !!pin.weak : undefined });
   }
 
   if (action === 'unlock-site') {
@@ -2721,10 +2785,14 @@ async function handle(req, res) {
       return send(res, 401, { ok: false, error: '입력하신 아파트명을 찾지 못했습니다.' });
     }
     if (site.viewPin) {
+      if (await siteLocked(site.id)) {
+        return send(res, 429, { ok: false, error: '이 현장은 확인 실패가 많아 1시간 동안 잠겼습니다. 담당자에게 고객 전용 링크를 받아 주세요.' });
+      }
       const candidate = typeof body.pin === 'string' ? body.pin.trim().replace(/\s+/g, ' ').toLowerCase() : '';
       const stored = String(site.viewPin).trim().replace(/\s+/g, ' ').toLowerCase();
       if (!candidate || !safeEqual(candidate, stored)) {
         await noteFailure(key);
+        await noteSiteFailure(site.id);
         return send(res, 401, { ok: false, error: '동·호수가 맞지 않습니다.' });
       }
     }

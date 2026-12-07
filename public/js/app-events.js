@@ -3139,7 +3139,7 @@
         clearExpFiles();
         state.expReceipts = [];
         state.confirmDelExpense = null;
-        state.finFocus = true;
+        state.expFocus = true;
         render();
         if (state.expSheetOpen && typeof scrollExpenseFormIntoView === 'function') scrollExpenseFormIntoView();
         break;
@@ -3154,7 +3154,7 @@
         for (var ee = 0; ee < expEditList.length; ee++) if (expEditList[ee].id === id){ expEdited = expEditList[ee]; break; }
         state.expReceipts = expEdited && Array.isArray(expEdited.receipts) ? expEdited.receipts.slice(0, 5) : [];
         state.confirmDelExpense = null;
-        state.finFocus = true;
+        state.expFocus = true;
         render();
         if (state.expSheetOpen && typeof scrollExpenseFormIntoView === 'function') scrollExpenseFormIntoView();
         break;
@@ -4332,9 +4332,9 @@
           var inp = document.getElementById('spPin');
           var errEl = document.getElementById('spErr');
           var btn = document.getElementById('spSubmit');
-          var pin = String(inp ? inp.value : '').replace(/\D/g, '').slice(0, 4);
-          if (pin.length !== 4){
-            if (errEl){ errEl.textContent = '비밀번호 4자리를 입력해 주세요.'; errEl.hidden = false; }
+          var pin = String(inp ? inp.value : '').replace(/\D/g, '').slice(0, 12);
+          if (pin.length < 4){
+            if (errEl){ errEl.textContent = '비밀번호를 4자리 이상 입력해 주세요.'; errEl.hidden = false; }
             if (inp) inp.focus();
             return;
           }
@@ -4353,6 +4353,7 @@
             render();
             refreshPushUI();
             closeSplash();
+            if (body.pinWeak) toast('보안을 위해 관리자 비밀번호를 6자리 이상으로 바꿔 주세요');
           } catch(err){
             if (btn){ btn.disabled = false; btn.textContent = '입장하기'; }
             if (errEl){ errEl.textContent = (err && err.message) || '비밀번호가 맞지 않습니다.'; errEl.hidden = false; }
