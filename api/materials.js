@@ -56,6 +56,10 @@ const CATEGORIES = {
 const ID_RE = /^[A-Za-z0-9가-힣][A-Za-z0-9._가-힣-]{0,63}$/u;
 /* 검수상태 — 엑셀 정비본과 같은 세 값만 받는다. */
 const REVIEW_STATUS = ['검수대기', '확인완료', '수정필요'];
+/* v39.90 — 검수(제안서 노출 승인)는 별도 축. review_status 는 화면 호환용으로 함께 맞춘다. */
+const INSPECTION_STATUS = ['검수완료', '검수대기', '검수보류'];
+const inspectionToReview = (s) => (s === '검수완료' ? '확인완료' : (s === '검수보류' ? '수정필요' : '검수대기'));
+const reviewToInspection = (s) => (s === '확인완료' ? '검수완료' : (s === '수정필요' ? '검수보류' : '검수대기'));
 
 function send(res, status, body) {
   res.statusCode = status;
@@ -155,6 +159,14 @@ function cleanOverridePatch(raw) {
   }
   if (raw.review_status != null) {
     out.review_status = REVIEW_STATUS.indexOf(raw.review_status) >= 0 ? raw.review_status : '검수대기';
+  }
+  if (raw.inspection_status != null) {
+    out.inspection_status = INSPECTION_STATUS.indexOf(raw.inspection_status) >= 0 ? raw.inspection_status : '검수대기';
+    out.review_status = inspectionToReview(out.inspection_status);
+    out.proposal_ok = out.inspection_status === '검수완료';
+  } else if (out.review_status != null) {
+    out.inspection_status = reviewToInspection(out.review_status);
+    out.proposal_ok = out.inspection_status === '검수완료';
   }
   if (raw.disabled != null) out.disabled = !!raw.disabled;
   out.at = new Date().toISOString();

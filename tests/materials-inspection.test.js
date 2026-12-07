@@ -1,0 +1,132 @@
+// v39.90 — 자재 카탈로그 12,361종의 검수 상태와 제안서 검수 제한.
+//   ① 카탈로그의 inspection_status·proposal_ok 가 서로 맞고, 검수완료만 proposal_ok=true 인지
+//   ② 제안서 자재 고르기의 gate(matProposalGateOn)가 슬롯·공통·줄눈·추가에서만 켜지는지
+//   ③ applyPickedMaterial 이 검수 전 자재를 막는지
+//   ④ api/materials.js 의 cleanOverridePatch 가 inspection_status 를 받아 proposal_ok·review_status 를 맞추는지
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createContext, runInContext } from 'node:vm';
+
+const catalog = JSON.parse(readFileSync(new URL('../public/data/materials-catalog.json', import.meta.url), 'utf8'));
+const core = readFileSync(new URL('../public/js/app-core.js', import.meta.url), 'utf8');
+const api = readFileSync(new URL('../api/materials.js', import.meta.url), 'utf8');
+
+function extractFunction(src, name) {
+  const start = src.indexOf('function ' + name + '(');
+  assert.ok(start >= 0, name + ' 를 찾지 못했습니다');
+  let depth = 0;
+  for (let i = src.indexOf('{', start); i < src.length; i++) {
+    if (src[i] === '{') depth++;
+    else if (src[i] === '}' && --depth === 0) return src.slice(start, i + 1);
+  }
+  throw new Error('괄호가 맞지 않습니다: ' + name);
+}
+
+test('카탈로그: 12,361종 · ID 중복 없음 · 검수 값은 세 가지뿐', () => {
+  assert.equal(catalog.length, 12361);
+  const ids = new Set();
+  const allowed = new Set(['검수완료', '검수대기', '검수보류']);
+  for (const m of catalog) {
+    assert.ok(m.id && !ids.has(m.id), 'ID 가 비었거나 중복입니다: ' + m.id);
+    ids.add(m.id);
+    assert.ok(allowed.has(m.inspection_status), 'inspection_status 가 이상합니다: ' + m.id + ' → ' + m.inspection_status);
+  }
+  assert.equal(ids.size, catalog.length);
+});
+
+test('카탈로그: proposal_ok 는 검수완료와 정확히 일치한다', () => {
+  let ok = 0;
+  for (const m of catalog) {
+    const want = m.inspection_status === '검수완료';
+    assert.equal(m.proposal_ok === true, want, '검수 상태와 proposal_ok 가 어긋납니다: ' + m.id);
+    if (want) ok++;
+  }
+  assert.equal(ok, 7685, '검수완료 건수가 바뀌었습니다');
+  const hold = catalog.filter((m) => m.inspection_status === '검수보류').length;
+  const wait = catalog.filter((m) => m.inspection_status === '검수대기').length;
+  assert.equal(hold, 1307);
+  assert.equal(wait, 3369);
+});
+
+test('카탈로그: 제안서에 넣을 수 있는 자재가 절반 이상 남아 있다(빈 슬롯 방지)', () => {
+  const ok = catalog.filter((m) => m.proposal_ok).length;
+  assert.ok(ok / catalog.length > 0.5, '검수완료 비율이 너무 낮습니다: ' + ok);
+});
+
+test('gate: 제안서 고르기(슬롯·공통·줄눈·추가)에서만 켜지고, 전체 보기면 꺼진다', () => {
+  const ctx = createContext({ state: {}, String, RegExp });
+  runInContext(extractFunction(core, 'matProposalGateOn'), ctx);
+  for (const mode of ['slot', 'common', 'grout', 'extra']) {
+    ctx.state = { matPick: { mode }, matShowAll: false };
+    assert.equal(ctx.matProposalGateOn(), true, mode + ' 에서 gate 가 켜져야 합니다');
+    ctx.state.matShowAll = true;
+    assert.equal(ctx.matProposalGateOn(), false, mode + ' 에서 전체 보기면 gate 가 꺼져야 합니다');
+  }
+  for (const mode of ['manual', 'lib', '']) {
+    ctx.state = { matPick: { mode }, matShowAll: false };
+    assert.equal(ctx.matProposalGateOn(), false, mode + ' 에서는 gate 가 꺼져야 합니다');
+  }
+  ctx.state = { matPick: null, matShowAll: false };
+  assert.equal(ctx.matProposalGateOn(), false);
+});
+
+test('applyPickedMaterial: 검수 전 자재는 넣지 않고 알린다', () => {
+  const toasts = [];
+  const ctx = createContext({
+    state: { matPick: { mode: 'slot', itemId: 'x' } },
+    toast: (msg) => toasts.push(msg),
+    proposalOf: () => { throw new Error('검수 전 자재인데 제안서를 건드렸습니다'); },
+    String, RegExp,
+  });
+  runInContext(extractFunction(core, 'applyPickedMaterial'), ctx);
+  ctx.applyPickedMaterial({ id: 'm1', proposalOk: false });
+  assert.equal(toasts.length, 1, '안내가 한 번 나가야 합니다');
+  assert.match(toasts[0], /검수 완료/);
+});
+
+test('api/materials.js: inspection_status 를 받아 proposal_ok·review_status 를 맞춘다', () => {
+  const parts = [extractFunction(api, 'cleanText'), extractFunction(api, 'cleanImage'),
+    extractFunction(api, 'cleanUrl'), extractFunction(api, 'cleanOverridePatch')];
+  for (const name of ['MAX_ID', 'MAX_BRAND', 'MAX_NAME', 'MAX_MODEL', 'MAX_SPEC', 'MAX_SUBTYPE',
+    'MAX_COLOR', 'MAX_IMAGE', 'MAX_NOTE', 'MAX_SOURCE', 'MAX_OVR_NOTE']) {
+    const m = api.match(new RegExp('const ' + name + ' = [^;]+;'));
+    assert.ok(m, name + ' 를 찾지 못했습니다');
+    parts.push(m[0]);
+  }
+  const cats = api.slice(api.indexOf('const CATEGORIES = {'));
+  parts.push(cats.slice(0, cats.indexOf('};') + 2));
+  parts.push("const REVIEW_STATUS = ['검수대기', '확인완료', '수정필요'];");
+  parts.push("const INSPECTION_STATUS = ['검수완료', '검수대기', '검수보류'];");
+  parts.push('const inspectionToReview = ' + api.match(/const inspectionToReview = ([^;]+);/)[1] + ';');
+  parts.push('const reviewToInspection = ' + api.match(/const reviewToInspection = ([^;]+);/)[1] + ';');
+
+  const ctx = createContext({ String, Date, encodeURIComponent });
+  runInContext(parts.join('\n'), ctx);
+  const patch = ctx.cleanOverridePatch;
+
+  const done = patch({ inspection_status: '검수완료' });
+  assert.equal(done.inspection_status, '검수완료');
+  assert.equal(done.review_status, '확인완료');
+  assert.equal(done.proposal_ok, true);
+
+  const hold = patch({ inspection_status: '검수보류' });
+  assert.equal(hold.review_status, '수정필요');
+  assert.equal(hold.proposal_ok, false);
+
+  const wait = patch({ inspection_status: '검수대기' });
+  assert.equal(wait.review_status, '검수대기');
+  assert.equal(wait.proposal_ok, false);
+
+  const bad = patch({ inspection_status: '아무거나' });
+  assert.equal(bad.inspection_status, '검수대기', '모르는 값은 검수대기로 눌러야 합니다');
+  assert.equal(bad.proposal_ok, false);
+
+  /* 예전 화면(검수 상태 없이 review_status 만)도 같은 규칙으로 맞춘다. */
+  const legacyOk = patch({ review_status: '확인완료' });
+  assert.equal(legacyOk.inspection_status, '검수완료');
+  assert.equal(legacyOk.proposal_ok, true);
+  const legacyFix = patch({ review_status: '수정필요' });
+  assert.equal(legacyFix.inspection_status, '검수보류');
+  assert.equal(legacyFix.proposal_ok, false);
+});

@@ -1089,7 +1089,9 @@
 
   /* v39.68 — 지표 한 칸이 각자 자기 팝업을 여는 버튼이다(카드 머리는 전체일정). */
   function homeMetricHTML(icon, label, n, kind){
-    return '<button type="button" class="hm2-metric" data-act="home-stat" data-kind="' + esc(kind || '') + '"'
+    /* v39.90 — 0건은 흐리게(zero), 확인 필요가 있으면 강조(hot). */
+    var tone = !(n > 0) ? ' zero' : (kind === 'check' ? ' hot' : '');
+    return '<button type="button" class="hm2-metric' + tone + '" data-act="home-stat" data-kind="' + esc(kind || '') + '"'
       + ' aria-label="' + esc(label) + ' ' + (n || 0) + '건 · 자세히 보기">'
       + '<span class="hm2-mic" aria-hidden="true">' + (UI_ICON[icon] || '') + '</span>'
       + '<span class="hm2-mlb">' + esc(label) + '</span>'
@@ -1184,30 +1186,30 @@
 
     /* 시안 4개 카테고리 — 항목·동작은 기존 홈 타일과 같은 함수를 그대로 부른다. */
     var cats = [
-      { title: '공정 · 현장', icon: 'finish', cols: 4, items: [
+      { title: '공정 · 현장', g: 'site', icon: 'finish', cols: 4, items: [
         { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks', pickSite: true },
         { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true, pickSite: true },
         { label: '현장별정보', icon: 'image', act: 'edit-site', pickSite: true },
         { label: 'AS접수', icon: 'tool', act: 'subtab', sub: 'as', asForm: true, badge: st.asOpen, site: true, pickSite: true }
       ] },
-      { title: '고객 관리', icon: 'user', cols: 3, items: [
+      { title: '고객 관리', g: 'client', icon: 'user', cols: 3, items: [
         { label: '고객정보 입력', icon: 'users', act: 'client-info', site: true, pickSite: true },
         { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true, pickSite: true },
         { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', site: true, pickSite: true }
       ] },
-      { title: '발송 · 공유', icon: 'send', cols: 3, items: [
+      { title: '발송 · 공유', g: 'send', icon: 'send', cols: 3, items: [
         { label: '고객발송', icon: 'send', act: 'share-site', site: true, pickSite: true },
         { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true, pickSite: true },
         { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true, pickSite: true }
       ] },
       /* v39.85 — 사내일정: 팀 캘린더 + 연차신청서 · 병가 · 경조사(신청하면 달력에 바로 표시) */
-      { title: '사내일정', icon: 'calendar', cols: 4, items: [
+      { title: '사내일정', g: 'team', icon: 'calendar', cols: 4, items: [
         { label: '팀 캘린더', icon: 'calendar', act: 'team-open' },
         { label: '연차신청서', icon: 'leave', act: 'team-req-open', req: 'leave' },
         { label: '병가', icon: 'sick', act: 'team-req-open', req: 'sick' },
         { label: '경조사', icon: 'family', act: 'team-req-open', req: 'family' }
       ] },
-      { title: '회사 관리', icon: 'contract', cols: 4, items: [
+      { title: '회사 관리', g: 'company', icon: 'contract', cols: 4, items: [
         { label: '거래처 관리', icon: 'users', act: 'tab', tab: 'contacts' },
         { label: '계약 관리', icon: 'contract', act: 'home-subgrp', grp: 'contract', badge: badges.chgWait },
         { label: '손익 관리', icon: 'chart', act: 'home-subgrp', grp: 'finance' },
@@ -1233,9 +1235,9 @@
 
     var catsHTML = cats.map(function(c){
       var ordered = homeTilesOrdered(c.title, c.items);
-      return '<section class="hm2-cat" data-cat="' + esc(c.title) + '">'
-        + '<div class="hm2-cat-h"><span class="hm2-cic" aria-hidden="true">' + (UI_ICON[c.icon] || '') + '</span>'
-        +   '<i class="hm2-cdiv" aria-hidden="true"></i>'
+      /* v39.90 — 그룹마다 은은한 색(g-*) — 제목 앞 점과 아이콘 바탕에만 쓴다. */
+      return '<section class="hm2-cat' + (c.g ? ' g-' + c.g : '') + '" data-cat="' + esc(c.title) + '">'
+        + '<div class="hm2-cat-h"><i class="hm2-cdot" aria-hidden="true"></i>'
         +   '<b>' + esc(c.title) + '</b></div>'
         + '<div class="hm2-tiles c' + c.cols + '">'
         +   ordered.map(function(t){ return homeTile2HTML(t, !hasSite && t.site); }).join('')

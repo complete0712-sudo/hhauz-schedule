@@ -1969,6 +1969,10 @@
       case 'mat-pick':
         applyPickedMaterial(matById(el.getAttribute('data-id') || ''));
         break;
+      case 'mat-gate-toggle':
+        state.matShowAll = !state.matShowAll;
+        mat4Paint('mat', {});
+        break;
       case 'mat-clear': {
         var pick = state.matPick;
         if (!pick) break;
@@ -5218,8 +5222,10 @@
       var lk = matLinkFilter(matAll(), state.matLink, opt.noSub ? '' : s.q,
         opt.noBrand ? '' : s.brand, 'none', opt.noSeries ? '' : s.series);
       var lout = [];
+      var lgate = matProposalGateOn(kind);
       for (var li = 0; li < lk.length; li++){
         if (lk[li].disabled) continue;
+        if (lgate && !lk[li].proposalOk) continue;
         if (!opt.noSplit && !matSplitMatch(lk[li])) continue;
         if (opt.noFacet !== true && !matFacetMatch(lk[li], typeof opt.noFacet === 'string' ? opt.noFacet : '')) continue;
         lout.push(lk[li]);
@@ -5231,9 +5237,11 @@
     var list = matFilter(matAll(), s.q, s.cat, opt.noBrand ? '' : s.brand,
       opt.noSub ? '' : s.sub, exact, subs, 'none', opt.noSeries ? '' : s.series);
     var out = [];
+    var gate = matProposalGateOn(kind);
     for (var i = 0; i < list.length; i++){
       var m = list[i];
       if (m.disabled && !(s.lib && state.libFilter === 'off')) continue;
+      if (gate && !m.proposalOk) continue;
       if (!opt.noSplit && !matSplitMatch(m)) continue;
       if (opt.noFacet !== true && !matFacetMatch(m, typeof opt.noFacet === 'string' ? opt.noFacet : '')) continue;
       out.push(m);
@@ -5248,6 +5256,7 @@
     var sig = [kind, s.home, s.q, s.cat, s.brand, s.sub, s.series, s.sort,
       state.matFinish || '', state.matColor || '', state.matSize || '', state.matThick || '', state.matSplit || '',
       s.lib ? (state.libFilter || '') : ((state.matPick && state.matPick.mode) || ''),
+      state.matShowAll ? 1 : 0,   /* v39.90 — `전체 보기` 를 켜고 끄면 목록을 다시 거른다 */
       (state.matSubs || []).join('|'), state.matSubExact ? 1 : 0,
       state.matScope || '', (state.matLink || []).length,
       matAll().length, (state.matDataVer || 0), (state.matOverrides ? Object.keys(state.matOverrides).length : 0),
@@ -5410,16 +5419,22 @@
       +   '<svg viewBox="0 0 24 24" fill="' + (matIsFav(m.id) ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.4l2.65 5.4 5.95.85-4.3 4.2 1.02 5.93L12 16.98l-5.32 2.8 1.02-5.93-4.3-4.2 5.95-.85z"/></svg>'
       + '</button>'
       + (kind === 'mat'
+          ? (m.proposalOk
           ? '<button type="button" class="btn sm primary" style="flex:0 0 auto;height:32px;padding:0 10px;font-size:11px" data-act="mat-pick" data-id="' + esc(m.id) + '">넣기</button>'
+          : '<button type="button" class="btn sm" style="flex:0 0 auto;height:32px;padding:0 10px;font-size:11px" disabled title="검수 완료 자재만 제안서에 넣을 수 있어요">검수 전</button>')
           : '')
       + '</div>';
   }
   function matEmptyHTML(kind){
     var s = matKindState(kind);
-    if (!state.matLoaded && !matAll().length) return '<div class="m4-empty"><b>자재 목록을 불러오는 중…</b>13,277종 카탈로그를 한 번만 받습니다.</div>';
+    if (!state.matLoaded && !matAll().length) return '<div class="m4-empty"><b>자재 목록을 불러오는 중…</b>자재 카탈로그를 한 번만 받습니다.</div>';
     if (s.home === 'fav') return '<div class="m4-empty"><b>아직 즐겨찾기가 없어요</b>카드 오른쪽 위 <b>별</b>을 눌러 담아 두면 여기 모입니다.</div>';
     if (s.home === 'recent') return '<div class="m4-empty"><b>최근에 본 제품이 없어요</b>제품을 눌러 상세를 보면 여기에 쌓입니다.</div>';
     if (s.home === 'pop') return '<div class="m4-empty"><b>이 조건의 인기·추천 자재가 없어요</b>전체에서 다시 찾아보세요.</div>';
+    if (matProposalGateOn(kind)) return '<div class="m4-empty"><b>검수 완료 자재가 없어요</b>고객 제안서에는 검수 완료 자재만 넣을 수 있어요. 위 <b>전체 보기</b>로 검수 전 자재를 확인하거나 직접 입력으로 넣어 주세요.'
+      + ((s.cat && s.cat !== 'all') ? '<br><button type="button" class="btn sm ghost" data-act="' + (kind === 'lib' ? 'lib-cat' : 'mat-cat') + '" data-cat="all">전체 분류에서 찾기</button>' : '')
+      + (s.q ? '<br><button type="button" class="btn sm ghost" data-act="mat-search-clear" data-kind="' + kind + '">검색어 지우기</button>' : '')
+      + '<br><button type="button" class="btn sm ghost" data-act="mat-gate-toggle">전체 보기</button></div>';
     return '<div class="m4-empty"><b>찾는 자재가 없어요</b>브랜드·제품명·코드로 다시 검색하거나 '
       + (s.lib ? '제품 관리' : '직접 입력') + '으로 넣을 수 있어요.'
       + (s.cat && s.cat !== 'all' ? '<br><button type="button" class="btn sm ghost" data-act="' + (kind === 'lib' ? 'lib-cat' : 'mat-cat') + '" data-cat="all">전체 분류에서 찾기</button>' : '')
@@ -5470,6 +5485,7 @@
   function openMatPicker(cfg){
     if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
     state.matPick = cfg;
+    state.matShowAll = false;   /* v39.90 — 제안서 자재 고르기는 검수 완료만 보여 주고 시작한다 */
     state.matQuery = '';
     state.matSeries = '';          /* 이전에 고른 라인·브랜드가 남아 목록이 비던 문제 */
     state.matBrand = '';
@@ -5895,6 +5911,7 @@
       image_url: v('image_url'), source_url: v('source_url'), note: v('note'),
       review_note: v('review_note'), category: v('category'),
       review_status: v('review_status') || '검수대기',
+      inspection_status: ({ '확인완료': '검수완료', '수정필요': '검수보류' })[v('review_status')] || '검수대기',
       disabled: !!(form.elements.disabled && form.elements.disabled.checked)
     };
     var out = {};
@@ -5907,6 +5924,7 @@
         if (String(patch[f] || '') !== String(raw[pairs[k][1]] || '')) out[f] = patch[f];
       }
       if (patch.review_status !== (raw.review_status || '검수대기')) out.review_status = patch.review_status;
+      if (patch.inspection_status !== (raw.inspection_status || '검수대기')) out.inspection_status = patch.inspection_status;
       if (patch.review_note !== (raw.review_note || '')) out.review_note = patch.review_note;
       if (patch.disabled) out.disabled = true;
     } else {
@@ -6020,6 +6038,7 @@
   /* v38.32 — DB 3.0 검증 상태. 카드·상세에 같은 이름을 쓰고, 톤은 홈 화면의 브론즈·그레이 계열로 눌러 둔다. */
   var MAT_VERIFY = {
     '검증 완료': ['vok', '검증 완료'],
+    '부분 검증': ['info', '부분 검증'],
     '유통 확인': ['vrt', '유통 확인'],
     '수정 필요': ['fix', '수정 필요'],
     '출처 확인 필요': ['todo', '출처 확인 필요'],
@@ -6060,7 +6079,8 @@
   function mat4CountText(kind, rows){
     var s = matKindState(kind);
     var label = s.home === 'recent' ? '최근 본' : (s.home === 'fav' ? '즐겨찾기' : (s.home === 'pop' ? '인기·추천' : ''));
-    if (!label) label = (s.cat && s.cat !== 'all') ? (s.sub || mat4CatName(s.cat)) : '전체 자재';
+    if (!label) label = (s.cat && s.cat !== 'all') ? (s.sub || mat4CatName(s.cat)) : '검수 완료 자재';
+    if (kind === 'mat' && matProposalGateOn()) label += ' · 검수 완료만';
     return '<b>' + rows.length.toLocaleString('ko-KR') + '</b>종 · ' + esc(label);
   }
   function mat4CatName(key){
@@ -6264,6 +6284,7 @@
     if (m.disabled) badge = '<span class="m4-badge">비활성</span>';
     else if (m.dupStatus === '중복후보') badge = '<span class="m4-badge warn">중복 후보</span>';
     var inPicker = kind === 'mat';
+    if (inPicker && !m.proposalOk) badge = '<span class="m4-badge warn">미검수</span>';
     return '<article class="m4-card' + (ratio === 'r43' ? ' r43' : '') + (sel ? ' on' : '') + '"'
       + ' data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="' + kind + '" role="button" tabindex="0"'
       + ' aria-label="' + esc(title || m.model || '제품') + '">'
@@ -6285,7 +6306,9 @@
       +   '<div class="m4-cchips">' + mat4CardChip(m) + '</div>'
       + '</div>'
       + '<div class="m4-quick">'
-      +   (inPicker ? '<button type="button" class="primary" data-act="mat-pick" data-id="' + esc(m.id) + '">넣기</button>' : '')
+      +   (inPicker ? (m.proposalOk
+            ? '<button type="button" class="primary" data-act="mat-pick" data-id="' + esc(m.id) + '">넣기</button>'
+            : '<button type="button" class="primary" disabled title="검수 완료 자재만 제안서에 넣을 수 있어요">검수 전</button>') : '')
       +   '<button type="button" class="icon' + (matCompareHas(m.id) ? ' inc' : '') + '" data-act="mat-compare-add" data-id="' + esc(m.id) + '" aria-label="비교 담기" title="비교 담기">'
       +     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>'
       +   '</button>'
@@ -6314,7 +6337,10 @@
     var inCmp = matCompareHas(m.id);
     var chips = '';
     chips += mat4VerifyChip(m);
-    if (m.override && m.reviewStatus === '확인완료') chips += '<span class="m4-chip ok">검수 완료</span>';
+    /* v39.90 — 검증과 별도로 제안서 노출 승인 상태를 보여 준다. */
+    if (m.inspectionStatus) chips += '<span class="m4-chip ' + (m.inspectionStatus === '검수완료' ? 'ok' : (m.inspectionStatus === '검수보류' ? 'fix' : 'todo')) + '">'
+      + (m.inspectionStatus === '검수완료' ? '검수 완료 · 제안서 사용' : '미검수 · 제안서 사용 불가') + '</span>';
+    if (m.override && m.reviewStatus === '확인완료' && m.inspectionStatus !== '검수완료') chips += '<span class="m4-chip ok">검수 완료</span>';
     if (m.subMat) chips += '<span class="m4-chip sub">부자재</span>';
     if (m.override) chips += '<span class="m4-chip own">수정됨</span>';
     /* 광고·로고 이미지로 걸러 낸 항목은 사진이 있어도 화면에는 스와치를 보여 준다 — 칩도 같이 맞춘다. */
@@ -6333,6 +6359,7 @@
     /* v38.32 — 2.1의 `검수대기`(13,277건 전부) 대신 DB 3.0의 실제 확인 상태를 보여 준다. */
     if (m.verifyStatus) addRow('자료 확인', m.verifyStatus);
     if (m.verifyReason) addRow('확인 근거', m.verifyReason);
+    if (m.inspectionStatus) addRow('검수 상태', m.inspectionStatus + (m.inspectionBasis ? ' · ' + m.inspectionBasis : ''));
     if (m.reviewNote) addRow('검수 메모', m.reviewNote);
     var spaces = Array.isArray(m.spaces) ? m.spaces : [];
     var html = '<div class="m4-detail">'
@@ -6497,6 +6524,10 @@
       acts += '<button type="button" class="m4-act pc-only' + (state.libAdmin ? ' on' : '') + '" data-act="lib-admin">' + (state.libAdmin ? '품질 닫기' : '품질·검수') + '</button>';
       acts += '<button type="button" class="m4-act primary" data-act="' + (state.matCustomForm === 'lib' ? 'mat-custom-cancel' : 'lib-new') + '">' + (state.matCustomForm === 'lib' ? '닫기' : '+ 자재') + '</button>';
     } else {
+      if (state.matPick && /^(slot|common|grout|extra)$/.test(String(state.matPick.mode || ''))){
+        acts += '<button type="button" class="m4-act' + (state.matShowAll ? ' on' : '') + '" data-act="mat-gate-toggle" title="검수 전 자재까지 보기">'
+          + (state.matShowAll ? '검수 완료만' : '전체 보기') + '</button>';
+      }
       acts += '<button type="button" class="m4-act primary pc-only" data-act="mat-custom-new">직접 입력</button>';
     }
     return '<div class="m4-top">'
@@ -6882,9 +6913,11 @@
       for (var rj = 0; rj < rl.length; rj++) recentSet[rl[rj]] = 1;
     }
     var out = [];
+    var gate = matProposalGateOn('mat');
     for (var i = 0; i < all.length; i++){
       var m = all[i];
       if (m.disabled) continue;
+      if (gate && !m.proposalOk) continue;
       if (favSet && !favSet[m.id]) continue;
       if (recentSet && !recentSet[m.id]) continue;
       if (home === 'pop' && !(m.pop > 0 || m.reviews >= 10)) continue;
@@ -7163,6 +7196,11 @@
       + '</div>'
       + '</div>';
   }
+  function mpGateHTML(){
+    if (!state.matPick || !/^(slot|common|grout|extra)$/.test(String(state.matPick.mode || ''))) return '';
+    return '<div class="mp-gate"><span>' + (state.matShowAll ? '전체 자재 보는 중 · 검수 전 자재는 넣을 수 없어요' : '검수 완료 자재만 보여 드려요') + '</span>'
+      + '<button type="button" data-act="mat-gate-toggle">' + (state.matShowAll ? '검수 완료만' : '전체 보기') + '</button></div>';
+  }
   function mpCurHTML(){
     var cur = mpCur();
     if (!cur) return '';
@@ -7217,11 +7255,13 @@
     var cmp = matCompareHas(m.id);
     var title = [p.brand, p.name].filter(Boolean).join(' ');
     var chips = mpSpecChips(m);
+    var noPick = !m.proposalOk;
     return '<article class="mp-card' + (sel ? ' on' : '') + '" data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="mat" role="button" tabindex="0" aria-label="' + esc(title || m.model || '제품') + '">'
       + '<div class="mp-ph' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
       +   '<span class="fb"><i>' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + (src ? '' : '사진 없음') + '</span></span>'
       +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
       +   (m.subMat ? '<span class="mp-tag">부자재</span>' : '')
+      +   (noPick ? '<span class="mp-tag no">미검수</span>' : '')
       +   (sel ? '<span class="mp-tag sel">선택됨</span>' : '')
       +   '<button type="button" class="mp-cmp' + (cmp ? ' on' : '') + '" data-act="mat-compare-add" data-id="' + esc(m.id) + '" aria-label="비교 담기" aria-pressed="' + (cmp ? 'true' : 'false') + '">' + fxIco('scale') + '</button>'
       +   '<button type="button" class="mp-fav' + (fav ? ' on' : '') + '" data-act="mat-fav" data-id="' + esc(m.id) + '" aria-label="찜" aria-pressed="' + (fav ? 'true' : 'false') + '">' + heartSvg(fav) + '</button>'
@@ -7234,7 +7274,8 @@
       + '</div>'
       + '<div class="mp-btns">'
       +   '<button type="button" data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="mat">' + fxIco('pic') + '<span>제품상세</span></button>'
-      +   '<button type="button" class="' + (sel ? 'sel' : 'primary') + '" data-act="mat-pick" data-id="' + esc(m.id) + '">' + esc(sel ? '✓ 선택됨' : '선택하기') + '</button>'
+      +   (noPick ? '<button type="button" disabled title="검수 완료 자재만 제안서에 넣을 수 있어요">검수 전</button>'
+            : '<button type="button" class="' + (sel ? 'sel' : 'primary') + '" data-act="mat-pick" data-id="' + esc(m.id) + '">' + esc(sel ? '✓ 선택됨' : '선택하기') + '</button>')
       + '</div>'
       + '</article>';
   }
@@ -7246,6 +7287,7 @@
     var fav = matIsFav(m.id);
     var cmp = matCompareHas(m.id);
     var chips = mpSpecChips(m);
+    var noPick = !m.proposalOk;
     return '<article class="mp-row' + (sel ? ' on' : '') + '" data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="mat" role="button" tabindex="0">'
       + '<div class="mp-row-ph' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
       +   '<span class="fb">' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</span>'
@@ -7261,7 +7303,8 @@
       +   '</div>'
       +   '<div class="mp-btns">'
       +     '<button type="button" data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="mat">' + fxIco('pic') + '<span>제품상세</span></button>'
-      +     '<button type="button" class="' + (sel ? 'sel' : 'primary') + '" data-act="mat-pick" data-id="' + esc(m.id) + '">' + esc(sel ? '✓ 선택됨' : '선택하기') + '</button>'
+      +     (noPick ? '<button type="button" disabled title="검수 완료 자재만 제안서에 넣을 수 있어요">검수 전</button>'
+            : '<button type="button" class="' + (sel ? 'sel' : 'primary') + '" data-act="mat-pick" data-id="' + esc(m.id) + '">' + esc(sel ? '✓ 선택됨' : '선택하기') + '</button>')
       +   '</div>'
       + '</div>'
       + '<button type="button" class="mp-fav' + (fav ? ' on' : '') + '" data-act="mat-fav" data-id="' + esc(m.id) + '" aria-label="찜">' + heartSvg(fav) + '</button>'
@@ -7272,6 +7315,8 @@
     var s = mpState();
     if (s.home === 'fav') return '<div class="m4-empty"><b>아직 찜한 자재가 없어요</b>카드 오른쪽 위 하트를 눌러 담아 두면 여기 모입니다.</div>';
     if (s.home === 'recent') return '<div class="m4-empty"><b>최근에 본 제품이 없어요</b>제품을 눌러 상세를 보면 여기에 쌓입니다.</div>';
+    if (matProposalGateOn('mat')) return '<div class="m4-empty"><b>검수 완료 자재가 없어요</b>고객 제안서에는 검수 완료 자재만 넣을 수 있어요.'
+      + '<br><button type="button" class="btn sm ghost" data-act="mat-gate-toggle">전체 보기</button></div>';
     return '<div class="m4-empty"><b>찾는 자재가 없어요</b>브랜드·제품명·코드로 다시 찾거나 조건을 풀어 보세요.'
       + (s.q ? '<br><button type="button" class="btn sm ghost" data-act="mat-search-clear" data-kind="mat">검색어 지우기</button>' : '')
       + '</div>';
@@ -7310,6 +7355,7 @@
       +   mpHeroHTML()
       +   mpRailHTML()
       +   mpFiltersHTML()
+      +   mpGateHTML()
       +   '<div class="mp-listbox">'
       +     mpToolsHTML(rows)
       +     mpCurHTML()

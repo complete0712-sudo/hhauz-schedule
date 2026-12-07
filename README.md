@@ -35,7 +35,7 @@
 - 관리자/시공자 화면 구분은 **경로**로 합니다(`/admin` → 로그인 창, `/partner` → 시공자 화면). 그래서 세 HTML이 같은 js를 씁니다.
 - `public/admin.html`·`public/partner.html` 은 `python3 scripts/make-admin.py` 로 `index.html` 에서 다시 만듭니다(제목·OG 메타만 다름). **직접 고치지 마세요.**
   v39.87: 스크립트가 문구가 아니라 태그 자리를 찾아 바꾸므로 `index.html` 문구가 바뀌어도 깨지지 않습니다. `python3 scripts/make-admin.py --check` 로 어긋남만 점검할 수 있고, `npm test` 가 같은 점검을 합니다.
-- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `hhauz-schedule-v39.89` · `?v=39.89`). **둘이 다르면 `npm test` 가 실패합니다.**
+- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `hhauz-schedule-v39.90` · `?v=39.90`). **둘이 다르면 `npm test` 가 실패합니다.**
 
 ## 화면 모드
 
@@ -479,6 +479,36 @@ PIN 은 **4자리 그대로** 두고, 4자리가 가진 위험(10,000가지)을 
 - **시공자·고객 링크 재발급** — `현장 수정` 모달 → `공유 링크` 에서 `시공자 링크 재발급` / `고객 링크 재발급`. 새 키로 갈아 끼우면 옛 링크는 **즉시 403(시공자)·404(고객)**, 새 링크를 복사해 다시 보냅니다. 서버 액션: `rotate-partner-key` · `rotate-client-key`(둘 다 관리자 전용, `partnerKeyRotatedAt`/`clientKeyRotatedAt` 기록).
 - **운영 토큰을 파일로 두지 않음** — 작업공간의 평문 토큰 파일(`login.json`, `.tok`)을 없앴습니다. 운영 확인 스크립트는 `HHAUZ_PIN`(그때그때 로그인) 또는 `HHAUZ_TOKEN` 환경변수를 씁니다.
 - **service worker** — `hhauz-schedule-v37`. v35 의 자동 새로고침 금지·v36 의 push/notificationclick 은 그대로.
+
+## v39.90 — 홈 다듬기(시안 A) + 자재 카탈로그 12,361종 · 제안서 검수 제한
+
+화면 구성·순서·데이터 형식은 그대로 두고, 홈의 결을 다듬고 자재 고르기에 검수 규칙을 넣었습니다.
+
+### 홈 다듬기 (시안 A)
+- 색·메뉴 구성·순서·위치는 그대로입니다. 카드 안 타일의 테두리·바탕을 걷어 **이중 테두리를 없애고**, 아이콘만 둥근 바탕 위에 올렸습니다(`.hm2-ic`).
+- 그룹마다 은은한 색(브라운 계열)을 **제목 앞 점(`.hm2-cdot`)과 아이콘 바탕에만** 씁니다 — `app-photos.js` 의 `cats` 에 `g: 'site'|'client'|'send'|'team'|'company'`.
+- 타일 글자 10px → **11px**. 업무 현황은 **0건을 흐리게**(`hm2-metric.zero`), **`확인 필요` 가 있으면 붉은 갈색**(`hm2-metric.hot`).
+- 공지 줄은 테두리 없이 연한 바탕(`.hm2-notice`)으로 메뉴 카드와 구분합니다.
+- 낮은 화면(≤760)은 둥근 바탕을 빼고 아이콘 색만 남겨 한 화면에 그대로 들어가게 했습니다(761~830은 한 단계 작게).
+- CSS 는 `public/css/app.css` 끝의 `v39.90 — 홈 다듬기 (시안 A)` 블록 하나입니다.
+
+### 자재 카탈로그 12,365 → 12,361종
+- 같은 제품이 두 번 들어간 4건을 지우고(사진·규격·출처가 있는 행을 남김), **빈 규격 409건·사진 16건**을 원문에서 채웠습니다. 없는 제품·가격을 새로 만들지 않았습니다.
+- 각 제품에 **`inspection_status`**(`검수완료`/`검수대기`/`검수보류`)·`inspection_basis`·`proposal_ok` 를 담았습니다. 현재 **검수완료 7,685 · 검수보류 1,307 · 검수대기 3,369**.
+- **`verify_status`(사실 확인)와 `inspection_status`(제안서 노출 승인)는 다른 축입니다.** 25,000개 출처 주소를 실제로 받아 본 결과(HTTP 200 8,730 · 403 2,033 · 오류 227)로 `verify_status` 를 다시 매겼고, 제안서 노출은 검수 결과로 따로 정했습니다.
+- 카탈로그 주소는 `?v=39.90-12361-slim`. 파일만 바꾸면 스크립트가 옛 사본을 보므로 **숫자를 함께 올립니다**.
+- **파일 용량 줄이기** — `scripts/slim-catalog.mjs`. 화면(`normMat`)이 스스로 다시 만들 수 있는 값만 뺍니다:
+  분류 기본 이름과 같은 `category_label`, `검수대기`·`후보 없음`, 보유/누락과 같은 `img/source/spec/code/series_status`,
+  브랜드·이름·모델에서 다시 만드는 `search_brand/name/code`. 사람이 따로 적은 값과 메모·출처·사진·검증 근거는 그대로 둡니다.
+  14.8MB → 11.5MB. 카탈로그를 새로 만들면 `node scripts/slim-catalog.mjs` 를 한 번 돌리고, `tests/catalog.test.js` 가
+  `--check` 로 "더 줄일 값이 남았는지"와 "뺀 값을 화면이 똑같이 만드는지"를 함께 봅니다.
+
+### 제안서 검수 제한
+- **제안서 자재 고르기**(슬롯·공통·줄눈·추가)는 **검수 완료 자재만** 보여 주고 넣습니다. `api/materials.js` 오버라이드도 `inspection_status` 를 받고 `proposal_ok`·`review_status` 를 함께 맞춥니다.
+- `전체 보기` 토글(`state.matShowAll`)로 검수 전 자재를 **눈으로 볼 수는 있지만** `넣기` 는 막혀 있고(`검수 전` 버튼), 카드에 `미검수` 표시가 붙습니다. `applyPickedMaterial` 도 `proposal_ok !== true` 면 토스트로 막습니다(이중 방어).
+- **직접 입력한 자재는 검수 완료로 봅니다**(사장님이 직접 넣은 것).
+- 자재 라이브러리(`kind='lib'`)·상세·수정 폼은 걸러 내지 않고 검수 상태를 **보여 주기만** 합니다. 상세에 `검수 상태` 줄, 칩에 `검수 완료 · 제안서 사용` / `미검수 · 제안서 사용 불가`.
+- 데스크톱(`matBasePool`·`matCardHTML`·`matThumb2HTML`·`mat4HomeRows`)과 모바일(`mpPool`·`mpCardHTML`·`mpRowHTML`·`mpGateHTML`) 양쪽에 같은 규칙을 넣었습니다.
 
 ## v39.89 — 성능 (배포 압축 · 캐시 먼저 · 가벼운 자동 새로고침) + 보안 보강
 

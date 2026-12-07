@@ -500,7 +500,7 @@
 
   /* v38.45 — 마감재 DB 3.1 (13,276종 · 영림·예림 공식 4품목 교체 + 창호 4종 + 시스템에어컨 15종).
      /data 는 1년 immutable 캐시라 판 번호로 무효화한다(2.1 → 3.0). */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=39.83-12365';
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=39.90-12361-slim';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
@@ -1047,6 +1047,11 @@
     for (var i = 0; i < MAT_CATS.length; i++) if (MAT_CATS[i][0] === key) return MAT_CATS[i][1];
     return '기타';
   }
+  /* v39.90 — 검색용 정규화(소문자 · 한글/영문/숫자만). 카탈로그에서 뺀 search_* 를 여기서 다시 만든다.
+     scripts/slim-catalog.mjs 의 matNorm 과 같은 규칙이어야 한다. */
+  function matNorm(s){
+    return String(s == null ? '' : s).toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
+  }
   function normMat(raw, custom){
     if (!raw || typeof raw !== 'object') return null;
     var cat = String(raw.category || '');
@@ -1077,9 +1082,10 @@
     m.popSource = String(raw.pop_source || raw.popSource || '');
     /* v38.17 — 마감재 DB 2.1 품질·검수 필드. 관리자 오버라이드가 있으면 이미 합쳐진 raw 가 들어온다. */
     m.colorName = String(raw.color_name || raw.colorName || '');
-    m.reviewStatus = String(raw.review_status || raw.reviewStatus || '');
+    /* v39.90 — 기본 카탈로그는 '검수대기' 를 파일에서 빼 두었다(직접 추가분은 예전처럼 빈 값). */
+    m.reviewStatus = String(raw.review_status || raw.reviewStatus || (custom ? '' : '검수대기'));
     m.reviewNote = String(raw.review_note || raw.reviewNote || '');
-    m.dupStatus = String(raw.dup_status || raw.dupStatus || '');
+    m.dupStatus = String(raw.dup_status || raw.dupStatus || (custom ? '' : '후보 없음'));
     m.dupKey = String(raw.dup_key || raw.dupKey || '');
     m.dupType = String(raw.dup_type || raw.dupType || '');
     m.dupNote = String(raw.dup_note || raw.dupNote || '');
@@ -1089,9 +1095,9 @@
     m.specStatus = String(raw.spec_status || raw.specStatus || (m.spec ? '보유' : '누락'));
     m.codeStatus = String(raw.code_status || raw.codeStatus || (m.model ? '보유' : '누락'));
     m.seriesStatus = String(raw.series_status || raw.seriesStatus || (m.series ? '보유' : '누락'));
-    m.sBrand = String(raw.search_brand || raw.sBrand || '');
-    m.sName = String(raw.search_name || raw.sName || '');
-    m.sCode = String(raw.search_code || raw.sCode || '');
+    m.sBrand = String(raw.search_brand || raw.sBrand || (custom ? '' : matNorm(m.brand)));
+    m.sName = String(raw.search_name || raw.sName || (custom ? '' : matNorm(m.name)));
+    m.sCode = String(raw.search_code || raw.sCode || (custom ? '' : matNorm(m.model)));
     var comp = Number(raw.completeness);
     m.completeness = isFinite(comp) ? Math.max(0, Math.min(1, comp)) : 0;
     m.disabled = !!raw.disabled;
@@ -1103,6 +1109,20 @@
        · image_ad_or_logo — 제품 사진 대신 색·분류 스와치를 보여 준다 */
     m.verifyStatus = String(raw.verify_status || raw.verifyStatus || '');
     m.verifyReason = String(raw.verify_reason || raw.verifyReason || '');
+    /* v39.90 — 검증(사실 확인)과 검수(제안서 노출 승인)를 다른 축으로 읽는다.
+       · verifyStatus — 공식 출처·모델·규격·이미지·출처 응답을 확인한 정도
+       · inspectionStatus — 고객 제안서에 써도 된다고 승인된 상태(검수완료/검수대기/검수보류)
+       · proposalOk — 제안서 슬롯에 넣을 수 있는지. 카탈로그의 proposal_ok 를 그대로 쓰고,
+         값이 없으면 inspectionStatus 로 계산한다. */
+    m.inspectionStatus = String(raw.inspection_status || raw.inspectionStatus || '검수대기');
+    m.inspectionBasis = String(raw.inspection_basis || raw.inspectionBasis || '');
+    m.verifyScore = parseInt(raw.verify_score, 10) || 0;
+    m.sourceHttp = String(raw.source_http || '');
+    m.sellStatus = String(raw.sell_status || '');
+    m.proposalOk = (raw.proposal_ok === true || raw.proposal_ok === 'true')
+      ? true : (m.inspectionStatus === '검수완료');
+    /* 직접 추가한 자재는 사장님이 직접 넣은 것이므로 검수 완료로 본다. */
+    if (custom){ m.proposalOk = true; m.inspectionStatus = '검수완료'; if (!m.inspectionBasis) m.inspectionBasis = '직접 추가'; }
     m.flags = Array.isArray(raw.asset_flags) ? raw.asset_flags : [];
     m.subMat = m.flags.indexOf('sub_material') >= 0;
     m.srcBad = m.flags.indexOf('source_generic_page') >= 0 || m.flags.indexOf('source_ad_link') >= 0;
@@ -1526,6 +1546,8 @@
       spec: m.spec || '',
       image: m.image || '',
       color: m.color || '',
+      inspectionStatus: m.inspectionStatus || '',
+      proposalOk: !!m.proposalOk,
       memo: '',
       status: 'fixed'
     };
@@ -2574,9 +2596,20 @@
     applyPickedMaterial(m);
   }
 
+  /* v39.90 — 제안서(슬롯·공통·줄눈·추가 목록)에 넣을 수 있는 상태인지.
+     `전체 보기`로 검수 전 자재를 눈으로 보는 것은 허용하되, 넣기는 막는다. */
+  function matProposalGateOn(kind){
+    if (kind === 'lib') return false;
+    var mk = state.matPick;
+    return !!(mk && /^(slot|common|grout|extra)$/.test(String(mk.mode || '')) && !state.matShowAll);
+  }
   function applyPickedMaterial(mat){
     var pick = state.matPick;
     if (!pick || !mat) return;
+    if (pick.mode !== 'manual' && mat.proposalOk === false){
+      toast('검수 완료 자재만 제안서에 넣을 수 있어요');
+      return;
+    }
     /* v38.18 — 공통 항목의 공통 값은 범위(공통 값만 / 적용 공간에 반영)를 골라 저장한다. */
     if (pick.mode === 'common'){
       var cm = commonItemOf(commonProposal(), pick.itemId);
