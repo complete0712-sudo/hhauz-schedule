@@ -25,6 +25,8 @@
     renderView();
     /* v39.76 — 지출관리 팝업이 열려 있으면 저장 뒤 새 값으로 다시 그린다(입력 중이면 건너뛴다). */
     if (typeof renderExpenseSheet === 'function') renderExpenseSheet();
+    /* v39.77 — 그 앞의 현장 선택 팝업도 현장·지출이 바뀌면 새 값으로. */
+    if (state.expPickOpen && typeof renderExpPickSheet === 'function') renderExpPickSheet();
     /* v38.18 — 열려 있는 공통 항목 창은 저장 뒤에도 최신 값으로 다시 그린다. */
     if (state.ci.open) renderCommonSheet();
     if (state.commonScope) renderCommonScope();
@@ -289,8 +291,9 @@
     return !!state.canEdit && !PARTNER_MODE && !CLIENT_MODE && !!state.loaded;
   }
   function tabBarActive(){
-    /* v39.76 — 지출관리 팝업이 열려 있으면 그 칸을 켜진 상태로 보여 준다. */
-    if (state.expSheetOpen) return 'expense';
+    /* v39.76 — 지출관리 팝업이 열려 있으면 그 칸을 켜진 상태로 보여 준다.
+       v39.77 — 그 앞의 현장 선택 팝업도 같은 칸이다. */
+    if (state.expSheetOpen || state.expPickOpen) return 'expense';
     if (state.tab === 'home') return 'home';
     return '';
   }
@@ -414,7 +417,7 @@
     if (nav === 'all'){ openAllSheet(); return; }
     if (nav === 'printpdf'){ openTabPrintPrompt(); return; }
     if (nav === 'newsite'){ openSiteModal(null); return; }
-    if (nav === 'expense'){ openExpenseSheet(); return; }
+    if (nav === 'expense'){ openExpPickSheet(); return; }
     if (nav === 'push'){ onPushToggle(); return; }
     if (nav === 'settings'){ openSettings(); return; }
     closeAllSheet(true);
@@ -707,8 +710,9 @@
     homeSitePickOverlay: 'home-site-pick-close', homeGroupOverlay: 'home-subgrp-close',
     homeNoticeOverlay: 'home-notice-close', homeStatOverlay: 'home-stat-close',
     tabPrintOverlay: 'tabbar-print-close', workerContactsOverlay: 'worker-contacts-close',
-    /* v39.76 — 하단 바 `지출관리` 팝업 · 헤더 종 아이콘의 알림 팝업 */
-    expSheetOverlay: 'exp-sheet-close', pushOverlay: 'push-close',
+    /* v39.76 — 하단 바 `지출관리` 팝업 · 헤더 종 아이콘의 알림 팝업
+       v39.77 — 그 앞에 먼저 뜨는 지출관리 현장 선택 팝업 */
+    expSheetOverlay: 'exp-sheet-close', expPickOverlay: 'exp-pick-close', pushOverlay: 'push-close',
     /* v38.9 — 아래에서 올라오는 `전체` 시트도 같은 규칙(뒤로가기로 닫힘)을 따른다. */
     allSheet: 'all-close'
   };

@@ -1083,10 +1083,14 @@
         }
         break;
       }
-      /* v39.76 — 하단 바 `지출관리` 팝업 */
+      /* v39.76 — 하단 바 `지출관리` 팝업 · v39.77 현장 선택 팝업 */
       case 'exp-sheet-open': if (typeof openExpenseSheet === 'function') openExpenseSheet(); break;
       case 'exp-sheet-close': if (typeof closeExpenseSheet === 'function') closeExpenseSheet(); break;
       case 'exp-site': if (typeof expenseSheetPickSite === 'function') expenseSheetPickSite(el.getAttribute('data-id') || ''); break;
+      /* v39.77 — 지출관리 현장 선택 팝업(하단 바 → 현장 고르기, 장부 안 `현장 변경`) */
+      case 'exp-pick-open': if (typeof openExpPickSheet === 'function') openExpPickSheet(); break;
+      case 'exp-pick-close': if (typeof closeExpPickSheet === 'function') closeExpPickSheet(); break;
+      case 'exp-pick-site': if (typeof expPickChooseSite === 'function') expPickChooseSite(el.getAttribute('data-id') || ''); break;
       case 'pick-worker': {
         var wkForm = el.closest ? el.closest('form[data-form="task"], form[data-form="partner"]') : null;
         if (!wkForm) break;
@@ -4094,6 +4098,11 @@
     if (partnerOverlay) partnerOverlay.addEventListener('click', function(e){ if (e.target === partnerOverlay) closePartner(); });
     var docOverlay = document.getElementById('docOverlay');
     if (docOverlay) docOverlay.addEventListener('click', function(e){ if (e.target === docOverlay) closeDocModal(); });
+    /* v39.77 — 지출관리 현장 선택 팝업·지출관리 팝업도 바깥을 누르면 닫힌다. */
+    var expPickOv = document.getElementById('expPickOverlay');
+    if (expPickOv) expPickOv.addEventListener('click', function(e){ if (e.target === expPickOv && typeof closeExpPickSheet === 'function') closeExpPickSheet(); });
+    var expSheetOv = document.getElementById('expSheetOverlay');
+    if (expSheetOv) expSheetOv.addEventListener('click', function(e){ if (e.target === expSheetOv && typeof closeExpenseSheet === 'function') closeExpenseSheet(); });
 
     var lightbox = document.getElementById('lightbox');
     if (lightbox) lightbox.addEventListener('click', function(e){

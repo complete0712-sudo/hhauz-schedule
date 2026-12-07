@@ -2256,6 +2256,89 @@
     return html;
   }
 
+  /* ===== v39.77 — `지출관리` 앞에 먼저 뜨는 현장 선택 팝업 =====
+     하단 바 `지출관리`를 누르면 장부를 바로 열지 않고, 먼저 이 팝업에서 현장을 고른다.
+     현장마다 누적 지출(세전)과 지출 건수를 한 줄에 보여 주고, 고른 현장의 지출관리 팝업이 바로 이어진다.
+     손익정산의 `지출관리 열기`는 이미 그 현장을 보고 있으므로 이 팝업을 거치지 않는다. */
+  function expPickBodyHTML(){
+    var rows = '', spend = 0, count = 0, n = 0;
+    for (var i = 0; i < state.sites.length; i++){
+      var s = state.sites[i];
+      if (!s || s.locked) continue;
+      var f = financeOf(s);
+      spend += f.spend; count += f.expenses.length; n++;
+      var meta = [s.pyeong, s.address].filter(Boolean).join(' · ');
+      var now = s.id === state.currentId;
+      rows += '<button type="button" class="expp-row' + (now ? ' on' : '') + '" data-act="exp-pick-site" data-id="' + esc(s.id) + '">'
+        + '<span class="expp-nm">'
+        +   '<b>' + esc(s.name) + (now ? '<i class="expp-now">현재</i>' : '') + '</b>'
+        +   '<small>' + esc(meta || '주소 미등록') + '</small>'
+        + '</span>'
+        + '<span class="expp-amt"><b>' + moneyText(f.spend) + '<i>원</i></b>'
+        +   '<small>' + (f.expenses.length ? '지출 ' + f.expenses.length + '건' : '지출 없음') + '</small></span>'
+        + '</button>';
+    }
+    if (!n){
+      return '<p class="fin-empty expp-empty">등록된 현장이 없어요.<br>하단 <b>현장등록</b>에서 먼저 현장을 만들어 주세요.</p>';
+    }
+    return '<div class="expp-sum"><span>현장 ' + n + '곳 · 지출 ' + count + '건</span><b>' + moneyText(spend) + '<i>원</i></b></div>'
+      + '<div class="expp-list">' + rows + '</div>';
+  }
+  function renderExpPickSheet(){
+    if (!state.expPickOpen) return;
+    var ov = document.getElementById('expPickOverlay');
+    var body = document.getElementById('expPickBody');
+    if (!ov || !body || ov.hidden) return;
+    var top = body.scrollTop;
+    body.innerHTML = expPickBodyHTML();
+    body.scrollTop = top;
+  }
+  function openExpPickSheet(){
+    if (PARTNER_MODE || CLIENT_MODE || !state.canEdit) return;
+    var ov = document.getElementById('expPickOverlay');
+    var body = document.getElementById('expPickBody');
+    if (!ov || !body) return;
+    state.expPickOpen = true;
+    body.scrollTop = 0;
+    body.innerHTML = expPickBodyHTML();
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+    renderTabBar();
+  }
+  function closeExpPickSheet(){
+    var ov = document.getElementById('expPickOverlay');
+    if (!ov) return;
+    state.expPickOpen = false;
+    ov.hidden = true;
+    if (isModalClosed()) document.body.classList.remove('modal-open');
+    renderTabBar();
+  }
+  /* 현장을 골랐을 때 — 하단 바에서 왔으면 장부 팝업을 이어서 열고,
+     장부 안 `현장 변경`으로 왔으면 장부는 그대로 둔 채 현장만 바꾼다. */
+  function expPickChooseSite(id){
+    if (!id || !state.sites.some(function(s){ return s.id === id; })) return;
+    var inSheet = !!state.expSheetOpen;
+    state.currentId = id;
+    state.finEdit = null;
+    state.finProof = null;
+    state.confirmDelExpense = null;
+    clearExpFiles();
+    state.expReceipts = [];
+    try { sessionStorage.setItem(SS_SITE, id); } catch(e){}
+    if (inSheet){
+      closeExpPickSheet();          /* 창 닫기는 히스토리 한 칸을 스스로 걷어 낸다 */
+      render();
+      return;
+    }
+    /* 하단 바에서 연 경우 — 현장 선택 팝업의 히스토리 칸을 장부 팝업이 물려받는다.
+       그래서 뒤로가기 한 번이면 장부가 닫히고 홈으로 돌아간다(현장 선택 팝업이 다시 뜨지 않는다). */
+    state.expPickOpen = false;
+    if (typeof closeModalForNav === 'function') closeModalForNav('expPickOverlay');
+    else closeExpPickSheet();
+    openExpenseSheet();
+    render();
+  }
+
   /* ===== v39.76 — 하단 바 `지출관리` 팝업 =====
      현장을 고르고 그 자리에서 지출을 작성·수정·삭제한다. 손익정산과 같은 데이터(financeOf)를
      그대로 쓰므로 적는 즉시 지출 합계·AS 지출·순이익·마진율·CSV/정산서에 반영된다. */
@@ -2287,7 +2370,8 @@
       + '<div><span>AS 항목 지출</span><b>' + moneyText(fin.asSpend) + '<i>원</i></b></div>'
       + '</div>';
     html += '<div class="exps-ctx"><b>' + esc(site.name) + '</b>'
-      + '<span>지출 ' + fin.expenses.length + '건 · 일반 ' + fin.genCount + ' · AS ' + fin.asCount + '</span></div>';
+      + '<span>지출 ' + fin.expenses.length + '건 · 일반 ' + fin.genCount + ' · AS ' + fin.asCount + '</span>'
+      + '<button type="button" class="exps-change" data-act="exp-pick-open">현장 변경</button></div>';
     html += '<div class="expadds top exps-adds">'
       + '<button type="button" class="btn primary sm" data-act="exp-add" data-proof="tax">+ ' + esc(PROOF_LABEL.tax) + '</button>'
       + '<button type="button" class="btn sm" data-act="exp-add" data-proof="withholding">+ ' + esc(PROOF_LABEL.withholding) + '</button>'

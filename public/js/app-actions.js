@@ -2022,12 +2022,13 @@
     var psOv = document.getElementById('psOverlay');
     var tmOv = document.getElementById('taskMenuOverlay');
     var expOv = document.getElementById('expSheetOverlay');
+    var expPickOv = document.getElementById('expPickOverlay');
     var pushOv = document.getElementById('pushOverlay');
     return (!a || a.hidden) && (!b || b.hidden) && (!c || c.hidden)
       && (!d || d.hidden) && (!e || e.hidden) && (!f || f.hidden) && (!g || g.hidden) && (!h || h.hidden)
       && (!p || p.hidden) && (!ph || ph.hidden) && (!ad || ad.hidden) && (!pv || pv.hidden)
       && (!cfOv || cfOv.hidden) && (!psOv || psOv.hidden) && (!tmOv || tmOv.hidden) && isDocClosed()
-      && (!expOv || expOv.hidden) && (!pushOv || pushOv.hidden);
+      && (!expOv || expOv.hidden) && (!expPickOv || expPickOv.hidden) && (!pushOv || pushOv.hidden);
   }
 
   function isDocClosed(){

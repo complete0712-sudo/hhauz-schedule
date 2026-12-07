@@ -81,8 +81,9 @@
     payEditing: false, paySaving: false, payQueued: false, cf: null, cfRecent: null, aiKey: null, workerHidden: null, vendors: null, psSiteId: null, psText: '', psWorkers: null, psChecked: null, taskCols: null,
     tab: 'home', subTab: 'tasks', finEdit: null, finFocus: false, confirmDelExpense: null,
     finProof: null, expFiles: [], expReceipts: [],
-    /* v39.76 — 하단 바 `지출관리` 팝업 · 헤더 종 아이콘의 알림 팝업 */
-    expSheetOpen: false, pushSheetOpen: false,
+    /* v39.76 — 하단 바 `지출관리` 팝업 · 헤더 종 아이콘의 알림 팝업
+       v39.77 — 지출관리 앞에 먼저 뜨는 `현장 선택` 팝업 */
+    expSheetOpen: false, expPickOpen: false, pushSheetOpen: false,
     contractBusy: false, confirmDeleteDoc: null, docUrls: null,
     lightbox: null, woTaskId: null, woBusy: false, tagBusy: false, lbSwipe: null, lbSwipeAt: 0,
     zipBusy: false, zipResult: null, zipFromDelete: false,

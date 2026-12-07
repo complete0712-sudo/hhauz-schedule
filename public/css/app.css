@@ -5979,6 +5979,43 @@
   .finreadonly .btn{flex:0 0 auto}
   .taxchip.static{pointer-events:none;cursor:default}
 
+  /* ================= v39.77 — 지출관리 현장 선택 팝업 =================
+     하단 바 `지출관리`를 누르면 먼저 뜨는 창. 현장마다 누적 지출·건수를 한 줄에 보여 준다. */
+  .expp-sheet{display:flex;flex-direction:column;max-height:88dvh;padding:8px 0 0}
+  .expp-sheet .pv-head{flex:0 0 auto;padding:0 18px 6px;margin-bottom:0}
+  .expp-sheet .pv-head h2{color:#241C12}
+  #expPickBody{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:2px 18px calc(16px + env(safe-area-inset-bottom, 0px))}
+  .expp-sum{display:flex;align-items:baseline;gap:8px;margin:2px 0 10px;padding:9px 12px;
+    border-radius:12px;background:#FBF7F0;border:1px solid #E9E0D2}
+  .expp-sum span{font-size:10.5px;font-weight:750;color:#8B7A63;white-space:nowrap}
+  .expp-sum b{margin-left:auto;font-size:15px;font-weight:850;letter-spacing:-.03em;color:#2A2118;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .expp-sum b i{font-style:normal;font-size:10.5px;font-weight:700;color:#8B7A63;margin-left:1px}
+  .expp-list{display:grid;gap:7px}
+  .expp-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;
+    border-radius:13px;border:1.5px solid #E7DECD;background:#fff;color:#2A2118;font:inherit;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  .expp-row:active{background:#FBF7F0}
+  .expp-row.on{border-color:#5D4730;box-shadow:0 0 0 2px rgba(93,71,48,.12)}
+  .expp-nm{display:grid;gap:2px;min-width:0;flex:1 1 auto}
+  .expp-nm b{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:850;letter-spacing:-.03em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .expp-nm small{font-size:10.5px;font-weight:700;color:#9A8B75;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .expp-now{flex:0 0 auto;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:-.01em;
+    padding:1px 6px;border-radius:999px;background:#5D4730;color:#fff}
+  .expp-amt{flex:0 0 auto;display:grid;gap:2px;text-align:right;justify-items:end}
+  .expp-amt b{font-size:13px;font-weight:850;letter-spacing:-.03em;color:#2A2118;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .expp-amt b i{font-style:normal;font-size:10px;font-weight:700;color:#8B7A63;margin-left:1px}
+  .expp-amt small{font-size:10px;font-weight:700;color:#9A8B75;white-space:nowrap}
+  .expp-empty{padding:14px 4px;text-align:center}
+  /* 장부 머리의 `현장 변경` — 상단 칩으로도 바꿀 수 있지만 현장이 많을 때 한 번에 고른다. */
+  .exps-change{flex:0 0 auto;border:1px solid #E1D8CA;border-radius:8px;background:#fff;
+    padding:2px 7px;font-size:9.5px;font-weight:800;color:#6E655A;font-family:inherit;
+    -webkit-tap-highlight-color:transparent}
+
   /* ================= v39.76 — 알림 팝업 (헤더 종 아이콘) ================= */
   .push-sheet{display:flex;flex-direction:column;max-height:88dvh;padding:8px 18px calc(18px + env(safe-area-inset-bottom, 0px))}
   .push-sheet .pv-head{flex:0 0 auto}

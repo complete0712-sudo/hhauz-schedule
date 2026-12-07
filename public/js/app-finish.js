@@ -794,11 +794,12 @@
         + '</span></div>';
     }).join('');
     if (!groups.length){
-      cards += '<p class="fx-cat-none">아직 세부 카테고리가 없어요.<br>아래 <b>+ 카테고리</b>로 시작하세요.</p>';
+      cards += '<p class="fx-cat-none">아직 세부 카테고리가 없어요.<br>오른쪽 위 <b>+ 항목</b>으로 시작하세요.</p>';
     }
     return '<div class="fx-cats">' + cards + '</div>'
       + '<div class="fx-catbar">'
-      +   '<button type="button" class="fx-catadd" data-act="fxv-cat-add">' + fxS('plus') + '카테고리</button>'
+      /* v39.77 — `+ 카테고리`를 `+ 공간 추가`로. 누르면 공간 추가 모달이 바로 열려 새 공간을 만든다. */
+      +   '<button type="button" class="fx-catadd" data-act="space-add">' + fxS('plus') + '공간 추가</button>'
       +   '<button type="button" class="fx-catedit' + (edit ? ' on' : '') + '" data-act="fxv-cat-edit" aria-pressed="' + (edit ? 'true' : 'false') + '">' + (edit ? '완료' : '편집') + '</button>'
       + '</div>';
   }
@@ -930,7 +931,7 @@
       + '</span></div>';
     var cards = '';
     if (!g){
-      cards = '<p class="fx-cat-none">이 공간에는 아직 세부 카테고리가 없어요.<br>왼쪽 <b>+ 카테고리</b>로 하나 만들어 주세요.</p>';
+      cards = '<p class="fx-cat-none">이 공간에는 아직 세부 카테고리가 없어요.<br>오른쪽 위 <b>+ 항목</b>으로 하나 만들어 주세요.</p>';
     } else if (g.manual){
       cards = g.list.map(function(m){ return fxManualCardHTML(m, sp.key); }).join('');
     } else if (!g.rows.length){
@@ -984,25 +985,25 @@
     return sp.ko + ' 공간의 세부 카테고리를 바꿉니다.';
   }
   function fxAddCategory(){
+    /* v39.77 — 왼쪽 `+ 카테고리`가 `+ 공간 추가`로 바뀌면서 이 경로는 화면에서 쓰지 않는다.
+       (예전에는 카테고리 이름 → 첫 항목 이름 팝업이 연달아 떴다.) 남겨 두면 다시 쓰일 수 있으니
+       첫 항목 이름을 따로 묻지 않고, 카테고리 이름을 그대로 첫 항목 이름으로 쓴다. */
     var sp = fxDetailSpace();
     if (!sp || !state.canEdit) return;
     var kind = finKindOfSpace(sp);
     if (kind === 'common'){ toast('공통 구역에는 카테고리를 더할 수 없어요'); return; }
-    openAsk({ title: '카테고리 추가', note: fxCatKindNote(sp) + ' 첫 항목도 함께 만들어요.', value: '', max: 16 }).then(function(r1){
+    openAsk({ title: '카테고리 추가', note: fxCatKindNote(sp), value: '', max: 16 }).then(function(r1){
       if (!r1 || !r1.value) return;
       var cat = r1.value;
       var exist = fxCatGroups(proposalOf(currentSite()), sp).some(function(g){ return g.name === cat; });
       if (exist){ toast('같은 이름의 카테고리가 이미 있어요'); return; }
-      openAsk({ title: '첫 항목 이름', note: '「' + cat + '」 카테고리에 들어갈 첫 항목입니다.', value: '', max: 24 }).then(function(r2){
-        if (!r2 || !r2.value) return;
-        saveFinishOver('add', { item: { kind: kind, label: r2.value, g: cat, mk: 'palette', f: [] } })
-          .then(function(){
-            state.finCat = cat;
-            if (state.tab === 'finish') render();
-            toast('카테고리를 추가했어요');
-          })
-          .catch(function(err){ toast((err && err.message) || '추가하지 못했어요'); });
-      });
+      saveFinishOver('add', { item: { kind: kind, label: cat, g: cat, mk: 'palette', f: [] } })
+        .then(function(){
+          state.finCat = cat;
+          if (state.tab === 'finish') render();
+          toast('카테고리를 추가했어요');
+        })
+        .catch(function(err){ toast((err && err.message) || '추가하지 못했어요'); });
     });
   }
   function fxRenameCategory(name){
