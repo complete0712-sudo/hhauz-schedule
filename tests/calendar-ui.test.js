@@ -55,3 +55,14 @@ test('창 머리 제목으로 같은 현장의 다른 화면 이동 · 현장 �
   const sel = events.slice(events.indexOf("case 'home-site-pick-sel'"), events.indexOf("case 'home-site-pick-go'"));
   assert.ok(sel.includes('applyHomePick(hsId)') && !sel.includes('spkSetSel'), '카드 한 번에 들어간다');
 });
+
+test('v40.00 버튼·카드 통일 묶음: 채운 버튼 한 색 · 칩 32px · 카드 18px', () => {
+  const css = readFileSync(join(ROOT, 'public/css/app.css'), 'utf8');
+  const at = css.indexOf('v40.00 — 버튼·카드 모양 통일');
+  assert.ok(at > 0, 'v40.00 묶음이 없다');
+  const blk = css.slice(at);
+  assert.ok(blk.includes('--act:#5D4730'), '채운 버튼 색');
+  assert.ok(/\.ag-sitechip,\.pt-chip,\.tm-fchip,\.cx-chip,\.cx-sortbtn\{height:32px;border-radius:999px/.test(blk), '칩 32px 알약');
+  assert.ok(blk.includes('.admincard{border-radius:18px}'), '카드 18px');
+  assert.ok(/prefers-color-scheme: light\)\{[\s\S]*\.btn\.primary/.test(blk), '색은 밝은 화면에서만');
+});

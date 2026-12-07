@@ -7333,3 +7333,23 @@ body.client-mode .topbar .brandline .mark,body.client-mode .topbar .brandline .t
   background:#EFE6D8;color:#1C1B18;font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .winbar .wt.wt-btn svg{width:14px;height:14px;flex:none;color:#5B4630}
 .winbar .wt.wt-btn:active{background:#E4D7C3}
+
+/* ===== v40.00 — 버튼·카드 모양 통일 (3단계)
+   화면마다 조금씩 달랐던 것을 한 규칙으로 맞춘다. 기능·글자·배치는 그대로.
+   ① 채운 버튼·고른 칩 색: 두 가지 갈색(#7A5E42 · #5D4730)이 섞여 있던 것을 진한 갈색 #5D4730 하나로(흰 글자가 더 또렷함).
+   ② 고르는 칩(현장·공정 상태·팀 필터·거래처 분류): 높이 29~31px 제각각 → 32px 알약 모양, 테두리 한 색.
+   ③ 같은 너비 탭 줄(전체일정 진행 상태·AS 상태): 36px, 모서리 12px.
+   ④ 카드 모서리: 14px·18px 섞임 → 18px. 공정표 요약 카드 테두리·바탕을 다른 카드와 같게.
+   색 규칙은 밝은 화면에서만(어두운 화면 색은 그대로). ===== */
+:root{--act:#5D4730;--act-line:#E6DCCB}
+.ag-sitechip,.pt-chip,.tm-fchip,.cx-chip,.cx-sortbtn{height:32px;border-radius:999px;font-size:12px;font-weight:750}
+.agenda .ag-filters .sfbtn,.as-fchip{height:36px;border-radius:12px}
+.admincard{border-radius:18px}
+@media (prefers-color-scheme: light){
+  .btn.primary,.btn.primary.ink{background:var(--act);border-color:var(--act);color:#FFFDFA}
+  .sfbtn.on,.ag-sitechip.on,.spk-go,.tm-add{background:var(--act);border-color:var(--act);color:#FFFDFA}
+  .sfbtn.on b,.ag-sitechip.on .n{color:#EADBC6}
+  .ag-sitechip:not(.on),.pt-chip:not(.on),.tm-fchip:not(.on),.cx-chip:not(.on),.cx-sortbtn,.sfbtn:not(.on){background:#fff;border-color:var(--act-line)}
+  .pt-sum{background:var(--card);border-color:var(--line)}
+  .agenda .cal-d.sel .cal-dcn{background:var(--act)}
+}
