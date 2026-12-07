@@ -330,10 +330,15 @@ function cleanExpense(raw) {
   const proofType = PROOF_TYPES.indexOf(raw.proofType) >= 0 ? raw.proofType : 'simple';
   const vatIncluded = proofType === 'tax' && raw.vatIncluded === true;
   const calc = computeExpense(proofType, amountInput, vatIncluded);
+  const category = cleanText(raw.category, LIMITS.expenseCategory);
+  const asRequestId = cleanId(raw.asRequestId);
+  /* v39.70 — AS 보수 비용은 일반 공사 지출과 섞지 않고 `AS 항목 지출 비용`으로 따로 모은다.
+     표시(isAs) · AS 연결(asRequestId) · 옛 데이터의 `[AS 보수]` 접두사 중 하나라도 있으면 AS 지출이다. */
+  const isAs = raw.isAs === true || !!asRequestId || category.indexOf('[AS 보수]') === 0;
   return {
     id: cleanId(raw.id) || newId('exp'),
     date: cleanDate(raw.date) || kstToday(),
-    category: cleanText(raw.category, LIMITS.expenseCategory),
+    category,
     vendor: cleanText(raw.vendor, LIMITS.expenseVendor),
     proofType,
     amountInput,
@@ -346,7 +351,9 @@ function cleanExpense(raw) {
        증빙구분이 세금계산서(tax)인 지출만 값이 남는다. */
     taxStatus: proofType === 'tax' ? (raw.taxStatus === 'received' ? 'received' : 'pending') : '',
     /* v39.69 — AS 보수 비용에서 자동으로 만들어진 지출이면 그 AS id 가 붙는다(중복 방지). */
-    asRequestId: cleanId(raw.asRequestId),
+    asRequestId,
+    /* v39.70 — AS 항목 지출 여부. 손익정산에서 일반 공사 지출과 나눠 보여 준다. */
+    isAs,
     /* 영수증·계산서 사진 — 선택(없어도 저장). */
     receipts: cleanPhotoListLimit(raw.receipts, LIMITS.expenseReceipts || 5),
     createdAt: typeof raw.createdAt === 'string' ? raw.createdAt.slice(0, 40) : nowIso(),
@@ -543,6 +550,7 @@ function syncAsRepairExpense(site, req) {
     amountInput: cost,
     memo: ('[AS 보수] ' + proc + ' - ' + where + (req.repairMemo ? ' · ' + req.repairMemo : '')),
     asRequestId: req.id,
+    isAs: true,
     receipts: old ? old.receipts : [],
     createdAt: old ? old.createdAt : nowIso(),
     updatedAt: nowIso()
@@ -3555,6 +3563,8 @@ async function handle(req, res) {
       next.createdAt = f.expenses[at].createdAt;
       /* v39.69 — AS 보수로 자동 만들어진 지출을 고쳐도 연결(asRequestId)은 남긴다. */
       if (!next.asRequestId) next.asRequestId = f.expenses[at].asRequestId || '';
+      /* v39.70 — 공종(항목)을 고쳐 `[AS 보수]` 접두사가 빠져도 AS 지출 분류는 남긴다. */
+      if (f.expenses[at].isAs === true && next.isAs !== true) next.isAs = true;
       next.updatedAt = nowIso();
       f.expenses[at] = next;
       site.finance = f;

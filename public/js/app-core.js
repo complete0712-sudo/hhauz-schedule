@@ -521,8 +521,12 @@
 
   /* 제안서 공간·슬롯 구성 — 사용자가 준 13장 참고 양식의 순서를 그대로 따르되 브랜드는 하우즈.
      kind: palette(자재) / product(제품·가전). layout: stack(세로 사진) / wide(가로 사진). */
+  /* v39.70 — `공통` 구역은 쓰지 않는다(대표 지시). 기본 목록에서는 빼고, 예전에 저장된 현장의
+     `common` 구역·슬롯 값은 지우지 않고 화면에서만 감춘다(HIDDEN_SPACES). */
+  var HIDDEN_SPACES = { common: 1 };
   var PROP_SPACES = [
-    /* v38.51 — 기본 구역(10개): 공통 → 현관 → 입구방 → 중간방 → 거실 → 주방 → 안방 → 거실욕실 → 안방욕실 → 안방발코니 → 주방발코니. */
+    /* v38.51 — 기본 구역: 현관 → 입구방 → 중간방 → 거실 → 주방 → 안방 → 거실욕실 → 안방욕실 → 안방발코니 → 주방발코니.
+       (v39.70 — 맨 앞 `공통` 구역 제거) */
     { key: 'common', ko: '공통', en: 'COMMON', foot: 'COMMON FINISH SCHEDULE', layout: 'stack',
       palette: [['baseboard', '걸레받이'], ['molding', '몰딩'], ['doorframe', '문틀'], ['doorleaf', '문짝'], ['handle', '방문손잡이']],
       products: [] },
@@ -596,7 +600,7 @@
   }
   /* 구역 목록을 저장 가능한 형태로 만든다(처음 이름·삭제·추가할 때 한 번). */
   function materializeSpaces(p){
-    if (Array.isArray(p.spaces) && p.spaces.length) return p.spaces;
+    if (Array.isArray(p.spaces) && p.spaces.length) return p.spaces.filter(function(x){ return x && x.k && !HIDDEN_SPACES[x.k]; });
     var list = spacesOf(p).map(function(sp){
       var isDefault = PROP_SPACES.some(function(d){ return d.key === sp.key; });
       var entry = { k: sp.key, ko: sp.ko, en: sp.en, foot: sp.foot };
@@ -616,9 +620,9 @@
   /* 이 현장의 구역 목록 — 저장된 구성이 있으면 그것을, 없으면 기본 9구역(+값이 남아 있는 예전 구역). */
   function spacesOf(p){
     if (p && Array.isArray(p.spaces) && p.spaces.length){
-      return p.spaces.filter(function(x){ return x && x.k; }).map(spaceFromEntry);
+      return p.spaces.filter(function(x){ return x && x.k && !HIDDEN_SPACES[x.k]; }).map(spaceFromEntry);
     }
-    var out = PROP_SPACES.slice();
+    var out = PROP_SPACES.filter(function(sp){ return !HIDDEN_SPACES[sp.key]; }).slice();
     var hasData = function(k){
       if (!p || !p.slots) return false;
       for (var sk in p.slots) if (has(p.slots, sk) && sk.indexOf(k + '.') === 0) return true;
@@ -807,10 +811,10 @@
     blank: []
   };
   /* 항목 관리 화면의 공간 탭 — 방은 입구방·중간방·작은방이 같은 구성을 함께 쓴다. */
-  var FIN_KINDS = ['common', 'entry', 'living', 'kitchen', 'master', 'room', 'bath', 'balcony'];
-  var FIN_KIND_LABEL = { common: '공통', entry: '현관', living: '거실', kitchen: '주방', master: '안방',
+  var FIN_KINDS = ['entry', 'living', 'kitchen', 'master', 'room', 'bath', 'balcony'];
+  var FIN_KIND_LABEL = { entry: '현관', living: '거실', kitchen: '주방', master: '안방',
     room: '방', bath: '욕실', balcony: '발코니', blank: '빈 공간' };
-  var FIN_KIND_SPACES = { common: '공통', entry: '현관', living: '거실', kitchen: '주방', master: '안방',
+  var FIN_KIND_SPACES = { entry: '현관', living: '거실', kitchen: '주방', master: '안방',
     room: '입구방 · 중간방 · 작은방', bath: '거실욕실 · 안방욕실 · 욕실', balcony: '안방발코니 · 주방발코니 · 발코니' };
   var FIN_SPACE_KIND = { common: 'common', entry: 'entry', living: 'living', kitchen: 'kitchen', master: 'master',
     entrance: 'room', middle: 'room', small: 'room', lbath: 'bath', mbath: 'bath', bath: 'bath', kbalcony: 'balcony', mbalcony: 'balcony', balcony: 'balcony' };
@@ -2728,10 +2732,11 @@
       + '<button type="button" class="fr-del" data-act="manual-del-row" data-space="' + esc(spaceKey) + '" data-id="' + esc(m.id) + '">삭제</button>'
       + '</div>';
   }
-  /* 지금 보이는 구역 — 아직 고르지 않았으면 `공통` 한 구역부터. */
+  /* 지금 보이는 구역 — 아직 고르지 않았으면 전체. (v39.70: `공통` 구역 제거) */
   function finSpaceCurrent(){
-    if (state.finSpace === undefined || state.finSpace === null) return 'common';
-    return String(state.finSpace || '');
+    if (state.finSpace === undefined || state.finSpace === null) return '';
+    var cur = String(state.finSpace || '');
+    return HIDDEN_SPACES[cur] ? '' : cur;
   }
   /* 공간 하나의 집계 — 항목 수·선택 완료·미정·미선택·수기. */
   function finSpaceStat(p, sp){
@@ -3100,9 +3105,9 @@
   }
   function openFinAdmin(kind){
     if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
-    var sp = propSpaceOf(state.finSpace || 'common');
+    var sp = propSpaceOf(state.finSpace || '');
     state.finAdmin = true;
-    state.faKind = kind || (sp ? finKindOfSpace(sp) : 'common');
+    state.faKind = kind || (sp ? finKindOfSpace(sp) : 'entry');
     state.faCat = null;
     state.faAdd = null;
     state.slotMenu = null;
@@ -3371,6 +3376,19 @@
     for (var i = 0; i < slots.length; i++) if (propSlotOf(p, sp.key, slots[i][0])) return true;
     return false;
   }
+  /* v39.70 — 자재 칸 높이(mm). 행 수가 많아도 A4 가로 한 장(210mm) 안에 들어오게 정해 둔다.
+     페이지는 210mm 고정·overflow hidden 이라 이 표를 벗어나면 칸이 잘리므로 행 수까지 보고 고른다. */
+  var PP_BOX_H = {
+    stack: { pal: [34, 26, 20, 16], prod: [30, 22, 17] },
+    wide: { pal: [48, 36, 28, 18], prod: [32, 24, 17] },
+    common: { pal: [36, 30, 24, 19, 14, 13], prod: [30, 22, 17] }
+  };
+  function ppBoxHm(kind, which, rows){
+    var t = PP_BOX_H[kind] || PP_BOX_H.stack;
+    var arr = t[which] || t.pal;
+    var i = Math.max(1, Math.min(Number(rows) || 1, arr.length)) - 1;
+    return arr[i];
+  }
   function propSpacePageHTML(pg, site, p){
     var sp = pg.space;
     var wide = sp.layout === 'wide';
@@ -3381,11 +3399,16 @@
     /* 고른 자재가 하나도 없으면 MATERIAL PALETTE 칸 자체를 그리지 않는다. */
     if (!palSlots.length && !manuals.length && !prodSlots.length && !(p.images && p.images[sp.key])) return '';
     var paletteGrid = wide ? 'g2' : ('g' + Math.min(4, Math.max(2, palCount)));
-    var palHTML = (!palSlots.length && !manuals.length) ? '' : '<div class="pp-sect"><h3>MATERIAL PALETTE</h3><div class="pp-grid palette ' + paletteGrid + '">'
+    var palKind = (sp.key === 'common') ? 'common' : (wide ? 'wide' : 'stack');
+    var palRows = Math.max(1, Math.ceil(palCount / (wide ? 2 : Math.min(4, Math.max(2, palCount)))));
+    var prodRows = Math.max(1, Math.ceil(prodSlots.length / Math.min(6, Math.max(3, prodSlots.length))));
+    var palH = ppBoxHm(palKind, 'pal', palRows);
+    var prodH = ppBoxHm(wide ? 'wide' : 'stack', 'prod', prodRows);
+    var palHTML = (!palSlots.length && !manuals.length) ? '' : '<div class="pp-sect"><h3>MATERIAL PALETTE</h3><div class="pp-grid palette ' + paletteGrid + '" style="--bxh:' + palH + 'mm">'
       + palSlots.map(function(it){ return propBoxHTML(sp.key, it, propSlotOf(p, sp.key, it[0])); }).join('')
       + manuals.map(function(m){ return propManualBoxHTML(sp.key, m); }).join('')
       + '</div></div>';
-    var prodHTML = (!prodSlots.length) ? '' : '<div class="pp-sect"><h3>KEY PRODUCTS</h3><div class="pp-grid prods g' + Math.min(6, Math.max(3, prodSlots.length)) + '">'
+    var prodHTML = (!prodSlots.length) ? '' : '<div class="pp-sect"><h3>KEY PRODUCTS</h3><div class="pp-grid prods g' + Math.min(6, Math.max(3, prodSlots.length)) + '" style="--bxh:' + prodH + 'mm">'
       + prodSlots.map(function(it){ return propBoxHTML(sp.key, it, propSlotOf(p, sp.key, it[0])); }).join('')
       + '</div></div>';
     var body;
@@ -3536,10 +3559,46 @@
     pages.forEach(function(pg, i){ pg.no = i + 1; pg.total = pages.length; });
     return pages;
   }
+  /* v39.70 — 자재 칸이 남는 높이를 채우게 한 번 늘린다(넘치지는 않게).
+     왼쪽 사진은 cover 로 꽉 채우고, 오른쪽 자재 사진은 contain 이라 잘리지 않는다.
+     남는 공간은 마지막 줄(KEY PRODUCTS → 없으면 PALETTE)의 칸 높이로만 나눠 넣어
+     페이지(210mm) 높이을 넘기지 않는다. */
+  function growPropGrid(container, grid){
+    if (!container || !grid) return;
+    var kids = container.children, used = 0, shown = 0;
+    for (var k = 0; k < kids.length; k++){
+      if (!kids[k].offsetHeight) continue;
+      used += kids[k].offsetHeight; shown++;
+    }
+    var gap = parseFloat(getComputedStyle(container).rowGap) || 0;
+    used += gap * Math.max(0, shown - 1);
+    var free = container.clientHeight - used;
+    if (!(free > 6)) return;
+    var cols = String(getComputedStyle(grid).gridTemplateColumns || '').split(' ').filter(Boolean).length || 1;
+    var rows = Math.max(1, Math.ceil(grid.children.length / cols));
+    var cur = parseFloat(getComputedStyle(grid).getPropertyValue('--bxh')) || 22;
+    var next = Math.min(46, cur + (free / rows) * (25.4 / 96));
+    grid.style.setProperty('--bxh', (Math.round(next * 10) / 10) + 'mm');
+  }
+  function fitProposalBoxHeights(){
+    var pages = document.querySelectorAll('#ppStack .pp-page');
+    for (var i = 0; i < pages.length; i++){
+      var page = pages[i];
+      if (!page.querySelector('.pp-right')) continue;
+      var right = page.querySelector('.pp-right');
+      var palG = right.querySelector('.pp-grid.palette');
+      var prodG = right.querySelector('.pp-grid.prods');
+      if (prodG) growPropGrid(right, prodG);
+      if (palG) growPropGrid(right, palG);
+      var prods = page.querySelector('.pp-prods');
+      if (prods){ growPropGrid(prods, prods.querySelector('.pp-grid')); }
+    }
+  }
   function fitProposalPages(){
     var wrap = document.getElementById('ppWrap');
     var stack = document.getElementById('ppStack');
     if (!wrap || !stack) return;
+    try { fitProposalBoxHeights(); } catch(e){}
     stack.style.transform = 'none';
     wrap.style.height = '';
     var baseW = stack.offsetWidth || 1123;

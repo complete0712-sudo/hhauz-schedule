@@ -71,10 +71,10 @@
     L.push('기간: ' + periodText(site));
     L.push('매출: ' + moneyText(f.revenue) + '원 (기본 ' + moneyText(f.baseRevenue) + '원 + 합의 추가 ' + moneyText(f.changeTotal) + '원)');
     L.push('');
-    L.push('[지출 내역]');
-    if (!f.expenses.length) L.push('- 기록된 지출이 없습니다.');
-    for (var i = 0; i < f.expenses.length; i++){
-      var e = f.expenses[i] || {};
+    L.push('[지출 내역 — 일반 공사 지출]');
+    if (!f.genExpenses.length) L.push('- 일반 공사 지출이 없습니다.');
+    for (var i = 0; i < f.genExpenses.length; i++){
+      var e = f.genExpenses[i] || {};
       var proof = PROOF_LABEL[e.proofType] || '기타';
       var bits = ['공급가 ' + moneyText(Number(e.supplyAmount) || 0)];
       if (Number(e.taxAmount)) bits.push('부가세 ' + moneyText(Number(e.taxAmount)));
@@ -84,12 +84,30 @@
       L.push('   ' + bits.join(' · ') + '원');
       if (e.memo) L.push('   · ' + String(e.memo).replace(/\n/g, ' '));
     }
+    L.push('  일반 지출 합계(세전) ' + moneyText(f.genSpend) + '원 · ' + f.genCount + '건');
+    L.push('');
+    /* v39.70 — AS 보수 비용은 일반 지출과 섞지 않고 따로 적는다. */
+    L.push('[AS 항목 지출 비용]');
+    if (!f.asExpenses.length) L.push('- 등록된 AS 지출 비용이 없습니다.');
+    for (var k = 0; k < f.asExpenses.length; k++){
+      var ea = f.asExpenses[k] || {};
+      var aSrc = asExpenseSource(site, ea);
+      var aProc = (aSrc && aSrc.process) ? normProcName(aSrc.process) : String(ea.category || '').replace(/^\[AS 보수\]\s*/, '');
+      var aWhere = aSrc ? (aSrc.location || aSrc.symptom || '') : '';
+      var aVendor = (aSrc && aSrc.repairVendor) || ea.vendor || '';
+      L.push((k + 1) + '. ' + (ea.date || '') + ' · ' + (aProc || 'AS') + (aWhere ? ' / ' + aWhere : '')
+        + (aVendor ? ' / ' + aVendor : '') + ' · ' + (PROOF_LABEL[ea.proofType] || '기타'));
+      L.push('   실지출 ' + moneyText(Number(ea.netPaid) || 0) + '원 (세전 ' + moneyText(Number(ea.supplyAmount) || 0) + '원)');
+      if (aSrc && aSrc.repairMemo) L.push('   · ' + String(aSrc.repairMemo).replace(/\n/g, ' '));
+    }
+    L.push('  AS 지출 합계(세전) ' + moneyText(f.asSpend) + '원 · ' + f.asCount + '건');
     L.push('');
     L.push('[합계]');
-    L.push('지출 합계(세전): ' + moneyText(f.spend) + '원');
+    L.push('지출 합계(세전): ' + moneyText(f.spend) + '원 (일반 ' + moneyText(f.genSpend) + ' + AS ' + moneyText(f.asSpend) + ')');
     L.push('부가세 매입: ' + moneyText(f.vat) + '원 · 원천세 납부: ' + moneyText(f.withholdingTax) + '원');
     L.push('부가세 포함 실지출: ' + moneyText(f.netPaid) + '원');
-    L.push('순수익: ' + moneyText(f.profit) + '원 (마진 ' + pctText(f.margin) + ')');
+    L.push('공사 순수익(AS 제외): ' + moneyText(f.profitExAs) + '원');
+    L.push('최종 순수익(AS 차감 후): ' + moneyText(f.profit) + '원 (마진 ' + pctText(f.margin) + ')');
     L.push('');
     L.push('— 하우즈 ' + (todayStr().replace(/-/g, '.')) + ' 기준');
     return L.join('\n');
@@ -403,17 +421,87 @@
     return out;
   }
 
+  /* v39.70 — 이 거래처·작업자가 맡은 AS 건.
+     ① AS `처리 업체`(repairVendor)로 이름이 같거나, ② AS 직통 번호(directPhone)가 같거나,
+     ③ 그 현장·공종의 작업자(공정 담당)인데 그 공종에 AS가 잡혀 있으면 그 건을 붙인다. */
+  function contactNormName(v){ return String(v || '').replace(/\s+/g, '').toLowerCase(); }
+  function contactAsRows(c){
+    var out = [];
+    if (!c || c.kind === 'material') return out;
+    var cp = contactDigits(c.phone);
+    var nName = contactNormName(c.name);
+    var nComp = contactNormName(c.company);
+    var nameHit = function(v){
+      var n = contactNormName(v);
+      if (!n) return false;
+      return (nName && (n === nName || n.indexOf(nName) >= 0 || nName.indexOf(n) >= 0))
+        || (nComp && (n === nComp || n.indexOf(nComp) >= 0 || nComp.indexOf(n) >= 0));
+    };
+    var seen = {};
+    for (var i = 0; i < state.sites.length; i++){
+      var s = state.sites[i];
+      var list = (typeof asOf === 'function' ? asOf(s) : []) || [];
+      if (!list.length) continue;
+      var tasks = loadTasks(s.id) || [];
+      for (var j = 0; j < list.length; j++){
+        var a = list[j] || {};
+        if (!a.id) continue;
+        var hit = nameHit(a.repairVendor);
+        if (!hit && cp && cp.length >= 9 && contactDigits(a.directPhone) === cp) hit = true;
+        if (!hit && a.process){
+          for (var k = 0; k < tasks.length; k++){
+            var t = tasks[k] || {};
+            var tHit = (cp && cp.length >= 9 && contactDigits(t.workerPhone) === cp)
+              || (nComp && contactNormName(t.workerName) === nComp)
+              || (nName && (contactNormName(t.workerName) === nName || contactNormName(t.workerTitle) === nName));
+            if (!tHit) continue;
+            if (budgetMatchTask([String(t.name || '')], a.process)) { hit = true; break; }
+          }
+        }
+        if (!hit) continue;
+        var key = s.id + '|' + (a.process || '') + '|' + (a.status || '') + '|' + (a.hold ? 'h' : '');
+        if (seen[key]) continue;
+        seen[key] = 1;
+        out.push({ site: s.name, process: a.process || '', status: a.status || 'received', hold: a.hold === true });
+      }
+    }
+    /* 진행 중인 건을 먼저, 끝난 건을 뒤로 */
+    out.sort(function(x, y){
+      var xd = (x.status === 'done' && !x.hold) ? 1 : 0;
+      var yd = (y.status === 'done' && !y.hold) ? 1 : 0;
+      return xd - yd;
+    });
+    return out;
+  }
+  function contactAsStatusLabel(a){
+    if (a.hold) return '보류';
+    if (a.status === 'done') return '완료';
+    if (a.status === 'assigned') return '진행중';
+    return '접수';
+  }
+  function contactAsChipHTML(a){
+    var cls = a.hold ? ' hold' : (a.status === 'done' ? ' done' : '');
+    return '<span class="c-assign as' + cls + '"><em class="c-as-tag">AS</em>'
+      + esc(a.site || '현장') + (a.process ? ' ' + esc(normProcName(a.process)) : '')
+      + '<em class="c-as-st">' + contactAsStatusLabel(a) + '</em></span>';
+  }
+
   function contactRowHTML(c){
     var isMat = c.kind === 'material';
     var siteNames = contactSiteNames(c);
     var sub = [c.role, c.trade].filter(Boolean).join(' · ');
     if (!isMat) sub += (sub ? ' · ' : '') + (siteNames.length ? siteNames.join(', ') : '현장 공통');
     var assigned = contactAssignedRows(c);
+    var asRows = contactAsRows(c);
     var assignHTML = '';
-    if (!isMat && assigned.length){
-      assignHTML = '<span class="c-assigns">' + assigned.map(function(a){
-        return '<span class="c-assign"><b>' + esc(a.site) + '</b> ' + esc(a.task) + (a.date ? ' · ' + esc(a.date) : '') + '</span>';
-      }).join('') + '</span>';
+    if (!isMat && (assigned.length || asRows.length)){
+      assignHTML = '<span class="c-assigns">'
+        + assigned.map(function(a){
+            return '<span class="c-assign"><b>' + esc(a.site) + '</b> ' + esc(a.task) + (a.date ? ' · ' + esc(a.date) : '') + '</span>';
+          }).join('')
+        + asRows.slice(0, 4).map(contactAsChipHTML).join('')
+        + (asRows.length > 4 ? '<span class="c-assign as more">+' + (asRows.length - 4) + '</span>' : '')
+        + '</span>';
     }
     var hasCert = !!(c.bizCert && c.bizCert.id);
     return '<div class="crow-wrap"><button type="button" class="crow" data-act="contact-view" data-id="' + esc(c.id) + '">'
@@ -443,6 +531,7 @@
     var phoneStr = c.phone ? telDisplay(c.phone) : '';
     var digits = String(c.phone || '').replace(/[^0-9]/g, '');
     var assigned = !isMat ? contactAssignedRows(c) : [];
+    var asRows = !isMat ? contactAsRows(c) : [];
     var hasCert = !!(c.bizCert && c.bizCert.id);
     var rows = '';
     if (c.trade) rows += '<div class="ci-row"><span>공종</span><b>' + esc(c.trade) + '</b></div>';
@@ -451,6 +540,11 @@
     if (assigned.length){
       rows += '<div class="ci-row"><span>투입 현장</span><b>' + assigned.map(function(a){
         return esc(a.site) + ' (' + esc(a.task) + (a.date ? ' · ' + esc(a.date) : '') + ')';
+      }).join('<br>') + '</b></div>';
+    }
+    if (asRows.length){
+      rows += '<div class="ci-row"><span>AS 진행</span><b>' + asRows.map(function(a){
+        return 'AS · ' + esc(a.site) + (a.process ? ' ' + esc(normProcName(a.process)) : '') + ' — ' + contactAsStatusLabel(a);
       }).join('<br>') + '</b></div>';
     }
     var quickBtns = '';
@@ -871,6 +965,8 @@
     var unlinked = 0, unlinkedCount = 0;
     for (var e = 0; e < fin.expenses.length; e++){
       var ex = fin.expenses[e] || {};
+      /* v39.70 — AS 보수 비용은 공정 예상 원가가 아니라 아래 `AS 항목 지출 비용`에서 따로 본다. */
+      if (isAsExpense(ex)) continue;
       var hit = budgetMatchTask(names, ex.category);
       var amt = Number(ex.supplyAmount) || 0;
       if (hit){ spend[hit] = (spend[hit] || 0) + amt; counts[hit] = (counts[hit] || 0) + 1; }
@@ -925,7 +1021,9 @@
       +   '<div class="bhead"><span>공정</span><span>예상 원가</span><span>실제 지출</span><span>차액</span></div>'
       +   rowsHTML
       + '</div>'
-      + '<p class="fin-note">지출의 <b>공종/항목</b>이 공정명과 같으면 그 공정에 자동으로 붙습니다. 예: 공정 <b>철거</b> ↔ 지출 <b>철거</b>.</p>'
+      + '<p class="fin-note">지출의 <b>공종/항목</b>이 공정명과 같으면 그 공정에 자동으로 붙습니다. 예: 공정 <b>철거</b> ↔ 지출 <b>철거</b>.'
+      +   (fin.asCount ? ' AS 지출 비용 <b>' + moneyText(fin.asSpend) + '원</b>은 여기 넣지 않고 아래 AS 항목 지출 비용에서 따로 정리합니다.' : '')
+      + '</p>'
       + '</section>';
   }
   var budgetTimer = null;
@@ -1020,25 +1118,27 @@
       html += budgetHTML(site, fin);
 
       html += '<section class="fincard">'
-        + '<div class="fin-head"><b>지출 요약</b><span class="ac-note">' + fin.expenses.length + '건</span></div>'
+        + '<div class="fin-head"><b>지출 요약</b><span class="ac-note">' + fin.expenses.length + '건 · 일반 ' + fin.genCount + ' · AS ' + fin.asCount + '</span></div>'
         + '<div class="fin-grid">'
-        +   fstatHTML('', '지출 (세전)', moneyText(fin.spend) + '<i>원</i>')
+        +   fstatHTML('', '총 지출 (세전)', moneyText(fin.spend) + '<i>원</i>')
         +   fstatHTML('', '부가세 포함 실지출', moneyText(fin.netPaid) + '<i>원</i>')
         +   fstatHTML('', '부가세 매입', moneyText(fin.vat) + '<i>원</i>')
         +   fstatHTML('', '원천세 납부', moneyText(fin.withholdingTax) + '<i>원</i>')
         + '</div>'
+        /* v39.70 — 일반 공사 지출 · AS 항목 지출 비용 · 공사 순수익을 한 블록에서 */
+        + spendSplitHTML(fin)
         + '<div class="proofgrid">' + proofCardsHTML(fin) + '</div>'
         /* v39.69 — 세금계산서 수취 확인 / 미수취 건수 */
         + taxSummaryHTML(fin)
         + '<div class="fin-grid two" style="margin-top:8px">'
-        +   fstatHTML(fin.profit >= 0 ? 'profit' : 'loss', '순이익', moneyText(fin.profit) + '<i>원</i>')
+        +   fstatHTML(fin.profit >= 0 ? 'profit' : 'loss', '최종 순수익', moneyText(fin.profit) + '<i>원</i>', 'AS 지출 차감 후')
         +   fstatHTML(fin.margin >= 0 ? 'profit' : 'loss', '마진율', pctText(fin.margin), '매출 ' + moneyText(fin.revenue) + '원 기준')
         + '</div>'
         + targetHTML(fin.revenue, fin.spend, getMarginPct('site', site.id), 'site', site.id)
         + '</section>';
 
       html += '<section class="fincard">'
-        + '<div class="fin-head"><b>지출 내역</b>'
+        + '<div class="fin-head"><b>지출 내역</b><span class="fin-sub">일반 공사 지출 ' + fin.genCount + '건</span>'
         +   '<button type="button" class="linkbtn" data-act="fin-csv" style="margin-left:auto">CSV 내려받기</button></div>'
         /* v38.6 — 가장 자주 쓰는 1차 액선 `지출 입력`을 카드 맨 위로. */
         + (state.finEdit ? '' : '<div class="expadds top">'
@@ -1057,17 +1157,20 @@
         html += expenseFormHTML(site, editing);
       }
 
-      if (!fin.expenses.length){
-        html += '<p class="fin-empty">아직 기록한 지출이 없어요. 아래 [+ 지출 추가]로 첫 장을 남겨 보세요.</p>';
+      if (!fin.genExpenses.length){
+        html += '<p class="fin-empty">아직 기록한 일반 지출이 없어요. 아래 [+ 지출 입력]으로 첫 장을 남겨 보세요.</p>';
       } else {
-        for (var r = 0; r < fin.expenses.length; r++) html += expenseRowHTML(fin.expenses[r]);
+        for (var r = 0; r < fin.genExpenses.length; r++) html += expenseRowHTML(fin.genExpenses[r]);
       }
 
       html += '<div class="fin-tbl">'
-        + '<span class="fin-total">합계 <b>' + moneyText(fin.spend) + '원</b> (세전) · 실지출 <b>' + moneyText(fin.netPaid) + '원</b></span>'
+        + '<span class="fin-total">일반 합계 <b>' + moneyText(fin.genSpend) + '원</b> (세전) · 실지출 <b>' + moneyText(fin.genNetPaid) + '원</b></span>'
         + '<span class="grow" style="flex:1 1 auto"></span>'
         + '</div>'
         + '</section>';
+
+      /* v39.70 — AS 항목 지출 비용은 일반 공사 지출과 섞지 않고 별도 카드로 모은다. */
+      html += asExpenseCardHTML(site, fin);
     }
 
     /* v38.2 — 사업 전체 손익은 `회사 관리 → 사업 전체 손익`으로 옮겼다(이 탭은 현장별 손익만). */
@@ -1191,35 +1294,47 @@
       if (da !== db) return da < db ? -1 : 1;
       return String(a.createdAt || '') < String(b.createdAt || '') ? -1 : 1;
     });
-    var head = ['날짜', '증빙구분', '세금계산서 수취', '공종/항목', '업체/작업자', '입력금액', '부가세포함', '공급가(세전)', '부가세', '원천세', '실지출', '메모'];
+    var head = ['구분', '날짜', '증빙구분', '세금계산서 수취', '공종/항목', '업체/작업자', '입력금액', '부가세포함', '공급가(세전)', '부가세', '원천세', '실지출', '메모'];
     var rows = [head.map(csvCell).join(',')];
     var tot = { input: 0, supply: 0, vat: 0, wh: 0, net: 0 };
+    var totG = { input: 0, supply: 0, vat: 0, wh: 0, net: 0 };
+    var totA = { input: 0, supply: 0, vat: 0, wh: 0, net: 0 };
     for (var i = 0; i < list.length; i++){
       var e = list[i] || {};
       var vat = e.proofType === 'tax' ? (Number(e.taxAmount) || 0) : 0;
       var wh = e.proofType === 'withholding' ? (Number(e.taxAmount) || 0) : 0;
-      tot.input += Number(e.amountInput) || 0;
-      tot.supply += Number(e.supplyAmount) || 0;
-      tot.vat += vat;
-      tot.wh += wh;
-      tot.net += Number(e.netPaid) || 0;
+      var row = {
+        input: Number(e.amountInput) || 0,
+        supply: Number(e.supplyAmount) || 0,
+        vat: vat,
+        wh: wh,
+        net: Number(e.netPaid) || 0
+      };
+      var isAsRow = isAsExpense(e);
+      var bucketSum = isAsRow ? totA : totG;
+      tot.input += row.input; tot.supply += row.supply; tot.vat += row.vat; tot.wh += row.wh; tot.net += row.net;
+      bucketSum.input += row.input; bucketSum.supply += row.supply; bucketSum.vat += row.vat; bucketSum.wh += row.wh; bucketSum.net += row.net;
       rows.push([
+        isAsRow ? 'AS 지출' : '일반 지출',
         e.date || '',
         PROOF_LABEL[e.proofType] || e.proofType || '',
         e.proofType === 'tax' ? taxStatusLabel(e.taxStatus) : '',
         e.category || '',
         e.vendor || '',
-        String(Number(e.amountInput) || 0),
+        String(row.input),
         (e.proofType === 'tax' && e.vatIncluded ? '포함' : '별도'),
-        String(Number(e.supplyAmount) || 0),
-        String(vat),
-        String(wh),
-        String(Number(e.netPaid) || 0),
+        String(row.supply),
+        String(row.vat),
+        String(row.wh),
+        String(row.net),
         e.memo || ''
       ].map(csvCell).join(','));
     }
     rows.push('');
-    rows.push(['합계', '', '', '', '', String(tot.input), '', String(tot.supply), String(tot.vat), String(tot.wh), String(tot.net), ''].map(csvCell).join(','));
+    /* 일반 / AS 를 각각 합계 내고, 마지막에 둘을 더한 전체 합계 */
+    rows.push(['합계 (일반 지출)', '', '', '', '', '', String(totG.input), '', String(totG.supply), String(totG.vat), String(totG.wh), String(totG.net), ''].map(csvCell).join(','));
+    rows.push(['합계 (AS 지출)', '', '', '', '', '', String(totA.input), '', String(totA.supply), String(totA.vat), String(totA.wh), String(totA.net), ''].map(csvCell).join(','));
+    rows.push(['합계 (전체)', '', '', '', '', '', String(tot.input), '', String(tot.supply), String(tot.vat), String(tot.wh), String(tot.net), ''].map(csvCell).join(','));
     rows.push('');
     rows.push(['추가공사·변경', '등록일', '항목', '상세', '금액', '부가세', '상태', '서명자', '합의일시'].map(csvCell).join(','));
     var chgs = changesOf(site);
@@ -1246,7 +1361,9 @@
     rows.push('');
     rows.push(['계약매출', String(fin.revenue), fin.revenueAuto ? '가계약금+착수금+중도금+잔금 자동 + 추가공사' : '총 계약금액 직접 입력 + 추가공사'].map(csvCell).join(','));
     rows.push(['기본 계약매출', String(fin.baseRevenue), '추가공사 합의', String(fin.changeTotal)].map(csvCell).join(','));
-    rows.push(['지출(세전)', String(fin.spend), '순이익', String(fin.profit), '마진율', pctText(fin.margin)].map(csvCell).join(','));
+    rows.push(['지출(세전)', String(fin.spend), '일반 지출', String(fin.genSpend), 'AS 지출', String(fin.asSpend),
+      '건수', (fin.genCount || 0) + '건 일반 / ' + (fin.asCount || 0) + '건 AS'].map(csvCell).join(','));
+    rows.push(['공사 순수익(AS 제외)', String(fin.profitExAs), '최종 순수익(AS 차감 후)', String(fin.profit), '마진율', pctText(fin.margin)].map(csvCell).join(','));
     /* 목표 마진은 화면의 `목표 마진율 설정` 값(기본 20%)을 그대로 쓴다 — 20%로 고정하지 않는다. */
     var csvPct = getMarginPct('site', site.id);
     var csvGoal = Math.round(fin.revenue * (csvPct / 100));

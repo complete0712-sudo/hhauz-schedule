@@ -1291,6 +1291,28 @@
   .fin-tbl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
   .fin-total{font-size:11.5px;color:var(--sub)}
   .fin-total b{font-weight:800;color:var(--ink)}
+  /* v39.70 — 일반 공사 지출 / AS 항목 지출 비용 분리 */
+  .fin-sub{font-size:11px;font-weight:750;color:var(--faint)}
+  .finsplit{margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+  .fsr{display:flex;align-items:baseline;gap:8px;padding:7px 10px;border-top:1px solid var(--line)}
+  .fsr:first-child{border-top:0}
+  .fsr>span{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:750;color:var(--sub);line-height:1.3}
+  .fsr>span em{font-style:normal;padding:1px 6px;border-radius:6px;background:var(--bg-2);color:var(--faint);font-size:10px;font-weight:800;white-space:nowrap}
+  .fsr>b{flex:0 0 auto;font-size:12.5px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .fsr>b i{font-style:normal;font-size:10px;font-weight:700;color:var(--sub);margin-left:1px}
+  .fsr.as>span{color:var(--bronze-ink)}
+  .fsr.as>span em{background:var(--bronze-soft);color:var(--bronze-ink)}
+  .fsr.tot{background:var(--bg)}
+  .fsr.tot>b{font-size:13px}
+  .fsr.sep{border-top:1px dashed var(--line-strong)}
+  .fsr.sep>span{color:var(--ink)}
+  .fsr.sep>b{color:var(--bronze-ink)}
+  /* AS 항목 지출 비용 카드 */
+  .asx-count{padding:1px 7px;border-radius:999px;background:var(--bronze-soft);color:var(--bronze-ink);font-size:10.5px;font-weight:800}
+  .asx-sum{margin-left:auto;font-size:12.5px;font-weight:850;color:var(--bronze-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .exp.asexp{background:#FBF8F3;border-color:#E7DCCB}
+  .asx-where{padding:1px 6px;border-radius:6px;background:var(--bronze-soft);color:var(--bronze-ink);font-size:10px;font-weight:800;vertical-align:1px}
+  .asx-st{padding:1px 6px;border-radius:6px;background:var(--bg-2);color:var(--sub);font-size:10px;font-weight:800;white-space:nowrap}
 
   /* ---------- v37.5 모바일 공정 보기 2열 / 1열 ---------- */
   .colbar{display:flex;align-items:center;gap:6px;margin:0 2px 9px}
@@ -3260,7 +3282,7 @@
   .pp-visual{flex:0 0 96mm;display:flex;flex-direction:column;min-height:0}
   .pp-page[data-layout="wide"] .pp-visual{flex:1 1 auto}
   .pp-vimg{flex:1 1 auto;min-height:0;background:#F1F2F4;overflow:hidden;display:grid;place-items:center;position:relative}
-  .pp-vimg img{width:100%;height:100%;object-fit:contain;display:block;background:#F8FAFC}
+  .pp-vimg img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;background:#F8FAFC}
   .pp-vph{display:grid;gap:1.4mm;justify-items:center;color:#8C8579;font-size:2.9mm;font-weight:700;text-align:center;line-height:1.3}
   .pp-vph b{font-size:4mm;color:#6B7280;font-weight:800}
   .pp-vnote{flex:0 0 auto;margin-top:1.5mm;font-size:2.3mm;line-height:1.4;color:#8C8579;font-weight:600}
@@ -3274,9 +3296,10 @@
   .pp-grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .pp-grid.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
   .pp-box{display:flex;flex-direction:column;gap:1.2mm;padding:0;border:0;background:none;text-align:left;color:inherit;min-width:0}
-  .pp-bx{width:100%;height:22mm;border:.22mm solid #D1D5DB;background:#F7F7F8;display:grid;place-items:center;
+  .pp-bx{position:relative;width:100%;height:var(--bxh,22mm);border:.22mm solid #D1D5DB;background:#F7F7F8;display:grid;place-items:center;
     overflow:hidden;color:#9AA1AB;font-size:2.5mm;font-weight:700;text-align:center;padding:1mm;line-height:1.25;word-break:keep-all}
-  .pp-bx img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
+  /* v39.70 — 자재 사진이 칸 위로 넘쳐 잘리지 않게(그리드 행 높이 모름) 여백 없이 칸 안에 딱 맞춘다. */
+  .pp-bx img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block;background:#fff}
   .pp-bn{display:-webkit-box;font-size:2.85mm;font-weight:800;letter-spacing:-.01em;line-height:1.25;color:#1C1B18;
     max-height:7.2mm;overflow:hidden;word-break:keep-all;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .pp-bm{display:block;font-size:2.45mm;font-weight:650;color:#4B5563;line-height:1.25;max-height:6.2mm;overflow:hidden}
@@ -3285,13 +3308,16 @@
   .pp-body.common{padding-top:8mm}
   .pp-body.common .pp-right{width:100%}
   .pp-body.common .pp-grid.palette{grid-template-columns:repeat(3,minmax(0,1fr));gap:5mm}
-  .pp-body.common .pp-grid.palette .pp-bx{height:34mm}
+  /* v39.70 — 칸 높이는 자재 수(행 수)에 따라 화면 코드가 --bxh 로 정한다(페이지 높이를 넘지 않게). */
+  .pp-grid .pp-bx{height:var(--bxh,22mm)}
+  .pp-page[data-layout="stack"] .pp-grid.palette .pp-bx{height:var(--bxh,34mm)}
+  .pp-page[data-layout="stack"] .pp-grid.prods .pp-bx{height:var(--bxh,30mm)}
+  .pp-page[data-layout="wide"] .pp-grid.palette .pp-bx{height:var(--bxh,48mm)}
+  .pp-page[data-layout="wide"] .pp-grid.prods .pp-bx{height:var(--bxh,32mm)}
+  .pp-page .pp-right{min-height:0}
+  .pp-page .pp-body{overflow:hidden}
   .pp-body.common .pp-bn{font-size:6mm}
   .pp-body.common .pp-bm{font-size:3.6mm}
-  .pp-page[data-layout="stack"] .pp-grid.palette .pp-bx{height:20mm}
-  .pp-page[data-layout="stack"] .pp-grid.prods .pp-bx{height:18mm}
-  .pp-page[data-layout="wide"] .pp-grid.palette .pp-bx{height:32mm}
-  .pp-page[data-layout="wide"] .pp-grid.prods .pp-bx{height:26mm}
   .pp-prods{flex:0 0 auto;padding-top:4mm}
   .pp-prods > .pp-sect > h3{margin-bottom:2.2mm}
   .pp-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:6mm;
@@ -4908,6 +4934,16 @@
   .c-assigns{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
   .c-assign{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:6px;background:#F8F4EC;border:1px solid #E7DEC9;font-size:10.5px;font-weight:600;color:var(--ink)}
   .c-assign b{color:var(--bronze-ink);font-weight:800}
+  /* v39.70 — 거래처 카드의 AS 배지(진행중 · 접수 · 보류 · 완료) */
+  .c-assign.as{background:#F4EEE3;border-color:#DFD1B8;color:var(--bronze-ink)}
+  .c-assign.as .c-as-tag{font-style:normal;font-size:9.5px;font-weight:850;letter-spacing:.03em;color:#FFFDFA;
+    background:var(--bronze);padding:0 4px;border-radius:4px;line-height:1.5}
+  .c-assign.as .c-as-st{font-style:normal;font-size:9.5px;font-weight:800;color:var(--bronze-ink);
+    padding-left:5px;border-left:1px solid #DFD1B8}
+  .c-assign.as.hold{background:#FAF3EA;border-color:#E6D5BE}
+  .c-assign.as.done{background:#F2F2ED;border-color:#E1E1D8;color:var(--sub)}
+  .c-assign.as.done .c-as-tag{background:#A8A796}
+  .c-assign.as.done .c-as-st{color:var(--faint);border-left-color:#E1E1D8}
   .ckind-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .ckind-opt{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
   .ckind-opt input{width:15px;height:15px;accent-color:var(--bronze);margin:0}
@@ -5450,6 +5486,13 @@
   .taxsum .tx-s.warn b{color:var(--danger)}
   .taxsum .tx-bar{flex:1 1 60px;min-width:50px;height:5px;border-radius:99px;background:#EDE6DA;overflow:hidden}
   .taxsum .tx-bar i{display:block;height:100%;background:var(--bronze);border-radius:99px}
+  /* v39.70 — 일반 / AS 지출별 세금계산서 수취 내역 */
+  .taxsum .tx-grp{flex:0 0 100%;display:flex;align-items:baseline;gap:8px;padding-top:6px;border-top:1px solid var(--line)}
+  .taxsum .tx-grp>span{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:var(--faint)}
+  .taxsum .tx-grp>span em{font-style:normal;padding:1px 6px;border-radius:6px;background:var(--card);color:var(--sub);font-size:9.5px;font-weight:800}
+  .taxsum .tx-grp>b{margin-left:auto;font-size:10.5px;font-weight:750;color:var(--sub);white-space:nowrap}
+  .taxsum .tx-grp.as>span{color:var(--bronze-ink)}
+  .taxsum .tx-grp.as>span em{background:var(--bronze-soft);color:var(--bronze-ink)}
   /* 지출 목록의 수취 확인 배지(눌러서 바꾸기) */
   .taxchip{display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:999px;
     border:1px solid var(--line-strong);background:var(--bg-2);color:var(--faint);font-size:10.5px;font-weight:800;

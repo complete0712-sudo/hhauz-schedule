@@ -1635,6 +1635,15 @@
     return { supplyAmount: a, taxAmount: 0, netPaid: a };
   }
 
+  /* v39.70 — AS 보수 비용에서 생긴 지출인지. 표시(isAs) · AS 연결(asRequestId) ·
+     옛 데이터의 `[AS 보수]` 접두사 중 하나라도 있으면 AS 항목 지출이다. */
+  function isAsExpense(e){
+    if (!e) return false;
+    if (e.isAs === true) return true;
+    if (e.asRequestId) return true;
+    return String(e.category || '').indexOf('[AS 보수]') === 0;
+  }
+
   function financeOf(site){
     var f = (site && site.finance) || {};
     var list = Array.isArray(f.expenses) ? f.expenses.slice() : [];
@@ -1655,6 +1664,9 @@
     }
     var spend = 0, netPaid = 0;
     var taxCount = 0, taxDone = 0, taxPending = 0;
+    /* v39.70 — 일반 공사 지출과 AS 항목 지출을 따로 쌓는다(합계는 둘을 더한 값). */
+    var gen = { count: 0, spend: 0, net: 0, vat: 0, wh: 0, taxCount: 0, taxDone: 0, taxPending: 0 };
+    var asg = { count: 0, spend: 0, net: 0, vat: 0, wh: 0, taxCount: 0, taxDone: 0, taxPending: 0 };
     for (var j = 0; j < list.length; j++){
       var e = list[j] || {};
       var supply = Number(e.supplyAmount) || 0;
@@ -1663,10 +1675,16 @@
       var g = by[e.proofType] || by.simple;
       spend += supply; netPaid += net;
       g.count++; g.supply += supply; g.tax += tax; g.net += net;
+      var bucket = isAsExpense(e) ? asg : gen;
+      bucket.count++; bucket.spend += supply; bucket.net += net;
+      if (e.proofType === 'tax') bucket.vat += tax;
+      else if (e.proofType === 'withholding') bucket.wh += tax;
       /* v39.69 — 세금계산서 수취 확인 건수 */
       if (e.proofType === 'tax'){
         taxCount++;
         if (e.taxStatus === 'received') taxDone++; else taxPending++;
+        bucket.taxCount++;
+        if (e.taxStatus === 'received') bucket.taxDone++; else bucket.taxPending++;
       }
     }
     list.sort(function(a, b){
@@ -1674,7 +1692,13 @@
       if (da !== db) return da < db ? 1 : -1;
       return String(a.createdAt || '') < String(b.createdAt || '') ? 1 : -1;
     });
+    var genList = [], asList = [];
+    for (var si = 0; si < list.length; si++){
+      if (isAsExpense(list[si])) asList.push(list[si]); else genList.push(list[si]);
+    }
     var profit = revenue - spend;
+    /* AS를 빼고 본 공사 순수익 — AS 비용이 공사 수익을 얼마나 깎았는지 한눈에 보이게. */
+    var profitExAs = revenue - gen.spend;
     /* 목표 마진 20% — 목표 이익과, 그만큼 남기려면 써야 할 지출 한도(80%). */
     var targetMargin = Math.round(revenue * TARGET_MARGIN);
     var spendLimit = Math.round(revenue * TARGET_SPEND_RATIO);
@@ -1703,7 +1727,27 @@
       targetMargin: targetMargin,
       spendLimit: spendLimit,
       spendRoom: spendLimit - spend,
-      by: by
+      by: by,
+      /* v39.70 — 일반 공사 지출 / AS 항목 지출 분리 */
+      genExpenses: genList,
+      asExpenses: asList,
+      genCount: gen.count,
+      asCount: asg.count,
+      genSpend: gen.spend,
+      asSpend: asg.spend,
+      genNetPaid: gen.net,
+      asNetPaid: asg.net,
+      genVat: gen.vat,
+      asVat: asg.vat,
+      genWithholdingTax: gen.wh,
+      asWithholdingTax: asg.wh,
+      genTaxCount: gen.taxCount,
+      genTaxDone: gen.taxDone,
+      genTaxPending: gen.taxPending,
+      asTaxCount: asg.taxCount,
+      asTaxDone: asg.taxDone,
+      asTaxPending: asg.taxPending,
+      profitExAs: profitExAs
     };
   }
 
@@ -1853,7 +1897,13 @@
       + '</div>';
   }
 
-  /* v39.69 — 세금계산서 수취 현황 한 줄(지출 요약 바로 아래). */
+  /* v39.69 — 세금계산서 수취 현황 한 줄(지출 요약 바로 아래).
+     v39.70 — 일반 공사 지출과 AS 항목 지출을 나눠서도 보여 준다. */
+  function taxGroupHTML(label, cls, n, done, pend){
+    return '<div class="tx-grp' + (cls ? ' ' + cls : '') + '">'
+      + '<span>' + esc(label) + '<em>' + (Number(n) || 0) + '건</em></span>'
+      + '<b>수취 ' + (Number(done) || 0) + ' · 미수취 ' + (Number(pend) || 0) + '</b></div>';
+  }
   function taxSummaryHTML(fin){
     var total = fin.taxCount || 0, done = fin.taxDone || 0, pend = fin.taxPending || 0;
     var pct = total ? Math.round((done / total) * 100) : 0;
@@ -1862,6 +1912,10 @@
       + '<div class="tx-s ok"><span>수취 확인</span><b>' + done + '<i>건</i></b></div>'
       + '<div class="tx-s' + (pend ? ' warn' : '') + '"><span>미수취 · 미확인</span><b>' + pend + '<i>건</i></b></div>'
       + '<div class="tx-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
+      + (total
+          ? taxGroupHTML('일반 공사 지출', '', fin.genTaxCount, fin.genTaxDone, fin.genTaxPending)
+            + taxGroupHTML('AS 항목 지출', 'as', fin.asTaxCount, fin.asTaxDone, fin.asTaxPending)
+          : '')
       + '</div>';
   }
 
@@ -2078,6 +2132,87 @@
         + '<img src="' + photoUrl(list[i]) + '" alt="영수증 ' + (i + 1) + '" loading="lazy" decoding="async"></button>';
     }
     return '<div class="ex-receipts">' + cells + '</div>';
+  }
+
+  /* ===== v39.70 — 일반 공사 지출 / AS 항목 지출 비용 분리 =====
+     AS 보수 비용(AS 상세의 보수 비용)은 일반 공사 지출과 섞지 않고 따로 모은다.
+     합계·순수익 계산에는 그대로 넣는다(실제로 나간 돈이다). */
+  function spendSplitHTML(fin){
+    var gen = Number(fin.genSpend) || 0;
+    var as = Number(fin.asSpend) || 0;
+    var tot = Number(fin.spend) || 0;
+    var ex = Number(fin.profitExAs) || 0;
+    return '<div class="finsplit">'
+      + '<div class="fsr"><span>일반 공사 지출<em>' + (fin.genCount || 0) + '건</em></span>'
+      +   '<b>' + moneyText(gen) + '<i>원</i></b></div>'
+      + '<div class="fsr as"><span>AS 항목 지출 비용<em>' + (fin.asCount || 0) + '건</em></span>'
+      +   '<b>' + moneyText(as) + '<i>원</i></b></div>'
+      + '<div class="fsr tot"><span>총 지출 <em>세전</em></span>'
+      +   '<b>' + moneyText(tot) + '<i>원</i></b></div>'
+      + '<div class="fsr sep"><span>공사 순수익 <em>AS 제외</em></span>'
+      +   '<b>' + moneyText(ex) + '<i>원</i></b></div>'
+      + '</div>';
+  }
+
+  /* AS 지출 한 건에 이어진 AS 접수 내용 — 삭제·이름 변경에 대비해 매번 새로 찾는다. */
+  function asExpenseSource(site, e){
+    if (!e || !e.asRequestId || typeof asOf !== 'function') return null;
+    var list = asOf(site) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === e.asRequestId) return list[i];
+    return null;
+  }
+
+  function asExpenseRowHTML(site, e){
+    var a = asExpenseSource(site, e);
+    var cat = String(e.category || '').replace(/^\[AS 보수\]\s*/, '');
+    var proc = (a && a.process) ? normProcName(a.process) : (cat || 'AS');
+    var where = a ? (a.location || a.symptom || '') : '';
+    var vendor = (a && a.repairVendor) || e.vendor || '';
+    var memo = (a && a.repairMemo) || '';
+    var st = a ? (a.hold ? '보류' : (a.status === 'done' ? '처리 완료' : (a.status === 'assigned' ? '시공자 전달' : '접수됨'))) : '';
+    var detail = e.proofType === 'tax'
+      ? ('공급가 ' + moneyText(e.supplyAmount) + ' · 부가세 ' + moneyText(e.taxAmount))
+      : (e.proofType === 'withholding'
+        ? ('총액 ' + moneyText(e.supplyAmount) + ' · 원천세 ' + moneyText(e.taxAmount) + ' · 실지급 ' + moneyText(e.netPaid))
+        : ('실지출 ' + moneyText(e.netPaid)));
+    return '<div class="exp asexp">'
+      + '<div class="ex-top"><span class="ex-b">' + esc(proc)
+      +   (where ? ' <span class="asx-where">' + esc(where) + '</span>' : '')
+      +   '</span><span class="ex-amt">' + moneyText(e.supplyAmount) + '<i>원</i></span></div>'
+      + '<div class="ex-meta"><span class="pf ' + esc(e.proofType) + '">' + esc(PROOF_LABEL[e.proofType] || e.proofType) + '</span>'
+      +   (e.proofType === 'tax'
+            ? '<button type="button" class="taxchip' + (e.taxStatus === 'received' ? ' on' : '') + '" data-act="exp-tax-toggle" data-id="' + esc(e.id) + '" aria-pressed="' + (e.taxStatus === 'received' ? 'true' : 'false') + '" title="눌러서 수취 확인 / 미수취 바꾸기">'
+              + (e.taxStatus === 'received' ? '수취 확인' : '미수취') + '</button>'
+            : '')
+      +   '<span>' + esc(fmtFull(e.date)) + '</span>'
+      +   (vendor ? '<span class="em">' + esc(vendor) + '</span>' : '')
+      +   (st ? '<span class="asx-st">' + esc(st) + '</span>' : '')
+      + '</div>'
+      + '<div class="ex-meta"><span class="em">' + esc(detail + ' · ' + (memo || 'AS 보수')) + '</span></div>'
+      + expRowReceiptsHTML(e)
+      + '<div class="ex-acts">'
+      +   (e.asRequestId ? '<button type="button" class="btn sm" data-act="fin-as-open" data-as="' + esc(e.asRequestId) + '">AS 상세</button>' : '')
+      + '</div></div>';
+  }
+
+  /* AS 항목 지출 비용 카드 — 일반 지출 목록 바로 아래. 0건이면 단정한 한 줄만. */
+  function asExpenseCardHTML(site, fin){
+    var list = fin.asExpenses || [];
+    var html = '<section class="fincard" id="finAsCard">'
+      + '<div class="fin-head"><b>AS 항목 지출 비용</b>'
+      +   '<span class="asx-count">' + list.length + '건</span>'
+      +   '<span class="asx-sum">' + moneyText(fin.asSpend) + '원</span></div>';
+    if (!list.length){
+      return html + '<p class="fin-empty">등록된 AS 지출 비용이 없어요</p></section>';
+    }
+    for (var i = 0; i < list.length; i++) html += asExpenseRowHTML(site, list[i]);
+    html += '<div class="fin-tbl">'
+      + '<span class="fin-total">AS 합계 <b>' + moneyText(fin.asSpend) + '원</b> (세전)'
+      +   (fin.asVat ? ' · 부가세 <b>' + moneyText(fin.asVat) + '원</b>' : '')
+      +   ' · 실지출 <b>' + moneyText(fin.asNetPaid) + '원</b></span></div>'
+      + '<p class="fin-note">AS 보수 비용은 <b>AS 상세 → 보수 비용</b>에서 고칩니다. 금액을 비우면 이 지출도 함께 빠집니다.</p>'
+      + '</section>';
+    return html;
   }
 
   /* ===== 사업 전체 손익 (v37.5) — 손익정산 탭 맨 아래 요약 =====

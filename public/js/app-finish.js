@@ -218,8 +218,8 @@
     var f = state.finStatus || '';
     return '<div class="fx-pills">'
       + '<button type="button" class="fx-pill' + (!scope ? ' on' : '') + '" data-act="fx-scope" data-scope="" aria-pressed="' + (!scope ? 'true' : 'false') + '">전체</button>'
-      + '<button type="button" class="fx-pill' + (scope === 'common' ? ' on' : '') + '" data-act="fx-scope" data-scope="common" aria-pressed="' + (scope === 'common' ? 'true' : 'false') + '">공통</button>'
-      + '<button type="button" class="fx-pill' + (scope === '__indiv' ? ' on' : '') + '" data-act="fx-scope" data-scope="__indiv" aria-pressed="' + (scope === '__indiv' ? 'true' : 'false') + '">개별</button>'
+      + '<button type="button" class="fx-pill' + (scope === 'common' ? ' on' : '') + '" data-act="fx-scope" data-scope="common" aria-pressed="' + (scope === 'common' ? 'true' : 'false') + '">공통 적용</button>'
+      + '<button type="button" class="fx-pill' + (scope === '__indiv' ? ' on' : '') + '" data-act="fx-scope" data-scope="__indiv" aria-pressed="' + (scope === '__indiv' ? 'true' : 'false') + '">개별 설정</button>'
       + '<button type="button" class="fx-pill-f' + (f ? ' on' : '') + '" data-act="fx-filter" aria-label="상태 필터" aria-pressed="' + (f ? 'true' : 'false') + '">' + fxS('filter') + '</button>'
       + '</div>';
   }

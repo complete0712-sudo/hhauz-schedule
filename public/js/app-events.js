@@ -2855,6 +2855,21 @@
         });
         break;
       }
+      /* v39.70 — AS 항목 지출의 `AS 상세` → AS 탭을 열고 그 접수 창을 띄운다
+         (보수 비용 수정·0원 처리는 AS 상세에서). */
+      case 'fin-as-open': {
+        var faId = el.getAttribute('data-as') || '';
+        if (!currentSite()) break;
+        state.tab = 'schedule';
+        state.subTab = 'as';
+        state.asFilter = 'all';
+        state.asOpenId = faId || null;
+        state.finEdit = null;
+        state.confirmDelExpense = null;
+        render();
+        window.scrollTo({ top: 0 });
+        break;
+      }
       case 'fin-csv': exportFinanceCsv(); break;
       case 'contract-reset': saveContractTotal(''); break;
       case 'login': openLogin(); break;
@@ -3422,6 +3437,10 @@
         var csite = (state.sites || []).filter(function(x){ return x.id === csid; })[0];
         if (!csite) break;
         var gv = function(n){ var inp = cp1.querySelector('[name="' + n + '"]'); return inp ? String(inp.value || '').trim() : ''; };
+        /* v39.70 — 동·호수도 이 창에서 고친다. 비우면 기존 값을 그대로 둔다(입장 잠금 해제는 현장 수정에서). */
+        var curUnit = String(csite.viewPin || csite.unit || '').trim();
+        var newUnit = gv('unit').slice(0, 20);
+        var nextUnit = newUnit || curUnit;
         var patchSite = {
           id: csite.id,
           name: csite.name || '',
@@ -3429,7 +3448,7 @@
           address: gv('address'),
           start: csite.start || '',
           end: csite.end || '',
-          viewPin: csite.viewPin || '',
+          viewPin: nextUnit,
           lobbyPin: csite.lobbyPin || '',
           doorPin: csite.doorPin || '',
           managerPhone: csite.managerPhone || '',
@@ -3444,7 +3463,10 @@
         el.disabled = true;
         mutate({ action: 'update-site', site: patchSite }, '고객정보를 저장했어요').then(function(ok){
           el.disabled = false;
-          if (ok && cp1) cp1.innerHTML = '';
+          if (ok){
+            if (nextUnit && nextUnit !== curUnit) rememberSitePin(csite.id, nextUnit);
+            if (cp1) cp1.innerHTML = '';
+          }
         });
         break;
       }
@@ -6585,6 +6607,8 @@
     if (!p0){ p0 = document.createElement('div'); p0.id = 'asNotifyPortal'; document.body.appendChild(p0); }
     var cPhone = String(site.clientPhone || '').trim();
     var cDigits = cPhone.replace(/[^0-9]/g, '');
+    /* v39.70 — 현장에 저장된 동·호수(= 고객 링크 입장 확인 값)를 그대로 불러와 고친다. */
+    var unitNow = String(site.viewPin || site.unit || '').trim();
     p0.innerHTML = '<div class="as-notify-ov" data-act="client-info-close">'
       + '<div class="as-notify-modal as-detail-modal hd-modal" data-act="as-modal-noop" role="dialog" aria-modal="true">'
       +   '<div class="hd-wrap">'
@@ -6593,12 +6617,14 @@
       +       '<button type="button" class="hd-x" data-act="client-info-close" aria-label="닫기">×</button>'
       +     '</div>'
       +     '<div class="hd-sub">'
-      +       '<span>현장명 : <b>' + esc(site.name || '') + '</b>' + (site.pyeong ? ' · ' + esc(site.pyeong) : '') + '</span>'
+      +       '<span>현장명 : <b>' + esc(site.name || '') + '</b>' + (site.pyeong ? ' · ' + esc(site.pyeong) : '') + (unitNow ? ' · ' + esc(unitNow) : '') + '</span>'
       +       '<span>자동 연동</span>'
       +     '</div>'
       +     '<div class="as-form" style="margin-top:4px">'
       +       '<label class="field"><span>현장 주소 <em>현장 정보 자동 불러오기</em></span>'
       +         '<input name="address" maxlength="120" value="' + esc(site.address || '') + '" placeholder="예: 하남시 망월동 1234-5 101동 1203호"></label>'
+      +       '<label class="field"><span>동·호수 <em>현장 정보와 함께 바뀝니다</em></span>'
+      +         '<input name="unit" maxlength="20" autocomplete="off" value="' + esc(unitNow) + '" placeholder="예: 101동 1204호"></label>'
       +       '<div class="two">'
       +         '<label class="field"><span>고객 성함</span>'
       +           '<input name="clientName" maxlength="40" value="' + esc(site.clientName || '') + '" placeholder="예: 홍길동"></label>'
