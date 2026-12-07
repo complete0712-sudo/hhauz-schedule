@@ -6123,8 +6123,8 @@
   /* 가로 분류 아이콘 칩 */
   .mp-cats{display:flex;gap:6px;overflow-x:auto;padding:11px 12px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .mp-cats::-webkit-scrollbar{display:none}
-  .mp-cat{flex:0 0 auto;width:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
-    padding:9px 2px 8px;border:1px solid #EDE4D6;border-radius:12px;background:#fff;color:#6E655A;text-align:center}
+  .mp-cat{flex:0 0 auto;width:66px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    padding:0 2px;border:1px solid #EDE4D6;border-radius:13px;background:#fff;color:#6E655A;text-align:center}
   .mp-cat .fxi{width:19px;height:19px;opacity:.92}
   .mp-cat em{font-style:normal;font-size:10px;font-weight:750;letter-spacing:-.04em;line-height:1.1;
     white-space:nowrap;max-width:60px;overflow:hidden;text-overflow:ellipsis}
@@ -6259,6 +6259,6 @@
   @media (max-width:360px){
     .mp-ttl b{font-size:13.5px}
     .mp-a{width:30px;height:30px}
-    .mp-cat{width:60px}
+    .mp-cat{width:62px;height:62px}
     .mp-name{font-size:12px}
   }
