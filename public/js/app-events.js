@@ -1091,6 +1091,28 @@
       case 'exp-pick-open': if (typeof openExpPickSheet === 'function') openExpPickSheet(); break;
       case 'exp-pick-close': if (typeof closeExpPickSheet === 'function') closeExpPickSheet(); break;
       case 'exp-pick-site': if (typeof expPickChooseSite === 'function') expPickChooseSite(el.getAttribute('data-id') || ''); break;
+      /* v39.80 — 카드를 누르면 체크, 체크된 카드를 한 번 더 누르거나 `선택 완료`를 누르면 바로 장부가 열린다. */
+      case 'exp-pick-card': {
+        var epId = el.getAttribute('data-id') || '';
+        if (!epId) break;
+        if (spkSel('exp') === epId){ if (typeof expPickChooseSite === 'function') expPickChooseSite(epId); break; }
+        spkSetSel('exp', epId);
+        if (typeof renderExpPickSheet === 'function') renderExpPickSheet();
+        var epGo = document.querySelector('#expPickOverlay .spk-go');
+        if (epGo) epGo.disabled = false;
+        break;
+      }
+      case 'exp-pick-go': {
+        var epPick = spkSel('exp') || state.currentId || '';
+        if (epPick && typeof expPickChooseSite === 'function') expPickChooseSite(epPick);
+        break;
+      }
+      case 'exp-pick-new': {
+        spkSetSel('exp', '');
+        if (typeof closeExpPickSheet === 'function') closeExpPickSheet();
+        openSiteModal(null);
+        break;
+      }
       case 'pick-worker': {
         var wkForm = el.closest ? el.closest('form[data-form="task"], form[data-form="partner"]') : null;
         if (!wkForm) break;
@@ -1896,7 +1918,20 @@
         openPrintPreview({ mode: 'proposal' });
         break;
       /* ---- v38.47 마감재 화면(시안 개편): 현장 전환 · 메뉴 · 알약/타일/상태 필터 · 검색 ---- */
-      case 'fx-site': fxTogglePanel('site'); break;
+      case 'fx-site':
+        /* v39.80 — 헤더의 현장명 드롭다운 패널 대신, 다른 현장 선택과 같은 가운데 3열 창을 연다. */
+        openHomeSitePicker(null, {
+          title: '현장 선택',
+          sub: '마감재 리스트 · 마감재를 볼 현장을 선택해 주세요.',
+          onPick: function(){
+            state.tab = 'finish';
+            state.finFocus = ''; state.finQ = ''; state.finItem = ''; state.finStatus = '';
+            state.finSpace = ''; state.finDetail = ''; state.finCat = ''; state.fxCatEdit = false; state.fxSpec = '';
+            render();
+            window.scrollTo({ top: 0 });
+          }
+        });
+        break;
       case 'fx-menu': fxTogglePanel('menu'); break;
       case 'fx-pick-site': {
         var fxId = el.getAttribute('data-id') || '';
@@ -2673,6 +2708,43 @@
         window.scrollTo({ top: 0 });
         break;
       }
+      /* v39.80 — 카드를 누르면 체크, 체크된 카드를 한 번 더 누르거나 `선택 완료`를 누르면 바로 들어간다. */
+      case 'site-pick-card': {
+        var spCardId = el.getAttribute('data-id') || '';
+        if (!spCardId) break;
+        if (spkSel('site') === spCardId){
+          selectSite(spCardId);
+          state.tab = 'schedule';
+          state.subTab = 'changes';
+          closeSitePick();
+          render();
+          window.scrollTo({ top: 0 });
+          break;
+        }
+        spkSetSel('site', spCardId);
+        var spBox = document.getElementById('sitePickList');
+        if (spBox) spBox.innerHTML = sitePickHTML();
+        var spGo = document.querySelector('#sitePickOverlay .spk-go');
+        if (spGo) spGo.disabled = false;
+        break;
+      }
+      case 'site-pick-go': {
+        var spGoId = spkSel('site') || state.currentId || '';
+        if (!spGoId) break;
+        selectSite(spGoId);
+        state.tab = 'schedule';
+        state.subTab = 'changes';
+        closeSitePick();
+        render();
+        window.scrollTo({ top: 0 });
+        break;
+      }
+      case 'site-pick-new': {
+        spkSetSel('site', '');
+        closeSitePick();
+        openSiteModal(null);
+        break;
+      }
       case 'site-pick-close':
         closeSitePick();
         break;
@@ -3125,57 +3197,17 @@
         else closeHomeStat();
         homeStatGo(el.getAttribute('data-kind') || '');
         break;
+      case 'home-site-pick-sel': {
+        var hsId = el.getAttribute('data-id') || '';
+        if (!hsId) break;
+        /* 이미 체크된 카드를 한 번 더 누르면 바로 들어간다. 아니면 체크만 바꾼다. */
+        if (spkSel('home') === hsId){ applyHomePick(hsId); break; }
+        spkSetSel('home', hsId);
+        if (pendingHomePickTile) openHomeSitePicker(pendingHomePickTile);
+        break;
+      }
       case 'home-site-pick-go': {
-        var pickedId = el.getAttribute('data-id') || '';
-        var pending = pendingHomePickTile;
-        var pAct = pending ? pending.getAttribute('data-act') : '';
-        var pSub = pending ? pending.getAttribute('data-sub') : '';
-        var pTab = pending ? pending.getAttribute('data-tab') : '';
-        var pScope = pending ? pending.getAttribute('data-scope') : '';
-        var pAsForm = pending ? pending.getAttribute('data-as-form') === '1' : false;
-        pendingHomePickTile = null;
-        if (typeof closeModalForNav === 'function') closeModalForNav('homeSitePickOverlay');
-        else closeHomeSitePicker();
-        var runPickedAction = function(){
-          if (pickedId) selectSite(pickedId);
-          if (pAct === 'subtab' && pSub){
-            if (state.tab !== 'schedule') state.tab = 'schedule';
-            state.subTab = pSub;
-            if (pSub === 'as' && pAsForm && state.canEdit && !CLIENT_MODE && !PARTNER_MODE){
-              /* v39.80 — `A/S 접수하시겠습니까?` 확인 창 없이 접수 증상 작성창을 바로 연다. */
-              state.asForm = true;
-              state.asAskPrompt = false;
-              state.asEdit = null;
-              state.asMore = null;
-            } else if (pSub !== 'as'){
-              state.asForm = false;
-              state.asAskPrompt = false;
-            }
-            render();
-            window.scrollTo({ top: 0 });
-          } else if (pAct === 'home-agenda'){
-            state.tab = 'agenda';
-            state.calSite = pScope === 'all' ? 'all' : (state.currentId || 'all');
-            state.calMonth = null;
-            render();
-            window.scrollTo({ top: 0 });
-          } else if (pAct === 'edit-site'){
-            openSiteModal(currentSite() || state.sites[0] || null);
-          } else if (pAct === 'share-site'){
-            shareSite();
-          } else if (pAct === 'copy-partner-link'){
-            openPartnerShare();
-          } else if (pAct === 'tab' && pTab){
-            state.tab = pTab;
-            render();
-            window.scrollTo({ top: 0 });
-          } else if (pAct === 'client-info'){
-            if (typeof openClientInfoModal === 'function') openClientInfoModal(currentSite() || state.sites[0] || null);
-          }
-        };
-        /* v39.80 — 현장 동그라미를 한 번 누르면 `내용을 확인하시겠습니까?` 확인 창 없이 그 화면으로 바로 들어간다.
-           A/S 접수만 `A/S 접수하시겠습니까?` 없이 바로 접수 작성창을 연다(아래 runPickedAction 안에서 처리). */
-        runPickedAction();
+        applyHomePick(el.getAttribute('data-id') || spkSel('home') || state.currentId || '');
         break;
       }
       case 'home-site-pick-close':
@@ -3183,6 +3215,7 @@
         break;
       case 'home-site-pick-new':
         pendingHomePickTile = null;
+        spkSetSel('home', '');
         if (typeof closeModalForNav === 'function') closeModalForNav('homeSitePickOverlay');
         else closeHomeSitePicker();
         openSiteModal(null);
@@ -7452,6 +7485,9 @@
   }
 
   var pendingHomePickTile = null;
+  /* v39.80 — 현장 선택 창을 메뉴 타일 말고 다른 진입점(마감재 헤더·인쇄/PDF)에서도 쓴다.
+     { title, sub, onPick(pickedId) } 를 담아 두고, 고르면 그 동작을 실행한다. */
+  var pickerCtx = null;
   function openClientInfoModal(site){
     if (!site){ toast('먼저 현장을 선택해 주세요'); return; }
     var p0 = document.getElementById('asNotifyPortal');
@@ -7509,6 +7545,7 @@
   }
   function closeHomeSitePicker(){
     pendingHomePickTile = null;
+    pickerCtx = null;
     var ov = document.getElementById('homeSitePickOverlay');
     if (ov) ov.hidden = true;
   }
@@ -7615,54 +7652,115 @@
     var wcv = document.getElementById('workerContactsOverlay');
     if (wcv) wcv.hidden = true;
   }
-  function openHomeSitePicker(tileEl){
-    pendingHomePickTile = tileEl;
-    var label = (tileEl.querySelector('.hl') ? tileEl.querySelector('.hl').textContent : '') || '메뉴';
+  /* v39.80 — 고른 현장으로 메뉴 동작을 실행한다. `내용을 확인하시겠습니까?` 같은 중간 확인 창은 없다. */
+  function applyHomePick(pickedId){
+    if (!pickedId) return;
+    var pending = pendingHomePickTile;
+    var pAct = pending ? pending.getAttribute('data-act') : '';
+    var pSub = pending ? pending.getAttribute('data-sub') : '';
+    var pTab = pending ? pending.getAttribute('data-tab') : '';
+    var pScope = pending ? pending.getAttribute('data-scope') : '';
+    var pAsForm = pending ? pending.getAttribute('data-as-form') === '1' : false;
+    var ctx = pickerCtx;
+    pendingHomePickTile = null;
+    pickerCtx = null;
+    spkSetSel('home', '');
+    if (typeof closeModalForNav === 'function') closeModalForNav('homeSitePickOverlay');
+    else closeHomeSitePicker();
+    selectSite(pickedId);
+    /* 마감재 헤더·인쇄/PDF 처럼 그 자리에서 할 일이 따로 있으면 그것만 한다. */
+    if (ctx && ctx.onPick){ ctx.onPick(pickedId); return; }
+    if (pAct === 'subtab' && pSub){
+      if (state.tab !== 'schedule') state.tab = 'schedule';
+      state.subTab = pSub;
+      if (pSub === 'as' && pAsForm && state.canEdit && !CLIENT_MODE && !PARTNER_MODE){
+        /* A/S 접수는 `A/S 접수하시겠습니까?` 없이 접수 작성창을 바로 연다. */
+        state.asForm = true;
+        state.asAskPrompt = false;
+        state.asEdit = null;
+        state.asMore = null;
+      } else if (pSub !== 'as'){
+        state.asForm = false;
+        state.asAskPrompt = false;
+      }
+      render();
+      window.scrollTo({ top: 0 });
+    } else if (pAct === 'home-agenda'){
+      state.tab = 'agenda';
+      state.calSite = pScope === 'all' ? 'all' : (state.currentId || 'all');
+      state.calMonth = null;
+      render();
+      window.scrollTo({ top: 0 });
+    } else if (pAct === 'edit-site'){
+      openSiteModal(currentSite() || state.sites[0] || null);
+    } else if (pAct === 'share-site'){
+      shareSite();
+    } else if (pAct === 'copy-partner-link'){
+      openPartnerShare();
+    } else if (pAct === 'mail-open'){
+      if (typeof openMailSheet === 'function') openMailSheet();
+    } else if (pAct === 'tab' && pTab){
+      state.tab = pTab;
+      render();
+      window.scrollTo({ top: 0 });
+    } else if (pAct === 'client-info'){
+      if (typeof openClientInfoModal === 'function') openClientInfoModal(currentSite() || state.sites[0] || null);
+    } else {
+      render();
+      window.scrollTo({ top: 0 });
+    }
+  }
+
+  /* v38.62 — 메뉴 타일을 누르면 먼저 현장을 고른다.
+     v39.80 — 화면 가운데 3열 카드 창. 카드를 누르면 체크, `선택 완료`(또는 체크된 카드를 한 번 더)로
+     확인 창 없이 그 화면이 바로 열린다. 카드 왼쪽 위 카메라 버튼은 대표 이미지 변경. */
+  function openHomeSitePicker(tileEl, opts){
+    opts = opts || {};
+    pendingHomePickTile = tileEl || null;
+    pickerCtx = { onPick: opts.onPick || null };
+    var label = (tileEl && tileEl.querySelector && tileEl.querySelector('.hl') ? tileEl.querySelector('.hl').textContent : '') || '메뉴';
     var ov = document.getElementById('homeSitePickOverlay');
     if (!ov){
       ov = document.createElement('div');
       ov.id = 'homeSitePickOverlay';
       ov.className = 'overlay spk-ov';
       ov.innerHTML = '<div class="spk-modal" role="dialog" aria-modal="true" aria-labelledby="hspTitle">'
-        + '<div class="spk-head"><div class="spk-tt"><h2 id="hspTitle"></h2>'
-        +   '<small>현장을 누르면 바로 열려요</small></div>'
+        + '<div class="spk-head"><span class="spk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 12a8.6 8.6 0 0 1 17.2 0"/><path d="M8.2 12a3.8 3.8 0 0 1 7.6 0"/><path d="M2 12h20"/><path d="M12 12v6.5"/><path d="M9.2 18.5h5.6"/></svg></span>'
+        +   '<div class="spk-tt"><h2 id="hspTitle"></h2><small></small></div>'
         + '<button type="button" class="spk-x" data-act="home-site-pick-close" aria-label="닫기">'
-        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
         + '<div class="spk-grid" id="hspGrid"></div>'
-        + '<div class="spk-foot"><button type="button" class="btn ghost spk-sp" data-act="home-site-pick-new" style="justify-content:flex-start">+ 새 현장 추가</button>'
-        + '<button type="button" class="btn ghost" data-act="home-site-pick-close">닫기</button></div>'
+        + '<div class="spk-foot"><button type="button" class="spk-new" data-act="home-site-pick-new">+ 새 현장 추가</button>'
+        + '<button type="button" class="spk-go" data-act="home-site-pick-go">' + SPK_CHK_ICON + ' 선택 완료</button></div>'
         + '</div>';
       ov.addEventListener('click', function(ev){ if (ev.target === ov) closeHomeSitePicker(); });
       document.body.appendChild(ov);
     }
     var titleEl = document.getElementById('hspTitle');
-    if (titleEl) titleEl.textContent = label + ' · 현장 선택';
+    if (titleEl) titleEl.textContent = opts.title || '현장 선택';
+    var subEl = ov.querySelector('.spk-tt small');
+    if (subEl) subEl.textContent = opts.sub || (label + ' · 작업할 현장을 선택해 주세요.');
+    var sel = spkSel('home');
+    if (!sel && state.currentId) sel = state.currentId;
+    if (sel && !spkSel('home')) spkSetSel('home', sel);
     var grid = document.getElementById('hspGrid');
     if (grid){
-      var curId = state.currentId || '';
       var html = '';
       for (var i = 0; i < state.sites.length; i++){
         var s = state.sites[i];
         var cnt = taskCountsOf(loadTasks(s.id));
-        var imgSrc = siteCoverSrc(s);
-        var period = (s.start && s.end) ? (s.start.slice(5).replace('-', '.') + ' ~ ' + s.end.slice(5).replace('-', '.')) : '';
-        var metaBits = [];
-        if (s.pyeong) metaBits.push(s.pyeong);
-        if (cnt.total) metaBits.push(cnt.done + '/' + cnt.total + ' 공정');
-        if (period) metaBits.push(period);
-        html += '<div class="spk-cell">'
-          + '<button type="button" class="spk-item' + (s.id === curId ? ' on' : '') + '" data-act="home-site-pick-go" data-id="' + esc(s.id) + '">'
-          + '<span class="spk-photo"><img data-site-cover="' + esc(s.id) + '" src="' + esc(imgSrc) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
-          + (s.id === curId ? '<span class="spk-now">현재</span>' : '')
-          + '</span>'
-          + '<span class="spk-nm">' + esc(s.name) + '</span>'
-          + '<span class="spk-meta">' + esc(metaBits.join(' · ') || '주소 미등록') + '</span>'
-          + '</button>'
-          + '<button type="button" class="spk-edit" data-act="pick-site-cover" data-id="' + esc(s.id) + '" aria-label="' + esc(s.name) + ' 대표 이미지 변경">사진변경</button>'
-          + '</div>';
+        var sub = [s.pyeong, s.unit || s.viewPin].filter(Boolean).join(' · ');
+        if (cnt.total) sub = (sub ? sub + ' · ' : '') + cnt.done + '/' + cnt.total + ' 완료';
+        html += spkCardHTML({
+          act: 'home-site-pick-sel', id: s.id, name: s.name, sub: sub || '주소 미등록',
+          period: spkPeriodText(s), img: siteCoverSrc(s), on: s.id === sel, edit: true
+        });
       }
+      if (!html) html = '<p class="spk-empty">등록된 현장이 없어요.<br>아래 <b>새 현장 추가</b>로 먼저 만들어 주세요.</p>';
       grid.innerHTML = html;
     }
+    var goBtn = ov.querySelector('.spk-go');
+    if (goBtn) goBtn.disabled = !sel;
     ov.hidden = false;
   }
 

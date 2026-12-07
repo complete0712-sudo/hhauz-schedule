@@ -2137,6 +2137,42 @@
     var id = (p && p.images && p.images.__cover) ? p.images.__cover : '';
     return id ? matImageSrc(id) : '/img/finish-hero.jpg';
   }
+
+  /* ===== v39.80 — 현장 선택 창(가운데 3열 카드) 공통 부품 =====
+     메뉴 타일 · 지출관리 · 추가공사가 같은 카드 모양을 쓴다. 창마다 고른 현장은 하나(SPK_SEL). */
+  var SPK_SEL = {};
+  function spkSel(key){ return SPK_SEL[key] || ''; }
+  function spkSetSel(key, id){ SPK_SEL[key] = id || ''; }
+  var SPK_CAL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17"/></svg>';
+  var SPK_CHK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var SPK_CAM_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h3l1.6-2h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/></svg>';
+  /* 2026-12-02 → 12.02 */
+  function spkDateText(v){
+    var t = String(v || '').trim();
+    if (!t) return '';
+    var m = t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? (m[2] + '.' + m[3]) : t;
+  }
+  function spkPeriodText(site){
+    if (!site) return '';
+    var a = spkDateText(site.start), b = spkDateText(site.end);
+    return (a && b) ? (a + ' ~ ' + b) : (a || b || '');
+  }
+  /* o = { act, id, name, sub, period, img, on, edit } */
+  function spkCardHTML(o){
+    var on = !!o.on;
+    return '<div class="spk-card' + (on ? ' on' : '') + '">'
+      + '<button type="button" class="spk-hit" data-act="' + esc(o.act) + '" data-id="' + esc(o.id) + '">'
+      +   '<span class="spk-shot"><img data-site-cover="' + esc(o.id) + '" src="' + esc(o.img || '/img/finish-hero.jpg') + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
+      +     (on ? '<span class="spk-chk">' + SPK_CHK_ICON + '</span>' : '')
+      +   '</span>'
+      +   '<span class="spk-nm">' + esc(o.name || '') + '</span>'
+      +   (o.sub ? '<span class="spk-sub">' + esc(o.sub) + '</span>' : '')
+      +   (o.period ? '<span class="spk-dt">' + SPK_CAL_ICON + esc(o.period) + '</span>' : '')
+      + '</button>'
+      + (o.edit ? '<button type="button" class="spk-pic" data-act="pick-site-cover" data-id="' + esc(o.id) + '" aria-label="' + esc(o.name || '현장') + ' 대표 이미지 변경">' + SPK_CAM_ICON + '</button>' : '')
+      + '</div>';
+  }
   function homeHeroSrc(){
     var site = currentSite();
     return site ? siteCoverSrc(site) : (state.homeHeroImage ? matImageSrc(state.homeHeroImage) : '/img/finish-hero.jpg');

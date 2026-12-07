@@ -5989,9 +5989,7 @@
   .expp-sheet{display:flex;flex-direction:column;max-height:88dvh;padding:8px 0 0}
   .expp-sheet .pv-head{flex:0 0 auto;padding:0 18px 6px;margin-bottom:0}
   .expp-sheet .pv-head h2{color:#241C12}
-  #expPickBody{display:flex;flex-direction:column;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 2px 2px}
-  #expPickBody .spk-grid{overflow:visible}
-  #expPickBody .spk-sum{margin:0 2px 12px}
+  #expPickBody{align-content:start}
   .expp-sum{display:flex;align-items:baseline;gap:8px;margin:2px 0 10px;padding:9px 12px;
     border-radius:12px;background:#FBF7F0;border:1px solid #E9E0D2}
   .expp-sum span{font-size:10.5px;font-weight:750;color:#8B7A63;white-space:nowrap}
@@ -6022,57 +6020,61 @@
     padding:2px 7px;font-size:9.5px;font-weight:800;color:#6E655A;font-family:inherit;
     -webkit-tap-highlight-color:transparent}
 
-  /* ================= v39.80 — 현장 선택 창 (가운데 · 동그라미) =================
+  /* ================= v39.80 — 현장 선택 창 (가운데 · 3열 카드) =================
      메뉴 타일·지출관리·추가공사에서 현장을 고르는 창은 바닥에서 올라오지 않고,
-     블러 배경 위 화면 한가운데 둥근 모달로 뜬다. 현장은 동그라미 사진 썸네일 그리드로
-     띡띡 놓이고, 한 번 누르면 확인 창 없이 바로 그 화면이 열린다. */
-  .spk-ov{align-items:center!important;justify-content:center;padding:18px 16px;
+     블러 배경 위 화면 한가운데 둥근 모달로 뜬다. 현장은 3열 카드로 띡띡 —
+     카드를 누르면 체크가 되고, `선택 완료`(또는 체크된 카드를 한 번 더)로 확인 창 없이 바로 들어간다. */
+  .spk-ov{align-items:center!important;justify-content:center;padding:16px 12px;
     background:rgba(24,22,19,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
-  .spk-modal{position:relative;width:100%;max-width:392px;max-height:84dvh;display:flex;flex-direction:column;
-    margin:0;padding:16px 14px 12px;border-radius:22px;background:#FFFDFA;
-    box-shadow:0 26px 60px rgba(24,22,19,.3);animation:spkPop .2s cubic-bezier(.2,.9,.3,1.02)}
+  .spk-modal{position:relative;width:100%;max-width:430px;max-height:86dvh;display:flex;flex-direction:column;
+    margin:0;padding:15px 14px 12px;border-radius:24px;background:#FFFDFA;
+    box-shadow:0 26px 60px rgba(24,22,19,.32);animation:spkPop .2s cubic-bezier(.2,.9,.3,1.02)}
   @keyframes spkPop{0%{opacity:0;transform:scale(.9) translateY(10px)}100%{opacity:1;transform:none}}
-  .spk-head{display:flex;align-items:flex-start;gap:8px;padding:0 4px 10px}
+  .spk-head{display:flex;align-items:center;gap:10px;padding:0 2px 11px}
+  .spk-ic{flex:0 0 auto;width:32px;height:32px;display:grid;place-items:center;color:#8A5F32}
+  .spk-ic svg{width:29px;height:29px}
   .spk-tt{min-width:0;flex:1 1 auto}
-  .spk-tt h2{margin:0;font-size:16px;font-weight:850;letter-spacing:-.03em;color:#241C12;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .spk-tt small{display:block;margin-top:3px;font-size:10.5px;font-weight:700;color:#9A8B75}
-  .spk-x{flex:0 0 auto;width:29px;height:29px;border-radius:50%;border:1px solid #E7DECD;background:#fff;
-    color:#6B5B45;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .spk-x svg{width:13px;height:13px}
-  .spk-sum{display:flex;align-items:baseline;gap:8px;margin:0 4px 12px;padding:8px 11px;
-    border-radius:12px;background:#FBF7F0;border:1px solid #E9E0D2}
-  .spk-sum span{font-size:10.5px;font-weight:750;color:#8B7A63;white-space:nowrap}
-  .spk-sum b{margin-left:auto;font-size:14.5px;font-weight:850;letter-spacing:-.03em;color:#2A2118;
-    font-variant-numeric:tabular-nums;white-space:nowrap}
-  .spk-sum b i{font-style:normal;font-size:10px;font-weight:700;color:#8B7A63;margin-left:1px}
-  .spk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 6px;
-    min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 4px 6px;justify-items:center;align-content:start}
-  @media (max-width:359px){.spk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  .spk-cell{position:relative;display:grid;justify-items:center;gap:3px;width:100%;min-width:0}
-  .spk-item{display:grid;justify-items:center;gap:3px;width:100%;min-width:0;padding:0;border:0;
-    background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .spk-photo{position:relative;width:70px;height:70px;border-radius:50%;overflow:hidden;
-    background:#F1EADF;border:1.5px solid #EDE4D6;display:grid;place-items:center;
-    transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease}
-  .spk-item:active .spk-photo{transform:scale(.94)}
-  .spk-item.on .spk-photo{border-color:#5D4730;box-shadow:0 0 0 3px rgba(93,71,48,.14)}
-  .spk-photo img{width:100%;height:100%;object-fit:cover;display:block;background:#F1EADF}
-  .spk-photo .spk-ph{font-size:20px;font-weight:850;color:#B6A78F;letter-spacing:-.04em}
-  .spk-now{position:absolute;left:50%;transform:translateX(-50%);bottom:3px;padding:1px 6px;border-radius:999px;
-    background:rgba(93,71,48,.92);color:#fff;font-size:8px;font-weight:800;letter-spacing:0;white-space:nowrap}
-  .spk-nm{max-width:100%;font-size:11.5px;font-weight:850;letter-spacing:-.03em;color:#241C12;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .spk-meta{max-width:100%;font-size:9.5px;font-weight:750;color:#9A8B75;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .spk-edit{padding:0 4px;border:0;background:none;font:inherit;font-size:9px;font-weight:800;
-    color:#AC9B82;text-decoration:underline;text-underline-offset:2px;cursor:pointer;
+  .spk-tt h2{margin:0;font-size:17px;font-weight:850;letter-spacing:-.035em;color:#241C12}
+  .spk-tt small{display:block;margin-top:2px;font-size:11.5px;font-weight:700;color:#9A8B75;letter-spacing:-.01em}
+  .spk-x{flex:0 0 auto;width:33px;height:33px;border-radius:50%;border:1px solid #E7DECD;background:#fff;
+    color:#2C2620;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .spk-x svg{width:14px;height:14px}
+  .spk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;
+    min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:1px 1px 5px;align-content:start}
+  .spk-card{position:relative;display:flex;min-width:0}
+  .spk-hit{display:flex;flex-direction:column;gap:3px;width:100%;min-width:0;padding:6px;
+    border:1.5px solid #E9E0D2;border-radius:14px;background:#fff;text-align:left;font:inherit;color:inherit;
+    box-shadow:0 1px 2px rgba(28,27,24,.04);transition:border-color .12s ease,box-shadow .12s ease,transform .1s ease;
     -webkit-tap-highlight-color:transparent}
-  .spk-empty{padding:16px 6px;text-align:center;font-size:11.5px;font-weight:700;color:#9A8B75;line-height:1.6}
-  .spk-foot{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 4px 0;border-top:1px solid #EFE7DA}
-  .spk-foot .btn{height:36px;font-size:12px;border-radius:11px}
-  .spk-foot .spk-sp{flex:1 1 auto}
-  .spk-foot .btn.ghost{flex:0 0 auto;padding:0 14px}
+  .spk-hit:active{transform:scale(.985)}
+  .spk-card.on .spk-hit{border-color:#5D4730;box-shadow:0 0 0 2px rgba(93,71,48,.14)}
+  .spk-shot{position:relative;display:block;width:100%;aspect-ratio:4/3;border-radius:9px;overflow:hidden;background:#F1EADF}
+  .spk-shot img{width:100%;height:100%;object-fit:cover;display:block}
+  .spk-chk{position:absolute;top:4px;right:4px;width:21px;height:21px;border-radius:50%;background:#8A5F32;color:#fff;
+    display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+  .spk-chk svg{width:12px;height:12px}
+  .spk-nm{max-width:100%;font-size:12px;font-weight:850;letter-spacing:-.03em;color:#241C12;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spk-sub{max-width:100%;font-size:10px;font-weight:700;color:#8B7A63;letter-spacing:-.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spk-dt{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:1px;padding:3px 3px;
+    border-radius:999px;background:#F7F2E9;font-size:9.5px;font-weight:750;color:#5B5245;
+    white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+  .spk-dt svg{width:11px;height:11px;flex:0 0 auto;opacity:.8}
+  .spk-pic{position:absolute;left:9px;top:9px;z-index:2;width:21px;height:21px;border-radius:50%;border:0;
+    background:rgba(28,27,24,.56);color:#fff;display:grid;place-items:center;cursor:pointer;
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-tap-highlight-color:transparent}
+  .spk-pic svg{width:11px;height:11px}
+  .spk-empty{grid-column:1/-1;padding:18px 6px;text-align:center;font-size:11.5px;font-weight:700;color:#9A8B75;line-height:1.6}
+  .spk-foot{display:flex;align-items:center;gap:8px;margin-top:11px;padding:10px 2px 0;border-top:1px solid #EFE7DA}
+  .spk-new{flex:0 0 auto;height:41px;padding:0 13px;border-radius:999px;border:1.5px solid #E1D8CA;background:#fff;
+    color:#4E4234;font-size:12px;font-weight:800;display:flex;align-items:center;gap:4px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .spk-go{flex:1 1 auto;height:41px;border-radius:999px;border:0;background:#5D4730;color:#FFFDFA;
+    font-size:13.5px;font-weight:850;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  .spk-go:disabled{background:#D9CEBD;color:#FFFDFA;cursor:default}
+  .spk-go svg{width:15px;height:15px}
 
   /* ================= v39.76 — 알림 팝업 (헤더 종 아이콘) ================= */
   .push-sheet{display:flex;flex-direction:column;max-height:88dvh;padding:8px 18px calc(18px + env(safe-area-inset-bottom, 0px))}

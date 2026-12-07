@@ -952,7 +952,7 @@
       { title: '발송 · 공유', icon: 'send', cols: 3, items: [
         { label: '고객발송', icon: 'send', act: 'share-site', site: true, pickSite: true },
         { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true, pickSite: true },
-        { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true }
+        { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true, pickSite: true }
       ] },
       { title: '회사 관리', icon: 'contract', cols: 4, items: [
         { label: '거래처 관리', icon: 'users', act: 'tab', tab: 'contacts' },

@@ -1938,27 +1938,28 @@
     try { sessionStorage.setItem(SS_FILTER, state.filter); } catch(e){}
   }
 
-  /* v38.11 — 추가공사 현장 선택. v39.80 — 화면 가운데 동그라미 그리드, 누르면 바로. */
+  /* v38.11 — 추가공사 현장 선택. v39.80 — 화면 가운데 3열 카드, 체크 → `선택 완료`(또는 체크된 카드를 한 번 더)로 바로. */
   function sitePickHTML(){
     var list = (state.sites && state.sites.length) ? state.sites : ((state.doc && state.doc.sites) ? state.doc.sites : []);
-    if (!list.length) return '<p class="spk-empty">등록된 현장이 없어요.<br>먼저 현장을 만들어 주세요.</p>';
+    if (!list.length) return '<p class="spk-empty">등록된 현장이 없어요.<br>아래 <b>새 현장 추가</b>로 먼저 만들어 주세요.</p>';
+    var sel = spkSel('site');
     return list.map(function(si){
       var cnt = Array.isArray(si.changes) ? si.changes.length : 0;
-      return '<div class="spk-cell">'
-        + '<button type="button" class="spk-item' + (si.id === state.currentId ? ' on' : '') + '" data-act="site-pick" data-id="' + esc(si.id) + '">'
-        +   '<span class="spk-photo"><img src="' + esc(siteCoverSrc(si)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
-        +     (si.id === state.currentId ? '<span class="spk-now">현재</span>' : '') + '</span>'
-        +   '<span class="spk-nm">' + esc(si.name) + '</span>'
-        +   '<span class="spk-meta">' + esc((si.pyeong ? si.pyeong + ' · ' : '') + '추가공사 ' + cnt + '건') + '</span>'
-        + '</button>'
-        + '</div>';
+      var sub = [si.pyeong, '추가공사 ' + cnt + '건'].filter(Boolean).join(' · ');
+      return spkCardHTML({
+        act: 'site-pick-card', id: si.id, name: si.name, sub: sub,
+        period: spkPeriodText(si), img: siteCoverSrc(si), on: si.id === sel
+      });
     }).join('');
   }
   function openSitePick(){
     var ov = document.getElementById('sitePickOverlay');
     var box = document.getElementById('sitePickList');
     if (!ov || !box) return false;
+    if (!spkSel('site') && state.currentId) spkSetSel('site', state.currentId);
     box.innerHTML = sitePickHTML();
+    var go = ov.querySelector('.spk-go');
+    if (go) go.disabled = !spkSel('site');
     ov.hidden = false;
     document.body.classList.add('modal-open');
     return true;

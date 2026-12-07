@@ -266,20 +266,19 @@
 </div>
 
 <!-- v39.77 — 하단 바 `지출관리`를 누르면 먼저 뜨는 현장 선택 창.
-     v39.80 — 바닥 시트 대신 화면 가운데 블러 위 둥근 모달, 현장은 동그라미 사진 그리드.
-     동그라미를 한 번 누르면 확인 창 없이 그 현장의 지출관리 창이 바로 열린다. 뒤로가기 · X · 바깥 터치로 닫힌다. -->
+     v39.80 — 화면 가운데 블러 위 둥근 모달, 현장은 3열 카드로 띡띡. 카드 체크 → `선택 완료`(또는 체크된 카드 한 번 더)로
+     확인 창 없이 그 현장의 지출관리 장부가 바로 열린다. 뒤로가기 · X · 바깥 터치로 닫힌다. -->
 <div class="overlay spk-ov" id="expPickOverlay" hidden>
   <div class="spk-modal" role="dialog" aria-modal="true" aria-labelledby="expPickTitle">
-    <div class="spk-head">
-      <div class="spk-tt">
-        <h2 id="expPickTitle">지출관리 · 현장 선택</h2>
-        <small>현장을 누르면 바로 지출 장부가 열려요</small>
-      </div>
+    <div class="spk-head"><span class="spk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 12a8.6 8.6 0 0 1 17.2 0"/><path d="M8.2 12a3.8 3.8 0 0 1 7.6 0"/><path d="M2 12h20"/><path d="M12 12v6.5"/><path d="M9.2 18.5h5.6"/></svg></span>
+      <div class="spk-tt"><h2 id="expPickTitle">현장 선택</h2><small>지출관리 · 지출을 볼 현장을 선택해 주세요.</small></div>
       <button type="button" class="spk-x" data-act="exp-pick-close" aria-label="현장 선택 닫기">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <div id="expPickBody"></div>
+    <div class="spk-grid" id="expPickBody"></div>
+    <div class="spk-foot"><button type="button" class="spk-new" data-act="exp-pick-new">+ 새 현장 추가</button>
+      <button type="button" class="spk-go" data-act="exp-pick-go" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> 선택 완료</button></div>
   </div>
 </div>
 
@@ -643,20 +642,18 @@
 <!-- v38.7 — 자재 고르기. 마감재·제품·줄눈 슬롯을 누르면 이 시트가 열린다.
      자재 라이브러리(정적 카탈로그 + 직접 추가분)를 검색·분류로 좁혀 고르면
      제안서와 마감재 리스트 양쪽에 그 자재의 사진·브랜드·제품명·모델명·규격이 함께 들어간다. -->
-<!-- v38.11 — 추가공사는 현장을 먼저 고른다. v39.80 — 다른 현장 선택 창과 같이 화면 가운데 동그라미 그리드로. -->
+<!-- v38.11 — 추가공사는 현장을 먼저 고른다. v39.80 — 다른 현장 선택 창과 같이 화면 가운데 3열 카드로. -->
 <div class="overlay spk-ov" id="sitePickOverlay" hidden>
   <div class="spk-modal" role="dialog" aria-modal="true" aria-labelledby="sitePickTitle">
-    <div class="spk-head">
-      <div class="spk-tt">
-        <h2 id="sitePickTitle">추가공사 · 현장 선택</h2>
-        <small>현장을 누르면 바로 추가공사 내역이 열려요</small>
-      </div>
+    <div class="spk-head"><span class="spk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 12a8.6 8.6 0 0 1 17.2 0"/><path d="M8.2 12a3.8 3.8 0 0 1 7.6 0"/><path d="M2 12h20"/><path d="M12 12v6.5"/><path d="M9.2 18.5h5.6"/></svg></span>
+      <div class="spk-tt"><h2 id="sitePickTitle">현장 선택</h2><small>추가공사 · 내역을 볼 현장을 선택해 주세요.</small></div>
       <button type="button" class="spk-x" data-act="site-pick-close" aria-label="현장 선택 닫기">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
     <div class="spk-grid" id="sitePickList"></div>
-    <div class="spk-foot"><button type="button" class="btn ghost spk-sp" data-act="site-pick-close">닫기</button></div>
+    <div class="spk-foot"><button type="button" class="spk-new" data-act="site-pick-new">+ 새 현장 추가</button>
+      <button type="button" class="spk-go" data-act="site-pick-go" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> 선택 완료</button></div>
   </div>
 </div>
 

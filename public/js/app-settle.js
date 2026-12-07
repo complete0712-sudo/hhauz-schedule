@@ -2258,31 +2258,27 @@
 
   /* ===== v39.77 — `지출관리` 앞에 먼저 뜨는 현장 선택 창 =====
      하단 바 `지출관리`를 누르면 장부를 바로 열지 않고, 먼저 이 창에서 현장을 고른다.
-     v39.80 — 화면 가운데 모달에 동그라미 사진 그리드로 띡띡, 한 번 누르면 확인 없이 바로 장부가 열린다.
+     v39.80 — 화면 가운데 모달에 3열 카드로 띡띡. 카드를 체크하고 `선택 완료`(또는 체크된 카드를 한 번 더)로
+     확인 창 없이 바로 그 현장 장부가 열린다.
      손익정산의 `지출관리 열기`는 이미 그 현장을 보고 있으므로 이 창을 거치지 않는다. */
   function expPickBodyHTML(){
-    var cells = '', spend = 0, count = 0, n = 0;
+    var html = '', n = 0;
+    var sel = spkSel('exp');
     for (var i = 0; i < state.sites.length; i++){
       var s = state.sites[i];
       if (!s || s.locked) continue;
       var f = financeOf(s);
-      spend += f.spend; count += f.expenses.length; n++;
-      var now = s.id === state.currentId;
-      var meta = f.expenses.length ? ('지출 ' + moneyText(f.spend) + '원') : '지출 없음';
-      cells += '<div class="spk-cell">'
-        + '<button type="button" class="spk-item' + (now ? ' on' : '') + '" data-act="exp-pick-site" data-id="' + esc(s.id) + '">'
-        +   '<span class="spk-photo"><img src="' + esc(siteCoverSrc(s)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
-        +     (now ? '<span class="spk-now">현재</span>' : '') + '</span>'
-        +   '<span class="spk-nm">' + esc(s.name) + '</span>'
-        +   '<span class="spk-meta">' + esc(meta) + '</span>'
-        + '</button>'
-        + '</div>';
+      n++;
+      var sub = f.expenses.length ? (moneyText(f.spend) + '원 · ' + f.expenses.length + '건') : '지출 없음';
+      html += spkCardHTML({
+        act: 'exp-pick-card', id: s.id, name: s.name, sub: sub,
+        period: spkPeriodText(s), img: siteCoverSrc(s), on: s.id === sel
+      });
     }
     if (!n){
-      return '<p class="spk-empty">등록된 현장이 없어요.<br>하단 <b>현장등록</b>에서 먼저 현장을 만들어 주세요.</p>';
+      return '<p class="spk-empty">등록된 현장이 없어요.<br>아래 <b>새 현장 추가</b>로 먼저 만들어 주세요.</p>';
     }
-    return '<div class="spk-sum"><span>현장 ' + n + '곳 · 지출 ' + count + '건</span><b>' + moneyText(spend) + '<i>원</i></b></div>'
-      + '<div class="spk-grid">' + cells + '</div>';
+    return html;
   }
   function renderExpPickSheet(){
     if (!state.expPickOpen) return;
@@ -2300,7 +2296,10 @@
     if (!ov || !body) return;
     state.expPickOpen = true;
     body.scrollTop = 0;
+    if (!spkSel('exp') && state.currentId) spkSetSel('exp', state.currentId);
     body.innerHTML = expPickBodyHTML();
+    var goBtn = ov.querySelector('.spk-go');
+    if (goBtn) goBtn.disabled = !spkSel('exp');
     ov.hidden = false;
     document.body.classList.add('modal-open');
     renderTabBar();
