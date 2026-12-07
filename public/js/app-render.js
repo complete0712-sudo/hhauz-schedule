@@ -602,6 +602,9 @@
     var want = fxDetailWant();
     if (want === fxDetailHist) return;
     if (!want){ fxDetailHistDrop(); return; }
+    /* v39.74 — 스트립에서 다른 공간으로 넘어가는 것은 같은 상세 칸 안의 이동이다.
+       칸을 또 쌓으면 뒤로가기가 공간 목록이 아니라 앞 공간으로 돌아가 버린다. */
+    if (fxDetailHist){ fxDetailHist = want; return; }
     fxDetailHist = want;
     histPush({ hhauzWin: 1, hhauzNav: navStack.length, hhauzFx: 1 });
   }

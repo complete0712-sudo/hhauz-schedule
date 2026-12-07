@@ -1821,6 +1821,7 @@
           state.finItem = '';
           state.finStatus = '';
           state.finSpace = '';
+          state.finDetail = ''; state.finCat = ''; state.fxCatEdit = false; state.fxSpec = '';
         }
         fxClosePanels();
         render();
@@ -2215,6 +2216,8 @@
           ap.layout[asp] = alay;
           saveProposal(ap);
           state.finFocus = asp + '.' + nk;
+          /* v39.75 — 공간 상세에서 더한 항목은 `직접 추가` 묶음으로 들어간다. 그 묶음을 열어 바로 보이게. */
+          if (state.finDetail) state.finCat = '직접 추가';
           render();
           openMatPicker({ mode: 'slot', space: asp, item: nk });
         });
@@ -2246,6 +2249,11 @@
           sl.push({ k: nk2, ko: nm.value.slice(0, 20), en: tplDef.en, foot: tplDef.foot, template: tpl });
           ap2.spaces = sl;
           state.finSpace = nk2;
+          /* v39.74 — 공간 상세에서 추가했으면 그 새 공간을 바로 열어 준다. */
+          if (state.finDetail){
+            state.finDetail = nk2;
+            state.finCat = ''; state.fxCatEdit = false; state.fxSpec = '';
+          }
           saveProposal(ap2, '공간을 추가했어요');
           render();
         });

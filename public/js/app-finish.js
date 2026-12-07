@@ -34,7 +34,25 @@
     list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.6 6.5h.01M4.6 12h.01M4.6 17.5h.01" stroke-width="2.1"/></svg>',
     checkCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.6"/><path d="m8.8 12.2 2.3 2.3 4.1-4.5"/></svg>',
     scale: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M7.5 19h9M5 8.4h14"/><path d="m5 8.4-2 4.2h4z"/><path d="m19 8.4-2 4.2h4z"/></svg>',
-    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="7.2" width="17.6" height="12.4" rx="2.6"/><circle cx="12" cy="13.4" r="3.3"/><path d="M9 7.2 10.2 4.6h3.6L15 7.2"/></svg>'
+    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="7.2" width="17.6" height="12.4" rx="2.6"/><circle cx="12" cy="13.4" r="3.3"/><path d="M9 7.2 10.2 4.6h3.6L15 7.2"/></svg>',
+    /* v39.74 — 공간 상세: 공간 성격 아이콘(현관=문 · 욕실=욕조 · 주방=주방가구 · 거실=소파 · 방=침대 · 발코니=창) */
+    door: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4.2c0-.7.5-1.2 1.2-1.2h10.6c.7 0 1.2.5 1.2 1.2V21"/><path d="M2.8 21h18.4"/><path d="M9.6 12.4h.01" stroke-width="2.2"/></svg>',
+    tub: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 12.4h18.4v2.9a4 4 0 0 1-4 4H6.8a4 4 0 0 1-4-4z"/><path d="M6.6 12.4V6.2a2.4 2.4 0 0 1 4.2-1.6"/><path d="M8 3.6v1.2"/><path d="M7 19.3v1.6M17 19.3v1.6"/></svg>',
+    sofa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 11.4V8.2a2.4 2.4 0 0 1 2.4-2.4h8.8a2.4 2.4 0 0 1 2.4 2.4v3.2"/><path d="M3.2 13.2a1.9 1.9 0 0 1 3.8 0V17h10v-3.8a1.9 1.9 0 0 1 3.8 0v4.6a2.2 2.2 0 0 1-2.2 2.2H5.4a2.2 2.2 0 0 1-2.2-2.2z"/><path d="M6 17v2.4M18 17v2.4"/></svg>',
+    kitchen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="3.6" width="17.2" height="16.8" rx="2"/><path d="M3.4 10.2h17.2"/><path d="M8.4 6.9h.01" stroke-width="2.2"/><path d="M8.4 13.8h.01" stroke-width="2.2"/><path d="M12 13.8h5.2"/></svg>',
+    bed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19.6V6.4"/><path d="M3 14.4h18v5.2"/><path d="M21 14.4v-2.6a2.6 2.6 0 0 0-2.6-2.6H8.2"/><rect x="4.4" y="9.4" width="4.4" height="3.2" rx="1"/></svg>',
+    window: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.6" width="17.6" height="12.8" rx="1.8"/><path d="M12 4.6v12.8M3.2 17.4h17.6"/><path d="M6.4 20.6h11.2"/><path d="M7 8.2h.01" stroke-width="2.2"/></svg>',
+    layout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="3.6" width="17.2" height="16.8" rx="2.2"/><path d="M3.4 9.4h17.2M10 9.4v11"/></svg>',
+    /* v39.74 — 세부 카테고리 아이콘 */
+    cabinet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.4" y="3.2" width="15.2" height="17.6" rx="1.8"/><path d="M12 3.2v17.6"/><path d="M9.4 10.6h1.1M13.5 10.6h1.1"/></svg>',
+    counter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 9.4h18.4"/><path d="M4.8 9.4V20"/><path d="M19.2 9.4V20"/><path d="M4.8 13.6h14.4v6.4H4.8z"/><path d="M12 13.6V20"/></svg>',
+    tile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="1.6"/><path d="M3.2 9.2h17.6M3.2 14.8h17.6M9.2 3.2v17.6M14.8 3.2v17.6"/></svg>',
+    roller: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="11.2" height="5.2" rx="1.3"/><path d="M14.8 6.2h3.6v3.8h-6.6v2.6"/><rect x="10.6" y="12.4" width="2.6" height="7.4" rx="1.3"/></svg>',
+    bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a5.6 5.6 0 0 0-3.2 10.2c.6.4.9 1 .9 1.7v.5h4.6v-.5c0-.7.3-1.3.9-1.7A5.6 5.6 0 0 0 12 3.2z"/><path d="M9.8 18.4h4.4M10.6 20.8h2.8"/></svg>',
+    faucet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4c3.2 3.8 5.2 6.2 5.2 8.8a5.2 5.2 0 0 1-10.4 0c0-2.6 2-5 5.2-8.8z"/><path d="M12 10.6v3"/></svg>',
+    washer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.4" y="3" width="15.2" height="18" rx="2.4"/><circle cx="12" cy="13.6" r="4.2"/><path d="M8 6.4h.01M10.8 6.4h.01"/></svg>',
+    fan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8c0-3 .6-6.6 3.4-6.6 2.6 0 3.3 4.3-1.2 6.2"/><path d="M14.2 12c3 0 6.6.6 6.6 3.4 0 2.6-4.3 3.3-6.2-1.2"/><path d="M9.8 12c-3 0-6.6-.6-6.6-3.4 0-2.6 4.3-3.3 6.2 1.2"/><path d="M12 14.2c0 3 .6 6.6-3.4 6.6-2.6 0-3.3-4.3 1.2-6.2"/></svg>',
+    undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 9.4h9.6a5.2 5.2 0 0 1 0 10.4H7.4"/><path d="m7.4 5.4-3.8 4 3.8 4"/></svg>'
   };
   function fxIco(k, cls){ return '<i class="fxi' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + (FX_ICO[k] || '') + '</i>'; }
   function fxS(k){ return '<i class="fxi" aria-hidden="true">' + (FX_ICO[k] || '') + '</i>'; }
@@ -644,35 +662,419 @@
       + '</div>';
   }
 
-  /* ---------- 공간 하나 — 사진 · 진행률 · 자재 목록 ---------- */
-  function fxSpaceDetailHTML(p, rows, shown){
+  /* ================= v39.74 — 공간 상세 2단 시안 =================
+     시안: 탭 아래 공간 가로 썸네일 스트립 → 공간 히어로(대표 사진 + 그라데이션) →
+     왼쪽 세부 카테고리 + 선택 현황 도넛 / 오른쪽 자재 스펙 카드.
+     카테고리는 그 공간의 실제 그룹(finSpaceGroups)에서 나오므로 현관·주방·욕실·방마다
+     이름·개수·아이콘이 그 공간에 맞게 바뀐다. 아이콘은 전부 1.5px 라인 SVG. */
+
+  /* 공간 성격에 맞는 아이콘 — 현관=문 · 욕실=욕조 · 주방=주방가구 · 거실=소파 ·
+     방(안방·입구방·중간방)=침대 · 발코니=창. 추가한 공간은 템플릿 종류를 따른다. */
+  var FX_KIND_ICO = { entry: 'door', bath: 'tub', kitchen: 'kitchen', living: 'sofa',
+    master: 'bed', room: 'bed', balcony: 'window', blank: 'layout', common: 'layout' };
+  var FX_KEY_ICO = { entry: 'door', lbath: 'tub', bath: 'tub', mbath: 'tub',
+    living: 'sofa', kitchen: 'kitchen', master: 'bed', entrance: 'bed', middle: 'bed', small: 'bed',
+    lbalcony: 'window', kbalcony: 'window', mbalcony: 'window', balcony: 'window' };
+  function fxSpaceIcoKey(sp){
+    if (!sp) return 'layout';
+    if (sp.key === 'common') return 'layout';
+    if (sp.template && FX_KIND_ICO[FIN_TEMPLATE_KIND[sp.template]]) return FX_KIND_ICO[FIN_TEMPLATE_KIND[sp.template]] || 'layout';
+    if (FX_KEY_ICO[sp.key]) return FX_KEY_ICO[sp.key];
+    var k = FX_KIND_ICO[finKindOfSpace(sp)];
+    return k || 'layout';
+  }
+  function fxSpaceIco(sp, cls){
+    return '<i class="fxi' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + (FX_ICO[fxSpaceIcoKey(sp)] || '') + '</i>';
+  }
+  /* 세부 카테고리 아이콘 — 이름의 낱말로 고른다(가구·상판·타일·벽마감·문·조명·설비·가전). */
+  var FX_CAT_RULES = [
+    [/가구|수납|붙박이|드레스|화장|책상|책장|시스템|키큰|싱크대|도어|장/, 'cabinet'],
+    [/상판|대리석|칸스톤|세라믹/, 'counter'],
+    [/타일|바닥|마루/, 'tile'],
+    [/벽|도배|벽지|필름|마감|도장|페인트|탄성|천장/, 'roller'],
+    [/문|창호|중문|문틀|문짝|손잡이|하드웨어|보안/, 'door'],
+    [/조명|전기|스위치|콘센트|간접/, 'bulb'],
+    [/환기|배수|환풍|배관/, 'fan'],
+    [/도기|수전|설비|양변기|세면|샤워|욕조|거울|파티션|액세서리/, 'faucet'],
+    [/가전|제품|후드|인덕션|건조대|에어컨/, 'washer'],
+    [/직접/, 'pen']
+  ];
+  function fxCatIco(name, cls){
+    var key = 'layout';
+    var s = String(name || '');
+    for (var i = 0; i < FX_CAT_RULES.length; i++){ if (FX_CAT_RULES[i][0].test(s)){ key = FX_CAT_RULES[i][1]; break; } }
+    return '<i class="fxi' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + (FX_ICO[key] || '') + '</i>';
+  }
+  function fxNum(i){ return i < 12 ? '①②③④⑤⑥⑦⑧⑨⑩⑪⑫'.charAt(i) : String(i + 1); }
+
+  /* 공간 안의 세부 카테고리 — 그 공간의 실제 그룹 + 수기 항목 묶음. */
+  function fxCatGroups(p, sp){
+    var out = finSpaceGroups(p, sp).map(function(g){
+      return { name: g.name, rows: g.rows, n: g.n, done: g.done, todo: g.todo, empty: g.empty, manual: false };
+    });
+    var ms = manualOf(p, sp.key);
+    if (ms.length) out.push({ name: '직접 입력', rows: [], n: ms.length, done: ms.length, todo: 0, empty: 0, manual: true, list: ms });
+    return out;
+  }
+  function fxCatOf(p, sp, groups){
+    var want = state.finCat || '';
+    for (var i = 0; i < groups.length; i++) if (groups[i].name === want) return i;
+    return 0;
+  }
+
+  /* 상단 공간 전환 스트립 — 각 공간의 대표 사진(올린 사진 → 기본 이미지)을 그대로 쓴다. */
+  function fxStripHTML(p, curKey){
+    var spaces = spacesOf(p);
+    var tiles = spaces.map(function(sp){
+      var ph = fxSpacePhoto(p, sp);
+      return '<button type="button" class="fx-st' + (sp.key === curKey ? ' on' : '') + '"'
+        + ' data-act="fxv-open" data-space="' + esc(sp.key) + '" aria-pressed="' + (sp.key === curKey ? 'true' : 'false') + '"'
+        + ' aria-label="' + esc(sp.ko) + ' 공간 열기">'
+        + '<span class="fx-st-ph"><img src="' + esc(ph.src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><i>' + esc(sp.ko) + '</i></span>'
+        + '</button>';
+    }).join('');
+    return '<div class="fx-strip" id="fxStrip" role="group" aria-label="공간 전환">' + tiles
+      + '<button type="button" class="fx-st fx-st-add" data-act="space-add" aria-label="공간 추가">'
+      +   '<span class="fx-st-ph is-add">' + fxS('plus') + '<b>공간 추가</b></span></button>'
+      + '</div>';
+  }
+
+  /* 히어로 — 그 공간의 대표 사진 + 다크 그라데이션 + 아이콘·제목·설명·진행률. */
+  function fxHero2HTML(p, sp, s, pct, ph){
+    return '<div class="fx-sdh">'
+      + '<img src="' + esc(ph.src) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
+      + '<span class="fx-sdh-sh" aria-hidden="true"></span>'
+      + '<div class="fx-sdh-acts">'
+      +   '<button type="button" data-act="prop-img" data-space="' + esc(sp.key) + '" aria-label="' + esc(sp.ko) + ' 대표 사진 바꾸기">' + fxS('camera') + (ph.custom ? '사진 변경' : '공간 사진') + '</button>'
+      +   (ph.custom ? '<button type="button" data-act="prop-img-clear" data-space="' + esc(sp.key) + '" aria-label="기본 사진으로">' + fxS('undo') + '기본으로</button>' : '')
+      +   '<button type="button" class="fx-sdh-dots" data-act="space-menu" data-space="' + esc(sp.key) + '" aria-label="공간 이름·삭제" aria-expanded="' + (state.spaceMenu === sp.key ? 'true' : 'false') + '">' + fxS('dots') + '</button>'
+      + '</div>'
+      + (state.spaceMenu === sp.key
+          ? '<div class="fx-sdh-menu">'
+            + '<button type="button" data-act="space-rename" data-space="' + esc(sp.key) + '">이름 바꾸기</button>'
+            + '<button type="button" class="del" data-act="space-del" data-space="' + esc(sp.key) + '">공간 삭제</button>'
+            + '</div>' : '')
+      + '<div class="fx-sdh-t">'
+      +   '<span class="fx-sdh-ic">' + fxSpaceIco(sp) + '</span>'
+      +   '<b>' + esc(sp.ko) + ' 마감재 관리</b>'
+      +   '<p>' + esc(sp.ko) + ' 공간의 모든 마감재를 선택하고 관리합니다.</p>'
+      +   '<span class="fx-sdh-n">전체 ' + s.n + '개 항목 중 <b>' + s.done + '</b>개 선택 완료</span>'
+      +   '<div class="fx-sdh-bar"><i><span style="width:' + pct + '%"></span></i><em>' + pct + '%</em></div>'
+      + '</div>'
+      + '</div>';
+  }
+
+  /* 왼쪽 — 세부 카테고리 카드 + 선택 현황 도넛. */
+  function fxCatListHTML(p, sp, groups, active){
+    var edit = state.fxCatEdit === true;
+    var cards = groups.map(function(g, i){
+      var on = i === active;
+      var pct = g.n ? Math.round((g.done / g.n) * 100) : 0;
+      var sub = g.manual
+        ? g.list.map(function(m){ return manualTitle(m) || m.label; }).filter(Boolean).join(' · ')
+        : (g.rows || []).map(function(r){ return r.label; }).filter(Boolean).join(' · ');
+      var main = '<button type="button" class="fx-cat-main" data-act="fxv-cat" data-cat="' + esc(g.name) + '"'
+        + ' aria-pressed="' + (on ? 'true' : 'false') + '">'
+        + '<span class="fx-cat-ic">' + fxCatIco(g.name) + '</span>'
+        + '<span class="fx-cat-b">'
+        +   '<b class="fx-cat-t">' + fxNum(i) + ' ' + esc(g.name) + '</b>'
+        +   '<em class="fx-cat-s">' + esc(specShort(sub || '항목 없음')) + '</em>'
+        +   '<span class="fx-cat-c"><i><span style="width:' + pct + '%"></span></i>' + g.done + ' / ' + g.n + ' 완료</span>'
+        + '</span>'
+      + '</button>';
+      if (!edit) return '<div class="fx-cat' + (on ? ' on' : '') + '">' + main + '</div>';
+      /* 현장에서 직접 더한 항목 묶음(직접 추가)·수기 항목은 카테고리 자체를 바꿀 수 없다. */
+      if (g.name === '직접 추가' || g.name === '직접 입력'){
+        return '<div class="fx-cat' + (on ? ' on' : '') + '">' + main + '</div>';
+      }
+      return '<div class="fx-cat' + (on ? ' on' : '') + ' is-edit">' + main
+        + '<span class="fx-cat-ed">'
+        +   '<button type="button" data-act="fxv-cat-rename" data-cat="' + esc(g.name) + '">이름</button>'
+        +   '<button type="button" class="del" data-act="fxv-cat-del" data-cat="' + esc(g.name) + '" data-n="' + g.n + '">삭제</button>'
+        + '</span></div>';
+    }).join('');
+    if (!groups.length){
+      cards += '<p class="fx-cat-none">아직 세부 카테고리가 없어요.<br>아래 <b>+ 카테고리</b>로 시작하세요.</p>';
+    }
+    return '<div class="fx-cats">' + cards + '</div>'
+      + '<div class="fx-catbar">'
+      +   '<button type="button" class="fx-catadd" data-act="fxv-cat-add">' + fxS('plus') + '카테고리</button>'
+      +   '<button type="button" class="fx-catedit' + (edit ? ' on' : '') + '" data-act="fxv-cat-edit" aria-pressed="' + (edit ? 'true' : 'false') + '">' + (edit ? '완료' : '편집') + '</button>'
+      + '</div>';
+  }
+  function fxSumHTML(sp, s, pct){
+    function row(cls, ico, label, n){
+      return '<span class="fx-sum-r"><i class="' + cls + '">' + ico + '</i><em>' + label + '</em><b>' + n + '</b></span>';
+    }
+    return '<section class="fx-sum">'
+      + '<div class="fx-sum-h"><b>' + esc(sp.ko) + ' 선택 현황</b></div>'
+      + '<div class="fx-sum-b">'
+      +   fxDonutHTML(pct)
+      +   '<div class="fx-sum-rows">'
+      +     row('is-done', fxS('check'), '선택 완료', s.done)
+      +     row('is-off', '', '미선택', Math.max(0, s.n - s.done))
+      +     row('is-all', '', '전체 항목', s.n)
+      +   '</div>'
+      + '</div>'
+      + '</section>';
+  }
+
+  /* 오른쪽 — 선택한 카테고리의 자재 스펙 카드. */
+  function fxColorText(v){
+    if (!v) return '';
+    var c = String(v.color || '');
+    if (c && !/^#[0-9a-fA-F]{3,8}$/.test(c)) return c;
+    if (v.colorName) return v.colorName;
+    var full = v.materialId ? matById(v.materialId) : null;
+    if (full && full.colorName) return full.colorName;
+    return c;                                  /* 16진수는 그대로 보여 준다 */
+  }
+  function fxSpecRows(x){
+    var v = x.v;
+    if (!v) return [['브랜드', ''], ['모델', ''], ['색상', ''], ['재질·규격', '']];
+    return [
+      ['브랜드', String(v.brand || '')],
+      ['모델', String(v.model || '')],
+      ['색상', String(fxColorText(v) || '')],
+      ['재질·규격', String(v.spec || v.categoryLabel || '')]
+    ];
+  }
+  function fxSpecKey(x){ return x.spaceKey + '.' + x.itemKey; }
+  function fxSpecFormHTML(x){
+    var v = x.v || {};
+    function f(name, label, val, ph){
+      return '<label class="fx-spec-f"><span>' + label + '</span>'
+        + '<input name="' + name + '" value="' + esc(val || '') + '" placeholder="' + esc(ph || '') + '" maxlength="60" autocomplete="off"></label>';
+    }
+    return '<div class="fx-spec-form" data-key="' + esc(fxSpecKey(x)) + '">'
+      + '<b class="fx-spec-ft">' + esc(x.label) + ' 스펙 <em>이 현장에만 저장됩니다</em></b>'
+      + f('brand', '브랜드', v.brand, '예: LX하우시스')
+      + f('model', '모델', v.model, '예: 베니프 클래식')
+      + f('color', '색상', fxColorText(v), '예: 메트 아이보리')
+      + f('spec', '재질·규격', v.spec, '예: PET 무광 · 18T')
+      + '<div class="fx-spec-fa">'
+      +   '<button type="button" class="primary" data-act="fxv-spec-save" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '">저장</button>'
+      +   '<button type="button" data-act="fxv-spec" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '">취소</button>'
+      + '</div></div>';
+  }
+  function fxSpecCardHTML(x, p){
+    var key = fxSpecKey(x);
+    if (state.fxSpec === key) return '<div class="fx-specw">' + fxSpecFormHTML(x) + '</div>';
+    var v = x.v;
+    var st = fxStatusOf(x);
+    var badge = st === 'fixed'
+      ? '<span class="fx-bd on">' + fxS('check') + '선택 완료</span>'
+      : (st === 'todo' ? '<span class="fx-bd">' + fxS('circle') + '미정</span>' : '<span class="fx-bd">' + fxS('circle') + '미선택</span>');
+    /* 시안대로 카드 제목은 `항목명`(신발장·현관 수납장 …). 제품명·브랜드는 아래 스펙 줄이 보여 준다. */
+    var title = x.label;
+    var thumb = v
+      ? matSwatchHTML(v, 'fx-sp2-ph')
+      : '<span class="fx-sp2-ph fx-sp2-empty">' + fxS('pic') + '</span>';
+    var rows = fxSpecRows(x).map(function(r){
+      var dot = (r[0] === '색상' && /^#[0-9a-fA-F]{3,8}$/.test(String(r[1] || '')))
+        ? '<i class="fx-col" style="background:' + esc(r[1]) + '"></i>' : '';
+      return '<span class="fx-spec-r"><i>' + r[0] + '</i><em>' + dot + esc(r[1] || '—') + '</em></span>';
+    }).join('');
+    var common = fxCommonChip(p, x.spaceKey, x.itemKey);
+    return '<div class="fx-specw">'
+      + '<button type="button" class="fx-sp2' + (v ? '' : ' is-empty') + '" data-row="' + esc(key) + '"'
+      +   ' data-act="mat-open" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '">'
+      +   thumb
+      +   '<span class="fx-sp2-b">'
+      +     '<span class="fx-sp2-t"><b>' + esc(title) + '</b>' + badge + '</span>'
+      +     '<span class="fx-sp2-tb">' + rows + '</span>'
+      +     (common ? '<span class="fx-sp2-common">' + common + '</span>' : '')
+      +   '</span>'
+      +   '<span class="fx-sp2-go" aria-hidden="true">' + fxS('chev') + '</span>'
+      + '</button>'
+      + '<button type="button" class="fx-more" data-act="slot-menu" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '"'
+      +   ' aria-label="' + esc(x.label) + ' 항목 편집" aria-expanded="' + (state.slotMenu === key ? 'true' : 'false') + '">⋯</button>'
+      + (state.slotMenu === key
+          ? '<div class="fx-m2">'
+            + '<button type="button" data-act="slot-rename" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '">이름 바꾸기</button>'
+            + '<button type="button" data-act="fxv-spec" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '">스펙 수정</button>'
+            + (v ? '<button type="button" data-act="fin-multi" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '">다른 항목에도 넣기</button>' : '')
+            + '<button type="button" class="del" data-act="slot-del" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '">이 항목 숨기기</button>'
+            + '</div>'
+          : '')
+      + '</div>';
+  }
+  function fxManualCardHTML(m, spaceKey){
+    var title = manualTitle(m) || m.label || '수기 항목';
+    var rows = [['브랜드', m.brand], ['모델', m.model], ['색상', m.color], ['재질·규격', m.spec || m.memo]].map(function(r){
+      var dot = (r[0] === '색상' && /^#[0-9a-fA-F]{3,8}$/.test(String(r[1] || '')))
+        ? '<i class="fx-col" style="background:' + esc(r[1]) + '"></i>' : '';
+      return '<span class="fx-spec-r"><i>' + r[0] + '</i><em>' + dot + esc(r[1] || '—') + '</em></span>';
+    }).join('');
+    return '<div class="fx-specw">'
+      + '<button type="button" class="fx-sp2" data-act="manual-open" data-space="' + esc(spaceKey) + '" data-id="' + esc(m.id) + '">'
+      +   ((m.image || m.color) ? matSwatchHTML(m, 'fx-sp2-ph') : '<span class="fx-sp2-ph fx-sp2-empty">' + fxS('pen') + '</span>')
+      +   '<span class="fx-sp2-b">'
+      +     '<span class="fx-sp2-t"><b>' + esc(title) + '</b><span class="fx-bd manual">' + fxS('pen') + '직접 입력</span></span>'
+      +     '<span class="fx-sp2-tb">' + rows + '</span>'
+      +   '</span>'
+      +   '<span class="fx-sp2-go" aria-hidden="true">' + fxS('chev') + '</span>'
+      + '</button>'
+      + '<button type="button" class="fx-more" data-act="manual-open" data-space="' + esc(spaceKey) + '" data-id="' + esc(m.id) + '" aria-label="' + esc(title) + ' 수정">⋯</button>'
+      + '</div>';
+  }
+  function fxCatItemsHTML(p, sp, groups, active){
+    var g = groups[active];
+    var n = g ? g.n : 0;
+    var head = '<div class="fx-sdrh">'
+      + '<b>' + (g ? fxNum(active) + ' ' + esc(g.name) : '세부 카테고리') + '</b>'
+      + '<em>' + n + '개 항목</em>'
+      + '<span class="fx-sdrh-a">'
+      +   '<button type="button" class="fx-sdmini" data-act="manual-open" data-space="' + esc(sp.key) + '">수기</button>'
+      +   '<button type="button" class="fx-sdadd" data-act="fin-add-slot" data-space="' + esc(sp.key) + '">' + fxS('plus') + '항목</button>'
+      + '</span></div>';
+    var cards = '';
+    if (!g){
+      cards = '<p class="fx-cat-none">이 공간에는 아직 세부 카테고리가 없어요.<br>왼쪽 <b>+ 카테고리</b>로 하나 만들어 주세요.</p>';
+    } else if (g.manual){
+      cards = g.list.map(function(m){ return fxManualCardHTML(m, sp.key); }).join('');
+    } else if (!g.rows.length){
+      cards = '<p class="fx-cat-none">이 카테고리에 아직 항목이 없어요.<br>오른쪽 위 <b>+ 항목</b>으로 더해 주세요.</p>';
+    } else {
+      cards = g.rows.map(function(r){
+        return fxSpecCardHTML({ space: sp, spaceKey: sp.key, spaceKo: sp.ko, group: g.name,
+          label: r.label, itemKey: r.k, v: r.v, st: r.st, manual: null }, p);
+      }).join('');
+    }
+    return head + '<div class="fx-sdcards">' + cards + '</div>';
+  }
+
+  /* ---------- 공간 하나 — 스트립 · 히어로 · 2단(카테고리 | 자재 카드) ---------- */
+  function fxSpaceDetailHTML(p){
     var spaces = spacesOf(p), sp = null;
     for (var i = 0; i < spaces.length; i++) if (spaces[i].key === state.finDetail) sp = spaces[i];
     if (!sp) return fxSpaceGridHTML(p);
     var s = finSpaceStat(p, sp);
     var pct = s.n ? Math.round((s.done / s.n) * 100) : 0;
     var ph = fxSpacePhoto(p, sp);
+    var groups = fxCatGroups(p, sp);
+    var active = fxCatOf(p, sp, groups);
     return '<div class="fx-sd">'
-      + '<div class="fx-sd-h">'
-      +   '<button type="button" class="fx-sd-back" data-act="fxv-back" aria-label="공간 목록으로">' + fxS('back') + '</button>'
-      +   '<b>' + esc(sp.ko) + '</b><em>' + s.done + ' / ' + s.n + '개 선택</em>'
-      +   '<button type="button" class="fx-sd-add" data-act="fin-add-slot" data-space="' + esc(sp.key) + '">' + fxS('plus') + '항목</button>'
+      + fxStripHTML(p, sp.key)
+      + fxHero2HTML(p, sp, s, pct, ph)
+      + '<div class="fx-sdbody">'
+      +   '<aside class="fx-sdleft">' + fxCatListHTML(p, sp, groups, active) + fxSumHTML(sp, s, pct) + '</aside>'
+      +   '<section class="fx-sdright" id="fxCards">' + fxCatItemsHTML(p, sp, groups, active) + '</section>'
       + '</div>'
-      + '<div class="fx-sd-ph">'
-      +   '<img src="' + esc(ph.src) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
-      +   '<span class="fx-sd-sh" aria-hidden="true"></span>'
-      +   '<div class="fx-sd-acts">'
-      +     '<button type="button" data-act="prop-img" data-space="' + esc(sp.key) + '">' + fxS('camera') + (ph.custom ? '사진 변경' : '공간 사진') + '</button>'
-      +     (ph.custom ? '<button type="button" data-act="prop-img-clear" data-space="' + esc(sp.key) + '">기본으로</button>' : '')
-      +   '</div>'
-      +   '<div class="fx-sd-pg"><em>' + pct + '%</em><span class="fx-pbar"><span style="width:' + pct + '%"></span></span><b>' + s.done + ' / ' + s.n + '</b></div>'
-      + '</div>'
-      + '<div class="fx-sd-tools">'
-      +   '<button type="button" data-act="manual-open" data-space="' + esc(sp.key) + '">수기 항목</button>'
-      +   '<button type="button" data-act="space-menu" data-space="' + esc(sp.key) + '">이름 · 삭제</button>'
-      + '</div>'
-      + '<div class="fx-cards" id="fxCards">' + fxListHTML(p, rows, shown) + '</div>'
       + '</div>';
+  }
+
+  /* ---------- v39.74 — 상세 안에서 세부 카테고리·스펙 고치기 ----------
+     카테고리 = 그 공간(종류)의 항목 묶음이라 이름 변경·추가는 기존 항목 구성 API
+     (Redis hhauz:finish-items, `항목 관리`와 같은 곳)로 저장한다. 자료·카탈로그 파일은 건드리지 않는다.
+     삭제는 이 현장에서만 숨긴다(itemOff) — 고른 마감재는 그대로 남고 `기본 항목 복원`으로 돌아온다. */
+  function fxDetailSpace(){
+    var site = currentSite();
+    if (!site) return null;
+    var list = spacesOf(proposalOf(site));
+    for (var i = 0; i < list.length; i++) if (list[i].key === state.finDetail) return list[i];
+    return null;
+  }
+  function fxCatKindNote(sp){
+    var kind = finKindOfSpace(sp);
+    var same = spacesOf(proposalOf(currentSite())).filter(function(x){ return finKindOfSpace(x) === kind; });
+    if (same.length > 1){
+      return '방·발코니처럼 같은 종류의 공간(' + same.map(function(x){ return x.ko; }).join(' · ') + ')에 함께 적용됩니다.';
+    }
+    return sp.ko + ' 공간의 세부 카테고리를 바꿉니다.';
+  }
+  function fxAddCategory(){
+    var sp = fxDetailSpace();
+    if (!sp || !state.canEdit) return;
+    var kind = finKindOfSpace(sp);
+    if (kind === 'common'){ toast('공통 구역에는 카테고리를 더할 수 없어요'); return; }
+    openAsk({ title: '카테고리 추가', note: fxCatKindNote(sp) + ' 첫 항목도 함께 만들어요.', value: '', max: 16 }).then(function(r1){
+      if (!r1 || !r1.value) return;
+      var cat = r1.value;
+      var exist = fxCatGroups(proposalOf(currentSite()), sp).some(function(g){ return g.name === cat; });
+      if (exist){ toast('같은 이름의 카테고리가 이미 있어요'); return; }
+      openAsk({ title: '첫 항목 이름', note: '「' + cat + '」 카테고리에 들어갈 첫 항목입니다.', value: '', max: 24 }).then(function(r2){
+        if (!r2 || !r2.value) return;
+        saveFinishOver('add', { item: { kind: kind, label: r2.value, g: cat, mk: 'palette', f: [] } })
+          .then(function(){
+            state.finCat = cat;
+            if (state.tab === 'finish') render();
+            toast('카테고리를 추가했어요');
+          })
+          .catch(function(err){ toast((err && err.message) || '추가하지 못했어요'); });
+      });
+    });
+  }
+  function fxRenameCategory(name){
+    var sp = fxDetailSpace();
+    if (!sp || !name || !state.canEdit) return;
+    if (name === '직접 입력'){ toast('수기 항목은 항목마다 수정해 주세요'); return; }
+    var kind = finKindOfSpace(sp);
+    openAsk({ title: '카테고리 이름', note: fxCatKindNote(sp), value: name, max: 16 }).then(function(r){
+      if (!r || !r.value || r.value === name) return;
+      var next = r.value;
+      var list = finCatalog(kind);
+      if (list.some(function(it){ return (it.g || '기타') === next; })){ toast('같은 이름의 카테고리가 이미 있어요'); return; }
+      var items = list.filter(function(it){ return (it.g || '기타') === name; });
+      if (!items.length){ toast('이 카테고리에 바꿀 항목이 없어요'); return; }
+      var i = 0;
+      toast('카테고리 이름을 바꾸는 중…');
+      (function step(){
+        if (i >= items.length){
+          state.finCat = next;
+          if (state.tab === 'finish') render();
+          toast('카테고리 이름을 바꿨어요');
+          return;
+        }
+        var it = items[i++];
+        saveFinishOver('patch', { key: kind + '.' + it.k, patch: { g: next } })
+          .then(step)
+          .catch(function(err){ toast((err && err.message) || '저장하지 못했어요'); if (state.tab === 'finish') render(); });
+      })();
+    });
+  }
+  function fxDeleteCategory(name){
+    var sp = fxDetailSpace();
+    if (!sp || !name || !state.canEdit) return;
+    if (name === '직접 입력'){ toast('수기 항목은 항목마다 지워 주세요'); return; }
+    var groups = fxCatGroups(proposalOf(currentSite()), sp);
+    var g = null;
+    for (var i = 0; i < groups.length; i++) if (groups[i].name === name) g = groups[i];
+    if (!g || !g.rows.length) return;
+    var keys = g.rows.map(function(r){ return r.k; });
+    if (!window.confirm('「' + name + '」 카테고리와 그 안 항목 ' + keys.length + '개를 이 현장 목록에서 숨길까요?\n고른 마감재는 지워지지 않고, `기본 항목으로 되돌리기`로 언제든 다시 보입니다.')) return;
+    var p = proposalOf(currentSite());
+    var lay = ensureLayout(p, sp);
+    p.layout[sp.key] = lay.filter(function(x){ return keys.indexOf(x.k) < 0; });
+    if (!p.itemOff || typeof p.itemOff !== 'object') p.itemOff = {};
+    var off = Array.isArray(p.itemOff[sp.key]) ? p.itemOff[sp.key].slice() : [];
+    keys.forEach(function(k){ if (off.indexOf(k) < 0) off.push(k); });
+    p.itemOff[sp.key] = off.slice(0, 24);
+    state.finCat = ''; state.fxCatEdit = false;
+    saveProposal(p, '카테고리를 숨겼어요');
+    render();
+  }
+  function fxSaveSpec(spaceKey, itemKey){
+    var site = currentSite();
+    if (!site || !spaceKey || !itemKey || !state.canEdit) return;
+    var form = document.querySelector('.fx-spec-form[data-key="' + spaceKey + '.' + itemKey + '"]');
+    if (!form) return;
+    function val(n){
+      var el = form.querySelector('[name="' + n + '"]');
+      return el ? String(el.value || '').replace(/\s+/g, ' ').trim() : '';
+    }
+    var brand = val('brand'), model = val('model'), color = val('color'), spec = val('spec');
+    if (!brand && !model && !color && !spec){ toast('스펙을 하나 이상 적어 주세요'); return; }
+    var p = proposalOf(site);
+    var key = spaceKey + '.' + itemKey;
+    var cur = p.slots[key] || {};
+    p.slots[key] = Object.assign({}, cur, {
+      brand: brand.slice(0, 40), model: model.slice(0, 40),
+      color: color.slice(0, 40), spec: spec.slice(0, 80), status: 'fixed'
+    });
+    state.fxSpec = '';
+    saveProposal(p, '스펙을 저장했어요');
+    render();
   }
 
   /* ---------- 자재별 — 같은 품목을 공간끼리 모아 본다 ---------- */
@@ -819,7 +1221,7 @@
       body = fxCompareHTML(p, rows);
     } else {
       body = state.finDetail
-        ? fxSpaceDetailHTML(p, rows, shown)
+        ? fxSpaceDetailHTML(p)
         : (fxSpaceGridHTML(p) + fxRecentHTML(p, rows));
     }
     /* 공간 하나를 열었을 때는 배너·진행률을 접어 자재 목록이 바로 보이게 한다. */
@@ -853,6 +1255,8 @@
   function fxPaintList(){
     var site = currentSite();
     if (!site) return;
+    /* v39.74 — 공간 상세(2단)는 카테고리별 카드 목록이라 부분 다시 그리기를 하지 않는다. */
+    if (state.finDetail) return;
     var p = proposalOf(site);
     var rows = fxRows(p);
     var shown = fxFiltered(rows);
@@ -883,14 +1287,45 @@
         render();
         fxScrollTop();
       } else if (act === 'fxv-open'){
+        var opKey = el.getAttribute('data-space') || '';
+        if (state.finDetail !== opKey){
+          state.finCat = ''; state.fxCatEdit = false; state.fxSpec = '';
+          state.slotMenu = null; state.spaceMenu = null;
+        }
         state.finView = 'space';
-        state.finDetail = el.getAttribute('data-space') || '';
+        state.finDetail = opKey;
         render();
         fxScrollTop();
       } else if (act === 'fxv-back'){
         state.finDetail = '';
+        state.finCat = ''; state.fxCatEdit = false; state.fxSpec = '';
         render();
         fxScrollTop();
+      } else if (act === 'fxv-cat'){
+        state.finCat = el.getAttribute('data-cat') || '';
+        state.fxSpec = ''; state.slotMenu = null;
+        render();
+      } else if (act === 'fxv-cat-edit'){
+        state.fxCatEdit = state.fxCatEdit !== true;
+        state.slotMenu = null;
+        render();
+      } else if (act === 'fxv-cat-add'){
+        fxAddCategory(el);
+      } else if (act === 'fxv-cat-rename'){
+        fxRenameCategory(el.getAttribute('data-cat') || '');
+      } else if (act === 'fxv-cat-del'){
+        fxDeleteCategory(el.getAttribute('data-cat') || '');
+      } else if (act === 'fxv-spec'){
+        var spk = (el.getAttribute('data-space') || '') + '.' + (el.getAttribute('data-item') || '');
+        state.fxSpec = state.fxSpec === spk ? '' : spk;
+        state.slotMenu = null;
+        render();
+        if (state.fxSpec) setTimeout(function(){
+          var inp = document.querySelector('.fx-spec-form input');
+          if (inp) { try { inp.focus(); } catch(e){} }
+        }, 40);
+      } else if (act === 'fxv-spec-save'){
+        fxSaveSpec(el.getAttribute('data-space') || '', el.getAttribute('data-item') || '');
       } else if (act === 'fxv-prog'){
         state.finProgOn = state.finProgOn === false;
         render();
@@ -936,9 +1371,23 @@
       } catch(e){}
     }, 0);
   }
+  var fxStripFor = '';
+  /* 상세를 열거나 스트립에서 공간을 바꿀 때만 — 지금 공간 썸네일이 가운데 오도록 가로 스크롤을 맞춘다. */
+  function fxStripCenter(){
+    if (!state.finDetail){ fxStripFor = ''; return; }
+    if (fxStripFor === state.finDetail) return;
+    fxStripFor = state.finDetail;
+    var strip = document.getElementById('fxStrip');
+    if (!strip) return;
+    var act = strip.querySelector('.fx-st.on');
+    if (!act) return;
+    var left = act.offsetLeft - (strip.clientWidth - act.clientWidth) / 2;
+    try { strip.scrollLeft = Math.max(0, left); } catch(e){}
+  }
   function fxAfterPaint(view){
     if (!view) return;
     fxBindView();
+    fxStripCenter();
     if (!fxPanelBound){
       fxPanelBound = true;
       /* 메뉴·현장 패널은 바깥을 누르거나 항목을 고르면 닫는다. */
@@ -953,7 +1402,7 @@
     var flashKey = (typeof state.finFocus === 'string') ? state.finFocus : '';
     if (!flashKey && state.finFlashKey && Date.now() - (state.finFlashAt || 0) < 2600) flashKey = state.finFlashKey;
     if (flashKey){
-      var fel = view.querySelector('.fx-card[data-row="' + flashKey + '"]');
+      var fel = view.querySelector('.fx-card[data-row="' + flashKey + '"], .fx-sp2[data-row="' + flashKey + '"]');
       if (fel){
         if (state.finFocus){ try { fel.scrollIntoView({ block: 'center' }); } catch(e){} }
         fel.classList.add('fx-flash');

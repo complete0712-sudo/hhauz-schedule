@@ -108,6 +108,8 @@
     libBoard: false, libEditBase: null, matDetailSlot: '', matBusy: false,
     /* v38.19 — 마감재 항목 카탈로그(관리자 수정분) · 그룹 접기 · 항목 관리 창 · 관련 분류 범위 */
     finOver: null, finOverLoaded: false, finOverLoading: null, finClosed: {}, finFocus: '',
+    /* v39.74 — 공간 상세 2단: 지금 고른 세부 카테고리 · 카테고리 정리 모드 · 스펙 수정 중인 항목 */
+    finCat: '', fxCatEdit: false, fxSpec: '',
     finTodoOnly: false, finEmptyOnly: false,
     finAdmin: false, faKind: '', faCat: null, faAdd: null, faBusy: false,
     matScope: 'link', matLink: null, finMulti: null,
@@ -490,6 +492,7 @@
      모두 이 배열 하나를 쓴다(칩 순서가 화면마다 달라지지 않게). */
   var MAT_CATS = [
     ['wallpaper', '벽지·도배'],
+    ['paint', '도료·페인트'],
     ['flooring', '바닥재·마루'],
     ['film', '인테리어필름'],
     ['furniture_film', '가구필름·도어'],
@@ -600,6 +603,9 @@
     return {
       key: x.k, ko: x.ko || base.ko, en: x.en || base.en, foot: x.foot || base.foot,
       layout: base.layout, palette: tpl ? tpl.palette : (x.palette || base.palette), products: tpl ? tpl.products : (x.products || base.products),
+      /* v39.75 — 추가한 공간도 어떤 템플릿(욕실·방·발코니·직접)으로 만들었는지 남긴다.
+         그래야 그 공간의 세부 카테고리(도기·수전 / 수납·가구 / 마감 …)가 종류에 맞게 나온다. */
+      template: x.template || '',
       custom: !!tpl
     };
   }
@@ -609,7 +615,8 @@
     var list = spacesOf(p).map(function(sp){
       var isDefault = PROP_SPACES.some(function(d){ return d.key === sp.key; });
       var entry = { k: sp.key, ko: sp.ko, en: sp.en, foot: sp.foot };
-      if (!isDefault && !LEGACY_SPACES[sp.key]) entry.template = detectTemplate(sp);
+      if (sp.template) entry.template = sp.template;
+      else if (!isDefault && !LEGACY_SPACES[sp.key]) entry.template = detectTemplate(sp);
       return entry;
     });
     p.spaces = list;
@@ -2201,6 +2208,8 @@
       arr.push(it);
     }
     p.manual[spaceKey] = arr;
+    /* v39.75 — 공간 상세에서 수기 항목을 저장하면 `직접 입력` 묶음을 열어 새 항목이 바로 보이게. */
+    if (state.tab === 'finish' && state.finDetail === spaceKey) state.finCat = '직접 입력';
     saveProposal(p, okMsg || '항목을 저장했어요');
     return true;
   }
