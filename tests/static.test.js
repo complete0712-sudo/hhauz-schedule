@@ -69,6 +69,19 @@ test('삭제한 Netlify 흔적이 남지 않았다', () => {
   assert.equal(Object.keys(pk.dependencies).some((d) => d.startsWith('@netlify')), false);
 });
 
+test('AS 안내창(as-notify-modal)은 안쪽을 눌러도 닫히지 않게 모달에 noop 이 붙어 있다', () => {
+  const js = read('public/js/app-render.js');
+  const modals = [...js.matchAll(/<div class="as-notify-modal[^"]*"([^>]*)>/g)].map((m) => m[1]);
+  assert.ok(modals.length >= 3, 'AS 안내창을 찾지 못했습니다');
+  for (const attrs of modals) assert.match(attrs, /data-act="as-modal-noop"/);
+});
+
+test('순서 끌기 시작은 data-id 뿐 아니라 data-space·data-tile 키도 읽는다', () => {
+  const js = read('public/js/app-render.js');
+  const body = js.slice(js.indexOf('function orderDown(e){'));
+  assert.match(body.slice(0, 1600), /orderKeyOf\(el\)/, 'orderDown 이 data-id 만 보고 있다');
+});
+
 test('make-admin.py --check: admin/partner.html 이 index.html 에서 만든 결과와 같다', (t) => {
   const r = spawnSync('python3', ['scripts/make-admin.py', '--check'], { cwd: ROOT, encoding: 'utf8' });
   if (r.error) return t.skip('python3 를 실행할 수 없어 건너뜀');

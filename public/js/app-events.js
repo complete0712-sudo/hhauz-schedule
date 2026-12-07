@@ -549,6 +549,14 @@
   var secFlashTimer = null;
   /* v39.69 — 그 공정 카드로 이동해 잠깐 테두리를 강조한다(수정은 카드를 한 번 누르면 된다). */
   var taskFlashTimer = null;
+  /* v39.87 — 화면을 막 그린 직후(창이 닫히며 한 번 더 그려질 때)에는 카드가 아직 없거나
+     곧 갈아 끼워져 강조가 사라진다. 잠깐 동안 몇 번 더 시도해 실제로 그 카드에 닿게 한다. */
+  function focusTaskCardSoon(taskId, tries){
+    if (!taskId) return;
+    tries = tries || 0;
+    if (!document.querySelector('.task-flash')) focusTaskCard(taskId);
+    if (tries < 6) setTimeout(function(){ focusTaskCardSoon(taskId, tries + 1); }, 200);
+  }
   function focusTaskCard(taskId){
     if (!taskId) return false;
     var sel = '';
@@ -3362,7 +3370,7 @@
           if (npTask) state.filter = 'all';
           render();
           /* v39.69 — 공정 줄이면 그 공정 카드로 부드럽게 내려가 잠깐 강조한다. */
-          if (npTask && typeof focusTaskCard === 'function') setTimeout(function(){ focusTaskCard(npTask); }, 60);
+          if (npTask && typeof focusTaskCardSoon === 'function') setTimeout(function(){ focusTaskCardSoon(npTask); }, 60);
           else window.scrollTo({ top: 0 });
         }
         break;
@@ -3403,7 +3411,7 @@
         else closeHomeStat();
         render();
         /* v39.69 — 그 공정 카드로 부드럽게 내려가 잠깐 테두리를 강조한다. */
-        if (hsTask && typeof focusTaskCard === 'function') setTimeout(function(){ focusTaskCard(hsTask); }, 60);
+        if (hsTask && typeof focusTaskCardSoon === 'function') setTimeout(function(){ focusTaskCardSoon(hsTask); }, 60);
         else window.scrollTo({ top: 0 });
         break;
       }

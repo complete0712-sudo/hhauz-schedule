@@ -1091,7 +1091,9 @@
     var kindVal = kindEl ? kindEl.value : 'partner';
     var prev = id ? contactById(id) : null;
     var c = { id: id, kind: (kindVal === 'material' ? 'material' : (kindVal === 'etc' ? 'etc' : 'partner')),
-      company: val('company'), name: val('name'), role: val('role'), trade: val('trade'), phone: val('phone'), memo: '',
+      company: val('company'), name: val('name'), role: val('role'), trade: val('trade'), phone: val('phone'),
+      /* v39.87 — 폼에 없는 메모를 빈 값으로 덮어쓰면 기존 거래처의 메모가 사라진다. */
+      memo: (prev && prev.memo) ? prev.memo : '',
       bizCert: state.contactDraftCert || null, sites: checked,
       fav: prev ? prev.fav === true : false,
       at: prev && prev.at ? prev.at : new Date().toISOString() };

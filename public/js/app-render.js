@@ -1636,7 +1636,9 @@
     if (e.target && e.target.closest && e.target.closest('.fx-spc-cam')) return;
     var el = orderChip(e.target);
     if (!el || !el.parentNode) return;
-    var id = el.getAttribute('data-id');
+    /* v39.87 — 현장 칩은 data-id, 마감재 공간 카드는 data-space, 홈 타일은 data-tile 을 쓴다.
+       예전에는 여기서 data-id 만 확인해 마우스로 공간 카드·홈 타일을 끌면 시작조차 하지 못했다(터치는 정상). */
+    var id = orderKeyOf(el);
     if (!id) return;
     orderPressCancel();
     orderPress = { el: el, x: e.clientX, y: e.clientY, type: 'mouse', timer: null };
@@ -5175,7 +5177,7 @@
       if (delItem){
         var delLoc = [delItem.location, delItem.process ? normProcName(delItem.process) : ''].filter(Boolean).join(' · ');
         notifyOverlayHtml = '<div class="as-notify-ov" data-act="as-del-cancel">'
-          + '<div class="as-notify-modal" role="dialog" aria-modal="true">'
+          + '<div class="as-notify-modal" data-act="as-modal-noop" role="dialog" aria-modal="true">'
           +   '<button type="button" class="as-notify-x" data-act="as-del-cancel" aria-label="안내 닫기">×</button>'
           +   '<div class="as-notify-badge" style="background:#FEF2F2;color:#B91C1C" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></div>'
           +   '<div class="as-notify-k" style="color:#B91C1C">AS 삭제</div>'
@@ -5189,7 +5191,7 @@
       }
     } else if (state.asAskPrompt && !state.asNotifyId){
       notifyOverlayHtml = '<div class="as-notify-ov" data-act="as-ask-no">'
-        + '<div class="as-notify-modal" role="dialog" aria-modal="true">'
+        + '<div class="as-notify-modal" data-act="as-modal-noop" role="dialog" aria-modal="true">'
         +   '<button type="button" class="as-notify-x" data-act="as-ask-no" aria-label="안내 닫기">×</button>'
         +   '<div class="as-notify-badge" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>'
         +   '<div class="as-notify-k">AS 접수</div>'
@@ -5261,7 +5263,7 @@
         }
         var locStr = [na.location, na.process ? normProcName(na.process) : ''].filter(Boolean).join(' · ');
         notifyOverlayHtml = '<div class="as-notify-ov" data-act="as-notify-close">'
-          + '<div class="as-notify-modal" role="dialog" aria-modal="true">'
+          + '<div class="as-notify-modal" data-act="as-modal-noop" role="dialog" aria-modal="true">'
           +   '<button type="button" class="as-notify-x" data-act="as-notify-close" aria-label="안내 닫기">×</button>'
           +   '<div class="as-notify-badge" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>'
           +   '<div class="as-notify-k">접수 완료</div>'

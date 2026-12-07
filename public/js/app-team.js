@@ -202,9 +202,12 @@ function renderTeamView(view){
   if (state.teamMemberFilter !== 'all' && teamMemberNames().indexOf(state.teamMemberFilter) < 0) state.teamMemberFilter = 'all';
   var anchor = teamAnchor();
   var c = teamCounts(anchor);
+  /* v39.87 — 머리말 인원은 필터 칩과 같은 목록(teamMemberNames: 등록 팀원 + 거래처 담당자)에서 센다.
+     예전에는 등록 팀원 수만 세서 `팀원 0명`인데 칩에는 담당자 3명이 뜨는 불일치가 있었다. */
+  var peopleN = teamMemberNames().length;
   var html = '<section class="tm">'
     + '<div class="tm-head">'
-    +   '<div><h2>팀 캘린더</h2><p>팀원 ' + teamMembersList().length + '명 · 이번 달 일정 ' + c.month + '건'
+    +   '<div><h2>팀 캘린더</h2><p>팀원 ' + peopleN + '명 · 이번 달 일정 ' + c.month + '건'
     +     (c.pending ? ' · 승인 대기 ' + c.pending + '건' : '') + '</p></div>'
     +   '<div class="tm-seg" role="group" aria-label="보기 방식">'
     +     '<button type="button" data-act="team-view" data-view="month" class="' + (state.teamView === 'list' ? '' : 'on') + '">일정</button>'
@@ -592,7 +595,7 @@ function teamEventSheetHTML(s){
   var names = teamMemberNames();
   for (var i = 0; i < names.length; i++){
     var nm = names[i], on = (d.members || []).indexOf(nm) >= 0;
-    memberChips += '<button type="button" class="tm-mchip' + (on ? ' on' : '') + '" data-act="team-sheet-member" data-name="' + esc(nm) + '">'
+    memberChips += '<button type="button" class="tm-mchip' + (on ? ' on' : '') + '"' + (linked ? ' disabled aria-disabled="true"' : '') + ' data-act="team-sheet-member" data-name="' + esc(nm) + '">'
       + teamAvatarHTML(nm, teamMemberColor(nm)) + esc(nm) + '</button>';
   }
 
@@ -606,7 +609,9 @@ function teamEventSheetHTML(s){
       + '</div>';
   }).join('');
 
-  var dateFields = d.allDay
+  /* 신청서와 연결된 일정은 기간·참석자를 신청서에서만 고친다 — 여기서 만질 수 있게 보이면
+     고친 줄 알고 확인을 눌렀는데 조용히 버려진다. 기간은 머리말에 이미 나오므로 입력칸을 두지 않는다. */
+  var dateFields = linked ? '' : d.allDay
     ? '<div class="tm-daterow">'
       + '<label class="tm-date"><span>시작</span><input type="date" data-field="startDate" value="' + esc(d.startDate) + '"></label>'
       + '<label class="tm-date"><span>종료</span><input type="date" data-field="endDate" value="' + esc(d.endDate) + '"></label>'
@@ -633,7 +638,7 @@ function teamEventSheetHTML(s){
       + '<div class="tm-lnew"><input type="color" data-field="newLabelColor" value="' + esc(d.newLabelColor || '#8B8578') + '" aria-label="라벨 색">'
       + '<input data-field="newLabel" value="' + esc(d.newLabel || '') + '" placeholder="새 라벨 이름" maxlength="20">'
       + '<button type="button" class="tm-mini" data-act="team-sheet-addlabel">추가</button></div></div>')
-    + '<div class="tm-swrow"><button type="button" class="tm-switch' + (d.allDay ? ' on' : '') + '" data-act="team-sheet-allday" role="switch" aria-checked="' + (d.allDay ? 'true' : 'false') + '"><i></i></button><b>종일</b></div>'
+    + (linked ? '' : '<div class="tm-swrow"><button type="button" class="tm-switch' + (d.allDay ? ' on' : '') + '" data-act="team-sheet-allday" role="switch" aria-checked="' + (d.allDay ? 'true' : 'false') + '"><i></i></button><b>종일</b></div>')
     + dateFields
     + '<div class="tm-fblock"><div class="tm-flabel">담당 · 참석자</div>'
     +   '<div class="tm-mchips">' + (memberChips || '<span class="tm-hint">팀원을 먼저 등록해 주세요.</span>') + '</div>'
