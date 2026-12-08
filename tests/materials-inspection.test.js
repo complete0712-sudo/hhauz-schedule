@@ -1,4 +1,4 @@
-// v39.96 — 자재 카탈로그 14,247종(공식 홈페이지 기준)의 검수 상태와 제안서 검수 제한.
+// v40.11 — 자재 카탈로그 6,224종(미검수·할인배지·품절 컷 정리 후)의 검수 상태와 제안서 검수 제한.
 //   ① 카탈로그의 inspection_status·proposal_ok 가 서로 맞고, 검수완료만 proposal_ok=true 인지
 //   ② 제안서 자재 고르기의 gate(matProposalGateOn)가 슬롯·공통·줄눈·추가에서만 켜지는지
 //   ③ applyPickedMaterial 이 검수 전 자재를 막는지
@@ -23,8 +23,8 @@ function extractFunction(src, name) {
   throw new Error('괄호가 맞지 않습니다: ' + name);
 }
 
-test('카탈로그: 14,247종 · ID 중복 없음 · 검수 값은 세 가지뿐', () => {
-  assert.equal(catalog.length, 14247);
+test('카탈로그: 6,224종 · ID 중복 없음 · 검수 값은 세 가지뿐', () => {
+  assert.equal(catalog.length, 6224);
   const ids = new Set();
   const allowed = new Set(['검수완료', '검수대기', '검수보류']);
   for (const m of catalog) {
@@ -42,18 +42,23 @@ test('카탈로그: proposal_ok 는 검수완료와 정확히 일치한다', () 
     assert.equal(m.proposal_ok === true, want, '검수 상태와 proposal_ok 가 어긋납니다: ' + m.id);
     if (want) ok++;
   }
-  assert.equal(ok, 6239, '검수완료 건수가 바뀌었습니다');
+  assert.equal(ok, 6224, '검수완료 건수가 바뀌었습니다');
   const hold = catalog.filter((m) => m.inspection_status === '검수보류').length;
   const wait = catalog.filter((m) => m.inspection_status === '검수대기').length;
-  assert.equal(hold, 4639);
-  assert.equal(wait, 3369);
+  assert.equal(hold, 0, '미검수 자재는 카탈로그에 남기지 않습니다');
+  assert.equal(wait, 0, '미검수 자재는 카탈로그에 남기지 않습니다');
 });
 
-test('카탈로그: 제안서에 넣을 수 있는 자재가 충분히 남아 있다(빈 슬롯 방지)', () => {
-  /* v39.96 — 14,247종 중 제안서 승인 6,239종(43.8%). 공식 홈페이지에 있는 제품을 넓게 모은 만큼
-     승인 비율은 낮아졌지만, 슬롯을 채우기에는 충분한 수다. */
-  const ok = catalog.filter((m) => m.proposal_ok).length;
-  assert.ok(ok / catalog.length > 0.4, '검수완료 비율이 너무 낮습니다: ' + ok);
+test('카탈로그: 제안서에 쓸 수 있는 자재만 남는다(미검수·품절·할인배지 정리)', () => {
+  /* v40.11 — 사용자 지시: 미검수 자재 전부 삭제, 윤현상재(수입) 할인%·Special Price·SOLD OUT 컷 삭제.
+     남은 6,224종은 모두 검수완료·공식 제품컷이다. */
+  for (const m of catalog) {
+    assert.equal(m.proposal_ok, true, '미검수 자재가 남아 있습니다: ' + m.id);
+    assert.equal(m.inspection_status, '검수완료', '검수완료가 아닌 자재가 남아 있습니다: ' + m.id);
+    assert.ok(m.image_url, '이미지 없는 자재가 남아 있습니다: ' + m.id);
+  }
+  const bad = catalog.filter((m) => /sold\s*-?\s*out/i.test(JSON.stringify(m)));
+  assert.equal(bad.length, 0, '품절(SOLD OUT) 표기가 남아 있습니다: ' + bad.map((m) => m.id).join(', '));
 });
 
 test('gate: 제안서 고르기(슬롯·공통·줄눈·추가)에서만 켜지고, 전체 보기면 꺼진다', () => {
