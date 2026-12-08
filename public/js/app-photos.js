@@ -661,6 +661,8 @@
      기존 카드(간트) 보기와 공정 수정·완료·사진·삭제 동작은 그대로 살아 있다.
      ============================================================ */
   var TASK_VIEW_KEY = 'ohau:task-view';
+  /* v40.10 — 공정 팝업을 쓰는 화면인가: 관리자 공정표(일정표·간트보기 모두). 고객·시공자 화면은 예전처럼 목록 안 폼. */
+  function taskSheetMode(){ return !!state.canEdit && !PARTNER_MODE && !CLIENT_MODE; }
   function taskViewMode(){
     var v = state.taskView;
     if (v !== 'table' && v !== 'gantt'){
@@ -1810,9 +1812,16 @@
           if (state.canEdit && state.taskDone && !state.editingTask) html += taskDonePopHTML();
         } else {
           if (!leanSchedule && !isClientView) html += colsBarHTML();
-          html += '<div class="tasks ' + taskColsClass() + '">' + rows.map(function(row){
-            return taskHTML(site, row.t, row.i, tasks.length);
-          }).join('') + '</div>';
+          /* v40.10 — 관리자 간트보기도 공정 수정은 목록 안이 아니라 같은 공정 팝업에서(대표님: 팝업이 안 바뀌었다) */
+          var edId = state.editingTask;
+          if (leanSchedule) state.editingTask = null;
+          try {
+            html += '<div class="tasks ' + taskColsClass() + '">' + rows.map(function(row){
+              return taskHTML(site, row.t, row.i, tasks.length);
+            }).join('') + '</div>';
+          } finally { state.editingTask = edId; }
+          if (leanSchedule && state.canEdit && state.editingTask) html += taskSheetHTML(site, tasks);
+          if (leanSchedule && state.canEdit && state.taskDone && !state.editingTask) html += taskDonePopHTML();
         }
       } else {
         html += '<div class="empty-filter">'
