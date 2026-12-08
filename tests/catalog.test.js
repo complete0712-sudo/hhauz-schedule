@@ -43,7 +43,7 @@ test('값을 빼도 화면에 보이는 자재 정보는 같다', () => {
   const cases = [
     full({ id: 'a', category: 'tile', brand: '윤현상재(수입)', name: '플레인 55 PLAIN 55', model: 'PLAIN 55 600x600', spec: '600x600mm', image_url: 'https://x/y.jpg', source_url: 'https://x' }),
     full({ id: 'b', category: 'furniture_film', sub_type: '가구도어', brand: '한솔', name: '스토리필름 클레이크림', spec: '1,220W' }),
-    full({ id: 'c', category: 'paint', brand: '노루', name: '순&수', review_status: '확인완료', dup_status: '중복후보', dup_key: 'k' }),
+    full({ id: 'c', category: 'grout', brand: '아덱스', name: 'FG 4 화이트', review_status: '확인완료', dup_status: '중복후보', dup_key: 'k' }),
     full({ id: 'd', category: 'wallpaper', brand: 'LX', name: '디아망', search_name: '사람이적은검색어', img_status: '미확보' })
   ];
   for (const c of cases) assert.equal(view(slimRecord(c), false), view(c, false), c.id);

@@ -500,14 +500,13 @@
 
   /* v38.45 — 마감재 DB 3.1 (13,276종 · 영림·예림 공식 4품목 교체 + 창호 4종 + 시스템에어컨 15종).
      /data 는 1년 immutable 캐시라 판 번호로 무효화한다(2.1 → 3.0). */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.13-6194';
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.14-6316';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
      모두 이 배열 하나를 쓴다(칩 순서가 화면마다 달라지지 않게). */
   var MAT_CATS = [
     ['wallpaper', '벽지·도배'],
-    ['paint', '도료·페인트'],
     ['flooring', '바닥재·마루'],
     ['film', '인테리어필름'],
     ['furniture_film', '가구도어·가구필름'],
@@ -571,10 +570,10 @@
       palette: [['wallpaper', '도배'], ['flooring', '마루'], ['film', '가구 필름'], ['curtainbox', '커튼박스'], ['wallpad', '조명']],
       products: [['switch', '스위치'], ['outlet', '콘센트'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
     { key: 'lbalcony', ko: '거실발코니', en: 'LIVING BALCONY', foot: 'LIVING BALCONY PROPOSAL', layout: 'stack',
-      palette: [['tile', '바닥 타일'], ['paint', '탄성코트 · 페인트'], ['dryer', '빨래건조대'], ['wallpad', '조명']],
+      palette: [['tile', '바닥 타일'], ['dryer', '빨래건조대'], ['wallpad', '조명']],
       products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3']] },
     { key: 'kbalcony', ko: '주방발코니', en: 'KITCHEN BALCONY', foot: 'KITCHEN BALCONY PROPOSAL', layout: 'stack',
-      palette: [['tile', '바닥 타일'], ['paint', '탄성코트 · 페인트'], ['dryer', '빨래건조대'], ['wallpad', '조명']],
+      palette: [['tile', '바닥 타일'], ['dryer', '빨래건조대'], ['wallpad', '조명']],
       products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3']] }
   ];
 
@@ -588,13 +587,13 @@
       palette: [['tile1', '타일'], ['tile2', '타일 / 필름'], ['film', '문·문틀 필름']],
       products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
     mbalcony: { key: 'mbalcony', ko: '안방발코니', en: 'MASTER BALCONY', foot: 'MASTER BALCONY PROPOSAL', layout: 'stack',
-      palette: [['tile', '바닥 타일'], ['paint', '탄성코트 · 페인트'], ['dryer', '빨래건조대'], ['wallpad', '조명']],
+      palette: [['tile', '바닥 타일'], ['dryer', '빨래건조대'], ['wallpad', '조명']],
       products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3']] },
     small: { key: 'small', ko: '작은방', en: 'ROOM', foot: 'ROOM INTERIOR PROPOSAL', layout: 'wide',
       palette: [['film', '가구 필름']],
       products: [['switch', '스위치'], ['outlet', '콘센트'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
     balcony: { key: 'balcony', ko: '발코니', en: 'BALCONY', foot: 'BALCONY INTERIOR PROPOSAL', layout: 'stack',
-      palette: [['tile', '타일'], ['paint', '도장'], ['turning', '터닝도어 (선택사항)']],
+      palette: [['tile', '타일'], ['turning', '터닝도어 (선택사항)']],
       products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3']] }
   };
   /* 새 공간을 만들 때 고르는 구성. */
@@ -671,7 +670,6 @@
     film: { cat: 'film' },
     furn1: { cat: 'furniture_film' }, furn2: { cat: 'furniture_film' },
     tile: { cat: 'tile' }, tile1: { cat: 'tile' }, tile2: { cat: 'tile' }, walltile: { cat: 'tile' },
-    paint: { cat: 'wallpaper' },
     baseboard: { cat: 'hardware', sub: '걸레받이', exact: true },
     /* v38.45 — 몰딩 슬롯은 일반 몰딩과 디자인 몰딩(알판·기둥·루바·장식)을 함께 보여 준다. */
     molding: { cat: 'hardware', subs: ['몰딩', '몰딩(디자인)'], subLabel: '몰딩' },
@@ -826,7 +824,6 @@
     ],
     balcony: [
       { k: 'tile', label: '바닥 타일', g: '마감', mk: 'palette', f: [{ cat: 'tile' }] },
-      { k: 'paint', label: '탄성코트 · 페인트', g: '마감', mk: 'palette', f: [], note: '도장재는 카탈로그에 없어 전체에서 찾습니다' },
       { k: 'finish', label: '발코니 특화 마감', g: '마감', mk: 'palette', f: [{ cat: 'film' }, { cat: 'tile' }] },
       { k: 'cabinet', label: '보조 수납장', g: '수납·설비', mk: 'palette', f: [{ cat: 'furniture_film' }] },
       { k: 'dryer', label: '빨래건조대', g: '수납·설비', mk: 'palette', f: [], note: '카탈로그에 건조대 분류가 없어 전체에서 찾습니다' },

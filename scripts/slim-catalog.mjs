@@ -22,7 +22,7 @@ const FILE = join(root, 'public', 'data', 'materials-catalog.json');
 
 /* app-core.js MAT_CATS 와 같아야 한다(tests/catalog.test.js 가 맞춰 본다). */
 export const MAT_CAT_LABELS = {
-  wallpaper: '벽지·도배', paint: '도료·페인트', flooring: '바닥재·마루', film: '인테리어필름',
+  wallpaper: '벽지·도배', flooring: '바닥재·마루', film: '인테리어필름',
   furniture_film: '가구도어·가구필름', hardware: '도어·하드웨어', window: '창호', tile: '타일',
   bath: '욕실 도기·수전', kitchen: '주방 싱크·후드·상판', lighting: '전기·스위치·조명',
   appliance: '빌트인 가전·시스템에어컨', grout: '줄눈·케라폭시'

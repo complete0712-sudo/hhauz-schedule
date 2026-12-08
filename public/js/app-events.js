@@ -6390,6 +6390,8 @@
     if (o !== '수입' && o !== '국산') return '';
     return '<span class="m4-origin ' + (o === '수입' ? 'imp' : 'dom') + '">' + o + '</span>';
   }
+  /* v40.14 — 사진이 없어도 공식 색상값이 있으면(줄눈 색상 등) `사진 없음` 대신 `색상`으로 적는다. */
+  function matNoImgLabel(src, hex){ return src ? '' : (hex ? '색상' : '사진 없음'); }
   function mat4Card(m, kind, sel){
     if (!m) return '';
     var p = matNameParts(m);
@@ -6406,7 +6408,7 @@
       + ' data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="' + kind + '" role="button" tabindex="0"'
       + ' aria-label="' + esc(title || m.model || '제품') + '">'
       + '<div class="ph' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
-      +   '<span class="fb"><i>' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + (src ? '' : '사진 없음') + '</span></span>'
+      +   '<span class="fb"><i>' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + matNoImgLabel(src, hex) + '</span></span>'
       +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
       +   badge
       +   matStarHTML(m)
@@ -6438,7 +6440,7 @@
     var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
     return '<div class="' + (cls || 'd-ph') + (matRatioClass(m) === 'r43' ? ' r43' : '') + (src ? '' : ' noimg') + '"'
       + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
-      + '<span class="fb"><i style="font-style:normal;font-size:18px;color:#A09DCA">' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + (src ? '' : '사진 없음') + '</span></span>'
+      + '<span class="fb"><i style="font-style:normal;font-size:18px;color:#A09DCA">' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + matNoImgLabel(src, hex) + '</span></span>'
       + (src ? '<img src="' + esc(src) + '" alt="" decoding="async" referrerpolicy="no-referrer">' : '')
       + '<button type="button" class="retry" data-act="mat-img-retry" data-id="' + esc(m.id) + '" data-kind="' + kind + '">다시 불러오기</button>'
       + '</div>';
@@ -6779,7 +6781,7 @@
      mat-fav · m4-fclear · popstate)을 그대로 쓴다. 이모지 없이 1.5px 라인 아이콘만.
      ============================================================================ */
   var MP_CAT_ICO = {
-    all: 'layout', wallpaper: 'roller', paint: 'paint', flooring: 'plank', film: 'film',
+    all: 'layout', wallpaper: 'roller', flooring: 'plank', film: 'film',
     furniture_film: 'panel', furniture_door: 'door', furniture_panel: 'panel',
     hardware: 'handle', window: 'window', tile: 'tile', bath: 'tub', kitchen: 'kitchen',
     lighting: 'bulb', appliance: 'washer', grout: 'grout'
@@ -7376,7 +7378,7 @@
     var noPick = !m.proposalOk;
     return '<article class="mp-card' + (sel ? ' on' : '') + '" data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="mat" role="button" tabindex="0" aria-label="' + esc(title || m.model || '제품') + '">'
       + '<div class="mp-ph' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
-      +   '<span class="fb"><i>' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + (src ? '' : '사진 없음') + '</span></span>'
+      +   '<span class="fb"><i>' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + matNoImgLabel(src, hex) + '</span></span>'
       +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
       +   (m.subMat ? '<span class="mp-tag">부자재</span>' : '')
       +   (noPick ? '<span class="mp-tag no">미검수</span>' : '')

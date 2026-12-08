@@ -270,8 +270,8 @@
  *   · 데이터 판 번호 `?v=39.90-12361-slim`. 화면 캐시 올림.
  */
 /* v39.92 — 회사 이름(BRAND)은 brand.js 에서 읽는다. 못 읽어도 서비스워커는 그대로 동작한다. */
-try { importScripts('/js/brand.js?v=40.13'); } catch (e) {}
-const CACHE = 'hhauz-schedule-v40.13';
+try { importScripts('/js/brand.js?v=40.14'); } catch (e) {}
+const CACHE = 'hhauz-schedule-v40.14';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
