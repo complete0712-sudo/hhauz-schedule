@@ -22,11 +22,18 @@ const FILE = join(root, 'public', 'data', 'materials-catalog.json');
 
 /* app-core.js MAT_CATS 와 같아야 한다(tests/catalog.test.js 가 맞춰 본다). */
 export const MAT_CAT_LABELS = {
-  wallpaper: '벽지·도배', flooring: '바닥재·마루', film: '인테리어필름',
-  furniture_film: '가구도어·가구필름', hardware: '도어·하드웨어', window: '창호', tile: '타일',
-  bath: '욕실 도기·수전', kitchen: '주방 싱크·후드·상판',
+  wallpaper: '벽지·도배', flooring: '바닥재·마루',
+  tile_porcelain: '타일 · 포세린·대형', tile_ceramic: '타일 · 자기질·도기',
+  tile_mosaic: '타일 · 모자이크', tile_import: '타일 · 수입·특수',
+  film: '인테리어필름',
+  furniture_door: '가구 도어·바디재', furniture_film: '가구 필름',
+  door: '문짝·도어', molding: '몰딩·걸레받이', handle: '손잡이', hardware: '하드웨어',
+  window: '창호', bath: '욕실 도기·수전',
+  countertop: '주방 상판', sink: '싱크볼·수전', hood: '후드',
+  kitchen_acc: '주방 액세서리', smallappliance: '빌트인 조리기기',
   switch: '스위치', outlet: '콘센트', lighting: '조명',
-  appliance: '빌트인 가전·시스템에어컨', grout: '줄눈·케라폭시'
+  appliance: '빌트인 가전·시스템에어컨', electronics: '일반 전자기기',
+  grout: '줄눈·케라폭시'
 };
 
 /* app-core.js matNorm 과 같은 규칙 */

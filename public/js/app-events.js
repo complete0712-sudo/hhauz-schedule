@@ -2599,6 +2599,40 @@
         render();
         break;
       }
+      case 'space-up':
+      case 'space-down': {
+        var mvk = el.getAttribute('data-space') || '';
+        var mvDir = el.getAttribute('data-act') === 'space-up' ? -1 : 1;
+        var mp2 = proposalOf(currentSite());
+        var ml2 = materializeSpaces(mp2).slice();
+        var mi2 = -1;
+        for (var mj = 0; mj < ml2.length; mj++) if (ml2[mj].k === mvk) mi2 = mj;
+        if (mi2 < 0 || mi2 + mvDir < 0 || mi2 + mvDir >= ml2.length) break;
+        var swap = ml2[mi2]; ml2[mi2] = ml2[mi2 + mvDir]; ml2[mi2 + mvDir] = swap;
+        mp2.spaces = ml2;
+        state.spaceMenu = null;
+        saveProposal(mp2, '공간 순서를 바꿨어요');
+        render();
+        break;
+      }
+      case 'space-undo': {
+        var up2 = proposalOf(currentSite());
+        if (!up2._undoSpace || !up2._undoSpace.entry) { toast('되돌릴 공간이 없어요'); break; }
+        var ul2 = materializeSpaces(up2).slice();
+        ul2.push(up2._undoSpace.entry);
+        up2.spaces = ul2;
+        var us = up2._undoSpace.slots || {};
+        up2.slots = up2.slots || {};
+        for (var uk in us) if (has(us, uk)) up2.slots[uk] = us[uk];
+        if (up2._undoSpace.layout) up2.layout[up2._undoSpace.entry.k] = up2._undoSpace.layout;
+        if (up2._undoSpace.image) up2.images[up2._undoSpace.entry.k] = up2._undoSpace.image;
+        if (up2._undoSpace.manual) up2.manual[up2._undoSpace.entry.k] = up2._undoSpace.manual;
+        delete up2._undoSpace;
+        state.spaceMenu = null;
+        saveProposal(up2, '공간을 되돌렸어요');
+        render();
+        break;
+      }
       case 'space-rename': {
         var rk = el.getAttribute('data-space') || '';
         var rp = proposalOf(currentSite());
@@ -2621,10 +2655,20 @@
         var dk = el.getAttribute('data-space') || '';
         var dsp2 = propSpaceOf(dk);
         if (!dsp2) break;
-        if (!window.confirm('「' + dsp2.ko + '」 공간을 지울까요?\n이 구역에 고른 자재도 이 현장에서 함께 지워집니다.')) break;
+        var dp0 = proposalOf(currentSite());
+        var nSel = 0;
+        for (var sk0 in dp0.slots) if (dp0.slots[sk0] && String(sk0).indexOf(dk + '.') === 0) nSel++;
+        if (!window.confirm('「' + dsp2.ko + '」 공간을 지울까요?\n' + (nSel ? '자재 ' + nSel + '개가 선택돼 있어요. 함께 지워집니다.\n' : '') + '지운 뒤 「삭제한 공간 되돌리기」로 한 번은 되살릴 수 있어요.')) break;
         var dp2 = proposalOf(currentSite());
         var dl2 = materializeSpaces(dp2);
         if (dl2.length <= 1){ toast('공간은 하나 이상 남겨 주세요'); break; }
+        var keepEntry = null, keepSlots = {}, keepLayout = null, keepImage = null, keepManual = null;
+        dl2.forEach(function(x){ if (x.k === dk) keepEntry = x; });
+        for (var dk3 in dp2.slots) if (has(dp2.slots, dk3) && dk3.indexOf(dk + '.') === 0) keepSlots[dk3] = dp2.slots[dk3];
+        if (dp2.layout && dp2.layout[dk]) keepLayout = dp2.layout[dk];
+        if (dp2.images && dp2.images[dk]) keepImage = dp2.images[dk];
+        if (dp2.manual && dp2.manual[dk]) keepManual = dp2.manual[dk];
+        dp2._undoSpace = { entry: keepEntry, slots: keepSlots, layout: keepLayout, image: keepImage, manual: keepManual, at: Date.now() };
         dp2.spaces = dl2.filter(function(x){ return x.k !== dk; });
         for (var dk2 in dp2.slots) if (has(dp2.slots, dk2) && dk2.indexOf(dk + '.') === 0) delete dp2.slots[dk2];
         /* v38.18 — 지운 공간은 공통 항목의 적용 공간·연결에서도 뺀다. */
@@ -5325,6 +5369,11 @@
   /* 자재 고르기를 열 때의 범위 — 연결 분류가 하나면 그 분류로, 여럿이면 `관련 분류`로 시작한다. */
   function finPickLinkScope(ff){
     state.matLink = (ff && ff.f) ? ff.f.slice() : [];
+    /* 그 공간에서 먼저 쓰는 분류가 앞에 오게만 정렬한다(라벨 없음). */
+    var sp0 = (state.matPick && state.matPick.space) || state.finPick || state.finSpace || '';
+    if (state.matLink.length > 1 && sp0){
+      state.matLink.sort(function(a, b){ return matCatSpaceRank(sp0, a.cat) - matCatSpaceRank(sp0, b.cat); });
+    }
     state.matCat = 'all'; state.matSub = ''; state.matSubs = null; state.matSubExact = false;
     if (state.matLink.length === 1){
       var f = state.matLink[0];

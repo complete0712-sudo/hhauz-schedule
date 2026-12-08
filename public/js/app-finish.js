@@ -527,6 +527,9 @@
         + (state.spaceMenu === sp.key
             ? '<span class="fx-spmenu">'
               + '<button type="button" data-act="space-rename" data-space="' + esc(sp.key) + '">이름 바꾸기</button>'
+              + '<button type="button" data-act="space-up" data-space="' + esc(sp.key) + '">위로</button>'
+              + '<button type="button" data-act="space-down" data-space="' + esc(sp.key) + '">아래로</button>'
+              + (p && p._undoSpace && p._undoSpace.entry ? '<button type="button" data-act="space-undo" data-space="' + esc(sp.key) + '">삭제한 공간 되돌리기</button>' : '')
               + '<button type="button" class="del" data-act="space-del" data-space="' + esc(sp.key) + '">공간 삭제</button>'
               + '</span>' : '')
         + '</div>';

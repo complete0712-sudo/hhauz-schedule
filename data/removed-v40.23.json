@@ -1,0 +1,1050 @@
+[
+ {
+  "id": "yh-723e7fe8c2",
+  "name": "테이프 by Raw Edges TAPE",
+  "brand": "윤현상재(수입)",
+  "category": "tile_import",
+  "sub_type": "수입·특수",
+  "why": "교체 소모품·배관 부속"
+ },
+ {
+  "id": "yerim-211",
+  "name": "예림 YM-8001 헤라",
+  "brand": "예림",
+  "category": "door",
+  "sub_type": "문짝·도어",
+  "why": "교체 소모품·배관 부속"
+ },
+ {
+  "id": "hz-1000000198",
+  "name": "하츠 데코 스테인리스 밀폐용기",
+  "brand": "하츠",
+  "category": "kitchen_acc",
+  "sub_type": "주방 수납·정리",
+  "why": "주방 액세서리 — 부속·용품이라 목록에서 뺀다"
+ },
+ {
+  "id": "hz-1187",
+  "name": "후드 스테인레스 전용세제",
+  "brand": "하츠",
+  "category": "hood",
+  "sub_type": "후드",
+  "why": "교체 소모품·배관 부속"
+ },
+ {
+  "id": "hz-83",
+  "name": "후드 필터망 전용세제",
+  "brand": "하츠",
+  "category": "hood",
+  "sub_type": "후드",
+  "why": "교체 소모품·배관 부속"
+ },
+ {
+  "id": "hz-2083",
+  "name": "하츠 데코 스텐 김치통 5.9L/10L 4개 SET",
+  "brand": "하츠",
+  "category": "kitchen_acc",
+  "sub_type": "주방 수납·정리",
+  "why": "주방 액세서리 — 부속·용품이라 목록에서 뺀다"
+ },
+ {
+  "id": "hz-1929",
+  "name": "스테인레스 싱크배수구 거름망",
+  "brand": "하츠",
+  "category": "kitchen_acc",
+  "sub_type": "싱크·배수 부속",
+  "why": "주방 액세서리 — 부속·용품이라 목록에서 뺀다"
+ },
+ {
+  "id": "hz-1928",
+  "name": "스테인레스 싱크배수구 덮개",
+  "brand": "하츠",
+  "category": "kitchen_acc",
+  "sub_type": "싱크·배수 부속",
+  "why": "주방 액세서리 — 부속·용품이라 목록에서 뺀다"
+ },
+ {
+  "id": "hz-1811",
+  "name": "퓨어팁스 샤워헤드 or 필터",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "욕실가전",
+  "why": "교체 소모품·배관 부속"
+ },
+ {
+  "id": "hz-1807",
+  "name": "식기건조대 1단/2단",
+  "brand": "하츠",
+  "category": "kitchen_acc",
+  "sub_type": "주방 수납·정리",
+  "why": "주방 액세서리 — 부속·용품이라 목록에서 뺀다"
+ },
+ {
+  "id": "hz-1806",
+  "name": "후라이팬 덮개(스탠드형)",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "판단 보류",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1000000863",
+  "name": "하츠 루인 올 인덕션 3구 프리스탠딩 쿡탑 거치대 CF-DE361",
+  "brand": "하츠",
+  "category": "kitchen_acc",
+  "sub_type": "기타 주방 액세서리",
+  "why": "주방 액세서리 — 부속·용품이라 목록에서 뺀다"
+ },
+ {
+  "id": "hz-1000000853",
+  "name": "하츠 무선청소기 제로스테이션 전용 추가 구성품",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1000000692",
+  "name": "하츠 오토실링 휴지통 전용 리필 봉투(3P)",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1000000387",
+  "name": "하츠 의류건조기 전용 필터 CCD-2501F",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1000000325",
+  "name": "하츠 기화식 가습기 필터 CHF-202FY 전용",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1000000299",
+  "name": "하츠 초강력 밀봉 진공포장기 킵프레쉬 진공포장롤(대) CVS-651L",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1000000298",
+  "name": "하츠 초강력 밀봉 진공포장기 킵프레쉬 진공포장롤(소) CVS-651S",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1000000279",
+  "name": "하츠 스팀청소기 포미바 전용 바닥패드 CSC-2401P",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1000000264",
+  "name": "하츠 더스트오프 전용 롤브러시 CVC-283R",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "조리·주방가전",
+  "why": "교체 소모품·배관 부속"
+ },
+ {
+  "id": "hz-1000000263",
+  "name": "하츠 더스트오프 전용 헤파필터 CVC-283H",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "공조·환기",
+  "why": "교체 소모품·배관 부속"
+ },
+ {
+  "id": "hz-1000000199",
+  "name": "하츠 굿슬립클리너 침구청소기 전용 헤파필터 CVC-3384H",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1000000119",
+  "name": "하츠 차량용청소기 에어샷 전용 필터세트 CVC_2961F",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1000000118",
+  "name": "하츠 바스버디 욕실청소기 브러시 3종 세트",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1000000117",
+  "name": "BAFFLE 배플 필터망 (388x395mm)",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1000000077",
+  "name": "로파 P 필터 동헤파1+탈취필터1+프리필터2",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-2162",
+  "name": "하츠 가습기필터 (케틀,더블미스트핸디,무드 용)",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-2100",
+  "name": "휴그린 자동환기창 Pro 정품필터 (HAG-60M)",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-2099",
+  "name": "BGC 후드 알루미늄 필터망",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-2061",
+  "name": "CPMB 후드 알루미늄 필터망",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-2046",
+  "name": "SIH 후드 타공+알루미늄 필터망",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1976",
+  "name": "BAR 후드 알루미늄 필터망",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1975",
+  "name": "BRC 후드 알루미늄 필터망",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1946",
+  "name": "IDS/SIH 후드 타공+알루미늄 필터망",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1916",
+  "name": "PCS 후드 알루미늄 필터망",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1664",
+  "name": "HFD-160SN 탈수통",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1626",
+  "name": "레인지 손잡이(4개 SET)",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "판단 보류",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1587",
+  "name": "공기청정기 원형 필터 CAP-201AP",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1586",
+  "name": "공기청정기 필터 CAP-301DP",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1579",
+  "name": "HFD-160SN 탈수통 SET",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1483",
+  "name": "DSA 후드 알루미늄 필터망",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1473",
+  "name": "ILH46G 후드 알루미늄 필터망",
+  "brand": "하츠",
+  "category": "hood",
+  "sub_type": "후드",
+  "why": "교체 소모품·배관 부속"
+ },
+ {
+  "id": "hz-1472",
+  "name": "TPC 후드 알루미늄 필터망",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1471",
+  "name": "MMG/TPS 후드 알루미늄 필터망",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1470",
+  "name": "TPP90S/TPD90S 후드 알루미늄 필터망",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1469",
+  "name": "CVL/CVD 후드 알루미늄 필터망",
+  "brand": "하츠",
+  "category": "electronics",
+  "sub_type": "소모품·필터",
+  "why": "교체 소모품"
+ },
+ {
+  "id": "hz-1463",
+  "name": "강변뉴타운 효성해링턴플레이스",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1462",
+  "name": "반포써밋",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1459",
+  "name": "더샵송도마리나베이",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1458",
+  "name": "삼송더샵",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1457",
+  "name": "달서센트럴더샵",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1456",
+  "name": "판교 더샵퍼스트파크",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1455",
+  "name": "오산대역 더샵 센트럴시티",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1454",
+  "name": "청주 더샵퍼스트파크",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1453",
+  "name": "인천더샵스카이타워",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1452",
+  "name": "더샵송도마리나베이",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1451",
+  "name": "랜드마크시티센트럴더샵(아파트)",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1450",
+  "name": "오페라트루엘시민의숲",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1449",
+  "name": "울산 번영로코아루더클래식",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1447",
+  "name": "위례포레샤인",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1424",
+  "name": "화성 동탄대원칸타빌2차",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1423",
+  "name": "평택 용이금호어울림2단지",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1422",
+  "name": "평택 용이금호어울림1단지",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1421",
+  "name": "파주 한양수자인리버팰리스",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1420",
+  "name": "남양주 호평1차대명루첸",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1415",
+  "name": "부산 센텀리슈빌1,2단지",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1414",
+  "name": "청주 호미우미린에듀파크1,2차",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1413",
+  "name": "경주 충효신원아침도시",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1412",
+  "name": "화성 동탄2신도시우남퍼스트빌",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1411",
+  "name": "파주 한양수자인리버팰리스",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1406",
+  "name": "여수 오션힐호텔",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1405",
+  "name": "구미 형곡금호어울림포레2차",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1404",
+  "name": "부산 명지금강펜테리움센트럴파크3차",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1403",
+  "name": "서울 경희궁롯데캐슬",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1402",
+  "name": "수원 호매실금호어울림",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1397",
+  "name": "송도 호반베르디움3차에듀시티",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1396",
+  "name": "서울 길음뉴타운롯데캐슬골든힐스",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1395",
+  "name": "울산 번영로효성헤링턴플레이스1,2단지",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1394",
+  "name": "평택 용이금호어울림1단지",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1393",
+  "name": "남양주 호평1차대명루첸",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1388",
+  "name": "제천 롯데캐슬프리미어",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1387",
+  "name": "세종 캐슬앤파밀리에디아트2단지",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1386",
+  "name": "하남 유시티대명루첸",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1385",
+  "name": "세종 캐슬앤파밀리에디아트2단지",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1384",
+  "name": "시흥 배곧한신더휴",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1381",
+  "name": "경주 천북휴엔하임퍼스트",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1378",
+  "name": "부산 동래지웰",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1377",
+  "name": "원주 기업도시호반베르디움8단지",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1376",
+  "name": "원주 기업도시라온프라이빗",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1375",
+  "name": "하남 미사신안인스빌",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1372",
+  "name": "남양주 라온프라이빗3단지",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1370",
+  "name": "남양주 라온프라이빗1단지",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1369",
+  "name": "울산 남구호수공원대명루첸",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1368",
+  "name": "평택 효성해링턴플레이스",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1367",
+  "name": "인천 송도힐스테이트레이크2차",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1366",
+  "name": "남양주 다산신안인스빌퍼스트리버",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1363",
+  "name": "익산 금호어울림",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1362",
+  "name": "원주 한라비발디2차",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1361",
+  "name": "서울 개봉푸르지오",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1360",
+  "name": "서울 이대서희스타힐스",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1359",
+  "name": "아산 용화엘크루",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1358",
+  "name": "서울 관악파크푸르지오",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1357",
+  "name": "화성 동탄시범계룡리슈빌",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1354",
+  "name": "전주 서희스타힐스",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1353",
+  "name": "세종 가락마을5단지(유승한내들)",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1352",
+  "name": "광주 봉선지웰",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1351",
+  "name": "울산 우정혁신도시KCC스위첸",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1350",
+  "name": "포항 양학산KCC스위첸",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1349",
+  "name": "세종 범지기마을1단지(한양수자인에듀센텀)",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1348",
+  "name": "금산 아인대원칸타빌",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1347",
+  "name": "화성 동탄상록리슈빌",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1346",
+  "name": "전주 효자이지움",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1345",
+  "name": "경산 한신휴플러스",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1344",
+  "name": "오창 모아미래도와이드파크",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1343",
+  "name": "충주 충주지웰",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1342",
+  "name": "전주 효자SK리더스뷰",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1341",
+  "name": "용인 수지휴엔하임",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1340",
+  "name": "평택 소사벌지구우미린센트럴파크",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1339",
+  "name": "경산 하양코아루1차",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1338",
+  "name": "양평 용문스무빌",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1337",
+  "name": "양평 한신휴플러스",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1336",
+  "name": "세종 새샘마을3단지(모아미래도리버시티)",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1335",
+  "name": "화성 동탄2신도시경남아너스빌",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "hz-1334",
+  "name": "대구 테크노폴리스화성파크드림",
+  "brand": "하츠",
+  "category": "pending",
+  "sub_type": "시공사례",
+  "why": "분류 보류(대표 지시로 삭제)"
+ },
+ {
+  "id": "kl-H030O",
+  "name": "H030O 양변기 배수관 연결부(바피괴 편심)",
+  "brand": "계림(계림바스)",
+  "category": "bath",
+  "sub_type": "양변기 부속",
+  "why": "교체 소모품·배관 부속"
+ },
+ {
+  "id": "kl-H011O",
+  "name": "H011O 양변기 배수관 연결부",
+  "brand": "계림(계림바스)",
+  "category": "bath",
+  "sub_type": "양변기 부속",
+  "why": "교체 소모품·배관 부속"
+ },
+ {
+  "id": "kl-H010O",
+  "name": "H010O H010O플랜지(정심)",
+  "brand": "계림(계림바스)",
+  "category": "bath",
+  "sub_type": "욕실 액세서리",
+  "why": "교체 소모품·배관 부속"
+ },
+ {
+  "id": "kl-KCF200ELB",
+  "name": "KCF-200ELB 대변기 세척밸브, 절수형",
+  "brand": "계림(계림바스)",
+  "category": "bath",
+  "sub_type": "욕실 액세서리",
+  "why": "교체 소모품·배관 부속"
+ },
+ {
+  "id": "kl-G205O",
+  "name": "G-205O 관붙이 앵글밸브(직수 전용)",
+  "brand": "계림(계림바스)",
+  "category": "bath",
+  "sub_type": "욕실 액세서리",
+  "why": "교체 소모품·배관 부속"
+ },
+ {
+  "id": "kl-KCF200EB",
+  "name": "KCF-200EB 대변기 세척밸브, 절수형",
+  "brand": "계림(계림바스)",
+  "category": "bath",
+  "sub_type": "욕실 액세서리",
+  "why": "교체 소모품·배관 부속"
+ },
+ {
+  "id": "kl-KUA290SASB",
+  "name": "KUA-290SA/SB 전자식 소변기 세척밸브(매립형)",
+  "brand": "계림(계림바스)",
+  "category": "bath",
+  "sub_type": "욕실 액세서리",
+  "why": "교체 소모품·배관 부속"
+ }
+]
