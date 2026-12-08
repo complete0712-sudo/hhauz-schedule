@@ -3754,7 +3754,7 @@
         state.confirmDeleteTask = null;
         state.confirmDeleteSite = false;
         /* v40.07 — 카드 보기의 공정 팝업은 자판을 바로 띄우지 않는다(큰 버튼이 먼저 보이게) */
-        state.focusEditor = !(typeof taskViewMode === 'function' && taskViewMode() === 'table');
+        state.focusEditor = !(typeof taskSheetMode === 'function' && taskSheetMode());
         render();
         break;
       case 'partner': openPartner(id); break;

@@ -7853,8 +7853,40 @@ html body .tsh .tdone-card{position:relative;text-align:center;padding:26px 18px
   .tst-prog,.tdone-box,.tst-day,.tsh-tab,.pop-x{background:var(--bg-2);color:var(--ink)}
 }
 
+/* ===== v40.10 — 앱의 모든 팝업을 대표님 그림 모양으로(v40.08 은 4개만 바꿨다).
+   떠 있는 둥근 카드(28px) · 흐린 연보라 배경 · 제목 21px · × 는 연회색 동그라미 · 큰 버튼 56px.
+   사진 보기·문서 미리보기·자재 비교·사용설명서처럼 화면을 가득 쓰는 창은 그대로 둔다. 휴대폰·태블릿(999px 이하)만. */
+:root{--pop-bottom:calc(14px + env(safe-area-inset-bottom, 0px))}
+body:has(#tabBar:not([hidden])){--pop-bottom:calc(92px + env(safe-area-inset-bottom, 0px))}
+@media (max-width:999px){
+  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay),html body .sheetwrap{background:rgba(236,235,248,.55);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay)>.sheet,html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay)>.spk-modal,html body .sheetwrap .all-sheet{
+    width:calc(100% - 28px);max-width:460px;margin:0 auto var(--pop-bottom);border-radius:28px;
+    padding:20px 18px 18px;box-shadow:0 24px 60px -20px rgba(43,42,107,.35),0 2px 8px rgba(43,42,107,.08);
+    max-height:calc(100dvh - 40px - var(--pop-bottom));overflow-y:auto;overscroll-behavior:contain;animation:up .22s cubic-bezier(.2,.8,.3,1)}
+  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay)>.sheet>.grab,html body .sheetwrap .all-sheet>.grab{display:none}
+  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay)>.sheet h2,html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .spk-tt h2,html body .sheetwrap .all-head h2{font-size:21px;font-weight:850;color:#111118;letter-spacing:-.03em;margin-bottom:12px}
+  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .pv-head,html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .addr-head{margin:0 0 14px;gap:10px}
+  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .pv-head h2,html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .addr-head h2{margin:0}
+  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) :is(.pv-close,.addr-close,.spk-x,.hd-x,.nclose,.hp-close,.cx-x,.tm-sh-x),html body .sheetwrap :is(.pv-close,.addr-close,.all-close){
+    width:40px;height:40px;min-width:40px;margin-left:auto;padding:0;border:0;border-radius:50%;background:#F2F2F7;color:#1D1C2B;
+    font-size:16px;font-weight:800;display:grid;place-items:center;flex:0 0 auto}
+  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) :is(.pv-close,.addr-close,.spk-x,.hd-x,.nclose,.hp-close,.cx-x,.tm-sh-x) svg,html body .sheetwrap :is(.pv-close,.addr-close,.all-close) svg{width:18px;height:18px;min-width:0}
+  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .sheet-actions{gap:10px;margin-top:18px}
+  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .sheet-actions .btn{min-height:54px;border-radius:16px;font-size:17px;font-weight:800}
+  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .sheet .btn.primary{background:#2B2A6B;border-color:#2B2A6B;color:#FFFFFF}
+  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .sheet .btn:not(.primary):not(.danger):not(.sm){background:#FFFFFF;border:1.5px solid #E3E2EE;color:#1D1C2B}
+}
+@media (max-width:999px) and (prefers-color-scheme: dark){
+  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay)>.sheet h2,html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .spk-tt h2{color:var(--ink)}
+  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) :is(.pv-close,.addr-close,.spk-x,.hd-x,.nclose,.hp-close,.cx-x,.tm-sh-x){background:var(--bg-2);color:var(--ink)}
+  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .sheet .btn:not(.primary):not(.danger):not(.sm){background:var(--card);border-color:var(--line-strong);color:var(--ink)}
+}
+/* v40.08 의 팝업 4개도 같은 띄움 높이를 쓴다 */
+#taskMenuOverlay.pop-mode .sheet,#allSheet.pop-mode .all-sheet,html body .tsh .pop-card{margin-bottom:var(--pop-bottom);max-height:calc(100dvh - 40px - var(--pop-bottom))}
+
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
-/* 글자 크기 1291곳 키움 · 흐린 글자색 280곳 진하게. 원래 선언 순서 그대로 다시 적음. */
+/* 글자 크기 1289곳 키움 · 흐린 글자색 280곳 진하게. 원래 선언 순서 그대로 다시 적음. */
 @media (max-width:600px){
 body{font-size:15px}
 .brandline .mark{font-size:12px}
@@ -7942,7 +7974,7 @@ body.partner-mode .brandline .title{font-size:15.5px}
 .task-acts .tq{font-size:13.5px}
 .pv-head h2{font-size:18px}
 .pv-task{font-size:14px}
-.pv-close{font-size:14px}
+.pv-close{font-size:12px}
 .pv-sub{font-size:13.5px}
 @media (max-width:520px){.task-acts .tq{font-size:12.5px}}
 .order{font-size:12.5px}
@@ -7984,7 +8016,7 @@ body.partner-mode .brandline .title{font-size:15.5px}
 @media (max-width:560px){.editor .btn{font-size:15px}}
 @media (max-width:560px){.ed-chip{font-size:15px}}
 .addr-head h2{font-size:16px}
-.addr-close{font-size:15px}
+.addr-close{font-size:13px}
 .addr-msg{font-size:15px}
 .side-foot .utilbtn{font-size:13.5px}
 html[data-view="mobile"] .head h1{font-size:22px}
@@ -9500,6 +9532,9 @@ html body .tsh .editor .ed-actions .tsh-submit{font-size:18px}
 .tdone-t{font-size:23px}
 .tdone-tx b{font-size:19px}
 .tdone-tx em{font-size:15px}
+@media (max-width:999px){html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay)>.sheet h2,html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .spk-tt h2,html body .sheetwrap .all-head h2{font-size:21px}}
+@media (max-width:999px){html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) :is(.pv-close,.addr-close,.spk-x,.hd-x,.nclose,.hp-close,.cx-x,.tm-sh-x),html body .sheetwrap :is(.pv-close,.addr-close,.all-close){font-size:16px}}
+@media (max-width:999px){html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .sheet-actions .btn{font-size:17px}}
 }
 :root{--sub:#59586B;--faint:#6D6C81}
 @media (prefers-color-scheme: dark){:root{--sub:#9290AC;--faint:#6A6882}}
@@ -11608,4 +11643,11 @@ html body .all-list.qk .qk-row{color:#1D1C2B}
 @media (prefers-color-scheme: dark){#taskMenuOverlay.pop-mode .sheet,#allSheet.pop-mode .all-sheet,html body .tsh .pop-card,html body .all-list.qk .qk-row,html body .all-list.qk .qk-site,.pop-sub{color:var(--ink)}}
 @media (prefers-color-scheme: dark){.pop-tt b,.tst-opt span,.tst-prog-t b,.tdone-t,.tdone-tx b,html body .all-list.qk .qk-row b{color:var(--ink)}}
 @media (prefers-color-scheme: dark){.tst-prog,.tdone-box,.tst-day,.tsh-tab,.pop-x{color:var(--ink)}}
+@media (max-width:999px){html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay)>.sheet h2,html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .spk-tt h2,html body .sheetwrap .all-head h2{color:#111118}}
+@media (max-width:999px){html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) :is(.pv-close,.addr-close,.spk-x,.hd-x,.nclose,.hp-close,.cx-x,.tm-sh-x),html body .sheetwrap :is(.pv-close,.addr-close,.all-close){color:#1D1C2B}}
+@media (max-width:999px){html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .sheet .btn.primary{color:#FFFFFF}}
+@media (max-width:999px){html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .sheet .btn:not(.primary):not(.danger):not(.sm){color:#1D1C2B}}
+@media (max-width:999px) and (prefers-color-scheme: dark){html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay)>.sheet h2,html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .spk-tt h2{color:var(--ink)}}
+@media (max-width:999px) and (prefers-color-scheme: dark){html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) :is(.pv-close,.addr-close,.spk-x,.hd-x,.nclose,.hp-close,.cx-x,.tm-sh-x){color:var(--ink)}}
+@media (max-width:999px) and (prefers-color-scheme: dark){html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .sheet .btn:not(.primary):not(.danger):not(.sm){color:var(--ink)}}
 /* ==== /가독성 자동 생성 끝 ==== */
