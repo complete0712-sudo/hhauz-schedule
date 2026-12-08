@@ -6417,6 +6417,8 @@
     for (var c = 0; c < MAT_CATS.length; c++){
       var key = MAT_CATS[c][0];
       var on = (s.cat === key);
+      /* v40.32 — 카탈로그에 한 종도 없는 분류(주방 액세서리 등)는 트리에 세우지 않는다(눌러도 0건). */
+      if (!(catN[key] > 0) && !on) continue;
       var open = (state.m4open === key) || on;
       var order = SUB_TYPE_ORDER[key] || [];
       html += '<div class="m4-crow' + (on ? ' on' : '') + (open ? ' open' : '') + '">'
