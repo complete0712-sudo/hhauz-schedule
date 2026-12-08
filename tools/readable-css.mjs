@@ -93,7 +93,7 @@ function parse(css) {
 const SMALL = (fs) => fs < 10 ? 12 : fs < 11 ? 12.5 : fs < 12 ? 13.5 : fs < 13 ? 14 : fs < 14 ? 15 : fs;
 const GENTLE = (fs) => fs >= 12.5 ? fs : Math.min(12.5, fs < 10 ? fs + 1.5 : fs + 1);
 /* 처음부터 큰 글자로 새로 만든 화면은 다시 키우지 않는다(v40.04 공정표 카드 목록) */
-const SKIP_SEL = /\.ptc-|\.pt-card|\.uc-|\.tsh|\.tst-|\.qk-|\.pop-|\.tdone|\.sp-ko|\.sp-en|\.sp-load/;
+const SKIP_SEL = /\.ptc-|\.pt-card|\.uc-|\.tsh|\.tst-|\.qk-|\.pop-|\.tdone|\.sp-ko|\.sp-en|\.sp-load|\.pv-close|\.addr-close|\.spk-x/;
 const isCal = (sel) => /\.cal-|\.dn\b|\.tm-cal|\.cal\b/.test(sel);
 
 function mapFontSize(value, sel) {

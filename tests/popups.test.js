@@ -79,3 +79,17 @@ test('v40.08 완료 팝업 · 공정 팝업 탭 · 색 바꾸기 도구 · 로�
   const idx = readFileSync(join(ROOT, 'public/index.html'), 'utf8');
   for (const a of ['sp-ko', 'O:HU', 'sp-ring', '불러오는 중입니다...', '잠시만 기다려주세요.']) assert.ok(idx.includes(a), a);
 });
+
+test('v40.10 모든 팝업이 그림 모양 · 간트보기도 공정 팝업', () => {
+  const css = read('public/css/app.css');
+  const at = css.indexOf('v40.10 — 앱의 모든 팝업');
+  assert.ok(at > 0, 'v40.10 묶음');
+  const blk = css.slice(at, css.indexOf('/* ==== v40.03 가독성', at));
+  assert.match(blk, /border-radius:28px/);
+  assert.match(blk, /margin:0 auto var\(--pop-bottom\)/);
+  assert.match(blk, /:not\(#photoOverlay\)/, '사진 보기 같은 큰 창은 제외');
+  assert.match(fnSource(photos, 'taskSheetMode'), /!PARTNER_MODE && !CLIENT_MODE/);
+  const body = photos.slice(photos.indexOf("if (!leanSchedule && !isClientView) html += colsBarHTML();"));
+  assert.ok(body.slice(0, 900).includes('if (leanSchedule && state.canEdit && state.editingTask) html += taskSheetHTML(site, tasks);'), '간트보기 공정 팝업');
+  assert.ok(events.includes("state.focusEditor = !(typeof taskSheetMode === 'function' && taskSheetMode());"));
+});

@@ -2024,7 +2024,7 @@
     state.newTaskId = null;
     state.editingTask = null;
     state.confirmDeleteTask = null;
-    if (wasNew && typeof taskViewMode === 'function' && taskViewMode() === 'table') state.taskDone = { name: name, start: start, end: end };
+    if (wasNew && typeof taskSheetMode === 'function' && taskSheetMode()) state.taskDone = { name: name, start: start, end: end };
     render();
     /* 새로 적은 업체명은 `자주 쓰는 담당`에 바로 올린다(다음부터 칩으로 채운다). */
     if (workerName && workerName !== prevWorker) rememberVendor(workerName);
