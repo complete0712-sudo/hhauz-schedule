@@ -35,6 +35,9 @@ MANIFEST = ROOT / "public" / "manifest.json"
 
 BRAND = {k: v for k, v in json.loads(BRAND_JSON.read_text(encoding="utf-8")).items() if not k.startswith("_")}
 BASE_URL = BRAND["baseUrl"].rstrip("/")
+# v40.31 — 카카오톡·메신저는 og:image 주소가 같으면 예전 그림을 계속 보여 준다.
+# 카드 주소 뒤에 판 번호를 붙여, 그림을 다시 그릴 때 미리보기가 바로 바뀌게 한다.
+CARD_V = "4031"
 APP = f"{BRAND['name']} {BRAND['appName']}"          # 오하우 현장공정표
 ADMIN_NAME = f"{BRAND['name']} {BRAND['adminName']}"  # 오하우 업무지원
 
@@ -48,7 +51,7 @@ def page(title, desc, site_name, og_title, og_desc, path, card, image_alt,
             "description": desc,
             "twitter:title": tw_title,
             "twitter:description": tw_desc,
-            "twitter:image": f"{BASE_URL}/{card}",
+            "twitter:image": f"{BASE_URL}/{card}?v={CARD_V}",
             **({"apple-mobile-web-app-title": apple_title} if apple_title else {}),
             **({"application-name": app_name} if app_name else {}),
         },
@@ -57,8 +60,8 @@ def page(title, desc, site_name, og_title, og_desc, path, card, image_alt,
             "og:title": og_title,
             "og:description": og_desc,
             "og:url": f"{BASE_URL}{path}",
-            "og:image": f"{BASE_URL}/{card}",
-            "og:image:secure_url": f"{BASE_URL}/{card}",
+            "og:image": f"{BASE_URL}/{card}?v={CARD_V}",
+            "og:image:secure_url": f"{BASE_URL}/{card}?v={CARD_V}",
             "og:image:alt": image_alt,
         },
         "login_title": login_title,
@@ -89,7 +92,7 @@ ADMIN = page(
     og_desc="전체 현장 일정 등록 · 수정 · 정산·계약서 관리 (관리자 전용)",
     path="/admin",
     card="og-card-admin.png",
-    image_alt=f"{APP} — 관리자용 — 전체 현장 일정 등록 · 수정 · 마감사진 관리",
+    image_alt=f"{ADMIN_NAME} — 전체 현장 일정 등록 · 수정 · 마감사진 관리",
     tw_title=ADMIN_NAME,
     tw_desc="전체 현장 일정 등록 · 수정 · 정산·계약서 관리 (관리자 전용)",
     login_title=ADMIN_NAME,

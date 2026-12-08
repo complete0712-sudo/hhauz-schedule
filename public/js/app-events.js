@@ -1309,6 +1309,12 @@
         paintTeamSheet();
         break;
       case 'team-sheet-addlabel': teamAddLabel(); break;
+      case 'team-sheet-newlabel': {
+        teamSheetSync();
+        if (state.teamSheet) state.teamSheet.newLabelOpen = !state.teamSheet.newLabelOpen;
+        paintTeamSheet();
+        break;
+      }
       case 'team-sheet-allday':
         teamSheetSync();
         if (state.teamSheet) state.teamSheet.draft.allDay = state.teamSheet.draft.allDay === false;
@@ -1346,13 +1352,7 @@
       case 'team-req-edit': teamOpenRequestSheet(state.teamReqKind || 'leave', el.getAttribute('data-id') || ''); break;
       case 'team-req-del': {
         var tmDid = el.getAttribute('data-id') || '';
-        if (state.teamReqDelAsk === tmDid){
-          state.teamReqDelAsk = '';
-          teamDeleteRequest(tmDid);
-        } else {
-          state.teamReqDelAsk = tmDid;
-          renderView();
-        }
+        teamConfirmRequestDelete(tmDid);
         break;
       }
       case 'team-req-status':

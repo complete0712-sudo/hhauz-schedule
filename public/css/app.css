@@ -7097,10 +7097,16 @@ body.order-dragging .fx-grid9>.fx-spc,body.order-dragging .hm2-tiles>.hm2-tile{
 .tm-flabel{font-size:11px;font-weight:800;color:var(--sub)}
 .tm-flabel.sm{font-size:10.5px;margin-top:2px}
 .tm-lchips,.tm-mchips,.tm-schiprow{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
-.tm-lchip{height:28px;padding:0 10px;border-radius:99px;border:1px solid var(--line-strong);background:var(--card);
-  color:var(--sub);font-size:11px;font-weight:750;display:inline-flex;align-items:center;gap:5px}
-.tm-lchip::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--sc,var(--bronze));flex:0 0 auto}
-.tm-lchip.on{background:color-mix(in srgb, var(--sc,var(--bronze)) 13%, var(--card));border-color:var(--sc,var(--bronze));color:var(--ink);font-weight:850}
+.tm-lchip{height:28px;padding:0 10px;border-radius:99px;
+  border:1px solid color-mix(in srgb,var(--sc,var(--bronze)) 35%,transparent);
+  background:color-mix(in srgb,var(--sc,var(--bronze)) 9%,var(--card));
+  color:var(--sub);font-size:11px;font-weight:750;display:inline-flex;align-items:center;gap:6px}
+/* v40.31 — 라벨 점을 7px → 9px 로 키우고 칩 바탕·테두리에 라벨 색을 엷게 깔아
+   한눈에 색이 구분되게 했다(예전에는 점이 작고 모두 검은색이라 흐릿했다). */
+.tm-lchip::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--sc,var(--bronze));flex:0 0 auto;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--sc,var(--bronze)) 28%,transparent)}
+.tm-lchip.on{background:color-mix(in srgb,var(--sc,var(--bronze)) 20%,var(--card));border-color:var(--sc,var(--bronze));color:var(--ink);font-weight:850;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--sc,var(--bronze)) 26%,transparent)}
 .tm-mchip{height:30px;padding:0 9px 0 5px;border-radius:99px;border:1px solid var(--line-strong);background:var(--card);
   color:var(--sub);font-size:11.5px;font-weight:750;display:inline-flex;align-items:center;gap:5px}
 .tm-mchip.on{border-color:var(--esp);background:var(--esp-soft);color:var(--ink);font-weight:850}
@@ -12617,3 +12623,98 @@ html body .spk-empty{color:#6B6459}
 @media (prefers-color-scheme: dark){.ptx-st.doing{color:#8AA6CC}}
 @media (prefers-color-scheme: dark){.ptx-st.plan{color:#B7AE9E}}
 /* ==== /가독성 자동 생성 끝 ==== */
+
+/* ============================================================
+   v40.31 — 팀 캘린더 일정 창: 폰 한 화면(390x844)에 스크롤 없이
+   · 라벨 머리의 `+ 새 라벨` / `직원등록` 은 작은 글자 버튼
+   · 종일 스위치는 날짜 머리 오른쪽으로 옮겼다(별도 줄 하나를 없앰)
+   · 확인 팝업(.tm-cf)은 화면 정중앙 — 삭제 같은 되돌릴 수 없는 동작 전에 쓴다
+   ============================================================ */
+.tm-sheet{padding:6px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  max-height:calc(100dvh - 4px)}
+.tm-sheet .grab{margin:2px auto 8px}
+.tm-sheet .tm-sh-head{margin-bottom:8px}
+.tm-sheet .tm-sh-head h2{font-size:17px}
+.tm-sheet .tm-sh-head p{margin-top:1px;line-height:1.35}
+.tm-sheet .tm-fld{margin-top:7px;gap:3px}
+.tm-sheet .tm-fld input{padding:7px 9px}
+.tm-sheet .tm-fld textarea{padding:7px 9px;line-height:1.4}
+.tm-sheet .tm-flabel,.tm-sheet .tm-fld > span{font-size:12.5px}
+.tm-sheet .tm-fblock{margin-top:8px;gap:5px}
+.tm-sheet .tm-flabelrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:19px}
+.tm-sheet .tm-tinybtn{flex:0 0 auto;border:0;background:transparent;color:var(--sub);
+  font-size:12px;font-weight:800;line-height:1.2;padding:2px 1px;font-family:inherit}
+.tm-sheet .tm-tinybtn.on{color:var(--ink)}
+.tm-sheet .tm-lchips,.tm-sheet .tm-mchips{gap:4px}
+.tm-sheet .tm-lchip{height:26px;padding:0 8px;gap:5px}
+.tm-sheet .tm-lchip::before{width:9px;height:9px}
+.tm-sheet .tm-mchip{height:27px}
+.tm-sheet .tm-lnew{margin-top:2px}
+.tm-sheet .tm-lnew input[type="color"]{width:34px;height:32px}
+.tm-sheet .tm-lnew input[type="text"],.tm-sheet .tm-lnew input:not([type]){height:32px}
+.tm-sheet .tm-daterow-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.tm-sheet .tm-daterow{margin-top:5px;gap:6px}
+.tm-sheet .tm-date input,.tm-sheet .tm-time input{height:34px}
+.tm-sheet .tm-date > span,.tm-sheet .tm-time > span{font-size:12px}
+.tm-sheet .tm-allday{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;
+  padding:0;flex:0 0 auto;font-family:inherit}
+.tm-sheet .tm-allday i{position:relative;width:38px;height:22px;border-radius:99px;
+  border:1px solid var(--line-strong);background:var(--bg-2);transition:background .16s ease;flex:0 0 auto}
+.tm-sheet .tm-allday i::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;
+  border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:left .16s ease}
+.tm-sheet .tm-allday.on i{background:var(--esp);border-color:var(--esp)}
+.tm-sheet .tm-allday.on i::after{left:18px}
+.tm-sheet .tm-allday b{font-size:12.5px;font-weight:800;color:var(--ink)}
+.tm-sheet .tm-addrow{margin-top:0}
+.tm-sheet .tm-addrow input[type="text"],.tm-sheet .tm-addrow input:not([type]){height:32px}
+.tm-sheet .tm-mini{height:32px;font-size:12px}
+.tm-sheet .tm-todolist{display:grid;gap:0}
+.tm-sheet .tm-todo{padding:4px 0}
+.tm-sheet .tm-sh-actions{margin-top:10px}
+.tm-sheet .tm-sh-actions .btn{height:44px}
+.tm-sheet .tm-hint{font-size:12.5px}
+
+.tm-cf{position:fixed;top:0;right:0;bottom:0;left:0;z-index:320;display:grid;place-items:center;
+  padding:24px;background:rgba(22,21,20,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  animation:fade .16s ease}
+.tm-cf[hidden]{display:none}
+.tm-cf-card{width:100%;max-width:330px;background:var(--card);border-radius:18px;padding:20px 18px 14px;
+  box-shadow:0 24px 60px -24px rgba(24,23,22,.6);text-align:center}
+.tm-cf-msg{margin:0 0 16px;font-size:15px;font-weight:750;color:var(--ink);line-height:1.5;
+  word-break:keep-all;overflow-wrap:anywhere}
+.tm-cf-acts{display:flex;gap:8px}
+.tm-cf-btn{flex:1;height:44px;border-radius:12px;font-size:14.5px;font-weight:800;font-family:inherit}
+.tm-cf-btn.no{background:var(--card);border:1.5px solid var(--line-strong);color:var(--ink)}
+.tm-cf-btn.yes{background:#A2452F;border:1.5px solid #A2452F;color:#FFFFFF}
+
+/* v40.31 — 일정 창은 화면을 거의 다 쓴다(폼이 길어서 하단 탭 위 띄움 높이로는 모자란다). */
+@media (max-width:999px){
+  html body .overlay#teamSheetOverlay > .sheet.tm-sheet{
+    margin-bottom:6px!important;
+    max-height:calc(100dvh - 14px)!important;
+    padding:14px 14px calc(10px + env(safe-area-inset-bottom, 0px))!important;
+    border-radius:24px!important;
+    overflow-y:auto!important;
+  }
+}
+
+.tm-sheet .tm-timerow{display:flex;align-items:center;gap:8px;margin-top:5px}
+.tm-sheet .tm-timerow input{flex:1 1 0;min-width:0;height:32px;border:1px solid var(--line-strong);
+  border-radius:10px;background:var(--card);color:var(--ink);font-size:13.5px;font-weight:650;
+  padding:0 9px;font-family:inherit;outline:none}
+.tm-sheet .tm-timerow span{color:var(--sub);font-size:13px;font-weight:800;flex:0 0 auto}
+.tm-sheet .tm-chip-input{flex:1 1 96px;min-width:0;height:27px;border:1px dashed var(--line-strong);
+  border-radius:99px;background:transparent;padding:0 10px;font-size:12.5px;font-family:inherit;
+  color:var(--ink);outline:none}
+.tm-sheet .tm-chip-input::placeholder{color:var(--faint)}
+.tm-sheet .tm-fblock{gap:4px}
+.tm-sheet .tm-fld{margin-top:6px}
+.tm-sheet .tm-sh-actions{margin-top:8px}
+.tm-sheet .tm-sh-head{margin-bottom:7px}
+.tm-sheet .tm-sh-head h2{font-size:19px}
+.tm-sheet .tm-fld textarea{padding:6px 9px;line-height:1.35}
+
+.tm-sheet .tm-fld{margin-top:5px}
+.tm-sheet .tm-fblock{margin-top:7px}
+.tm-sheet .tm-fld textarea{line-height:1.3}
+.tm-sheet .tm-daterow{margin-top:4px}

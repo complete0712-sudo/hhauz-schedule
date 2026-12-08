@@ -4,22 +4,29 @@
    수정 · 반려 · 삭제할 때도 그 일정이 같이 정리된다.
    색은 크림·에스프레소(#252422) 톤, 아이콘은 1.6px 라인 SVG — 이모지는 쓰지 않는다. */
 
+/* v40.31 — 라벨 색을 다시 잡았다. 예전에는 거의 검은색(#35322D·#252422)이라 달력 막대와
+   일정 수정 창의 점이 모두 흐린 회색으로 보였다(대표님 지적: “각 라벨 색상 잘보이게 해”).
+   지금은 라벨마다 색상 계열이 겹치지 않는 선명한 색을 쓴다 — 공사시작일(청록)·공사종료일(로즈)을
+   맨 앞에 두고, 연차(하늘)·회의(보라)·실측(파랑)·외근(라임)·인증(호박)·현장/AS(에메랄드)·
+   병가(빨강)·경조사(분홍)·기타(슬레이트). 이 순서·색이 달력 막대·점·칩 색의 기준이다. */
 var TEAM_LABEL_DEFS = [
-  { name: '연차/휴무', color: '#35322D' },
-  { name: '회의', color: '#201F1D' },
-  { name: '실측/미팅', color: '#252422' },
-  { name: '외근/본사', color: '#4F6E5A' },
-  { name: '인증/행사', color: '#252422' },
-  { name: '현장/AS', color: '#252422' },
-  { name: '병가', color: '#252422' },
-  { name: '경조사', color: '#3C3933' },
-  { name: '기타', color: '#7A7F89' }
+  { name: '공사시작일', color: '#0D9488' },
+  { name: '공사종료일', color: '#E11D48' },
+  { name: '연차/휴무', color: '#0284C7' },
+  { name: '회의', color: '#7C3AED' },
+  { name: '실측/미팅', color: '#2563EB' },
+  { name: '외근/본사', color: '#65A30D' },
+  { name: '인증/행사', color: '#D97706' },
+  { name: '현장/AS', color: '#0E9F6E' },
+  { name: '병가', color: '#DC2626' },
+  { name: '경조사', color: '#DB2777' },
+  { name: '기타', color: '#64748B' }
 ];
 
 var TEAM_REQ_META = {
-  leave: { label: '연차신청서', short: '연차', icon: 'leave', color: '#35322D', sub: '연차 · 반차 · 공가' },
-  sick: { label: '병가', short: '병가', icon: 'sick', color: '#252422', sub: '병가 신청과 처리 상태' },
-  family: { label: '경조사', short: '경조사', icon: 'family', color: '#3C3933', sub: '경조사 신청과 처리 상태' }
+  leave: { label: '연차신청서', short: '연차', icon: 'leave', color: '#0284C7', sub: '연차 · 반차 · 공가' },
+  sick: { label: '병가', short: '병가', icon: 'sick', color: '#DC2626', sub: '병가 신청과 처리 상태' },
+  family: { label: '경조사', short: '경조사', icon: 'family', color: '#DB2777', sub: '경조사 신청과 처리 상태' }
 };
 var TEAM_LEAVE_TYPES = ['연차', '반차-오전', '반차-오후', '공가'];
 var TEAM_FAMILY_TYPES = ['결혼', '조의', '출산', '돌잔치', '기타'];
@@ -32,11 +39,18 @@ function teamMembersList(){ return Array.isArray(state.teamMembers) ? state.team
 function teamRequestsList(){ return Array.isArray(state.teamRequests) ? state.teamRequests : []; }
 function teamCustomLabels(){ return Array.isArray(state.teamLabels) ? state.teamLabels : []; }
 
+/* v40.31 — 기본 라벨 11종은 위 팔레트가 기준이다. 서버(state.teamLabels)에 예전 흐린 색이
+   남아 있어도 기본 라벨은 새 색으로 그려, 달력 막대와 일정 수정 창의 점 색이 어긋나지 않는다.
+   사용자가 직접 만든 라벨만 저장된 색을 쓴다. */
 function teamLabelColorOf(name){
   for (var i = 0; i < TEAM_LABEL_DEFS.length; i++) if (TEAM_LABEL_DEFS[i].name === name) return TEAM_LABEL_DEFS[i].color;
   var custom = teamCustomLabels();
-  for (var j = 0; j < custom.length; j++) if (custom[j].name === name) return custom[j].color || '#7A7F89';
-  return '#7A7F89';
+  for (var j = 0; j < custom.length; j++) if (custom[j].name === name) return custom[j].color || '#64748B';
+  return '#64748B';
+}
+function teamLabelIsDefault(name){
+  for (var i = 0; i < TEAM_LABEL_DEFS.length; i++) if (TEAM_LABEL_DEFS[i].name === name) return true;
+  return false;
 }
 function teamLabelsAll(){
   var out = TEAM_LABEL_DEFS.slice();
@@ -44,11 +58,14 @@ function teamLabelsAll(){
   for (var i = 0; i < custom.length; i++){
     var seen = false;
     for (var j = 0; j < out.length; j++) if (out[j].name === custom[i].name){ seen = true; break; }
-    if (!seen && custom[i].name) out.push({ name: custom[i].name, color: custom[i].color || '#7A7F89', id: custom[i].id });
+    if (!seen && custom[i].name) out.push({ name: custom[i].name, color: custom[i].color || '#64748B', id: custom[i].id });
   }
   return out;
 }
+/* v40.31 — 막대 색도 라벨에서 뽑는다. 일정에 예전 색(ev.color)이 박혀 있어도 기본 라벨이면
+   새 팔레트 색으로 그려 칩·점과 같은 색이 된다. 직접 만든 라벨만 저장된 색을 따른다. */
 function teamEventColor(ev){
+  if (ev && teamLabelIsDefault(ev.label)) return teamLabelColorOf(ev.label);
   if (ev && ev.color) return ev.color;
   return teamLabelColorOf(ev && ev.label);
 }
@@ -433,7 +450,7 @@ function teamReqTitle(r){
   return r.memberName + ' ' + (r.subtype || '연차');
 }
 function teamReqRowHTML(r){
-  var color = r.kind === 'leave' ? '#35322D' : (r.kind === 'sick' ? '#252422' : '#3C3933');
+  var color = (TEAM_REQ_META[r.kind] || TEAM_REQ_META.leave).color;
   var status = TEAM_STATUS_LABEL[r.status] || '대기';
   var period = teamFmtDay(r.start) + (r.end !== r.start ? ' – ' + teamFmtDay(r.end) : '') + ' · ' + durDays(r.start, r.end) + '일';
   var note = r.kind === 'leave' ? (r.handover ? '인수인계: ' + r.handover : (r.reason || ''))
@@ -457,7 +474,7 @@ function teamReqRowHTML(r){
     +   '</div>'
     +   '<div class="tm-req-tools">'
     +     '<button type="button" data-act="team-req-edit" data-id="' + esc(r.id) + '">수정</button>'
-    +     '<button type="button" data-act="team-req-del" data-id="' + esc(r.id) + '"' + (state.teamReqDelAsk === r.id ? ' class="ask"' : '') + '>' + (state.teamReqDelAsk === r.id ? '정말 삭제' : '삭제') + '</button>'
+    +     '<button type="button" data-act="team-req-del" data-id="' + esc(r.id) + '">삭제</button>'
     +   '</div>'
     + '</div>'
     + '</div>';
@@ -477,6 +494,61 @@ function teamSheetHost(){
 function openTeamSheet(cfg){
   state.teamSheet = cfg;
   paintTeamSheet();
+}
+
+/* ---------- v40.31 — 화면 가운데 확인 팝업 ----------
+   예전에는 삭제 버튼 글자가 `정말 삭제` 로 바뀌는 2단계였는데, 무슨 일이 일어나는지
+   한눈에 보이지 않았다. 이제 화면 정중앙에 `‘이름’을 삭제하시겠습니까?` 와 [아니오]/[예] 를
+   띄우고, [예] 를 누르면 바로 지운다(일정·신청서·다른 화면에서도 같은 함수를 쓴다). */
+function teamConfirmHost(){
+  var el = document.getElementById('teamConfirmOverlay');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'teamConfirmOverlay';
+  el.className = 'tm-cf';
+  el.hidden = true;
+  document.body.appendChild(el);
+  return el;
+}
+function teamConfirmClose(){
+  var el = document.getElementById('teamConfirmOverlay');
+  if (!el) return;
+  el.hidden = true;
+  el.innerHTML = '';
+  el.onclick = null;
+  document.removeEventListener('keydown', teamConfirmKey);
+}
+function teamConfirmKey(e){ if (e.key === 'Escape' || e.key === 'Esc'){ e.preventDefault(); teamConfirmClose(); } }
+function teamConfirm(message, onYes, yesText, noText){
+  var el = teamConfirmHost();
+  el.innerHTML = '<div class="tm-cf-card" role="alertdialog" aria-modal="true" aria-label="삭제 확인">'
+    + '<p class="tm-cf-msg">' + esc(message) + '</p>'
+    + '<div class="tm-cf-acts">'
+    +   '<button type="button" class="tm-cf-btn no">' + esc(noText || '아니오') + '</button>'
+    +   '<button type="button" class="tm-cf-btn yes">' + esc(yesText || '예') + '</button>'
+    + '</div></div>';
+  el.hidden = false;
+  el.onclick = function(e){ if (e.target === el) teamConfirmClose(); };
+  var no = el.querySelector('.tm-cf-btn.no');
+  var yes = el.querySelector('.tm-cf-btn.yes');
+  if (no) no.onclick = function(){ teamConfirmClose(); };
+  if (yes) yes.onclick = function(){ teamConfirmClose(); if (onYes) onYes(); };
+  document.addEventListener('keydown', teamConfirmKey);
+  try { if (no) no.focus(); } catch(err){}
+}
+function teamEventName(ev){
+  if (!ev) return '일정';
+  return String(ev.title || '일정').trim() || '일정';
+}
+function teamConfirmEventDelete(ev){
+  teamConfirm('\u2018' + teamEventName(ev) + '\u2019 일정을 삭제하시겠습니까?', function(){ teamDeleteEventNow(ev && ev.id); });
+}
+function teamConfirmRequestDelete(id){
+  var list = teamRequestsList();
+  var r = null;
+  for (var i = 0; i < list.length; i++) if (list[i].id === id){ r = list[i]; break; }
+  var name = r ? teamReqTitle(r) : '신청서';
+  teamConfirm('\u2018' + name + '\u2019을 삭제하시겠습니까?', function(){ teamDeleteRequest(id); });
 }
 function paintTeamSheet(){
   var ov = teamSheetHost();
@@ -601,18 +673,22 @@ function teamEventSheetHTML(s){
   }).join('');
 
   /* 신청서와 연결된 일정은 기간·참석자를 신청서에서만 고친다 — 여기서 만질 수 있게 보이면
-     고친 줄 알고 확인을 눌렀는데 조용히 버려진다. 기간은 머리말에 이미 나오므로 입력칸을 두지 않는다. */
-  var dateFields = linked ? '' : d.allDay
-    ? '<div class="tm-daterow">'
-      + '<label class="tm-date"><span>시작</span><input type="date" data-field="startDate" value="' + esc(d.startDate) + '"></label>'
-      + '<label class="tm-date"><span>종료</span><input type="date" data-field="endDate" value="' + esc(d.endDate) + '"></label>'
+     고친 줄 알고 확인을 눌렀는데 조용히 버려진다. 기간은 머리말에 이미 나오므로 입력칸을 두지 않는다.
+     v40.31 — 날짜는 시작·종료 한 줄, 시각은 종일을 끈 뒤에야 한 줄 더 그린다.
+     (예전에는 날짜/시각 4칸이 두 줄을 차지해 폰 한 화면에 들어가지 않았다.) */
+  var dateFields = linked ? ''
+    : '<div class="tm-daterow-head"><span class="tm-flabel">날짜</span>'
+      + '<button type="button" class="tm-allday' + (d.allDay ? ' on' : '') + '" data-act="team-sheet-allday" role="switch" aria-checked="' + (d.allDay ? 'true' : 'false') + '">'
+      +   '<i></i><b>종일</b></button></div>'
+      + '<div class="tm-daterow">'
+      +   '<label class="tm-date"><span>시작</span><input type="date" data-field="startDate" value="' + esc(d.startDate) + '"></label>'
+      +   '<label class="tm-date"><span>종료</span><input type="date" data-field="endDate" value="' + esc(d.endDate) + '"></label>'
       + '</div>'
-    : '<div class="tm-daterow two">'
-      + '<label class="tm-date"><span>시작</span><input type="date" data-field="startDate" value="' + esc(d.startDate) + '"></label>'
-      + '<label class="tm-time"><span>시각</span><input type="time" data-field="startTime" value="' + esc(d.startTime) + '"></label>'
-      + '<label class="tm-date"><span>종료</span><input type="date" data-field="endDate" value="' + esc(d.endDate) + '"></label>'
-      + '<label class="tm-time"><span>시각</span><input type="time" data-field="endTime" value="' + esc(d.endTime) + '"></label>'
-      + '</div>';
+      + (d.allDay ? '' : '<div class="tm-timerow">'
+      +   '<input type="time" data-field="startTime" value="' + esc(d.startTime) + '" aria-label="시작 시각">'
+      +   '<span>~</span>'
+      +   '<input type="time" data-field="endTime" value="' + esc(d.endTime) + '" aria-label="종료 시각">'
+      + '</div>');
 
   var linkedBox = linked
     ? '<div class="tm-linked"><b>' + esc(TEAM_REQ_META[s.reqKind || 'leave'].label) + ' · ' + esc(TEAM_STATUS_LABEL[s.reqStatus] || '') + '</b>'
@@ -620,31 +696,37 @@ function teamEventSheetHTML(s){
       + '<button type="button" class="tm-mini" data-act="team-sheet-open-request" data-kind="' + esc(s.reqKind || '') + '" data-id="' + esc(s.requestId || '') + '">신청서 열기</button></div>'
     : '';
 
+  /* v40.31 — 폰 한 화면(390x844)에 스크롤 없이 들어가게 여백·칸 높이를 줄였다.
+     새 라벨 입력줄은 라벨 머리의 `+ 새 라벨` 을 눌렀을 때만 펼친다. To-Do 는 한 줄 입력 + 목록. */
   return '<div class="sheet tm-sheet">'
     + '<div class="grab"></div>'
     + teamSheetHeadHTML(s.eventId ? '일정 수정' : '일정 추가', teamDraftWhenText(d))
     + linkedBox
     + (linked ? '' : '<label class="tm-fld"><span>제목</span><input data-field="title" value="' + esc(d.title || '') + '" placeholder="예: 주간회의" maxlength="60"></label>')
-    + (linked ? '' : '<div class="tm-fblock"><div class="tm-flabel">라벨</div><div class="tm-lchips">' + labelChips + '</div>'
-      + '<div class="tm-lnew"><input type="color" data-field="newLabelColor" value="' + esc(d.newLabelColor || '#7A7F89') + '" aria-label="라벨 색">'
-      + '<input data-field="newLabel" value="' + esc(d.newLabel || '') + '" placeholder="새 라벨 이름" maxlength="20">'
-      + '<button type="button" class="tm-mini" data-act="team-sheet-addlabel">추가</button></div></div>')
-    + (linked ? '' : '<div class="tm-swrow"><button type="button" class="tm-switch' + (d.allDay ? ' on' : '') + '" data-act="team-sheet-allday" role="switch" aria-checked="' + (d.allDay ? 'true' : 'false') + '"><i></i></button><b>종일</b></div>')
+    + (linked ? '' : '<div class="tm-fblock"><div class="tm-flabelrow"><div class="tm-flabel">라벨</div>'
+      + '<button type="button" class="tm-tinybtn' + (s.newLabelOpen ? ' on' : '') + '" data-act="team-sheet-newlabel">+ 새 라벨</button></div>'
+      + '<div class="tm-lchips">' + labelChips + '</div>'
+      + (s.newLabelOpen ? '<div class="tm-lnew"><input type="color" data-field="newLabelColor" value="' + esc(d.newLabelColor || '#64748B') + '" aria-label="라벨 색">'
+        + '<input data-field="newLabel" value="' + esc(d.newLabel || '') + '" placeholder="새 라벨 이름" maxlength="20">'
+        + '<button type="button" class="tm-mini" data-act="team-sheet-addlabel">추가</button></div>' : '')
+      + '</div>')
     + dateFields
-    + '<div class="tm-fblock"><div class="tm-flabel">담당 · 참석자</div>'
-    +   '<div class="tm-mchips">' + (memberChips || '<span class="tm-hint">팀원을 먼저 등록해 주세요.</span>') + '</div>'
-    +   (linked ? '' : '<div class="tm-addrow"><input data-field="newMember" value="' + esc(d.newMember || '') + '" placeholder="직원 이름 직접 추가" maxlength="20">'
-      + '<button type="button" class="tm-mini" data-act="team-sheet-addmember">추가</button>'
-      + '<button type="button" class="tm-mini" data-act="team-members-open">직원등록</button></div>')
+    + '<div class="tm-fblock"><div class="tm-flabelrow"><div class="tm-flabel">담당 · 참석자</div>'
+    +   (linked ? '' : '<button type="button" class="tm-tinybtn" data-act="team-members-open">직원등록</button>') + '</div>'
+    +   '<div class="tm-mchips">' + (memberChips || '<span class="tm-hint">팀원을 먼저 등록해 주세요.</span>')
+    +     (linked ? '' : '<input class="tm-chip-input" data-field="newMember" value="' + esc(d.newMember || '') + '" placeholder="이름 추가" maxlength="20">'
+      + '<button type="button" class="tm-mini" data-act="team-sheet-addmember">추가</button>')
+    +   '</div>'
     + '</div>'
     + (linked ? '' : '<label class="tm-fld"><span>장소</span><input data-field="place" value="' + esc(d.place || '') + '" placeholder="예: 본사 · 현장 주소" maxlength="80"></label>')
-    + (linked ? '' : '<label class="tm-fld"><span>메모</span><textarea data-field="memo" rows="3" maxlength="1000" placeholder="준비물 · 참고 사항">' + esc(d.memo || '') + '</textarea></label>')
-    + (linked ? '' : '<div class="tm-fblock"><div class="tm-flabel">To-Do</div>' + (todos || '<p class="tm-hint">체크할 일을 한 줄씩 넣어 두세요.</p>')
+    + (linked ? '' : '<label class="tm-fld"><span>메모</span><textarea data-field="memo" rows="2" maxlength="1000" placeholder="준비물 · 참고 사항">' + esc(d.memo || '') + '</textarea></label>')
+    + (linked ? '' : '<div class="tm-fblock"><div class="tm-flabelrow"><div class="tm-flabel">To-Do</div></div>'
+      + (todos ? '<div class="tm-todolist">' + todos + '</div>' : '')
       + '<div class="tm-addrow"><input data-field="newTodo" value="' + esc(d.newTodo || '') + '" placeholder="할 일" maxlength="120">'
       + '<button type="button" class="tm-mini" data-act="team-sheet-addtodo">추가</button></div></div>')
     + '<div class="tm-sh-actions">'
     +   '<button type="button" class="btn primary" data-act="team-sheet-save">' + (linked ? '확인' : (s.eventId ? '저장' : '일정 추가')) + '</button>'
-    +   (s.eventId && !linked ? '<button type="button" class="btn tm-del' + (s.delAsk ? ' ask' : '') + '" data-act="team-sheet-del">' + (s.delAsk ? '정말 삭제' : '삭제') + '</button>' : '')
+    +   (s.eventId && !linked ? '<button type="button" class="btn tm-del" data-act="team-sheet-del">삭제</button>' : '')
     + '</div>'
     + '</div>';
 }
@@ -692,7 +774,7 @@ function teamRequestSheetHTML(s){
     + (s.kind === 'family' ? '<label class="tm-fld"><span>메모</span><textarea data-field="memo" rows="2" maxlength="1000" placeholder="참고 사항">' + esc(d.memo || '') + '</textarea></label>' : '')
     + '<div class="tm-sh-actions">'
     +   '<button type="button" class="btn primary" data-act="team-req-save">' + (s.requestId ? '저장' : '신청') + '</button>'
-    +   (s.requestId ? '<button type="button" class="btn tm-del' + (s.delAsk ? ' ask' : '') + '" data-act="team-req-sheet-del">' + (s.delAsk ? '정말 삭제' : '삭제') + '</button>' : '')
+    +   (s.requestId ? '<button type="button" class="btn tm-del" data-act="team-req-sheet-del">삭제</button>' : '')
     + '</div>'
     + '</div>';
 }
@@ -728,7 +810,7 @@ function teamObjToDraft(ev){
     place: ev.place || '',
     memo: ev.memo || '',
     todos: (ev.todos || []).map(function(t){ return { id: t.id, text: t.text, done: t.done === true }; }),
-    newLabel: '', newLabelColor: '#7A7F89', newMember: '', newTodo: ''
+    newLabel: '', newLabelColor: '#64748B', newMember: '', newTodo: ''
   };
 }
 function teamOpenEvent(id, date){
@@ -741,7 +823,7 @@ function teamOpenEvent(id, date){
   if (!ev){
     var d = { title: '', label: '회의', allDay: true, startDate: day, endDate: day, startTime: '09:00', endTime: '10:00',
       members: state.teamMemberFilter !== 'all' ? [state.teamMemberFilter] : [], place: '', memo: '', todos: [],
-      newLabel: '', newLabelColor: '#7A7F89', newMember: '', newTodo: '' };
+      newLabel: '', newLabelColor: '#64748B', newMember: '', newTodo: '' };
     openTeamSheet({ type: 'event', eventId: '', draft: d, linked: false });
     return;
   }
@@ -833,10 +915,15 @@ function teamSaveEvent(){
 function teamDeleteEvent(){
   var s = state.teamSheet;
   if (!s || !s.eventId) return;
-  if (!s.delAsk){ s.delAsk = true; paintTeamSheet(); return; }
+  var list = teamEventsList(), ev = null;
+  for (var i = 0; i < list.length; i++) if (list[i].id === s.eventId){ ev = list[i]; break; }
+  teamConfirmEventDelete(ev || { id: s.eventId, title: (s.draft && s.draft.title) || '일정' });
+}
+function teamDeleteEventNow(id){
+  if (!id) return;
   if (state.teamBusy) return;
   state.teamBusy = true;
-  apiPost({ action: 'delete-team-event', id: s.eventId }).then(function(body){
+  apiPost({ action: 'delete-team-event', id: id }).then(function(body){
     applyServerState(body);
     state.teamBusy = false;
     closeTeamSheet();
@@ -854,7 +941,7 @@ function teamAddLabel(){
   teamSheetSync();
   var name = String(s.draft.newLabel || '').replace(/\s+/g, ' ').trim();
   if (!name){ toast('라벨 이름을 넣어 주세요'); return; }
-  var color = s.draft.newLabelColor || '#7A7F89';
+  var color = s.draft.newLabelColor || '#64748B';
   var existing = null;
   var labels = teamLabelsAll();
   for (var i = 0; i < labels.length; i++) if (labels[i].name === name) existing = labels[i];
@@ -976,8 +1063,7 @@ function teamDeleteRequest(id){
 function teamDeleteRequestSheet(){
   var s = state.teamSheet;
   if (!s || !s.requestId) return;
-  if (!s.delAsk){ s.delAsk = true; paintTeamSheet(); return; }
-  teamDeleteRequest(s.requestId);
+  teamConfirmRequestDelete(s.requestId);
 }
 
 function teamAddMemberToRequest(){
