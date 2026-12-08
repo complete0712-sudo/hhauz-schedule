@@ -33,8 +33,8 @@ const KINDS = ['common', 'entry', 'living', 'kitchen', 'master', 'room', 'bath',
 const CATS = {
   wallpaper: '벽지·도배', flooring: '바닥재·마루', tile: '타일', film: '인테리어필름',
   furniture_door: '가구', furniture_film: '가구 필름', door: '문짝·도어',
-  molding: '몰딩', baseboard: '걸레받이', glass_mirror: '유리·거울', handle: '손잡이',
-  hardware: '하드웨어', window: '창호', bath: '욕실 도기·수전', countertop: '주방 상판',
+  molding: '몰딩', deco_molding: '데코몰딩', baseboard: '걸레받이', glass_mirror: '유리·거울', handle: '손잡이',
+  hardware: '도어락/인터폰', window: '창호', bath: '욕실 도기·수전', countertop: '주방 상판',
   sink: '싱크볼·수전', hood: '후드', kitchen_acc: '주방 액세서리', smallappliance: '빌트인 조리기기',
   switch: '스위치', outlet: '콘센트', lighting: '조명',
   appliance: '빌트인 가전·시스템에어컨', electronics: '일반 전자기기', grout: '줄눈·케라폭시'

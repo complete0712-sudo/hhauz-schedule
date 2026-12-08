@@ -26,8 +26,9 @@ function extractFunction(src, name) {
 test('카탈로그: 9,645종 · ID 중복 없음 · 검수 값은 세 가지뿐', () => {
   /* v40.25 — 예림 도어·바디재 116종 + 한솔홈데코 1종 삭제(대표 지시)
      v40.26 — 신규 브랜드 2,561종 병합(6,741 → 9,302)
-     v40.28 — 영림 인테리어필름 343종 병합(9,302 → 9,645) */
-  assert.equal(catalog.length, 9645);
+     v40.28 — 영림 인테리어필름 343종 병합(9,302 → 9,645)
+     v40.35 — 2026-12-09 수집 7파일 3,084종 병합 + 이미지 패치(9,651 → 12,735) */
+  assert.equal(catalog.length, 12735);
   const ids = new Set();
   const allowed = new Set(['검수완료', '검수대기', '검수보류']);
   for (const m of catalog) {
@@ -45,7 +46,7 @@ test('카탈로그: proposal_ok 는 검수완료와 정확히 일치한다', () 
     assert.equal(m.proposal_ok === true, want, '검수 상태와 proposal_ok 가 어긋납니다: ' + m.id);
     if (want) ok++;
   }
-  assert.equal(ok, 9645, '검수완료 건수가 바뀌었습니다');
+  assert.equal(ok, 12735, '검수완료 건수가 바뀌었습니다');
   const hold = catalog.filter((m) => m.inspection_status === '검수보류').length;
   const wait = catalog.filter((m) => m.inspection_status === '검수대기').length;
   assert.equal(hold, 0, '미검수 자재는 카탈로그에 남기지 않습니다');
@@ -81,7 +82,11 @@ test('카탈로그: 제안서에 쓸 수 있는 자재만 남는다(미검수·�
     assert.ok(!/KATY PATY/i.test(String(m.image_url)), '브랜드 워터마크가 있는 카티파티 컷이 남아 있습니다: ' + m.id);
   }
   assert.equal(noPhoto, 8, '사진 없이 두는 카티파티 항목이 8종이 아닙니다');
-  assert.equal(swatch, 104, '색상 칩만 두는 줄눈 항목이 104종이 아닙니다(아덱스 49 · 마페이 55)');
+  assert.equal(swatch, 0, '줄눈 색상 104종은 앱 안 색상 칩 이미지를 가져야 합니다');
+  /* v40.35 — 줄눈 색상 104종은 공식 색상값 대신 앱 안에 둔 색상 칩 이미지(`/data/grout/*.png`)로 바뀌었다.
+     사진이 없는 자재는 이제 카티파티 8종(대표 지시로 사진을 비우고 색상 스와치로 보여 준다) 뿐이다. */
+  const groutChip = catalog.filter((m) => String(m.image_url || '').startsWith('/data/grout/'));
+  assert.equal(groutChip.length, 114, '앱 안 줄눈 칩 이미지를 쓰는 항목이 114종이 아닙니다(신규 104 + 기존 10)');
   const haatzBadge = catalog.filter((m) => /쇼핑몰 배지(무상A\/S·복합연동) 표시가 이미지에 남아 있음/.test(String(m.img_quality_note || '')));
   assert.equal(haatzBadge.length, 0, '하츠 쇼핑몰 배지 컷이 남아 있습니다: ' + haatzBadge.map((m) => m.id).join(', '));
   const bad = catalog.filter((m) => /sold\s*-?\s*out/i.test(JSON.stringify(m)));

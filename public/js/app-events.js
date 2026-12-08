@@ -6955,8 +6955,8 @@
     furniture_film: 'panel', furniture_door: 'door', furniture_panel: 'panel',
     hardware: 'handle', window: 'window', tile: 'tile', bath: 'tub', kitchen: 'kitchen',
     lighting: 'bulb', appliance: 'washer', grout: 'grout', switch: 'switch', outlet: 'outlet',
-    /* v40.26 — 몰딩·걸레받이·유리·거울 */
-    molding: 'plank', baseboard: 'plank', glass_mirror: 'panel'
+    /* v40.26 — 몰딩·걸레받이·유리·거울, v40.35 — 데코몰딩 */
+    molding: 'plank', deco_molding: 'plank', baseboard: 'plank', glass_mirror: 'panel'
   };
   function mpIco(key, cls){
     return '<i class="fxi' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + (FX_ICO[MP_CAT_ICO[key] || 'layout'] || '') + '</i>';
@@ -7427,8 +7427,8 @@
   var MP_RAIL_LABEL = {
     wallpaper: '벽지', flooring: '마루', tile: '타일', film: '필름',
     furniture_door: '가구도어', furniture_film: '가구필름', door: '문짝',
-    molding: '몰딩', baseboard: '걸레받이', glass_mirror: '유리거울',
-    handle: '손잡이', hardware: '하드웨어', window: '창호', bath: '욕실',
+    molding: '몰딩', deco_molding: '데코몰딩', baseboard: '걸레받이', glass_mirror: '유리거울',
+    handle: '손잡이', hardware: '도어락/인터폰', window: '창호', bath: '욕실',
     countertop: '상판', sink: '싱크', hood: '후드', kitchen_acc: '주방용품',
     smallappliance: '조리기기', switch: '스위치', outlet: '콘센트',
     lighting: '조명', appliance: '가전', electronics: '전자기기', grout: '줄눈'
@@ -7710,9 +7710,11 @@
   function mpBrandLogoHTML(brand, first){
     var logos = (typeof window !== 'undefined' && window.MPB_LOGOS) || {};
     var base = String(brand || '').replace(/\s*[\(\[].*$/, '').trim();
+    var official = (typeof window !== 'undefined' && window.MPB_OFFICIAL && window.MPB_OFFICIAL.get) ? window.MPB_OFFICIAL.get(brand) : null;
     var resolved = logos[brand] ? brand : (logos[base] ? base : '');
     if (!resolved && base === '계림') resolved = '계림요업';
     if (!resolved && brand && /베니프/.test(brand)) resolved = 'LX하우시스 베니프';
+    if (official) return '<span class="mp-blogo is-logo">' + window.mpBrandLogo(brand) + '</span>';
     if (resolved) return '<span class="mp-blogo is-logo">' + window.mpBrandLogo(resolved) + '</span>';
     var src = first ? mat4ImgSrc(first) : '';
     if (src) return '<span class="mp-blogo"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>';

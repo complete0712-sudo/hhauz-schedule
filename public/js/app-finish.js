@@ -92,7 +92,7 @@
         g.rows.forEach(function(r){
           out.push({
             space: sp, spaceKey: sp.key, spaceKo: sp.ko, group: g.name,
-            label: r.label, itemKey: r.k, v: r.v, st: r.st,
+            label: r.label, itemKey: r.k, v: r.v, st: r.st, custom: !!r.custom,
             info: (r.st === 'fixed' && finInfoNeed(r.v)), manual: null
           });
         });
@@ -726,12 +726,15 @@
   }
   /* 세부 카테고리 아이콘 — 이름의 낱말로 고른다(가구·상판·타일·벽마감·문·조명·설비·가전). */
   var FX_CAT_RULES = [
+    /* v40.35 — 도어락·인터폰 · 몰딩·데코몰딩은 다른 낱말(장·도어)보다 먼저 잡는다. */
+    [/도어락|인터폰/, 'door'],
+    [/몰딩|걸레받이|데코/, 'plank'],
     [/가구|수납|붙박이|드레스|화장|책상|책장|시스템|키큰|싱크대|도어|장/, 'cabinet'],
     [/^유리·거울$/, 'panel'],
     [/상판|대리석|칸스톤|세라믹/, 'counter'],
     [/타일|바닥|마루/, 'tile'],
     [/벽|도배|벽지|필름|마감|도장|페인트|탄성|천장/, 'roller'],
-    [/문|창호|중문|문틀|문짝|손잡이|하드웨어|보안/, 'door'],
+    [/문|창호|중문|문틀|문짝|손잡이|보안/, 'door'],
     [/조명|전기|스위치|콘센트|간접/, 'bulb'],
     [/환기|배수|환풍|배관/, 'fan'],
     [/도기|수전|설비|양변기|세면|샤워|욕조|거울|파티션|액세서리/, 'faucet'],
@@ -1019,61 +1022,59 @@
     return null;
   }
   function fxCatKindNote(sp){
-    var kind = finKindOfSpace(sp);
-    var same = spacesOf(proposalOf(currentSite())).filter(function(x){ return finKindOfSpace(x) === kind; });
-    if (same.length > 1){
-      return '방·발코니처럼 같은 종류의 공간(' + same.map(function(x){ return x.ko; }).join(' · ') + ')에 함께 적용됩니다.';
-    }
-    return sp.ko + ' 공간의 세부 카테고리를 바꿉니다.';
+    /* v40.35 — 종류·카테고리 변경은 그 공간에만 적는다(대표 지시: 공간을 통으로 연동시키지 말 것). */
+    return sp.ko + ' 공간에서만 바뀝니다. 같은 종류의 다른 공간은 그대로 남습니다.';
+  }
+  /* 이 공간에만 종류(항목 묶음)를 더한다 — 현장 저장값(layout)에 직접 추가한다. */
+  function fxAddKindToSpace(sp, cat){
+    var site = currentSite();
+    if (!site || !state.canEdit || !sp || !cat) return false;
+    var p = proposalOf(site);
+    var exist = fxCatGroups(p, sp).some(function(g){ return g.name === cat; });
+    if (exist){ toast('같은 이름의 종류가 이미 있어요'); return false; }
+    var lay = ensureLayout(p, sp);
+    var k = 'kc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+    lay.push({ k: k, label: cat, g: cat, kind: 'palette', custom: true, f: finAutoFilters(cat, cat, sp.key) });
+    p.layout[sp.key] = lay;
+    state.finCat = cat;
+    saveProposal(p);
+    return true;
   }
   function fxAddCategory(){
     /* v39.77 — 왼쪽 `+ 카테고리`가 `+ 공간 추가`로 바뀌면서 이 경로는 화면에서 쓰지 않는다.
        (예전에는 카테고리 이름 → 첫 항목 이름 팝업이 연달아 떴다.) 남겨 두면 다시 쓰일 수 있으니
-       첫 항목 이름을 따로 묻지 않고, 카테고리 이름을 그대로 첫 항목 이름으로 쓴다. */
+       첫 항목 이름을 따로 묻지 않고, 카테고리 이름을 그대로 첫 항목 이름으로 쓴다.
+       v40.35 — 이 공간에만 더한다(같은 종류의 다른 공간은 그대로). */
     var sp = fxDetailSpace();
     if (!sp || !state.canEdit) return;
-    var kind = finKindOfSpace(sp);
-    if (kind === 'common'){ toast('공통 구역에는 카테고리를 더할 수 없어요'); return; }
+    if (finKindOfSpace(sp) === 'common'){ toast('공통 구역에는 카테고리를 더할 수 없어요'); return; }
     openAsk({ title: '카테고리 추가', note: fxCatKindNote(sp), value: '', max: 16 }).then(function(r1){
       if (!r1 || !r1.value) return;
-      var cat = r1.value;
-      var exist = fxCatGroups(proposalOf(currentSite()), sp).some(function(g){ return g.name === cat; });
-      if (exist){ toast('같은 이름의 카테고리가 이미 있어요'); return; }
-      saveFinishOver('add', { item: { kind: kind, label: cat, g: cat, mk: 'palette', f: [] } })
-        .then(function(){
-          state.finCat = cat;
-          if (state.tab === 'finish') render();
-          toast('카테고리를 추가했어요');
-        })
-        .catch(function(err){ toast((err && err.message) || '추가하지 못했어요'); });
+      if (!fxAddKindToSpace(sp, r1.value)) return;
+      if (state.tab === 'finish') render();
+      toast('카테고리를 추가했어요');
     });
   }
   function fxRenameCategory(name){
     var sp = fxDetailSpace();
     if (!sp || !name || !state.canEdit) return;
     if (name === '직접 입력'){ toast('수기 항목은 항목마다 수정해 주세요'); return; }
-    var kind = finKindOfSpace(sp);
     openAsk({ title: '카테고리 이름', note: fxCatKindNote(sp), value: name, max: 16 }).then(function(r){
       if (!r || !r.value || r.value === name) return;
       var next = r.value;
-      var list = finCatalog(kind);
-      if (list.some(function(it){ return (it.g || '기타') === next; })){ toast('같은 이름의 카테고리가 이미 있어요'); return; }
-      var items = list.filter(function(it){ return (it.g || '기타') === name; });
-      if (!items.length){ toast('이 카테고리에 바꿀 항목이 없어요'); return; }
-      var i = 0;
-      toast('카테고리 이름을 바꾸는 중…');
-      (function step(){
-        if (i >= items.length){
-          state.finCat = next;
-          if (state.tab === 'finish') render();
-          toast('카테고리 이름을 바꿨어요');
-          return;
-        }
-        var it = items[i++];
-        saveFinishOver('patch', { key: kind + '.' + it.k, patch: { g: next } })
-          .then(step)
-          .catch(function(err){ toast((err && err.message) || '저장하지 못했어요'); if (state.tab === 'finish') render(); });
-      })();
+      var p = proposalOf(currentSite());
+      var groups = fxCatGroups(p, sp);
+      if (groups.some(function(g){ return g.name === next; })){ toast('같은 이름의 카테고리가 이미 있어요'); return; }
+      var g = null;
+      for (var i = 0; i < groups.length; i++) if (groups[i].name === name) g = groups[i];
+      if (!g || !g.rows.length){ toast('이 카테고리에 바꿀 항목이 없어요'); return; }
+      var keys = g.rows.map(function(r){ return r.k; });
+      var lay = ensureLayout(p, sp);
+      for (var j = 0; j < lay.length; j++) if (keys.indexOf(lay[j].k) >= 0) lay[j].g = next;
+      p.layout[sp.key] = lay;
+      state.finCat = next;
+      saveProposal(p, '카테고리 이름을 바꿨어요');
+      if (state.tab === 'finish') render();
     });
   }
   function fxDeleteCategory(name){
@@ -1264,10 +1265,26 @@
       if (act === 'fxp-space'){
         state.finPick = el.getAttribute('data-space') || '';
         state.finCat = ''; state.finDetail = '';
+        fxpEditReset();
         render();
         fxScrollTop();
       } else if (act === 'fxp-kind'){
         state.finCat = el.getAttribute('data-kind') || '';
+        state.fxpPicked = {};
+        render();
+      } else if (act === 'fxp-edit'){
+        /* 편집 ↔ 완료. 나가면 체크를 모두 푼다. */
+        if (state.fxpEdit === true) fxpEditReset();
+        else { state.fxpEdit = true; state.fxpPicked = {}; }
+        render();
+      } else if (act === 'fxp-pick'){
+        fxpTogglePick(el.getAttribute('data-space') || '', el.getAttribute('data-id') || '');
+      } else if (act === 'fxp-detail'){
+        fxpOpenPickedDetail();
+      } else if (act === 'fxp-clear'){
+        fxpClearPicked();
+      } else if (act === 'fxp-cancel'){
+        fxpEditReset();
         render();
       } else if (act === 'fxp-filter'){
         var fv = el.getAttribute('data-f') || '';
@@ -1292,11 +1309,13 @@
         var v = el.getAttribute('data-view') || 'pick';
         state.finView = v;
         state.finDetail = '';
+        fxpEditReset();
         if (v !== 'list'){ state.finItem = ''; state.finSearch = false; state.finQ = ''; }
         render();
         fxScrollTop();
       } else if (act === 'fxv-open'){
         var opKey = el.getAttribute('data-space') || '';
+        fxpEditReset();
         if (state.finDetail !== opKey){
           state.finCat = ''; state.fxCatEdit = false; state.fxSpec = '';
           state.slotMenu = null; state.spaceMenu = null;
@@ -1308,6 +1327,7 @@
       } else if (act === 'fxv-back'){
         state.finDetail = '';
         state.finCat = ''; state.fxCatEdit = false; state.fxSpec = '';
+        fxpEditReset();
         render();
         fxScrollTop();
       } else if (act === 'fxv-cat'){
@@ -1377,10 +1397,22 @@
     var left = act.offsetLeft - (strip.clientWidth - act.clientWidth) / 2;
     try { strip.scrollLeft = Math.max(0, left); } catch(e){}
   }
+  /* v40.35 — 2 종류 선택 스트립에서 지금 고른 종류 칩이 가운데 오게 한다.
+     (현관의 문짝·문틀처럼 뒤쪽 종류를 열면 칩이 화면 밖에 있어 선택이 안 보이는 일을 막는다) */
+  function fxpKindCenter(){
+    var strip = document.querySelector('.fxp-kstrip');
+    if (!strip) return;
+    var act = strip.querySelector('.fxp-kb.on');
+    if (!act) return;
+    var ar = act.getBoundingClientRect(), sr = strip.getBoundingClientRect();
+    var delta = (ar.left + ar.width / 2) - (sr.left + sr.width / 2);
+    try { strip.scrollLeft = Math.max(0, Math.round(strip.scrollLeft + delta)); } catch(e){}
+  }
   function fxAfterPaint(view){
     if (!view) return;
     fxBindView();
     fxStripCenter();
+    fxpKindCenter();
     if (!fxPanelBound){
       fxPanelBound = true;
       /* 메뉴·현장 패널은 바깥을 누르거나 항목을 고르면 닫는다. */
@@ -1506,9 +1538,13 @@
       + '<em class="fxp-pct">' + pct + '%</em><em class="fxp-n">(' + s.done + ' / ' + s.n + ')</em>'
       + '<i class="fxp-go" aria-hidden="true">' + fxS('chev') + '</i></button>';
   }
-  /* ③ 자재 카드 — 항목명 · 선택 배지 · 브랜드 / 색상 / 규격 */
+  /* ③ 자재 카드 — 항목명 · 선택 배지 · 브랜드 / 색상 / 규격
+     v40.35 — 편집 모드: 카드를 누르면 체크가 토글되고 고른 자재를 한꺼번에 비우거나 상세를 본다. */
   function fxpCardHTML(x, p){
     var v = x.v, st = fxStatusOf(x);
+    var edit = state.fxpEdit === true;
+    var pkey = x.spaceKey + '.' + x.itemKey;
+    var picked = !!(edit && state.fxpPicked && state.fxpPicked[pkey]);
     var dot = (v && /^#[0-9a-fA-F]{3,8}$/.test(String(v.color || ''))) ? '<i class="fxp-dot" style="background:' + esc(v.color) + '"></i>' : '';
     var rows = [
       ['브랜드', (v && v.brand) || '—'],
@@ -1517,19 +1553,122 @@
     ].map(function(r){
       return '<span class="fxp-r"><i>' + r[0] + '</i><em>' + (r[0] === '색상' ? dot : '') + esc(specShort(String(r[1]))) + '</em></span>';
     }).join('');
-    var badge = st === 'fixed'
-      ? '<span class="fxp-bd on" aria-label="선택완료">' + fxS('check') + '</span>'
-      : (st === 'todo' ? '<span class="fxp-bd todo" aria-label="미정">' + fxS('circle') + '</span>' : '');
+    var badge = edit
+      ? '<span class="fxp-bd chk' + (picked ? ' on' : '') + '" aria-hidden="true">' + fxS(picked ? 'check' : 'circle') + '</span>'
+      : (st === 'fixed'
+        ? '<span class="fxp-bd on" aria-label="선택완료">' + fxS('check') + '</span>'
+        : (st === 'todo' ? '<span class="fxp-bd todo" aria-label="미정">' + fxS('circle') + '</span>' : ''));
     var thumb = v ? matSwatchHTML(v, 'fxp-th')
       : '<span class="fxp-th is-ph" aria-hidden="true">' + fxS(x.manual ? 'pen' : 'pic') + '</span>';
-    var act = x.manual
-      ? 'data-act="manual-open" data-space="' + esc(x.spaceKey) + '" data-id="' + esc(x.itemKey) + '"'
-      : 'data-act="mat-open" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '"';
-    return '<button type="button" class="fxp-card' + (v ? '' : ' is-empty') + '" ' + act
-      + ' aria-label="' + esc(x.label) + ' 마감재 ' + (v ? '바꾸기' : '고르기') + '">'
+    var act = edit
+      ? 'data-act="fxp-pick" data-space="' + esc(x.spaceKey) + '" data-id="' + esc(x.itemKey) + '" aria-pressed="' + (picked ? 'true' : 'false') + '"'
+      : (x.manual
+        ? 'data-act="manual-open" data-space="' + esc(x.spaceKey) + '" data-id="' + esc(x.itemKey) + '"'
+        : 'data-act="mat-open" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '"');
+    return '<button type="button" class="fxp-card' + (v ? '' : ' is-empty') + (edit ? ' is-edit' : '') + (picked ? ' on' : '') + '" ' + act
+      + ' aria-label="' + esc(x.label) + (edit ? ' 체크' : ' 마감재 ' + (v ? '바꾸기' : '고르기')) + '">'
       + '<span class="fxp-thw">' + thumb + badge + '</span>'
       + '<span class="fxp-cb"><span class="fxp-ct"><b>' + esc(x.label) + '</b></span>'
       +   rows + '</span></button>';
+  }
+  /* 편집 모드에서 체크한 항목 — 지금 공간·종류의 카드만 센다. */
+  function fxpPickedRows(p){
+    var sp = fxpSpace(p);
+    if (!sp) return [];
+    var kind = fxpKind(fxpGroups(p, sp));
+    var picked = state.fxpPicked || {};
+    return fxRows(p).filter(function(x){
+      return x.spaceKey === sp.key && x.group === kind && !!picked[x.spaceKey + '.' + x.itemKey];
+    });
+  }
+  function fxpEditBarHTML(p){
+    var picked = fxpPickedRows(p);
+    var hasVal = picked.some(function(x){ return !!x.v; });
+    return '<div class="fxp-ebar">'
+      + '<b>' + picked.length + '개 선택</b>'
+      + '<button type="button" data-act="fxp-detail"' + ((picked.length && hasVal) ? '' : ' disabled') + '>상세정보</button>'
+      + '<button type="button" class="del" data-act="fxp-clear"' + (picked.length ? '' : ' disabled') + '>삭제</button>'
+      + '<button type="button" class="ghost" data-act="fxp-cancel">취소</button></div>';
+  }
+  function fxpEditReset(){
+    state.fxpEdit = false;
+    state.fxpPicked = {};
+  }
+  function fxpTogglePick(spaceKey, itemKey){
+    if (!state.fxpPicked || typeof state.fxpPicked !== 'object') state.fxpPicked = {};
+    var key = spaceKey + '.' + itemKey;
+    var on = !state.fxpPicked[key];
+    if (on) state.fxpPicked[key] = 1;
+    else delete state.fxpPicked[key];
+    /* 화면 전체를 다시 그리지 않는다 — 카드 하나만 바꿔야 스크롤이 튀지 않고 연속으로 누를 수 있다. */
+    var card = document.querySelector('.fxp-card[data-act="fxp-pick"][data-space="' + spaceKey + '"][data-id="' + itemKey + '"]');
+    if (card){
+      if (on) card.classList.add('on'); else card.classList.remove('on');
+      card.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var bd = card.querySelector('.fxp-bd.chk');
+      if (bd){
+        if (on) bd.classList.add('on'); else bd.classList.remove('on');
+        bd.innerHTML = fxS(on ? 'check' : 'circle');
+      }
+    }
+    var bar = document.querySelector('.fxp-ebar');
+    var p = proposalOf(currentSite());
+    if (bar && p) bar.outerHTML = fxpEditBarHTML(p);
+  }
+  /* 편집 모드 — 상세정보: 체크한 항목 중 고른 제품이 있는 첫 항목의 제품 상세를 바로 연다. */
+  function fxpOpenPickedDetail(){
+    var site = currentSite();
+    if (!site) return;
+    var rows = fxpPickedRows(proposalOf(site));
+    var hit = null;
+    for (var i = 0; i < rows.length; i++){
+      var v = rows[i].v;
+      if (v && v.materialId && matById(String(v.materialId))){ hit = v; break; }
+    }
+    if (!hit){ toast('고른 제품이 있는 항목을 체크해 주세요'); return; }
+    var id = String(hit.materialId);
+    if (mat4IsWide()){
+      state.matSel = id;
+      mat4Panel('mat');
+      if (typeof matPushRecent === 'function') matPushRecent(id);
+    } else {
+      openMatDetail(id, 'mat');
+    }
+  }
+  /* 편집 모드 — 삭제: 체크한 항목의 고른 자재를 비우고, 직접 추가한 항목은 목록에서 숨긴다.
+     지우기 전에 항상 화면 가운데 예/아니오 확인을 받는다(브라우저 confirm 은 쓰지 않는다). */
+  function fxpClearPicked(){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var p = proposalOf(site);
+    var rows = fxpPickedRows(p);
+    if (!rows.length) return;
+    var customs = rows.filter(function(x){ return !!x.custom; });
+    var msg = '체크한 ' + rows.length + '개 항목의 고른 자재를 비울까요?';
+    if (customs.length) msg += '\n직접 추가한 항목 ' + customs.length + '개는 목록에서도 숨깁니다.';
+    msg += '\n항목과 이름은 그대로 남습니다.';
+    hhConfirm(msg, function(){
+      var sp = propSpaceOf(rows[0].spaceKey);
+      var lay = sp ? ensureLayout(p, sp) : null;
+      var cut = {};
+      rows.forEach(function(x){
+        var key = x.spaceKey + '.' + x.itemKey;
+        if (p.slots && p.slots[key]) delete p.slots[key];
+        if (x.custom) cut[x.itemKey] = 1;
+      });
+      if (sp && lay){
+        if (Object.keys(cut).length){
+          p.layout[sp.key] = lay.filter(function(y){ return !cut[y.k]; });
+          if (!p.itemOff || typeof p.itemOff !== 'object') p.itemOff = {};
+          var off = Array.isArray(p.itemOff[sp.key]) ? p.itemOff[sp.key].slice() : [];
+          Object.keys(cut).forEach(function(k){ if (off.indexOf(k) < 0) off.push(k); });
+          p.itemOff[sp.key] = off.slice(0, 24);
+        }
+      }
+      state.fxpPicked = {};
+      saveProposal(p, '골라 둔 자재를 비웠어요');
+      render();
+    });
   }
   function fxpViewHTML(site, p, rows, c){
     var sp = fxpSpace(p);
@@ -1547,6 +1686,7 @@
     for (var i = 0; i < groups.length; i++) if (groups[i].name === kind) g = groups[i];
     var all = (rows || fxRows(p)).filter(function(x){ return x.spaceKey === sp.key && x.group === kind; });
     var f = fxpFilter();
+    var edit = state.fxpEdit === true;
     var shown = all.filter(function(x){
       var st = fxStatusOf(x);
       if (f === 'fixed') return st === 'fixed';
@@ -1570,7 +1710,10 @@
       + '<div class="fxp-sh fxp-sh3"><i class="fxp-no">3</i><b>자재 선택</b>'
       +   (kind ? '<em>' + esc(kind) + ' · ' + (g ? g.n : 0) + '개 항목</em>' : '')
       + '</div>'
-      + '<div class="fxp-fchips">' + fchip('', '전체', g ? g.n : 0) + fchip('fixed', '선택', g ? g.done : 0) + fchip('empty', '미선택', g ? (g.n - g.done) : 0) + '</div>'
+      + '<div class="fxp-fchips">' + fchip('', '전체', g ? g.n : 0) + fchip('fixed', '선택', g ? g.done : 0) + fchip('empty', '미선택', g ? (g.n - g.done) : 0)
+      +   '<button type="button" class="fxp-ebtn' + (edit ? ' on' : '') + '" data-act="fxp-edit"'
+      +     ' aria-pressed="' + (edit ? 'true' : 'false') + '">' + (edit ? '완료' : '편집') + '</button></div>'
+      + (edit ? fxpEditBarHTML(p) : '')
       + (shown.length ? '' : '<p class="fxp-none">조건에 맞는 항목이 없어요.</p>')
       + '<div class="fxp-grid">' + cards + '</div>'
       + '</section>';
@@ -1582,20 +1725,12 @@
     var p = proposalOf(site);
     var sp = fxpSpace(p);
     if (!sp) return;
-    var kind = finKindOfSpace(sp);
-    if (kind === 'common'){ toast('공통 구역에는 종류를 더할 수 없어요'); return; }
-    openAsk({ title: '종류 추가', note: sp.ko + ' 공간에 새 종류(항목 묶음)를 더합니다.', value: '', max: 16 }).then(function(r){
+    if (finKindOfSpace(sp) === 'common'){ toast('공통 구역에는 종류를 더할 수 없어요'); return; }
+    openAsk({ title: '종류 추가', note: sp.ko + ' 공간에만 새 종류(항목 묶음)를 더합니다.', value: '', max: 16 }).then(function(r){
       if (!r || !r.value) return;
-      var cat = r.value;
-      var exist = fxCatGroups(p, sp).some(function(g){ return g.name === cat; });
-      if (exist){ toast('같은 이름의 종류가 이미 있어요'); return; }
-      saveFinishOver('add', { item: { kind: kind, label: cat, g: cat, mk: 'palette', f: [] } })
-        .then(function(){
-          state.finCat = cat;
-          if (state.tab === 'finish') render();
-          toast('종류를 추가했어요');
-        })
-        .catch(function(err){ toast((err && err.message) || '추가하지 못했어요'); });
+      if (!fxAddKindToSpace(sp, r.value)) return;
+      if (state.tab === 'finish') render();
+      toast('종류를 추가했어요');
     });
   }
   /* ② 종류 삭제 — 이 현장 목록에서만 숨긴다(고른 자재는 남고 `기본 항목 복원`으로 돌아온다). */

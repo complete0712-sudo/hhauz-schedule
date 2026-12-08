@@ -1,0 +1,824 @@
+{
+ "version": "1.0",
+ "generated": "2026-12-09",
+ "note": "브랜드별 공식 로고 파일. 모든 파일은 각 제조사 공식 홈페이지(또는 위키미디어 공용의 공식 로고 파일)에서 받아 여백을 다듬어 저장했다. light=true 는 흰색/밝은색 로고라 어두운 배경 위에 올려야 보이는 경우다.",
+ "count": 60,
+ "logos": [
+  {
+   "brand": "3M",
+   "slug": "3m",
+   "file": "/data/brand-logos/3m.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [],
+   "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/3M_wordmark.svg",
+   "source_page": "https://commons.wikimedia.org/wiki/File:3M_wordmark.svg",
+   "note": "위키미디어 공용 공식 로고 파일"
+  },
+  {
+   "brand": "KCC",
+   "slug": "kcc",
+   "file": "/data/brand-logos/kcc.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "KCC(주)",
+    "케이씨씨"
+   ],
+   "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/KCC_logo.svg",
+   "source_page": "https://commons.wikimedia.org/wiki/File:KCC_logo.svg",
+   "note": "KCC 워드마크(위키미디어 공용)"
+  },
+  {
+   "brand": "LG전자",
+   "slug": "lg",
+   "file": "/data/brand-logos/lg.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "LG",
+    "LG electronics",
+    "엘지전자"
+   ],
+   "source_url": "https://www.lge.co.kr/kr/images/nextjs/gnb/lg_logo_new.svg",
+   "source_page": "https://www.lge.co.kr",
+   "note": "LG전자 공식 사이트 로고(SVG)"
+  },
+  {
+   "brand": "LX하우시스",
+   "slug": "lxhausys",
+   "file": "/data/brand-logos/lxhausys.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "LX하우시스(베니프)",
+    "LX하우시스 베니프",
+    "LX지인",
+    "LX Z:IN",
+    "베니프"
+   ],
+   "source_url": "https://www.lxhausys.co.kr/assets/images/common/logo_color.png",
+   "source_page": "https://www.lxhausys.co.kr",
+   "note": "LX Hausys 공식 사이트 헤더 로고(컬러)"
+  },
+  {
+   "brand": "가와준",
+   "slug": "kawajun",
+   "file": "/data/brand-logos/kawajun.svg",
+   "kind": "svg",
+   "light": true,
+   "aliases": [
+    "가와준(KAWAJUN)",
+    "KAWAJUN"
+   ],
+   "source_url": "https://www.kawajun.biz/en/hardware/wp-content/themes/kawajun/common/img/kw_logo.svg",
+   "source_page": "https://www.kawajun.biz",
+   "note": "KAWAJUN 공식 로고(SVG)"
+  },
+  {
+   "brand": "개나리벽지",
+   "slug": "gaenari",
+   "file": "/data/brand-logos/gaenari.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [],
+   "source_url": "https://www.gniwallpaper.com/main/main.php",
+   "source_page": "https://www.gniwallpaper.com/main/main.php",
+   "note": "개나리벽지 공식 사이트 헤더 로고(이미지 직접 다운로드가 막혀 화면에서 추출)"
+  },
+  {
+   "brand": "경동나비엔",
+   "slug": "kdnavien",
+   "file": "/data/brand-logos/kdnavien.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "나비엔",
+    "KD Navien"
+   ],
+   "source_url": "https://www.kdnavien.co.kr/images/common/img_header_logo.svg",
+   "source_page": "https://www.kdnavien.co.kr",
+   "note": "경동나비엔 공식 헤더 로고(SVG)"
+  },
+  {
+   "brand": "계림요업",
+   "slug": "kelim",
+   "file": "/data/brand-logos/kelim.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "계림",
+    "계림(계림바스)",
+    "계림바스"
+   ],
+   "source_url": "https://www.kelim.net/images/icons/logo.svg",
+   "source_page": "https://www.kelim.net",
+   "note": "계림 공식 헤더 로고(SVG)"
+  },
+  {
+   "brand": "구정마루",
+   "slug": "kujung",
+   "file": "/data/brand-logos/kujung.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "구정"
+   ],
+   "source_url": "https://www.kujungmaru.com/img/logos/logo.svg",
+   "source_page": "https://www.kujungmaru.com",
+   "note": "구정마루 공식 심볼(SVG)"
+  },
+  {
+   "brand": "그로헤",
+   "slug": "grohe",
+   "file": "/data/brand-logos/grohe.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [],
+   "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/GROHE_logo.svg",
+   "source_page": "https://commons.wikimedia.org/wiki/File:GROHE_logo.svg",
+   "note": "위키미디어 공용 공식 로고 파일"
+  },
+  {
+   "brand": "대림바스",
+   "slug": "daelimbath",
+   "file": "/data/brand-logos/daelimbath.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "대림통상",
+    "대림바스(주)"
+   ],
+   "source_url": "https://www.daelimbath.com/img/mo_logo.png",
+   "source_page": "https://www.daelimbath.com",
+   "note": "대림바스 공식 로고"
+  },
+  {
+   "brand": "동화자연마루",
+   "slug": "dongwha",
+   "file": "/data/brand-logos/dongwha.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "동화마루",
+    "동화자연마루(주)"
+   ],
+   "source_url": "https://www.greendongwha.com/assets/img/logo_color.0b8b3122.svg",
+   "source_page": "https://www.greendongwha.com",
+   "note": "동화자연마루 공식 헤더 로고(SVG)"
+  },
+  {
+   "brand": "라미남",
+   "slug": "laminam",
+   "file": "/data/brand-logos/laminam.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "Laminam",
+    "라미남(Laminam)"
+   ],
+   "source_url": "https://www.laminam.com/wp-content/uploads/2026/07/Progetto-senza-titolo-15.png",
+   "source_page": "https://www.laminam.com",
+   "note": "Laminam 공식 로고"
+  },
+  {
+   "brand": "라우체",
+   "slug": "lauche",
+   "file": "/data/brand-logos/lauche.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "라우체(RAUCHE)",
+    "RAUCHE",
+    "LAUCHE"
+   ],
+   "source_url": "https://www.lauche.co.kr/img/mlogo.png",
+   "source_page": "https://www.lauche.co.kr",
+   "note": "라우체 공식 헤더 로고"
+  },
+  {
+   "brand": "레놀릿",
+   "slug": "renolit",
+   "file": "/data/brand-logos/renolit.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "레놀릿(RENOLIT)",
+    "RENOLIT"
+   ],
+   "source_url": "https://www.renolit.com/_assets/3d715547ee2c897c0d08830482316348/Svg/RENOLIT_Rely_on_it.svg",
+   "source_page": null,
+   "note": "공식 사이트 로고"
+  },
+  {
+   "brand": "레드밴스",
+   "slug": "ledvance",
+   "file": "/data/brand-logos/ledvance.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "레드밴스(LEDVANCE)",
+    "LEDVANCE"
+   ],
+   "source_url": "https://www.ledvance.com/build/static/img/ledvance-logo.d723d0c25f66901a007661d578f6d5e0.svg",
+   "source_page": "https://www.ledvance.com",
+   "note": "LEDVANCE 공식 로고(SVG)"
+  },
+  {
+   "brand": "로얄앤컴퍼니",
+   "slug": "royal",
+   "file": "/data/brand-logos/royal.png",
+   "kind": "png",
+   "light": true,
+   "aliases": [
+    "ROYAL&CO",
+    "로얄앤컴퍼니(주)"
+   ],
+   "source_url": "https://www.iroyalbath.com/inc/img/kr/renewal/logo_wh.png",
+   "source_page": "https://www.iroyalbath.com",
+   "note": "로얄앤컴퍼니 공식 로고(화이트 버전)"
+  },
+  {
+   "brand": "롯데케미칼",
+   "slug": "lottechem",
+   "file": "/data/brand-logos/lottechem.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "롯데chemical",
+    "LOTTE CHEMICAL"
+   ],
+   "source_url": "https://www.lottechem.com/public/ko/images/common/logo.png",
+   "source_page": "https://www.lottechem.com",
+   "note": "공식 사이트 로고"
+  },
+  {
+   "brand": "르그랑",
+   "slug": "legrand",
+   "file": "/data/brand-logos/legrand.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "Legrand",
+    "르그랑코리아"
+   ],
+   "source_url": "https://www.legrand.com/themes/custom/legrand/images/logo.png",
+   "source_page": null,
+   "note": "공식 사이트 로고"
+  },
+  {
+   "brand": "린나이",
+   "slug": "rinnai",
+   "file": "/data/brand-logos/rinnai.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "Rinnai",
+    "린나이코리아"
+   ],
+   "source_url": "https://www.rinnai.co.kr/assets/images/logo.svg",
+   "source_page": "https://www.rinnai.co.kr",
+   "note": "린나이 공식 로고(SVG)"
+  },
+  {
+   "brand": "마페이",
+   "slug": "mapei",
+   "file": "/data/brand-logos/mapei.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "마페이(MAPEI)",
+    "MAPEI"
+   ],
+   "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mapei_logo.svg",
+   "source_page": "https://commons.wikimedia.org/wiki/File:Mapei_logo.svg",
+   "note": "위키미디어 공용 공식 로고 파일"
+  },
+  {
+   "brand": "밀레도어",
+   "slug": "miele",
+   "file": "/data/brand-logos/miele.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "MIELE DOOR"
+   ],
+   "source_url": "http://mieledoor.com/theme/basic/img/logo.png",
+   "source_page": "http://mieledoor.com",
+   "note": "밀레도어 공식 로고"
+  },
+  {
+   "brand": "백상타일",
+   "slug": "baeksang",
+   "file": "/data/brand-logos/baeksang.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "백상"
+   ],
+   "source_url": "http://www.baeksang.co.kr/images/main/logo.png",
+   "source_page": "http://www.baeksang.co.kr",
+   "note": "백상 공식 로고"
+  },
+  {
+   "brand": "백조싱크",
+   "slug": "baekjo",
+   "file": "/data/brand-logos/baekjo.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [],
+   "source_url": "https://baekjosink.com",
+   "source_page": "https://baekjosink.com",
+   "note": "백조싱크 공식 사이트 로고(SVG)"
+  },
+  {
+   "brand": "베코",
+   "slug": "veko",
+   "file": "/data/brand-logos/veko.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "베코(VEKO)",
+    "VEKO"
+   ],
+   "source_url": "https://cdn.imweb.me/upload/S202210177f592d2dd78f6/3f1a6f7363186.png",
+   "source_page": "https://www.veko.co.kr",
+   "note": "VEKO 공식 사이트 로고"
+  },
+  {
+   "brand": "비츠온",
+   "slug": "vitzro",
+   "file": "/data/brand-logos/vitzro.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "비츠온(VITZRO)",
+    "VITZRO"
+   ],
+   "source_url": "https://www.vitzro.com/images/main/electric_logo.png",
+   "source_page": "https://www.vitzro.com",
+   "note": "비츠로(VITZRO) 공식 로고"
+  },
+  {
+   "brand": "삼성전자",
+   "slug": "samsung",
+   "file": "/data/brand-logos/samsung.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "삼성",
+    "SAMSUNG"
+   ],
+   "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Samsung_wordmark.svg",
+   "source_page": "https://commons.wikimedia.org/wiki/File:Samsung_wordmark.svg",
+   "note": "삼성 워드마크(위키미디어 공용 공식 로고 파일)"
+  },
+  {
+   "brand": "서울벽지",
+   "slug": "seoulwall",
+   "file": "/data/brand-logos/seoulwall.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "서울벽지(주)"
+   ],
+   "source_url": "https://www.seoulwallpaper.co.kr/images/common/logo.svg",
+   "source_page": "https://www.seoulwallpaper.co.kr",
+   "note": "서울벽지 공식 헤더 로고(a.logo 배경 이미지)"
+  },
+  {
+   "brand": "신한벽지",
+   "slug": "shinhanwall",
+   "file": "/data/brand-logos/shinhanwall.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "신한벽지(KCC)",
+    "KCC신한벽지"
+   ],
+   "source_url": "https://www.shinhanwall.co.kr/assets/images/main/logo.png",
+   "source_page": "https://www.shinhanwall.co.kr",
+   "note": "KCC신한벽지 공식 헤더 로고"
+  },
+  {
+   "brand": "아덱스",
+   "slug": "ardex",
+   "file": "/data/brand-logos/ardex.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "아덱스(ARDEX)",
+    "ARDEX"
+   ],
+   "source_url": "https://www.ardex.co.kr/images/ARDEX-LOGO.jpg",
+   "source_page": "https://www.ardex.co.kr",
+   "note": "ARDEX 코리아 공식 로고"
+  },
+  {
+   "brand": "아메리칸스탠다드",
+   "slug": "americanstandard",
+   "file": "/data/brand-logos/americanstandard.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "American Standard",
+    "아메리칸 스탠다드"
+   ],
+   "source_url": "https://www.americanstandard.co.kr/data/builder/logo.png",
+   "source_page": "https://www.americanstandard.co.kr",
+   "note": "American Standard 코리아 공식 헤더 로고"
+  },
+  {
+   "brand": "아카라",
+   "slug": "aqara",
+   "file": "/data/brand-logos/aqara.svg",
+   "kind": "svg",
+   "light": true,
+   "aliases": [
+    "Aqara"
+   ],
+   "source_url": "https://www.aqara.com/wp-content/uploads/2023/03/aqara_logo.svg",
+   "source_page": "https://www.aqara.com",
+   "note": "Aqara 공식 로고(SVG)"
+  },
+  {
+   "brand": "아티잔",
+   "slug": "artisan",
+   "file": "/data/brand-logos/artisan.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "아티잔(ARTISAN)",
+    "ARTISAN"
+   ],
+   "source_url": "https://www.artisan-sinks.com/assets/logo.svg",
+   "source_page": "https://www.artisan-sinks.com",
+   "note": "ARTISAN(아티잔 싱크볼) 공식 로고(SVG)"
+  },
+  {
+   "brand": "에떼르노",
+   "slug": "eterno",
+   "file": "/data/brand-logos/eterno.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "ETERNO",
+    "에떼르노(주)"
+   ],
+   "source_url": "https://cdn.imweb.me/upload/S20240115d9a2827f15280/2d2ed42a542c1.png",
+   "source_page": "https://www.eterno.zone",
+   "note": "ETERNO 공식 사이트 로고"
+  },
+  {
+   "brand": "엘리카",
+   "slug": "elica",
+   "file": "/data/brand-logos/elica.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [],
+   "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Elica.svg",
+   "source_page": "https://commons.wikimedia.org/wiki/File:Elica.svg",
+   "note": "위키미디어 공용 공식 로고 파일"
+  },
+  {
+   "brand": "영림",
+   "slug": "younglim",
+   "file": "/data/brand-logos/younglim.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "영림도어",
+    "영림몰딩",
+    "영림목재"
+   ],
+   "source_url": "https://s3.ap-northeast-2.amazonaws.com/younglim-front-bucket/images/icon-younglim-logo.png",
+   "source_page": "https://www.yl.co.kr",
+   "note": "영림(주) 공식 사이트 헤더 로고"
+  },
+  {
+   "brand": "영앤썬",
+   "slug": "youngnsun",
+   "file": "/data/brand-logos/youngnsun.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "영앤썬(주)"
+   ],
+   "source_url": "https://cdn.imweb.me/thumbnail/20240119/a669133235210.jpg",
+   "source_page": "https://www.youngnsun.com",
+   "note": "영앤썬 공식 사이트 로고"
+  },
+  {
+   "brand": "예림",
+   "slug": "yerim",
+   "file": "/data/brand-logos/yerim.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "예림LUX",
+    "예림(주)"
+   ],
+   "source_url": "https://www.yerim.net/assets/images/main/logo_c_new0715.png",
+   "source_page": "https://www.yerim.net",
+   "note": "예림 공식 헤더 로고"
+  },
+  {
+   "brand": "오스람",
+   "slug": "osram",
+   "file": "/data/brand-logos/osram.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "OSRAM",
+    "오스람코리아"
+   ],
+   "source_url": "https://look.ams-osram.com/transform/2f3e8012-68d3-4dc2-8719-14e23820a091/Logo-rgb-without-bounding-box-orange-transparent-background",
+   "source_page": "https://www.osram.com",
+   "note": "OSRAM 공식 로고(브랜드 에셋)"
+  },
+  {
+   "brand": "위니아",
+   "slug": "winia",
+   "file": "/data/brand-logos/winia.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "WINIA",
+    "위니아딤채"
+   ],
+   "source_url": "https://www.winia.com/resources/images/com/logo_winiadimchae.svg",
+   "source_page": "https://www.winia.com",
+   "note": "위니아 공식 로고(SVG)"
+  },
+  {
+   "brand": "유송타일",
+   "slug": "usong",
+   "file": "/data/brand-logos/usong.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "유송"
+   ],
+   "source_url": "https://www.usong.co.kr/views/res/imgs/common/logo_img_footer_v2.png",
+   "source_page": null,
+   "note": "공식 사이트 로고"
+  },
+  {
+   "brand": "윤현상재",
+   "slug": "younhyun",
+   "file": "/data/brand-logos/younhyun.png",
+   "kind": "png",
+   "light": true,
+   "aliases": [
+    "윤현상재(수입)",
+    "윤현"
+   ],
+   "source_url": "https://cdn-saas-web-116-217.cdn-nhncommerce.com/younhyun_godomall_com/data/skin/front/designwib_261207/img/banner/d776182ec6ea23a22fb59ea3f5c63bac_65708.jpg",
+   "source_page": "https://www.younhyunmall.com",
+   "note": "윤현몰 공식 헤더 로고"
+  },
+  {
+   "brand": "융",
+   "slug": "jung",
+   "file": "/data/brand-logos/jung.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "융(JUNG)",
+    "JUNG"
+   ],
+   "source_url": "https://www.jung-korea.com/web/upload/supload/fSkin/logo.png",
+   "source_page": "https://www.jung-korea.com",
+   "note": "JUNG 코리아 공식 헤더 로고"
+  },
+  {
+   "brand": "이건마루",
+   "slug": "eagon",
+   "file": "/data/brand-logos/eagon.png",
+   "kind": "png",
+   "light": true,
+   "aliases": [
+    "이건",
+    "EAGON"
+   ],
+   "source_url": "https://eagonusawd.com/resources/front/images/img__logo_129x28.png",
+   "source_page": "https://www.eagonwd.com",
+   "note": "EAGON 공식 로고"
+  },
+  {
+   "brand": "이누스",
+   "slug": "inus",
+   "file": "/data/brand-logos/inus.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "THE INUS",
+    "이누스바스"
+   ],
+   "source_url": "https://www.theinus.co.kr/img/layout/header_logo_m.png",
+   "source_page": "https://www.theinus.co.kr",
+   "note": "이누스 공식 헤더 로고"
+  },
+  {
+   "brand": "제일일렉트릭",
+   "slug": "jeil",
+   "file": "/data/brand-logos/jeil.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "제일전기",
+    "제일일렉트릭(주)"
+   ],
+   "source_url": "https://www.cheilelec.com/img/logo_240402.jpg",
+   "source_page": "https://www.cheilelec.com",
+   "note": "제일일렉트릭 공식 헤더 로고"
+  },
+  {
+   "brand": "진흥전기",
+   "slug": "jinheung",
+   "file": "/data/brand-logos/jinheung.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "진흥전기(주)"
+   ],
+   "source_url": "https://www.jinheungele.co.kr/images/logo.png",
+   "source_page": "https://www.jinheungele.co.kr",
+   "note": "진흥전기 공식 사이트 헤더 로고(이미지 직접 다운로드가 막혀 화면에서 추출)"
+  },
+  {
+   "brand": "카티파티",
+   "slug": "katypaty",
+   "file": "/data/brand-logos/katypaty.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "카티파티(KATY PATY)",
+    "KATY PATY"
+   ],
+   "source_url": "https://www.katypaty.com/images/logo.svg",
+   "source_page": null,
+   "note": "공식 사이트 로고"
+  },
+  {
+   "brand": "코스모스벽지",
+   "slug": "cosmos",
+   "file": "/data/brand-logos/cosmos.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "코스모스"
+   ],
+   "source_url": "https://www.cosmoswa.co.kr/randing/images/logo.png",
+   "source_page": "https://www.cosmoswa.co.kr",
+   "note": "코스모스벽지 공식 헤더 로고"
+  },
+  {
+   "brand": "코웨이",
+   "slug": "coway",
+   "file": "/data/brand-logos/coway.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "COWAY"
+   ],
+   "source_url": "https://mall.cowaystatic.com/static/front/resources/web/images/common/ci_skyblue.png",
+   "source_page": "https://www.coway.com",
+   "note": "코웨이 공식 CI"
+  },
+  {
+   "brand": "티앤피세라믹",
+   "slug": "tnp",
+   "file": "/data/brand-logos/tnp.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "티앤피",
+    "TNP",
+    "타일플랜"
+   ],
+   "source_url": "http://www.tileplan.co.kr/images/main/logo_2.png",
+   "source_page": "http://www.tileplan.co.kr",
+   "note": "(주)티앤피세라믹 공식 사이트(타일플랜) 헤더 로고"
+  },
+  {
+   "brand": "파나소닉",
+   "slug": "panasonic",
+   "file": "/data/brand-logos/panasonic.svg",
+   "kind": "svg",
+   "light": true,
+   "aliases": [
+    "Panasonic",
+    "파나소닉코리아"
+   ],
+   "source_url": "https://www.panasonic.co.kr/img/common/logo-panasonic.svg",
+   "source_page": "https://www.panasonic.co.kr",
+   "note": "파나소닉 공식 로고(SVG)"
+  },
+  {
+   "brand": "폰타나",
+   "slug": "fontana",
+   "file": "/data/brand-logos/fontana.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "FONTANA"
+   ],
+   "source_url": "https://cdn.imweb.me/thumbnail/20260722/f24eed90eeac1.png",
+   "source_page": "https://fontanahome.co.kr",
+   "note": "폰타나 공식 사이트 로고"
+  },
+  {
+   "brand": "프랑케",
+   "slug": "franke",
+   "file": "/data/brand-logos/franke.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "Franke",
+    "프랑케코리아"
+   ],
+   "source_url": "https://assets.franke.com/is/content/frankemanagement/logo-text-1",
+   "source_page": "https://www.franke.com",
+   "note": "Franke 공식 로고(SVG)"
+  },
+  {
+   "brand": "필립스",
+   "slug": "philips",
+   "file": "/data/brand-logos/philips.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [],
+   "source_url": "https://commons.wikimedia.org/wiki/File:Philips_logo.svg",
+   "source_page": "https://commons.wikimedia.org/wiki/File:Philips_logo.svg",
+   "note": "필립스 공식 로고(위키미디어 공용 공식 파일)"
+  },
+  {
+   "brand": "하츠",
+   "slug": "haatz",
+   "file": "/data/brand-logos/haatz.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "HAATZ",
+    "하츠(주)"
+   ],
+   "source_url": "https://cdn-pro-web-221-144.cdn-nhncommerce.com/haatz201784_godomall_com/data/skin/front/moment_haatz/img/renewal/logo_main.png",
+   "source_page": "https://www.haatzmall.com",
+   "note": "하츠 공식몰 헤더 로고"
+  },
+  {
+   "brand": "한솔키친",
+   "slug": "hansolhome",
+   "file": "/data/brand-logos/hansolhome.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "한솔홈데코",
+    "한솔"
+   ],
+   "source_url": "browser:hansol-header",
+   "source_page": null,
+   "note": "공식 사이트 헤더 로고 캡처(한솔홈데코)"
+  },
+  {
+   "brand": "한솔홈데코",
+   "slug": "hansolhomedeco",
+   "file": "/data/brand-logos/hansolhomedeco.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "한솔홈데코(주)"
+   ],
+   "source_url": "browser:hansol-header",
+   "source_page": null,
+   "note": "공식 사이트 헤더 로고 캡처(한솔홈데코)"
+  },
+  {
+   "brand": "헤펠레",
+   "slug": "hafele",
+   "file": "/data/brand-logos/hafele.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [],
+   "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Häfele_GmbH_%26_Co_KG_Logo.svg",
+   "source_page": "https://commons.wikimedia.org/wiki/File:Häfele_GmbH_&_Co_KG_Logo.svg",
+   "note": "위키미디어 공용 공식 로고 파일"
+  },
+  {
+   "brand": "현대L&C",
+   "slug": "hyundailnc",
+   "file": "/data/brand-logos/hyundailnc.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "현대L&C(보닥)",
+    "현대LNC",
+    "보닥"
+   ],
+   "source_url": "https://www.hyundailnc.com/images/front/company/c_logo.png",
+   "source_page": "https://www.hyundailnc.com",
+   "note": "현대L&C 공식 회사 로고"
+  }
+ ]
+}

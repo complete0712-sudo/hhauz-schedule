@@ -1,7 +1,8 @@
-/* v39.83 — 자재 찾기 `브랜드` 카드용 회사 로고.
-   실제 회사 로고/심볼을 브랜드 컬러로 그린 인라인 SVG(워드마크 + 마크).
-   로고가 없는 브랜드는 깔끔한 이니셜 심볼(mpBrandMonogram)로 통일한다.
-   window.MPB_LOGOS — 키는 브랜드 이름(괄호 설명은 뺀 이름). */
+/* v40.35 — 자재 찾기 `브랜드` 카드용 회사 로고.
+   1) public/data/brand-logos/ 에 저장한 공식 로고 이미지(OFFICIAL)를 먼저 쓰고,
+   2) 없으면 아래에 그려 둔 인라인 SVG(워드마크 + 마크),
+   3) 그것도 없으면 깔끔한 이니셜 심볼(mpBrandMonogram)로 통일한다.
+   window.MPB_LOGOS — 인라인 SVG 키(브랜드 이름, 괄호 설명은 뺀 이름). */
 'use strict';
 
 (function(){
@@ -165,6 +166,223 @@
       })
       .replace(/\s+/g, ' ').trim();
   }
+  /* ===== v40.35 — 공식 로고 이미지 (자동 생성: public/data/brand-logos.json) =====
+     브랜드 → public/data/brand-logos/ 파일. light:true 는 흰 로고라 어두운 칩 위에 올린다. */
+  var OFFICIAL = {
+    "3M": { f: "/data/brand-logos/3m.svg", light: false },
+    "KCC": { f: "/data/brand-logos/kcc.svg", light: false },
+    "LG전자": { f: "/data/brand-logos/lg.svg", light: false },
+    "LX하우시스": { f: "/data/brand-logos/lxhausys.png", light: false },
+    "가와준": { f: "/data/brand-logos/kawajun.svg", light: true },
+    "개나리벽지": { f: "/data/brand-logos/gaenari.png", light: false },
+    "경동나비엔": { f: "/data/brand-logos/kdnavien.svg", light: false },
+    "계림요업": { f: "/data/brand-logos/kelim.svg", light: false },
+    "구정마루": { f: "/data/brand-logos/kujung.svg", light: false },
+    "그로헤": { f: "/data/brand-logos/grohe.svg", light: false },
+    "대림바스": { f: "/data/brand-logos/daelimbath.png", light: false },
+    "동화자연마루": { f: "/data/brand-logos/dongwha.svg", light: false },
+    "라미남": { f: "/data/brand-logos/laminam.png", light: false },
+    "라우체": { f: "/data/brand-logos/lauche.png", light: false },
+    "레놀릿": { f: "/data/brand-logos/renolit.svg", light: false },
+    "레드밴스": { f: "/data/brand-logos/ledvance.svg", light: false },
+    "로얄앤컴퍼니": { f: "/data/brand-logos/royal.png", light: true },
+    "롯데케미칼": { f: "/data/brand-logos/lottechem.png", light: false },
+    "르그랑": { f: "/data/brand-logos/legrand.png", light: false },
+    "린나이": { f: "/data/brand-logos/rinnai.svg", light: false },
+    "마페이": { f: "/data/brand-logos/mapei.svg", light: false },
+    "밀레도어": { f: "/data/brand-logos/miele.png", light: false },
+    "백상타일": { f: "/data/brand-logos/baeksang.png", light: false },
+    "백조싱크": { f: "/data/brand-logos/baekjo.svg", light: false },
+    "베코": { f: "/data/brand-logos/veko.png", light: false },
+    "비츠온": { f: "/data/brand-logos/vitzro.png", light: false },
+    "삼성전자": { f: "/data/brand-logos/samsung.svg", light: false },
+    "서울벽지": { f: "/data/brand-logos/seoulwall.svg", light: false },
+    "신한벽지": { f: "/data/brand-logos/shinhanwall.png", light: false },
+    "아덱스": { f: "/data/brand-logos/ardex.png", light: false },
+    "아메리칸스탠다드": { f: "/data/brand-logos/americanstandard.png", light: false },
+    "아카라": { f: "/data/brand-logos/aqara.svg", light: true },
+    "아티잔": { f: "/data/brand-logos/artisan.svg", light: false },
+    "에떼르노": { f: "/data/brand-logos/eterno.png", light: false },
+    "엘리카": { f: "/data/brand-logos/elica.svg", light: false },
+    "영림": { f: "/data/brand-logos/younglim.png", light: false },
+    "영앤썬": { f: "/data/brand-logos/youngnsun.png", light: false },
+    "예림": { f: "/data/brand-logos/yerim.png", light: false },
+    "오스람": { f: "/data/brand-logos/osram.png", light: false },
+    "위니아": { f: "/data/brand-logos/winia.svg", light: false },
+    "유송타일": { f: "/data/brand-logos/usong.png", light: false },
+    "윤현상재": { f: "/data/brand-logos/younhyun.png", light: true },
+    "융": { f: "/data/brand-logos/jung.png", light: false },
+    "이건마루": { f: "/data/brand-logos/eagon.png", light: true },
+    "이누스": { f: "/data/brand-logos/inus.png", light: false },
+    "제일일렉트릭": { f: "/data/brand-logos/jeil.png", light: false },
+    "진흥전기": { f: "/data/brand-logos/jinheung.png", light: false },
+    "카티파티": { f: "/data/brand-logos/katypaty.svg", light: false },
+    "코스모스벽지": { f: "/data/brand-logos/cosmos.png", light: false },
+    "코웨이": { f: "/data/brand-logos/coway.png", light: false },
+    "티앤피세라믹": { f: "/data/brand-logos/tnp.png", light: false },
+    "파나소닉": { f: "/data/brand-logos/panasonic.svg", light: true },
+    "폰타나": { f: "/data/brand-logos/fontana.png", light: false },
+    "프랑케": { f: "/data/brand-logos/franke.svg", light: false },
+    "필립스": { f: "/data/brand-logos/philips.svg", light: false },
+    "하츠": { f: "/data/brand-logos/haatz.png", light: false },
+    "한솔키친": { f: "/data/brand-logos/hansolhome.png", light: false },
+    "한솔홈데코": { f: "/data/brand-logos/hansolhomedeco.png", light: false },
+    "헤펠레": { f: "/data/brand-logos/hafele.svg", light: false },
+    "현대L&C": { f: "/data/brand-logos/hyundailnc.png", light: false }
+  };
+  var OFFICIAL_ALIAS = {
+    "ARDEX": "아덱스",
+    "ARTISAN": "아티잔",
+    "American Standard": "아메리칸스탠다드",
+    "Aqara": "아카라",
+    "COWAY": "코웨이",
+    "EAGON": "이건마루",
+    "ETERNO": "에떼르노",
+    "FONTANA": "폰타나",
+    "Franke": "프랑케",
+    "HAATZ": "하츠",
+    "JUNG": "융",
+    "JUNG(융)": "융",
+    "KATY PATY": "카티파티",
+    "KAWAJUN": "가와준",
+    "KCC(주)": "KCC",
+    "KCC신한벽지": "신한벽지",
+    "KD Navien": "경동나비엔",
+    "LAUCHE": "라우체",
+    "LEDVANCE": "레드밴스",
+    "LG": "LG전자",
+    "LG electronics": "LG전자",
+    "LOTTE CHEMICAL": "롯데케미칼",
+    "LX Z:IN": "LX하우시스",
+    "LX지인": "LX하우시스",
+    "LX하우시스 베니프": "LX하우시스",
+    "LX하우시스(디아망)": "LX하우시스",
+    "LX하우시스(베니프)": "LX하우시스",
+    "LX하우시스(지인)": "LX하우시스",
+    "Laminam": "라미남",
+    "Legrand": "르그랑",
+    "MAPEI": "마페이",
+    "MIELE DOOR": "밀레도어",
+    "OSRAM": "오스람",
+    "Panasonic": "파나소닉",
+    "Philips": "필립스",
+    "RAUCHE": "라우체",
+    "RENOLIT": "레놀릿",
+    "RENOLIT(레놀릿)": "레놀릿",
+    "ROYAL&CO": "로얄앤컴퍼니",
+    "Rinnai": "린나이",
+    "SAMSUNG": "삼성전자",
+    "THE INUS": "이누스",
+    "TNP": "티앤피세라믹",
+    "VEKO": "베코",
+    "VITZRO": "비츠온",
+    "WINIA": "위니아",
+    "가와준(KAWAJUN)": "가와준",
+    "계림": "계림요업",
+    "계림(계림바스)": "계림요업",
+    "계림바스": "계림요업",
+    "구정": "구정마루",
+    "나비엔": "경동나비엔",
+    "대림바스(주)": "대림바스",
+    "대림통상": "대림바스",
+    "동화마루": "동화자연마루",
+    "동화자연마루(주)": "동화자연마루",
+    "디아망": "LX하우시스",
+    "라미남(Laminam)": "라미남",
+    "라우체(LAUCHE)": "라우체",
+    "라우체(RAUCHE)": "라우체",
+    "레놀릿(RENOLIT)": "레놀릿",
+    "레드밴스(LEDVANCE)": "레드밴스",
+    "로얄앤컴퍼니(주)": "로얄앤컴퍼니",
+    "롯데chemical": "롯데케미칼",
+    "르그랑코리아": "르그랑",
+    "린나이코리아": "린나이",
+    "마페이(MAPEI)": "마페이",
+    "마페이(Mapei)": "마페이",
+    "백상": "백상타일",
+    "백조": "백조싱크",
+    "백조씽크": "백조싱크",
+    "베니프": "LX하우시스",
+    "베코(VEKO)": "베코",
+    "보닥": "현대L&C",
+    "비츠온(VITZRO)": "비츠온",
+    "삼성": "삼성전자",
+    "서울벽지(주)": "서울벽지",
+    "신한벽지(KCC)": "신한벽지",
+    "쓰리엠": "3M",
+    "아덱스(ARDEX)": "아덱스",
+    "아메리칸 스탠다드": "아메리칸스탠다드",
+    "아티잔(ARTISAN)": "아티잔",
+    "에떼르노(주)": "에떼르노",
+    "엘지전자": "LG전자",
+    "영림도어": "영림",
+    "영림목재": "영림",
+    "영림몰딩": "영림",
+    "영앤썬(주)": "영앤썬",
+    "예림(주)": "예림",
+    "예림LUX": "예림",
+    "예림도어": "예림",
+    "오스람코리아": "오스람",
+    "위니아딤채": "위니아",
+    "유송": "유송타일",
+    "윤현": "윤현상재",
+    "윤현상재(수입)": "윤현상재",
+    "융(JUNG)": "융",
+    "이건": "이건마루",
+    "이누스바스": "이누스",
+    "제일일렉트릭(주)": "제일일렉트릭",
+    "제일전기": "제일일렉트릭",
+    "진흥전기(주)": "진흥전기",
+    "카티파티(KATY PATY)": "카티파티",
+    "케이씨씨": "KCC",
+    "코스모스": "코스모스벽지",
+    "타일플랜": "티앤피세라믹",
+    "티앤피": "티앤피세라믹",
+    "파나소닉코리아": "파나소닉",
+    "프랑케코리아": "프랑케",
+    "필립스코리아": "필립스",
+    "하츠(주)": "하츠",
+    "하펠레": "헤펠레",
+    "한솔": "한솔키친",
+    "한솔홈데코(주)": "한솔홈데코",
+    "현대L&C(보닥)": "현대L&C",
+    "현대LNC": "현대L&C"
+  };
+  var OFFICIAL_LC = null;
+  function mpOfficialLower(){
+    if (OFFICIAL_LC) return OFFICIAL_LC;
+    OFFICIAL_LC = {};
+    var k;
+    for (k in OFFICIAL) OFFICIAL_LC[k.toLowerCase()] = OFFICIAL[k];
+    for (k in OFFICIAL_ALIAS) if (OFFICIAL[OFFICIAL_ALIAS[k]]) OFFICIAL_LC[k.toLowerCase()] = OFFICIAL[OFFICIAL_ALIAS[k]];
+    return OFFICIAL_LC;
+  }
+  function mpOfficialOf(name){
+    var raw = String(name || '').trim();
+    if (!raw) return null;
+    var cands = [raw, raw.replace(/\s*[（(\[].*$/, '').trim(), mpBrandKey(raw)];
+    var i, c, hit;
+    for (i = 0; i < cands.length; i++){
+      c = cands[i];
+      if (!c) continue;
+      if (OFFICIAL[c]) return OFFICIAL[c];
+      if (OFFICIAL_ALIAS[c] && OFFICIAL[OFFICIAL_ALIAS[c]]) return OFFICIAL[OFFICIAL_ALIAS[c]];
+    }
+    var lc = mpOfficialLower();
+    for (i = 0; i < cands.length; i++){
+      c = cands[i];
+      if (!c) continue;
+      hit = lc[c.toLowerCase()];
+      if (hit) return hit;
+    }
+    var base = cands[1] || cands[0];
+    for (var b in OFFICIAL){
+      if (b === base) return OFFICIAL[b];
+      if (base && (b.indexOf(base) === 0 || base.indexOf(b) === 0) && Math.abs(b.length - base.length) <= 4) return OFFICIAL[b];
+    }
+    return null;
+  }
+
   var HUES = ['#5D4730', '#3E5B70', '#4E6B48', '#7A4E3A', '#4A4668', '#5F6B3C', '#70485B', '#3F5F5F'];
   function mpBrandMonogram(name){
     var s = mpBrandKey(name);
@@ -181,12 +399,33 @@
       + '<text x="13" y="17.6" text-anchor="middle" font-family="' + F + '" font-size="' + (two.length > 1 ? 9.4 : 11.4) + '"'
       + ' font-weight="800" fill="' + col + '" letter-spacing="-.4">' + two + '</text></svg>';
   }
+  /* v40.35 — 공식 로고 이미지(public/data/brand-logos/)가 있으면 그것을 먼저 쓴다.
+     없으면 아래에 그려 둔 인라인 SVG, 그것도 없으면 이니셜 심볼. */
+  function mpOfficialLogo(name){
+    var hit = mpOfficialOf(name);
+    if (!hit) return null;
+    return '<img class="bl-img' + (hit.light ? ' bl-light' : '') + '" src="' + hit.f + '" alt="" loading="lazy" decoding="async">';
+  }
   function mpBrandLogo(name){
+    var official = mpOfficialLogo(name);
+    if (official) return official;
     var k = mpBrandKey(name);
     var base = String(name || '').replace(/\s*[（(].*$/, '').trim();
     return LOGOS[k] || LOGOS[base] || LOGOS[String(name || '')] || mpBrandMonogram(name);
   }
 
+  /* v40.35 — 로고 파일을 못 불러오면 그 자리를 지운다(인라인 onerror 속성은 CSP 때문에 쓰지 않는다). */
+  if (typeof document !== 'undefined' && document.addEventListener){
+    document.addEventListener('error', function(e){
+      var t = e && e.target;
+      if (!t || t.tagName !== 'IMG') return;
+      if (t.classList && t.classList.contains('bl-img')) t.remove();
+    }, true);
+  }
+
   window.MPB_LOGOS = LOGOS;
+  /* v40.35 — 왼쪽 브랜드 줄(mpBrandLogoHTML)이 공식 로고 유무를 직접 물어볼 수 있게 내보낸다. */
+  window.MPB_OFFICIAL = { get: mpOfficialOf };
   window.mpBrandLogo = mpBrandLogo;
+  window.mpOfficialLogo = mpOfficialLogo;
 })();

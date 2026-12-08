@@ -6711,6 +6711,9 @@
 .mpf2-card.brand{padding:6px 3px 7px;gap:2px;min-height:70px}
 .mpf2-logo{display:flex;align-items:center;justify-content:center;width:100%;height:18px;overflow:hidden;flex:0 0 auto}
 .mpf2-logo svg{width:70px;height:18px;display:block}
+/* v40.35 — 공식 로고 이미지. 흰 로고(bl-light)는 어두운 칩 위에 올려야 보인다. */
+.mpf2-logo img.bl-img{max-width:100%;max-height:18px;width:auto;height:auto;object-fit:contain;display:block}
+.mpf2-logo img.bl-light{max-height:13px;padding:2px 5px;background:#26231F;border-radius:3px;box-sizing:content-box}
 .mpf2-card.brand .mpf2-t{font-size:8.8px;color:#252422;font-weight:750;letter-spacing:-.02em;line-height:1.25;
   display:-webkit-box;overflow:hidden;-webkit-line-clamp:1;-webkit-box-orient:vertical}
 .mpf2-card.brand .mpf2-n{font-size:8px}
@@ -8175,6 +8178,29 @@ html body .spk-empty{color:#6B6459}
 .fxp-f b{font-weight:850;font-variant-numeric:tabular-nums;opacity:.7}
 .fxp-f.on{background:var(--ink);border-color:var(--ink);color:#F7F4EE}
 .fxp-f.on b{opacity:.8}
+
+/* v40.35 — 필터 줄 오른쪽 끝 `편집` · 편집 모드(체크 → 상세정보 / 삭제) */
+.fxp-fchips{align-items:center}
+.fxp-ebtn{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;height:31px;
+  padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;
+  color:var(--ink);font-size:12px;font-weight:850;letter-spacing:-.02em;white-space:nowrap;flex:0 0 auto}
+.fxp-ebtn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fxp-ebar{display:flex;align-items:center;gap:6px;margin:0 0 9px;padding:7px 8px;
+  border:1px solid var(--line);border-radius:12px;background:var(--bg-2)}
+.fxp-ebar>b{margin-right:auto;padding-left:4px;font-size:12px;font-weight:850;color:var(--ink);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.fxp-ebar button{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 11px;
+  border-radius:9px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);
+  font-size:12px;font-weight:800;white-space:nowrap;flex:0 0 auto}
+.fxp-ebar button.del{color:#B4342A;border-color:#E4C6C0}
+.fxp-ebar button.ghost{background:transparent;border-color:transparent;color:var(--sub);padding:0 8px}
+.fxp-ebar button:disabled{opacity:.4}
+@media (prefers-color-scheme:dark){
+  .fxp-ebar button.del{color:#F0A79E;border-color:#5A3A35}
+}
+.fxp-card.on{border-color:var(--ink);background:var(--bg-2);box-shadow:inset 0 0 0 1px var(--ink)}
+.fxp-bd.chk{background:var(--card);color:var(--faint);z-index:2}
+.fxp-bd.chk.on{background:var(--ink);color:var(--bg);box-shadow:0 0 0 2px var(--card)}
 .fxp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media (min-width:640px){.fxp-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
 @media (min-width:1500px){.fxp-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}}
@@ -8793,6 +8819,8 @@ html body .mat4.mp .mp-searchbar input{padding-left:50px!important;padding-right
 .mat4.mp .mp-bcard.on{border-color:#252422;background:#F7F6F4;box-shadow:0 0 0 1px #252422 inset}
 .mat4.mp .mp-blogo{display:flex;align-items:center;justify-content:center;width:100%;height:26px;overflow:hidden}
 .mat4.mp .mp-blogo.is-logo svg{width:100%;height:26px;display:block}
+.mat4.mp .mp-blogo img.bl-img{max-width:100%;max-height:26px;width:auto;height:auto;object-fit:contain;display:block}
+.mat4.mp .mp-blogo img.bl-light{max-height:18px;padding:2px 5px;background:#26231F;border-radius:3px;box-sizing:content-box}
 .mat4.mp .mp-blogo img{width:100%;height:26px;object-fit:contain;display:block}
 .mat4.mp .mp-blogo.is-mark{width:26px;height:26px;border-radius:8px;background:#EDE9E2;color:#4A443B;
   font-size:11px;font-weight:850}
@@ -8839,7 +8867,7 @@ html body .mat4.mp .mp-searchbar input{padding-left:50px!important;padding-right
   width:100%;min-height:56px;margin-bottom:4px;padding:7px 2px;border:0;border-radius:12px;
   background:transparent;color:#4C4842;font-size:10.5px;font-weight:750;letter-spacing:-.04em}
 .mat4.mp .mp-rcat .fxi{width:19px;height:19px;opacity:.9}
-.mat4.mp .mp-rcat em{font-style:normal;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mat4.mp .mp-rcat em{font-style:normal;white-space:normal;line-height:1.15;text-align:center;word-break:keep-all;max-width:100%;overflow:hidden}
 .mat4.mp .mp-rcat:active{background:#F0EEEA}
 .mat4.mp .mp-rcat.half{background:#EDEAE5}
 .mat4.mp .mp-rcat.on{background:#1B1A19;color:#fff;box-shadow:0 8px 16px -14px rgba(24,23,22,.95)}
@@ -10718,6 +10746,9 @@ html body .spk-sub2{font-size:14px}
 .fxp-prog>.fxp-pct{font-size:13.5px}
 .fxp-prog>.fxp-n{font-size:12px}
 .fxp-f{font-size:12px}
+.fxp-ebtn{font-size:12px}
+.fxp-ebar>b{font-size:12px}
+.fxp-ebar button{font-size:12px}
 .fxp-ct>b{font-size:13px}
 .fxp-r{font-size:12px}
 .fxp-r>i{font-size:12px}
@@ -13077,6 +13108,15 @@ html body .spk-empty{color:#6B6459}
 .fxp-go{color:var(--faint)}
 .fxp-f{color:var(--sub)}
 .fxp-f.on{color:#F7F4EE}
+.fxp-ebtn{color:var(--ink)}
+.fxp-ebtn.on{color:var(--bg)}
+.fxp-ebar>b{color:var(--ink)}
+.fxp-ebar button{color:var(--ink)}
+.fxp-ebar button.del{color:#B4342A}
+.fxp-ebar button.ghost{color:var(--sub)}
+@media (prefers-color-scheme:dark){.fxp-ebar button.del{color:#F0A79E}}
+.fxp-bd.chk{color:var(--faint)}
+.fxp-bd.chk.on{color:var(--bg)}
 .fxp-card{color:var(--ink)}
 .fxp-th.is-ph{color:var(--faint)}
 .fxp-bd.on{color:#fff}

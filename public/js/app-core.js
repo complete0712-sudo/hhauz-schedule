@@ -509,7 +509,7 @@
      /data 는 1년 immutable 캐시라 판 번호로 무효화한다(40.21-6963b → 40.23-6832a → 40.25-6741a → 40.26-9302a
      → 40.27-9302a: 티앤피세라믹 458종 이미지를 라이브 CSP에 막히는 http:// 원본 대신 /data/tnp-tile 로 바꿈
      → 40.28-9645a: 영림 인테리어필름 343종 병합(9,302 → 9,645종). */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.32-9651a';
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.35-12735b';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
@@ -527,10 +527,13 @@
     ['furniture_film', '가구 필름'],
     ['door', '문짝·도어'],
     ['molding', '몰딩'],
+    ['deco_molding', '데코몰딩'],
     ['baseboard', '걸레받이'],
     ['glass_mirror', '유리·거울'],
     ['handle', '손잡이'],
-    ['hardware', '하드웨어'],
+    /* v40.35 — 대표 지시: `하드웨어` 표기를 화면에서 모두 `도어락/인터폰`으로 바꾼다.
+       내부 키(hardware)와 저장값은 그대로라 예전 현장·카탈로그가 그대로 읽힌다. */
+    ['hardware', '도어락/인터폰'],
     ['window', '창호'],
     ['bath', '욕실 도기·수전'],
     ['countertop', '주방 상판'],
@@ -559,31 +562,54 @@
     if (MAT_CAT_GROUP[k]) return MAT_CAT_GROUP[k];
     return k;
   }
+  /* v40.35 — `데코몰딩` = 몰딩 중 기둥몰딩 · 장식류(디자인 몰딩).
+     카탈로그 파일의 category 는 `molding` 그대로 두고, 읽을 때(normMat)만 `deco_molding` 으로 갈라 낸다.
+     갈라 내는 조건(둘 중 하나면 데코몰딩):
+       ① sub_type 이 `몰딩(디자인)` 또는 `데코몰딩`
+       ② 제품명·시리즈에 기둥 · 장식 · 코너장식 · 루바 · 액자 · 포인트몰딩 · 기둥머리 · 알판 같은 디자인 낱말
+     그래서 평판·천장·문선·계단몰딩 같은 기본 몰딩은 그대로 `몰딩` 에 남는다. */
+  var DECO_MOLDING_RE = /기둥|장식|데코|루바|액자|포인트몰딩|알판|라운드|빗각/;
+  function matIsDecoMolding(raw){
+    if (!raw || typeof raw !== 'object') return false;
+    var sub = String(raw.sub_type || raw.subType || '');
+    if (sub === '몰딩(디자인)' || sub === '데코몰딩') return true;
+    var nm = [raw.name, raw.series].join(' ');
+    return DECO_MOLDING_RE.test(nm);
+  }
   function matGroupCats(key){ var g = MAT_GROUPS[key]; return g ? g.cats.slice() : (key && key !== 'all' ? [key] : []); }
   function matCatGroupKey(key){ return MAT_CAT_GROUP[key] || (MAT_GROUPS[key] ? key : ''); }
   /* v38.11 — 세부분류(sub_type) 표준 이름과 실무 순서. 카탈로그의 sub_type 값과 글자까지 같다.
      필터 칩·정렬은 건수순이 아니라 이 순서대로 뜬다. */
   var SUB_TYPE_ORDER = {
     wallpaper: ['실크벽지', '프리미엄 실크', '합지벽지', '방염·기능성벽지', '일반·기타 벽지'],
-    flooring: ['강마루', '원목마루', '패턴마루', '리니어 비스포크 마루', '벽장재', '강화·온돌마루', '장판(PVC 시트)', '데코타일'],
+    /* v40.35 — 2026-12-09 수집분의 세부분류(강화마루·학교용마루)를 그대로 받는다. */
+    flooring: ['강마루', '강화마루', '원목마루', '패턴마루', '리니어 비스포크 마루', '벽장재', '강화·온돌마루', '학교용마루', '장판(PVC 시트)', '데코타일'],
     tile: ['600×1200 대형 포세린', '600×600 포세린', '300×600 벽타일', '300×300 바닥타일', '자기질·도기질', '모자이크', '수입·모자이크·특수타일', '기타 타일'],
     film: ['솔리드·단색', '우드', '스톤·대리석', '메탈·패브릭', '인테리어필름(일반)'],
     furniture_door: ['가구 도어·PET/PP'],
     furniture_film: ['가구 필름'],
     door: ['문짝·도어', '문틀', '중문', '도어락'],
-    molding: ['몰딩', '몰딩(디자인)'],
+    /* v40.35 — 몰딩 안의 기둥몰딩·장식류는 `데코몰딩` 으로 따로 분류한다.
+       (카탈로그 파일은 건드리지 않고, 읽을 때 matIsDecoMolding 으로 갈라 낸다) */
+    molding: ['몰딩'],
+    deco_molding: ['데코몰딩'],
     baseboard: ['걸레받이'],
     glass_mirror: ['유리·거울'],
     handle: ['손잡이'],
-    hardware: ['경첩', '서랍레일·서랍장치', '도어부속', '도어락', '기타 철물'],
+    /* v40.35 — 도어락/인터폰 수집분(2026-12-09)의 인터폰·월패드를 세부분류로 세운다.
+       예전에는 목록에 없어 `기타 철물` 로 떨어졌다. */
+    hardware: ['경첩', '서랍레일·서랍장치', '도어부속', '도어락', '인터폰', '월패드', '기타 철물'],
     window: ['창호'],
-    bath: ['양변기', '양변기 시트', '양변기 부속', '소변기', '비데', '세면기', '세면·샤워 수전', '샤워기·욕조', '욕실장·거울', '욕실 액세서리', '장애인·실버용'],
+    /* v40.35 — 2026-12-09 욕실 8브랜드 수집분의 세부분류(욕조·샤워기·헤드)를 그대로 받는다.
+       (주방 수전 82종은 카탈로그에서 `sink` 로 옮겨 이 목록에 두지 않는다) */
+    bath: ['양변기', '양변기 시트', '양변기 부속', '소변기', '비데', '세면기', '세면·샤워 수전', '샤워기·헤드', '욕조', '욕실장·거울', '욕실 액세서리', '수건걸이', '휴지걸이', '장애인·실버용'],
     countertop: ['인조대리석', '칸스톤', '세라믹'],
     sink: ['싱크볼', '주방 수전', '싱크볼 부속'],
     hood: ['후드'],
     kitchen_acc: ['후드 필터·부속', '싱크·배수 부속', '주방 수납·정리', '기타 주방 액세서리'],
     smallappliance: ['쿡탑·인덕션', '식기세척기·오븐'],
-    switch: ['단로 스위치', '3로 스위치', '지연·일괄소등', '리모컨·스마트 스위치'],
+    /* v40.35 — 르그랑 수집분의 통신·모듈 · 통합수구 · 플레이트·부속을 스위치 트리에도 둔다. */
+    switch: ['단로 스위치', '3로 스위치', '지연·일괄소등', '리모컨·스마트 스위치', '통신·모듈', '통합수구', '플레이트·부속'],
     outlet: ['매입 콘센트', 'USB 충전 콘센트', '스위치 부착 콘센트', '통합수구', '방우·노출 콘센트', '빌트인·가구용', '통신·모듈', '플레이트·부속'],
     lighting: ['다운라이트(매입등)', '간접조명(T5·라인)', '직부·펜던트·벽등', '센서등·레일·기타'],
     appliance: ['시스템에어컨', '냉장고·김치냉장고', '워시타워·세탁·건조기', '스타일러·정수기·기타'],
@@ -602,10 +628,10 @@
   /* v40.23 — 공간별로 실제 쓰는 자재 분류. 자재 고르기를 열면 이 순서대로 위에 오고
      나머지는 `전체 자재`로 내려간다(화면에 순위 라벨은 쓰지 않는다). */
   var SPACE_CATS = {
-    entry: ['furniture_door', 'furniture_film', 'molding', 'baseboard', 'wallpaper', 'film', 'lighting', 'switch', 'outlet', 'tile', 'glass_mirror', 'door', 'hardware'],
-    living: ['wallpaper', 'flooring', 'molding', 'baseboard', 'door', 'lighting', 'outlet', 'switch', 'film'],
-    room: ['wallpaper', 'flooring', 'molding', 'baseboard', 'door', 'lighting', 'switch', 'outlet'],
-    kitchen: ['furniture_door', 'furniture_film', 'molding', 'baseboard', 'countertop', 'sink', 'hood', 'smallappliance', 'tile', 'lighting', 'outlet', 'switch'],
+    entry: ['furniture_door', 'furniture_film', 'molding', 'deco_molding', 'baseboard', 'wallpaper', 'film', 'lighting', 'switch', 'outlet', 'tile', 'glass_mirror', 'door', 'hardware'],
+    living: ['wallpaper', 'flooring', 'molding', 'deco_molding', 'baseboard', 'door', 'lighting', 'outlet', 'switch', 'film', 'glass_mirror'],
+    room: ['wallpaper', 'flooring', 'molding', 'deco_molding', 'baseboard', 'door', 'lighting', 'switch', 'outlet', 'film', 'glass_mirror'],
+    kitchen: ['furniture_door', 'furniture_film', 'molding', 'deco_molding', 'baseboard', 'countertop', 'sink', 'hood', 'smallappliance', 'tile', 'lighting', 'outlet', 'switch', 'film', 'door', 'glass_mirror'],
     bath: ['tile', 'bath', 'lighting', 'switch', 'outlet', 'electronics'],
     balcony: ['tile', 'flooring', 'window', 'lighting']
   };
@@ -765,9 +791,10 @@
     tile2: { cats: ['tile', 'film'] },
     walltile: { cat: 'tile' },
     baseboard: { cat: 'baseboard', sub: '걸레받이', exact: true },
-    /* v40.23 — 몰딩은 `몰딩·걸레받이` 한 분류 안에서 sub_type 으로 좁힌다. */
-    molding: { cat: 'molding', subs: ['몰딩', '몰딩(디자인)'], subLabel: '몰딩' },
-    trim: { cat: 'molding', subs: ['걸레받이', '몰딩', '몰딩(디자인)'], subLabel: '걸레받이·몰딩' },
+    /* v40.35 — 몰딩은 `몰딩` / `데코몰딩` 두 분류로 나뉜다. */
+    molding: { cat: 'molding', subs: ['몰딩'], subLabel: '몰딩' },
+    decomolding: { cat: 'deco_molding' },
+    trim: { cat: 'molding', subs: ['걸레받이', '몰딩'], subLabel: '걸레받이·몰딩' },
     window: { cat: 'window', sub: '창호', exact: true },
     ct1: { cat: 'countertop', sub: '인조대리석', exact: true },
     ct2: { cat: 'countertop', sub: '칸스톤', exact: true },
@@ -781,8 +808,13 @@
     wallpad: { cats: ['lighting', 'switch', 'outlet'] },
     light: { cats: ['lighting', 'switch', 'outlet'] },
     sink: { cat: 'sink', sub: '싱크볼', exact: true }, faucet: { cat: 'sink', sub: '주방 수전' },
-    hood: { cat: 'hood', sub: '후드' },
+    hood: { cat: 'hood' },
     toilet: { cat: 'bath', sub: '양변기' }, basin: { cat: 'bath', sub: '세면기' },
+    /* v40.35 — 욕실 도기·수전 3번 자재 선택에 `수건걸이` · `휴지걸이`(대표 지시 #36717).
+       카탈로그에 수건걸이/휴지걸이 세부 분류가 생기면 그대로 걸리고, 아직 `욕실 액세서리` 로만
+       들어와 있어도 이름의 수건·타월 / 휴지 글자로 함께 찾는다. */
+    towelbar: { cat: 'bath', subs: ['수건걸이', '욕실 액세서리'], subLabel: '수건걸이', kw: '수건|타월|타월바|수건바|타월링' },
+    tproll: { cat: 'bath', subs: ['휴지걸이', '욕실 액세서리'], subLabel: '휴지걸이', kw: '휴지' },
     basinfaucet: { cat: 'bath', sub: '세면·샤워 수전' }, slidebar: { cat: 'bath', sub: '세면·샤워 수전', kw: '슬라이드|샤워' },
     shower: { cat: 'bath', sub: '세면·샤워 수전', kw: '샤워' }, cabinet: { cat: 'bath', sub: '욕실장·거울' },
     switch: { cat: 'switch' }, outlet: { cat: 'outlet' },
@@ -817,13 +849,17 @@
       { k: 'handle', label: '방문손잡이', g: '손잡이·부속', mk: 'palette', f: [{ cat: 'handle', sub: '손잡이', exact: true }] }
     ],
     entry: [
-      /* v40.26 — 현관 8종(가구 · 마감 · 도배 · 필름 · 조명 · 타일 · 유리·거울 · 문·보안).
-         예전 현장의 슬롯 키(shoe · cabinet · film · tile · light · door · lock)를 그대로 이어 쓴다. */
+      /* v40.35 — 대표 지시(#37171): 현관 종류에서 `문·보안` 을 빼고 `문짝·문틀` 을 넣는다.
+         · 문틀 · 문짝을 따로 고르고(카탈로그 door / 문틀 · door / 문짝·도어), 중문은 문짝·문틀 안에 남긴다.
+         · 도어락은 `도어락/인터폰`(내부 키 hardware) 종류로 옮긴다.
+         · 기둥몰딩·장식류는 `데코몰딩` 종류로 따로 표기한다.
+         예전 현장의 슬롯 키(shoe · cabinet · film · tile · light · door · lock)는 그대로 이어 쓴다. */
       { k: 'shoe', label: '키큰신발장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'cabinet', label: '하프신발장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'pantry', label: '팬트리장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
       { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
+      { k: 'decomolding', label: '데코몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'deco_molding' }] },
       { k: 'wall', label: '도배', g: '도배', mk: 'palette', f: [{ cat: 'wallpaper' }] },
       { k: 'film', label: '벽필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'filmsill', label: '디딤석필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
@@ -833,8 +869,10 @@
       { k: 'tilewall', label: '벽타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
       { k: 'tilesill', label: '디딤석', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
       { k: 'glass', label: '유리·거울', g: '유리·거울', mk: 'palette', f: [{ cat: 'glass_mirror' }] },
-      { k: 'door', label: '중문', g: '문·보안', mk: 'product', f: [{ cat: 'door', sub: '중문', exact: true }, { cat: 'door', sub: '문짝·도어', exact: true, kw: '중문|아치|파티션' }] },
-      { k: 'lock', label: '도어락', g: '문·보안', mk: 'product', f: [{ cat: 'hardware', sub: '도어락', exact: true }] }
+      { k: 'doorframe', label: '문틀', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문틀', exact: true }] },
+      { k: 'doorleaf', label: '문짝', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문짝·도어', exact: true }] },
+      { k: 'door', label: '중문', g: '문짝·문틀', mk: 'product', f: [{ cat: 'door', sub: '중문', exact: true }, { cat: 'door', sub: '문짝·도어', exact: true, kw: '중문|아치|파티션' }] },
+      { k: 'lock', label: '도어락', g: '도어락/인터폰', mk: 'product', f: [{ cat: 'hardware', sub: '도어락', exact: true }, { cat: 'hardware', sub: '인터폰', exact: true }] }
     ],
     living: [
       { k: 'tvwall', label: 'TV장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
@@ -842,12 +880,20 @@
       { k: 'film', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
       { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
+      { k: 'decomolding', label: '데코몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'deco_molding' }] },
       { k: 'artwall', label: '아트월', g: '마감재', mk: 'palette', f: [{ cat: 'film' }, { cat: 'tile' }, { cat: 'wallpaper', subs: ['프리미엄 실크', '실크벽지'] }] },
       { k: 'flooring', label: '거실 바닥재', g: '마감재', mk: 'palette', f: [{ cat: 'flooring' }] },
       { k: 'curtainbox', label: '커튼박스', g: '마감재', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
       { k: 'ceiling', label: '천장 특화 마감', g: '마감재', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
       { k: 'wallpaper', label: '거실 벽지', g: '도배', mk: 'palette', f: [{ cat: 'wallpaper' }] },
+      /* v40.35 — 현관과 같은 종류·자재 선택 구조(필름 · 타일 · 유리·거울 · 문짝·문틀). */
+      { k: 'wallfilm', label: '벽필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
+      { k: 'filmceil', label: '천장필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'indirect', label: '간접조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting', sub: '간접조명(T5·라인)', exact: true }] },
+      { k: 'floortile', label: '바닥타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
+      { k: 'glass', label: '유리·거울', g: '유리·거울', mk: 'palette', f: [{ cat: 'glass_mirror' }] },
+      { k: 'doorframe', label: '문틀', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문틀', exact: true }] },
+      { k: 'doorleaf', label: '문짝', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문짝·도어', exact: true }] },
       { k: 'p1', label: '제품 1', g: '제품', mk: 'product', f: [] },
       { k: 'p2', label: '제품 2', g: '제품', mk: 'product', f: [] },
       { k: 'p3', label: '제품 3', g: '제품', mk: 'product', f: [] },
@@ -864,17 +910,26 @@
       { k: 'furn2', label: '가구 필름 / 마루', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
       { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
+      { k: 'decomolding', label: '데코몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'deco_molding' }] },
       { k: 'flooring', label: '마루', g: '마감재', mk: 'palette', f: [{ cat: 'flooring' }] },
       { k: 'wallpaper', label: '도배', g: '도배', mk: 'palette', f: [{ cat: 'wallpaper' }] },
+      { k: 'wallfilm', label: '벽필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
+      { k: 'filmceil', label: '천장필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'walltile', label: '주방 벽 타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
+      { k: 'floortile', label: '바닥타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
+      /* v40.35 — 현관과 같은 종류 체계에 맞춰 주방에도 `조명` 종류를 둔다. */
+      { k: 'light', label: '주방 조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }, { cat: 'switch' }, { cat: 'outlet' }] },
       { k: 'ct1', label: '인조대리석', g: '상판', mk: 'palette', f: [{ cat: 'countertop', sub: '인조대리석', exact: true }] },
       { k: 'ct2', label: '칸스톤', g: '상판', mk: 'palette', f: [{ cat: 'countertop', sub: '칸스톤', exact: true }] },
       { k: 'ct3', label: '세라믹', g: '상판', mk: 'palette', f: [{ cat: 'countertop', sub: '세라믹', exact: true }] },
       { k: 'sink', label: '싱크볼', g: '설비·가전', mk: 'product', f: [{ cat: 'sink', sub: '싱크볼', exact: true }] },
       { k: 'faucet', label: '주방수전', g: '설비·가전', mk: 'product', f: [{ cat: 'sink', sub: '주방 수전', exact: true }] },
-      { k: 'hood', label: '후드', g: '설비·가전', mk: 'product', f: [{ cat: 'hood', sub: '후드', exact: true }] },
+      { k: 'hood', label: '후드', g: '설비·가전', mk: 'product', f: [{ cat: 'hood' }] },
       { k: 'induction', label: '인덕션', g: '설비·가전', mk: 'product', f: [{ cat: 'smallappliance', sub: '쿡탑·인덕션', exact: true }] },
       { k: 'hw', label: '주방 하드웨어·액세서리', g: '액세서리', mk: 'palette', f: [{ cat: 'handle', sub: '손잡이', exact: true }] },
+      { k: 'glass', label: '유리·거울', g: '유리·거울', mk: 'palette', f: [{ cat: 'glass_mirror' }] },
+      { k: 'doorframe', label: '문틀', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문틀', exact: true }] },
+      { k: 'doorleaf', label: '문짝', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문짝·도어', exact: true }] },
       { k: 'p4', label: '제품 4', g: '제품', mk: 'product', f: [] },
       { k: 'p5', label: '제품 5', g: '제품', mk: 'product', f: [] },
       { k: 'p6', label: '제품 6', g: '제품', mk: 'product', f: [] }
@@ -888,12 +943,20 @@
       { k: 'film', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
       { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
+      { k: 'decomolding', label: '데코몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'deco_molding' }] },
       { k: 'flooring', label: '방별 바닥재', g: '마감재', mk: 'palette', f: [{ cat: 'flooring' }] },
       { k: 'curtainbox', label: '커튼박스', g: '마감재', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
       { k: 'wallpaper', label: '방별 벽지', g: '도배', mk: 'palette', f: [{ cat: 'wallpaper' }] },
+      /* v40.35 — 현관과 같은 종류·자재 선택 구조(필름 · 타일 · 유리·거울 · 문짝·문틀). */
+      { k: 'wallfilm', label: '벽필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
+      { k: 'filmceil', label: '천장필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }, { cat: 'switch' }, { cat: 'outlet' }] },
       { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'switch' }] },
       { k: 'outlet', label: '콘센트', g: '조명', mk: 'product', f: [{ cat: 'outlet' }] },
+      { k: 'floortile', label: '바닥타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
+      { k: 'mirror', label: '거울', g: '유리·거울', mk: 'palette', f: [{ cat: 'glass_mirror' }, { cat: 'bath', sub: '욕실장·거울', exact: true, kw: '거울|미러' }] },
+      { k: 'doorframe', label: '문틀', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문틀', exact: true }] },
+      { k: 'doorleaf', label: '문짝', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문짝·도어', exact: true }] },
       { k: 'p4', label: '제품 4', g: '제품', mk: 'product', f: [] },
       { k: 'p5', label: '제품 5', g: '제품', mk: 'product', f: [] },
       { k: 'p6', label: '제품 6', g: '제품', mk: 'product', f: [] }
@@ -906,12 +969,20 @@
       { k: 'film', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
       { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
+      { k: 'decomolding', label: '데코몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'deco_molding' }] },
       { k: 'flooring', label: '안방 바닥재', g: '마감재', mk: 'palette', f: [{ cat: 'flooring' }] },
       { k: 'curtainbox', label: '커튼박스', g: '마감재', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
       { k: 'wallpaper', label: '안방 벽지', g: '도배', mk: 'palette', f: [{ cat: 'wallpaper' }] },
+      /* v40.35 — 현관과 같은 종류·자재 선택 구조(필름 · 타일 · 유리·거울 · 문짝·문틀). */
+      { k: 'wallfilm', label: '벽필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
+      { k: 'filmceil', label: '천장필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }, { cat: 'switch' }, { cat: 'outlet' }] },
       { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'switch' }] },
       { k: 'outlet', label: '콘센트', g: '조명', mk: 'product', f: [{ cat: 'outlet' }] },
+      { k: 'floortile', label: '바닥타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
+      { k: 'mirror', label: '거울', g: '유리·거울', mk: 'palette', f: [{ cat: 'glass_mirror' }, { cat: 'bath', sub: '욕실장·거울', exact: true, kw: '거울|미러' }] },
+      { k: 'doorframe', label: '문틀', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문틀', exact: true }] },
+      { k: 'doorleaf', label: '문짝', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문짝·도어', exact: true }] },
       { k: 'p4', label: '제품 4', g: '제품', mk: 'product', f: [] },
       { k: 'p5', label: '제품 5', g: '제품', mk: 'product', f: [] },
       { k: 'p6', label: '제품 6', g: '제품', mk: 'product', f: [] }
@@ -920,8 +991,13 @@
       { k: 'toilet', label: '양변기', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '양변기', exact: true }] },
       { k: 'basin', label: '세면대', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면기', exact: true }] },
       { k: 'basinfaucet', label: '세면 수전', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면·샤워 수전', exact: true }] },
-      { k: 'shower', label: '샤워기', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면·샤워 수전', exact: true, kw: '샤워' }] },
+      { k: 'shower', label: '샤워기', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면·샤워 수전', exact: true, kw: '샤워' }, { cat: 'bath', sub: '샤워기·헤드', exact: true }] },
       { k: 'slidebar', label: '슬라이드바', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면·샤워 수전', exact: true, kw: '슬라이드|샤워' }] },
+      /* v40.35 — 대표 지시(#36717): 욕실 도기·수전 3번 자재 선택에 수건걸이 · 휴지걸이를 만든다.
+         카탈로그에 `수건걸이`·`휴지걸이` 세부 분류가 들어오면 그대로 걸리고,
+         아직 `욕실 액세서리` 로만 들어와 있어도 이름의 수건·타월 / 휴지 글자로 함께 걸린다. */
+      { k: 'towelbar', label: '수건걸이', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '수건걸이', exact: true }, { cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '수건|타월|타월바|수건바|타월링' }] },
+      { k: 'tproll', label: '휴지걸이', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '휴지걸이', exact: true }, { cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '휴지' }] },
       { k: 'cabinet', label: '욕실장', g: '수납·거울', mk: 'product', f: [{ cat: 'bath', sub: '욕실장·거울', exact: true }] },
       { k: 'mirror', label: '거울', g: '수납·거울', mk: 'product', f: [{ cat: 'bath', sub: '욕실장·거울', exact: true, kw: '거울|미러' }] },
       { k: 'partition', label: '파티션', g: '수납·거울', mk: 'product', f: [{ cat: 'hardware', sub: '중문', exact: true, kw: '파티션' }, { cat: 'door', sub: '문짝·도어', exact: true, kw: '파티션|중문|아치' }] },
@@ -1071,7 +1147,11 @@
   /* 이름 → 적용 조건. 위에서부터 먼저 맞는 것을 쓴다(좀 더 구체적인 낱말을 위에 둔다). */
   var FIN_AUTO_NAMES = [
     [/걸레받이|굽도리|마루굽틀/, [{ cat: 'baseboard' }]],
+    /* v40.35 — 기둥몰딩·장식류는 데코몰딩으로 먼저 걸린다(기본 몰딩보다 구체적인 낱말). */
+    [/기둥몰딩|장식몰딩|데코몰딩|기둥머리|코너장식|보장식|루바몰딩|액자몰딩|포인트몰딩|사각기둥|원기둥|알판/, [{ cat: 'deco_molding' }]],
     [/몰딩|문선|크라운/, [{ cat: 'molding' }]],
+    [/수건걸이|타월바|수건바|타월링/, [{ cat: 'bath', sub: '수건걸이', exact: true }, { cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '수건|타월' }]],
+    [/휴지걸이/, [{ cat: 'bath', sub: '휴지걸이', exact: true }, { cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '휴지' }]],
     [/도어락|도어록|디지털키|스마트락|키패드/, [{ cat: 'hardware', sub: '도어락', exact: true }]],
     [/손잡이|핸들/, [{ cat: 'handle', sub: '손잡이', exact: true }]],
     [/가구필름|가구도어|가구문/, [{ cat: 'furniture_door' }, { cat: 'furniture_film' }]],
@@ -1103,7 +1183,7 @@
     [/거울|유리|은경|흑경|브론즈경|미러/, [{ cat: 'glass_mirror' }, { cat: 'bath', sub: '욕실장·거울', exact: true, kw: '거울|미러' }]],
     [/환풍기|휴젠뜨|환기/, [{ cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '환풍기|휴젠뜨|환기' }, { cat: 'electronics', sub: '공조·환기', kw: '환풍|욕실팬' }]],
     [/배수|트랩|폽업|오수/, [{ cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '트랩|폽업|배수|오수' }, { cat: 'bath', sub: '세면기', exact: true, kw: '트랩|폽업|배수' }, { cat: 'sink', sub: '싱크볼', exact: true, kw: '트랩|폽업|배수' }]],
-    [/후드/, [{ cat: 'hood', sub: '후드', exact: true }]],
+    [/후드/, [{ cat: 'hood' }]],
     [/인덕션|쿡탑|하이라이트|가스레인지|식기세척기|오븐/, [{ cat: 'smallappliance' }]],
     [/간접조명|간접등|t5|라인조명|코브/, [{ cat: 'lighting', sub: '간접조명(T5·라인)', exact: true }]],
     [/다운라이트|매입등|매입조명|스포트/, [{ cat: 'lighting', sub: '다운라이트(매입등)', exact: true }]],
@@ -1124,12 +1204,15 @@
   /* 종류(그룹) → 적용 조건 — 이름만으로 모를 때 쓰는 2차 폴백. */
   var FIN_AUTO_GROUPS = {
     '가구': [{ cat: 'furniture_door' }, { cat: 'furniture_film' }],
-    '몰딩/걸레받이': [{ cat: 'molding' }, { cat: 'baseboard' }],
+    '몰딩/걸레받이': [{ cat: 'molding' }, { cat: 'deco_molding' }, { cat: 'baseboard' }],
+    '데코몰딩': [{ cat: 'deco_molding' }],
     '도배': [{ cat: 'wallpaper' }],
     '필름': [{ cat: 'film' }],
     '조명': FIN_AUTO_LIGHT,
     '타일': [{ cat: 'tile' }],
     '유리·거울': [{ cat: 'glass_mirror' }, { cat: 'bath', sub: '욕실장·거울', exact: true, kw: '거울|미러' }],
+    '문짝·문틀': [{ cat: 'door' }],
+    '도어락/인터폰': [{ cat: 'hardware' }],
     '문·보안': [{ cat: 'door' }, { cat: 'hardware', sub: '도어락', exact: true }],
     '문·창호': [{ cat: 'door' }, { cat: 'window' }],
     '도기·수전': [{ cat: 'bath' }],
@@ -1173,7 +1256,7 @@
     var legacy = slotDefaultFilter(sp.key, key);
     if (legacy && ((legacy.cats && legacy.cats.length) || (legacy.cat && legacy.cat !== 'all'))){
       var cats = legacy.cats && legacy.cats.length ? legacy.cats : [legacy.cat];
-      var f = cats.map(function(c){ return finNormFilter({ cat: c, sub: legacy.sub, subs: legacy.subs, exact: legacy.exact }); }).filter(Boolean);
+      var f = cats.map(function(c){ return finNormFilter({ cat: c, sub: legacy.sub, subs: legacy.subs, exact: legacy.exact, kw: legacy.kw, nkw: legacy.nkw }); }).filter(Boolean);
       return { f: f, noLink: false, note: '', label: '', g: '' };
     }
     return { f: [], noLink: true, note: '', label: '', g: '' };
@@ -1182,7 +1265,7 @@
     for (var i = 0; i < MAT_CATS.length; i++) if (MAT_CATS[i][0] === cat) return MAT_CATS[i][1];
     return '기타';
   }
-  /* `가구필름·도어` · `도어·하드웨어` — 자재 고르기 머리에 붙는 연결 분류 한 줄. */
+  /* `가구필름·도어` · `도어·도어락/인터폰` — 자재 고르기 머리에 붙는 연결 분류 한 줄. */
   function finLinkText(fs){
     var seen = [], out = [];
     (fs || []).forEach(function(f){
@@ -1208,11 +1291,21 @@
   function finSpaceGroups(p, sp){
     var items = slotsOf(p, sp);
     var gorder = finGroupOrder(finKindOfSpace(sp));
+    /* v40.35 — 공간 화면에서 바꾼 종류 이름(g)은 그 공간 저장값(layout)에만 적힌다.
+       같은 종류(방·욕실 등)의 다른 공간까지 함께 바뀌지 않게 하기 위해서다(대표 지시). */
+    var lay = (p && p.layout) ? p.layout[sp.key] : null;
+    var gOverride = {};
+    if (Array.isArray(lay)){
+      for (var li = 0; li < lay.length; li++){
+        var le = lay[li];
+        if (le && le.k && le.g) gOverride[String(le.k)] = String(le.g);
+      }
+    }
     var groups = [], gmap = {};
     for (var i = 0; i < items.length; i++){
       var it = items[i];
       var def = finItemOf(sp, it[0]);
-      var gname = def ? (def.g || '기타') : '직접 추가';
+      var gname = gOverride[it[0]] || (def ? (def.g || '기타') : '직접 추가');
       var g = gmap[gname];
       if (!g){
         g = { name: gname, rows: [], n: 0, done: 0, todo: 0, empty: 0,
@@ -1333,11 +1426,13 @@
     if (!raw || typeof raw !== 'object') return null;
     /* v40.26 — 카탈로그·관리자 수정분에 남은 옛 타일 분류는 `tile` 하나로 읽는다. */
     var cat = matCatKey(raw.category);
+    /* v40.35 — 몰딩 속 기둥몰딩·장식류는 화면에서 `데코몰딩` 분류로 따로 보여 준다. */
+    if (cat === 'molding' && matIsDecoMolding(raw)) cat = 'deco_molding';
     var m = {
       id: String(raw.id || ''),
       category: cat,
       categoryLabel: String(raw.category_label || raw.categoryLabel || (cat ? matCatLabel(cat) : '')),
-      subType: String(raw.sub_type || raw.subType || ''),
+      subType: cat === 'deco_molding' ? '데코몰딩' : String(raw.sub_type || raw.subType || ''),
       series: String(raw.series || ''),
       brand: String(raw.brand || ''),
       name: String(raw.name || ''),
@@ -3799,8 +3894,8 @@
   var PP_CAT_SHORT = {
     wallpaper: '벽지', flooring: '마루', tile: '타일', film: '필름',
     furniture_door: '가구도어', furniture_film: '가구필름', door: '문짝',
-    molding: '몰딩', baseboard: '걸레받이', glass_mirror: '유리·거울',
-    handle: '손잡이', hardware: '하드웨어', window: '창호', bath: '욕실',
+    molding: '몰딩', deco_molding: '데코몰딩', baseboard: '걸레받이', glass_mirror: '유리·거울',
+    handle: '손잡이', hardware: '도어락', window: '창호', bath: '욕실',
     countertop: '상판', sink: '싱크', hood: '후드', kitchen_acc: '주방용품',
     smallappliance: '조리기기', switch: '스위치', outlet: '콘센트',
     lighting: '조명', appliance: '가전', electronics: '전자기기', grout: '줄눈'

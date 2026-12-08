@@ -21,7 +21,8 @@ vm.createContext(ctx);
 const groups = src.match(/var MAT_GROUPS = \{[\s\S]*?\n  \};/)[0]
   + src.match(/var MAT_CAT_GROUP = \{[\s\S]*?\n  \};/)[0];
 vm.runInContext(src.match(/var MAT_CATS = (\[[\s\S]*?\]);/)[0] + groups
-  + grab('matCatKey') + grab('matGroupCats') + grab('matCatGroupKey') + grab('matCatLabel') + grab('matNorm') + grab('normMat')
+  + src.match(/var DECO_MOLDING_RE = .*;/)[0]
+  + grab('matCatKey') + grab('matIsDecoMolding') + grab('matGroupCats') + grab('matCatGroupKey') + grab('matCatLabel') + grab('matNorm') + grab('normMat')
   + ';this.normMat=normMat;this.MAT_CATS=MAT_CATS;this.matNorm=matNorm;', ctx);
 const view = (r, custom) => JSON.stringify(ctx.normMat(r, custom));
 
