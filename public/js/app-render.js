@@ -3289,7 +3289,7 @@
     if (state.tab === 'home' && !PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.loaded){ ttl.textContent = BRAND.mark; return; }
     if (PARTNER_MODE){ ttl.textContent = BRAND.app + ' · 시공자용'; return; }
     if (CLIENT_MODE){ ttl.textContent = BRAND.app; return; }
-    ttl.textContent = (state.canEdit || ADMIN_ENTRY) ? BRAND.admin : BRAND.appName;
+    ttl.textContent = (state.canEdit || ADMIN_ENTRY) ? BRAND.admin : BRAND.app;
   }
 
   function viewModeIsPc(){
