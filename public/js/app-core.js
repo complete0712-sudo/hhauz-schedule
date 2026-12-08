@@ -503,8 +503,9 @@
      저장은 현장 데이터(site.proposal) 한 곳 — 현장·공정·정산 데이터는 건드리지 않는다. */
 
   /* v40.23 — 마감재 DB 3.3 (6,963종 · 분류 전면 재정리: 주방·타일·하드웨어·가구도어 분리, 일반 전자기기 신설).
-     /data 는 1년 immutable 캐시라 판 번호로 무효화한다(40.21-6963b → 40.23-6832a → 40.25-6741a → 40.26-9302a). */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.26-9302a';
+     /data 는 1년 immutable 캐시라 판 번호로 무효화한다(40.21-6963b → 40.23-6832a → 40.25-6741a → 40.26-9302a
+     → 40.27-9302a: 티앤피세라믹 458종 이미지를 라이브 CSP에 막히는 http:// 원본 대신 /data/tnp-tile 로 바꿈). */
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.27-9302a';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
@@ -1003,11 +1004,18 @@
     });
     return out;
   }
-  /* v40.26 — 예전 현장의 저장된 슬롯 중 지금 기본 목록에 없는 항목(현관 옛 `가구 필름`).
-     저장된 레이아웃에 남아 있을 때만 그 항목을 받아 줘 고른 자재가 사라지지 않게 한다(새 현장 목록에는 없다). */
+  /* v40.27 — 예전 현장의 저장된 슬롯 중 지금 기본 목록에 없는 항목(현관 옛 `가구 필름`).
+     v40.26 에서는 저장된 레이아웃에 남아 있으면 화면에 되살렸는데, 두산알프하임 현관 `가구`가
+     4칸(키큰신발장·하프신발장·팬트리장·가구 필름)으로 보이는 원인이었다.
+     v40.27 — 대표 지시로 화면에서는 감춘다(slotsOf 에서 걸러 낸다). 값은 지우지 않고 저장소에 그대로 두어
+     예전 현장 데이터를 손대지 않는다. 이 표는 그 값을 이름·분류까지 해석해야 하는 곳을 위한 것이다. */
   var FIN_LEGACY_ITEMS = {
     entry: { furn1: { k: 'furn1', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] } }
   };
+  /* v40.27 — 현관의 옛 `가구 필름`(furn1)은 화면에 내보내지 않는다.
+     저장된 레이아웃에 남아 있거나, 관리자 항목 목록(Redis)에 옛 값이 남아 있어도 마찬가지다.
+     주방의 `가구 필름`(furn1)은 지금도 쓰는 슬롯이라 여기에 넣지 않는다. */
+  var FIN_LEGACY_HIDDEN = { entry: { furn1: 1 } };
   function finItemOf(sp, key){
     var list = finCatalog(finKindOfSpace(sp));
     for (var i = 0; i < list.length; i++) if (list[i].k === key) return list[i];
@@ -1123,6 +1131,7 @@
     var base = slotsBaseOf(p, sp);
     var off = finOffList(p, sp.key);
     var cat = finCatalog(finKindOfSpace(sp));
+    var legacyHidden = FIN_LEGACY_HIDDEN[finKindOfSpace(sp)] || null;
     var hidden = {}, seen = {}, out = [];
     cat.forEach(function(it){ if (it.on === false && it.k) hidden[it.k] = 1; });
     var defs = {};
@@ -1130,6 +1139,9 @@
     base.forEach(function(x){
       var k = String(x[0]);
       seen[k] = 1;
+      /* v40.27 — 지금 기본 목록에 없는 옛 슬롯(현관 옛 `가구 필름` 등)은 화면에 내보내지 않는다.
+         관리자 항목 목록에 옛 키가 다시 들어와도 마찬가지다. 현장에서 직접 추가한 항목(x[3]=custom)만 예외다. */
+      if (!x[3] && ((legacyHidden && legacyHidden[k]) || !defs[k])) return;
       if (hidden[k] || off.indexOf(k) >= 0) return;
       /* 관리자가 이름·종류를 바꾼 항목은 저장된 구성보다 그 값을 먼저 따른다.
          현장에서 직접 이름을 바꾼 항목(x[4]=renamed)만 현장 이름을 그대로 쓴다. */
@@ -1139,6 +1151,7 @@
     });
     cat.forEach(function(it){
       if (it.on === false || !it.k) return;
+      if (legacyHidden && legacyHidden[it.k]) return;
       if (seen[it.k]) return;
       if (off.indexOf(it.k) >= 0) return;
       out.push([it.k, it.label, it.mk === 'product' ? 'product' : 'palette', it.added ? 1 : 0, 0]);
