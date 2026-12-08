@@ -8192,56 +8192,107 @@ html body .spk-empty{color:#6B6459}
 }
 
 /* ---------- 공정표: 한 화면 ---------- */
-.ptx-sum{display:grid;gap:12px 16px;grid-template-columns:auto minmax(0,1fr) auto;
+/* v40.24 — 공정표 창은 화면 높이에 딱 맞춘다. 바깥 페이지는 내려가지 않고
+   목록·타임라인 칸 안에서만 넘친다(폰 390 · PC 1280 모두 한 화면). */
+body.ptx-one{overflow:hidden}
+body.ptx-one .app{height:100dvh;min-height:0;max-height:100dvh;overflow:hidden;align-items:stretch}
+body.ptx-one .main{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+body.ptx-one .content{flex:1 1 auto;min-width:0;min-height:0;width:100%;max-width:1120px;
+  margin-left:auto;margin-right:auto;display:flex;flex-direction:column;overflow:hidden;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px))}
+body.ptx-one #view{flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+body.ptx-one #view > .winbar,body.ptx-one #view > .ptx-sum,body.ptx-one #view > .ptx-bar{flex:0 0 auto}
+body.ptx-one #view > .ptx-x{flex:1 1 auto;min-height:0;min-width:0}
+
+/* 상단 요약 — 도넛·여백을 줄여 공정표 자리를 벌어 둔다 */
+.ptx-sum{display:grid;gap:8px 14px;grid-template-columns:auto minmax(0,1fr) auto;
   grid-template-areas:"dn b acts" "per per acts";align-items:center;
-  padding:13px 15px;border:1px solid var(--line);border-radius:18px;background:var(--card);margin:2px 0 10px}
-.ptx-dn{grid-area:dn;width:82px;height:82px}
+  padding:10px 13px;border:1px solid var(--line);border-radius:16px;background:var(--card);margin:0 0 8px}
+.ptx-dn{grid-area:dn;width:74px;height:74px}
 .ptx-sum-b{grid-area:b;min-width:0}
+/* v40.24 — 숫자 줄은 flex 한 줄(마크업은 .ptx-sum-row, 예전 규칙 .pt-sum-row와 이름이 어긋나 있었다) */
+.ptx-sum-row{display:flex;align-items:center;flex-wrap:wrap;row-gap:3px;margin:4px 0 6px}
+.ptx-sum-row .pt-div{margin:0 6px}
 .ptx-sum-t{font-size:12px;font-weight:750;color:var(--sub);letter-spacing:-.03em}
 .ptx-sum-t b{font-size:15px;font-weight:850;color:var(--ink)}
-.ptx-per{grid-area:per;display:flex;align-items:center;gap:7px;min-width:0;padding-top:9px;border-top:1px solid var(--line)}
+.ptx-per{grid-area:per;display:flex;align-items:center;gap:6px;min-width:0;padding-top:6px;border-top:1px solid var(--line)}
 .ptx-pk{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap}
-.ptx-pk svg{width:14px;height:14px}
+.ptx-pk svg{width:13px;height:13px}
+.ptx-wd{font-style:normal;font-weight:750;color:var(--sub)}
 .ptx-per b{font-size:12px;font-weight:850;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ptx-per em{font-style:normal;font-size:12px;font-weight:750;color:var(--faint);white-space:nowrap;margin-left:auto}
 .ptx-per em b{font-size:12.5px;font-weight:850;color:var(--ink)}
-.ptx-acts{grid-area:acts;display:flex;flex-direction:column;gap:6px;justify-content:center;align-self:stretch}
-.ptx-ab{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:36px;padding:0 12px;
-  border:1px solid var(--line-strong);border-radius:11px;background:var(--card);color:var(--ink);
+.ptx-acts{grid-area:acts;display:flex;flex-direction:column;gap:5px;justify-content:center;align-self:center}
+.ptx-ab{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:30px;padding:0 10px;
+  border:1px solid var(--line-strong);border-radius:9px;background:var(--card);color:var(--ink);
   font-size:12px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
-.ptx-ab svg{width:14px;height:14px;flex:0 0 14px}
+.ptx-ab svg{width:13px;height:13px;flex:0 0 13px}
 .ptx-ab:active{background:var(--bg-2)}
 @media (min-width:1180px){
   .ptx-sum{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"dn b per acts"}
-  .ptx-per{padding-top:0;border-top:0;padding-left:16px;border-left:1px solid var(--line);flex-direction:column;
+  .ptx-per{padding-top:0;border-top:0;padding-left:14px;border-left:1px solid var(--line);flex-direction:column;
     align-items:flex-start;gap:2px}
   .ptx-per em{margin-left:0}
-  .ptx-dn{width:92px;height:92px}
+  .ptx-dn{width:84px;height:84px}
+}
+@media (max-width:1179px){
+  /* 폰·태블릿 — 도넛은 작게, 공사기간과 현장정보·고객정보는 한 줄에 */
+  .ptx-sum{gap:6px 8px;grid-template-columns:54px minmax(0,1fr) auto;
+    grid-template-areas:"dn b b" "per per acts";padding:9px 11px;border-radius:14px}
+  .ptx-dn{width:54px;height:54px}
+  /* 54px 도넛 안에서는 설명 글이 세 줄로 깨진다 — 숫자만 크게 남긴다 */
+  .ptx-dn .pt-dc em{display:none}
+  .ptx-dn .pt-dc b{font-size:16px}
+  .ptx-dn .pt-dc b i{font-size:10px}
+  .ptx-acts{flex-direction:row;align-items:center;gap:4px}
+  .ptx-ab{height:26px;padding:0 8px;border-radius:8px;gap:3px}
+  .ptx-ab svg{width:12px;height:12px;flex:0 0 12px}
+  .ptx-per{padding-top:4px;border-top:0;gap:5px}
+  .ptx-per em{display:none}
+  /* 폰에서는 공사기간을 날짜만 — 한 줄에 현장정보·고객정보 버튼까지 들어간다 */
+  .ptx-wd{display:none}
+  .ptx-sum-b .pt-sum-row{margin:5px 0 6px}  /* 도넛이 이미 %를 보여 주니 가는 진행 막대는 접어 한 줄 더 벌어 둔다 */
+  .ptx-sum .pt-sum-bar{display:none}
 }
 
 /* 필터 줄 + 기간표 전환 + 공정 추가 */
-.ptx-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.ptx-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px}
 .ptx-bar .pt-chips{flex:1 1 auto;min-width:0}
-.ptx-bar-r{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto}
-.ptx-seg{display:inline-flex;align-items:center;padding:2px;border-radius:11px;background:var(--bg-2);border:1px solid var(--line)}
-.ptx-sg{height:28px;padding:0 11px;border:0;border-radius:9px;background:transparent;color:var(--sub);
+.ptx-bar-r{display:flex;align-items:center;gap:5px;flex:0 0 auto;margin-left:auto}
+.ptx-seg{display:inline-flex;align-items:center;padding:2px;border-radius:10px;background:var(--bg-2);border:1px solid var(--line)}
+.ptx-sg{height:26px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--sub);
   font-size:12px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
 .ptx-sg.on{background:var(--ink);color:var(--bg);box-shadow:0 4px 10px -8px rgba(34,32,30,.9)}
-.ptx-add{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 13px;border:1px solid var(--ink);
-  border-radius:11px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:850;letter-spacing:-.03em;white-space:nowrap}
-.ptx-add span{font-size:15px;font-weight:700;line-height:1;margin-top:-1px}
+.ptx-add{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 12px;border:1px solid var(--ink);
+  border-radius:10px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:850;letter-spacing:-.03em;white-space:nowrap}
+.ptx-add span{font-size:14px;font-weight:700;line-height:1;margin-top:-1px}
 @media (max-width:430px){
   .ptx-add{padding:0 10px}
-  .ptx-sg{padding:0 9px}
+  .ptx-sg{padding:0 8px}
+  .ptx-bar .pt-chip{height:28px;padding:0 9px}
 }
 
 /* 목록 + 타임라인 */
-.ptx-x{--ptx-rh:46px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.ptx-x{--ptx-rh:44px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-height:0}
 @media (min-width:1180px){
   .ptx-x{grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:0;
     border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
   .ptx-x .ptx-list{border:0;border-radius:0}
   .ptx-x .ptx-tl{border:0;border-radius:0}
+  /* 좌우 줄이 함께 움직이도록 한 칸에서만 스크롤하고, 머리(주·날짜·항목)는 위에 붙여 둔다 */
+  body.ptx-one .ptx-x{height:100%;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+  body.ptx-one .ptx-list,body.ptx-one .ptx-tl{overflow:visible}
+  body.ptx-one .ptx-lh{position:sticky;top:0;z-index:3}
+  body.ptx-one .ptx-th{position:sticky;top:0;z-index:3;background:var(--card)}
+  body.ptx-one .ptx-dh{position:sticky;top:26px;z-index:3;background:var(--card)}
+}
+@media (max-width:1179px){
+  /* 폰 — 위에 목록, 아래에 주간표를 한 화면에 나눠 담고 긴 쪽은 그 칸에서만 넘긴다 */
+  body.ptx-one .ptx-x{grid-template-rows:minmax(0,44fr) minmax(0,56fr);height:100%}
+  body.ptx-one .ptx-list{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  body.ptx-one .ptx-tl{display:flex;flex-direction:column;min-height:0}
+  body.ptx-one .ptx-th,body.ptx-one .ptx-dh{flex:0 0 auto}
+  body.ptx-one .ptx-tb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 }
 .ptx-list{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
 .ptx-lh,.ptx-r{display:grid;grid-template-columns:34px minmax(0,1fr) 86px 98px 64px 22px;
@@ -8283,7 +8334,7 @@ html body .spk-empty{color:#6B6459}
 @media (max-width:1179px){
   .ptx-lh{display:none}
   .ptx-r{grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:"no nm st" "no dt pc";
-    height:auto;min-height:56px;padding:8px;row-gap:3px}
+    height:auto;min-height:50px;padding:7px 8px;row-gap:2px}
   .ptx-r .c-no{grid-area:no;align-self:start;margin-top:2px}
   .ptx-r .c-nm{grid-area:nm}
   .ptx-r .c-nm>b{font-size:13.5px}
@@ -8316,20 +8367,29 @@ html body .spk-empty{color:#6B6459}
 .ptx-d.is-sun i,.ptx-d.is-sun b{color:var(--sun)}
 .ptx-d.is-today b{background:var(--ink);color:var(--bg);border-radius:99px;padding:0 3px;min-width:16px;text-align:center}
 .ptx-tb{position:relative;z-index:1}
-.ptx-tr{position:relative;height:var(--ptx-rh);border-top:1px solid var(--line);
+.ptx-tr{position:relative;height:var(--ptx-rh);border-top:1px solid var(--line);cursor:pointer;
   background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:calc(100% / var(--n)) 100%}
 .ptx-tr:first-child{border-top:0}
-.ptx-b{position:absolute;top:50%;transform:translateY(-50%);height:12px;border-radius:99px;background:#C9BDA9;
+.ptx-tr:active{background-color:var(--bg-2)}
+/* 막대 — 안에 공정명이 들어갈 만큼 두껍게(22px) */
+.ptx-b{position:absolute;top:50%;transform:translateY(-50%);height:22px;border-radius:7px;background:#C9BDA9;
   box-shadow:0 1px 2px rgba(34,32,30,.10);
   -webkit-print-color-adjust:exact;print-color-adjust:exact}
-.ptx-b.done{background:#3E8A5F}
+.ptx-b.done{background:#2F7349}
 .ptx-b.doing{background:#2560AE}
 .ptx-b.late{background:var(--danger)}
 .ptx-b.plan{background:#C9BDA9}
 .ptx-b.off-l{border-top-left-radius:3px;border-bottom-left-radius:3px}
 .ptx-b.off-r{border-top-right-radius:3px;border-bottom-right-radius:3px}
+/* 공정명 — 막대 안에 들어가면 안에, 1~2일짜리 좁은 막대는 바로 옆에 붙여 잘리지 않게 읽힌다 */
+.ptx-bl{position:absolute;top:50%;transform:translateY(-50%);z-index:2;font-size:12px;font-weight:850;
+  letter-spacing:-.03em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.ptx-bl.in{color:#FCFCFD}
+.ptx-bl.in.plan{color:#22201E}
+.ptx-bl.side{color:var(--ink);padding:0 1px}
 .ptx-away{position:absolute;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;
-  color:var(--faint);white-space:nowrap;letter-spacing:-.03em;padding:0 2px}
+  color:var(--faint);white-space:nowrap;letter-spacing:-.03em;padding:0 2px;max-width:calc(100% - 8px);
+  overflow:hidden;text-overflow:ellipsis}
 .ptx-x.is-month .ptx-th{height:24px}
 .ptx-x.is-month .ptx-wk em{display:none}
 /* 한 달(28~31칸)은 요일 글자를 빼고 숫자만 — 칸보다 글자가 넓어 겹치지 않게 */
@@ -8337,15 +8397,16 @@ html body .spk-empty{color:#6B6459}
 .ptx-x.is-month .ptx-d i,.ptx-x.is-month .ptx-d b{display:none}
 @media (min-width:1180px){ .ptx-x.is-month .ptx-wk em{display:inline} }
 @media (max-width:1179px){
-  .ptx-x{--ptx-rh:34px}
+  .ptx-x{--ptx-rh:36px}
   .ptx-x .ptx-tl{border-radius:14px}
   .ptx-wk em{display:none}
-  .ptx-dh{height:32px}
-  .ptx-x.is-month .ptx-th{height:30px}
+  .ptx-dh{height:30px}
+  .ptx-x.is-month .ptx-th{height:28px}
 }
 @media (prefers-color-scheme: dark){
   .ptx-sum,.ptx-list,.ptx-tl,.ptx-ab{background:var(--card)}
   .ptx-b.plan{background:#6E6355}
+  .ptx-bl.in.plan{color:#FCFCFD}
   .ptx-st.done{color:#9CC59A}
   .ptx-st.doing{color:#8AA6CC}
   .ptx-tint i.a{background:rgba(201,164,107,.10)}
@@ -10040,9 +10101,11 @@ html body .spk-sub2{font-size:14px}
 .ptx-per em{font-size:12px}
 .ptx-per em b{font-size:12.5px}
 .ptx-ab{font-size:12px}
+@media (max-width:1179px){.ptx-dn .pt-dc b{font-size:16px}}
+@media (max-width:1179px){.ptx-dn .pt-dc b i{font-size:10px}}
 .ptx-sg{font-size:12px}
-.ptx-add{font-size:12.5px}
-.ptx-add span{font-size:15px}
+.ptx-add{font-size:12px}
+.ptx-add span{font-size:14px}
 .ptx-lh{font-size:12px}
 .ptx-r .c-no{font-size:12px}
 .ptx-r .c-nm>b{font-size:12.5px}
@@ -10055,6 +10118,7 @@ html body .spk-sub2{font-size:14px}
 .ptx-wk em{font-size:12px}
 .ptx-d i{font-size:12px}
 .ptx-d b{font-size:12px}
+.ptx-bl{font-size:12px}
 .ptx-away{font-size:12px}
 }
 :root{--sub:#6B6459;--faint:#756E63}
@@ -12271,6 +12335,7 @@ html body .spk-empty{color:#6B6459}
 .ptx-sum-t{color:var(--sub)}
 .ptx-sum-t b{color:var(--ink)}
 .ptx-pk{color:var(--sub)}
+.ptx-wd{color:var(--sub)}
 .ptx-per b{color:var(--ink)}
 .ptx-per em{color:var(--faint)}
 .ptx-per em b{color:var(--ink)}
@@ -12297,7 +12362,11 @@ html body .spk-empty{color:#6B6459}
 .ptx-d.is-sat i,.ptx-d.is-sat b{color:var(--sat)}
 .ptx-d.is-sun i,.ptx-d.is-sun b{color:var(--sun)}
 .ptx-d.is-today b{color:var(--bg)}
+.ptx-bl.in{color:#FCFCFD}
+.ptx-bl.in.plan{color:#22201E}
+.ptx-bl.side{color:var(--ink)}
 .ptx-away{color:var(--faint)}
+@media (prefers-color-scheme: dark){.ptx-bl.in.plan{color:#FCFCFD}}
 @media (prefers-color-scheme: dark){.ptx-st.done{color:#9CC59A}}
 @media (prefers-color-scheme: dark){.ptx-st.doing{color:#8AA6CC}}
 /* ==== /가독성 자동 생성 끝 ==== */

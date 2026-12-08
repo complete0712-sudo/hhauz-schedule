@@ -783,6 +783,13 @@
     try { hideDupTitle(); } catch(e){}
     var on = winBarOn();
     document.body.classList.toggle('win-view', on);
+    /* v40.24 — 공정표(관리자 공정 탭)는 창 높이에 딱 맞춰 그리고 바깥 페이지는 스크롤하지 않는다.
+       목록·타임라인 칸 안에서만 넘친다. */
+    var ptxOne = on && state.tab === 'schedule' && normSubTab(state.subTab) === 'tasks';
+    if (ptxOne && !document.body.classList.contains('ptx-one') && window.scrollY){
+      try { window.scrollTo(0, 0); } catch(e){}
+    }
+    document.body.classList.toggle('ptx-one', ptxOne);
     if (navRestoring){ navRestoring = false; return; }
     var inSub = !!state.canEdit && !PARTNER_MODE && !CLIENT_MODE && !!state.loaded && state.tab !== 'home';
     var key = navKeyOf();

@@ -769,7 +769,8 @@
   function ptxDateW(v){
     var d = toDate(v);
     if (!d) return '—';
-    return (d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' (' + CAL_WD[d.getDay()] + ')';
+    /* 요일은 폰 한 줄에 다 담기도록 따로 감싼다(.ptx-wd — 좀은 화면에서 접힌다) */
+    return (d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' <i class="ptx-wd">(' + CAL_WD[d.getDay()] + ')</i>';
   }
   function ptxMD(v){
     var d = toDate(v);
@@ -990,25 +991,78 @@
     }).join('');
     return '<div class="ptx-th">' + weeks + '</div><div class="ptx-dh">' + days + '</div>';
   }
-  /* 간트 막대 — 기간 밖 공정은 화살표 대신 날짜만 조용히 알린다. */
+  /* v40.24 — 막대 한 칸(하루)이 화면에서 몇 px인지 어림한다. 공정명을 막대 안에 넣을지
+     바로 옆에 붙일지 고르는 데만 쓴다(빗나가면 그린 뒤 ptxFitBarLabels가 바로잡는다). */
+  function ptxDayPx(n){
+    var w = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 900;
+    var view;
+    if (w >= 900) view = Math.min(1120, w - 300) - 80;
+    else view = w - 32;
+    var tl = (w >= 1180) ? view - 472 : view;
+    return Math.max(160, tl) / Math.max(1, n);
+  }
+  /* v40.24 — 막대 안에 넣은 공정명이 칸에 다 안 들어가면 막대 옆으로 옮긴다. */
+  function ptxFitBarLabels(root){
+    if (!root || !root.querySelectorAll) return;
+    var labs = root.querySelectorAll('.ptx-bl.in');
+    for (var i = 0; i < labs.length; i++){
+      var lab = labs[i];
+      if (lab.scrollWidth <= lab.clientWidth + 1) continue;
+      var tr = lab.parentNode, bar = tr ? tr.querySelector('.ptx-b') : null;
+      if (!bar) continue;
+      var trW = tr.clientWidth || 1;
+      var startPct = bar.offsetLeft / trW * 100;
+      var endPct = (bar.offsetLeft + bar.offsetWidth) / trW * 100;
+      var roomR = 100 - endPct, roomL = startPct;
+      var toRight = roomR >= 26 || roomR >= roomL;
+      lab.className = lab.className.replace(/(^|\s)in(\s|$)/, '$1side$2');
+      if (toRight){
+        lab.style.left = 'calc(' + endPct.toFixed(3) + '% + 5px)';
+        lab.style.right = 'auto';
+        lab.style.maxWidth = 'calc(' + Math.max(6, roomR).toFixed(3) + '% - 8px)';
+      } else {
+        lab.style.left = 'auto';
+        lab.style.right = 'calc(' + (100 - startPct).toFixed(3) + '% + 5px)';
+        lab.style.maxWidth = 'calc(' + Math.max(6, roomL).toFixed(3) + '% - 8px)';
+      }
+    }
+  }
+  /* 간트 막대 — v40.24: 막대 안(또는 바로 옆)에 공정명을 함께 적는다.
+     기간 밖 공정도 날짜만 두지 않고 `공정명 · 12.01~12.03`으로 알린다. */
   function ptxBarHTML(win, t){
     var n = win.days.length;
-    if (!t.start && !t.end) return '<span class="ptx-away">일정 미정</span>';
+    var nm = String(t.name || '').trim() || '공정';
+    if (!t.start && !t.end) return '<span class="ptx-away" style="left:4px" title="' + esc(nm + ' · 일정 미정') + '">' + esc(nm) + ' · 일정 미정</span>';
     var s = t.start || t.end, e = t.end || t.start;
     var i0 = daysBetween(toDate(win.start), toDate(s));
     var i1 = daysBetween(toDate(win.start), toDate(e));
     var pi = ptPillInfo(t);
+    var span = ptxMD(s) + (s === e ? '' : '~' + ptxMD(e));
     if (i1 < 0 || i0 > n - 1){
-      var txt = ptxMD(s) + (s === e ? '' : '~' + ptxMD(e));
       var before = i1 < 0;
-      return '<span class="ptx-away" style="' + (before ? 'left:3px' : 'right:3px') + '" title="' + esc(txt) + '">'
-        + (before ? '‹ ' : '') + esc(txt) + (before ? '' : ' ›') + '</span>';
+      return '<span class="ptx-away" style="' + (before ? 'left:4px' : 'right:4px') + '" title="' + esc(nm + ' · ' + span) + '">'
+        + (before ? '‹ ' : '') + esc(nm) + ' · ' + esc(span) + (before ? '' : ' ›') + '</span>';
     }
     var a = Math.max(0, i0), b = Math.min(n - 1, i1);
     var left = a / n * 100, width = (b - a + 1) / n * 100;
+    var endPct = (b + 1) / n * 100;
+    /* 글자가 막대 안에 들어가면 안에, 좁으면 자리가 넓은 쪽(막대 오른쪽/왼쪽)에 붙인다. */
+    var fontPx = (typeof window !== 'undefined' && window.innerWidth && window.innerWidth <= 600) ? 14 : 12;
+    var barPx = (b - a + 1) * ptxDayPx(n);
+    var labPx = nm.length * fontPx * 0.92 + 12;
+    var label;
+    if (barPx >= labPx){
+      label = '<span class="ptx-bl in ' + pi.bcls + '" style="left:calc(' + left.toFixed(3) + '% + 6px);max-width:calc(' + width.toFixed(3) + '% - 10px)">' + esc(nm) + '</span>';
+    } else {
+      var roomR = 100 - endPct, roomL = left;
+      var toRight = roomR >= 26 || roomR >= roomL;
+      label = toRight
+        ? '<span class="ptx-bl side" style="left:calc(' + endPct.toFixed(3) + '% + 5px);max-width:calc(' + roomR.toFixed(3) + '% - 8px)">' + esc(nm) + '</span>'
+        : '<span class="ptx-bl side" style="right:calc(' + (100 - left).toFixed(3) + '% + 5px);max-width:calc(' + roomL.toFixed(3) + '% - 8px)">' + esc(nm) + '</span>';
+    }
     return '<i class="ptx-b ' + pi.bcls + (i0 < 0 ? ' off-l' : '') + (i1 > n - 1 ? ' off-r' : '') + '"'
       + ' style="left:' + left.toFixed(3) + '%;width:' + width.toFixed(3) + '%"'
-      + ' title="' + esc(t.name + ' · ' + (s === e ? ptxMD(s) : ptxMD(s) + '~' + ptxMD(e))) + '"></i>';
+      + ' title="' + esc(nm + ' · ' + span) + '"></i>' + label;
   }
   function ptxRowHTML(site, t, order){
     var pi = ptPillInfo(t);
@@ -1038,7 +1092,9 @@
       + '<div class="ptx-tl">'
       +   ptxTintHTML(win)
       +   ptxHeadHTML(win)
-      +   '<div class="ptx-tb">' + rows.map(function(r){ return '<div class="ptx-tr ' + ptPillInfo(r.t).bcls + '">' + ptxBarHTML(win, r.t) + '</div>'; }).join('') + '</div>'
+      +   '<div class="ptx-tb">' + rows.map(function(r){
+            return '<div class="ptx-tr ' + ptPillInfo(r.t).bcls + '" data-act="edit" data-id="' + esc(r.t.id) + '" title="' + esc((r.t.name || '') + ' · 눌러서 수정') + '">' + ptxBarHTML(win, r.t) + '</div>';
+          }).join('') + '</div>'
       + '</div>'
       + '</div>';
   }
@@ -1976,7 +2032,9 @@
       }
 
       if (state.canEdit && state.filter !== 'done'){
-        html += taskQuickAddHTML();
+        /* v40.24 — 관리자 한 화면 공정표에서는 `빠른 추가` 칩을 접는다(한 화면에 다 담기게).
+           공정 등록은 상단 `+ 공정 추가`가 맡는다. */
+        if (!leanSchedule) html += taskQuickAddHTML();
         /* v40.04 — 일정표(카드 목록) 보기에서는 목록 바로 아래 `공정 추가 · 공정 순서 변경` 두 버튼이 맡는다 */
         /* v40.19 — 관리자 한 화면 공정표는 상단 바의 `+ 공정 추가`가 맡는다. */
         if (!leanSchedule && !(tableMode && rows.length)) html += '<button type="button" class="addcard" data-act="add-task">+ 공정 추가</button>';
@@ -1995,7 +2053,7 @@
     var footText = PARTNER_MODE
         ? '마감사진 올리기와 하자 처리 완료는 이 화면에서 바로 저장됩니다. 일정·작업지시서는 담당자가 올린 그대로 보입니다.'
         : (state.canEdit
-          ? (sub === 'tasks' ? '완료 표시와 일정 수정은 누르는 즉시 서버에 저장되고, 이 링크를 보는 화면에도 반영돼요.' : '')
+          ? ((sub === 'tasks' && !leanSchedule) ? '완료 표시와 일정 수정은 누르는 즉시 서버에 저장되고, 이 링크를 보는 화면에도 반영돼요.' : '')
           : '이 화면은 보기 전용입니다. 사진을 크게 열면 그림·글자를 남길 수 있어요.');
     if (footText) html += '<p class="foot">' + footText + '</p>';
 
@@ -2011,6 +2069,8 @@
 
     /* 새로 그리는 화면의 입력값을 기준선으로 잡고, 그 전에 잡아 둔 작성 중 값을 되돌린다. */
     paintView(view, html);
+    /* v40.24 — 한 화면 공정표: 막대 안 공정명이 칸에 다 안 들어가면 바로 옆으로 옮긴다. */
+    if (leanSchedule && sub === 'tasks') ptxFitBarLabels(view);
 
     if (state.focusEditor){
       state.focusEditor = false;
