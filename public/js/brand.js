@@ -8,7 +8,8 @@ var BRAND = {
   "category": "인테리어 · 홈스타일링",
   "appName": "앱",
   "adminName": "앱",
-  "baseUrl": "https://hhauz-schedule.vercel.app"
+  "baseUrl": "https://hhauz-schedule.vercel.app",
+  "app": "오하우 앱"
 };
 BRAND.app = BRAND.name + ' ' + BRAND.appName;
 BRAND.admin = BRAND.name + ' ' + BRAND.adminName;
