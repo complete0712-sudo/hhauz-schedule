@@ -8485,8 +8485,125 @@ body.ptx-one #view > .ptx-x{flex:1 1 auto;min-height:0;min-width:0}
   .ptx-away{background:var(--bg-2);border-color:var(--line-strong)}
 }
 
+/* ============================================================
+   v40.29 — PC(900 ~ 1920) 전면 최적화
+   대표 지시(2026-12-08): "PC버전 최적화도 진행할것 / 가독성과 한페이지 맞춤 · 여백 X 기준으로"
+   ① 본문 폭 상한(1120 · 1240 · 1360px)을 없애 화면을 꽉 채운다
+   ② 공정표 · 일정 · 마감재를 스크롤 없이 한 화면에 담는다
+   ③ PC 글자를 12px → 13~14px로 키워 또렷하게 읽히게 한다
+   PC 규칙은 (min-width:1180px) 안에만 둔다 — 390×844 휴대폰 화면은 그대로다.
+   ============================================================ */
+
+/* --- 1) 본문이 화면 폭을 다 쓴다(남는 좌우 여백 0) --- */
+@media (min-width:900px){
+  .content{max-width:none;width:100%;margin-left:0;margin-right:0;padding:10px 18px 74px}
+  html[data-view="pc"] .content{max-width:none}
+  html:not([data-view="mobile"]) body.home-view .content{padding-left:18px;padding-right:18px}
+}
+
+/* --- 2) 홈 — 묶음이 두 칸을 나눈 뒤 마지막 묶음이 남는 칸을 채운다 --- */
+@media (min-width:1180px){
+  body.home-view .content{padding-top:8px}
+  body.home-view .hm2{gap:10px 14px}
+  body.home-view .hm2-cat{padding:12px 14px 13px}
+  body.home-view .hm2-cat-h b{font-size:14px}
+  body.home-view .hm2-lb{font-size:13.5px}
+  body.home-view .hm2-tile{min-height:64px}
+}
+
+/* --- 3) 공정표 — 목록/주간표가 화면 폭을 나눠 쓰고 글자가 커진다 --- */
+@media (min-width:1180px){
+  body.ptx-one:not(.client-mode):not(.partner-mode) .content{max-width:none;padding:6px 16px 68px}
+  body.ptx-one #view > .winbar{height:34px}
+  .ptx-sum{grid-template-columns:auto minmax(0,1fr) auto auto;padding:6px 12px;margin:0 0 5px}
+  .ptx-dn{width:56px;height:56px}
+  .ptx-bar{margin:0 0 5px}
+  .ptx-sg{height:26px;font-size:12.5px}
+  .ptx-x{grid-template-columns:minmax(470px,34%) minmax(0,1fr)}
+  .ptx-lh,.ptx-r{grid-template-columns:36px minmax(0,1fr) 100px 124px 78px 24px;gap:8px;padding:0 10px}
+  .ptx-lh{font-size:12.5px}
+  .ptx-r .c-nm>b{font-size:14px}
+  .ptx-r .c-no{font-size:12.5px}
+  .ptx-r .c-dt{font-size:13px}
+  .ptx-r .c-pc>em{font-size:12.5px;min-width:34px}
+  .ptx-st{height:clamp(18px,calc(var(--ptx-rh) - 14px),24px);padding:0 9px;font-size:12.5px}
+  .ptx-st svg{width:13px;height:13px;flex:0 0 13px}
+  .ptx-wk b{font-size:13px}
+  .ptx-d b{font-size:13px}
+  .ptx-d i{font-size:12.5px}
+  .ptx-bl{font-size:13px}
+  .ptx-away{font-size:12.5px;line-height:18px}
+  /* v40.28에서 남아 있던 월간표 주 머리 겹침 — 주 범위(12.01~12.06)는 칸보다 넓어 글자가 겹친다 */
+  .ptx-x.is-month .ptx-wk em{display:none}
+  .ptx-x.is-month .ptx-wk b{font-size:12.5px}
+  /* 월간표에서도 날짜를 읽을 수 있게 — 좁은 폰과 달리 PC 칸은 20px 넘게 남는다 */
+  .ptx-x.is-month .ptx-d b{display:block;font-size:11px}
+  .ptx-x.is-month .ptx-d i{display:block;font-size:10px;opacity:.75}
+}
+
+/* --- 4) 일정 — 달력은 왼쪽, 오늘 일정은 오른쪽(세로 스크롤 없이 한 화면) --- */
+@media (min-width:1180px){
+  .agenda{grid-template-columns:minmax(0,1fr) 350px;gap:6px 14px;align-items:start;
+    grid-template-areas:"head day" "filters day" "chips day" "cal day"}
+  .ag-head{grid-area:head}
+  .ag-filters{grid-area:filters}
+  .ag-filters .sfbtn{height:32px}
+  .ag-sitechips{grid-area:chips;flex-wrap:wrap;overflow:visible}
+  .ag-sitechip{height:28px;font-size:12.5px}
+  .cal{grid-area:cal;padding:9px 11px 10px}
+  .daylist{grid-area:day;position:sticky;top:6px;padding:12px 14px}
+  /* 주 줄을 조금 낮춰 1280×800에서도 달력과 오늘 일정이 한 화면에 모인다
+     (html[data-view="pc"] .cal-d 규칙이 위에 있어 선택자를 같이 써 준다) */
+  .cal-week{min-height:68px}
+  .cal-week-days .cal-d,.cal-week-days .cal-d:not(.out),html[data-view="pc"] .cal-week-days .cal-d:not(.out){min-height:68px}
+  .cal-week-bars{padding:18px 2px 4px;gap:2px}
+  .cal-span{min-height:19px}
+  .cal-span b{font-size:10.5px}
+  .cal-d:not(.out){min-height:68px;padding:5px 5px 4px}
+  .cal-d .dn{font-size:12.5px}
+  .cal-w{font-size:11.5px;padding:0 0 4px}
+  .cal-title{font-size:15px}
+}
+@media (min-width:1440px){
+  .cal-week{min-height:80px}
+  .cal-week-days .cal-d,.cal-week-days .cal-d:not(.out),html[data-view="pc"] .cal-week-days .cal-d:not(.out){min-height:80px}
+}
+
+/* --- 5) 마감재 — 3단 칩이 가로를 채우고 카드가 4~5열 --- */
+@media (min-width:1180px){
+  body.fin-page .fx-live.fx-v-pick{max-width:none}
+  body.fin-page .content{padding:0 0 66px}
+  body.fin-page .notice,body.fin-page .syncbar{margin:6px 14px 0}
+  .fxp{padding:0 2px 10px}
+  .fxp-strip{flex-wrap:wrap;overflow:visible;margin:0;padding:2px 0 4px;
+    -webkit-mask-image:none;mask-image:none}
+  .fxp-spb,.fxp-kb{flex:1 1 76px;min-width:76px}
+  .fxp-sp,.fxp-k{width:100%}
+  .fxp-sp{height:74px}
+  .fxp-sp b,.fxp-k b{font-size:12.5px}
+  .fxp-sp em,.fxp-k em{font-size:12.5px}
+  .fxp-spadd{flex:1 1 76px;min-width:76px;width:auto;height:74px}
+  .fxp-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .fxp-card{min-height:96px;padding:9px 10px}
+  .fxp-th{width:62px;height:62px}
+  .fxp-ct>b{font-size:13.5px}
+  .fxp-r{font-size:12.5px}
+  .fxp-r>i{font-size:12.5px;flex:0 0 38px}
+}
+@media (min-width:1600px){
+  .fxp-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .fxp-spb,.fxp-kb,.fxp-spadd{flex-basis:104px;min-width:104px}
+  /* 아주 넓은 화면 — 홈은 세 칸으로 나눠 묶음 카드가 가로로 늘어나지 않게 */
+  body.home-view .hm2{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* --- 6) 고객·시공자 화면은 그대로 — 읽기 좋은 폭 유지 --- */
+@media (min-width:900px){
+  body.client-mode .content{max-width:860px;margin-left:auto;margin-right:auto;padding:20px 30px 64px}
+}
+
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
-/* 글자 크기 1291곳 키움 · 흐린 글자색 158곳 진하게. 원래 선언 순서 그대로 다시 적음. */
+/* 글자 크기 1295곳 키움 · 흐린 글자색 158곳 진하게. 원래 선언 순서 그대로 다시 적음. */
 @media (max-width:600px){
 body{font-size:15px}
 .brandline .mark{font-size:12px}
@@ -10214,6 +10331,33 @@ html body .spk-sub2{font-size:14px}
 .ptx-away{font-size:12px}
 @media (max-width:1179px){.ptx-bl{font-size:12px}}
 @media (max-width:1179px){.ptx-away{font-size:12px}}
+@media (min-width:1180px){body.home-view .hm2-cat-h b{font-size:14px}}
+@media (min-width:1180px){body.home-view .hm2-lb{font-size:15px}}
+@media (min-width:1180px){.ptx-sg{font-size:12.5px}}
+@media (min-width:1180px){.ptx-lh{font-size:12.5px}}
+@media (min-width:1180px){.ptx-r .c-nm>b{font-size:14px}}
+@media (min-width:1180px){.ptx-r .c-no{font-size:12.5px}}
+@media (min-width:1180px){.ptx-r .c-dt{font-size:13px}}
+@media (min-width:1180px){.ptx-r .c-pc>em{font-size:12.5px}}
+@media (min-width:1180px){.ptx-st{font-size:12.5px}}
+@media (min-width:1180px){.ptx-wk b{font-size:13px}}
+@media (min-width:1180px){.ptx-d b{font-size:13px}}
+@media (min-width:1180px){.ptx-d i{font-size:12.5px}}
+@media (min-width:1180px){.ptx-bl{font-size:13px}}
+@media (min-width:1180px){.ptx-away{font-size:12.5px}}
+@media (min-width:1180px){.ptx-x.is-month .ptx-wk b{font-size:12.5px}}
+@media (min-width:1180px){.ptx-x.is-month .ptx-d b{font-size:11px}}
+@media (min-width:1180px){.ptx-x.is-month .ptx-d i{font-size:10px}}
+@media (min-width:1180px){.ag-sitechip{font-size:14px}}
+@media (min-width:1180px){.cal-span b{font-size:11.5px}}
+@media (min-width:1180px){.cal-d .dn{font-size:12.5px}}
+@media (min-width:1180px){.cal-w{font-size:12.5px}}
+@media (min-width:1180px){.cal-title{font-size:15px}}
+@media (min-width:1180px){.fxp-sp b,.fxp-k b{font-size:12.5px}}
+@media (min-width:1180px){.fxp-sp em,.fxp-k em{font-size:12.5px}}
+@media (min-width:1180px){.fxp-ct>b{font-size:13.5px}}
+@media (min-width:1180px){.fxp-r{font-size:12.5px}}
+@media (min-width:1180px){.fxp-r>i{font-size:12.5px}}
 }
 :root{--sub:#6B6459;--faint:#756E63}
 @media (prefers-color-scheme: dark){:root{--sub:#A69D8F;--faint:#7C7468}}

@@ -1054,7 +1054,7 @@
     if (wide){
       rh = (Math.min(H - listHead, H - tlHead) - 3) / n;
       tight = rh < 16;
-      rh = Math.max(16, Math.min(44, rh));
+      rh = Math.max(16, Math.min(50, rh));
       x.style.removeProperty('--ptx-list-h');
     } else {
       var gap = 6;
