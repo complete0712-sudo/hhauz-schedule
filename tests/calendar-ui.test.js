@@ -61,7 +61,7 @@ test('v40.00 버튼·카드 통일 묶음: 채운 버튼 한 색 · 칩 32px · 
   const at = css.indexOf('v40.00 — 버튼·카드 모양 통일');
   assert.ok(at > 0, 'v40.00 묶음이 없다');
   const blk = css.slice(at);
-  assert.ok(blk.includes('--act:#5D4730'), '채운 버튼 색');
+  assert.ok(/--act:#[0-9A-F]{6}/.test(blk), '채운 버튼 색(v40.08 남색 계열로 바뀜)');
   assert.ok(/\.ag-sitechip,\.pt-chip,\.tm-fchip,\.cx-chip,\.cx-sortbtn\{height:32px;border-radius:999px/.test(blk), '칩 32px 알약');
   assert.ok(blk.includes('.admincard{border-radius:18px}'), '카드 18px');
   assert.ok(/prefers-color-scheme: light\)\{[\s\S]*\.btn\.primary/.test(blk), '색은 밝은 화면에서만');

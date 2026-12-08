@@ -1962,6 +1962,7 @@
     var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: next }, null);
     if (!body) return;
     state.editingTask = task.id;
+    state.newTaskId = task.id;   /* v40.08 — 공정 팝업 제목 `신규 공정 등록` · 저장 뒤 `등록되었습니다` 팝업 */
     state.focusEditor = true;
     render();
   }
@@ -2019,12 +2020,15 @@
     next = sortTasksByDate(next);
     var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: next }, null);
     if (!body) return;
+    var wasNew = state.newTaskId === id;
+    state.newTaskId = null;
     state.editingTask = null;
     state.confirmDeleteTask = null;
+    if (wasNew && typeof taskViewMode === 'function' && taskViewMode() === 'table') state.taskDone = { name: name, start: start, end: end };
     render();
     /* 새로 적은 업체명은 `자주 쓰는 담당`에 바로 올린다(다음부터 칩으로 채운다). */
     if (workerName && workerName !== prevWorker) rememberVendor(workerName);
-    toast(fixed ? '종료일을 시작일에 맞춰 저장했어요' : '공정을 저장했어요');
+    if (!(wasNew && state.taskDone)) toast(fixed ? '종료일을 시작일에 맞춰 저장했어요' : '공정을 저장했어요');
   }
 
   /* v38.14 — 지연된 공정을 오늘부터 다시 잡는다. 기간(일수)은 그대로 두고 날짜만 오늘로 옮긴다. */

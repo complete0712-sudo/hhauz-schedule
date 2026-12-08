@@ -514,7 +514,7 @@
   /* ================= v38 홈 뷰 (관리자 첫 화면) =================
      위: 선택한 현장의 핵심만 담은 컴팩트 요약 카드(현장명 · 평형/동호수 · D-Day · 진행률 · 지연 · 저장소).
      아래: 오더체크처럼 성격별 카테고리(공정 · 현장 / 발송 · 공유 / 계약 · 정산 / 출력 · 문서 / 시스템 · 보안)로
-     나눈 4열 아이콘 타일 — 둥근 정사각 박스 + 라벨, 자주 쓰는 타일만 검정(#1b1a17)으로 강조. */
+     나눈 4열 아이콘 타일 — 둥근 정사각 박스 + 라벨, 자주 쓰는 타일만 검정(#17161C)으로 강조. */
   function homeTileHTML(t, off){
     var cls = 'htile' + (t.tile ? ' tile-' + t.tile : '') + (off ? ' off' : '');
     var attrs = ' data-act="' + t.act + '"'
@@ -653,7 +653,7 @@
 
   /* ============================================================
      v39.84 — 공정표 시안 개편
-     크림(#FFFDFA · #FBF6EE) + 에스프레소(#5D4730), 1.5px 라인 아이콘, 이모지 없음.
+     크림(#FBFBFE · #EEEDFC) + 에스프레소(#2E2A63), 1.5px 라인 아이콘, 이모지 없음.
      · 상단 요약 : 원형 도넛(공정 진행률) + 전체/완료/진행중/예정 + 전체 가로 진행 바
      · 필터 줄   : 전체/완료/진행중/예정 칩 + 간트보기/일정표 전환
      · 일정표     : No · 공정명 · 일정 · 기간 · 진행률 · 상태 · 담당/연락처 · 자료
@@ -718,8 +718,8 @@
   }
 
   var PT_IC = {
-    done: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="currentColor"/><path d="M7.4 12.4l3.1 3.1 6.2-6.4" fill="none" stroke="#FFFDFA" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    doing: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="currentColor"/><path d="M9.9 8.2 16.4 12l-6.5 3.8z" fill="#FFFDFA"/></svg>',
+    done: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="currentColor"/><path d="M7.4 12.4l3.1 3.1 6.2-6.4" fill="none" stroke="#FBFBFE" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    doing: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="currentColor"/><path d="M9.9 8.2 16.4 12l-6.5 3.8z" fill="#FBFBFE"/></svg>',
     plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 7.4V12l3.1 1.9"/></svg>',
     gantt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h9M7 12h10M5 17.5h7"/></svg>',
     table: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="4.5" width="17.6" height="15" rx="2"/><path d="M3.2 9.5h17.6M9.4 9.5v10"/></svg>',
@@ -729,8 +729,8 @@
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="5" width="17.2" height="15.2" rx="2.4"/><path d="M8 3.4v3.2M16 3.4v3.2M3.4 10h17.2"/></svg>',
     layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 8.6 4.6L12 12.4 3.4 7.8z"/><path d="m3.4 12.4 8.6 4.6 8.6-4.6"/><path d="m3.4 16.9 8.6 4.6 8.6-4.6"/></svg>',
     chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg>',
-    late: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="currentColor"/><path d="M12 6.8v6.4" stroke="#FFFDFA" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.35" fill="#FFFDFA"/></svg>',
-    warn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" fill="currentColor"/><path d="M12 9v4.6" stroke="#FFFDFA" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.1" r="1.25" fill="#FFFDFA"/></svg>',
+    late: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="currentColor"/><path d="M12 6.8v6.4" stroke="#FBFBFE" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.35" fill="#FBFBFE"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" fill="currentColor"/><path d="M12 9v4.6" stroke="#FBFBFE" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.1" r="1.25" fill="#FBFBFE"/></svg>',
     person: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.2c.9-3.9 3.9-5.9 7.5-5.9s6.6 2 7.5 5.9"/></svg>',
     clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20.2 11.4-8.3 8.3a5.2 5.2 0 0 1-7.4-7.4l8.6-8.6a3.5 3.5 0 0 1 4.9 4.9l-8.6 8.6a1.7 1.7 0 0 1-2.5-2.5l7.9-7.9"/></svg>',
     up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14.5 6-6 6 6"/></svg>',
@@ -819,11 +819,14 @@
 
   /* v40.07 — ① 공정 팝업: 맨 위 큰 버튼 3개(완료 처리 · 사진 올리기 · 오늘부터 다시) + 시공 담당 전화·문자 + 예전 공정수정 폼 그대로.
      배경을 누르거나 × · 취소 · 뒤로가기로 닫힌다(closeEditor). */
+  /* v40.08 — ③ 공정 팝업(대표님 그림 `신규 공정 등록`): 머리(아이콘 · 신규 공정 등록/공정 수정 · 상태 · ×)
+     · 탭 3개(새 공정: 공정 등록 / 있던 공정: 완료 처리 · 사진 올리기 · 오늘부터 다시) · 예전 공정수정 폼 그대로 · 큰 `등록하기`/`저장하기`. */
   function taskSheetHTML(site, tasks){
     var idx = findTask(tasks, state.editingTask);
     if (idx < 0) return '';
     var t = tasks[idx];
     var id = esc(t.id);
+    var isNew = state.newTaskId === t.id;
     var pcount = Array.isArray(t.photos) ? t.photos.length : 0;
     var wname = [t.workerName || t.assignee, t.workerTitle].filter(Boolean).join(' ');
     var digits = String(t.workerPhone || '').replace(/[^0-9]/g, '');
@@ -832,24 +835,43 @@
         + '<a class="tsh-cbtn" href="' + esc(telHref(t.workerPhone)) + '" aria-label="전화 걸기">' + PT_IC.phone + '</a>'
         + '<a class="tsh-cbtn" href="sms:' + digits + '" aria-label="문자 보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></a></div>'
       : '';
-    var big = function(act, cls, icon, label){
-      return '<button type="button" class="tsh-big-b ' + cls + '" data-act="' + act + '" data-id="' + id + '">'
+    var tab = function(act, cls, icon, label){
+      return '<button type="button" class="tsh-tab ' + cls + '" data-act="' + act + '" data-id="' + id + '">'
         + '<span aria-hidden="true">' + icon + '</span><b>' + label + '</b></button>';
     };
+    var p = ptPillInfo(t);
+    var pill = '<span class="tsh-pill ' + p.bcls + '"><i aria-hidden="true"></i>' + p.badge + ((p.bcls === 'doing' || p.bcls === 'late') ? ' ' + p.pct + '%' : '') + '</span>';
+    var form = editorHTML(t, idx, tasks.length)
+      .replace('<button type="submit" class="btn primary sm">저장</button>', '<button type="submit" class="btn primary sm tsh-submit">' + (isNew ? '등록하기' : '저장하기') + '</button>');
     return '<div class="tsh" id="taskSheet">'
       + '<button type="button" class="tsh-bg" data-act="cancel-edit" aria-label="공정 팝업 닫기"></button>'
-      + '<div class="tsh-sheet" role="dialog" aria-modal="true" aria-label="' + esc(t.name) + ' 공정">'
-      +   '<div class="grab"></div>'
-      +   '<div class="tsh-head"><span class="ptc-no">' + pad2(idx + 1) + '</span><b class="tsh-nm">' + esc(t.name) + '</b>'
-      +     ptPillHTML(t)
-      +     '<button type="button" class="tsh-x" data-act="cancel-edit" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
-      +   '<div class="tsh-big">'
-      +     (t.done ? big('tsh-done', 'on', PT_IC.done, '완료 취소') : big('tsh-done', 'pri', PT_IC.done, '완료 처리'))
-      +     big('tsh-photos', '', PT_IC.clip, '사진 올리기' + (pcount ? ' · ' + pcount : ''))
-      +     big('tsh-resched', '', PT_IC.cal, '오늘부터 다시')
+      + '<div class="tsh-sheet pop-card" role="dialog" aria-modal="true" aria-label="' + esc(t.name) + ' 공정">'
+      +   popHeadHTML(PT_IC.layers, isNew ? '신규 공정 등록' : '공정 수정', isNew ? '' : pad2(idx + 1) + '. ' + (t.name || ''), 'cancel-edit', isNew ? '' : pill)
+      +   '<div class="tsh-tabs">'
+      +     (isNew ? tab('tsh-name', 'on', PT_IC.layers, '공정 등록')
+                   : (t.done ? tab('tsh-done', 'done', PT_IC.done, '완료 취소') : tab('tsh-done', 'on', PT_IC.done, '완료 처리')))
+      +     tab('tsh-photos', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>', '사진 올리기' + (pcount ? ' ' + pcount : ''))
+      +     tab('tsh-resched', '', PT_IC.cal, '오늘부터 다시')
       +   '</div>'
       +   contact
-      +   editorHTML(t, idx, tasks.length)
+      +   form
+      + '</div></div>';
+  }
+  /* v40.08 — ④ 등록 완료 팝업: 큰 보라 체크 · `공정이 등록되었습니다.` · 공정 이름/날짜 · 계속 추가 / 확인 */
+  function taskDonePopHTML(){
+    var d = state.taskDone;
+    if (!d) return '';
+    var days = (d.start && d.end) ? durDays(d.start, d.end) : 1;
+    return '<div class="tsh tdone" id="taskDonePop">'
+      + '<button type="button" class="tsh-bg" data-act="tdone-ok" aria-label="닫기"></button>'
+      + '<div class="tsh-sheet pop-card tdone-card" role="dialog" aria-modal="true" aria-label="공정 등록 완료">'
+      +   '<button type="button" class="pop-x tdone-x" data-act="tdone-ok" aria-label="닫기">' + POP_IC.x + '</button>'
+      +   '<span class="tdone-ok" aria-hidden="true">' + POP_IC.check + '</span>'
+      +   '<h3 class="tdone-t">공정이 등록되었습니다.</h3>'
+      +   '<div class="tdone-box"><span class="tdone-ic">' + PT_IC.layers + '</span><span class="tdone-tx"><b>' + esc(d.name || '') + '</b>'
+      +     '<em>' + PT_IC.cal + esc((d.start || '').replace(/-/g, '.') + ' ~ ' + (d.end || '').replace(/-/g, '.') + ' (' + days + '일)') + '</em></span></div>'
+      +   '<div class="tdone-acts"><button type="button" class="pop-sub" data-act="tdone-more">계속 추가</button>'
+      +   '<button type="button" class="pop-go" data-act="tdone-ok">확인</button></div>'
       + '</div></div>';
   }
 
@@ -1785,6 +1807,7 @@
         if (tableMode){
           html += taskTableHTML(site, rows, tasks.length);
           if (state.canEdit && state.editingTask) html += taskSheetHTML(site, tasks);
+          if (state.canEdit && state.taskDone && !state.editingTask) html += taskDonePopHTML();
         } else {
           if (!leanSchedule && !isClientView) html += colsBarHTML();
           html += '<div class="tasks ' + taskColsClass() + '">' + rows.map(function(row){
@@ -2609,6 +2632,8 @@
     var askDel = state.taskMenuDel === t.id;
     var mtitle = document.getElementById('taskMenuTitle');
     if (mtitle) mtitle.textContent = state.taskMenuMode === 'status' ? '상태 바꾸기' : '공정 관리';
+    var tmOv = document.getElementById('taskMenuOverlay');
+    if (tmOv) tmOv.classList.toggle('pop-mode', state.taskMenuMode === 'status');
     if (state.taskMenuMode === 'status'){
       list.innerHTML = taskStatusRowsHTML(t);
       return;
@@ -2636,37 +2661,51 @@
   }
   /* v40.07 — ② 상태 선택 팝업: 지금 상태(점) · 완료(또는 완료 취소) · 오늘부터 다시 잡기 · 날짜 미루기(1일 · 3일 · 1주).
      공정 관리 시트(#taskMenuOverlay)를 그대로 쓴다. 고르면 시트는 닫힌다. */
+  /* v40.08 — ① 상태 변경 팝업(대표님 그림): 머리(아이콘 · 상태 변경 · 01. 철거) · 진행 상자(상태 · % · 막대)
+     · 고르기(완료 · 오늘부터 다시 진행 · 날짜 미루기 +1일/+3일/+7일) · `적용하기`. 고른 뒤 적용하기를 눌러야 바뀐다. */
+  var POP_IC = {
+    refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>'
+  };
+  window.__hhauzPopIc = POP_IC;
+  function popHeadHTML(icon, title, sub, closeAct, extra){
+    return '<div class="pop-head"><span class="pop-ic">' + icon + '</span>'
+      + '<span class="pop-tt"><b>' + esc(title) + '</b>' + (sub ? '<em>' + esc(sub) + '</em>' : '') + '</span>'
+      + (extra || '')
+      + '<button type="button" class="pop-x" data-act="' + closeAct + '" aria-label="닫기">' + POP_IC.x + '</button></div>';
+  }
   function taskStatusRowsHTML(t){
     var p = ptPillInfo(t);
     var id = esc(t.id);
-    var dates = (t.start || t.end) ? (fmtShort(t.start) + ' ~ ' + fmtShort(t.end)) : '일정 미정';
-    var dur = Math.max(1, durDays(t.start || todayStr(), t.end || t.start || todayStr()));
-    var row = function(act, cls, icon, label, sub, extra){
-      return '<button type="button" class="amrow tst-row ' + cls + '" data-act="' + act + '" data-id="' + id + '"' + (extra || '') + '>'
-        + '<span class="am-ic tst-ic ' + cls + '" aria-hidden="true">' + icon + '</span>'
-        + '<span class="am-t"><b>' + label + '</b><em>' + sub + '</em></span>'
-        + '</button>';
+    var site = currentSite();
+    var idx = site ? findTask(loadTasks(site.id), t.id) : -1;
+    var pctShown = p.bcls === 'done' ? 100 : p.pct;
+    var label = p.badge + ((p.bcls === 'doing' || p.bcls === 'late') ? ' ' + p.pct + '%' : '');
+    var opt = function(val, text, checked){
+      return '<label class="tst-opt"><input type="radio" name="tstSel" value="' + val + '"' + (checked ? ' checked' : '') + '><i aria-hidden="true">' + POP_IC.check + '</i><span>' + text + '</span></label>';
     };
-    var html = '';
-    /* 지금 상태 — 누르면 그냥 닫힌다 */
-    html += '<button type="button" class="amrow tst-row tst-now ' + p.bcls + '" data-act="task-menu-close">'
-      + '<span class="am-ic tst-ic ' + p.bcls + '" aria-hidden="true">' + p.sicon + '</span>'
-      + '<span class="am-t"><b>지금: ' + p.badge + ((p.bcls === 'doing' || p.bcls === 'late') ? ' ' + p.pct + '%' : '') + '</b><em>' + esc(dates) + '</em></span>'
-      + '<span class="tst-dot" aria-hidden="true"></span></button>';
-    html += t.done
-      ? row('toggle', 'plan', PT_IC.plan, '완료 취소', '완료 표시를 지웁니다')
-      : row('toggle', 'done', PT_IC.done, '완료', '오늘 날짜로 완료 표시');
+    var html = popHeadHTML(POP_IC.refresh, '상태 변경', (idx >= 0 ? pad2(idx + 1) + '. ' : '') + (t.name || ''), 'task-menu-close')
+      + '<div class="tst-prog ' + p.bcls + '"><div class="tst-prog-t"><b>' + esc(label) + '</b><span>' + pctShown + '%</span></div>'
+      + '<div class="tst-bar"><span style="width:' + pctShown + '%"></span></div></div>'
+      + '<div class="tst-opts" role="radiogroup" aria-label="상태 고르기">'
+      + (t.done ? opt('undone', '완료 취소', true) : opt('done', '완료', true));
     if (!t.done){
-      html += row('reschedule-today', 'late', ICON_REFRESH, '오늘부터 다시 잡기', '기간 ' + dur + '일 그대로 · 시작일을 오늘로');
-      html += '<div class="amrow tst-row tst-shift" role="group" aria-label="날짜 미루기">'
-        + '<span class="am-ic tst-ic plan" aria-hidden="true">' + PT_IC.cal + '</span>'
-        + '<span class="am-t"><b>날짜 미루기</b><em>시작·종료일을 함께 뒤로</em></span>'
-        + '<span class="tst-chips">'
-        +   '<button type="button" class="tst-chip" data-act="task-shift" data-id="' + id + '" data-days="1">1일</button>'
-        +   '<button type="button" class="tst-chip" data-act="task-shift" data-id="' + id + '" data-days="3">3일</button>'
-        +   '<button type="button" class="tst-chip" data-act="task-shift" data-id="' + id + '" data-days="7">1주</button>'
-        + '</span></div>';
+      html += opt('restart', '오늘부터 다시 진행', false) + opt('shift', '날짜 미루기', false);
     }
+    html += '</div>';
+    if (!t.done){
+      html += '<div class="tst-days" role="group" aria-label="미룰 날짜">'
+        + '<button type="button" class="tst-day on" data-act="tst-days" data-days="1">+1일</button>'
+        + '<button type="button" class="tst-day" data-act="tst-days" data-days="3">+3일</button>'
+        + '<button type="button" class="tst-day" data-act="tst-days" data-days="7">+7일</button></div>';
+    }
+    html += '<button type="button" class="pop-go" data-act="tst-apply" data-id="' + id + '">적용하기</button>';
     return html;
   }
   function openTaskStatus(taskId){

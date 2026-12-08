@@ -1066,7 +1066,7 @@
       }, 200);
     }
     /* 공정 `⋮` 메뉴에서 하나를 고르면 시트는 접힌다(삭제 확인 단계는 시트 안에서). */
-    if (act !== 'task-menu-close' && act !== 'task-menu-del' && el.closest && el.closest('#taskMenuOverlay')) closeTaskMenu();
+    if (act !== 'task-menu-close' && act !== 'task-menu-del' && act !== 'tst-days' && el.closest && el.closest('#taskMenuOverlay')) closeTaskMenu();
 
     switch (act){
       case 'refresh': refreshNow(true); break;
@@ -3715,6 +3715,34 @@
       case 'toggle': toggleTask(id); break;
       /* v40.07 — 공정 팝업 · 상태 선택 팝업 */
       case 'task-st': openTaskStatus(id); break;
+      /* v40.08 — 상태 변경 팝업: 날짜 칩은 `날짜 미루기`를 함께 고르고, 적용하기에서 한 번에 */
+      case 'tst-days': {
+        var tdBox = el.closest('#taskMenuList');
+        if (!tdBox) break;
+        tdBox.querySelectorAll('.tst-day').forEach(function(b){ b.classList.toggle('on', b === el); });
+        var tdShift = tdBox.querySelector('input[name="tstSel"][value="shift"]');
+        if (tdShift) tdShift.checked = true;
+        break;
+      }
+      case 'tst-apply': {
+        var taBox = document.getElementById('taskMenuList');
+        var taSel = taBox ? taBox.querySelector('input[name="tstSel"]:checked') : null;
+        var taV = taSel ? taSel.value : '';
+        if (taV === 'done' || taV === 'undone') toggleTask(id);
+        else if (taV === 'restart') rescheduleTask(id);
+        else if (taV === 'shift'){
+          var taDay = taBox.querySelector('.tst-day.on');
+          shiftTask(id, taDay ? taDay.getAttribute('data-days') : 1);
+        }
+        break;
+      }
+      case 'tsh-name': {
+        var tnIn = document.querySelector('#taskSheet input[name="name"]');
+        if (tnIn){ tnIn.focus(); try { tnIn.select(); } catch(_){} }
+        break;
+      }
+      case 'tdone-ok': state.taskDone = null; render(); break;
+      case 'tdone-more': state.taskDone = null; addTask(); break;
       case 'task-shift': shiftTask(id, el.getAttribute('data-days')); break;
       case 'tsh-done': closeEditor(); toggleTask(id); break;
       case 'tsh-photos': closeEditor(); openPhotos(id); break;
@@ -4108,6 +4136,7 @@
 
   function closeEditor(){
     state.editingTask = null;
+    state.newTaskId = null;
     state.confirmDeleteTask = null;
     if (!flushPendingRefresh()) render();       /* 보류분을 반영했으면 다시 그리지 않는다 */
   }
@@ -4383,7 +4412,8 @@
       function checkSplash(){
         if (spDone) return;
         if (!state.loaded){ setTimeout(checkSplash, 120); return; }
-        var wait = Math.max(0, 3850 - (Date.now() - spStart));
+        /* v40.08 — 캐릭터 인트로를 걷어내 기다리는 시간을 3.85초 → 1.2초로(불러오기가 끝나면 바로) */
+        var wait = Math.max(0, 1200 - (Date.now() - spStart));
         if (state.canEdit){
           setTimeout(closeSplash, wait);
         } else if (!ADMIN_ENTRY){
@@ -6402,7 +6432,7 @@
     var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
     return '<div class="' + (cls || 'd-ph') + (matRatioClass(m) === 'r43' ? ' r43' : '') + (src ? '' : ' noimg') + '"'
       + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
-      + '<span class="fb"><i style="font-style:normal;font-size:18px;color:#C4B9A3">' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + (src ? '' : '사진 없음') + '</span></span>'
+      + '<span class="fb"><i style="font-style:normal;font-size:18px;color:#A09DCA">' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + (src ? '' : '사진 없음') + '</span></span>'
       + (src ? '<img src="' + esc(src) + '" alt="" decoding="async" referrerpolicy="no-referrer">' : '')
       + '<button type="button" class="retry" data-act="mat-img-retry" data-id="' + esc(m.id) + '" data-kind="' + kind + '">다시 불러오기</button>'
       + '</div>';
@@ -7514,8 +7544,8 @@
     size: '사이즈 검색 (예: 600×600)', thick: '두께 검색 (예: 9.5)'
   };
   var MPF2_SW = {
-    '화이트': '#F2EEE6', '아이보리': '#EFE4CE', '베이지': '#D8C2A2', '그레이': '#9C9C98',
-    '차콜': '#4A4844', '블랙': '#2C2A27', '우드': '#A9784C', '브라운': '#6D4B33',
+    '화이트': '#E6E5F3', '아이보리': '#CBC8F5', '베이지': '#9D99E1', '그레이': '#9C9C98',
+    '차콜': '#44434B', '블랙': '#27262D', '우드': '#443CB9', '브라운': '#312C74',
     '그린': '#6E7C5B', '블루': '#4A6176', '레드': '#9B4B3E', '핑크': '#D8A7A1', '옐로': '#D7B85F'
   };
   function mpf2TabKo(tab){
@@ -7534,7 +7564,7 @@
         if (++n >= 800) break;
       }
     }
-    var out = MPF2_SW[fam] || '#D9D2C6';
+    var out = MPF2_SW[fam] || '#C3C1DE';
     if (n){
       var mid = function(a){ a.sort(function(x, y){ return x - y; }); return a[Math.floor(a.length / 2)]; };
       out = '#' + [mid(rs), mid(gs), mid(bs)].map(function(v){ var s = v.toString(16); return s.length < 2 ? '0' + s : s; }).join('');
@@ -7738,7 +7768,7 @@
   function mpf2Card(tab, r){
     var on = mpf2On(tab, r);
     var top = '';
-    if (tab === 'color') top = '<span class="mpf2-sw" style="background:' + esc(r.hex || '#D9D2C6') + '"></span>';
+    if (tab === 'color') top = '<span class="mpf2-sw" style="background:' + esc(r.hex || '#C3C1DE') + '"></span>';
     else if (tab === 'brand') top = '<span class="mpf2-logo" aria-hidden="true">' + (typeof window.mpBrandLogo === 'function' ? window.mpBrandLogo(r.label) : '') + '</span>';
     else if (tab === 'cat') top = '<i class="fxi" aria-hidden="true">' + (FX_ICO[MP_CAT_ICO[r.ico || r.v] || 'layout'] || '') + '</i>';
     var cls = 'mpf2-card' + (on ? ' on' : '') + (tab === 'brand' ? ' brand' : '') + (tab === 'size' || tab === 'thick' ? ' val' : '');

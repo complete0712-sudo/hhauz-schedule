@@ -39,7 +39,7 @@ test('② 상태 알약 → 상태 선택 팝업(완료 · 오늘부터 다시 �
   assert.match(fnSource(photos, 'ptRowHTML'), /data-act="task-st"/);
   assert.ok(events.includes("case 'task-st': openTaskStatus(id)"));
   const rows = fnSource(photos, 'taskStatusRowsHTML');
-  for (const s of ["row('toggle'", "'reschedule-today'", 'data-days="1"', 'data-days="3"', 'data-days="7"']) assert.ok(rows.includes(s), s);
+  for (const s of ['name="tstSel"', "opt('restart'", "opt('shift'", 'data-act="tst-apply"', 'data-act="tst-days" data-days="1"', 'data-days="3"', 'data-days="7"', '상태 변경', '적용하기']) assert.ok(rows.includes(s), s);
   assert.match(fnSource(photos, 'closeTaskMenu'), /state\.taskMenuMode = '';/);
 });
 
@@ -63,7 +63,19 @@ test('날짜 미루기: 시작·종료일을 함께 N일 뒤로, 날짜가 없�
 
 test('③ ＋ 큰 버튼 팝업: 예전 빠른 추가 항목이 모두 있고 지금 현장으로 바로 간다', () => {
   const g = fnSource(render, 'quickGridHTML');
-  for (const a of ['qk-task', 'quick-expense', 'quick-team', 'quick-newsite', 'qk-site', 'data-sub="as" data-as-form="1"', 'data-sub="payment"', 'data-sub="changes"']) assert.ok(g.includes(a), a);
+  for (const a of ['qk-task', 'quick-expense', 'quick-team', 'quick-newsite', 'qk-site', 'data-sub="as" data-as-form="1"', 'data-sub="payment"', 'data-sub="changes"', 'data-tab="finish"', '자재 입력', '작업 추가하기']) assert.ok(g.includes(a), a);
   assert.ok(events.includes("case 'qk-go':"));
   assert.match(events, /if \(!qgs\)\{ quickPick\(qattrs/);
+});
+
+test('v40.08 완료 팝업 · 공정 팝업 탭 · 색 바꾸기 도구 · 로딩창', async () => {
+  const { execFileSync } = await import('node:child_process');
+  assert.ok(fnSource(photos, 'taskDonePopHTML').includes('공정이 등록되었습니다.'));
+  for (const a of ['tdone-ok', 'tdone-more']) assert.ok(fnSource(photos, 'taskDonePopHTML').includes(a), a);
+  const sh = fnSource(photos, 'taskSheetHTML');
+  for (const a of ['tsh-tabs', 'tsh-photos', 'tsh-resched', '신규 공정 등록']) assert.ok(sh.includes(a), a);
+  for (const c of ["case 'tst-apply':", "case 'tst-days':", "case 'tdone-ok':", "case 'tdone-more':"]) assert.ok(events.includes(c), c);
+  execFileSync('node', [join(ROOT, 'tools/theme-indigo.mjs'), '--check'], { cwd: ROOT });
+  const idx = readFileSync(join(ROOT, 'public/index.html'), 'utf8');
+  for (const a of ['sp-ko', 'O:HU', 'sp-ring', '불러오는 중입니다...', '잠시만 기다려주세요.']) assert.ok(idx.includes(a), a);
 });

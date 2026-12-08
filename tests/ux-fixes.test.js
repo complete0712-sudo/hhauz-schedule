@@ -63,9 +63,9 @@ test('글씨 쓰는 칸: 흰 바탕 · 또렷한 테두리 · 46px · 16px(아�
   const at = css.indexOf('v40.05 — 글씨 쓰는 칸');
   assert.ok(at > 0);
   const block = css.slice(at, css.indexOf('/* ==== v40.03 가독성', at));
-  assert.match(block, /background-color:#FFFFFF;border:1\.5px solid #B7A58C/);
+  assert.match(block, /background-color:#FFFFFF;border:1\.5px solid #[0-9A-F]{6}/);
   assert.match(block, /font-size:16px/);
   assert.match(block, /min-height:46px/);
-  assert.match(block, /:focus\{\s*outline:none;border-color:#5D4730/);
+  assert.match(block, /:focus\{\s*outline:none;border-color:#[0-9A-F]{6}/);
   assert.match(block, /:not\(\.cx-search \*\)/);
 });
