@@ -8263,6 +8263,7 @@ html body .spk-empty{color:#6B6459}
 .ptx-st{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border-radius:7px;
   font-size:12px;font-weight:850;letter-spacing:-.02em;white-space:nowrap}
 .ptx-st svg{width:12px;height:12px;flex:0 0 12px}
+.ptx-st,.ptx-tint{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ptx-st em{font-style:normal;font-weight:750;opacity:.8}
 .ptx-st.done{background:var(--sage-soft);color:#4C6B4A}
 .ptx-st.doing{background:var(--bg-2);color:#2560AE}
@@ -8319,7 +8320,8 @@ html body .spk-empty{color:#6B6459}
   background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:calc(100% / var(--n)) 100%}
 .ptx-tr:first-child{border-top:0}
 .ptx-b{position:absolute;top:50%;transform:translateY(-50%);height:12px;border-radius:99px;background:#C9BDA9;
-  box-shadow:0 1px 2px rgba(34,32,30,.10)}
+  box-shadow:0 1px 2px rgba(34,32,30,.10);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ptx-b.done{background:#3E8A5F}
 .ptx-b.doing{background:#2560AE}
 .ptx-b.late{background:var(--danger)}
