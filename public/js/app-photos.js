@@ -726,6 +726,7 @@
     gantt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h9M7 12h10M5 17.5h7"/></svg>',
     table: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="4.5" width="17.6" height="15" rx="2"/><path d="M3.2 9.5h17.6M9.4 9.5v10"/></svg>',
     phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 16.4v2.6a2 2 0 0 1-2.2 2 19.6 19.6 0 0 1-8.5-3 19.3 19.3 0 0 1-5.9-5.9 19.6 19.6 0 0 1-3-8.6A2 2 0 0 1 3.9 1.3h2.6a2 2 0 0 1 2 1.7c.1 1 .3 1.9.7 2.8a2 2 0 0 1-.5 2.1L7.6 9a15.7 15.7 0 0 0 5.9 5.9l1.1-1.1a2 2 0 0 1 2.1-.5c.9.4 1.8.6 2.8.7a2 2 0 0 1 2 2z"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2s6.8-6.1 6.8-10.9a6.8 6.8 0 1 0-13.6 0C5.2 15.1 12 21.2 12 21.2z"/><circle cx="12" cy="10.1" r="2.5"/></svg>',
     file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="4.6" width="17.6" height="14.8" rx="2.4"/><circle cx="8.6" cy="9.6" r="1.5"/><path d="m20.4 16-4.6-4.6L5.2 19.4"/></svg>',
     more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.2" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18.8" r="1.6"/></svg>',
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="5" width="17.2" height="15.2" rx="2.4"/><path d="M8 3.4v3.2M16 3.4v3.2M3.4 10h17.2"/></svg>',
@@ -764,23 +765,36 @@
   }
   window.__hhauzPtTradeIcon = ptTradeIcon;
 
+  /* v40.19 — 공정표 한 화면: 상단 요약(도높·숫자·공사기간·현장정보/고객정보 한 줄). */
+  function ptxDateW(v){
+    var d = toDate(v);
+    if (!d) return '—';
+    return (d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' (' + CAL_WD[d.getDay()] + ')';
+  }
+  function ptxMD(v){
+    var d = toDate(v);
+    if (!d) return '—';
+    return (d.getMonth() + 1) + '.' + pad2(d.getDate());
+  }
+  function ptxMode(){ return state.ptxMode === 'month' ? 'month' : 'week'; }
   function schedSummaryHTML(site, st, tasks){
     var g = schedGroups(tasks);
     var lateN = taskCountsOf(tasks).late || 0;
     var pct = g.total ? Math.round(g.done / g.total * 100) : 0;
     var C = 2 * Math.PI * 41;
     var off = C * (1 - pct / 100);
-    return '<section class="pt-sum">'
-      + '<div class="pt-donut" role="img" aria-label="공정 진행률 ' + pct + '%">'
+    var days = (site.start && site.end) ? durDays(site.start, site.end) : 0;
+    return '<section class="ptx-sum">'
+      + '<div class="pt-donut ptx-dn" role="img" aria-label="공정 진행률 ' + pct + '%">'
       +   '<svg viewBox="0 0 100 100" aria-hidden="true">'
       +     '<circle class="bg" cx="50" cy="50" r="41"></circle>'
       +     '<circle class="fg" cx="50" cy="50" r="41" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"></circle>'
       +   '</svg>'
       +   '<span class="pt-dc"><b>' + pct + '<i>%</i></b><em>공정 진행률</em></span>'
       + '</div>'
-      + '<div class="pt-sum-r">'
-      +   '<div class="pt-sum-t">전체 <b>' + g.total + '</b>개 공정</div>'
-      +   '<div class="pt-sum-row">'
+      + '<div class="ptx-sum-b">'
+      +   '<div class="ptx-sum-t">전체 <b>' + g.total + '</b>개 공정</div>'
+      +   '<div class="ptx-sum-row">'
       +     '<span class="pt-sr done">' + PT_IC.done + '완료 <b>' + g.done + '</b></span>'
       +     '<i class="pt-div" aria-hidden="true"></i>'
       +     '<span class="pt-sr doing">' + PT_IC.doing + '진행중 <b>' + g.doing + '</b></span>'
@@ -789,6 +803,16 @@
       +     (lateN ? '<i class="pt-div" aria-hidden="true"></i><span class="pt-sr late">' + PT_IC.late + '지연 <b>' + lateN + '</b></span>' : '')
       +   '</div>'
       +   '<div class="pt-sum-bar" role="img" aria-label="공정 진행률 ' + pct + '%"><span style="width:' + pct + '%"></span></div>'
+      + '</div>'
+      + '<div class="ptx-per">'
+      +   '<span class="ptx-pk">' + PT_IC.cal + '공사기간</span>'
+      +   (site.start && site.end
+          ? '<b>' + ptxDateW(site.start) + ' ~ ' + ptxDateW(site.end) + '</b><em>총 <b>' + days + '</b>일</em>'
+          : '<b>기간 미정</b>')
+      + '</div>'
+      + '<div class="ptx-acts">'
+      +   '<button type="button" class="ptx-ab" data-act="edit-site">' + PT_IC.pin + '현장정보</button>'
+      +   '<button type="button" class="ptx-ab" data-act="client-info">' + PT_IC.person + '고객정보</button>'
       + '</div>'
       + '</section>';
   }
@@ -893,22 +917,127 @@
       return '<button type="button" class="pt-chip c-' + key + (on ? ' on' : '') + '" data-act="filter" data-filter="' + key
         + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + label + ' <b>' + num + '</b></button>';
     };
-    var view = taskViewMode();
-    return '<div class="pt-bar">'
+    var mode = ptxMode();
+    return '<div class="ptx-bar">'
       + '<div class="pt-chips" role="group" aria-label="공정 상태별 보기">'
       /* v40.04 — 대표님 그림 순서: 전체 · 지연 · 진행중 · 예정 · 완료 (지연은 0건이어도 보인다) */
       +   chip('all', '전체', g.total) + chip('late', '지연', n.late || 0) + chip('doing', '진행중', g.doing) + chip('plan', '예정', g.plan) + chip('done', '완료', g.done)
       + '</div>'
-      + '<div class="pt-views" role="group" aria-label="보기 방식">'
-      +   (view === 'gantt'
-            ? '<button type="button" class="pt-vbtn icon" data-act="task-cols" data-cols="' + (taskCols() === '1' ? '2' : '1') + '" aria-label="' + (taskCols() === '1' ? '간편보기' : '사진 보기') + '" title="' + (taskCols() === '1' ? '간편보기' : '사진 보기') + '">'
-              + (taskCols() === '1'
-                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="3.2" width="7.2" height="7.2" rx="1.6"/><rect x="13.6" y="3.2" width="7.2" height="7.2" rx="1.6"/><rect x="3.2" y="13.6" width="7.2" height="7.2" rx="1.6"/><rect x="13.6" y="13.6" width="7.2" height="7.2" rx="1.6"/></svg>'
-                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><path d="M3.8 6h.01M3.8 12h.01M3.8 18h.01"/></svg>')
-              + '</button>'
-            : '')
-      +   '<button type="button" class="pt-vbtn' + (view === 'gantt' ? ' on' : '') + '" data-act="task-view" data-view="gantt" aria-pressed="' + (view === 'gantt' ? 'true' : 'false') + '">' + PT_IC.gantt + '<span>간트보기</span></button>'
-      +   '<button type="button" class="pt-vbtn' + (view === 'table' ? ' on' : '') + '" data-act="task-view" data-view="table" aria-pressed="' + (view === 'table' ? 'true' : 'false') + '">' + PT_IC.table + '<span>일정표</span></button>'
+      + '<div class="ptx-bar-r">'
+      +   '<div class="ptx-seg" role="group" aria-label="공정표 기간">'
+      +     '<button type="button" class="ptx-sg' + (mode === 'week' ? ' on' : '') + '" data-act="ptx-mode" data-mode="week" aria-pressed="' + (mode === 'week' ? 'true' : 'false') + '">주간표</button>'
+      +     '<button type="button" class="ptx-sg' + (mode === 'month' ? ' on' : '') + '" data-act="ptx-mode" data-mode="month" aria-pressed="' + (mode === 'month' ? 'true' : 'false') + '">월간표</button>'
+      +   '</div>'
+      +   '<button type="button" class="ptx-add" data-act="add-task"><span aria-hidden="true">+</span>공정 추가</button>'
+      + '</div>'
+      + '</div>';
+  }
+
+  /* ============================================================
+     v40.19 — 공정표 한 화면 (좌: 공정 목록 / 우: 간트 타임라인)
+     · PC(≥900px): 목록과 타임라인을 좌우로 나란히 — 같은 높이의 줄로 맞춘다
+     · 폰: 목록 표를 위에, 주간/월간 타임라인을 아래에 세로로 붙인다(가로 깨짐 없음)
+     · 기간표 창은 오늘을 기준으로: 주간표=이번 주 월요일부터 14일, 월간표=이번 달 1일부터 말일
+     ============================================================ */
+  function ptxWindow(mode){
+    var today = todayStr();
+    var days = [], start;
+    if (mode === 'month'){
+      var d0 = toDate(today) || new Date();
+      var first = new Date(d0.getFullYear(), d0.getMonth(), 1);
+      var cnt = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate();
+      start = fmtDate(first);
+      for (var i = 0; i < cnt; i++) days.push(fmtDate(new Date(first.getFullYear(), first.getMonth(), first.getDate() + i)));
+    } else {
+      var t0 = toDate(today) || new Date();
+      var back = t0.getDay() === 0 ? 6 : t0.getDay() - 1;
+      start = addDays(today, -back);
+      for (var j = 0; j < 14; j++) days.push(addDays(start, j));
+    }
+    return { start: start, days: days, today: today };
+  }
+  function ptxWeeks(win){
+    var out = [], cur = null;
+    win.days.forEach(function(ds, i){
+      var d = toDate(ds);
+      if (!cur || i === 0 || d.getDay() === 1){
+        cur = { s: ds, e: ds, m: d.getMonth() + 1, n: out.length + 1, len: 1 };
+        out.push(cur);
+      } else { cur.e = ds; cur.len++; }
+    });
+    return out;
+  }
+  function ptxTintHTML(win){
+    var n = win.days.length, out = '';
+    win.days.forEach(function(ds, i){
+      var d = toDate(ds), wd = d.getDay(), hol = isHoliday(ds);
+      var cls = ds === win.today ? 't' : ((hol || wd === 0) ? 's' : (wd === 6 ? 'a' : ''));
+      if (!cls) return;
+      out += '<i class="' + cls + '" style="left:' + (i / n * 100).toFixed(3) + '%;width:' + (100 / n).toFixed(3) + '%"></i>';
+    });
+    return out ? '<div class="ptx-tint" aria-hidden="true">' + out + '</div>' : '';
+  }
+  function ptxHeadHTML(win){
+    var weeks = ptxWeeks(win).map(function(w){
+      return '<span class="ptx-wk" style="flex:' + w.len + '"><b>' + w.m + '월 ' + w.n + '주</b>'
+        + '<em>(' + ptxMD(w.s) + ' ~ ' + ptxMD(w.e) + ')</em></span>';
+    }).join('');
+    var days = win.days.map(function(ds){
+      var d = toDate(ds), wd = d.getDay(), hol = isHoliday(ds);
+      var cls = ds === win.today ? ' is-today' : ((hol || wd === 0) ? ' is-sun' : (wd === 6 ? ' is-sat' : ''));
+      return '<span class="ptx-d' + cls + '"><i>' + CAL_WD[wd] + '</i><b>' + pad2(d.getDate()) + '</b></span>';
+    }).join('');
+    return '<div class="ptx-th">' + weeks + '</div><div class="ptx-dh">' + days + '</div>';
+  }
+  /* 간트 막대 — 기간 밖 공정은 화살표 대신 날짜만 조용히 알린다. */
+  function ptxBarHTML(win, t){
+    var n = win.days.length;
+    if (!t.start && !t.end) return '<span class="ptx-away">일정 미정</span>';
+    var s = t.start || t.end, e = t.end || t.start;
+    var i0 = daysBetween(toDate(win.start), toDate(s));
+    var i1 = daysBetween(toDate(win.start), toDate(e));
+    var pi = ptPillInfo(t);
+    if (i1 < 0 || i0 > n - 1){
+      var txt = ptxMD(s) + (s === e ? '' : '~' + ptxMD(e));
+      var before = i1 < 0;
+      return '<span class="ptx-away" style="' + (before ? 'left:3px' : 'right:3px') + '" title="' + esc(txt) + '">'
+        + (before ? '‹ ' : '') + esc(txt) + (before ? '' : ' ›') + '</span>';
+    }
+    var a = Math.max(0, i0), b = Math.min(n - 1, i1);
+    var left = a / n * 100, width = (b - a + 1) / n * 100;
+    return '<i class="ptx-b ' + pi.bcls + (i0 < 0 ? ' off-l' : '') + (i1 > n - 1 ? ' off-r' : '') + '"'
+      + ' style="left:' + left.toFixed(3) + '%;width:' + width.toFixed(3) + '%"'
+      + ' title="' + esc(t.name + ' · ' + (s === e ? ptxMD(s) : ptxMD(s) + '~' + ptxMD(e))) + '"></i>';
+  }
+  function ptxRowHTML(site, t, order){
+    var pi = ptPillInfo(t);
+    var pcount = Array.isArray(t.photos) ? t.photos.length : 0;
+    var dates = (t.start || t.end)
+      ? (ptxMD(t.start) + ' ~ ' + ptxMD(t.end))
+      : '일정 미정';
+    var pct = pi.pct;
+    return '<div class="ptx-r ' + pi.bcls + '" data-act="edit" data-id="' + esc(t.id) + '">'
+      + '<span class="c-no">' + pad2(order + 1) + '</span>'
+      + '<span class="c-nm"><b>' + esc(t.name) + '</b>'
+      +   (pcount ? '<em class="c-ph">' + PT_IC.clip + pcount + '</em>' : '') + '</span>'
+      + '<span class="c-st"><span class="ptx-st ' + pi.bcls + '">' + pi.sicon + '<b>' + pi.badge + '</b>'
+      +   ((pi.bcls === 'doing' || pi.bcls === 'late') ? '<em>' + pct + '%</em>' : '') + '</span></span>'
+      + '<span class="c-dt">' + esc(dates) + '</span>'
+      + '<span class="c-pc"><i><b style="width:' + pct + '%"></b></i><em>' + pct + '%</em></span>'
+      + '<button type="button" class="c-mo" data-act="task-menu" data-id="' + esc(t.id) + '" aria-label="' + esc(t.name) + ' 공정 관리">' + PT_IC.chev + '</button>'
+      + '</div>';
+  }
+  function ptxGridHTML(site, rows, tasks){
+    var mode = ptxMode();
+    var win = ptxWindow(mode);
+    var head = '<div class="ptx-lh"><span class="c-no">No</span><span class="c-nm">공정명</span><span class="c-st">상태</span><span class="c-dt">기간</span><span class="c-pc">공정률</span><span class="c-mo"></span></div>';
+    var list = rows.map(function(r){ return ptxRowHTML(site, r.t, r.i); }).join('');
+    return '<div class="ptx-x' + (mode === 'month' ? ' is-month' : '') + '" style="--n:' + win.days.length + '">'
+      + '<div class="ptx-list" role="list" aria-label="공정 ' + rows.length + '개">' + head + list + '</div>'
+      + '<div class="ptx-tl">'
+      +   ptxTintHTML(win)
+      +   ptxHeadHTML(win)
+      +   '<div class="ptx-tb">' + rows.map(function(r){ return '<div class="ptx-tr ' + ptPillInfo(r.t).bcls + '">' + ptxBarHTML(win, r.t) + '</div>'; }).join('') + '</div>'
       + '</div>'
       + '</div>';
   }
@@ -1347,7 +1476,7 @@
     /* v38.66 — 거래처관리·계약정산·회계정산은 `회사 관리` 허브 안에서 연다. */
     var badges = tabBadges(site);
     window.__hhauzCompanyGroups = {
-      vendors: { title: '거래처 관리', items: [
+      vendors: { title: '거래처 관리 · 현황', items: [
         { label: '거래처 · 담당자', icon: 'users', act: 'tab', tab: 'contacts' }
       ] },
       contract: { title: '계약 관리', items: [
@@ -1402,7 +1531,7 @@
       { title: '계약 · 정산', g: 'company', icon: 'contract', cols: 3, items: [
         { label: '계약 관리', icon: 'contract', act: 'home-subgrp', grp: 'contract', badge: badges.chgWait },
         { label: '손익 관리', icon: 'chart', act: 'home-subgrp', grp: 'finance' },
-        { label: '거래처 관리', icon: 'users', act: 'tab', tab: 'contacts' }
+        { label: '거래처 관리 · 현황', icon: 'users', act: 'tab', tab: 'contacts' }
       ] }
     ];
 
@@ -1806,7 +1935,12 @@
       /* v40.07 — 카드(일정표) 보기에서는 수정 폼을 목록 안에 펼치지 않고, 아래에서 올라오는 공정 팝업에 담는다. */
       var tableMode = leanSchedule && taskViewMode() === 'table';
       if (rows.length){
-        if (tableMode){
+        if (leanSchedule){
+          /* v40.19 — 관리자 공정표는 한 화면(목록 + 간트 타임라인)으로만 그린다. */
+          html += ptxGridHTML(site, rows, tasks);
+          if (state.canEdit && state.editingTask) html += taskSheetHTML(site, tasks);
+          if (state.canEdit && state.taskDone && !state.editingTask) html += taskDonePopHTML();
+        } else if (tableMode){
           html += taskTableHTML(site, rows, tasks.length);
           if (state.canEdit && state.editingTask) html += taskSheetHTML(site, tasks);
           if (state.canEdit && state.taskDone && !state.editingTask) html += taskDonePopHTML();
@@ -1843,7 +1977,8 @@
       if (state.canEdit && state.filter !== 'done'){
         html += taskQuickAddHTML();
         /* v40.04 — 일정표(카드 목록) 보기에서는 목록 바로 아래 `공정 추가 · 공정 순서 변경` 두 버튼이 맡는다 */
-        if (!(tableMode && rows.length)) html += '<button type="button" class="addcard" data-act="add-task">+ 공정 추가</button>';
+        /* v40.19 — 관리자 한 화면 공정표는 상단 바의 `+ 공정 추가`가 맡는다. */
+        if (!leanSchedule && !(tableMode && rows.length)) html += '<button type="button" class="addcard" data-act="add-task">+ 공정 추가</button>';
       }
     }
 

@@ -2580,6 +2580,8 @@
           sl.push({ k: nk2, ko: nm.value.slice(0, 20), en: tplDef.en, foot: tplDef.foot, template: tpl });
           ap2.spaces = sl;
           state.finSpace = nk2;
+          /* v40.19 — 자재 선택 화면에서 추가했으면 그 새 공간을 바로 골라 둔다. */
+          state.finPick = nk2;
           /* v39.74 — 공간 상세에서 추가했으면 그 새 공간을 바로 열어 준다. */
           if (state.finDetail){
             state.finDetail = nk2;
@@ -2639,6 +2641,7 @@
         delete dp2.images[dk];
         delete dp2.manual[dk];
         if (state.finSpace === dk) state.finSpace = 'common';
+        if (state.finPick === dk) state.finPick = '';
         if (typeof fxDetailClose === 'function') fxDetailClose();
         state.spaceMenu = null;
         saveProposal(dp2, '공간을 지웠어요');
@@ -3013,6 +3016,11 @@
         break;
       case 'task-same-day':
         applySameDayTask(el);
+        break;
+      /* v40.19 — 공정표 한 화면의 기간표 전환: 주간표(2주) ↔ 월간표(이번 달) */
+      case 'ptx-mode':
+        state.ptxMode = el.getAttribute('data-mode') === 'month' ? 'month' : 'week';
+        render();
         break;
       case 'ed-dur':
         edSetDuration(el, el.getAttribute('data-days'));
@@ -4345,6 +4353,16 @@
       orderView.addEventListener('touchend', orderTouchEnd);
       orderView.addEventListener('touchcancel', orderTouchEnd);
       orderView.addEventListener('contextmenu', function(e){ if (orderPress || orderDrag) e.preventDefault(); });
+    }
+    /* v40.19 — `작업 추가하기` 팝업의 한 줄 목록도 꾹 눌러 순서를 바꾼다(모바일 터치 · PC 마우스). */
+    var qkBox = document.getElementById('allList');
+    if (qkBox){
+      qkBox.addEventListener('pointerdown', orderDown);
+      qkBox.addEventListener('touchstart', orderTouchStart, { passive: true });
+      qkBox.addEventListener('touchmove', orderTouchMove, { passive: false });
+      qkBox.addEventListener('touchend', orderTouchEnd);
+      qkBox.addEventListener('touchcancel', orderTouchEnd);
+      qkBox.addEventListener('contextmenu', function(e){ if (orderPress || orderDrag) e.preventDefault(); });
     }
     document.addEventListener('pointermove', orderMove);
     document.addEventListener('pointerup', orderUp);

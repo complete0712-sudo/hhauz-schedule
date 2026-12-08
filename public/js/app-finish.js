@@ -275,16 +275,17 @@
       + '</div>'
       + '</section>';
   }
-  /* ---------- 5개 보기 탭 ---------- */
+  /* ---------- 4개 보기 탭 (v40.19 — 자재 선택 · 자재 목록 · 선택 현황 · 비교담기) ---------- */
   function fxView(){
     var v = state.finView;
-    return (v === 'mat' || v === 'all' || v === 'status' || v === 'compare') ? v : 'space';
+    if (v === 'list' || v === 'all' || v === 'mat') return 'list';
+    if (v === 'status' || v === 'compare') return v;
+    return 'pick';
   }
   var FX_TABS = [
-    ['space', '공간별', 'home'],
-    ['mat', '자재별', 'layer'],
-    ['all', '전체목록', 'list'],
-    ['status', '선택현황', 'checkCircle'],
+    ['pick', '자재 선택', 'layer'],
+    ['list', '자재 목록', 'list'],
+    ['status', '선택 현황', 'checkCircle'],
     ['compare', '비교담기', 'scale']
   ];
   function fxTabsHTML(){
@@ -480,6 +481,7 @@
       +   (rows.length !== shown.length ? '<span class="fx-bar-all">전체 ' + rows.length + '</span>' : '')
       +   '<button type="button" class="fx-ib' + (state.finSearch ? ' on' : '') + '" data-act="fx-search" aria-label="검색" aria-pressed="' + (state.finSearch ? 'true' : 'false') + '">' + fxS('search') + '</button>'
       +   '<button type="button" class="fx-ib' + (state.finStatus ? ' on' : '') + '" data-act="fx-filter" aria-label="상태 필터" aria-pressed="' + (state.finStatus ? 'true' : 'false') + '">' + fxS('filter') + '</button>'
+      +   '<button type="button" class="fx-mini' + (state.finByMat === true ? ' on' : '') + '" data-act="fxp-bymat" aria-pressed="' + (state.finByMat === true ? 'true' : 'false') + '">자재별</button>'
       +   '<button type="button" class="fx-mini" data-act="space-add">+ 공간 추가</button>'
       +   '<button type="button" class="fx-add" data-act="fin-add-slot" data-space="' + esc(space) + '">' + fxS('plus') + '항목 추가</button>'
       + '</span>'
@@ -635,7 +637,7 @@
     }).join('');
     return '<section class="fx-recent">'
       + '<div class="fx-recent-h"><b>최근 선택한 마감재</b>'
-      +   '<button type="button" class="fx-recent-more" data-act="fxv-tab" data-view="all">더보기' + fxS('chev') + '</button></div>'
+      +   '<button type="button" class="fx-recent-more" data-act="fxv-tab" data-view="list">더보기' + fxS('chev') + '</button></div>'
       + '<div class="fx-recent-r">' + cards + '</div>'
       + '</section>';
   }
@@ -987,6 +989,7 @@
     var groups = fxCatGroups(p, sp);
     var active = fxCatOf(p, sp, groups);
     return '<div class="fx-sd">'
+      + '<button type="button" class="fxp-back" data-act="fxv-back"><span aria-hidden="true">←</span> 자재 선택으로</button>'
       + fxStripHTML(p, sp.key)
       + fxHero2HTML(p, sp, s, pct, ph)
       + '<div class="fx-sdbody">'
@@ -1241,27 +1244,23 @@
     var shown = fxFiltered(rows);
     var v = fxView();
     var body;
-    if (v === 'mat'){
-      body = fxTilesHTML(p, rows) + fxBarHTML(rows, shown)
-        + '<div class="fx-cards" id="fxCards">' + fxMatGroupsHTML(p, rows, shown) + '</div>';
-    } else if (v === 'all'){
+    if (v === 'list'){
       body = fxBarHTML(rows, shown)
-        + '<div class="fx-cards" id="fxCards">' + fxBelowHTML(p, rows, shown) + '</div>';
+        + (state.finByMat === true ? fxTilesHTML(p, rows) : '')
+        + '<div class="fx-cards" id="fxCards">'
+        +   (state.finByMat === true ? fxMatGroupsHTML(p, rows, shown) : fxBelowHTML(p, rows, shown))
+        + '</div>';
     } else if (v === 'status'){
       body = fxStatusHTML(p, rows, c);
     } else if (v === 'compare'){
       body = fxCompareHTML(p, rows);
     } else {
-      body = state.finDetail
-        ? fxSpaceDetailHTML(p)
-        : (fxSpaceGridHTML(p) + fxRecentHTML(p, rows));
+      body = state.finDetail ? fxSpaceDetailHTML(p) : fxpViewHTML(site, p, rows, c);
     }
-    /* 공간 하나를 열었을 때는 배너·진행률을 접어 자재 목록이 바로 보이게 한다. */
-    var top = (v === 'space' && state.finDetail) ? '' : (fxHeroHTML(site, p) + fxProgressHTML(c));
-    return '<div class="fx-live">'
+    /* v40.19 — 시안처럼 배너 없이 탭·단계·자재가 한 화면에 바로 보이게 한다. */
+    return '<div class="fx-live fx-v-' + v + '">'
       + fxHeaderHTML(site)
       + '<div class="fx-scroll">'
-      +   top
       +   fxTabsHTML()
       +   '<div class="fx-view">' + body + '</div>'
       + '</div>'
@@ -1310,12 +1309,39 @@
       var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
       if (!el) return;
       var act = el.getAttribute('data-act') || '';
-      if (act.indexOf('fxv-') !== 0) return;
-      if (act === 'fxv-tab'){
-        var v = el.getAttribute('data-view') || 'space';
+      if (act.indexOf('fxv-') !== 0 && act.indexOf('fxp-') !== 0) return;
+      if (act === 'fxp-space'){
+        state.finPick = el.getAttribute('data-space') || '';
+        state.finCat = ''; state.finDetail = '';
+        render();
+        fxScrollTop();
+      } else if (act === 'fxp-kind'){
+        state.finCat = el.getAttribute('data-kind') || '';
+        render();
+      } else if (act === 'fxp-filter'){
+        var fv = el.getAttribute('data-f') || '';
+        state.finStatus = (fv && state.finStatus !== fv) ? fv : '';
+        render();
+      } else if (act === 'fxp-open'){
+        /* 진행률 줄의 `>` — 그 공간의 상세(2단)로 들어간다. */
+        var oks = el.getAttribute('data-space') || '';
+        state.finPick = oks; state.finView = 'pick'; state.finDetail = oks;
+        state.finCat = ''; state.fxCatEdit = false; state.fxSpec = '';
+        render();
+        fxScrollTop();
+      } else if (act === 'fxp-kind-add'){
+        fxpAddKind();
+      } else if (act === 'fxp-kind-del'){
+        fxpDeleteKind(el.getAttribute('data-kind') || '');
+      } else if (act === 'fxp-bymat'){
+        state.finByMat = state.finByMat !== true;
+        state.finDetail = ''; state.finItem = '';
+        render();
+      } else if (act === 'fxv-tab'){
+        var v = el.getAttribute('data-view') || 'pick';
         state.finView = v;
-        if (v !== 'space') state.finDetail = '';
-        if (v !== 'mat') state.finItem = '';
+        state.finDetail = '';
+        if (v !== 'list'){ state.finItem = ''; state.finSearch = false; state.finQ = ''; }
         render();
         fxScrollTop();
       } else if (act === 'fxv-open'){
@@ -1380,7 +1406,7 @@
         render();
       } else if (act === 'fxv-go'){
         var to = el.getAttribute('data-to') || '';
-        state.finView = 'all';
+        state.finView = 'list';
         state.finDetail = '';
         render();
         if (to) setTimeout(function(){
@@ -1473,4 +1499,191 @@
     var menu = document.getElementById('fxMenuPanel');
     if (site) site.hidden = true;
     if (menu) menu.hidden = true;
+  }
+
+  /* ================= v40.19 — 3단 자재 선택 (대표님 시안) =================
+     ① 공간 선택 → ② 종류 선택 → 진행률 → ③ 자재 선택.
+     저장 구조(site.proposal)와 누르는 동작(data-act)은 하나도 바꾸지 않고 화면만 새로 짠다. */
+  function fxpSpaces(p){
+    return spacesOf(p).filter(function(sp){ return sp.key !== 'common'; });
+  }
+  function fxpSpace(p){
+    var list = fxpSpaces(p);
+    if (!list.length) return null;
+    var want = state.finPick || '';
+    for (var i = 0; i < list.length; i++) if (list[i].key === want) return list[i];
+    for (var j = 0; j < list.length; j++) if (list[j].key === state.finSpace) return list[j];
+    return list[0];
+  }
+  function fxpGroups(p, sp){ return sp ? fxCatGroups(p, sp) : []; }
+  function fxpKind(groups){
+    var want = state.finCat || '';
+    for (var i = 0; i < groups.length; i++) if (groups[i].name === want) return groups[i].name;
+    return groups.length ? groups[0].name : '';
+  }
+  function fxpFilter(){
+    return (state.finStatus === 'fixed' || state.finStatus === 'empty') ? state.finStatus : '';
+  }
+  /* ① 공간 선택 — 가로 카드 칩. 고른 공간에만 ×(삭제)가 붙는다. */
+  function fxpSpaceChipsHTML(p){
+    var cur = fxpSpace(p);
+    var chips = fxpSpaces(p).map(function(sp){
+      var on = !!(cur && cur.key === sp.key);
+      var s = finSpaceStat(p, sp);
+      return '<span class="fxp-spb' + (on ? ' on' : '') + '">'
+        + '<button type="button" class="fxp-sp" data-act="fxp-space" data-space="' + esc(sp.key) + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+        +   '<span class="fxp-ic" aria-hidden="true">' + fxSpaceIco(sp) + '</span>'
+        +   '<b>' + esc(sp.ko) + '</b><em>' + s.done + '/' + s.n + '</em>'
+        + '</button>'
+        + (on ? '<button type="button" class="fxp-spx" data-act="space-del" data-space="' + esc(sp.key) + '" aria-label="' + esc(sp.ko) + ' 공간 삭제">×</button>' : '')
+        + '</span>';
+    }).join('');
+    return '<div class="fxp-strip" role="group" aria-label="공간 선택">' + chips
+      + '<button type="button" class="fxp-spadd" data-act="space-add"><span aria-hidden="true">' + fxS('plus') + '</span><b>추가</b></button>'
+      + '</div>';
+  }
+  /* ② 종류 선택 — 그 공간의 세부 종류. 고른 종류에만 ×(삭제)가 붙는다. */
+  function fxpKindChipsHTML(p, sp, groups){
+    if (!groups.length) return '';
+    var cur = fxpKind(groups);
+    var chips = groups.map(function(g){
+      var on = g.name === cur;
+      var fixed = (g.name === '직접 입력' || g.name === '직접 추가');
+      return '<span class="fxp-kb' + (on ? ' on' : '') + '">'
+        + '<button type="button" class="fxp-k" data-act="fxp-kind" data-kind="' + esc(g.name) + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+        +   '<span class="fxp-ic" aria-hidden="true">' + fxCatIco(g.name) + '</span>'
+        +   '<b>' + esc(g.name) + '</b><em>' + g.done + '/' + g.n + '</em>'
+        + '</button>'
+        + ((on && !fixed) ? '<button type="button" class="fxp-kx" data-act="fxp-kind-del" data-kind="' + esc(g.name) + '" aria-label="' + esc(g.name) + ' 종류 삭제">×</button>' : '')
+        + '</span>';
+    }).join('');
+    return '<div class="fxp-strip fxp-kstrip" role="group" aria-label="종류 선택">' + chips
+      + '<button type="button" class="fxp-spadd" data-act="fxp-kind-add" data-space="' + esc(sp.key) + '"><span aria-hidden="true">' + fxS('plus') + '</span><b>추가</b></button>'
+      + '</div>';
+  }
+  /* 진행률 — `현관 진행률 [───] 50% (5 / 10) ›` (누르면 그 공간 상세) */
+  function fxpProgHTML(p, sp){
+    var s = finSpaceStat(p, sp);
+    var pct = s.n ? Math.round((s.done / s.n) * 100) : 0;
+    return '<button type="button" class="fxp-prog" data-act="fxp-open" data-space="' + esc(sp.key) + '" aria-label="' + esc(sp.ko) + ' 진행률 ' + pct + '% · 공간 상세 열기">'
+      + '<b>' + esc(sp.ko) + ' 진행률</b>'
+      + '<span class="fxp-bar"><i style="width:' + pct + '%"></i></span>'
+      + '<em class="fxp-pct">' + pct + '%</em><em class="fxp-n">(' + s.done + ' / ' + s.n + ')</em>'
+      + '<i class="fxp-go" aria-hidden="true">' + fxS('chev') + '</i></button>';
+  }
+  /* ③ 자재 카드 — 항목명 · 선택 배지 · 브랜드 / 색상 / 규격 */
+  function fxpCardHTML(x, p){
+    var v = x.v, st = fxStatusOf(x);
+    var dot = (v && /^#[0-9a-fA-F]{3,8}$/.test(String(v.color || ''))) ? '<i class="fxp-dot" style="background:' + esc(v.color) + '"></i>' : '';
+    var rows = [
+      ['브랜드', (v && v.brand) || '—'],
+      ['색상', (v ? fxColorText(v) : '') || '—'],
+      ['규격', (v && (v.spec || v.model)) || '—']
+    ].map(function(r){
+      return '<span class="fxp-r"><i>' + r[0] + '</i><em>' + (r[0] === '색상' ? dot : '') + esc(specShort(String(r[1]))) + '</em></span>';
+    }).join('');
+    var badge = st === 'fixed'
+      ? '<span class="fxp-bd on" aria-label="선택완료">' + fxS('check') + '</span>'
+      : (st === 'todo' ? '<span class="fxp-bd todo" aria-label="미정">' + fxS('circle') + '</span>' : '');
+    var thumb = v ? matSwatchHTML(v, 'fxp-th')
+      : '<span class="fxp-th is-ph" aria-hidden="true">' + fxS(x.manual ? 'pen' : 'pic') + '</span>';
+    var act = x.manual
+      ? 'data-act="manual-open" data-space="' + esc(x.spaceKey) + '" data-id="' + esc(x.itemKey) + '"'
+      : 'data-act="mat-open" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '"';
+    return '<button type="button" class="fxp-card' + (v ? '' : ' is-empty') + '" ' + act
+      + ' aria-label="' + esc(x.label) + ' 마감재 ' + (v ? '바꾸기' : '고르기') + '">'
+      + '<span class="fxp-thw">' + thumb + badge + '</span>'
+      + '<span class="fxp-cb"><span class="fxp-ct"><b>' + esc(x.label) + '</b></span>'
+      +   rows + '</span></button>';
+  }
+  function fxpViewHTML(site, p, rows, c){
+    var sp = fxpSpace(p);
+    var total = c || fxStats(rows || fxRows(p));
+    var allPct = fxPct(total);
+    var top = '<div class="fxp-all"><b>전체 마감재</b><span class="fxp-bar"><i style="width:' + allPct + '%"></i></span>'
+      + '<em>' + allPct + '%</em><span class="fxp-n">' + total.done + ' / ' + total.n + '</span></div>';
+    if (!sp){
+      return '<section class="fxp">' + top
+        + '<p class="fxp-none">아직 공간이 없어요.<br><b>+ 추가</b>로 공간을 먼저 만들어 주세요.</p></section>';
+    }
+    var groups = fxpGroups(p, sp);
+    var kind = fxpKind(groups);
+    var g = null;
+    for (var i = 0; i < groups.length; i++) if (groups[i].name === kind) g = groups[i];
+    var all = (rows || fxRows(p)).filter(function(x){ return x.spaceKey === sp.key && x.group === kind; });
+    var f = fxpFilter();
+    var shown = all.filter(function(x){
+      var st = fxStatusOf(x);
+      if (f === 'fixed') return st === 'fixed';
+      if (f === 'empty') return st !== 'fixed';
+      return true;
+    });
+    var fchip = function(v, label, n){
+      var on = f === v;
+      return '<button type="button" class="fxp-f' + (on ? ' on' : '') + '" data-act="fxp-filter" data-f="' + v + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+        + (v === 'fixed' ? fxS('check') : (v === 'empty' ? fxS('circle') : '')) + label + ' <b>' + n + '</b></button>';
+    };
+    var cards = shown.map(function(x){ return fxpCardHTML(x, p); }).join('')
+      + '<button type="button" class="fxp-card fxp-add" data-act="fin-add-slot" data-space="' + esc(sp.key) + '">'
+      +   '<span class="fxp-add-ic" aria-hidden="true">' + fxS('plus') + '</span><b>항목 추가</b></button>';
+    return '<section class="fxp">' + top
+      + '<div class="fxp-sh"><i class="fxp-no">1</i><b>공간 선택</b></div>' +fxpSpaceChipsHTML(p)
+      + '<div class="fxp-sh"><i class="fxp-no">2</i><b>종류 선택</b></div>'
+      +   (groups.length ? fxpKindChipsHTML(p, sp, groups)
+            : '<p class="fxp-none">이 공간에는 아직 종류가 없어요. <b>+ 추가</b>로 만들어 주세요.</p>')
+      + fxpProgHTML(p, sp)
+      + '<div class="fxp-sh fxp-sh3"><i class="fxp-no">3</i><b>자재 선택</b>'
+      +   (kind ? '<em>' + esc(kind) + ' · ' + (g ? g.n : 0) + '개 항목</em>' : '')
+      + '</div>'
+      + '<div class="fxp-fchips">' + fchip('', '전체', g ? g.n : 0) + fchip('fixed', '선택', g ? g.done : 0) + fchip('empty', '미선택', g ? (g.n - g.done) : 0) + '</div>'
+      + (shown.length ? '' : '<p class="fxp-none">조건에 맞는 항목이 없어요.</p>')
+      + '<div class="fxp-grid">' + cards + '</div>'
+      + '</section>';
+  }
+  /* ② 종류 추가 — 지금 고른 공간(종류)에 새 항목 묶음을 더한다(저장은 `항목 관리`와 같은 곳). */
+  function fxpAddKind(){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var p = proposalOf(site);
+    var sp = fxpSpace(p);
+    if (!sp) return;
+    var kind = finKindOfSpace(sp);
+    if (kind === 'common'){ toast('공통 구역에는 종류를 더할 수 없어요'); return; }
+    openAsk({ title: '종류 추가', note: sp.ko + ' 공간에 새 종류(항목 묶음)를 더합니다.', value: '', max: 16 }).then(function(r){
+      if (!r || !r.value) return;
+      var cat = r.value;
+      var exist = fxCatGroups(p, sp).some(function(g){ return g.name === cat; });
+      if (exist){ toast('같은 이름의 종류가 이미 있어요'); return; }
+      saveFinishOver('add', { item: { kind: kind, label: cat, g: cat, mk: 'palette', f: [] } })
+        .then(function(){
+          state.finCat = cat;
+          if (state.tab === 'finish') render();
+          toast('종류를 추가했어요');
+        })
+        .catch(function(err){ toast((err && err.message) || '추가하지 못했어요'); });
+    });
+  }
+  /* ② 종류 삭제 — 이 현장 목록에서만 숨긴다(고른 자재는 남고 `기본 항목 복원`으로 돌아온다). */
+  function fxpDeleteKind(name){
+    var site = currentSite();
+    if (!site || !name || !state.canEdit) return;
+    var p = proposalOf(site);
+    var sp = fxpSpace(p);
+    if (!sp) return;
+    var groups = fxCatGroups(p, sp);
+    var g = null;
+    for (var i = 0; i < groups.length; i++) if (groups[i].name === name) g = groups[i];
+    if (!g) return;
+    if (!g.rows.length){ toast('이 종류에는 항목이 없어요'); return; }
+    var keys = g.rows.map(function(r){ return r.k; });
+    if (!window.confirm('「' + name + '」 종류와 그 안 항목 ' + keys.length + '개를 이 현장 목록에서 숨길까요?\n고른 마감재는 지워지지 않고, `공간 관리 → 복원`으로 언제든 다시 보입니다.')) return;
+    var lay = ensureLayout(p, sp);
+    p.layout[sp.key] = lay.filter(function(x){ return keys.indexOf(x.k) < 0; });
+    if (!p.itemOff || typeof p.itemOff !== 'object') p.itemOff = {};
+    var off = Array.isArray(p.itemOff[sp.key]) ? p.itemOff[sp.key].slice() : [];
+    keys.forEach(function(k){ if (off.indexOf(k) < 0) off.push(k); });
+    p.itemOff[sp.key] = off.slice(0, 24);
+    state.finCat = '';
+    saveProposal(p, '종류를 숨겼어요');
+    render();
   }

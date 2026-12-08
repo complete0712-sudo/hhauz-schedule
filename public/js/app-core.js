@@ -119,6 +119,10 @@
     finOver: null, finOverLoaded: false, finOverLoading: null, finClosed: {}, finFocus: '',
     /* v39.74 — 공간 상세 2단: 지금 고른 세부 카테고리 · 카테고리 정리 모드 · 스펙 수정 중인 항목 */
     finCat: '', fxCatEdit: false, fxSpec: '',
+    /* v40.19 — 자재 선택(3단) 화면에서 고른 공간 · 자재 목록의 자재별 보기 */
+    finPick: '', finByMat: false,
+    /* v40.19 — 공정표 한 화면의 기간표: 주간표(기본) · 월간표 */
+    ptxMode: 'week',
     finTodoOnly: false, finEmptyOnly: false,
     finAdmin: false, faKind: '', faCat: null, faAdd: null, faBusy: false,
     matScope: 'link', matLink: null, finMulti: null,

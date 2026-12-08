@@ -420,30 +420,51 @@
      입금 확인 · 추가견적 두 칸을 더했다. 현장이 정해지지 않았으면 예전처럼 현장 고르기 창이 먼저 뜬다. */
   /* v40.08 — ② 작업 추가하기 팝업(대표님 그림): 머리(⊕ · 작업 추가하기 · ×) · 📍 현장 줄(누르면 현장 바꾸기)
      · 한 줄 목록(아이콘 · 이름 · ›). 예전 항목은 모두 그대로 + `자재 입력`(그 현장 마감재 리스트). */
+  /* v40.19 — `작업 추가하기` 팝업 항목 순서(이 기기에 저장). 꾹 눌러 끌어 옮긴 순서를 그대로 기억한다. */
+  var QUICK_ORDER_KEY = 'ohau:quick-order';
+  function quickOrder(){
+    try {
+      var a = JSON.parse(localStorage.getItem(QUICK_ORDER_KEY) || '[]');
+      return Array.isArray(a) ? a.filter(function(x){ return typeof x === 'string'; }) : [];
+    } catch(e){ return []; }
+  }
+  function saveQuickOrder(keys){
+    if (!Array.isArray(keys) || !keys.length) return;
+    try { localStorage.setItem(QUICK_ORDER_KEY, JSON.stringify(keys)); } catch(e){}
+  }
   function quickGridHTML(){
     var cs = currentSite();
     var IC = window.__hhauzPopIc || {};
-    var row = function(act, icon, label, attrs, first){
-      return '<button type="button" class="qk-row' + (first ? ' first' : '') + '" data-act="' + act + '"' + (attrs || '') + '>'
-        + '<span class="qk-ic" aria-hidden="true">' + (UI_ICON[icon] || IC[icon] || '') + '</span><b>' + esc(label) + '</b>'
+    var grip = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6.5" r="1.5"/><circle cx="15" cy="6.5" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="17.5" r="1.5"/><circle cx="15" cy="17.5" r="1.5"/></svg>';
+    /* 항목 정의 — key 는 저장된 순서를 알아보는 이름이다. */
+    var defs = [
+      { key: 'task', act: 'qk-task', icon: 'taskadd', label: '공정 추가', attrs: '' },
+      { key: 'as', act: 'qk-go', icon: 'tool', label: 'AS 접수', attrs: ' data-go="subtab" data-sub="as" data-as-form="1"' },
+      { key: 'mat', act: 'qk-go', icon: 'box', label: '자재 입력', attrs: ' data-go="tab" data-tab="finish"' },
+      { key: 'expense', act: 'quick-expense', icon: 'expense', label: '지출 입력', attrs: '' },
+      { key: 'pay', act: 'qk-go', icon: 'wallet', label: '입금 확인', attrs: ' data-go="subtab" data-sub="payment"' },
+      { key: 'chg', act: 'qk-go', icon: 'fileplus', label: '추가견적', attrs: ' data-go="subtab" data-sub="changes"' },
+      { key: 'team', act: 'quick-team', icon: 'calendar', label: '팀 일정 추가', attrs: '' },
+      { key: 'site', act: 'quick-newsite', icon: 'plus', label: '새 현장 등록', attrs: '' }
+    ];
+    var by = {}, list = [];
+    defs.forEach(function(d){ by[d.key] = d; });
+    quickOrder().forEach(function(k){ if (by[k]){ list.push(by[k]); delete by[k]; } });
+    defs.forEach(function(d){ if (by[d.key]) list.push(by[d.key]); });
+    var rows = list.map(function(d){
+      return '<button type="button" class="qk-row" data-qk="' + d.key + '" data-act="' + d.act + '"' + (d.attrs || '') + '>'
+        + '<span class="qk-grip" aria-hidden="true">' + grip + '</span>'
+        + '<span class="qk-ic" aria-hidden="true">' + (UI_ICON[d.icon] || IC[d.icon] || '') + '</span><b>' + esc(d.label) + '</b>'
         + '<span class="qk-chev" aria-hidden="true">' + (IC.chev || '›') + '</span></button>';
-    };
+    }).join('');
     return '<div class="pop-head"><span class="pop-ic">' + (IC.plus || '') + '</span><span class="pop-tt"><b>작업 추가하기</b></span>'
       +   '<button type="button" class="pop-x" data-act="all-close" aria-label="닫기">' + (IC.x || '×') + '</button></div>'
       + '<button type="button" class="qk-site" data-act="qk-site">'
       +   '<span class="qk-pin" aria-hidden="true">' + (IC.pin || '') + '</span>'
       +   '<span class="qk-site-k">현장</span><b>' + esc(cs ? (cs.name || '현장') : '현장 고르기') + '</b>'
       +   '<span class="qk-down" aria-hidden="true">' + (IC.down || '') + '</span></button>'
-      + '<div class="qk-list">'
-      +   row('qk-task', 'taskadd', '공정 추가', '', true)
-      +   row('qk-go', 'tool', 'AS 접수', ' data-go="subtab" data-sub="as" data-as-form="1"')
-      +   row('qk-go', 'box', '자재 입력', ' data-go="tab" data-tab="finish"')
-      +   row('quick-expense', 'expense', '지출 입력')
-      +   row('qk-go', 'wallet', '입금 확인', ' data-go="subtab" data-sub="payment"')
-      +   row('qk-go', 'fileplus', '추가견적', ' data-go="subtab" data-sub="changes"')
-      +   row('quick-team', 'calendar', '팀 일정 추가')
-      +   row('quick-newsite', 'plus', '새 현장 등록')
-      + '</div>';
+      + '<div class="qk-list">' + rows + '</div>'
+      + '<p class="qk-hint">꾹 눌러 위아래로 옮기면 순서가 저장됩니다.</p>';
   }
   function renderAllSheet(){
     var list = document.getElementById('allList');
@@ -1595,22 +1616,26 @@
 
   function orderChip(target){
     if (!target || !target.closest) return null;
-    /* v39.80 — 현장 칩·목록에 더해 마감재 공간 카드와 홈 메뉴 타일도 같은 방식으로 끌어서 바꾼다. */
+    /* v39.80 — 현장 칩·목록에 더해 마감재 공간 카드와 홈 메뉴 타일도 같은 방식으로 끌어서 바꾼다.
+       v40.19 — `작업 추가하기` 팝업의 한 줄 목록도 같은 끌기를 쓴다. */
     return target.closest('.site-chip') || target.closest('.site-item')
       || target.closest('.fx-grid9 > .fx-spc') || target.closest('.fx-spc')
-      || target.closest('.hm2-tiles > .hm2-tile') || target.closest('.hm2-tile');
+      || target.closest('.hm2-tiles > .hm2-tile') || target.closest('.hm2-tile')
+      || target.closest('.qk-row[data-qk]');
   }
 
-  /* 어느 목록을 끌고 있는지 — site(현장) · space(마감재 공간) · tile(홈 메뉴 타일) */
+  /* 어느 목록을 끌고 있는지 — site(현장) · space(마감재 공간) · tile(홈 메뉴 타일) · qk(작업 추가하기) */
   function orderContainerKind(c){
     if (!c || !c.classList) return '';
     if (c.classList.contains('fx-grid9')) return 'space';
     if (c.classList.contains('hm2-tiles')) return 'tile';
+    if (c.classList.contains('qk-list')) return 'qk';
     return 'site';
   }
   function orderKeyOf(el){
     if (!el || !el.getAttribute) return '';
-    return el.getAttribute('data-id') || el.getAttribute('data-space') || el.getAttribute('data-tile') || '';
+    return el.getAttribute('data-id') || el.getAttribute('data-space') || el.getAttribute('data-tile')
+      || el.getAttribute('data-qk') || '';
   }
   function orderKeysOf(container){
     var out = [], nodes = container && container.children ? container.children : [];
@@ -1756,6 +1781,13 @@
       if (typeof saveHomeTileOrder === 'function') saveHomeTileOrder(d.container, keys);
       return true;
     }
+    if (kind === 'qk'){
+      /* v40.19 — `작업 추가하기` 팝업 순서: 이 기기에 저장하고 목록을 다시 그린다. */
+      if (typeof saveQuickOrder === 'function') saveQuickOrder(keys);
+      if (typeof renderAllSheet === 'function') renderAllSheet();
+      if (typeof toast === 'function') toast('순서를 저장했어요');
+      return true;
+    }
 
     applyOrder(keys);
     setOrderManual(true);
@@ -1782,6 +1814,7 @@
     if (d.container) d.container.classList.remove('dragging');
     document.body.classList.remove('order-dragging');
     var kind = orderContainerKind(d.container);
+    if (kind === 'qk'){ if (typeof renderAllSheet === 'function') renderAllSheet(); return; }
     if (kind !== 'site'){ render(); return; }
     applyOrder(d.before);
     renderChips();
