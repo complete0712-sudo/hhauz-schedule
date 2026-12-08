@@ -728,11 +728,43 @@
     more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.2" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18.8" r="1.6"/></svg>',
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="5" width="17.2" height="15.2" rx="2.4"/><path d="M8 3.4v3.2M16 3.4v3.2M3.4 10h17.2"/></svg>',
     layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 8.6 4.6L12 12.4 3.4 7.8z"/><path d="m3.4 12.4 8.6 4.6 8.6-4.6"/><path d="m3.4 16.9 8.6 4.6 8.6-4.6"/></svg>',
-    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg>'
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg>',
+    late: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="currentColor"/><path d="M12 6.8v6.4" stroke="#FFFDFA" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.35" fill="#FFFDFA"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" fill="currentColor"/><path d="M12 9v4.6" stroke="#FFFDFA" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.1" r="1.25" fill="#FFFDFA"/></svg>',
+    person: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.2c.9-3.9 3.9-5.9 7.5-5.9s6.6 2 7.5 5.9"/></svg>',
+    clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20.2 11.4-8.3 8.3a5.2 5.2 0 0 1-7.4-7.4l8.6-8.6a3.5 3.5 0 0 1 4.9 4.9l-8.6 8.6a1.7 1.7 0 0 1-2.5-2.5l7.9-7.9"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14.5 6-6 6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg>',
+    sort: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5M4.5 8.5 8 5l3.5 3.5M16 5v14M12.5 15.5 16 19l3.5-3.5"/></svg>'
   };
+
+  /* v40.04 — 공정 이름으로 고르는 공종 아이콘(선 아이콘 · 없으면 공구) */
+  var PT_TRADE = [
+    [/철거/, '<path d="M3.5 20.5h17"/><path d="M5 20.5v-3.2h7.6v3.2"/><path d="M7 17.3V14h3.6l1.8 3.3"/><path d="M10.6 14 14 7.6l5.2 2.6"/><path d="m19.2 10.2-.9 3.7-3.1-1.1"/>'],
+    [/설비|방수|배관|수도/, '<path d="M4 10.5h7.5a2.5 2.5 0 0 1 2.5 2.5v1.5"/><path d="M4 7.5v6"/><path d="M14 14.5v1"/><path d="M12.6 18.6c0 .9.6 1.6 1.4 1.6s1.4-.7 1.4-1.6c0-1-1.4-2.6-1.4-2.6s-1.4 1.6-1.4 2.6z"/><path d="M7.5 7.5V5h5"/><path d="M10 3.5V5"/>'],
+    [/창호|샷시|섀시|창문/, '<rect x="4" y="4" width="16" height="16" rx="1.2"/><path d="M12 4v16M4 12h16"/>'],
+    [/목공|목재|몰딩|천장/, '<path d="m3.5 14.2 11-7.7 6 3.8-11 7.7z"/><path d="m3.5 14.2v2.6l6 3.8 11-7.7v-2.6"/><path d="m9.5 18 0 2.6"/>'],
+    [/전기|조명|등기구/, '<path d="M9 17.5h6M9.8 20.5h4.4"/><path d="M12 3.5a5.8 5.8 0 0 0-3.4 10.5c.5.4.8 1 .8 1.6v1.9h5.2v-1.9c0-.6.3-1.2.8-1.6A5.8 5.8 0 0 0 12 3.5z"/>'],
+    [/타일/, '<path d="m12 3.5 8.5 4.6L12 12.7 3.5 8.1z"/><path d="m3.5 12.3 8.5 4.6 8.5-4.6"/><path d="m3.5 16.3 8.5 4.6 8.5-4.6"/><path d="m7.8 5.8 8.4 4.6M16.2 5.8l-8.4 4.6"/>'],
+    [/필름|시트/, '<path d="M5 9.5 15.5 4l3.5 6.5L8.5 16z"/><path d="M8.5 16 6 20.5"/><path d="m5 9.5-1.5 4 2.5 7"/><path d="m9 8 2.6 4.6M12.4 6.2l2.6 4.6"/>'],
+    [/도배|도장|페인트|벽지|탄성/, '<rect x="4" y="3.5" width="13" height="5.5" rx="1.4"/><path d="M17 6.2h2.5v4.6H11v3.2"/><rect x="9.6" y="14" width="2.8" height="6.5" rx="1"/>'],
+    [/마루|장판|바닥/, '<path d="M4 20 7 4h4l-3 16zM11 20 14 4h4l-3 16z"/><path d="M5.5 12h4.6M12.5 12h4.6"/>'],
+    [/가구|중문|싱크|붙박이|수납/, '<rect x="4" y="3.5" width="16" height="17" rx="1.2"/><path d="M12 3.5v17M4 11h16"/><path d="M10 15.5v1.6M14 15.5v1.6"/>'],
+    [/청소|정리|준공/, '<path d="m14.5 3.5-4 8"/><path d="M8.2 11.2 13 13.6l-1 2.2c-.8 1.9-2.9 4.1-6.8 4.7 0-3 1-6.4 2.9-8.7z"/><path d="m9.4 17.4 1.6.8"/>'],
+    [/욕실|도기|수전|화장실/, '<path d="M4 12.5h16v1.5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M6 12.5V6.2A2.2 2.2 0 0 1 10.2 5"/><path d="M8 19l-1 1.5M16 19l1 1.5"/>']
+  ];
+  function ptTradeIcon(name){
+    var nm = String(name || '');
+    for (var i = 0; i < PT_TRADE.length; i++){
+      if (PT_TRADE[i][0].test(nm)) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PT_TRADE[i][1] + '</svg>';
+    }
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3z"/><path d="m5 5 4.5 4.5"/><path d="M3.5 7.5 7.5 3.5"/></svg>';
+  }
+  window.__hhauzPtTradeIcon = ptTradeIcon;
 
   function schedSummaryHTML(site, st, tasks){
     var g = schedGroups(tasks);
+    var lateN = taskCountsOf(tasks).late || 0;
     var pct = g.total ? Math.round(g.done / g.total * 100) : 0;
     var C = 2 * Math.PI * 41;
     var off = C * (1 - pct / 100);
@@ -752,6 +784,7 @@
       +     '<span class="pt-sr doing">' + PT_IC.doing + '진행중 <b>' + g.doing + '</b></span>'
       +     '<i class="pt-div" aria-hidden="true"></i>'
       +     '<span class="pt-sr plan">' + PT_IC.plan + '예정 <b>' + g.plan + '</b></span>'
+      +     (lateN ? '<i class="pt-div" aria-hidden="true"></i><span class="pt-sr late">' + PT_IC.late + '지연 <b>' + lateN + '</b></span>' : '')
       +   '</div>'
       +   '<div class="pt-sum-bar" role="img" aria-label="공정 진행률 ' + pct + '%"><span style="width:' + pct + '%"></span></div>'
       + '</div>'
@@ -765,19 +798,20 @@
     var onOf = function(key){
       if (key === 'all') return f === 'all' || ['done', 'doing', 'plan'].indexOf(f) < 0;
       if (key === 'done') return f === 'done';
-      if (key === 'doing') return f === 'doing' || f === 'now' || f === 'late';
+      if (key === 'late') return f === 'late';
+      if (key === 'doing') return f === 'doing' || f === 'now';
       return f === 'plan' || f === 'ready' || f === 'undated';
     };
     var chip = function(key, label, num){
       var on = onOf(key);
-      return '<button type="button" class="pt-chip' + (on ? ' on' : '') + '" data-act="filter" data-filter="' + key
+      return '<button type="button" class="pt-chip c-' + key + (on ? ' on' : '') + '" data-act="filter" data-filter="' + key
         + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + label + ' <b>' + num + '</b></button>';
     };
     var view = taskViewMode();
     return '<div class="pt-bar">'
       + '<div class="pt-chips" role="group" aria-label="공정 상태별 보기">'
-      +   chip('all', '전체', g.total) + chip('done', '완료', g.done) + chip('doing', '진행중', g.doing) + chip('plan', '예정', g.plan)
-      +   (n.late ? chip('late', '지연', n.late) : '')
+      /* v40.04 — 대표님 그림 순서: 전체 · 지연 · 진행중 · 예정 · 완료 (지연은 0건이어도 보인다) */
+      +   chip('all', '전체', g.total) + chip('late', '지연', n.late || 0) + chip('doing', '진행중', g.doing) + chip('plan', '예정', g.plan) + chip('done', '완료', g.done)
       + '</div>'
       + '<div class="pt-views" role="group" aria-label="보기 방식">'
       +   (view === 'gantt'
@@ -793,67 +827,71 @@
       + '</div>';
   }
 
-  function ptRowHTML(site, t, order){
+  /* v40.04 — 공정표(일정표 보기)를 대표님 그림처럼 카드 목록으로.
+     한 줄 = 번호 · 공종 아이콘 · 공정명/날짜·기간 · 상태(누르면 완료 표시) · 담당(전화) · 자료(마감사진) · ›(공정 메뉴).
+     줄을 누르면 예전처럼 공정수정, › 는 예전 `⋯` 메뉴(공정수정·마감사진·오늘부터 다시 잡기·아래에 추가·삭제).
+     진행률(%)은 진행중·지연 상태 칸 안에 함께 적는다. 휴대폰(좁은 화면)은 두 줄로 접힌다. */
+  function ptRowHTML(site, t, order, total){
     var g = taskGroupOf(t);
     var pct = taskPct(t);
     var today = todayStr();
     var pcount = Array.isArray(t.photos) ? t.photos.length : 0;
-    var icon = g === 'done' ? PT_IC.done : (g === 'doing' ? PT_IC.doing : PT_IC.plan);
-    var bcls = g, badge = g === 'done' ? '완료' : (g === 'doing' ? '진행 중' : '예정');
+    var bcls = g, badge = g === 'done' ? '완료' : (g === 'doing' ? '진행중' : '예정');
     if (g === 'doing' && t.end && today > t.end){ bcls = 'late'; badge = '지연'; }
+    var sicon = bcls === 'late' ? PT_IC.warn : (g === 'done' ? PT_IC.done : (g === 'doing' ? PT_IC.doing : PT_IC.plan));
     var wname = [t.workerName || t.assignee, t.workerTitle].filter(Boolean).join(' ');
     var sname = [t.supplierName, t.supplierTitle].filter(Boolean).join(' ');
     var who = '';
     if (t.workerPhone){
-      who += '<a class="pt-who" href="' + esc(telHref(t.workerPhone)) + '" aria-label="' + esc(wname || '담당') + ' 전화 걸기">'
-        + '<b>' + esc(wname || '담당') + '</b><i class="pt-call">' + PT_IC.phone + '</i></a>';
+      who += '<a class="ptc-who" href="' + esc(telHref(t.workerPhone)) + '" aria-label="' + esc(wname || '담당') + ' 전화 걸기">'
+        + PT_IC.person + '<b>' + esc(wname || '담당') + '</b><i class="ptc-call">' + PT_IC.phone + '</i></a>';
     } else if (wname){
-      who += '<span class="pt-who flat"><b>' + esc(wname) + '</b></span>';
+      who += '<span class="ptc-who flat">' + PT_IC.person + '<b>' + esc(wname) + '</b></span>';
     } else {
-      who += '<span class="pt-none">담당 미지정</span>';
+      who += '<span class="ptc-who none">' + PT_IC.person + '<b><i class="ptc-lbl">담당 </i>미지정</b></span>';
     }
     if (sname || t.supplierPhone){
-      who += '<span class="pt-sup">자재 '
+      who += '<span class="ptc-sup">자재 '
         + (t.supplierPhone
             ? '<a href="' + esc(telHref(t.supplierPhone)) + '">' + esc(sname || '연락처') + '</a>'
             : esc(sname)) + '</span>';
     }
     var dates = (t.start || t.end)
-      ? (ptDateW(t.start) + ' ~ ' + ptDateW(t.end))
-      : '<span class="pt-none">일정 미정</span>';
-    return '<tr class="pt-row ' + bcls + '" data-act="edit" data-id="' + esc(t.id) + '">'
-      + '<td class="pt-c-no">' + pad2(order + 1) + '</td>'
-      + '<td class="pt-c-nm"><span class="pt-nmw">'
-      +   '<button type="button" class="pt-st ' + bcls + '" data-act="toggle" data-id="' + esc(t.id) + '" aria-pressed="' + (t.done ? 'true' : 'false') + '" aria-label="' + esc(t.name) + ' 완료 표시">' + icon + '</button>'
-      +   '<b>' + esc(t.name) + '</b>'
-      + '</span></td>'
-      + '<td class="pt-c-dt">' + dates + '</td>'
-      + '<td class="pt-c-du">' + ((t.start && t.end) ? durDays(t.start, t.end) + '일' : '—') + '</td>'
-      + '<td class="pt-c-pg"><span class="pt-pb"><i style="width:' + pct + '%"></i></span><em>' + pct + '%</em></td>'
-      + '<td class="pt-c-st"><span class="pt-badge ' + bcls + '">' + badge + '</span></td>'
-      + '<td class="pt-c-wh">' + who + '</td>'
-      + '<td class="pt-c-fl"><button type="button" class="pt-file' + (pcount ? '' : ' off') + '" data-act="photos" data-id="' + esc(t.id) + '" aria-label="마감사진 ' + pcount + '장 관리">' + PT_IC.file + '<b>' + pcount + '</b></button></td>'
-      + '<td class="pt-c-mo"><button type="button" class="pt-more" data-act="task-menu" data-id="' + esc(t.id) + '" aria-label="공정 관리 메뉴">' + PT_IC.more + '</button></td>'
-      + '</tr>';
+      ? (ptDateW(t.start) + ' ~ ' + ptDateW(t.end) + ((t.start && t.end) ? ' · ' + durDays(t.start, t.end) + '일' : ''))
+      : '일정 미정';
+    var reorder = !!(state.ptReorder && state.canEdit && !PARTNER_MODE && !CLIENT_MODE);
+    var tail = reorder
+      ? '<span class="ptc-ord">'
+        + '<button type="button" class="ptc-mv" data-act="task-up" data-id="' + esc(t.id) + '"' + (order <= 0 ? ' disabled' : '') + ' aria-label="' + esc(t.name) + ' 위로">' + PT_IC.up + '</button>'
+        + '<button type="button" class="ptc-mv" data-act="task-down" data-id="' + esc(t.id) + '"' + (order >= total - 1 ? ' disabled' : '') + ' aria-label="' + esc(t.name) + ' 아래로">' + PT_IC.down + '</button>'
+        + '</span>'
+      : '<button type="button" class="ptc-more" data-act="task-menu" data-id="' + esc(t.id) + '" aria-label="공정 관리 메뉴">' + PT_IC.chev + '</button>';
+    return '<div class="pt-row pt-card ' + bcls + (reorder ? ' ordering' : '') + '"' + (reorder ? '' : ' data-act="edit"') + ' data-id="' + esc(t.id) + '">'
+      + '<span class="ptc-no">' + pad2(order + 1) + '</span>'
+      + '<span class="ptc-ic">' + ptTradeIcon(t.name) + '</span>'
+      + '<span class="ptc-main"><b class="ptc-nm">' + esc(t.name) + '</b>'
+      +   '<span class="ptc-dt' + ((t.start || t.end) ? '' : ' none') + '">' + PT_IC.cal + '<span>' + dates + '</span></span></span>'
+      + '<span class="ptc-meta">'
+      +   '<button type="button" class="ptc-st ' + bcls + '" data-act="toggle" data-id="' + esc(t.id) + '" aria-pressed="' + (t.done ? 'true' : 'false') + '" aria-label="' + esc(t.name) + ' ' + badge + ' · 눌러서 완료 표시" title="눌러서 완료 표시">'
+      +     sicon + '<span>' + badge + ((bcls === 'doing' || bcls === 'late') ? ' <em>' + pct + '%</em>' : '') + '</span></button>'
+      +   '<span class="ptc-whow">' + who + '</span>'
+      +   '<button type="button" class="ptc-file' + (pcount ? '' : ' off') + '" data-act="photos" data-id="' + esc(t.id) + '" aria-label="마감사진 ' + pcount + '장 관리">' + PT_IC.clip + '<b>' + pcount + '</b></button>'
+      + '</span>'
+      + tail
+      + '</div>';
   }
 
   function taskTableHTML(site, rows, total){
-    var head = '<thead><tr>'
-      + '<th class="pt-h-no">No</th>'
-      + '<th class="pt-h-nm">공정명</th>'
-      + '<th class="pt-h-dt">일정 (시작 ~ 종료)</th>'
-      + '<th class="pt-h-du">기간</th>'
-      + '<th class="pt-h-pg">진행률</th>'
-      + '<th class="pt-h-st">상태</th>'
-      + '<th class="pt-h-wh">담당 / 연락처</th>'
-      + '<th class="pt-h-fl">자료</th>'
-      + '<th class="pt-h-mo"><span class="pt-sr-only">관리</span></th>'
-      + '</tr></thead>';
-    return '<div class="pt-shell">'
-      + '<div class="pt-wrap">'
-      + '<table class="pt-tbl">' + head + '<tbody>'
-      + rows.map(function(row){ return ptRowHTML(site, row.t, row.i); }).join('')
-      + '</tbody></table></div></div>';
+    var editable = state.canEdit && !PARTNER_MODE && !CLIENT_MODE;
+    var foot = editable
+      ? '<div class="ptc-foot">'
+        + '<button type="button" class="ptc-fbtn add" data-act="add-task"><span aria-hidden="true">＋</span>공정 추가</button>'
+        + '<button type="button" class="ptc-fbtn sort' + (state.ptReorder ? ' on' : '') + '" data-act="pt-reorder" aria-pressed="' + (state.ptReorder ? 'true' : 'false') + '">' + PT_IC.sort + (state.ptReorder ? '순서 변경 끝내기' : '공정 순서 변경') + '</button>'
+        + '</div>'
+      : '';
+    return '<div class="pt-shell ptc-list' + (state.ptReorder && editable ? ' ordering' : '') + '" role="list" aria-label="공정 ' + total + '개">'
+      + rows.map(function(row){ return ptRowHTML(site, row.t, row.i, total); }).join('')
+      + '</div>' + foot;
   }
 
   /* v38.14 — 홈 요약 아래 `오늘` 한 줄: 오늘 하는 공정 이름을 그대로 보여 주고, 누르면 그 공정으로 간다. */
@@ -1694,7 +1732,8 @@
 
       if (state.canEdit && state.filter !== 'done'){
         html += taskQuickAddHTML();
-        html += '<button type="button" class="addcard" data-act="add-task">+ 공정 추가</button>';
+        /* v40.04 — 일정표(카드 목록) 보기에서는 목록 바로 아래 `공정 추가 · 공정 순서 변경` 두 버튼이 맡는다 */
+        if (!(tableMode && rows.length)) html += '<button type="button" class="addcard" data-act="add-task">+ 공정 추가</button>';
       }
     }
 

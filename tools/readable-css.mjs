@@ -92,6 +92,8 @@ function parse(css) {
 /* ---- 값 바꾸기 ---- */
 const SMALL = (fs) => fs < 10 ? 12 : fs < 11 ? 12.5 : fs < 12 ? 13.5 : fs < 13 ? 14 : fs < 14 ? 15 : fs;
 const GENTLE = (fs) => fs >= 12.5 ? fs : Math.min(12.5, fs < 10 ? fs + 1.5 : fs + 1);
+/* 처음부터 큰 글자로 새로 만든 화면은 다시 키우지 않는다(v40.04 공정표 카드 목록) */
+const SKIP_SEL = /\.ptc-|\.pt-card/;
 const isCal = (sel) => /\.cal-|\.dn\b|\.tm-cal|\.cal\b/.test(sel);
 
 function mapFontSize(value, sel) {
@@ -141,14 +143,16 @@ function collect(items, ctx, out) {
       collect(it.items, ctx.concat(it.prelude), out);
     } else if (it.type === 'rule') {
       const decls = [];
+      const skip = SKIP_SEL.test(it.sel);
       const dark = ctx.some(isDark);
       const print = ctx.some(isPrint);
       for (const d of it.items) {
         if (d.type !== 'decl') continue;
         if (d.prop === 'font-size') {
-          decls.push({ kind: 'size', prop: d.prop, value: (!print && mapFontSize(d.value, it.sel)) || d.value, changed: !print && !!mapFontSize(d.value, it.sel) });
+          const mv = print || skip ? null : mapFontSize(d.value, it.sel);
+          decls.push({ kind: 'size', prop: d.prop, value: mv || d.value, changed: !!mv });
         } else if (d.prop === 'color' || TEXT_VARS.test(d.prop)) {
-          const dv = dark || print ? null : darken(d.value);
+          const dv = dark || print || skip ? null : darken(d.value);
           decls.push({ kind: 'color', prop: d.prop, value: dv || d.value, changed: !!dv });
         }
       }

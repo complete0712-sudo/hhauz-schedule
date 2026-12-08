@@ -3709,6 +3709,7 @@
       case 'confirm-del-task': deleteTask(id); break;
       case 'move-up': moveTask(id, -1); break;
       case 'move-down': moveTask(id, 1); break;
+      case 'pt-reorder': state.ptReorder = !state.ptReorder; render(); break;
       case 'task-up': moveTaskQuick(id, -1); break;
       case 'task-down': moveTaskQuick(id, 1); break;
       case 'task-insert': insertTaskAfter(id); break;
