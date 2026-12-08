@@ -1,0 +1,938 @@
+[
+ {
+  "id": "hs-sf-010563",
+  "name": "한솔 스토리필름 럭스블랙 SM",
+  "brand": "한솔홈데코",
+  "category": "furniture_film",
+  "sub_type": "가구 필름",
+  "why": "가구 필름은 한솔키친만 — 한솔홈데코 1종 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypg01",
+  "name": "LUX 퓨어브리즈",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypg02",
+  "name": "LUX 에크루",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypa01",
+  "name": "LUX 아크 플랫화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypa02",
+  "name": "LUX 아크 퓨어코튼",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypa03",
+  "name": "LUX 아크 샌드듄",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypa04",
+  "name": "LUX 아크 얼그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypa05",
+  "name": "LUX 아크 런던그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypa06",
+  "name": "LUX 아크 플라워블루",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypa07",
+  "name": "LUX 아크 미드나잇블루",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypa08",
+  "name": "LUX 아크 미드나잇그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypa09",
+  "name": "LUX 아크 마멀레이드",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypa10",
+  "name": "LUX 아크 포레스트그린",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypw04",
+  "name": "LUX 세이오크",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypw05",
+  "name": "LUX 세이 메이플",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypw01",
+  "name": "LUX 네이처 오크",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypw02",
+  "name": "LUX 카타니아 오크",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ypw03",
+  "name": "LUX 그레이쉬 오크",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-pm62",
+  "name": "LUX 메탈 쉐도우 그라파이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-pm63",
+  "name": "LUX 메탈 쉐도우 코퍼브라운",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-pe01",
+  "name": "LUX 웨이비 퓨어코튼",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-pe02",
+  "name": "LUX 웨이비 그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-pm60",
+  "name": "LUX 메탈 바이브레이션 실버",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-pm61",
+  "name": "LUX 메탈 바이브레이션 브라운",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-am50",
+  "name": "LUX 메탈 헤어라인",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-lp500",
+  "name": "LUX 헤어라인 화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-lp501",
+  "name": "LUX 헤어라인 그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-lp401",
+  "name": "LUX 사피아노 그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-lp402",
+  "name": "LUX 사피아노 블루",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-cp04",
+  "name": "LUX 세라믹 문 브릭",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-pw24",
+  "name": "LUX 던 오크",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-cp01",
+  "name": "LUX 세라믹 문 퍼시픽",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-cp02",
+  "name": "LUX 세라믹 문 그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-cp03",
+  "name": "LUX 세라믹 문 움브라",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-pw20",
+  "name": "LUX 슈가엘름",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-pw22",
+  "name": "LUX 피넛오크",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-pw23",
+  "name": "LUX 카카오월넛",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-lc010",
+  "name": "LUX 콘크리트 화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-lc011",
+  "name": "LUX 콘크리트 그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-pl10",
+  "name": "LUX 레더 크림",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-pl11",
+  "name": "LUX 레더 모카",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm28",
+  "name": "LUX 매트 스노우베이지",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm29",
+  "name": "LUX 매트 듀이 그레이지",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm30",
+  "name": "LUX 매트 듀이클라우드",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm31",
+  "name": "LUX 매트 코타화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm32",
+  "name": "LUX 매트 허니드롭",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm33",
+  "name": "LUX 매트 버터스카치",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm34",
+  "name": "LUX 매트 스카이브리즈",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm35",
+  "name": "LUX 매트 타우니레드",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm01",
+  "name": "LUX 매트 화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm02",
+  "name": "LUX 매트 밀크화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm16",
+  "name": "LUX 매트 아이보리",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm03",
+  "name": "LUX 매트 캐시미어",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm21",
+  "name": "LUX 매트 샌드그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm04",
+  "name": "LUX 매트 브라운",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm05",
+  "name": "LUX 매트 카페브라운",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm20",
+  "name": "LUX 매트 라이트그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm06",
+  "name": "LUX 매트 그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm07",
+  "name": "LUX 매트 다크그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm08",
+  "name": "LUX 매트 블랙",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm12",
+  "name": "LUX 매트 인디고",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm19",
+  "name": "LUX 매트 로지핑크",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm14",
+  "name": "LUX 매트 코튼블루",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm11",
+  "name": "LUX 매트 딥블루",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm15",
+  "name": "LUX 매트 미스트그린",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm22",
+  "name": "LUX 매트 스모키올리브",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm10",
+  "name": "LUX 매트 딥그린",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm100",
+  "name": "LUX 매트 펄 화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm200",
+  "name": "LUX 매트 펄 다크그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sm300",
+  "name": "LUX 매트 펄 블랙",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sg01",
+  "name": "LUX 글로시 화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sg02",
+  "name": "LUX 글로시 밀크화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sg16",
+  "name": "LUX 글로시 아이보리",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sg03",
+  "name": "LUX 글로시 캐시미어",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sg21",
+  "name": "LUX 글로시 샌드그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sg04",
+  "name": "LUX 글로시 브라운",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sg20",
+  "name": "LUX 글로시 라이트그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sg06",
+  "name": "LUX 글로시 그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-yr1802",
+  "name": "LUX 글로시 다크그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sg14",
+  "name": "LUX 글로시 코튼블루",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sg11",
+  "name": "LUX 글로시 딥블루",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sg100",
+  "name": "LUX 글로시 펄 화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sg200",
+  "name": "LUX 글로시 펄 다크그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sg22",
+  "name": "LUX 글로시 스모키올리브",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-sg300",
+  "name": "LUX 글로시 펄 블랙",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-hs004",
+  "name": "LUX 크림화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-hs046",
+  "name": "LUX 페일화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-hc801",
+  "name": "LUX 퓨어화이트 (항균)",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-hc802",
+  "name": "LUX 페일그레이 (항균)",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-hp521",
+  "name": "LUX 쁘레 회벽화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-hp522",
+  "name": "LUX 쁘레 회벽웜그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-hw1069",
+  "name": "LUX 프리스틴오크",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-yr2172",
+  "name": "LUX HW1081",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-hw1019",
+  "name": "LUX 오크마일드",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-hw1064",
+  "name": "LUX 오크딥",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-yr2169",
+  "name": "LUX HW1077",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-yr2168",
+  "name": "LUX HW1065 브릭월넛",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-mfb505",
+  "name": "LUX 몽블랑 체스넛",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-mfb503",
+  "name": "LUX 부클레",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-mfb504",
+  "name": "LUX 밤부",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-mfb500",
+  "name": "LUX 사하라 누아르",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-mfb501",
+  "name": "LUX 아라베스카토",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-mfb502",
+  "name": "LUX 팔라디나",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-mfb302",
+  "name": "LUX 코임브라",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-mfb303",
+  "name": "LUX 윈체스터월넛",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-mfb304",
+  "name": "LUX 소프트월넛",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-mfb400",
+  "name": "LUX 스톤 화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-mfb401",
+  "name": "LUX 스톤 그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-mfb402",
+  "name": "LUX 스톤 블랙",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-mfb100",
+  "name": "LUX 화이트 유광",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-mfb200",
+  "name": "LUX 소프트 화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-lp200",
+  "name": "LUX 웨이브 화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-lp201",
+  "name": "LUX 웨이브 그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-lp101",
+  "name": "LUX 리치 펄 라이트그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ls002",
+  "name": "LUX 라이트 그레이",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-lp100",
+  "name": "LUX 리치 펄 화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ },
+ {
+  "id": "yl-d-ls001",
+  "name": "LUX 유로 화이트",
+  "brand": "예림LUX",
+  "category": "furniture_door",
+  "sub_type": "예림 도어·바디재",
+  "why": "가구바디재 일괄 삭제(대표 지시 v40.25)"
+ }
+]

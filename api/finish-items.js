@@ -31,7 +31,7 @@ const KINDS = ['common', 'entry', 'living', 'kitchen', 'master', 'room', 'bath',
 /* 자재 대분류 — api/materials.js 와 같은 키. */
 const CATS = {
   wallpaper: '벽지·도배', flooring: '바닥재·마루', film: '인테리어필름',
-  furniture_film: '가구필름·도어', hardware: '도어·하드웨어', tile: '타일',
+  furniture_film: '가구 필름', hardware: '도어·하드웨어', tile: '타일',
   bath: '욕실 도기·수전', kitchen: '주방 싱크·후드·상판', switch: '스위치', outlet: '콘센트',
   lighting: '조명',
   appliance: '빌트인 가전·시스템에어컨', grout: '줄눈·케라폭시'

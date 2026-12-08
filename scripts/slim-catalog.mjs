@@ -26,7 +26,7 @@ export const MAT_CAT_LABELS = {
   tile_porcelain: '타일 · 포세린·대형', tile_ceramic: '타일 · 자기질·도기',
   tile_mosaic: '타일 · 모자이크', tile_import: '타일 · 수입·특수',
   film: '인테리어필름',
-  furniture_door: '가구 도어·바디재', furniture_film: '가구 필름',
+  furniture_door: '가구', furniture_film: '가구 필름',
   door: '문짝·도어', molding: '몰딩·걸레받이', handle: '손잡이', hardware: '하드웨어',
   window: '창호', bath: '욕실 도기·수전',
   countertop: '주방 상판', sink: '싱크볼·수전', hood: '후드',

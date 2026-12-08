@@ -1753,7 +1753,7 @@
       case 'mat-filter-open':
         openMatFilter(el.getAttribute('data-kind') === 'lib' ? 'lib' : 'mat');
         break;
-      /* v39.78 — 가구필름·도어를 `가구도어` · `가구필름` 으로 나눠 고른다. 같은 칩을 다시 누르면 둘 다. */
+      /* v39.78 — 가구 필름·도어를 `가구 도어` · `가구 필름` 으로 나눠 고른다. 같은 칩을 다시 누르면 둘 다. */
       case 'mp-split': {
         var spv = el.getAttribute('data-split') === 'door' ? 'door' : 'film';
         state.matScope = 'cat';
@@ -5267,7 +5267,7 @@
     return state.matCompare;
   }
   function matCompareHas(id){ return matCompareList().indexOf(id) >= 0; }
-  /* v39.83 — 비교는 같은 자재군 안에서만. 가구도어/가구필름은 나눠서 본다. */
+  /* v39.83 — 비교는 같은 자재군 안에서만. 가구 도어/가구 필름은 나눠서 본다. */
   function matCompareGroupOf(m){
     if (!m) return '';
     var c = String(m.category || '');
@@ -5276,8 +5276,8 @@
   }
   function matCompareGroupName(g){
     if (!g) return '자재';
-    if (g === 'furniture_film:door') return '가구도어';
-    if (g === 'furniture_film:film') return '가구필름';
+    if (g === 'furniture_film:door') return '가구 도어';
+    if (g === 'furniture_film:film') return '가구 필름';
     return matCatLabel(g);
   }
   function matCompareToggle(id){
@@ -5332,7 +5332,7 @@
   function matShownOf(kind){ return (kind === 'lib' ? state.libShown : state.matShown) || MAT_PAGE; }
   function matShowMore(kind, n){ if (kind === 'lib') state.libShown = n; else state.matShown = n; }
 
-  /* v38.19 — 항목에 연결된 분류가 여럿일 때(가구필름+손잡이, 타일+필름 …) 한 번에 거른다.
+  /* v38.19 — 항목에 연결된 분류가 여럿일 때(가구 필름+손잡이, 타일+필름 …) 한 번에 거른다.
      kw/nkw 는 제품명·브랜드·시리즈·비고에서만 찾는다(분류 이름 때문에 엉뚱한 제품이 섞이지 않게). */
   function matLinkMatch(m, f){
     if (!f || !m) return false;
@@ -6856,7 +6856,7 @@
   function mpIco(key, cls){
     return '<i class="fxi' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + (FX_ICO[MP_CAT_ICO[key] || 'layout'] || '') + '</i>';
   }
-  /* 가구필름·도어(furniture_film)는 화면에서 `가구도어` · `가구필름` 두 묶음으로 나눈다.
+  /* 가구 필름·도어(furniture_film)는 화면에서 `가구 도어` · `가구 필름` 두 묶음으로 나눈다.
      카탈로그 category 는 그대로 두고 sub_type 의 `도어` 글자로만 가른다. */
   /* v39.83 — 한 조건에 여러 값을 담는다(OR). 값은 `|` 로 잇고, 배열도 받는다. */
   function mpArr(v){
@@ -6964,7 +6964,7 @@
     m._mpCol = out;
     return out;
   }
-  /* 슬롯에 연결된 분류가 도어뿐이면 `가구도어`, 필름뿐이면 `가구필름`, 섞여 있으면 둘 다. */
+  /* 슬롯에 연결된 분류가 도어뿐이면 `가구 도어`, 필름뿐이면 `가구 필름`, 섞여 있으면 둘 다. */
   function mpSplitFromLink(ff){
     var fs = (ff && ff.f) ? ff.f : [];
     var door = 0, film = 0;
@@ -7037,7 +7037,7 @@
     return out;
   }
   /* 두께 — 0T·0mm 같은 무의미한 값은 빈 값으로 본다(탭·칩 숨김 판단에 쓰인다).
-     두께가 뜻 있는 자재군(타일·바닥재·가구필름/도어·필름)만 본다 — 가전 `50L`, 싱크볼 깊이 200mm 같은
+     두께가 뜻 있는 자재군(타일·바닥재·가구 필름/도어·필름)만 본다 — 가전 `50L`, 싱크볼 깊이 200mm 같은
      치수가 두께로 새어 들어오지 않게. */
   var MP_THK_CATS = { tile: 1, flooring: 1, furniture_film: 1, film: 1 };
   function matThickTag(m){
@@ -7277,8 +7277,8 @@
       if (!n[key]) continue;
       if (key === 'furniture_film'){
         var union = s.cat === 'furniture_film' && !state.matSplit;
-        if (nDoor) html += chip('data-act="mp-split" data-split="door"', 'furniture_door', '가구도어', s.cat === 'furniture_film' && state.matSplit === 'door', union);
-        if (nFilm) html += chip('data-act="mp-split" data-split="film"', 'furniture_panel', '가구필름', s.cat === 'furniture_film' && state.matSplit === 'film', union);
+        if (nDoor) html += chip('data-act="mp-split" data-split="door"', 'furniture_door', '가구 도어', s.cat === 'furniture_film' && state.matSplit === 'door', union);
+        if (nFilm) html += chip('data-act="mp-split" data-split="film"', 'furniture_panel', '가구 필름', s.cat === 'furniture_film' && state.matSplit === 'film', union);
         shown += (nDoor ? 1 : 0) + (nFilm ? 1 : 0);
         continue;
       }
@@ -7345,7 +7345,7 @@
     for (var ci = 0; ci < cats.length; ci++){
       if (cats[ci] === 'furniture_film' && mpArr(s._split || state.matSplit).length){
         var sps = mpArr(s._split || state.matSplit);
-        for (var si = 0; si < sps.length; si++) out.push({ f: 'split', v: sps[si], t: sps[si] === 'door' ? '가구도어' : '가구필름' });
+        for (var si = 0; si < sps.length; si++) out.push({ f: 'split', v: sps[si], t: sps[si] === 'door' ? '가구 도어' : '가구 필름' });
       } else {
         out.push({ f: 'cat', v: cats[ci], t: matCatLabel(cats[ci]) });
       }
@@ -7392,11 +7392,11 @@
     var cur = mpCur();
     if (!cur) return '';
     var t = matTitle(cur) || cur.model || '';
-    /* 예전에 저장된 값은 `가구필름·도어` 라벨을 그대로 들고 있다 — 카탈로그에서 다시 찾아 나눠 쓴다. */
+    /* 예전에 저장된 값은 `가구 필름·도어` 라벨을 그대로 들고 있다 — 카탈로그에서 다시 찾아 나눠 쓴다. */
     var cl = String(cur.categoryLabel || '');
     if (cl === '가구필름·도어' || (cur.category === 'furniture_film' && cl.indexOf('가구') === 0)){
       var cm0 = cur.materialId ? matById(String(cur.materialId)) : null;
-      cl = cm0 ? (matIsDoorSub(cm0) ? '가구도어' : '가구필름') : '가구도어·가구필름';
+      cl = cm0 ? (matIsDoorSub(cm0) ? '가구 도어' : '가구 필름') : '가구 도어·가구 필름';
     }
     var sub = [cur.model, cur.spec].filter(Boolean).join(' · ') || cl;
     return '<div class="mp-cur">'
@@ -7711,15 +7711,18 @@
     }
     return out;
   }
+  /* v40.25 — 시트 3열 카드에서만 이름이 길어 줄이 넘치는 분류는 짧게 적는다(카탈로그 이름은 그대로). */
+  var MPF2_SHORT = { appliance: '빌트인 가전' };
+  function mpf2CatLabel(k){ return MPF2_SHORT[k] || matCatLabel(k); }
   function mpf2RowLabel(tab, v){
-    if (tab === 'cat') return v === 'door' ? '가구도어' : (v === 'film' ? '가구필름' : matCatLabel(v));
+    if (tab === 'cat') return v === 'door' ? '가구 도어' : (v === 'film' ? '가구 필름' : mpf2CatLabel(v));
     return String(v || '');
   }
   function mpf2CondList(){
     var d = mpf2D(), out = [];
     mpCats(d.cat).forEach(function(c){
       if (c === 'furniture_film' && mpArr(d.split).length){
-        mpArr(d.split).forEach(function(v){ out.push({ f: 'split', v: v, t: v === 'door' ? '가구도어' : '가구필름' }); });
+        mpArr(d.split).forEach(function(v){ out.push({ f: 'split', v: v, t: v === 'door' ? '가구 도어' : '가구 필름' }); });
       } else {
         out.push({ f: 'cat', v: c, t: matCatLabel(c) });
       }
@@ -7758,16 +7761,16 @@
       for (var ci = 0; ci < MAT_CATS.length; ci++){
         var k = MAT_CATS[ci][0];
         if (k === 'furniture_film'){
-          if (nDoor) rows.push({ v: 'door', label: '가구도어', n: nDoor, ico: 'door', split: true });
-          if (nFilm) rows.push({ v: 'film', label: '가구필름', n: nFilm, ico: 'panel', split: true });
+          if (nDoor) rows.push({ v: 'door', label: '가구 도어', n: nDoor, ico: 'door', split: true });
+          if (nFilm) rows.push({ v: 'film', label: '가구 필름', n: nFilm, ico: 'panel', split: true });
           continue;
         }
-        if (n[k]) rows.push({ v: k, label: matCatLabel(k), n: n[k], ico: k });
+        if (n[k]) rows.push({ v: k, label: mpf2CatLabel(k), n: n[k], ico: k });
       }
       for (var xi = 0; xi < extra.length; xi++){
         var kx = extra[xi], known = false;
         for (var cj = 0; cj < MAT_CATS.length; cj++) if (MAT_CATS[cj][0] === kx) known = true;
-        if (!known) rows.push({ v: kx, label: matCatLabel(kx), n: n[kx], ico: kx });
+        if (!known) rows.push({ v: kx, label: mpf2CatLabel(kx), n: n[kx], ico: kx });
       }
     } else if (tab === 'sub'){
       if (mpCats(v.cat).length){
@@ -8122,7 +8125,7 @@
     if (f === 'cat') return (v === 'all' || !v) ? '전체 분류' : matCatLabel(v);
     if (f === 'thick') return v ? ('두께 ' + v) : '전체 두께';
     if (f === 'size') return v ? ('사이즈 ' + v) : '전체 사이즈';
-    if (f === 'split') return v === 'door' ? '가구도어' : '가구필름';
+    if (f === 'split') return v === 'door' ? '가구 도어' : '가구 필름';
     if (f === 'sort') return { pop: '추천순', name: '이름순', comp: '완성률순' }[v] || '추천순';
     return String(v || '');
   }

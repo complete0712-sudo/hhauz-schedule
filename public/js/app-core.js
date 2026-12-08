@@ -503,8 +503,8 @@
      저장은 현장 데이터(site.proposal) 한 곳 — 현장·공정·정산 데이터는 건드리지 않는다. */
 
   /* v40.23 — 마감재 DB 3.3 (6,963종 · 분류 전면 재정리: 주방·타일·하드웨어·가구도어 분리, 일반 전자기기 신설).
-     /data 는 1년 immutable 캐시라 판 번호로 무효화한다(40.21-6963b → 40.23-6963d). */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.23-6832a';
+     /data 는 1년 immutable 캐시라 판 번호로 무효화한다(40.21-6963b → 40.23-6832a → 40.25-6741a). */
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.25-6741a';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
@@ -520,7 +520,7 @@
     ['tile_mosaic', '타일 · 모자이크'],
     ['tile_import', '타일 · 수입·특수'],
     ['film', '인테리어필름'],
-    ['furniture_door', '가구 도어·바디재'],
+    ['furniture_door', '가구'],
     ['furniture_film', '가구 필름'],
     ['door', '문짝·도어'],
     ['molding', '몰딩·걸레받이'],
@@ -561,7 +561,7 @@
     tile_mosaic: ['모자이크'],
     tile_import: ['수입·특수'],
     film: ['솔리드·단색', '우드', '스톤·대리석', '메탈·패브릭', '인테리어필름(일반)'],
-    furniture_door: ['가구 도어·PET/PP', '예림 도어·바디재'],
+    furniture_door: ['가구 도어·PET/PP'],
     furniture_film: ['가구 필름'],
     door: ['문짝·도어', '문틀', '중문', '도어락'],
     molding: ['몰딩', '몰딩(디자인)', '걸레받이'],

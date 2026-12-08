@@ -6602,8 +6602,8 @@
 .mpf2-tab.on .fxi{color:#D7D3CE}
 .mpf2-main{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column}
 .mpf2-search{position:relative;margin:9px 12px 0;flex:0 0 auto}
-.mpf2-search .fxi{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:#252422}
-.mpf2-search input{width:100%;height:34px;padding:0 10px 0 28px;border:1px solid #DDDAD6;border-radius:9px;
+.mpf2-search .fxi{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#252422}
+.mpf2-search input{width:100%;height:38px;padding:0 12px 0 32px;border:1px solid #DDDAD6;border-radius:9px;
   background:#fff;color:#201F1D;font-size:11px;font-weight:650;letter-spacing:-.02em;outline:0}
 .mpf2-search input::placeholder{color:#252422;font-weight:650}
 .mpf2-search input::-webkit-search-cancel-button{display:none}
@@ -6624,14 +6624,17 @@
   border:1px solid #DDDAD6;border-radius:7px;background:#fff;color:#252422;font-size:9.5px;font-weight:800;
   letter-spacing:-.02em;white-space:nowrap}
 .mpf2-sort .fxi{width:10px;height:10px;color:#252422}
+/* v40.25 — 카드 높이가 줄어들어 이름이 위아래로 잘리지 않게: 줄을 고정하고(칸 높이는 내용이 정한다)
+   이름 칸은 줄이지 않고(shrink 0) 잘라 내지 않는다. 첫 줄은 위쪽 여백으로 체크 배지까지 보이게 둔다. */
 .mpf2-grid{flex:1 1 auto;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:5px;padding:0 12px 12px;align-content:start;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.mpf2-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  min-height:56px;padding:6px 3px;border:1px solid #E3E1DF;border-radius:9px;background:#fff;color:#201F1D;
+  gap:5px;padding:6px 10px 12px;align-content:start;grid-auto-rows:max-content;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.mpf2-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  min-height:74px;padding:8px 4px;border:1px solid #E3E1DF;border-radius:9px;background:#fff;color:#201F1D;
   text-align:center}
 .mpf2-card[hidden]{display:none}
-.mpf2-card .mpf2-t{font-size:9.5px;font-weight:800;letter-spacing:-.045em;line-height:1.2;word-break:keep-all;
-  max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mpf2-card .mpf2-t{font-size:9.5px;font-weight:800;letter-spacing:-.045em;line-height:1.3;word-break:keep-all;
+  flex:0 0 auto;display:block;overflow:visible;overflow-wrap:anywhere;max-width:100%;padding:0 1px}
 .mpf2-card .mpf2-n{font-size:8px;font-weight:750;color:#252422;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .mpf2-card .fxi{width:15px;height:15px;color:#252422}
 .mpf2-card.on{border-color:#252422;background:#F4F4F5;box-shadow:0 0 0 .5px #252422 inset}
@@ -6691,12 +6694,13 @@
 .mat4.mp .mp-row-ph .mp-cmp .fxi{width:13px;height:13px}
 
 /* 3) 자재 찾기 시트 — 브랜드 로고 카드 · 사이즈/두께 카드 */
-.mpf2-card.brand{padding:5px 3px 6px;gap:2px;min-height:64px}
+.mpf2-card.brand{padding:6px 3px 7px;gap:2px;min-height:70px}
 .mpf2-logo{display:flex;align-items:center;justify-content:center;width:100%;height:18px;overflow:hidden;flex:0 0 auto}
 .mpf2-logo svg{width:70px;height:18px;display:block}
-.mpf2-card.brand .mpf2-t{font-size:8.8px;color:#252422;font-weight:750;letter-spacing:-.02em;-webkit-line-clamp:1}
+.mpf2-card.brand .mpf2-t{font-size:8.8px;color:#252422;font-weight:750;letter-spacing:-.02em;line-height:1.25;
+  display:-webkit-box;overflow:hidden;-webkit-line-clamp:1;-webkit-box-orient:vertical}
 .mpf2-card.brand .mpf2-n{font-size:8px}
-.mpf2-card.val{min-height:56px;justify-content:center}
+.mpf2-card.val{min-height:66px;justify-content:center}
 .mpf2-card.val .mpf2-t{display:flex;flex-direction:column;align-items:center;gap:0;width:100%;max-width:100%;
   font-size:9.4px;font-weight:850;letter-spacing:-.05em;font-variant-numeric:tabular-nums;line-height:1.22;
   white-space:nowrap;overflow:visible;-webkit-line-clamp:none;word-break:normal}
@@ -6705,6 +6709,13 @@
   vertical-align:1px;letter-spacing:0}
 .mpf2-card.val .mpf2-n{font-size:8px}
 .mpf2-card.on .mpf2-logo{filter:saturate(1.02)}
+
+/* v40.25 — 다른 화면과 함께 쓰는 규칙이 이 시트에도 걸려 왔다(공통 입력칸 규칙이 검색어를 돋보기 쪽으로
+   끌어당기고, 공통 팝업 여백 규칙이 시트 안쪽 여백을 덮는 문제). 이 시트에서는 아래 값으로 못박는다. */
+#matFilterOverlay .mpf2-search input{padding:0 12px 0 32px!important}
+@media (max-width:999px){
+  html body #matFilterOverlay>.sheet.matfilter-sheet{padding:0!important;overflow:hidden!important}
+}
 
 /* 4) 끌어서 옮기기 — 떠 있는 카드(고스트)와 부드러운 자리 이동 */
 .order-ghost{position:fixed;z-index:9000;pointer-events:none;margin:0!important;

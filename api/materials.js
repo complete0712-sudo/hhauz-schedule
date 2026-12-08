@@ -41,7 +41,7 @@ const CATEGORIES = {
   wallpaper: '벽지·도배',
   flooring: '바닥재·마루',
   film: '인테리어필름',
-  furniture_film: '가구필름·도어',
+  furniture_film: '가구 필름',
   hardware: '도어·하드웨어',
   tile: '타일',
   bath: '욕실 도기·수전',
