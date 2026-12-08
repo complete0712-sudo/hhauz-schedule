@@ -1821,10 +1821,30 @@
     return out;
   }
 
+  /* v40.05 — 날짜가 바뀌었거나 새 공정이 들어왔을 때만 날짜순으로 다시 세운다.
+     사진·메모·담당만 고친 저장은 지금 순서(손으로 옮긴 순서 포함)를 그대로 둔다. */
+  function tasksDatesChanged(siteId, next){
+    var cur = (typeof loadTasks === 'function' && siteId) ? (loadTasks(siteId) || []) : [];
+    var by = {};
+    for (var i = 0; i < cur.length; i++) if (cur[i] && cur[i].id) by[cur[i].id] = cur[i];
+    for (var j = 0; j < next.length; j++){
+      var t = next[j] || {}, o = by[t.id];
+      if (!o) return true;
+      if (String(o.start || '') !== String(t.start || '') || String(o.end || '') !== String(t.end || '')) return true;
+    }
+    return false;
+  }
   async function mutate(payload, okMsg){
     if (!state.canEdit) return null;
     /* 공정 저장에는 표시(주석)를 싣지 않는다 — 서버가 기존 값을 그대로 지킨다. */
     if (payload && payload.action === 'save-tasks' && Array.isArray(payload.tasks)){
+      /* v40.05 — 공정 순서는 날짜를 따라 자동으로: 어디서 저장하든(수정 · 추가 · 오늘부터 다시 잡기 · 아래에 추가 ·
+         복사 · 빠른 추가 · 간트 날짜 변경 등) 시작일 → 종료일 순으로 다시 세운다.
+         손으로 옮긴 순서(▲▼ · 끌어서 놓기)만 keepOrder 로 그대로 둔다. */
+      var keep = !!payload.keepOrder;
+      payload = Object.assign({}, payload);
+      delete payload.keepOrder;
+      if (!keep && typeof sortTasksByDate === 'function' && tasksDatesChanged(payload.siteId, payload.tasks)) payload.tasks = sortTasksByDate(payload.tasks);
       payload = Object.assign({}, payload, { tasks: payload.tasks.map(function(t){
         var c = Object.assign({}, t);
         delete c.annotations;
@@ -2043,7 +2063,7 @@
     var tmp = tasks[idx];
     tasks[idx] = tasks[to];
     tasks[to] = tmp;
-    var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks }, null);
+    var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks, keepOrder: true }, null);
     if (!body) return;
     toast(dir < 0 ? '공정을 한 칸 위로 옮겼어요' : '공정을 한 칸 아래로 옮겼어요');
   }
@@ -2059,7 +2079,7 @@
     var tmp = tasks[idx];
     tasks[idx] = tasks[to];
     tasks[to] = tmp;
-    var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks }, null);
+    var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks, keepOrder: true }, null);
     if (!body) return;
     state.quickDel = null;
     render();
@@ -2310,7 +2330,7 @@
     if (to < 0) to = tasks.length;
     else if (!before) to = to + 1;
     tasks.splice(to, 0, moved);
-    var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks }, null);
+    var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks, keepOrder: true }, null);
     if (!body) return;
     state.quickDel = null;
     render();

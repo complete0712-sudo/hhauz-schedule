@@ -1618,8 +1618,10 @@
     var dx = x - d.px, dy = y - d.py;
     d.ghost.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(1.045)';
   }
-  function orderGhostDone(){
-    var d = orderDrag;
+  /* v40.05 — 끝낼 때 부르는 쪽이 orderDrag 를 먼저 비우므로 그 드래그를 직접 받는다.
+     예전엔 비워진 orderDrag 를 읽어 떠 있는 카드(고스트)가 화면에 그대로 남았다. */
+  function orderGhostDone(drag){
+    var d = drag || orderDrag;
     var g = d && d.ghost;
     if (!g) return;
     var el = d.el, r0 = d.rect0;
@@ -1688,7 +1690,7 @@
     d.el.style.boxShadow = '';
     d.el.style.outline = '';
     d.el.style.outlineOffset = '';
-    orderGhostDone();
+    orderGhostDone(d);
     if (d.container) d.container.classList.remove('dragging');
     document.body.classList.remove('order-dragging');
     var keys = orderKeysOf(d.container);
@@ -1726,7 +1728,7 @@
     d.el.style.boxShadow = '';
     d.el.style.outline = '';
     d.el.style.outlineOffset = '';
-    orderGhostDone();
+    orderGhostDone(d);
     if (d.container) d.container.classList.remove('dragging');
     document.body.classList.remove('order-dragging');
     var kind = orderContainerKind(d.container);
@@ -1769,7 +1771,10 @@
     orderDrag.moved = true;
     orderGhostMove(x, y);
     /* 손가락 touchmove 의 target 은 처음 누른 요소라, 그 자리에서 화면 아래 요소를 직접 찾는다. */
-    if ((!target || target === orderDrag.el) && document.elementFromPoint){
+    /* v40.05 — 손가락으로 끌 때 target 은 처음 누른 '타일 안 아이콘·글자'로 남는다.
+       예전엔 target 이 카드 자신일 때만 화면 아래 요소를 찾아서, 홈 타일(아이콘·글자를 누름)은
+       계속 '자기 자신 위'로 판단돼 자리가 바뀌지 않았다. 카드 안쪽이어도 손가락 아래를 다시 찾는다. */
+    if ((!target || target === orderDrag.el || (orderDrag.el.contains && orderDrag.el.contains(target))) && document.elementFromPoint){
       target = document.elementFromPoint(x, y) || target;
     }
     var hit = orderChip(target);
@@ -1777,7 +1782,10 @@
       var rect = hit.getBoundingClientRect ? hit.getBoundingClientRect() : null;
       var horizontal = orderDrag.container.id === 'chips';
       var sized = !!(rect && (rect.width || rect.height));
-      var past = !sized || (horizontal ? x > rect.left + rect.width / 2 : y > rect.top + rect.height / 2);
+      /* v40.05 — 바둑판(홈 타일 · 마감재 공간)에서 같은 줄 안이면 좌우로 앞뒤를 정한다. */
+      var er = orderDrag.el.getBoundingClientRect ? orderDrag.el.getBoundingClientRect() : null;
+      var sameRow = !!(sized && er && er.height && Math.abs(rect.top - er.top) < rect.height / 2);
+      var past = !sized || ((horizontal || sameRow) ? x > rect.left + rect.width / 2 : y > rect.top + rect.height / 2);
       var beforeNode = past ? hit.nextSibling : hit;
       if (beforeNode !== orderDrag.el){
         orderFlip(orderDrag.container, function(){
