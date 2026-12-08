@@ -500,7 +500,7 @@
 
   /* v38.45 — 마감재 DB 3.1 (13,276종 · 영림·예림 공식 4품목 교체 + 창호 4종 + 시스템에어컨 15종).
      /data 는 1년 immutable 캐시라 판 번호로 무효화한다(2.1 → 3.0). */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.14-6316';
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.14-6316b';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
@@ -1148,6 +1148,8 @@
     var s = String(v == null ? '' : v).trim();
     if (!s) return '';
     if (/^https?:\/\//i.test(s)) return s;
+    /* v40.14 — 앱이 함께 담은 자재 사진(외부 핫링크를 막는 사이트) */
+    if (s.charAt(0) === '/') return s;
     if (/^[0-9a-f-]{20,64}$/i.test(s)) return '/api/photo?id=' + s;
     return '';
   }
