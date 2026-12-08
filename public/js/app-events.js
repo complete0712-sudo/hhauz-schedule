@@ -6384,6 +6384,12 @@
   }
 
   /* ---- 카드 ---- */
+  /* v40.12 — 카탈로그의 `origin`(수입/국산)을 브랜드 앞에 작게. 전기·스위치처럼 가려야 하는 분류에만 값이 있다. */
+  function matOriginChip(m){
+    var o = (m && m.origin) || '';
+    if (o !== '수입' && o !== '국산') return '';
+    return '<span class="m4-origin ' + (o === '수입' ? 'imp' : 'dom') + '">' + o + '</span>';
+  }
   function mat4Card(m, kind, sel){
     if (!m) return '';
     var p = matNameParts(m);
@@ -6408,7 +6414,7 @@
       + '</div>'
       + '<div class="mmeta">'
       +   '<div class="m4-text">'
-      +     (p.brand || m.subMat ? '<span class="m4-brand">' + (m.subMat ? '<i class="m4-subtag">부자재</i>' : '') + esc(p.brand) + '</span>' : '')
+      +     (p.brand || m.subMat ? '<span class="m4-brand">' + (m.subMat ? '<i class="m4-subtag">부자재</i>' : '') + matOriginChip(m) + esc(p.brand) + '</span>' : '')
       +     '<b class="m4-name" title="' + esc(title) + '">' + esc(p.name) + '</b>'
       +     (m.model && m.model.toLowerCase() !== p.name.toLowerCase() ? '<span class="m4-model" title="' + esc(m.model) + '">' + esc(m.model) + '</span>' : '')
       +     (m.spec ? '<span class="m4-spec" title="' + esc(m.spec) + '">' + esc(m.spec) + '</span>'
@@ -6465,6 +6471,7 @@
       rows += '<dt>' + esc(k) + '</dt><dd' + (v ? '' : ' class="muted"') + '>' + (v ? esc(v) : '미기재') + '</dd>';
     };
     addRow('시리즈', m.series);
+    if (m.origin) addRow('수입/국산', m.origin + (m.country ? ' · ' + m.country : ''));
     addRow('색상', [m.colorName, m.color].filter(Boolean).join(' '));
     addRow('분류', [m.categoryLabel, m.subType].filter(Boolean).join(' · '));
     /* v38.32 — 2.1의 `검수대기`(13,277건 전부) 대신 DB 3.0의 실제 확인 상태를 보여 준다. */

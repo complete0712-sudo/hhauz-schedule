@@ -4279,6 +4279,10 @@
   .m4-card .mmeta{display:flex;flex-direction:column;gap:3px;padding:10px 12px 12px;min-width:0}
   .m4-text{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}
   .m4-brand{font-size:11px;font-weight:750;color:#403A98;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* v40.12 — 수입/국산 표시(전기·스위치류). 브랜드 앞에 작게. */
+  .m4-origin{display:inline-block;margin-right:5px;padding:0 5px;border-radius:4px;font-size:9.5px;font-weight:800;line-height:15px;vertical-align:1px;letter-spacing:-.01em}
+  .m4-origin.imp{background:#EFEAF8;color:#4A3E86}
+  .m4-origin.dom{background:#E9F0EA;color:#3F6146}
   .m4-name{display:-webkit-box;font-size:14.5px;font-weight:800;letter-spacing:-.025em;line-height:1.35;color:var(--ink,#18171D);
     overflow:hidden;word-break:keep-all;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.7em}
   .m4-model{font-size:11.5px;font-weight:650;color:#656478;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -7854,7 +7858,7 @@ html body .tsh .tdone-card{position:relative;text-align:center;padding:26px 18px
 }
 
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
-/* 글자 크기 1291곳 키움 · 흐린 글자색 280곳 진하게. 원래 선언 순서 그대로 다시 적음. */
+/* 글자 크기 1292곳 키움 · 흐린 글자색 280곳 진하게. 원래 선언 순서 그대로 다시 적음. */
 @media (max-width:600px){
 body{font-size:15px}
 .brandline .mark{font-size:12px}
@@ -8786,6 +8790,7 @@ body.home-view .ht-empty{font-size:13.5px}
 .m4-card .ph .fb i{font-size:18px}
 .m4-card .ph .retry{font-size:12.5px}
 .m4-brand{font-size:13.5px}
+.m4-origin{font-size:12px}
 .m4-name{font-size:14.5px}
 .m4-model{font-size:13.5px}
 .m4-spec{font-size:13.5px}
@@ -10661,6 +10666,8 @@ body.home-view .ht-empty{color:#6D6C82}
 .m4-card .mstar{color:#686B71}
 .m4-card .mstar.on{color:#936022}
 .m4-brand{color:#403A98}
+.m4-origin.imp{color:#4A3E86}
+.m4-origin.dom{color:#3F6146}
 .m4-name{color:var(--ink,#18171D)}
 .m4-model{color:#656478}
 .m4-spec{color:#6F6D84}

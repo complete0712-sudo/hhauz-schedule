@@ -500,7 +500,7 @@
 
   /* v38.45 — 마감재 DB 3.1 (13,276종 · 영림·예림 공식 4품목 교체 + 창호 4종 + 시스템에어컨 15종).
      /data 는 1년 immutable 캐시라 판 번호로 무효화한다(2.1 → 3.0). */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.11-6224';
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.12-6248';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
@@ -1065,6 +1065,9 @@
       name: String(raw.name || ''),
       model: String(raw.model || ''),
       spec: String(raw.spec || ''),
+      /* v40.12 — 수입/국산 구분(전기·스위치·조명 카탈로그의 origin 필드). */
+      origin: String(raw.origin || raw.originLabel || ''),
+      country: String(raw.country || raw.made_in || raw.madeIn || ''),
       /* v39.83 — 타일 규격·두께(카탈로그에 채워 둔 값). 없으면 화면이 스펙 글자에서 읽는다. */
       sizeTag: String(raw.size_tag || raw.sizeTag || ''),
       thickness: String(raw.thickness || ''),
@@ -1137,6 +1140,7 @@
        2.1 정규화 키(search_brand·search_name·search_code)와 색상명·시리즈·규격까지 담고,
        띄어쓰기·하이픈을 뺀 사본(_hayz)도 둔다 — `PR00201` 로 `PR002-01` 을 찾는다. */
     m._hay = [m.brand, m.name, m.model, m.spec, m.categoryLabel, m.subType, m.series, m.note, m.colorName,
+      m.origin, m.country,
       m.sBrand, m.sName, m.sCode, String(raw.model || '').replace(/[-\s_\/]/g, '')].join(' ').toLowerCase();
     m._hayz = m._hay.replace(/[\s\-_\/\.\(\)\[\],·]/g, '');
     m._name = String(m.name || m.model || '').toLowerCase();
