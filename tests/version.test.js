@@ -15,6 +15,6 @@ test('index.html 의 /js·/css ?v= 판이 모두 같다', () => {
 
 test('sw.js CACHE 판 = index.html ?v= 판', () => {
   const v = (html.match(/\/js\/app-core\.js\?v=([\w.-]+)/) || [])[1];
-  const c = (sw.match(/const CACHE = 'hhauz-schedule-v([\w.-]+)'/) || [])[1];
+  const c = (sw.match(/const CACHE = 'ohu-schedule-v([\w.-]+)'/) || [])[1];
   assert.equal(c, v, 'sw.js 의 CACHE 와 index.html 의 ?v= 를 함께 올려 주세요');
 });

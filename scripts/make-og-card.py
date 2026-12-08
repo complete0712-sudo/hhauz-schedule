@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """오하우 현장공정표 OG 카드(1200x630) 생성 스크립트.
 
-브랜드 톤: 크림/아이보리 바탕(#FAF8F5), 브론즈 포인트(#8C6D46), 얇은 선의 아치 심볼.
+브랜드 톤(v40.15): 흰 바탕(#FBFAFC), 보라 포인트(#4F25A0), 얇은 선의 아치 심볼.
 시공자용은 어두운 스튜디오 톤 + 브론즈 라인.
 실행: python3 scripts/make-og-card.py
 결과: public/og-card.png, public/og-card-admin.png, public/og-card-partner.png
@@ -21,15 +21,16 @@ B_HOST = _BRAND["baseUrl"].split("://", 1)[-1].rstrip("/")
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1200, 630
-CREAM = (250, 248, 245)
-INK = (26, 24, 22)
-SUB = (111, 103, 96)
-FAINT = (154, 145, 136)
-BRONZE = (140, 109, 70)
-DARK = (23, 20, 16)
-BRONZE_LIGHT = (201, 165, 123)
+CREAM = (251, 250, 252)
+INK = (22, 19, 40)
+SUB = (96, 92, 120)
+FAINT = (140, 136, 160)
+BRONZE = (79, 37, 160)
+DARK = (24, 16, 48)
+BRONZE_LIGHT = (176, 154, 226)
 
-FONT_PATH = "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.otf"
+import os
+FONT_PATH = next((p for p in ["/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.otf", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"] if os.path.exists(p)), None)
 
 
 def font(size):
@@ -73,7 +74,7 @@ def make_partner_card(out_path):
         px[x, y] = (max(0, min(255, r + n)), max(0, min(255, g + n)), max(0, min(255, b + n)))
 
     # 오른쪽 아래 큰 아치 라인(브론즈, 옅게)
-    arch_color = (74, 60, 43)
+    arch_color = (72, 56, 120)
     arch(d, 952, 500, 330, 420, arch_color, w=3)
     d.line([(742, 500), (1162, 500)], fill=arch_color, width=3)
 
@@ -88,15 +89,15 @@ def make_partner_card(out_path):
     bh = 46
     tw_b = d.textlength(label, font=font(24))
     d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=23, fill=BRONZE)
-    text(d, (bx + (bw - tw_b) / 2, by + 5), label, font(24), (255, 253, 250), stroke=1)
+    text(d, (bx + (bw - tw_b) / 2, by + 5), label, font(24), (255, 255, 255), stroke=1)
 
     text(d, (left - 3, 186), B_APPNAME, font(104), CREAM, stroke=2, spacing=-1)
 
     d.line([(left, 336), (left + 64, 336)], fill=BRONZE_LIGHT, width=3)
-    text(d, (left, 372), "현장 일정 · 작업지시서 · 현장사진", font(34), (206, 196, 181), spacing=-0.5)
+    text(d, (left, 372), "현장 일정 · 작업지시서 · 현장사진", font(34), (196, 186, 226), spacing=-0.5)
 
-    d.line([(left, 512), (left + 1008, 512)], fill=(58, 51, 42), width=1)
-    text(d, (left, 540), f"{B_HOST}/partner", font(21), (140, 130, 116), spacing=1.2)
+    d.line([(left, 512), (left + 1008, 512)], fill=(56, 48, 90), width=1)
+    text(d, (left, 540), f"{B_HOST}/partner", font(21), (150, 140, 190), spacing=1.2)
     right_txt = f"{B_MARK}  ·  PARTNER"
     tw = d.textlength(right_txt, font=font(18))
     text(d, (left + 1008 - tw - len(right_txt) * 1.1, 542), right_txt, font(18), BRONZE_LIGHT, spacing=2.2)
@@ -120,7 +121,7 @@ def make_card(out_path, is_admin=False):
         px[x, y] = (max(0, min(255, r + n)), max(0, min(255, g + n)), max(0, min(255, b + n)))
 
     # 우측 브랜드 아치 심볼 (옅은 브론즈)
-    arch_color = (215, 203, 186)
+    arch_color = (208, 198, 236)
     arch(d, 930, 486, 300, 360, arch_color, w=3)
     d.line([(730, 486), (1130, 486)], fill=arch_color, width=3)
 
@@ -136,10 +137,10 @@ def make_card(out_path, is_admin=False):
     tw_b = d.textlength(label, font=font(24))
     if is_admin:
         d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=23, fill=BRONZE)
-        text(d, (bx + (bw - tw_b) / 2, by + 5), label, font(24), (255, 253, 250), stroke=1)
+        text(d, (bx + (bw - tw_b) / 2, by + 5), label, font(24), (255, 255, 255), stroke=1)
     else:
-        d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=23, fill=(241, 232, 218), outline=BRONZE, width=2)
-        text(d, (bx + (bw - tw_b) / 2, by + 5), label, font(24), (110, 84, 52), stroke=1)
+        d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=23, fill=(238, 232, 250), outline=BRONZE, width=2)
+        text(d, (bx + (bw - tw_b) / 2, by + 5), label, font(24), (79, 37, 160), stroke=1)
 
     title_txt = B_ADMIN if is_admin else B_APPNAME
     text(d, (left - 3, 186), title_txt, font(96 if is_admin else 104), INK, stroke=2, spacing=-1)
@@ -151,7 +152,7 @@ def make_card(out_path, is_admin=False):
     text(d, (left, 372), sub_txt, font(34), SUB, stroke=0, spacing=-0.5)
 
     # 하단 푸터
-    d.line([(left, 512), (left + 1008, 512)], fill=(232, 226, 216), width=1)
+    d.line([(left, 512), (left + 1008, 512)], fill=(230, 226, 240), width=1)
     url_txt = f"{B_HOST}/admin" if is_admin else B_HOST
     text(d, (left, 540), url_txt, font(21), FAINT, spacing=1.2)
     right_txt = f"{B_MARK}  ·  ADMIN" if is_admin else f"{B_MARK}  ·  INTERIOR"

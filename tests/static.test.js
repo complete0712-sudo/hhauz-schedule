@@ -57,7 +57,7 @@ test('세 HTML 은 <head> 밖(본문)이 서로 같다 — make-admin.py 로만 
 test('서비스워커 캐시 판이 있고 정해진 형식이다', () => {
   const m = read('public/sw.js').match(/const CACHE = '([^']+)'/);
   assert.ok(m, 'CACHE 상수를 찾지 못했습니다');
-  assert.match(m[1], /^hhauz-schedule-v\d+\.\d+$/);
+  assert.match(m[1], /^ohu-schedule-v\d+\.\d+$/);
 });
 
 test('vercel.json 에 보안 헤더가 들어 있다', () => {
@@ -94,7 +94,7 @@ test('vercel.json: 막는 헤더(프레임·object·base) + CSP 시험 운영(Re
 });
 
 test('서비스워커·HTML 판(?v=)이 서로 같다', () => {
-  const cache = read('public/sw.js').match(/const CACHE = 'hhauz-schedule-v([^']+)'/)[1];
+  const cache = read('public/sw.js').match(/const CACHE = 'ohu-schedule-v([^']+)'/)[1];
   for (const p of ['index.html', 'admin.html', 'partner.html']) {
     const vs = new Set([...read('public/' + p).matchAll(/\?v=([0-9.]+)/g)].map((m) => m[1]));
     assert.deepEqual([...vs], [cache], p);

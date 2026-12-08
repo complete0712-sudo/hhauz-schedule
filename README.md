@@ -41,7 +41,7 @@
 - 관리자/시공자 화면 구분은 **경로**로 합니다(`/admin` → 로그인 창, `/partner` → 시공자 화면). 그래서 세 HTML이 같은 js를 씁니다.
 - `public/admin.html`·`public/partner.html` 은 `python3 scripts/make-admin.py` 로 `index.html` 에서 다시 만듭니다(제목·OG 메타만 다름). **직접 고치지 마세요.**
   v39.87: 스크립트가 문구가 아니라 태그 자리를 찾아 바꾸므로 `index.html` 문구가 바뀌어도 깨지지 않습니다. `python3 scripts/make-admin.py --check` 로 어긋남만 점검할 수 있고, `npm test` 가 같은 점검을 합니다.
-- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `hhauz-schedule-v40.14` · `?v=40.14`). **둘이 다르면 `npm test` 가 실패합니다.**
+- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v40.15` · `?v=40.15`). **둘이 다르면 `npm test` 가 실패합니다.**
 
 ## 개발 원칙 — 내부용에서 판매용까지
 
@@ -499,6 +499,20 @@ PIN 은 **4자리 그대로** 두고, 4자리가 가진 위험(10,000가지)을 
 - **시공자·고객 링크 재발급** — `현장 수정` 모달 → `공유 링크` 에서 `시공자 링크 재발급` / `고객 링크 재발급`. 새 키로 갈아 끼우면 옛 링크는 **즉시 403(시공자)·404(고객)**, 새 링크를 복사해 다시 보냅니다. 서버 액션: `rotate-partner-key` · `rotate-client-key`(둘 다 관리자 전용, `partnerKeyRotatedAt`/`clientKeyRotatedAt` 기록).
 - **운영 토큰을 파일로 두지 않음** — 작업공간의 평문 토큰 파일(`login.json`, `.tok`)을 없앴습니다. 운영 확인 스크립트는 `HHAUZ_PIN`(그때그때 로그인) 또는 `HHAUZ_TOKEN` 환경변수를 씁니다.
 - **service worker** — `hhauz-schedule-v37`. v35 의 자동 새로고침 금지·v36 의 push/notificationclick 은 그대로.
+
+## v40.15 — 대표님 새 그림: 보라·흰 바탕 · 로고 O:HU · 이름 ohu-schedule
+
+- **앱 색 다시**: v40.08 의 남색·청보라를 그림의 보라(#4F25A0)로. `tools/theme-violet.mjs` 가 한 번에 바꾼다(`--check` 테스트 포함).
+  글자로 쓰인 진한 남색은 거의 검정(그림의 글자는 검정), 버튼·선택 표시는 보라, 흐린 보조색은 흐린 그대로, 다크 모드 바탕은 어둡게 그대로. 화면 바탕은 그림처럼 거의 흰색(#FBFAFC).
+  토요일 파랑 · 상태색(완료 초록 · 지연 빨강) · 현장별 색 점 · 자재 색 견본 · 브랜드 로고는 그대로.
+- **로고 OHAU! → O:HU**(`brand.json` 의 `mark`): 홈 머리(집 아이콘 대신 굵은 O:HU), 로딩창, 제안서, 탭 제목(`O:HU 오하우`).
+  **앱 아이콘**(icon-192·512·apple-touch-icon)을 보라 바탕 흰 O:HU 로 새로 만듦(`scripts/make-app-icon.py`). 링크 미리보기 그림(og-card 3장)도 보라 톤(`scripts/make-og-card.py`).
+- **홈 아이콘 칸**: 묶음 상자를 걷어내고 칸 하나하나를 흰 카드(16px 둥글기)로, 아이콘 24px 진하게. 17칸이 한 화면에 들어가도록 묶음 제목과 배치는 그대로(그림은 9칸이라 그대로 따르면 화면이 길어짐).
+- **홈 화면은 스크롤**: 예전엔 17칸을 한 화면에 억지로 넣어 칸이 납작했다(낮은 화면은 이미 스크롤). 이제 모든 휴대폰에서 칸을 제 크기 카드(76px)로 두고 넘치면 스크롤. 공지 줄도 흰 바탕.
+- **하단 메뉴**: 고른 칸은 보라 아이콘·보라 글자, 가운데 ＋ 는 보라 그라데이션.
+- **이름 바꿈**: 패키지 `hhauz-schedule` → `ohu-schedule`, 앱 저장 이름(캐시) `hhauz-schedule-vXX` → `ohu-schedule-vXX`(예전 이름 저장분은 새 판이 켜질 때 지워짐), 코드 묶음 파일 `ohu-schedule-vXX.zip`.
+  **그대로 둔 이름**: 데이터 저장 키 `hhauz:…`(바꾸면 휴대폰·서버에 저장된 자료를 못 읽음), 사이트 주소 `hhauz-schedule.vercel.app`(Vercel 설정), 저장소 이름.
+- 빠진 기능 없음(색·로고·아이콘 모양·이름만).
 
 ## v40.14 — 앱의 모든 팝업을 그림 모양으로 · 간트보기도 공정 팝업
 

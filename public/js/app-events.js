@@ -6438,7 +6438,7 @@
     var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
     return '<div class="' + (cls || 'd-ph') + (matRatioClass(m) === 'r43' ? ' r43' : '') + (src ? '' : ' noimg') + '"'
       + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
-      + '<span class="fb"><i style="font-style:normal;font-size:18px;color:#A09DCA">' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + (src ? '' : '사진 없음') + '</span></span>'
+      + '<span class="fb"><i style="font-style:normal;font-size:18px;color:#AC9DCA">' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + (src ? '' : '사진 없음') + '</span></span>'
       + (src ? '<img src="' + esc(src) + '" alt="" decoding="async" referrerpolicy="no-referrer">' : '')
       + '<button type="button" class="retry" data-act="mat-img-retry" data-id="' + esc(m.id) + '" data-kind="' + kind + '">다시 불러오기</button>'
       + '</div>';
@@ -7551,8 +7551,8 @@
     size: '사이즈 검색 (예: 600×600)', thick: '두께 검색 (예: 9.5)'
   };
   var MPF2_SW = {
-    '화이트': '#E6E5F3', '아이보리': '#CBC8F5', '베이지': '#9D99E1', '그레이': '#9C9C98',
-    '차콜': '#44434B', '블랙': '#27262D', '우드': '#443CB9', '브라운': '#312C74',
+    '화이트': '#E9E2F6', '아이보리': '#D6C5F8', '베이지': '#B199E1', '그레이': '#9C9C98',
+    '차콜': '#44434B', '블랙': '#27262D', '우드': '#6230C5', '브라운': '#4F25A0',
     '그린': '#6E7C5B', '블루': '#4A6176', '레드': '#9B4B3E', '핑크': '#D8A7A1', '옐로': '#D7B85F'
   };
   function mpf2TabKo(tab){
@@ -7571,7 +7571,7 @@
         if (++n >= 800) break;
       }
     }
-    var out = MPF2_SW[fam] || '#C3C1DE';
+    var out = MPF2_SW[fam] || '#C8B8E7';
     if (n){
       var mid = function(a){ a.sort(function(x, y){ return x - y; }); return a[Math.floor(a.length / 2)]; };
       out = '#' + [mid(rs), mid(gs), mid(bs)].map(function(v){ var s = v.toString(16); return s.length < 2 ? '0' + s : s; }).join('');
@@ -7775,7 +7775,7 @@
   function mpf2Card(tab, r){
     var on = mpf2On(tab, r);
     var top = '';
-    if (tab === 'color') top = '<span class="mpf2-sw" style="background:' + esc(r.hex || '#C3C1DE') + '"></span>';
+    if (tab === 'color') top = '<span class="mpf2-sw" style="background:' + esc(r.hex || '#C8B8E7') + '"></span>';
     else if (tab === 'brand') top = '<span class="mpf2-logo" aria-hidden="true">' + (typeof window.mpBrandLogo === 'function' ? window.mpBrandLogo(r.label) : '') + '</span>';
     else if (tab === 'cat') top = '<i class="fxi" aria-hidden="true">' + (FX_ICO[MP_CAT_ICO[r.ico || r.v] || 'layout'] || '') + '</i>';
     var cls = 'mpf2-card' + (on ? ' on' : '') + (tab === 'brand' ? ' brand' : '') + (tab === 'size' || tab === 'thick' ? ' val' : '');

@@ -93,3 +93,17 @@ test('v40.10 모든 팝업이 그림 모양 · 간트보기도 공정 팝업', (
   assert.ok(body.slice(0, 900).includes('if (leanSchedule && state.canEdit && state.editingTask) html += taskSheetHTML(site, tasks);'), '간트보기 공정 팝업');
   assert.ok(events.includes("state.focusEditor = !(typeof taskSheetMode === 'function' && taskSheetMode());"));
 });
+
+test('v40.15 새 그림: 보라 색 · 로고 O:HU · 저장 이름 ohu-schedule', async () => {
+  const { execFileSync } = await import('node:child_process');
+  execFileSync('node', [join(ROOT, 'tools/theme-violet.mjs'), '--check'], { cwd: ROOT });
+  const brand = JSON.parse(read('brand.json'));
+  assert.equal(brand.mark, 'O:HU');
+  assert.match(read('public/sw.js'), /const CACHE = 'ohu-schedule-v[\d.]+'/);
+  assert.match(read('public/sw.js'), /keys\.filter\(\(k\) => k !== CACHE\)/, '예전 이름의 저장분도 지운다');
+  assert.equal(JSON.parse(read('package.json')).name, 'ohu-schedule');
+  const css = read('public/css/app.css');
+  assert.match(css, /--bronze-ink:#4F25A0/);
+  assert.ok(css.includes('html body .hm-brand-ic{display:none}'));
+  assert.ok(!/OHAU!/.test(read('public/index.html').replace(/<!--[\s\S]*?-->/g, '')), '화면 글자에 OHAU! 가 남지 않는다');
+});

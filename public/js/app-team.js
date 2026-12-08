@@ -2,23 +2,23 @@
    회사 사람들의 일정(연차·병가·경조사·회의·실측·외근 …)을 한 달력에 모은다.
    연차신청서 · 병가 · 경조사는 신청하면 같은 기간의 달력 일정이 서버에서 함께 만들어지고,
    수정 · 반려 · 삭제할 때도 그 일정이 같이 정리된다.
-   색은 크림·에스프레소(#2E2A63) 톤, 아이콘은 1.6px 라인 SVG — 이모지는 쓰지 않는다. */
+   색은 크림·에스프레소(#4F25A0) 톤, 아이콘은 1.6px 라인 SVG — 이모지는 쓰지 않는다. */
 
 var TEAM_LABEL_DEFS = [
   { name: '연차/휴무', color: '#4A6C8C' },
-  { name: '회의', color: '#2E2A63' },
-  { name: '실측/미팅', color: '#373282' },
+  { name: '회의', color: '#1D1A23' },
+  { name: '실측/미팅', color: '#49268E' },
   { name: '외근/본사', color: '#4F6E5A' },
-  { name: '인증/행사', color: '#4942A7' },
-  { name: '현장/AS', color: '#534F97' },
-  { name: '병가', color: '#4840B1' },
+  { name: '인증/행사', color: '#5E31B8' },
+  { name: '현장/AS', color: '#5D30B6' },
+  { name: '병가', color: '#6133BE' },
   { name: '경조사', color: '#7C6A9A' },
   { name: '기타', color: '#77758E' }
 ];
 
 var TEAM_REQ_META = {
   leave: { label: '연차신청서', short: '연차', icon: 'leave', color: '#4A6C8C', sub: '연차 · 반차 · 공가' },
-  sick: { label: '병가', short: '병가', icon: 'sick', color: '#4840B1', sub: '병가 신청과 처리 상태' },
+  sick: { label: '병가', short: '병가', icon: 'sick', color: '#6133BE', sub: '병가 신청과 처리 상태' },
   family: { label: '경조사', short: '경조사', icon: 'family', color: '#7C6A9A', sub: '경조사 신청과 처리 상태' }
 };
 var TEAM_LEAVE_TYPES = ['연차', '반차-오전', '반차-오후', '공가'];
@@ -68,7 +68,7 @@ function teamMemberColor(name){
   var list = teamMembersList();
   for (var i = 0; i < list.length; i++) if (list[i].name === name && list[i].color) return list[i].color;
   /* 저장된 색이 없으면 이름으로 고정된 색을 고른다(같은 사람은 늘 같은 색). */
-  var palette = ['#2E2A63', '#4A6C8C', '#4F6E5A', '#7C6A9A', '#534F97', '#373282', '#4840B1', '#4942A7'];
+  var palette = ['#4F25A0', '#4A6C8C', '#4F6E5A', '#7C6A9A', '#5D30B6', '#49268E', '#6133BE', '#5E31B8'];
   var h = 0, s = String(name || '');
   for (var j = 0; j < s.length; j++) h = (h * 31 + s.charCodeAt(j)) & 0xffff;
   return palette[h % palette.length] || '#77758E';
@@ -163,7 +163,7 @@ function teamSiteItems(anchor){
       }
       out.push({ a: a, b: b, ev: {
         id: 'site:' + s.id + ':' + t.id, title: teamSiteShort(s.name) + ' · ' + (t.name || '공정'), label: '현장',
-        color: '#827EB9', allDay: true, start: a, end: b, members: t.workerName ? [t.workerName] : [],
+        color: '#927EB9', allDay: true, start: a, end: b, members: t.workerName ? [t.workerName] : [],
         _site: s.id, _task: t.id
       } });
     }
@@ -243,7 +243,7 @@ function teamFilterBarHTML(){
     + '<div class="tm-frow" role="group" aria-label="팀원 필터">' + chips + '</div>'
     + '<div class="tm-frow" role="group" aria-label="라벨 필터">' + lchips
     +   '<button type="button" class="tm-fchip site' + (state.teamShowSites ? ' on' : '') + '" data-act="team-toggle-sites">'
-    +     '<i class="tm-fdot" style="--sc:#827EB9"></i>현장 일정</button>'
+    +     '<i class="tm-fdot" style="--sc:#927EB9"></i>현장 일정</button>'
     + '</div>'
     + '</div>';
 }
@@ -433,7 +433,7 @@ function teamReqTitle(r){
   return r.memberName + ' ' + (r.subtype || '연차');
 }
 function teamReqRowHTML(r){
-  var color = r.kind === 'leave' ? '#4A6C8C' : (r.kind === 'sick' ? '#4840B1' : '#7C6A9A');
+  var color = r.kind === 'leave' ? '#4A6C8C' : (r.kind === 'sick' ? '#6133BE' : '#7C6A9A');
   var status = TEAM_STATUS_LABEL[r.status] || '대기';
   var period = teamFmtDay(r.start) + (r.end !== r.start ? ' – ' + teamFmtDay(r.end) : '') + ' · ' + durDays(r.start, r.end) + '일';
   var note = r.kind === 'leave' ? (r.handover ? '인수인계: ' + r.handover : (r.reason || ''))
