@@ -2052,6 +2052,25 @@
     toast('오늘부터 ' + dur + '일로 다시 잡았어요');
   }
 
+  /* v40.07 — 날짜 미루기: 시작·종료일을 함께 N일 뒤로(기간 그대로). 날짜가 없으면 오늘부터 N일 뒤. */
+  async function shiftTask(id, days){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    days = Math.max(1, Math.min(60, Number(days) || 1));
+    var tasks = loadTasks(site.id).slice();
+    var idx = findTask(tasks, id);
+    if (idx < 0) return;
+    var t = tasks[idx];
+    var s0 = t.start || t.end || todayStr();
+    var e0 = t.end || t.start || todayStr();
+    tasks[idx] = Object.assign({}, t, { start: addDays(s0, days), end: addDays(e0, days) });
+    var body = await mutate({ action: 'save-tasks', siteId: site.id, tasks: tasks }, null);
+    if (!body) return;
+    render();
+    jumpInView(id);
+    toast((t.name || '공정') + ' · ' + (days === 7 ? '1주' : days + '일') + ' 미뤘어요');
+  }
+
   /* v38.13 — 위/아래로 한 칸 옮기기. 편집기를 열어 둔 채로 옮기면 그 편집기를 그대로 유지한다. */
   async function moveTask(id, dir){
     var site = currentSite();

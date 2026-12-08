@@ -415,9 +415,34 @@
     items.push({ act: 'settings-open', label: '설정', icon: 'gear' });
     return items;
   }
+  /* v40.07 — ③ ＋ 큰 버튼 팝업: 지금 보고 있는 현장에 바로 넣는다(현장을 다시 고르지 않음, 바꾸려면 위 현장 줄).
+     예전 빠른 추가 항목(지출 입력 · AS 접수 · 공정 추가 · 팀 일정 추가 · 현장 등록)은 모두 그대로 있고,
+     입금 확인 · 추가견적 두 칸을 더했다. 현장이 정해지지 않았으면 예전처럼 현장 고르기 창이 먼저 뜬다. */
+  function quickGridHTML(){
+    var cs = currentSite();
+    var b = function(act, icon, label, attrs){
+      return '<button type="button" class="qk-b" data-act="' + act + '"' + (attrs || '') + '>'
+        + '<span class="qk-ic" aria-hidden="true">' + (UI_ICON[icon] || '') + '</span><b>' + esc(label) + '</b></button>';
+    };
+    return '<button type="button" class="qk-site" data-act="qk-site">'
+      +   '<span class="qk-site-k">현장</span><b>' + esc(cs ? (cs.name || '현장') : '현장 고르기') + '</b>'
+      +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'
+      + '<div class="qk-grid">'
+      +   b('qk-task', 'taskadd', '공정 추가')
+      +   b('qk-go', 'tool', 'AS 접수', ' data-go="subtab" data-sub="as" data-as-form="1"')
+      +   b('quick-expense', 'expense', '지출 입력')
+      +   b('qk-go', 'wallet', '입금 확인', ' data-go="subtab" data-sub="payment"')
+      +   b('qk-go', 'fileplus', '추가견적', ' data-go="subtab" data-sub="changes"')
+      +   b('quick-team', 'calendar', '팀 일정')
+      + '</div>'
+      + '<button type="button" class="qk-wide" data-act="quick-newsite"><span class="qk-ic" aria-hidden="true">' + UI_ICON.plus + '</span><b>새 현장 등록</b></button>';
+  }
   function renderAllSheet(){
     var list = document.getElementById('allList');
     if (!list) return;
+    var quick = state.allMode === 'quick';
+    list.classList.toggle('qk', quick);
+    if (quick){ list.innerHTML = quickGridHTML(); return; }
     list.innerHTML = allSheetItems().map(function(it){
       if (it.sep) return '<span class="sep" role="separator"></span>';
       return '<button type="button" role="menuitem" data-act="' + it.act + '"' + (it.attrs || '') + '>'
@@ -432,7 +457,7 @@
     state.allMode = (mode === 'quick' || mode === 'more' || mode === 'screens') ? mode : '';
     var ttl = document.getElementById('allSheetTitle');
     var cs = state.allMode === 'screens' ? currentSite() : null;
-    if (ttl) ttl.textContent = state.allMode === 'quick' ? '빠른 추가' : (state.allMode === 'more' ? '더보기'
+    if (ttl) ttl.textContent = state.allMode === 'quick' ? '무엇을 추가할까요?' : (state.allMode === 'more' ? '더보기'
       : (state.allMode === 'screens' ? '다른 화면' + (cs ? ' · ' + String(cs.name || '') : '') : '전체'));
     renderAllSheet();
     state.allOpen = true;

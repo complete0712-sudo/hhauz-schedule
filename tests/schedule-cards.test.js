@@ -33,7 +33,7 @@ function block(name) { // var NAME = ... ; (배열·객체)
 }
 
 function make(stateExtra, today) {
-  const src = block('PT_IC') + block('PT_TRADE') + fnSource(photos, 'ptTradeIcon') + fnSource(photos, 'ptRowHTML') + fnSource(photos, 'taskTableHTML')
+  const src = block('PT_IC') + block('PT_TRADE') + fnSource(photos, 'ptTradeIcon') + fnSource(photos, 'ptPillInfo') + fnSource(photos, 'ptRowHTML') + fnSource(photos, 'taskTableHTML')
     + '; return { row: ptRowHTML, table: taskTableHTML, icon: ptTradeIcon };';
   const state = Object.assign({ canEdit: true }, stateExtra);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -58,7 +58,8 @@ test('카드 한 줄: 수정·완료표시·마감사진·공정메뉴가 그대
   const h = row({}, T({ workerName: '김목공', workerPhone: '01012345678', photos: [1, 2] }), 3, 11);
   assert.match(h, /class="pt-row pt-card doing"/);
   assert.match(h, /data-act="edit" data-id="t1"/);
-  assert.match(h, /data-act="toggle" data-id="t1"/);
+  // v40.07 — 상태 알약은 상태 선택 팝업을 연다(완료 표시는 팝업 안 `완료`)
+  assert.match(h, /data-act="task-st" data-id="t1"/);
   assert.match(h, /data-act="photos" data-id="t1"[^>]*>.*<b>2<\/b>/);
   assert.match(h, /data-act="task-menu" data-id="t1"/);
   assert.match(h, /<span class="ptc-no">04<\/span>/);

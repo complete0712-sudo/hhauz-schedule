@@ -1,0 +1,69 @@
+// v40.07 — 팝업 3가지: ① 공정 팝업 ② 상태 선택 팝업 ③ ＋ 큰 버튼 팝업
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+const photos = read('public/js/app-photos.js');
+const render = read('public/js/app-render.js');
+const actions = read('public/js/app-actions.js');
+const events = read('public/js/app-events.js');
+const css = read('public/css/app.css');
+
+function fnSource(src, name) {
+  const at = src.indexOf('function ' + name + '(');
+  assert.ok(at >= 0, name + ' 함수가 없다');
+  let i = src.indexOf('{', at), depth = 0;
+  for (; i < src.length; i++) {
+    if (src[i] === '{') depth++;
+    else if (src[i] === '}' && --depth === 0) break;
+  }
+  return src.slice(at, i + 1);
+}
+
+test('① 카드 보기에서는 수정 폼을 목록에 펼치지 않고 공정 팝업에 담는다(예전 폼 그대로)', () => {
+  assert.match(photos, /var tableMode = leanSchedule && taskViewMode\(\) === 'table';/);
+  assert.match(photos, /if \(state\.canEdit && state\.editingTask\) html \+= taskSheetHTML\(site, tasks\);/);
+  const sh = fnSource(photos, 'taskSheetHTML');
+  for (const a of ['tsh-done', 'tsh-photos', 'tsh-resched', 'cancel-edit']) assert.ok(sh.includes(a), a);
+  assert.match(sh, /editorHTML\(t, idx, tasks\.length\)/);
+  for (const c of ["case 'tsh-done': closeEditor(); toggleTask(id)", "case 'tsh-photos': closeEditor(); openPhotos(id)", "case 'tsh-resched': closeEditor(); rescheduleTask(id)"]) assert.ok(events.includes(c), c);
+  // 화면 칸(#view)의 will-change:transform 에 갇히지 않게
+  assert.match(css, /#view:has\(\.tsh\)\{will-change:auto!important;transform:none!important\}/);
+});
+
+test('② 상태 알약 → 상태 선택 팝업(완료 · 오늘부터 다시 · 미루기 1일/3일/1주)', () => {
+  assert.match(fnSource(photos, 'ptRowHTML'), /data-act="task-st"/);
+  assert.ok(events.includes("case 'task-st': openTaskStatus(id)"));
+  const rows = fnSource(photos, 'taskStatusRowsHTML');
+  for (const s of ["row('toggle'", "'reschedule-today'", 'data-days="1"', 'data-days="3"', 'data-days="7"']) assert.ok(rows.includes(s), s);
+  assert.match(fnSource(photos, 'closeTaskMenu'), /state\.taskMenuMode = '';/);
+});
+
+test('날짜 미루기: 시작·종료일을 함께 N일 뒤로, 날짜가 없으면 오늘 기준', async () => {
+  const calls = [];
+  const env = {
+    currentSite: () => ({ id: 's' }), state: { canEdit: true },
+    loadTasks: () => [{ id: 'a', name: '목공', start: '2026-12-03', end: '2026-12-09' }, { id: 'b', name: '청소' }],
+    findTask: (ts, id) => ts.findIndex(t => t.id === id),
+    todayStr: () => '2026-12-08',
+    addDays: (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); },
+    mutate: async (p) => { calls.push(p); return {}; }, render: () => {}, jumpInView: () => {}, toast: () => {}
+  };
+  const fn = new Function(...Object.keys(env), 'async ' + fnSource(actions, 'shiftTask') + '; return shiftTask;')(...Object.values(env));
+  await fn('a', '3');
+  assert.deepEqual([calls[0].tasks[0].start, calls[0].tasks[0].end], ['2026-12-06', '2026-12-12']);
+  await fn('b', 7);
+  assert.deepEqual([calls[1].tasks[1].start, calls[1].tasks[1].end], ['2026-12-15', '2026-12-15']);
+  assert.equal(calls[0].action, 'save-tasks');
+});
+
+test('③ ＋ 큰 버튼 팝업: 예전 빠른 추가 항목이 모두 있고 지금 현장으로 바로 간다', () => {
+  const g = fnSource(render, 'quickGridHTML');
+  for (const a of ['qk-task', 'quick-expense', 'quick-team', 'quick-newsite', 'qk-site', 'data-sub="as" data-as-form="1"', 'data-sub="payment"', 'data-sub="changes"']) assert.ok(g.includes(a), a);
+  assert.ok(events.includes("case 'qk-go':"));
+  assert.match(events, /if \(!qgs\)\{ quickPick\(qattrs/);
+});

@@ -817,6 +817,42 @@
   }
   window.__hhauzUcSumHTML = ucSumHTML;
 
+  /* v40.07 — ① 공정 팝업: 맨 위 큰 버튼 3개(완료 처리 · 사진 올리기 · 오늘부터 다시) + 시공 담당 전화·문자 + 예전 공정수정 폼 그대로.
+     배경을 누르거나 × · 취소 · 뒤로가기로 닫힌다(closeEditor). */
+  function taskSheetHTML(site, tasks){
+    var idx = findTask(tasks, state.editingTask);
+    if (idx < 0) return '';
+    var t = tasks[idx];
+    var id = esc(t.id);
+    var pcount = Array.isArray(t.photos) ? t.photos.length : 0;
+    var wname = [t.workerName || t.assignee, t.workerTitle].filter(Boolean).join(' ');
+    var digits = String(t.workerPhone || '').replace(/[^0-9]/g, '');
+    var contact = digits.length >= 9
+      ? '<div class="tsh-who"><span class="tsh-who-t"><b>' + esc(wname || '시공 담당') + '</b><em>' + esc(telDisplay(t.workerPhone)) + '</em></span>'
+        + '<a class="tsh-cbtn" href="' + esc(telHref(t.workerPhone)) + '" aria-label="전화 걸기">' + PT_IC.phone + '</a>'
+        + '<a class="tsh-cbtn" href="sms:' + digits + '" aria-label="문자 보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></a></div>'
+      : '';
+    var big = function(act, cls, icon, label){
+      return '<button type="button" class="tsh-big-b ' + cls + '" data-act="' + act + '" data-id="' + id + '">'
+        + '<span aria-hidden="true">' + icon + '</span><b>' + label + '</b></button>';
+    };
+    return '<div class="tsh" id="taskSheet">'
+      + '<button type="button" class="tsh-bg" data-act="cancel-edit" aria-label="공정 팝업 닫기"></button>'
+      + '<div class="tsh-sheet" role="dialog" aria-modal="true" aria-label="' + esc(t.name) + ' 공정">'
+      +   '<div class="grab"></div>'
+      +   '<div class="tsh-head"><span class="ptc-no">' + pad2(idx + 1) + '</span><b class="tsh-nm">' + esc(t.name) + '</b>'
+      +     ptPillHTML(t)
+      +     '<button type="button" class="tsh-x" data-act="cancel-edit" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+      +   '<div class="tsh-big">'
+      +     (t.done ? big('tsh-done', 'on', PT_IC.done, '완료 취소') : big('tsh-done', 'pri', PT_IC.done, '완료 처리'))
+      +     big('tsh-photos', '', PT_IC.clip, '사진 올리기' + (pcount ? ' · ' + pcount : ''))
+      +     big('tsh-resched', '', PT_IC.cal, '오늘부터 다시')
+      +   '</div>'
+      +   contact
+      +   editorHTML(t, idx, tasks.length)
+      + '</div></div>';
+  }
+
   function schedToolbarHTML(tasks){
     var g = schedGroups(tasks);
     var n = taskCountsOf(tasks);
@@ -857,14 +893,27 @@
      한 줄 = 번호 · 공종 아이콘 · 공정명/날짜·기간 · 상태(누르면 완료 표시) · 담당(전화) · 자료(마감사진) · ›(공정 메뉴).
      줄을 누르면 예전처럼 공정수정, › 는 예전 `⋯` 메뉴(공정수정·마감사진·오늘부터 다시 잡기·아래에 추가·삭제).
      진행률(%)은 진행중·지연 상태 칸 안에 함께 적는다. 휴대폰(좁은 화면)은 두 줄로 접힌다. */
-  function ptRowHTML(site, t, order, total){
+  /* v40.07 — 공정 상태 알약(색 · 글자 · 아이콘 · %) 한 곳에서: 카드 · 공정 팝업 · 상태 팝업이 같이 쓴다 */
+  function ptPillInfo(t){
     var g = taskGroupOf(t);
-    var pct = taskPct(t);
-    var today = todayStr();
-    var pcount = Array.isArray(t.photos) ? t.photos.length : 0;
     var bcls = g, badge = g === 'done' ? '완료' : (g === 'doing' ? '진행중' : '예정');
-    if (g === 'doing' && t.end && today > t.end){ bcls = 'late'; badge = '지연'; }
+    if (g === 'doing' && t.end && todayStr() > t.end){ bcls = 'late'; badge = '지연'; }
     var sicon = bcls === 'late' ? PT_IC.warn : (g === 'done' ? PT_IC.done : (g === 'doing' ? PT_IC.doing : PT_IC.plan));
+    return { g: g, bcls: bcls, badge: badge, sicon: sicon, pct: taskPct(t) };
+  }
+  function ptPillHTML(t, tag){
+    var p = ptPillInfo(t);
+    var el = tag || 'span';
+    return '<' + el + ' class="ptc-st ' + p.bcls + '">' + p.sicon + '<span>' + p.badge
+      + ((p.bcls === 'doing' || p.bcls === 'late') ? ' <em>' + p.pct + '%</em>' : '') + '</span></' + el + '>';
+  }
+  function ptRowHTML(site, t, order, total){
+    var pi = ptPillInfo(t);
+    var g = pi.g;
+    var pct = pi.pct;
+    var pcount = Array.isArray(t.photos) ? t.photos.length : 0;
+    var bcls = pi.bcls, badge = pi.badge;
+    var sicon = pi.sicon;
     var wname = [t.workerName || t.assignee, t.workerTitle].filter(Boolean).join(' ');
     var sname = [t.supplierName, t.supplierTitle].filter(Boolean).join(' ');
     var who = '';
@@ -898,7 +947,8 @@
       + '<span class="ptc-main"><b class="ptc-nm">' + esc(t.name) + '</b>'
       +   '<span class="ptc-dt' + ((t.start || t.end) ? '' : ' none') + '">' + PT_IC.cal + '<span>' + dates + '</span></span></span>'
       + '<span class="ptc-meta">'
-      +   '<button type="button" class="ptc-st ' + bcls + '" data-act="toggle" data-id="' + esc(t.id) + '" aria-pressed="' + (t.done ? 'true' : 'false') + '" aria-label="' + esc(t.name) + ' ' + badge + ' · 눌러서 완료 표시" title="눌러서 완료 표시">'
+      /* v40.07 — 상태를 누르면 바로 완료로 바뀌던 것 대신 작은 선택 팝업(완료 · 오늘부터 다시 · 미루기). 실수로 눌러도 안전. */
+      +   '<button type="button" class="ptc-st ' + bcls + '" data-act="task-st" data-id="' + esc(t.id) + '" aria-haspopup="dialog" aria-label="' + esc(t.name) + ' ' + badge + ' · 눌러서 상태 바꾸기" title="눌러서 상태 바꾸기">'
       +     sicon + '<span>' + badge + ((bcls === 'doing' || bcls === 'late') ? ' <em>' + pct + '%</em>' : '') + '</span></button>'
       +   '<span class="ptc-whow">' + who + '</span>'
       +   '<button type="button" class="ptc-file' + (pcount ? '' : ' off') + '" data-act="photos" data-id="' + esc(t.id) + '" aria-label="마감사진 ' + pcount + '장 관리">' + PT_IC.clip + '<b>' + pcount + '</b></button>'
@@ -1729,10 +1779,12 @@
     if (showTasks){
       /* v39.84 — 일정표 보기에서 행을 누르면 그 공정의 수정 폼이 열린다.
          폼은 넓은 카드 모양 그대로 보여야 손보기 편해서, 수정하는 동안은 카드 보기로 잠시 바꾼다. */
-      var tableMode = leanSchedule && taskViewMode() === 'table' && !(state.canEdit && state.editingTask);
+      /* v40.07 — 카드(일정표) 보기에서는 수정 폼을 목록 안에 펼치지 않고, 아래에서 올라오는 공정 팝업에 담는다. */
+      var tableMode = leanSchedule && taskViewMode() === 'table';
       if (rows.length){
         if (tableMode){
           html += taskTableHTML(site, rows, tasks.length);
+          if (state.canEdit && state.editingTask) html += taskSheetHTML(site, tasks);
         } else {
           if (!leanSchedule && !isClientView) html += colsBarHTML();
           html += '<div class="tasks ' + taskColsClass() + '">' + rows.map(function(row){
@@ -2555,6 +2607,12 @@
     var total = loadTasks(info.site.id).length;
     if (title) title.textContent = pad2(info.idx + 1) + '  ' + (t.name || '');
     var askDel = state.taskMenuDel === t.id;
+    var mtitle = document.getElementById('taskMenuTitle');
+    if (mtitle) mtitle.textContent = state.taskMenuMode === 'status' ? '상태 바꾸기' : '공정 관리';
+    if (state.taskMenuMode === 'status'){
+      list.innerHTML = taskStatusRowsHTML(t);
+      return;
+    }
     /* v38.13 — 복사 · 위/아래 이동을 같은 시트에 둔다(카드에는 ⋮ 하나만).
        v38.14 — 지연된 공정에는 `오늘부터 다시 잡기`를 함께 둔다(기간은 그대로, 날짜만 오늘로). */
     var rows = [
@@ -2576,7 +2634,45 @@
         + '</button>';
     }).join('');
   }
-  function openTaskMenu(taskId){
+  /* v40.07 — ② 상태 선택 팝업: 지금 상태(점) · 완료(또는 완료 취소) · 오늘부터 다시 잡기 · 날짜 미루기(1일 · 3일 · 1주).
+     공정 관리 시트(#taskMenuOverlay)를 그대로 쓴다. 고르면 시트는 닫힌다. */
+  function taskStatusRowsHTML(t){
+    var p = ptPillInfo(t);
+    var id = esc(t.id);
+    var dates = (t.start || t.end) ? (fmtShort(t.start) + ' ~ ' + fmtShort(t.end)) : '일정 미정';
+    var dur = Math.max(1, durDays(t.start || todayStr(), t.end || t.start || todayStr()));
+    var row = function(act, cls, icon, label, sub, extra){
+      return '<button type="button" class="amrow tst-row ' + cls + '" data-act="' + act + '" data-id="' + id + '"' + (extra || '') + '>'
+        + '<span class="am-ic tst-ic ' + cls + '" aria-hidden="true">' + icon + '</span>'
+        + '<span class="am-t"><b>' + label + '</b><em>' + sub + '</em></span>'
+        + '</button>';
+    };
+    var html = '';
+    /* 지금 상태 — 누르면 그냥 닫힌다 */
+    html += '<button type="button" class="amrow tst-row tst-now ' + p.bcls + '" data-act="task-menu-close">'
+      + '<span class="am-ic tst-ic ' + p.bcls + '" aria-hidden="true">' + p.sicon + '</span>'
+      + '<span class="am-t"><b>지금: ' + p.badge + ((p.bcls === 'doing' || p.bcls === 'late') ? ' ' + p.pct + '%' : '') + '</b><em>' + esc(dates) + '</em></span>'
+      + '<span class="tst-dot" aria-hidden="true"></span></button>';
+    html += t.done
+      ? row('toggle', 'plan', PT_IC.plan, '완료 취소', '완료 표시를 지웁니다')
+      : row('toggle', 'done', PT_IC.done, '완료', '오늘 날짜로 완료 표시');
+    if (!t.done){
+      html += row('reschedule-today', 'late', ICON_REFRESH, '오늘부터 다시 잡기', '기간 ' + dur + '일 그대로 · 시작일을 오늘로');
+      html += '<div class="amrow tst-row tst-shift" role="group" aria-label="날짜 미루기">'
+        + '<span class="am-ic tst-ic plan" aria-hidden="true">' + PT_IC.cal + '</span>'
+        + '<span class="am-t"><b>날짜 미루기</b><em>시작·종료일을 함께 뒤로</em></span>'
+        + '<span class="tst-chips">'
+        +   '<button type="button" class="tst-chip" data-act="task-shift" data-id="' + id + '" data-days="1">1일</button>'
+        +   '<button type="button" class="tst-chip" data-act="task-shift" data-id="' + id + '" data-days="3">3일</button>'
+        +   '<button type="button" class="tst-chip" data-act="task-shift" data-id="' + id + '" data-days="7">1주</button>'
+        + '</span></div>';
+    }
+    return html;
+  }
+  function openTaskStatus(taskId){
+    openTaskMenu(taskId, 'status');
+  }
+  function openTaskMenu(taskId, mode){
     if (!state.canEdit || PARTNER_MODE || CLIENT_MODE || !taskId) return;
     var site = currentSite();
     if (!site || findTask(loadTasks(site.id), taskId) < 0) return;
@@ -2584,6 +2680,7 @@
     if (!ov) return;
     state.taskMenuId = taskId;
     state.taskMenuDel = null;
+    state.taskMenuMode = mode === 'status' ? 'status' : '';
     renderTaskMenu();
     ov.hidden = false;
     document.body.classList.add('modal-open');
@@ -2592,6 +2689,7 @@
     var ov = document.getElementById('taskMenuOverlay');
     state.taskMenuId = null;
     state.taskMenuDel = null;
+    state.taskMenuMode = '';
     if (ov) ov.hidden = true;
     if (isModalClosed()) document.body.classList.remove('modal-open');
   }

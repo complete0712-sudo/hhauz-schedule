@@ -7645,6 +7645,82 @@ html body .moneywrap em{right:12px}
   html body .uc-card .uc-amt,.uc-page .chg-head b{color:var(--ink)}
 }
 
+/* ===== v40.07 — 팝업 3가지(대표님 승인 시안) =====
+   ① 공정 팝업(.tsh) ② 상태 선택 팝업(.tst-*, 공정 관리 시트 재사용) ③ ＋ 큰 버튼 팝업(.qk-*, 하단 시트 재사용) */
+.tsh{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center}
+body:has(.tsh){overflow:hidden}
+/* #view 에 will-change:transform 이 있으면 팝업(fixed)이 화면 칸 안에 갇혀 아래에 깔린다 — 팝업이 열린 동안만 끈다 */
+html body #view:has(.tsh){will-change:auto!important;transform:none!important}
+.tsh-bg{position:absolute;inset:0;border:0;padding:0;margin:0;background:rgba(20,18,15,.45);cursor:pointer;animation:fade .16s ease}
+.tsh-sheet{position:relative;width:100%;max-width:520px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;
+  background:#FFFFFF;border-radius:22px 22px 0 0;padding:6px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  box-shadow:0 -10px 40px rgba(20,18,15,.18);animation:tshUp .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes tshUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.tsh-sheet .grab{width:40px;height:5px;border-radius:99px;background:#E2D9CC;margin:4px auto 10px}
+.tsh-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.tsh-head .ptc-no{flex:0 0 auto}
+.tsh-nm{font-size:20px;font-weight:850;color:#1C1B18;letter-spacing:-.03em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tsh-head .ptc-st{cursor:default;flex:0 0 auto}
+.tsh-x{margin-left:auto;flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:0;background:#F3EEE6;color:#3C342B;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tsh-x svg{width:18px;height:18px}
+.tsh-big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.tsh-big-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 4px;border-radius:16px;
+  border:1.5px solid #E4DACB;background:#FFFDFA;color:#3C342B;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tsh-big-b svg{width:26px;height:26px}
+.tsh-big-b b{font-size:15px;font-weight:800;letter-spacing:-.03em;line-height:1.2;text-align:center}
+.tsh-big-b.pri{background:#5D4730;border-color:#5D4730;color:#FFFDFA}
+.tsh-big-b.pri svg circle{fill:#FFFDFA}.tsh-big-b.pri svg path{stroke:#5D4730}
+.tsh-big-b.on{background:#E6F3EA;border-color:#CBE5D3;color:#277046}
+.tsh-big-b:active{transform:scale(.97)}
+.tsh-who{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;margin:0 0 12px;border:1px solid #ECE4D8;border-radius:16px}
+.tsh-who-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.tsh-who-t b{font-size:16px;font-weight:800;color:#1C1B18}
+.tsh-who-t em{font-style:normal;font-size:14px;font-weight:600;color:#5E5244}
+.tsh-cbtn{width:46px;height:46px;border-radius:14px;background:#F3EEE6;color:#5D4730;display:flex;align-items:center;justify-content:center}
+.tsh-cbtn svg{width:21px;height:21px}
+.tsh .editor{margin:0;padding:0;border:0;box-shadow:none;background:none}
+.tsh .editor .ed-head{display:none}
+/* ② 상태 선택 */
+.tst-row .tst-ic.done{background:#E6F3EA;color:#277046}
+.tst-row .tst-ic.doing{background:#E7F0FC;color:#2560AE}
+.tst-row .tst-ic.late{background:#FBE7E4;color:#C0312A}
+.tst-row .tst-ic.plan{background:#F4EFE7;color:#5E5244}
+.tst-row .tst-ic svg{width:20px;height:20px}
+.tst-now{border:1.5px solid #5D4730!important;background:#FFFDFA}
+.tst-dot{width:9px;height:9px;border-radius:50%;background:#5D4730;margin-right:6px;flex:0 0 auto}
+.tst-shift{cursor:default;flex-wrap:wrap}
+.tst-shift:active{background:transparent}
+.tst-chips{display:flex;gap:6px;margin-left:auto}
+.tst-chip{min-width:52px;height:40px;padding:0 12px;border-radius:12px;border:1.5px solid #DCCFBC;background:#FFFFFF;color:#3C342B;font-size:15px;font-weight:800;cursor:pointer}
+.tst-chip:active{background:#5D4730;color:#FFFDFA;border-color:#5D4730}
+.tst-row .am-t b{font-size:16px}
+.tst-row .am-t em{font-size:13.5px}
+/* ③ ＋ 큰 버튼 */
+.all-list.qk{display:block}
+.all-list.qk .qk-site{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;margin:0 0 12px;border-radius:12px;
+  border:1px solid #E4DACB;background:#FBF7F1;color:#3C342B;max-width:100%;cursor:pointer}
+.qk-site-k{font-size:13.5px;font-weight:700;color:#6E6252}
+.qk-site b{font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.qk-site svg{width:16px;height:16px;flex:0 0 16px}
+.qk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.all-list.qk .qk-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:auto;min-height:92px;padding:12px 4px;
+  border-radius:16px;border:1px solid #E4DACB;background:#FBF7F1;color:#3C342B;cursor:pointer}
+.qk-b .qk-ic svg{width:28px;height:28px;display:block}
+.all-list.qk .qk-b b{font-size:15px;font-weight:800;letter-spacing:-.03em;text-align:center;line-height:1.2}
+.all-list.qk .qk-wide{display:flex;align-items:center;gap:10px;width:100%;height:56px;margin-top:10px;padding:0 16px;border-radius:16px;
+  border:1px solid #E4DACB;background:#FFFFFF;color:#3C342B;cursor:pointer}
+.qk-wide .qk-ic svg{width:22px;height:22px;display:block}
+.all-list.qk .qk-wide b{font-size:16px;font-weight:800}
+.all-list.qk .qk-b:active,.all-list.qk .qk-wide:active{transform:scale(.97);background:#EFE6D8}
+/* 아주 좁은 폰(≤360px): 요약 숫자 줄이 서로 겹치지 않게 줄바꿈 */
+@media (max-width:360px){.pt-sum-row{flex-wrap:wrap;row-gap:4px}.pt-sum-row .pt-div{display:none}.pt-sum-row .pt-sr{margin-right:10px}}
+@media (prefers-color-scheme: dark){
+  .tsh-sheet{background:var(--card)}
+  .tsh-nm,.tsh-who-t b{color:var(--ink)}
+  .tsh-big-b,.tsh-who,.all-list.qk .qk-b,.all-list.qk .qk-wide,.all-list.qk .qk-site,.tst-chip{background:var(--card);border-color:var(--line-strong);color:var(--ink)}
+  .tsh-x,.tsh-cbtn{background:var(--bg-2);color:var(--ink)}
+}
+
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
 /* 글자 크기 1291곳 키움 · 흐린 글자색 369곳 진하게. 원래 선언 순서 그대로 다시 적음. */
 @media (max-width:600px){
@@ -9257,6 +9333,17 @@ html body .uc-card .uc-amt{font-size:15.5px}
 html body .uc-card .payswitch{font-size:14.5px}
 html body .uc-card .paydel{font-size:14px}
 .uc-card.chg .chg-detail{font-size:14.5px}
+.tsh-nm{font-size:20px}
+.tsh-big-b b{font-size:15px}
+.tsh-who-t b{font-size:16px}
+.tsh-who-t em{font-size:14px}
+.tst-chip{font-size:15px}
+.tst-row .am-t b{font-size:16px}
+.tst-row .am-t em{font-size:13.5px}
+.qk-site-k{font-size:13.5px}
+.qk-site b{font-size:15.5px}
+.all-list.qk .qk-b b{font-size:15px}
+.all-list.qk .qk-wide b{font-size:16px}
 }
 :root{--sub:#69625A;--faint:#746E65}
 @media (prefers-color-scheme: dark){:root{--sub:#A99F93;--faint:#7F766B}}
@@ -11300,4 +11387,25 @@ html body .uc-card .payswitch.late{color:#C0312A}
 html body .uc-card .payswitch.done{color:#277046}
 .uc-card.chg .chg-detail{color:#3C342B}
 @media (prefers-color-scheme: dark){html body .uc-card .uc-amt,.uc-page .chg-head b{color:var(--ink)}}
+.tsh-nm{color:#1C1B18}
+.tsh-x{color:#3C342B}
+.tsh-big-b{color:#3C342B}
+.tsh-big-b.pri{color:#FFFDFA}
+.tsh-big-b.on{color:#277046}
+.tsh-who-t b{color:#1C1B18}
+.tsh-who-t em{color:#5E5244}
+.tsh-cbtn{color:#5D4730}
+.tst-row .tst-ic.done{color:#277046}
+.tst-row .tst-ic.doing{color:#2560AE}
+.tst-row .tst-ic.late{color:#C0312A}
+.tst-row .tst-ic.plan{color:#5E5244}
+.tst-chip{color:#3C342B}
+.tst-chip:active{color:#FFFDFA}
+.all-list.qk .qk-site{color:#3C342B}
+.qk-site-k{color:#6E6252}
+.all-list.qk .qk-b{color:#3C342B}
+.all-list.qk .qk-wide{color:#3C342B}
+@media (prefers-color-scheme: dark){.tsh-nm,.tsh-who-t b{color:var(--ink)}}
+@media (prefers-color-scheme: dark){.tsh-big-b,.tsh-who,.all-list.qk .qk-b,.all-list.qk .qk-wide,.all-list.qk .qk-site,.tst-chip{color:var(--ink)}}
+@media (prefers-color-scheme: dark){.tsh-x,.tsh-cbtn{color:var(--ink)}}
 /* ==== /가독성 자동 생성 끝 ==== */

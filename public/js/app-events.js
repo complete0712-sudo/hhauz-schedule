@@ -3459,6 +3459,32 @@
         setTimeout(function(){ teamOpenEvent('', todayStr()); }, 60);
         break;
       case 'quick-newsite': openSiteModal(null); break;
+      /* v40.07 — ＋ 큰 버튼 팝업: 지금 현장으로 바로(현장이 없으면 예전처럼 고르기) */
+      case 'qk-site':
+        if (state.sites && state.sites.length && typeof openHomeSitePicker === 'function'){
+          openHomeSitePicker(null, { title: '현장 선택', sub: '추가할 현장을 골라 주세요.', onPick: function(){ setTimeout(function(){ openAllSheet('quick'); }, 60); } });
+        } else openSiteModal(null);
+        break;
+      case 'qk-task': {
+        var qcs = currentSite();
+        if (qcs){ addTask(); break; }
+        if (state.sites.length === 1){ selectSite(state.sites[0].id); addTask(); break; }
+        if (state.sites.length > 1){ openHomeSitePicker(null, { onPick: function(){ addTask(); } }); break; }
+        openSiteModal(null);
+        break;
+      }
+      case 'qk-go': {
+        var qgs = currentSite();
+        var qattrs = { 'data-act': el.getAttribute('data-go') || '' };
+        ['data-sub', 'data-tab', 'data-scope', 'data-as-form'].forEach(function(k){ var v = el.getAttribute(k); if (v) qattrs[k] = v; });
+        if (!qgs){ quickPick(qattrs, el.textContent.trim()); break; }
+        var qg = document.createElement('button');
+        for (var qk in qattrs) qg.setAttribute(qk, qattrs[qk]);
+        pendingHomePickTile = qg;
+        pickerCtx = null;
+        applyHomePick(qgs.id);
+        break;
+      }
       case 'quick-print': promptPrintSite(); break;
       case 'quick-share': quickPick({ 'data-act': 'share-site' }, '고객발송'); break;
       case 'quick-partner': quickPick({ 'data-act': 'copy-partner-link' }, '시공자발송'); break;
@@ -3687,13 +3713,20 @@
       case 'as-done-remove': removeAsDonePhoto(id, el.getAttribute('data-photo')); break;
       case 'close-zip': zipClose(); break;
       case 'toggle': toggleTask(id); break;
+      /* v40.07 — 공정 팝업 · 상태 선택 팝업 */
+      case 'task-st': openTaskStatus(id); break;
+      case 'task-shift': shiftTask(id, el.getAttribute('data-days')); break;
+      case 'tsh-done': closeEditor(); toggleTask(id); break;
+      case 'tsh-photos': closeEditor(); openPhotos(id); break;
+      case 'tsh-resched': closeEditor(); rescheduleTask(id); break;
       case 'edit':
         if (!state.canEdit) break;
         if (state.suppressTaskClick){ state.suppressTaskClick = false; break; }
         state.editingTask = id;
         state.confirmDeleteTask = null;
         state.confirmDeleteSite = false;
-        state.focusEditor = true;
+        /* v40.07 — 카드 보기의 공정 팝업은 자판을 바로 띄우지 않는다(큰 버튼이 먼저 보이게) */
+        state.focusEditor = !(typeof taskViewMode === 'function' && taskViewMode() === 'table');
         render();
         break;
       case 'partner': openPartner(id); break;
