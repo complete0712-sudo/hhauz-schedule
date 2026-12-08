@@ -547,8 +547,9 @@ function teamConfirmRequestDelete(id){
   var list = teamRequestsList();
   var r = null;
   for (var i = 0; i < list.length; i++) if (list[i].id === id){ r = list[i]; break; }
-  var name = r ? teamReqTitle(r) : '신청서';
-  teamConfirm('\u2018' + name + '\u2019을 삭제하시겠습니까?', function(){ teamDeleteRequest(id); });
+  if (!r){ teamConfirm('이 신청서를 삭제하시겠습니까?', function(){ teamDeleteRequest(id); }); return; }
+  /* 받침에 따라 조사가 달라지므로 이름 뒤에는 조사 없이 `신청서를` 을 붙인다 — ‘김강민 연차’ 신청서를 … */
+  teamConfirm('\u2018' + teamReqTitle(r) + '\u2019 신청서를 삭제하시겠습니까?', function(){ teamDeleteRequest(id); });
 }
 function paintTeamSheet(){
   var ov = teamSheetHost();
