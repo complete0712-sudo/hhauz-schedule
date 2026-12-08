@@ -41,7 +41,7 @@
 - 관리자/시공자 화면 구분은 **경로**로 합니다(`/admin` → 로그인 창, `/partner` → 시공자 화면). 그래서 세 HTML이 같은 js를 씁니다.
 - `public/admin.html`·`public/partner.html` 은 `python3 scripts/make-admin.py` 로 `index.html` 에서 다시 만듭니다(제목·OG 메타만 다름). **직접 고치지 마세요.**
   v39.87: 스크립트가 문구가 아니라 태그 자리를 찾아 바꾸므로 `index.html` 문구가 바뀌어도 깨지지 않습니다. `python3 scripts/make-admin.py --check` 로 어긋남만 점검할 수 있고, `npm test` 가 같은 점검을 합니다.
-- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `hhauz-schedule-v40.08` · `?v=40.08`). **둘이 다르면 `npm test` 가 실패합니다.**
+- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `hhauz-schedule-v40.09` · `?v=40.09`). **둘이 다르면 `npm test` 가 실패합니다.**
 
 ## 개발 원칙 — 내부용에서 판매용까지
 
@@ -499,6 +499,13 @@ PIN 은 **4자리 그대로** 두고, 4자리가 가진 위험(10,000가지)을 
 - **시공자·고객 링크 재발급** — `현장 수정` 모달 → `공유 링크` 에서 `시공자 링크 재발급` / `고객 링크 재발급`. 새 키로 갈아 끼우면 옛 링크는 **즉시 403(시공자)·404(고객)**, 새 링크를 복사해 다시 보냅니다. 서버 액션: `rotate-partner-key` · `rotate-client-key`(둘 다 관리자 전용, `partnerKeyRotatedAt`/`clientKeyRotatedAt` 기록).
 - **운영 토큰을 파일로 두지 않음** — 작업공간의 평문 토큰 파일(`login.json`, `.tok`)을 없앴습니다. 운영 확인 스크립트는 `HHAUZ_PIN`(그때그때 로그인) 또는 `HHAUZ_TOKEN` 환경변수를 씁니다.
 - **service worker** — `hhauz-schedule-v37`. v35 의 자동 새로고침 금지·v36 의 push/notificationclick 은 그대로.
+
+## v40.09 — 제안서·인쇄도 남색 계열 · 남은 베이지 정리
+
+- **고객 제안서(A4)·공정표 출력지·마감재 출력지·인쇄 화면**도 앱과 같은 남색 계열로(v40.08 에서는 예전 갈색으로 남겨 뒀던 것). `tools/theme-indigo.mjs` 가 이제 실제 자재 색 견본(`.ld-sw`)만 건너뛴다. 브랜드 로고(`brand-logos.js`)는 회사 고유 색이라 그대로.
+- **남은 옅은 베이지**: 공정표 `일정표/간트보기` 선택 버튼 바탕(#FBF3E4 → 연보라 #EEEDFC), 남색 칩 안 숫자·아이콘(#F1E1C6 → #D9D6FA).
+- 실제 화면 17곳(홈·공정표 7칸·마감재·일정·더보기·달력·팀·거래처·제안서·계약·손익 등)을 돌며 남은 갈색을 찾음 → 현장별 색 점(현장마다 고른 색)만 남음.
+- 빠진 기능 없음(색만 바뀜).
 
 ## v40.08 — 앱 색 남색·보라 · 팝업 4개 · 로딩창(대표님 그림)
 

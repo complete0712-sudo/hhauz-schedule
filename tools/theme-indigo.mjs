@@ -12,9 +12,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CSS = path.join(ROOT, 'public/css/app.css');
-const JS = ['app-render.js', 'app-photos.js', 'app-settle.js', 'app-events.js', 'app-team.js', 'app-actions.js'].map(f => path.join(ROOT, 'public/js', f));
+const JS = ['app-render.js', 'app-photos.js', 'app-settle.js', 'app-events.js', 'app-team.js', 'app-actions.js', 'app-core.js', 'app-finish.js', 'img-fallback.js'].map(f => path.join(ROOT, 'public/js', f));
 export const HUE = 244;
-export const SKIP_PRELUDE = /\.pp-|\.pv-|proposal|\.prop-|@media print|\.print-only|\.ld-sw/;
+export const SKIP_PRELUDE = /\.ld-sw/;  // v40.09: 제안서·인쇄도 바꾼다. 실제 자재 색 견본(.ld-sw)만 그대로
 
 function rgb2hsl(r, g, b) {
   r /= 255; g /= 255; b /= 255;
