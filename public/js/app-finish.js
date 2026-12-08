@@ -59,6 +59,9 @@
     panel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="2.1"/><path d="m7.4 16.6 6.2-9.2M11.4 17.4l5.2-7.6"/></svg>',
     handle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 8.2h12.2"/><circle cx="4.4" cy="8.2" r="1.7"/><path d="M16.6 8.2v6.6a3.6 3.6 0 0 1-3.6 3.6H9.4"/><circle cx="8.6" cy="18.4" r="1.5"/></svg>',
     grout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="3.4" width="7.2" height="7.2" rx="1.1"/><rect x="13.4" y="3.4" width="7.2" height="7.2" rx="1.1"/><rect x="3.4" y="13.4" width="7.2" height="7.2" rx="1.1"/><rect x="13.4" y="13.4" width="7.2" height="7.2" rx="1.1"/></svg>',
+    /* v40.20 — 스위치 · 콘센트를 조명에서 떼어 낸 분류 아이콘 */
+    switch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="3.2" width="15.6" height="17.6" rx="2.2"/><rect x="9.2" y="7.4" width="5.6" height="9.2" rx="1.4"/><path d="M12 16.6v1.4"/></svg>',
+    outlet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="3.2" width="15.6" height="17.6" rx="2.2"/><circle cx="9.4" cy="9.2" r="1.05"/><circle cx="14.6" cy="9.2" r="1.05"/><path d="M12 13.4v3.2"/></svg>',
     /* v39.83 — 자재 찾기 시트 `사이즈` 탭(눈금자) */
     ruler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 15.1 15.1 3.6l5.3 5.3L8.9 20.4z"/><path d="m6.9 11.8 1.9 1.9M9.9 8.8l1.9 1.9M12.9 5.8l1.9 1.9"/></svg>',
     /* v39.82 — 자재 찾기 시트 `색상` 탭 */

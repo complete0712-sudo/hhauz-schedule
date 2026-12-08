@@ -6802,7 +6802,7 @@
     all: 'layout', wallpaper: 'roller', flooring: 'plank', film: 'film',
     furniture_film: 'panel', furniture_door: 'door', furniture_panel: 'panel',
     hardware: 'handle', window: 'window', tile: 'tile', bath: 'tub', kitchen: 'kitchen',
-    lighting: 'bulb', appliance: 'washer', grout: 'grout'
+    lighting: 'bulb', appliance: 'washer', grout: 'grout', switch: 'switch', outlet: 'outlet'
   };
   function mpIco(key, cls){
     return '<i class="fxi' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + (FX_ICO[MP_CAT_ICO[key] || 'layout'] || '') + '</i>';

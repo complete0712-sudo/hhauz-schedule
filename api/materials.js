@@ -46,7 +46,9 @@ const CATEGORIES = {
   tile: '타일',
   bath: '욕실 도기·수전',
   kitchen: '주방 싱크·후드·상판',
-  lighting: '전기·스위치·조명',
+  switch: '스위치',
+  outlet: '콘센트',
+  lighting: '조명',
   appliance: '빌트인 가전·시스템에어컨',
   grout: '줄눈·케라폭시'
 };

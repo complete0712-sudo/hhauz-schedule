@@ -275,7 +275,7 @@
  */
 /* v39.92 — 회사 이름(BRAND)은 brand.js 에서 읽는다. 못 읽어도 서비스워커는 그대로 동작한다. */
 try { importScripts('/js/brand.js?v=40.18'); } catch (e) {}
-const CACHE = 'ohu-schedule-v40.19';
+const CACHE = 'ohu-schedule-v40.20';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
