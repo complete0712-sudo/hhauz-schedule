@@ -113,3 +113,24 @@ test('v40.16 다크 모드에서도 하단 ＋ 는 동그라미', () => {
   assert.match(css, /@media \(prefers-color-scheme: dark\)\{\s*html body \.tbtn\.mid\{padding-bottom:0\}\s*html body \.tbtn\.mid \.ti\{width:50px;height:50px;border-radius:50%/);
   assert.ok(css.includes('--bg:#FAF9FC'));
 });
+
+test('v40.17 스크롤을 끝까지 올린 뒤 계속 당겨도 팝업·창이 내려가지 않는다', () => {
+  const css = read('public/css/app.css');
+  /* 팝업 안 스크롤이 바탕 화면으로 넘어가지 않는다(스크롤 체이닝·바운스 차단) */
+  const at = css.indexOf('v40.17 — 팝업·시트를 스크롤해도');
+  assert.ok(at > 0, 'v40.17 묶음');
+  const blk = css.slice(at, css.indexOf('/* ==== v40.03 가독성', at));
+  assert.match(blk, /html body \.tsh-sheet,[^{]*\{overscroll-behavior:contain/);
+  assert.match(blk, /html:has\(\.tsh\)\{overflow:hidden;overscroll-behavior:none\}/);
+  /* 당겨 닫기는 손잡이 바에서만 — 본문·제목에서 시작한 손가락은 스크롤이다 */
+  const win = fnSource(render, 'winDragStart');
+  assert.match(win, /if \(!tgt\.closest\('\.winbar, \.fx-head'\)\) return;/, '창은 머리에서만 당긴다');
+  assert.match(win, /document\.querySelector\('\.tsh, \.overlay:not\(\[hidden\]\), \.sheetwrap:not\(\[hidden\]\)'\)/, '팝업이 떠 있으면 창을 당기지 않는다');
+  const swipe = fnSource(render, 'modalSwipeStart');
+  assert.match(render, /var SWIPE_HEADER = '\.grab';/);
+  assert.match(swipe, /if \(!tgt\.closest\(SWIPE_HEADER\)\) return;/);
+  assert.ok(!/header/.test(swipe), '제목(h2)·머리에서 시작해도 당겨 닫지 않는다');
+  /* 홈 `발송 · 공유` 묶음만 회색이던 것 — 다른 묶음과 같은 보라 */
+  assert.match(css, /body\.home-view \.hm2-cat\.g-send\{--g:#4F25A0;--gb:#E2D8F5\}/);
+  assert.ok(!css.includes('--g:#5C6470'), '회색 묶음 색이 남지 않는다');
+});

@@ -809,7 +809,11 @@
     return true;
   }
 
-  /* --- 손잡이 바 또는 화면 맨 위에서 아래로 당겨 닫기 (모바일 터치) --- */
+  /* --- 창 머리(손잡이 바)에서 아래로 당겨 닫기 (모바일 터치) ---
+     v40.17 — 시작 자리를 `창 머리(손잡이 바)`로만 좁혔다. 예전에는 화면을 맨 위까지 올린
+     상태에서 본문 아무 데나 손가락을 내려도 창 전체가 따라 내려가며 홈으로 닫혔다(스크롤하다
+     창이 사라지는 원인). 이제 본문에서 내리는 손가락은 스크롤일 뿐이고, 팝업이 떠 있는 동안에는
+     창 자체도 당기지 않는다 — 닫기는 닫기 버튼·뒤로가기·창 머리 당기기로만. */
   function winDragStart(e){
     winDrag = null;
     if (!e.touches || e.touches.length !== 1) return;
@@ -818,12 +822,10 @@
     if (!tgt || !tgt.closest) return;
     var view = document.getElementById('view');
     if (!view) return;
-    var onBar = !!tgt.closest('.winbar, .fx-head');
-    if (!onBar){
-      var sy = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-      if (sy > 4) return;
-      if (tgt.closest('input, textarea, select, button, a, .hscroll, .cal-grid, .pv-overlay, .overlay, .sheet')) return;
-    }
+    if (!tgt.closest('.winbar, .fx-head')) return;
+    if (document.body.classList.contains('modal-open')) return;
+    if (document.querySelector('.tsh, .overlay:not([hidden]), .sheetwrap:not([hidden])')) return;
+    if (tgt.closest('input, textarea, select, button, a, .hscroll')) return;
     var t = e.touches[0];
     winDrag = { view: view, y: t.clientY, x: t.clientX, dy: 0, active: false };
   }
@@ -1077,8 +1079,12 @@
     if (entry && entry.key !== navKeyOf()) navRestore(entry);
   });
 
-  /* --- 아래로 당겨 닫기 (모바일 터치) --- */
-  var SWIPE_HEADER = '.grab, .addr-head, .pv-head, .pv-top, .dv-top, .set-head, .lb-phead, .ld-top, .ed-head, .sign-head, h2';
+  /* --- 손잡이 바로만 아래로 당겨 닫기 (모바일 터치) ---
+     v40.17 — 예전에는 시트 본문·제목(h2)에서 시작한 손가락도 scrollTop 이 0 이면 당겨 닫기로
+     넘어갔다. 그래서 긴 팝업을 끝까지(맨 위까지) 스크롤한 뒤 손가락을 계속 내리면 창이 따라
+     내려가 닫혔다(대표님 지적: "스크롤 끝까지 올리면 팝업창이 내려가는"). 이제 당겨 닫기는
+     손잡이 바(`.grab`)에서만 시작하고, 본문에서 시작한 손가락은 스크롤로만 본다. */
+  var SWIPE_HEADER = '.grab';
   var SWIPE_SKIP = 'input, textarea, select, canvas, iframe, .lb-stage, .pv-viewport, .ld-stage';
   /* 시트 안에서 지금 세로로 내려가 있는 스크롤(시트 자신 또는 안쪽 스크롤 영역)의 scrollTop. */
   function sheetScrolled(sheet, tgt){
@@ -1095,16 +1101,17 @@
     var tgt = e.target;
     if (!tgt || !tgt.closest) return;
     if (tgt.closest(SWIPE_SKIP)) return;
+    /* 손잡이 바에서 시작한 손가락만 당겨 닫기 — 본문·제목은 스크롤이다. */
+    if (!tgt.closest(SWIPE_HEADER)) return;
     var root = modalRootOf(tgt);
     if (!root || root.hidden) return;
     var sheet = modalSheetOf(root);
     if (!sheet) return;
-    var header = !!tgt.closest(SWIPE_HEADER);
     /* v38.11 — 시트 안에 스크롤 영역(#matSheetBody·목록)이 있으면 그 스크롤이 먼저다.
        안쪽이 조금이라도 내려가 있으면 당겨 닫기를 시작하지 않는다. */
-    if (!header && sheetScrolled(sheet, tgt) > 0) return;
+    if (sheetScrolled(sheet, tgt) > 0) return;
     var t = e.touches[0];
-    modalSwipe = { root: root, sheet: sheet, target: tgt, y: t.clientY, x: t.clientX, dy: 0, active: false, header: header };
+    modalSwipe = { root: root, sheet: sheet, target: tgt, y: t.clientY, x: t.clientX, dy: 0, active: false };
   }
   function modalSwipeMove(e){
     var s = modalSwipe;
@@ -1116,7 +1123,7 @@
       if (Math.abs(dy) < 10) return;
       /* 가로로 더 많이 움직였거나 위로 올렸으면 당기기 아님 (사진 넘김·본문 스크롤) */
       if (dy < 0 || Math.abs(dx) > Math.abs(dy) * 1.1){ modalSwipe = null; return; }
-      if (!s.header && sheetScrolled(s.sheet, s.target) > 0){ modalSwipe = null; return; }
+      if (sheetScrolled(s.sheet, s.target) > 0){ modalSwipe = null; return; }
       s.active = true;
       s.sheet.style.transition = 'none';
     }

@@ -7163,7 +7163,7 @@ body.order-dragging .fx-grid9>.fx-spc,body.order-dragging .hm2-tiles>.hm2-tile{
 body.home-view .hm2-cat{--g:#4F25A0;--gb:#E5DCF7;padding:10px 12px 11px}
 body.home-view .hm2-cat.g-site{--g:#4F25A0;--gb:#DFD1FA}
 body.home-view .hm2-cat.g-client{--g:#4F25A0;--gb:#E1D7F4}
-body.home-view .hm2-cat.g-send{--g:#5C6470;--gb:#E9EBEC}
+body.home-view .hm2-cat.g-send{--g:#4F25A0;--gb:#E2D8F5}
 body.home-view .hm2-cat.g-team{--g:#562DA7;--gb:#E4DBF6}
 body.home-view .hm2-cat.g-company{--g:#4F25A0;--gb:#E0D7F3}
 body.home-view .hm2-cat-h{gap:7px}
@@ -7947,6 +7947,18 @@ html body .tbtn.mid .ti{background:linear-gradient(180deg,#6A3FD0,#4F25A0)}
   html body #tabBarIn .tbtn.on .tl,html body #tabBarIn .tbtn.on .ti{color:#B9A2F2}
   html body #tabBarIn .tbtn.mid .ti{color:#FFFFFF}
 }
+
+/* ===== v40.17 — 팝업·시트를 스크롤해도 창이 내려가지 않는다(대표님 지적) =====
+   v40.14 부터 팝업은 떠 있는 카드다. 본문을 끝까지(맨 위까지) 올린 뒤 손가락을 계속 내려도
+   카드가 따라 내려가거나 닫히면 안 된다. 스크롤은 카드 안에서만 돌고(overscroll-behavior:contain),
+   바탕 화면으로 넘겨져 당겨지지 않는다. 당겨 닫기는 손잡이 바(.grab)에서만 — 
+   js/app-render.js 의 winDragStart · modalSwipeStart 가 그 자리에서만 시작한다. */
+html body .sheet,html body .all-sheet,html body .tsh-sheet,html body .pop-card,
+html body .spk-modal,html body .pv-modal,html body .dv-inner{overscroll-behavior:contain;overscroll-behavior-y:contain}
+html body .all-list,html body .sheet .mat-list,html body .sheet .all-list{overscroll-behavior:contain}
+/* 팝업이 떠 있는 동안 바탕 화면은 스크롤도 당기기도 되지 않는다(공정 팝업은 #view 안에 그려진다) */
+html:has(body.modal-open),html:has(.tsh){overflow:hidden;overscroll-behavior:none}
+body.modal-open,body:has(.tsh){overscroll-behavior:none}
 
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
 /* 글자 크기 1292곳 키움 · 흐린 글자색 266곳 진하게. 원래 선언 순서 그대로 다시 적음. */
