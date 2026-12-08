@@ -602,11 +602,11 @@
   /* v40.23 — 공간별로 실제 쓰는 자재 분류. 자재 고르기를 열면 이 순서대로 위에 오고
      나머지는 `전체 자재`로 내려간다(화면에 순위 라벨은 쓰지 않는다). */
   var SPACE_CATS = {
-    entry: ['furniture_door', 'furniture_film', 'molding', 'baseboard', 'wallpaper', 'film', 'lighting', 'tile', 'glass_mirror', 'door', 'hardware'],
+    entry: ['furniture_door', 'furniture_film', 'molding', 'baseboard', 'wallpaper', 'film', 'lighting', 'switch', 'outlet', 'tile', 'glass_mirror', 'door', 'hardware'],
     living: ['wallpaper', 'flooring', 'molding', 'baseboard', 'door', 'lighting', 'outlet', 'switch', 'film'],
     room: ['wallpaper', 'flooring', 'molding', 'baseboard', 'door', 'lighting', 'switch', 'outlet'],
     kitchen: ['furniture_door', 'furniture_film', 'molding', 'baseboard', 'countertop', 'sink', 'hood', 'smallappliance', 'tile', 'lighting', 'outlet', 'switch'],
-    bath: ['tile', 'bath', 'lighting', 'electronics'],
+    bath: ['tile', 'bath', 'lighting', 'switch', 'outlet', 'electronics'],
     balcony: ['tile', 'flooring', 'window', 'lighting']
   };
   function spaceCatFamily(key){
@@ -777,7 +777,9 @@
     turning: { cat: 'door' },
     doorframe: { cat: 'door', sub: '문틀', exact: true }, doorleaf: { cat: 'door', sub: '문짝·도어', exact: true },
     door: { cat: 'door', sub: '중문', exact: true }, lock: { cat: 'hardware', sub: '도어락', exact: true },
-    wallpad: { cat: 'lighting' },
+    /* v40.33 — 조명 자리는 조명·스위치·콘센트를 함께 보여 준다(대표 지시). */
+    wallpad: { cats: ['lighting', 'switch', 'outlet'] },
+    light: { cats: ['lighting', 'switch', 'outlet'] },
     sink: { cat: 'sink', sub: '싱크볼', exact: true }, faucet: { cat: 'sink', sub: '주방 수전' },
     hood: { cat: 'hood', sub: '후드' },
     toilet: { cat: 'bath', sub: '양변기' }, basin: { cat: 'bath', sub: '세면기' },
@@ -826,7 +828,7 @@
       { k: 'film', label: '벽필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'filmsill', label: '디딤석필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'filmceil', label: '천장필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
-      { k: 'light', label: '현관 조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
+      { k: 'light', label: '현관 조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }, { cat: 'switch' }, { cat: 'outlet' }] },
       { k: 'tile', label: '바닥타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
       { k: 'tilewall', label: '벽타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
       { k: 'tilesill', label: '디딤석', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
@@ -889,7 +891,7 @@
       { k: 'flooring', label: '방별 바닥재', g: '마감재', mk: 'palette', f: [{ cat: 'flooring' }] },
       { k: 'curtainbox', label: '커튼박스', g: '마감재', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
       { k: 'wallpaper', label: '방별 벽지', g: '도배', mk: 'palette', f: [{ cat: 'wallpaper' }] },
-      { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
+      { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }, { cat: 'switch' }, { cat: 'outlet' }] },
       { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'switch' }] },
       { k: 'outlet', label: '콘센트', g: '조명', mk: 'product', f: [{ cat: 'outlet' }] },
       { k: 'p4', label: '제품 4', g: '제품', mk: 'product', f: [] },
@@ -907,7 +909,7 @@
       { k: 'flooring', label: '안방 바닥재', g: '마감재', mk: 'palette', f: [{ cat: 'flooring' }] },
       { k: 'curtainbox', label: '커튼박스', g: '마감재', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
       { k: 'wallpaper', label: '안방 벽지', g: '도배', mk: 'palette', f: [{ cat: 'wallpaper' }] },
-      { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
+      { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }, { cat: 'switch' }, { cat: 'outlet' }] },
       { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'switch' }] },
       { k: 'outlet', label: '콘센트', g: '조명', mk: 'product', f: [{ cat: 'outlet' }] },
       { k: 'p4', label: '제품 4', g: '제품', mk: 'product', f: [] },
@@ -937,7 +939,7 @@
       { k: 'cabinet', label: '보조 수납장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'dryer', label: '빨래건조대', g: '수납·설비', mk: 'palette', f: [{ cat: 'electronics', sub: '청소·세탁', kw: '건조대' }] },
       { k: 'drain', label: '배수 및 설비', g: '수납·설비', mk: 'palette', f: [{ cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '트랩|폽업|배수|오수' }, { cat: 'bath', sub: '세면기', exact: true, kw: '트랩|폽업|배수' }, { cat: 'sink', sub: '싱크볼', exact: true, kw: '트랩|폽업|배수' }] },
-      { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
+      { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }, { cat: 'switch' }, { cat: 'outlet' }] },
       { k: 'p1', label: '제품 1', g: '제품', mk: 'product', f: [] },
       { k: 'p2', label: '제품 2', g: '제품', mk: 'product', f: [] },
       { k: 'p3', label: '제품 3', g: '제품', mk: 'product', f: [] }
@@ -1023,6 +1025,10 @@
   function finItemOf(sp, key){
     var list = finCatalog(finKindOfSpace(sp));
     for (var i = 0; i < list.length; i++) if (list[i].k === key) return list[i];
+    /* v40.33 — 현장에서 직접 추가한 항목은 현장 저장값(이름·종류·적용 조건)을 그대로 읽는다.
+       그래야 추가할 때 붙은 종류(그룹)와 `적용 조건`이 다시 열어도 그대로 보인다. */
+    var cst = finSiteCustomItem(sp, key);
+    if (cst) return cst;
     var lg = FIN_LEGACY_ITEMS[finKindOfSpace(sp)];
     if (lg && lg[key]){
       var it = Object.assign({}, lg[key]);
@@ -1031,10 +1037,139 @@
     }
     return null;
   }
+  /* 현장 저장소(site.proposal.layout[공간])에만 있는 `직접 추가` 항목 하나.
+     v40.33 — 항목을 더할 때 이름·종류로 만든 `적용 조건`(f)과 종류(g)도 함께 저장되므로 여기서 되살린다. */
+  function finSiteCustomItem(sp, key){
+    if (!sp || !sp.key || !key) return null;
+    var st = currentSite();
+    var p = st ? proposalOf(st) : null;
+    var lay = (p && p.layout) ? p.layout[sp.key] : null;
+    if (!Array.isArray(lay)) return null;
+    for (var i = 0; i < lay.length; i++){
+      var x = lay[i];
+      if (!x || String(x.k) !== String(key) || !x.custom) continue;
+      var it = {
+        k: String(x.k), label: String(x.label || key), g: String(x.g || '직접 추가'),
+        mk: x.kind === 'product' ? 'product' : 'palette',
+        custom: true, added: false, on: true,
+        order: typeof x.order === 'number' ? x.order : 1900, _i: 1900
+      };
+      it.f = (Array.isArray(x.f) ? x.f : []).map(finNormFilter).filter(Boolean);
+      return it;
+    }
+    return null;
+  }
+
+  /* ================= v40.33 — 항목 이름·종류로 `적용 조건`(자재 분류) 자동 추론 =================
+     대표 지시: 항목을 추가하면 그 이름과 연관 있는 적용 조건이 저절로 생겨 3 자재 선택에 걸린다.
+       · 먼저 이름을 본다 — 구체적인 낱말이 이긴다(`기둥몰딩` → 몰딩, `걸레받이` → 걸레받이, `도어락` → 도어락).
+       · 이름만으로 모르면 그 항목이 놓인 종류(그룹)를 쓴다(`조명` → 조명·스위치·콘센트, `도배` → 벽지).
+       · 조명은 조명·스위치·콘센트를 함께 보여 준다(v40.33 대표 지시). 다만 `간접조명`처럼
+         세부 품목이 분명한 이름은 그 세부(간접조명 T5·라인)만 건다.
+       · 돌려주는 모양은 finNormFilter 가 읽는 필터 배열({cat, sub, subs, exact, kw})이다. */
+  var FIN_AUTO_LIGHT = [{ cat: 'lighting' }, { cat: 'switch' }, { cat: 'outlet' }];
+  /* 이름 → 적용 조건. 위에서부터 먼저 맞는 것을 쓴다(좀 더 구체적인 낱말을 위에 둔다). */
+  var FIN_AUTO_NAMES = [
+    [/걸레받이|굽도리|마루굽틀/, [{ cat: 'baseboard' }]],
+    [/몰딩|문선|크라운/, [{ cat: 'molding' }]],
+    [/도어락|도어록|디지털키|스마트락|키패드/, [{ cat: 'hardware', sub: '도어락', exact: true }]],
+    [/손잡이|핸들/, [{ cat: 'handle', sub: '손잡이', exact: true }]],
+    [/가구필름|가구도어|가구문/, [{ cat: 'furniture_door' }, { cat: 'furniture_film' }]],
+    [/문틀|도어프레임/, [{ cat: 'door', sub: '문틀', exact: true }]],
+    [/중문|아치|파티션|슬라이딩도어/, [{ cat: 'door', sub: '문짝·도어', exact: true, kw: '중문|아치|파티션' }]],
+    [/도어|문짝|히든도어|스텝도어|미닫이|여닫이/, [{ cat: 'door', sub: '문짝·도어', exact: true }]],
+    [/타일|포세린|폴리싱|모자이크|디딤석|메트로/, [{ cat: 'tile' }]],
+    [/필름|래핑|시트/, [{ cat: 'film' }]],
+    [/도배|벽지|실크|합지|천장지/, [{ cat: 'wallpaper' }]],
+    [/강마루|원목마루|마루|장판|데코타일|바닥재|바닥/, [{ cat: 'flooring' }]],
+    [/인조대리석/, [{ cat: 'countertop', sub: '인조대리석', exact: true }]],
+    [/칸스톤/, [{ cat: 'countertop', sub: '칸스톤', exact: true }]],
+    [/세라믹|엔지니어드|상판|대리석/, [{ cat: 'countertop' }]],
+    [/싱크볼|싱크대볼/, [{ cat: 'sink', sub: '싱크볼', exact: true }]],
+    [/샤워기|샤워수전|샤워|슬라이드바/, [{ cat: 'bath', sub: '세면·샤워 수전', exact: true, kw: '샤워|슬라이드' }]],
+    /* 수전은 공간에 따라 답이 갈린다(주방 수전 / 욕실 수전). */
+    [/수전|수도꼭지|믹서/, function(nm, g, sp){
+      var bath = /욕실|세면|샤워|화장실/.test(nm) || /도기·수전|수납·거울/.test(g)
+        || sp === 'bath' || sp === 'lbath' || sp === 'mbath';
+      var kitchen = /주방|싱크|개수대/.test(nm) || /주방/.test(g) || sp === 'kitchen';
+      if (kitchen && !bath) return [{ cat: 'sink', sub: '주방 수전', exact: true }];
+      if (bath && !kitchen) return [{ cat: 'bath', sub: '세면·샤워 수전', exact: true }];
+      return [{ cat: 'bath', sub: '세면·샤워 수전', exact: true }, { cat: 'sink', sub: '주방 수전', exact: true }];
+    }],
+    [/양변기|소변기/, [{ cat: 'bath', sub: '양변기', exact: true }]],
+    [/비데/, [{ cat: 'bath', sub: '비데', exact: true }]],
+    [/세면/, [{ cat: 'bath', sub: '세면기', exact: true }]],
+    [/욕실장|거울장/, [{ cat: 'bath', sub: '욕실장·거울', exact: true }]],
+    [/거울|유리|은경|흑경|브론즈경|미러/, [{ cat: 'glass_mirror' }, { cat: 'bath', sub: '욕실장·거울', exact: true, kw: '거울|미러' }]],
+    [/환풍기|휴젠뜨|환기/, [{ cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '환풍기|휴젠뜨|환기' }, { cat: 'electronics', sub: '공조·환기', kw: '환풍|욕실팬' }]],
+    [/배수|트랩|폽업|오수/, [{ cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '트랩|폽업|배수|오수' }, { cat: 'bath', sub: '세면기', exact: true, kw: '트랩|폽업|배수' }, { cat: 'sink', sub: '싱크볼', exact: true, kw: '트랩|폽업|배수' }]],
+    [/후드/, [{ cat: 'hood', sub: '후드', exact: true }]],
+    [/인덕션|쿡탑|하이라이트|가스레인지|식기세척기|오븐/, [{ cat: 'smallappliance' }]],
+    [/간접조명|간접등|t5|라인조명|코브/, [{ cat: 'lighting', sub: '간접조명(T5·라인)', exact: true }]],
+    [/다운라이트|매입등|매입조명|스포트/, [{ cat: 'lighting', sub: '다운라이트(매입등)', exact: true }]],
+    [/펜던트|직부등|직부|벽등|브라켓/, [{ cat: 'lighting', sub: '직부·펜던트·벽등', exact: true }]],
+    [/센서등|레일등|레일조명|무드등/, [{ cat: 'lighting', sub: '센서등·레일·기타', exact: true }]],
+    [/조명|등기구|전등|램프|led|월패드|wallpad/, FIN_AUTO_LIGHT],
+    [/스위치/, [{ cat: 'switch' }]],
+    [/콘센트|아울렛|통합수구/, [{ cat: 'outlet' }]],
+    [/창호|샷시|새시|유리창|미서기|시스템창/, [{ cat: 'window' }]],
+    [/줄눈|케라폭시|에폭시/, [{ cat: 'grout' }]],
+    [/에어컨/, [{ cat: 'appliance', sub: '시스템에어컨', exact: true }]],
+    [/냉장고/, [{ cat: 'appliance', sub: '냉장고·김치냉장고', exact: true }]],
+    [/건조대|빨래/, [{ cat: 'electronics', sub: '청소·세탁', kw: '건조대' }]],
+    [/커튼박스/, [{ cat: 'wallpaper' }, { cat: 'film' }]],
+    [/아트월|포인트월/, [{ cat: 'film' }, { cat: 'tile' }]],
+    [/신발장|붙박이|팬트리|수납장|싱크대|주방가구|아일랜드|상부장|하부장|키큰장|드레스룸|화장대|책상|책장|tv장|가구|수납|장식장|서랍장|장롱/, [{ cat: 'furniture_door' }, { cat: 'furniture_film' }]]
+  ];
+  /* 종류(그룹) → 적용 조건 — 이름만으로 모를 때 쓰는 2차 폴백. */
+  var FIN_AUTO_GROUPS = {
+    '가구': [{ cat: 'furniture_door' }, { cat: 'furniture_film' }],
+    '몰딩/걸레받이': [{ cat: 'molding' }, { cat: 'baseboard' }],
+    '도배': [{ cat: 'wallpaper' }],
+    '필름': [{ cat: 'film' }],
+    '조명': FIN_AUTO_LIGHT,
+    '타일': [{ cat: 'tile' }],
+    '유리·거울': [{ cat: 'glass_mirror' }, { cat: 'bath', sub: '욕실장·거울', exact: true, kw: '거울|미러' }],
+    '문·보안': [{ cat: 'door' }, { cat: 'hardware', sub: '도어락', exact: true }],
+    '문·창호': [{ cat: 'door' }, { cat: 'window' }],
+    '도기·수전': [{ cat: 'bath' }],
+    '수납·거울': [{ cat: 'bath' }],
+    '환기·설비': [{ cat: 'bath' }, { cat: 'electronics', sub: '공조·환기' }],
+    '마감재': [{ cat: 'wallpaper' }, { cat: 'film' }, { cat: 'tile' }, { cat: 'flooring' }],
+    '상판': [{ cat: 'countertop' }],
+    '설비·가전': [{ cat: 'sink' }, { cat: 'hood' }, { cat: 'smallappliance' }, { cat: 'appliance' }],
+    '액세서리': [{ cat: 'handle' }, { cat: 'kitchen_acc' }],
+    '손잡이·부속': [{ cat: 'handle' }, { cat: 'hardware' }]
+  };
+  function finAutoFilters(name, groupName, spaceKey){
+    var nm = String(name == null ? '' : name).toLowerCase().replace(/\s+/g, '');
+    var g = String(groupName == null ? '' : groupName).replace(/\s+/g, ' ').trim();
+    var sp = String(spaceKey == null ? '' : spaceKey);
+    var base = null;
+    if (nm){
+      for (var i = 0; i < FIN_AUTO_NAMES.length; i++){
+        if (!FIN_AUTO_NAMES[i][0].test(nm)) continue;
+        base = FIN_AUTO_NAMES[i][1];
+        if (typeof base === 'function') base = base(nm, g, sp);
+        break;
+      }
+    }
+    if ((!base || !base.length) && g && FIN_AUTO_GROUPS[g]) base = FIN_AUTO_GROUPS[g];
+    return (base || []).map(finNormFilter).filter(Boolean);
+  }
   /* 항목에 붙은 자재 분류 — 없으면(또는 연결이 비어 있으면) 전체에서 찾는다고 알린다. */
   function finFiltersOf(sp, key){
     var it = finItemOf(sp, key);
-    if (it) return { f: it.f || [], noLink: !(it.f && it.f.length), note: it.note || '', label: it.label, g: it.g };
+    if (it){
+      var fs = it.f || [];
+      /* v40.33 — 연결 분류가 비어 있는 항목(직접 추가 · 항목 관리에서 분류를 안 고른 항목)은
+         이름과 종류로 `적용 조건`을 그 자리에서 만들어 건다. 예전에 추가해 둔 항목도 함께 살아난다. */
+      if (!fs.length && (it.added || it.custom)){
+        var auto = finAutoFilters(it.label, it.g, sp ? sp.key : '');
+        if (auto.length) return { f: auto, noLink: false, note: it.note || '', label: it.label, g: it.g, auto: true };
+      }
+      return { f: fs, noLink: !fs.length, note: it.note || '', label: it.label, g: it.g };
+    }
     var legacy = slotDefaultFilter(sp.key, key);
     if (legacy && ((legacy.cats && legacy.cats.length) || (legacy.cat && legacy.cat !== 'all'))){
       var cats = legacy.cats && legacy.cats.length ? legacy.cats : [legacy.cat];
@@ -1692,7 +1827,11 @@
       for (var lk in p.layout){
         if (!has(p.layout, lk) || !Array.isArray(p.layout[lk])) continue;
         out.layout[lk] = p.layout[lk].filter(function(x){ return x && typeof x === 'object' && x.k; }).map(function(x){
-          return { k: String(x.k), label: String(x.label || ''), kind: x.kind === 'product' ? 'product' : 'palette', custom: !!x.custom };
+          var row = { k: String(x.k), label: String(x.label || ''), kind: x.kind === 'product' ? 'product' : 'palette', custom: !!x.custom };
+          /* v40.33 — 직접 더한 항목의 종류(그룹)와 자동 생성된 `적용 조건` 을 그대로 살린다. */
+          if (x.g) row.g = String(x.g).slice(0, 16);
+          if (Array.isArray(x.f) && x.f.length) row.f = x.f.map(finNormFilter).filter(Boolean);
+          return row;
         });
       }
     }

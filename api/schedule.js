@@ -1702,6 +1702,42 @@ function cleanCommon(raw) {
   };
 }
 
+/* v40.33 — 현장에서 직접 더한 항목에 붙는 `적용 조건`(자재 분류 연결).
+   앱의 finNormFilter 와 같은 모양({ cat, sub?, subs?, exact?, kw?, nkw? })만 남긴다.
+   api/finish-items.js 의 cleanFilter 와 같은 규격이다. */
+function cleanLayoutFilter(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const cat = cleanPropText(raw.cat, PROP_LIMITS.category);
+  if (!cat || cat === 'all') return null;
+  const out = { cat };
+  const subs = [];
+  for (const s of Array.isArray(raw.subs) ? raw.subs : []) {
+    const v = cleanPropText(s, 24);
+    if (!v || subs.indexOf(v) >= 0) continue;
+    subs.push(v);
+    if (subs.length >= 8) break;
+  }
+  if (subs.length) out.subs = subs;
+  const sub = cleanPropText(raw.sub, 24);
+  if (sub && !subs.length) out.sub = sub;
+  if (raw.exact === true) out.exact = true;
+  const kw = cleanPropText(raw.kw, 80);
+  if (kw) out.kw = kw;
+  const nkw = cleanPropText(raw.nkw, 80);
+  if (nkw) out.nkw = nkw;
+  return out;
+}
+function cleanLayoutFilters(raw) {
+  const out = [];
+  for (const f of Array.isArray(raw) ? raw : []) {
+    const c = cleanLayoutFilter(f);
+    if (!c) continue;
+    if (out.some((x) => JSON.stringify(x) === JSON.stringify(c))) continue;
+    out.push(c);
+    if (out.length >= 6) break;
+  }
+  return out;
+}
 function cleanProposal(raw) {
   const src = (raw && typeof raw === 'object') ? raw : {};
   /* 공간별 대표 이미지 — { 공간키: 사진 id 또는 주소 } */
@@ -1832,14 +1868,23 @@ function cleanProposal(raw) {
       if (!e || typeof e !== 'object') continue;
       const sk = cleanPropText(e.k, PROP_LIMITS.slotKey);
       if (!sk) continue;
-      rows.push({
+      const row = {
         k: sk,
         label: cleanPropText(e.label, PROP_LIMITS.manualLabel) || sk,
         kind: e.kind === 'product' ? 'product' : 'palette',
         custom: e.custom === true,
         /* v38.19 — 현장에서 직접 이름을 바꾼 항목 표시(관리자 이름 변경이 덮지 않게). */
         renamed: e.renamed === true
-      });
+      };
+      /* v40.33 — 직접 더한 항목의 종류(그룹)와 이름·종류로 자동 만든 `적용 조건`.
+         이 값이 있어야 항목 카드를 다시 눌렀을 때도 같은 조건이 그대로 걸린다. */
+      if (e.custom === true){
+        const g = cleanPropText(e.g, 16);
+        if (g) row.g = g;
+        const f = cleanLayoutFilters(e.f);
+        if (f.length) row.f = f;
+      }
+      rows.push(row);
     }
     if (rows.length){ layout[key] = rows; nLayoutSpace++; }
   }

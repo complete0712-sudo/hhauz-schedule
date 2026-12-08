@@ -1725,8 +1725,21 @@
           if (wipe || which === 'thick') state.matThick = wv ? mpDrop(state.matThick, wv) : '';
           if (wipe || which === 'home') state.matHome = 'all';
           if (wipe || which === 'link'){
-            state.matScope = 'all'; state.matLink = []; state.matCat = 'all';
-            state.matSub = ''; state.matSubs = null; state.matSubExact = false;
+            /* v40.33 — 연결 분류가 여럿이면 누른 분류 하나만 뺀다. 남은 것이 하나면 그 분류로 좁힌다. */
+            if (!wipe && wv && (state.matLink || []).length > 1){
+              state.matLink = state.matLink.filter(function(f){ return f.cat !== wv; });
+              if (state.matLink.length === 1){
+                var onlyL = state.matLink[0];
+                state.matScope = (onlyL.kw || onlyL.nkw || onlyL.note) ? 'link' : 'cat';
+                state.matCat = onlyL.cat || 'all';
+                state.matSub = onlyL.sub || '';
+                state.matSubs = Array.isArray(onlyL.subs) ? onlyL.subs.slice() : null;
+                state.matSubExact = !!onlyL.exact;
+              }
+            } else {
+              state.matScope = 'all'; state.matLink = []; state.matCat = 'all';
+              state.matSub = ''; state.matSubs = null; state.matSubExact = false;
+            }
           }
         }
         matShowMore(ffk, MAT_PAGE);
@@ -2471,6 +2484,7 @@
         var kwEl = document.getElementById('faNewKw');
         var label0 = lb ? String(lb.value || '').replace(/\s+/g, ' ').trim().slice(0, 24) : '';
         if (!label0){ toast('항목 이름을 넣어 주세요'); break; }
+        var gName0 = gp ? String(gp.value || '').replace(/\s+/g, ' ').trim().slice(0, 16) : '';
         var boxesN = document.querySelectorAll('#finAdmBody input[name="faNewCat"]');
         var fN = [];
         for (var bn = 0; bn < boxesN.length; bn++){
@@ -2480,11 +2494,13 @@
           if (kwN) oneN.kw = kwN;
           fN.push(oneN);
         }
+        /* v40.33 — 분류를 하나도 안 골랐으면 이름·그룹으로 `적용 조건`을 자동으로 만든다. */
+        if (!fN.length) fN = finAutoFilters(label0, gName0, '');
         var orderN = 900 + (finCatalog(state.faKind).length * 10);
         finFaBusy(true);
         saveFinishOver('add', { item: {
           kind: state.faKind, label: label0,
-          g: gp ? String(gp.value || '').replace(/\s+/g, ' ').trim().slice(0, 16) : '',
+          g: gName0,
           mk: mkEl && mkEl.value === 'product' ? 'product' : 'palette',
           f: fN, order: orderN
         } }).then(function(){
@@ -2555,13 +2571,27 @@
           if (!r) return;
           if (!r.value){ toast('항목 이름을 넣어 주세요'); return; }
           var nk = 'cs' + Date.now().toString(36) + Math.floor(Math.random() * 100).toString(36);
-          alay.push({ k: nk, label: r.value.slice(0, 30), kind: r.type === 'product' ? 'product' : 'palette', custom: true });
+          /* v40.33 — 지금 고른 종류(그룹)를 그대로 쓰고, 이름·종류로 연관 `적용 조건`을 자동으로 만든다.
+             예: `몰딩/걸레받이` 종류에서 `기둥몰딩` 을 더하면 적용 조건 `몰딩` 이 걸린 채로 자재 고르기가 열린다. */
+          var grp0 = String(state.finCat || '').replace(/\s+/g, ' ').trim();
+          if (!grp0){
+            var gs0 = finSpaceGroups(ap, aspDef);
+            grp0 = gs0.length ? String(gs0[0].name || '').replace(/\s+/g, ' ').trim() : '';
+          }
+          if (grp0 === '직접 추가' || grp0 === '직접 입력') grp0 = '';
+          var label0 = r.value.slice(0, 30);
+          var autoF = finAutoFilters(label0, grp0, asp);
+          var entry0 = { k: nk, label: label0, kind: r.type === 'product' ? 'product' : 'palette', custom: true };
+          if (grp0) entry0.g = grp0;
+          if (autoF.length) entry0.f = autoF;
+          alay.push(entry0);
           ap.layout[asp] = alay;
           saveProposal(ap);
           state.finFocus = asp + '.' + nk;
-          /* v39.75 — 공간 상세에서 더한 항목은 `직접 추가` 묶음으로 들어간다. 그 묶음을 열어 바로 보이게. */
-          if (state.finDetail) state.finCat = '직접 추가';
+          /* v39.75 — 공간 상세에서 더한 항목도 그 종류 묶음 안에 바로 보이게. */
+          state.finCat = grp0 || '직접 추가';
           render();
+          if (autoF.length) toast('적용 조건 ' + finLinkText(autoF) + '을 자동으로 걸었어요');
           openMatPicker({ mode: 'slot', space: asp, item: nk });
         });
         break;
@@ -7349,6 +7379,17 @@
     }
     var addAll = function(v, f){ mpArr(v).forEach(function(x){ out.push({ f: f, v: x, t: x }); }); };
     addAll(s.sub, 'sub');
+    /* v40.33 — 연결 분류가 여럿이면(예: 조명·스위치·콘센트) 걸린 분류를 하나씩 칩으로 보여 준다.
+       × 를 누르면 그 분류만 빠진다. */
+    if (state.matScope === 'link' && (state.matLink || []).length){
+      var catSel = mpCats(s.cat);
+      (state.matLink || []).forEach(function(f){
+        var lc = f && f.cat;
+        if (!lc || lc === 'all' || catSel.indexOf(lc) >= 0) return;
+        if (out.some(function(x){ return x.f === 'link' && x.v === lc; })) return;
+        out.push({ f: 'link', v: lc, t: matCatLabel(lc) });
+      });
+    }
     addAll(s.brand, 'brand');
     addAll(s.series, 'series');
     addAll(state.matFinish, 'finish');
