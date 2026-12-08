@@ -41,7 +41,7 @@
 - 관리자/시공자 화면 구분은 **경로**로 합니다(`/admin` → 로그인 창, `/partner` → 시공자 화면). 그래서 세 HTML이 같은 js를 씁니다.
 - `public/admin.html`·`public/partner.html` 은 `python3 scripts/make-admin.py` 로 `index.html` 에서 다시 만듭니다(제목·OG 메타만 다름). **직접 고치지 마세요.**
   v39.87: 스크립트가 문구가 아니라 태그 자리를 찾아 바꾸므로 `index.html` 문구가 바뀌어도 깨지지 않습니다. `python3 scripts/make-admin.py --check` 로 어긋남만 점검할 수 있고, `npm test` 가 같은 점검을 합니다.
-- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v40.15` · `?v=40.15`). **둘이 다르면 `npm test` 가 실패합니다.**
+- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v40.16` · `?v=40.16`). **둘이 다르면 `npm test` 가 실패합니다.**
 
 ## 개발 원칙 — 내부용에서 판매용까지
 
@@ -499,6 +499,12 @@ PIN 은 **4자리 그대로** 두고, 4자리가 가진 위험(10,000가지)을 
 - **시공자·고객 링크 재발급** — `현장 수정` 모달 → `공유 링크` 에서 `시공자 링크 재발급` / `고객 링크 재발급`. 새 키로 갈아 끼우면 옛 링크는 **즉시 403(시공자)·404(고객)**, 새 링크를 복사해 다시 보냅니다. 서버 액션: `rotate-partner-key` · `rotate-client-key`(둘 다 관리자 전용, `partnerKeyRotatedAt`/`clientKeyRotatedAt` 기록).
 - **운영 토큰을 파일로 두지 않음** — 작업공간의 평문 토큰 파일(`login.json`, `.tok`)을 없앴습니다. 운영 확인 스크립트는 `HHAUZ_PIN`(그때그때 로그인) 또는 `HHAUZ_TOKEN` 환경변수를 씁니다.
 - **service worker** — `hhauz-schedule-v37`. v35 의 자동 새로고침 금지·v36 의 push/notificationclick 은 그대로.
+
+## v40.16 — 다크 모드 하단 ＋ 동그라미 · 바탕 거의 흰색
+
+- **다크 모드 하단 바**: 하단 바 모양(＋ 동그라미 50px)이 밝은 화면에만 걸려 있어, 다크 모드에선 ＋ 가 작은 네모로 보였다(예전부터). 이제 어두운 바 그대로 ＋ 는 보라 동그라미, 메뉴 글자·아이콘은 어두운 바 위에서 읽히게 밝게(고른 칸은 연보라).
+- **화면 바탕**: 밝은 화면 묶음(v38.49)이 바탕을 연보라 #F6F3FB 로 덮어쓰고 있었다 → 그림처럼 거의 흰색 #FAF9FC.
+- 빠진 기능 없음.
 
 ## v40.15 — 대표님 새 그림: 보라·흰 바탕 · 로고 O:HU · 이름 ohu-schedule
 

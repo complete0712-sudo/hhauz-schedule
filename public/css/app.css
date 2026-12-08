@@ -5278,7 +5278,7 @@
      ============================================================ */
   @media (prefers-color-scheme: light){
     :root{
-      --bg:#F6F3FB; --bg-2:#E4DCF5; --card:#FFFFFF;
+      --bg:#FAF9FC; --bg-2:#EFECF6; --card:#FFFFFF;  /* v40.15 — 그림처럼 거의 흰 바탕(예전 #F6F3FB 연보라) */
       --ink:#18171D; --sub:#656478; --faint:#8D849F;
       --line:#DDD3F2; --line-strong:#C8B9E8;
       --bronze:#4C2795; --bronze-soft:#E1D7F4; --bronze-ink:#1D1A23;
@@ -7935,6 +7935,18 @@ html body #tabBarIn .tbtn.mid .ti{color:#FFFFFF}
 html body .tbtn.on .ti,html body .tbtn[aria-current="page"] .ti{color:#4F25A0}
 html body .tbtn.on .tl,html body .tbtn[aria-current="page"] .tl{color:#4F25A0;font-weight:800}
 html body .tbtn.mid .ti{background:linear-gradient(180deg,#6A3FD0,#4F25A0)}
+/* 다크 모드: 하단 바는 어두운 그대로 두되 가운데 ＋ 는 밝은 화면과 같은 보라 동그라미(예전엔 작은 네모로 보였다),
+   글자·아이콘은 어두운 바 위에서 읽히게 밝게 */
+@media (prefers-color-scheme: dark){
+  html body .tbtn.mid{padding-bottom:0}
+  html body .tbtn.mid .ti{width:50px;height:50px;border-radius:50%;margin-top:-24px;display:grid;place-items:center;
+    box-shadow:0 10px 22px -10px rgba(79,37,160,.8),0 2px 6px rgba(0,0,0,.3)}
+  html body .tbtn.mid .ti svg{width:22px;height:22px;stroke-width:2}
+  html body #tabBarIn .tbtn .tl{color:#BDB6CC}
+  html body #tabBarIn .tbtn .ti{color:#CDC6DA}
+  html body #tabBarIn .tbtn.on .tl,html body #tabBarIn .tbtn.on .ti{color:#B9A2F2}
+  html body #tabBarIn .tbtn.mid .ti{color:#FFFFFF}
+}
 
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
 /* 글자 크기 1292곳 키움 · 흐린 글자색 266곳 진하게. 원래 선언 순서 그대로 다시 적음. */
@@ -11721,4 +11733,8 @@ html body #tabBarIn .tbtn.on .ti{color:#4F25A0}
 html body #tabBarIn .tbtn.mid .ti{color:#FFFFFF}
 html body .tbtn.on .ti,html body .tbtn[aria-current="page"] .ti{color:#4F25A0}
 html body .tbtn.on .tl,html body .tbtn[aria-current="page"] .tl{color:#4F25A0}
+@media (prefers-color-scheme: dark){html body #tabBarIn .tbtn .tl{color:#BDB6CC}}
+@media (prefers-color-scheme: dark){html body #tabBarIn .tbtn .ti{color:#CDC6DA}}
+@media (prefers-color-scheme: dark){html body #tabBarIn .tbtn.on .tl,html body #tabBarIn .tbtn.on .ti{color:#B9A2F2}}
+@media (prefers-color-scheme: dark){html body #tabBarIn .tbtn.mid .ti{color:#FFFFFF}}
 /* ==== /가독성 자동 생성 끝 ==== */

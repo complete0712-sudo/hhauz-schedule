@@ -107,3 +107,9 @@ test('v40.15 새 그림: 보라 색 · 로고 O:HU · 저장 이름 ohu-schedule
   assert.ok(css.includes('html body .hm-brand-ic{display:none}'));
   assert.ok(!/OHAU!/.test(read('public/index.html').replace(/<!--[\s\S]*?-->/g, '')), '화면 글자에 OHAU! 가 남지 않는다');
 });
+
+test('v40.16 다크 모드에서도 하단 ＋ 는 동그라미', () => {
+  const css = read('public/css/app.css');
+  assert.match(css, /@media \(prefers-color-scheme: dark\)\{\s*html body \.tbtn\.mid\{padding-bottom:0\}\s*html body \.tbtn\.mid \.ti\{width:50px;height:50px;border-radius:50%/);
+  assert.ok(css.includes('--bg:#FAF9FC'));
+});
