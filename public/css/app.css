@@ -6590,10 +6590,10 @@
   display:inline-flex;align-items:center;justify-content:center}
 .mpf2-x svg{width:14px;height:14px}
 .mpf2-body{flex:1 1 auto;min-height:0;display:flex;border-top:1px solid #E3E4E6}
-.mpf2-tabs{flex:0 0 98px;display:flex;flex-direction:column;gap:2px;padding:8px 6px 10px;overflow-y:auto;
+.mpf2-tabs{flex:0 0 106px;display:flex;flex-direction:column;gap:2px;padding:8px 6px 10px;overflow-y:auto;
   background:#F6F6F7;border-right:1px solid #E4E5E7;scrollbar-width:none}
 .mpf2-tabs::-webkit-scrollbar{display:none}
-.mpf2-tab{display:flex;align-items:center;gap:5px;height:38px;padding:0 5px;border:0;border-radius:9px;
+.mpf2-tab{display:flex;align-items:center;gap:4px;height:38px;padding:0 4px;border:0;border-radius:9px;
   background:transparent;color:#201F1D;font-size:10px;font-weight:800;letter-spacing:-.05em;text-align:left;
   white-space:nowrap;flex:0 0 auto}
 .mpf2-tab .fxi{width:14px;height:14px;flex:0 0 14px;color:#252422}
