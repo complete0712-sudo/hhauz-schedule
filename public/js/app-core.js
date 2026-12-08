@@ -502,9 +502,9 @@
      슬롯 하나를 고르면 두 문서에 동시에 반영된다(같은 site.proposal 을 읽는다).
      저장은 현장 데이터(site.proposal) 한 곳 — 현장·공정·정산 데이터는 건드리지 않는다. */
 
-  /* v40.20 — 마감재 DB 3.2 (6,962종 · 제일일렉트릭 360 · 레드밴스 조명 188 · 융 98 신규, 스위치·콘센트 분리).
-     /data 는 1년 immutable 캐시라 판 번호로 무효화한다(40.14-6316b → 40.20-6962b). */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.20-6962b';
+  /* v40.21 — 마감재 DB 3.2 (6,962종 · 제일일렉트릭 360 · 레드밴스 조명 188 · 융 98 신규, 스위치·콘센트 분리).
+     /data 는 1년 immutable 캐시라 판 번호로 무효화한다(40.14-6316b → 40.21-6962b). */
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.21-6962b';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
