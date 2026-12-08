@@ -504,8 +504,9 @@
 
   /* v40.23 — 마감재 DB 3.3 (6,963종 · 분류 전면 재정리: 주방·타일·하드웨어·가구도어 분리, 일반 전자기기 신설).
      /data 는 1년 immutable 캐시라 판 번호로 무효화한다(40.21-6963b → 40.23-6832a → 40.25-6741a → 40.26-9302a
-     → 40.27-9302a: 티앤피세라믹 458종 이미지를 라이브 CSP에 막히는 http:// 원본 대신 /data/tnp-tile 로 바꿈). */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.27-9302a';
+     → 40.27-9302a: 티앤피세라믹 458종 이미지를 라이브 CSP에 막히는 http:// 원본 대신 /data/tnp-tile 로 바꿈
+     → 40.28-9645a: 영림 인테리어필름 343종 병합(9,302 → 9,645종). */
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.28-9645a';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가

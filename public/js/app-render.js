@@ -1107,12 +1107,28 @@
     if (entry && entry.key !== navKeyOf()) navRestore(entry);
   });
 
-  /* --- 손잡이 바로만 아래로 당겨 닫기 (모바일 터치) ---
-     v40.17 — 예전에는 시트 본문·제목(h2)에서 시작한 손가락도 scrollTop 이 0 이면 당겨 닫기로
-     넘어갔다. 그래서 긴 팝업을 끝까지(맨 위까지) 스크롤한 뒤 손가락을 계속 내리면 창이 따라
-     내려가 닫혔다(대표님 지적: "스크롤 끝까지 올리면 팝업창이 내려가는"). 이제 당겨 닫기는
-     손잡이 바(`.grab`)에서만 시작하고, 본문에서 시작한 손가락은 스크롤로만 본다. */
-  var SWIPE_HEADER = '.grab';
+  /* --- 아래로 당겨 닫기 (모바일 터치) ---
+     v40.17 — 스크롤을 끝까지 올린 뒤 계속 내리면 창이 따라 내려가 닫히던 문제를 막았다.
+     v40.28 — 그때 손잡이 바(`.grab`)에서만 당겨 닫게 좁혔더니 헤더·제목을 잡고 내려도
+     창이 안 닫혀 불편했다(대표님: "스크롤 내려서 창 끄는 건 왜 막아뒀어"). 다시 모든 팝업·
+     시트에서 당겨 닫히게 하되, `한 번에 내릴 때`만 막는다:
+       · 손잡이 바 · 시트 머리(제목 줄) · 시트 위쪽 띠에서 시작한 손가락 → 언제나 당겨 닫기
+       · 본문에서 시작 → 그 순간 스크롤이 맨 위(0)일 때만 당겨 닫기
+       · 시작할 때 스크롤이 내려가 있었으면, 끄는 도중 맨 위에 닿아도 이 제스처 안에서는
+         절대 닫지 않는다(손을 떼고 맨 위에서 다시 당겨야 닫힌다).
+       · 관성 스크롤로 방금 맨 위에 닿은 직후(250ms)에도 닫지 않는다. */
+  var SWIPE_HEADER = '.grab, .pop-head, .pop-hd, .sh-head, .sh-h, .msh-h, .modal-hd, .mpf2-hd, .mpf2-hdr,'
+    + ' .pv-head, .pv-sheet-head, .addr-head, .set-head, .lb-phead, .ld-top, .ed-head, .sign-head,'
+    + ' .dv-top, .winbar, .fx-head, .spk-head, h2, h3, [class*="head"], [class*="hdr"]';
+  /* 관성 스크롤이 맨 위에 닿은 시각 — 그 직후의 당김은 실수로 본다. */
+  var SWIPE_TOP_MS = 250;
+  if (!window.__hhauzTopScroll){
+    window.__hhauzTopScroll = true;
+    document.addEventListener('scroll', function(e){
+      var el = e.target;
+      if (el && el.nodeType === 1 && el.scrollTop === 0) el.__hhauzTopAt = Date.now();
+    }, true);
+  }
   var SWIPE_SKIP = 'input, textarea, select, canvas, iframe, .lb-stage, .pv-viewport, .ld-stage';
   /* 시트 안에서 지금 세로로 내려가 있는 스크롤(시트 자신 또는 안쪽 스크롤 영역)의 scrollTop. */
   function sheetScrolled(sheet, tgt){
@@ -1123,23 +1139,53 @@
     }
     return sheet.scrollTop || 0;
   }
+  /* 시트 위쪽 띠(머리·제목 자리)에서 시작한 손가락인지 — 클래스가 없어도 잡히게. */
+  function inSheetHeadBand(sheet, tgt, y){
+    var r = sheet.getBoundingClientRect();
+    if (!r.height) return false;
+    var band = Math.min(72, r.height * 0.45);
+    return y >= r.top - 8 && y <= r.top + band;
+  }
+  /* 이 손가락이 시작한 자리의 스크롤이 방금(250ms) 맨 위에 닿았는지. */
+  function justHitTop(sheet, tgt){
+    var now = Date.now(), el = tgt;
+    while (el && el !== sheet){
+      if (el.__hhauzTopAt && now - el.__hhauzTopAt < SWIPE_TOP_MS) return true;
+      el = el.parentElement;
+    }
+    return !!(sheet.__hhauzTopAt && now - sheet.__hhauzTopAt < SWIPE_TOP_MS);
+  }
+  /* v40.28 — 공정 팝업(`.tsh`)은 .overlay 계열이 아니라 따로 잡는다(히스토리·닫기 흐름을 건드리지 않게). */
+  function tshRootOf(node){
+    var el = node;
+    while (el && el !== document.body){
+      if (el.nodeType === 1 && el.classList && el.classList.contains('tsh') && !el.hidden) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
   function modalSwipeStart(e){
     modalSwipe = null;
     if (!e.touches || e.touches.length !== 1) return;
     var tgt = e.target;
     if (!tgt || !tgt.closest) return;
     if (tgt.closest(SWIPE_SKIP)) return;
-    /* 손잡이 바에서 시작한 손가락만 당겨 닫기 — 본문·제목은 스크롤이다. */
-    if (!tgt.closest(SWIPE_HEADER)) return;
-    var root = modalRootOf(tgt);
-    if (!root || root.hidden) return;
-    var sheet = modalSheetOf(root);
-    if (!sheet) return;
-    /* v38.11 — 시트 안에 스크롤 영역(#matSheetBody·목록)이 있으면 그 스크롤이 먼저다.
-       안쪽이 조금이라도 내려가 있으면 당겨 닫기를 시작하지 않는다. */
-    if (sheetScrolled(sheet, tgt) > 0) return;
+    var root = modalRootOf(tgt), sheet = null, isTsh = false;
+    if (root && !root.hidden) sheet = modalSheetOf(root);
+    if (!sheet){
+      root = tshRootOf(tgt);
+      if (!root) return;
+      sheet = root.querySelector('.tsh-sheet');
+      isTsh = true;
+    }
+    if (!root || !sheet) return;
     var t = e.touches[0];
-    modalSwipe = { root: root, sheet: sheet, target: tgt, y: t.clientY, x: t.clientX, dy: 0, active: false };
+    var header = !!tgt.closest(SWIPE_HEADER) || inSheetHeadBand(sheet, tgt, t.clientY);
+    var scrolled = sheetScrolled(sheet, tgt);
+    /* 본문에서 시작했는데 이미 스크롤이 내려가 있으면 이 제스처는 스크롤이다.
+       (끄는 도중 맨 위에 닿아도 닫지 않는다 — 손을 떼고 다시 당겨야 닫힌다) */
+    if (!header && (scrolled > 0 || justHitTop(sheet, tgt))) return;
+    modalSwipe = { root: root, sheet: sheet, target: tgt, y: t.clientY, x: t.clientX, dy: 0, active: false, header: header, tsh: isTsh };
   }
   function modalSwipeMove(e){
     var s = modalSwipe;
@@ -1151,7 +1197,8 @@
       if (Math.abs(dy) < 10) return;
       /* 가로로 더 많이 움직였거나 위로 올렸으면 당기기 아님 (사진 넘김·본문 스크롤) */
       if (dy < 0 || Math.abs(dx) > Math.abs(dy) * 1.1){ modalSwipe = null; return; }
-      if (sheetScrolled(s.sheet, s.target) > 0){ modalSwipe = null; return; }
+      /* 본문에서 시작한 당김은 맨 위일 때만 — 머리에서 시작했으면 스크롤 위치와 무관하다. */
+      if (!s.header && sheetScrolled(s.sheet, s.target) > 0){ modalSwipe = null; return; }
       s.active = true;
       s.sheet.style.transition = 'none';
     }
@@ -1170,6 +1217,13 @@
       sheet.style.transform = 'translateY(105%)';
       root.style.opacity = '0';
       setTimeout(function(){
+        /* 공정 팝업은 자기 닫기 버튼(바탕 클릭 = cancel-edit · tdone-ok)을 눌러 정리 흐름을 그대로 탄다. */
+        if (s.tsh){
+          var bg = root.querySelector('.tsh-bg');
+          if (bg) { try { bg.click(); } catch(e){} }
+          else modalReset(root);
+          return;
+        }
         modalRequestClose(root, false);
         modalReset(root);
       }, 170);

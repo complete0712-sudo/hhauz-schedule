@@ -122,14 +122,16 @@ test('v40.17 스크롤을 끝까지 올린 뒤 계속 당겨도 팝업·창이 �
   const blk = css.slice(at, css.indexOf('/* ==== v40.03 가독성', at));
   assert.match(blk, /html body \.tsh-sheet,[^{]*\{overscroll-behavior:contain/);
   assert.match(blk, /html:has\(\.tsh\)\{overflow:hidden;overscroll-behavior:none\}/);
-  /* 당겨 닫기는 손잡이 바에서만 — 본문·제목에서 시작한 손가락은 스크롤이다 */
+  /* v40.28 — 당겨 닫기는 모든 팝업·시트에서 되살렸다. 대신 `한 번에 내릴 때`만 막는다:
+     손잡이 바·머리에서 시작하면 언제나 닫히고, 본문은 시작할 때 맨 위(0)일 때만 닫힌다. */
   const win = fnSource(render, 'winDragStart');
   assert.match(win, /if \(!tgt\.closest\('\.winbar, \.fx-head'\)\) return;/, '창은 머리에서만 당긴다');
   assert.match(win, /document\.querySelector\('\.tsh, \.overlay:not\(\[hidden\]\), \.sheetwrap:not\(\[hidden\]\)'\)/, '팝업이 떠 있으면 창을 당기지 않는다');
   const swipe = fnSource(render, 'modalSwipeStart');
-  assert.match(render, /var SWIPE_HEADER = '\.grab';/);
-  assert.match(swipe, /if \(!tgt\.closest\(SWIPE_HEADER\)\) return;/);
-  assert.ok(!/header/.test(swipe), '제목(h2)·머리에서 시작해도 당겨 닫지 않는다');
+  assert.match(render, /var SWIPE_HEADER = '\.grab, \.pop-head/, '머리·손잡이에서 당겨 닫기');
+  assert.match(swipe, /if \(!header && \(scrolled > 0 \|\| justHitTop\(sheet, tgt\)\)\) return;/, '본문은 맨 위에서 시작할 때만');
+  const move = fnSource(render, 'modalSwipeMove');
+  assert.match(move, /if \(!s\.header && sheetScrolled\(s\.sheet, s\.target\) > 0\)/, '스크롤 중에는 닫지 않는다');
   /* 홈 `발송 · 공유` 묶음만 회색이던 것 — 다른 묶음과 같은 보라 */
   assert.match(css, /body\.home-view \.hm2-cat\.g-send\{--g:#252422;--gb:#E8E7E5\}/);
   assert.ok(!css.includes('--g:#5C6470'), '회색 묶음 색이 남지 않는다');

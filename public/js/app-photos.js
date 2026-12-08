@@ -977,6 +977,14 @@
       if (!cls) return;
       out += '<i class="' + cls + '" style="left:' + (i / n * 100).toFixed(3) + '%;width:' + (100 / n).toFixed(3) + '%"></i>';
     });
+    /* v40.28 — 주 경계선(12월 1주 | 12월 2주)과 오늘 세로선을 막대 뒤에 또렷하게 긋는다. */
+    var acc = 0;
+    ptxWeeks(win).forEach(function(w, k){
+      if (k) out += '<i class="wk" style="left:' + (acc / n * 100).toFixed(3) + '%"></i>';
+      acc += w.len;
+    });
+    var ti = win.days.indexOf(win.today);
+    if (ti >= 0) out += '<i class="td" style="left:' + (ti / n * 100).toFixed(3) + '%"></i>';
     return out ? '<div class="ptx-tint" aria-hidden="true">' + out + '</div>' : '';
   }
   function ptxHeadHTML(win){
@@ -1027,6 +1035,77 @@
       }
     }
   }
+  /* v40.28 — 공정 수에 맞춰 줄 높이를 계산한다. 공정표 안에는 스크롤이 없다.
+     PC는 목록·주간표 줄이 1:1로 서도록 같은 높이를 쓰고, 폰은 목록·주간표가 위아래로
+     나뉘어 있으니 (남는 높이 - 머리 높이) 를 두 칸에 나눠 담는다. */
+  function ptxFitEl(x){
+    var list = x.querySelector('.ptx-list'), tl = x.querySelector('.ptx-tl');
+    if (!list || !tl) return;
+    var n = x.querySelectorAll('.ptx-tr').length;
+    if (!n) return;
+    var H = x.clientHeight;
+    if (!H) return;
+    var lh = list.querySelector('.ptx-lh');
+    var listHead = (lh && lh.offsetHeight) || 0;
+    var th = tl.querySelector('.ptx-th'), dh = tl.querySelector('.ptx-dh');
+    var tlHead = ((th && th.offsetHeight) || 0) + ((dh && dh.offsetHeight) || 0);
+    var wide = (typeof window !== 'undefined' ? window.innerWidth : 1200) >= 1180;
+    var rh, tight = false;
+    if (wide){
+      rh = (Math.min(H - listHead, H - tlHead) - 3) / n;
+      tight = rh < 16;
+      rh = Math.max(16, Math.min(44, rh));
+      x.style.removeProperty('--ptx-list-h');
+    } else {
+      var gap = 6;
+      /* 목록 테두리 2px + 주간표 테두리 2px + 여유 2px를 빼야 아래 칸이 넘치지 않는다 */
+      rh = (H - gap - listHead - tlHead - 6) / (2 * n);
+      tight = rh < 12;
+      rh = Math.max(12, Math.min(30, rh));
+      /* 목록 칸 높이 = 머리(폰은 숨김) + 줄 n개 + 위아래 테두리 2px */
+      x.style.setProperty('--ptx-list-h', (listHead + n * rh + 2).toFixed(2) + 'px');
+    }
+    /* 소수점까지 써서 남는 여백 없이 꽉 채운다(목록·주간표 줄이 1:1로 선다). */
+    x.style.setProperty('--ptx-rh', rh.toFixed(2) + 'px');
+    x.__ptxRh = rh;
+    /* 아주 많은 공정(20개 이상)이라 15px 밑으로 줄여야 할 때만 스크롤을 허용한다. */
+    x.classList.toggle('ptx-tight', tight);
+  }
+  function ptxFitRows(root){
+    if (!root || !root.querySelector) return;
+    var x = root.querySelector('.ptx-x');
+    if (!x) return;
+    ptxFitEl(x);
+    /* 글꼴·탭바 높이가 늦게 자리 잡거나 창 크기가 바뀌면 다시 맞춘다.
+       (처음 그릴 때는 요약 카드가 아직 큰 글꼴로 재어져 실제보다 높게 잡힌다) */
+    if (typeof ResizeObserver === 'function' && !x.__ptxRo){
+      x.__ptxRo = new ResizeObserver(function(){ ptxFitEl(x); });
+      x.__ptxRo.observe(x);
+    }
+    [120, 400, 900].forEach(function(ms){
+      setTimeout(function(){ if (x.isConnected && x.clientHeight) ptxFitEl(x); }, ms);
+    });
+    try {
+      if (document.fonts && document.fonts.ready && !x.__ptxFont){
+        x.__ptxFont = true;
+        document.fonts.ready.then(function(){ if (x.isConnected && x.clientHeight) ptxFitEl(x); });
+      }
+    } catch(e){}
+  }
+  window.__hhauzPtxFitRows = ptxFitRows;
+  if (typeof window !== 'undefined' && !window.__hhauzPtxRz){
+    window.__hhauzPtxRz = true;
+    var ptxRzT = 0;
+    window.addEventListener('resize', function(){
+      clearTimeout(ptxRzT);
+      ptxRzT = setTimeout(function(){
+        if (!document.body.classList.contains('ptx-one')) return;
+        var v = document.getElementById('view');
+        if (v) ptxFitRows(v);
+      }, 140);
+    });
+  }
+
   /* 간트 막대 — v40.24: 막대 안(또는 바로 옆)에 공정명을 함께 적는다.
      기간 밖 공정도 날짜만 두지 않고 `공정명 · 12.01~12.03`으로 알린다. */
   function ptxBarHTML(win, t){
@@ -1047,7 +1126,8 @@
     var left = a / n * 100, width = (b - a + 1) / n * 100;
     var endPct = (b + 1) / n * 100;
     /* 글자가 막대 안에 들어가면 안에, 좁으면 자리가 넓은 쪽(막대 오른쪽/왼쪽)에 붙인다. */
-    var fontPx = (typeof window !== 'undefined' && window.innerWidth && window.innerWidth <= 600) ? 14 : 12;
+    /* v40.28 — 줄 높이를 줄여 막대가 얇아졌으니 글자도 그에 맞춘다(넘치면 옆으로). */
+    var fontPx = (typeof window !== 'undefined' && window.innerWidth && window.innerWidth <= 1179) ? 10.5 : 11.5;
     var barPx = (b - a + 1) * ptxDayPx(n);
     var labPx = nm.length * fontPx * 0.92 + 12;
     var label;
@@ -1067,9 +1147,10 @@
   function ptxRowHTML(site, t, order){
     var pi = ptPillInfo(t);
     var pcount = Array.isArray(t.photos) ? t.photos.length : 0;
+    /* v40.28 — 폰 한 줄 행에 들어가도록 `12.02~12.09`로 붙여 쓴다(같은 날은 하나만). */
     var dates = (t.start || t.end)
-      ? (ptxMD(t.start) + ' ~ ' + ptxMD(t.end))
-      : '일정 미정';
+      ? (t.start && t.end && t.start !== t.end ? ptxMD(t.start) + '~' + ptxMD(t.end) : ptxMD(t.start || t.end))
+      : '미정';
     var pct = pi.pct;
     return '<div class="ptx-r ' + pi.bcls + '" data-act="edit" data-id="' + esc(t.id) + '">'
       + '<span class="c-no">' + pad2(order + 1) + '</span>'
@@ -1093,7 +1174,9 @@
       +   ptxTintHTML(win)
       +   ptxHeadHTML(win)
       +   '<div class="ptx-tb">' + rows.map(function(r){
-            return '<div class="ptx-tr ' + ptPillInfo(r.t).bcls + '" data-act="edit" data-id="' + esc(r.t.id) + '" title="' + esc((r.t.name || '') + ' · 눌러서 수정') + '">' + ptxBarHTML(win, r.t) + '</div>';
+            return '<div class="ptx-tr ' + ptPillInfo(r.t).bcls + '" data-act="edit" data-id="' + esc(r.t.id) + '" title="' + esc((r.t.name || '') + ' · 눌러서 수정') + '">'
+              + '<span class="ptx-rl" aria-hidden="true">' + pad2(r.i + 1) + '</span>'
+              + ptxBarHTML(win, r.t) + '</div>';
           }).join('') + '</div>'
       + '</div>'
       + '</div>';
@@ -2070,7 +2153,7 @@
     /* 새로 그리는 화면의 입력값을 기준선으로 잡고, 그 전에 잡아 둔 작성 중 값을 되돌린다. */
     paintView(view, html);
     /* v40.24 — 한 화면 공정표: 막대 안 공정명이 칸에 다 안 들어가면 바로 옆으로 옮긴다. */
-    if (leanSchedule && sub === 'tasks') ptxFitBarLabels(view);
+    if (leanSchedule && sub === 'tasks'){ ptxFitRows(view); ptxFitBarLabels(view); }
 
     if (state.focusEditor){
       state.focusEditor = false;
