@@ -4,9 +4,9 @@
 (function(){
   var MISSING = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360">' +
-    '<rect width="100%" height="100%" fill="#E4DBF5"/>' +
-    '<text x="50%" y="47%" font-family="sans-serif" font-size="17" fill="#89889C" text-anchor="middle">사진을 불러오는 중이에요</text>' +
-    '<text x="50%" y="58%" font-family="sans-serif" font-size="12" fill="#A79FB6" text-anchor="middle">잠시 뒤 새로고침해 주세요</text>' +
+    '<rect width="100%" height="100%" fill="#F1ECE3"/>' +
+    '<text x="50%" y="47%" font-family="sans-serif" font-size="17" fill="#8A8275" text-anchor="middle">사진을 불러오는 중이에요</text>' +
+    '<text x="50%" y="58%" font-family="sans-serif" font-size="12" fill="#B3AA9B" text-anchor="middle">잠시 뒤 새로고침해 주세요</text>' +
     '</svg>');
   document.addEventListener('error', function(e){
     var t = e.target;

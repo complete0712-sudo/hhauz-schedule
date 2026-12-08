@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""v40.15 — 휴대폰 홈 화면 앱 아이콘(icon-192 · icon-512 · apple-touch-icon)을 만든다.
-대표님 그림: 보라(#4F25A0) 바탕에 흰 굵은 글자 `O:HU`(brand.json 의 mark).
+"""v40.18 — 휴대폰 홈 화면 앱 아이콘(icon-192 · icon-512 · apple-touch-icon)을 만든다.
+대표님 그림: 웜 아이보리(#F7F4EE) 바탕에 딥차콜 굵은 글자 `O:HU`(brand.json 의 mark).
 글자는 아이콘 안전 영역(가운데 80%) 안에 들어가게 맞춘다. 실행: python3 scripts/make-app-icon.py
 """
 import json
@@ -11,10 +11,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MARK = json.loads((ROOT / "brand.json").read_text(encoding="utf-8"))["mark"]
-TOP = (106, 63, 208)     # #6A3FD0
-BOTTOM = (79, 37, 160)   # #4F25A0
+TOP = (250, 247, 241)    # #FAF7F1
+BOTTOM = (241, 236, 227)  # #F1ECE3
 FONTS = ["/usr/share/fonts/opentype/inter/Inter-Black.otf", "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf",
-         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
+         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.otf"]
 FONT = next(p for p in FONTS if os.path.exists(p))
 
 
@@ -35,7 +35,7 @@ def icon(size):
         fs -= 4
     x = (big - (r - l)) / 2 - l
     y = (big - (b - t)) / 2 - t
-    d.text((x, y), MARK, font=f, fill=(255, 255, 255))
+    d.text((x, y), MARK, font=f, fill=(34, 32, 30))
     return img.resize((size, size), Image.LANCZOS)
 
 

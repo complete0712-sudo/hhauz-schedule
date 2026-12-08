@@ -514,7 +514,7 @@
   /* ================= v38 홈 뷰 (관리자 첫 화면) =================
      위: 선택한 현장의 핵심만 담은 컴팩트 요약 카드(현장명 · 평형/동호수 · D-Day · 진행률 · 지연 · 저장소).
      아래: 오더체크처럼 성격별 카테고리(공정 · 현장 / 발송 · 공유 / 계약 · 정산 / 출력 · 문서 / 시스템 · 보안)로
-     나눈 4열 아이콘 타일 — 둥근 정사각 박스 + 라벨, 자주 쓰는 타일만 검정(#18161C)으로 강조. */
+     나눈 4열 아이콘 타일 — 둥근 정사각 박스 + 라벨, 자주 쓰는 타일만 검정(#1A1918)으로 강조. */
   function homeTileHTML(t, off){
     var cls = 'htile' + (t.tile ? ' tile-' + t.tile : '') + (off ? ' off' : '');
     var attrs = ' data-act="' + t.act + '"'
@@ -653,7 +653,7 @@
 
   /* ============================================================
      v39.84 — 공정표 시안 개편
-     크림(#FBFBFE · #F2ECFD) + 에스프레소(#4F25A0), 1.5px 라인 아이콘, 이모지 없음.
+     크림(#FCFCFD · #F4F4F5) + 에스프레소(#252422), 1.5px 라인 아이콘, 이모지 없음.
      · 상단 요약 : 원형 도넛(공정 진행률) + 전체/완료/진행중/예정 + 전체 가로 진행 바
      · 필터 줄   : 전체/완료/진행중/예정 칩 + 간트보기/일정표 전환
      · 일정표     : No · 공정명 · 일정 · 기간 · 진행률 · 상태 · 담당/연락처 · 자료
@@ -720,8 +720,8 @@
   }
 
   var PT_IC = {
-    done: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="currentColor"/><path d="M7.4 12.4l3.1 3.1 6.2-6.4" fill="none" stroke="#FBFBFE" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    doing: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="currentColor"/><path d="M9.9 8.2 16.4 12l-6.5 3.8z" fill="#FBFBFE"/></svg>',
+    done: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="currentColor"/><path d="M7.4 12.4l3.1 3.1 6.2-6.4" fill="none" stroke="#FCFCFD" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    doing: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="currentColor"/><path d="M9.9 8.2 16.4 12l-6.5 3.8z" fill="#FCFCFD"/></svg>',
     plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 7.4V12l3.1 1.9"/></svg>',
     gantt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h9M7 12h10M5 17.5h7"/></svg>',
     table: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="4.5" width="17.6" height="15" rx="2"/><path d="M3.2 9.5h17.6M9.4 9.5v10"/></svg>',
@@ -731,8 +731,8 @@
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="5" width="17.2" height="15.2" rx="2.4"/><path d="M8 3.4v3.2M16 3.4v3.2M3.4 10h17.2"/></svg>',
     layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 8.6 4.6L12 12.4 3.4 7.8z"/><path d="m3.4 12.4 8.6 4.6 8.6-4.6"/><path d="m3.4 16.9 8.6 4.6 8.6-4.6"/></svg>',
     chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg>',
-    late: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="currentColor"/><path d="M12 6.8v6.4" stroke="#FBFBFE" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.35" fill="#FBFBFE"/></svg>',
-    warn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" fill="currentColor"/><path d="M12 9v4.6" stroke="#FBFBFE" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.1" r="1.25" fill="#FBFBFE"/></svg>',
+    late: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="currentColor"/><path d="M12 6.8v6.4" stroke="#FCFCFD" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.35" fill="#FCFCFD"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" fill="currentColor"/><path d="M12 9v4.6" stroke="#FCFCFD" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.1" r="1.25" fill="#FCFCFD"/></svg>',
     person: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.2c.9-3.9 3.9-5.9 7.5-5.9s6.6 2 7.5 5.9"/></svg>',
     clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20.2 11.4-8.3 8.3a5.2 5.2 0 0 1-7.4-7.4l8.6-8.6a3.5 3.5 0 0 1 4.9 4.9l-8.6 8.6a1.7 1.7 0 0 1-2.5-2.5l7.9-7.9"/></svg>',
     up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14.5 6-6 6 6"/></svg>',
@@ -3147,7 +3147,7 @@
      - 고객: 자기 현장 사진에 획·글자를 남길 수 있다(현장 열람 토큰).
      - 관리자: 남길 수도 있고, 고객이 남긴 표시를 하나씩/한 번에 지울 수도 있다.
      - 지우개는 픽셀이 아니라 획·글자 단위로 지운다(원본 훼손 없음). */
-  var ANN_COLORS = ['#FF3B30', '#FF9500', '#FFD60A', '#34C759', '#0A84FF', '#AF52DE', '#FFFFFF', '#111111'];
+  var ANN_COLORS = ['#FF3B30', '#FF9500', '#FFD60A', '#34C759', '#3D3934', '#252422', '#FFFFFF', '#111111'];
   var DRAW_WIDTHS = { thin: 0.004, normal: 0.009, thick: 0.018 };
   /* 사진 위 글자는 현장 메모·치수에 어울리는 크기로 — 펜 굵기와 별도 스케일. */
   var TEXT_SIZES = { thin: 0.032, normal: 0.045, thick: 0.062 };

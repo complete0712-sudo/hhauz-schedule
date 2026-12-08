@@ -5779,7 +5779,7 @@
     if (!list.length){ body.innerHTML = '<div class="mempty">비교할 제품을 카드의 <b>비교</b> 버튼으로 담아 주세요.<br>한 번에 2~4개까지 나란히 볼 수 있어요.</div>'; return; }
     var pick = state.matPick;
     var canPick = !!(pick && (pick.mode === 'slot' || pick.mode === 'grout' || pick.mode === 'extra' || pick.mode === 'manual'));
-    var cell = function(m, fn){ return fn(m) || '<span style="color:#B8BEC8">—</span>'; };
+    var cell = function(m, fn){ return fn(m) || '<span style="color:#C6C1BA">—</span>'; };
     var head = '<tr><th></th>' + list.map(function(m){
       var src = matImageSrc(m.image);
       var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
@@ -5845,7 +5845,7 @@
         if (v) n++;
         rows += '<button type="button" class="mboard-row' + (v ? ' on' : '') + '" data-act="mat-board-slot" data-space="' + esc(sp.key) + '" data-item="' + esc(slots[j][0]) + '">'
           + '<span class="kb">' + esc(slots[j][1]) + '</span>'
-          + (v ? matSwatchHTML(v, 'sw') : '<span class="sw imgbox noimg" style="background:#F6F7F9"><span class="sw-fb" style="font-size:9px">—</span></span>')
+          + (v ? matSwatchHTML(v, 'sw') : '<span class="sw imgbox noimg" style="background:#F8F8F7"><span class="sw-fb" style="font-size:9px">—</span></span>')
           + '<span class="bv"><b>' + esc(v ? matTitle(v) : '선택하기') + '</b>'
           +   '<small>' + esc(v ? ([v.model, v.spec].filter(Boolean).join(' · ') || v.categoryLabel || '') : (v && v.status === 'todo' ? '미정' : '아직 고르지 않음')) + '</small></span>'
           + (v && v.status === 'todo' ? '<span class="chip st-todo">미정</span>' : '')
@@ -6440,7 +6440,7 @@
     var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
     return '<div class="' + (cls || 'd-ph') + (matRatioClass(m) === 'r43' ? ' r43' : '') + (src ? '' : ' noimg') + '"'
       + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
-      + '<span class="fb"><i style="font-style:normal;font-size:18px;color:#AC9DCA">' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + matNoImgLabel(src, hex) + '</span></span>'
+      + '<span class="fb"><i style="font-style:normal;font-size:18px;color:#AFB2B8">' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + matNoImgLabel(src, hex) + '</span></span>'
       + (src ? '<img src="' + esc(src) + '" alt="" decoding="async" referrerpolicy="no-referrer">' : '')
       + '<button type="button" class="retry" data-act="mat-img-retry" data-id="' + esc(m.id) + '" data-kind="' + kind + '">다시 불러오기</button>'
       + '</div>';
@@ -6550,8 +6550,8 @@
           hint = '<div class="m4-hint"><b>지금 정해 둔 자재</b>'
             + '<div style="display:flex;gap:9px;align-items:center;text-align:left;margin-top:8px">'
             + matSwatchHTML(cur, 'fr-sw')
-            + '<div style="min-width:0"><div style="font-size:13px;font-weight:850;color:#111827">' + esc(matTitle(cur) || cur.model || '') + '</div>'
-            + '<div style="font-size:11px;font-weight:650;color:#6E7681">' + esc([cur.model, cur.spec].filter(Boolean).join(' · ') || '') + '</div></div></div>'
+            + '<div style="min-width:0"><div style="font-size:13px;font-weight:850;color:#1D1C1B">' + esc(matTitle(cur) || cur.model || '') + '</div>'
+            + '<div style="font-size:11px;font-weight:650;color:#393631">' + esc([cur.model, cur.spec].filter(Boolean).join(' · ') || '') + '</div></div></div>'
             + mat4PickActionsHTML() + '</div>' + manualBtn;
         } else {
           hint += manualBtn;
@@ -7553,9 +7553,9 @@
     size: '사이즈 검색 (예: 600×600)', thick: '두께 검색 (예: 9.5)'
   };
   var MPF2_SW = {
-    '화이트': '#E9E2F6', '아이보리': '#D6C5F8', '베이지': '#B199E1', '그레이': '#9C9C98',
-    '차콜': '#44434B', '블랙': '#27262D', '우드': '#6230C5', '브라운': '#4F25A0',
-    '그린': '#6E7C5B', '블루': '#4A6176', '레드': '#9B4B3E', '핑크': '#D8A7A1', '옐로': '#D7B85F'
+    '화이트': '#EBECED', '아이보리': '#DDDEE0', '베이지': '#C4BEB6', '그레이': '#9C9C98',
+    '차콜': '#23211F', '블랙': '#23211F', '우드': '#252422', '브라운': '#252422',
+    '그린': '#6E7C5B', '블루': '#322F2B', '레드': '#9B4B3E', '핑크': '#D8A7A1', '옐로': '#D7B85F'
   };
   function mpf2TabKo(tab){
     for (var i = 0; i < MPF2_TABS.length; i++) if (MPF2_TABS[i][0] === tab) return MPF2_TABS[i][1];
@@ -7573,7 +7573,7 @@
         if (++n >= 800) break;
       }
     }
-    var out = MPF2_SW[fam] || '#C8B8E7';
+    var out = MPF2_SW[fam] || '#D4D0CB';
     if (n){
       var mid = function(a){ a.sort(function(x, y){ return x - y; }); return a[Math.floor(a.length / 2)]; };
       out = '#' + [mid(rs), mid(gs), mid(bs)].map(function(v){ var s = v.toString(16); return s.length < 2 ? '0' + s : s; }).join('');
@@ -7777,7 +7777,7 @@
   function mpf2Card(tab, r){
     var on = mpf2On(tab, r);
     var top = '';
-    if (tab === 'color') top = '<span class="mpf2-sw" style="background:' + esc(r.hex || '#C8B8E7') + '"></span>';
+    if (tab === 'color') top = '<span class="mpf2-sw" style="background:' + esc(r.hex || '#D4D0CB') + '"></span>';
     else if (tab === 'brand') top = '<span class="mpf2-logo" aria-hidden="true">' + (typeof window.mpBrandLogo === 'function' ? window.mpBrandLogo(r.label) : '') + '</span>';
     else if (tab === 'cat') top = '<i class="fxi" aria-hidden="true">' + (FX_ICO[MP_CAT_ICO[r.ico || r.v] || 'layout'] || '') + '</i>';
     var cls = 'mpf2-card' + (on ? ' on' : '') + (tab === 'brand' ? ' brand' : '') + (tab === 'size' || tab === 'thick' ? ' val' : '');
@@ -8995,10 +8995,11 @@
       ov.id = 'homeSitePickOverlay';
       ov.className = 'overlay spk-ov';
       ov.innerHTML = '<div class="spk-modal" role="dialog" aria-modal="true" aria-labelledby="hspTitle">'
-        + '<div class="spk-head"><span class="spk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 12a8.6 8.6 0 0 1 17.2 0"/><path d="M8.2 12a3.8 3.8 0 0 1 7.6 0"/><path d="M2 12h20"/><path d="M12 12v6.5"/><path d="M9.2 18.5h5.6"/></svg></span>'
-        +   '<div class="spk-tt"><h2 id="hspTitle"></h2><small></small></div>'
+        + '<div class="spk-head"><span class="spk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2s7.2-6.3 7.2-11.6a7.2 7.2 0 1 0-14.4 0C4.8 14.9 12 21.2 12 21.2z"/><circle cx="12" cy="9.4" r="2.6"/></svg></span>'
+        +   '<h2 id="hspTitle"></h2>'
         + '<button type="button" class="spk-x" data-act="home-site-pick-close" aria-label="닫기">'
         + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+        + '<p class="spk-sub2"></p>'
         + '<div class="spk-grid" id="hspGrid"></div>'
         + '<div class="spk-foot"><button type="button" class="spk-new" data-act="home-site-pick-new">+ 새 현장 추가</button>'
         + '<button type="button" class="spk-go" data-act="home-site-pick-go">' + SPK_CHK_ICON + ' 선택 완료</button></div>'
@@ -9008,7 +9009,7 @@
     }
     var titleEl = document.getElementById('hspTitle');
     if (titleEl) titleEl.textContent = opts.title || '현장 선택';
-    var subEl = ov.querySelector('.spk-tt small');
+    var subEl = ov.querySelector('.spk-sub2');
     if (subEl) subEl.textContent = opts.sub || (label + ' · 작업할 현장을 선택해 주세요.');
     var sel = spkSel('home');
     if (!sel && state.currentId) sel = state.currentId;
@@ -9018,10 +9019,11 @@
       var html = '';
       for (var i = 0; i < state.sites.length; i++){
         var s = state.sites[i];
-        var sub = [s.pyeong, s.unit || s.viewPin].filter(Boolean).join(' · ');
+        /* v40.18 — 한 줄 목록: 이름 아래에는 현장을 가르는 한 가지(동·호수 → 평형)만 짧게. */
+        var sub = String(s.unit || s.viewPin || s.pyeong || '').trim();
         html += spkCardHTML({
           act: 'home-site-pick-sel', id: s.id, name: s.name, sub: sub || '주소 미등록',
-          period: spkPeriodText(s), img: siteCoverSrc(s), on: s.id === sel, edit: true
+          period: spkPeriodText(s), on: s.id === sel
         });
       }
       if (!html) html = '<p class="spk-empty">등록된 현장이 없어요.<br>아래 <b>새 현장 추가</b>로 먼저 만들어 주세요.</p>';

@@ -2,24 +2,24 @@
    회사 사람들의 일정(연차·병가·경조사·회의·실측·외근 …)을 한 달력에 모은다.
    연차신청서 · 병가 · 경조사는 신청하면 같은 기간의 달력 일정이 서버에서 함께 만들어지고,
    수정 · 반려 · 삭제할 때도 그 일정이 같이 정리된다.
-   색은 크림·에스프레소(#4F25A0) 톤, 아이콘은 1.6px 라인 SVG — 이모지는 쓰지 않는다. */
+   색은 크림·에스프레소(#252422) 톤, 아이콘은 1.6px 라인 SVG — 이모지는 쓰지 않는다. */
 
 var TEAM_LABEL_DEFS = [
-  { name: '연차/휴무', color: '#4A6C8C' },
-  { name: '회의', color: '#1D1A23' },
-  { name: '실측/미팅', color: '#49268E' },
+  { name: '연차/휴무', color: '#35322D' },
+  { name: '회의', color: '#201F1D' },
+  { name: '실측/미팅', color: '#252422' },
   { name: '외근/본사', color: '#4F6E5A' },
-  { name: '인증/행사', color: '#5E31B8' },
-  { name: '현장/AS', color: '#5D30B6' },
-  { name: '병가', color: '#6133BE' },
-  { name: '경조사', color: '#7C6A9A' },
-  { name: '기타', color: '#77758E' }
+  { name: '인증/행사', color: '#252422' },
+  { name: '현장/AS', color: '#252422' },
+  { name: '병가', color: '#252422' },
+  { name: '경조사', color: '#3C3933' },
+  { name: '기타', color: '#7A7F89' }
 ];
 
 var TEAM_REQ_META = {
-  leave: { label: '연차신청서', short: '연차', icon: 'leave', color: '#4A6C8C', sub: '연차 · 반차 · 공가' },
-  sick: { label: '병가', short: '병가', icon: 'sick', color: '#6133BE', sub: '병가 신청과 처리 상태' },
-  family: { label: '경조사', short: '경조사', icon: 'family', color: '#7C6A9A', sub: '경조사 신청과 처리 상태' }
+  leave: { label: '연차신청서', short: '연차', icon: 'leave', color: '#35322D', sub: '연차 · 반차 · 공가' },
+  sick: { label: '병가', short: '병가', icon: 'sick', color: '#252422', sub: '병가 신청과 처리 상태' },
+  family: { label: '경조사', short: '경조사', icon: 'family', color: '#3C3933', sub: '경조사 신청과 처리 상태' }
 };
 var TEAM_LEAVE_TYPES = ['연차', '반차-오전', '반차-오후', '공가'];
 var TEAM_FAMILY_TYPES = ['결혼', '조의', '출산', '돌잔치', '기타'];
@@ -35,8 +35,8 @@ function teamCustomLabels(){ return Array.isArray(state.teamLabels) ? state.team
 function teamLabelColorOf(name){
   for (var i = 0; i < TEAM_LABEL_DEFS.length; i++) if (TEAM_LABEL_DEFS[i].name === name) return TEAM_LABEL_DEFS[i].color;
   var custom = teamCustomLabels();
-  for (var j = 0; j < custom.length; j++) if (custom[j].name === name) return custom[j].color || '#77758E';
-  return '#77758E';
+  for (var j = 0; j < custom.length; j++) if (custom[j].name === name) return custom[j].color || '#7A7F89';
+  return '#7A7F89';
 }
 function teamLabelsAll(){
   var out = TEAM_LABEL_DEFS.slice();
@@ -44,7 +44,7 @@ function teamLabelsAll(){
   for (var i = 0; i < custom.length; i++){
     var seen = false;
     for (var j = 0; j < out.length; j++) if (out[j].name === custom[i].name){ seen = true; break; }
-    if (!seen && custom[i].name) out.push({ name: custom[i].name, color: custom[i].color || '#77758E', id: custom[i].id });
+    if (!seen && custom[i].name) out.push({ name: custom[i].name, color: custom[i].color || '#7A7F89', id: custom[i].id });
   }
   return out;
 }
@@ -62,16 +62,16 @@ function teamMemberNames(){
 }
 function teamInitial(name){ return String(name || '').trim().slice(0, 1) || '?'; }
 function teamAvatarHTML(name, color){
-  return '<span class="tm-av" style="--mc:' + esc(color || '#77758E') + '">' + esc(teamInitial(name)) + '</span>';
+  return '<span class="tm-av" style="--mc:' + esc(color || '#7A7F89') + '">' + esc(teamInitial(name)) + '</span>';
 }
 function teamMemberColor(name){
   var list = teamMembersList();
   for (var i = 0; i < list.length; i++) if (list[i].name === name && list[i].color) return list[i].color;
   /* 저장된 색이 없으면 이름으로 고정된 색을 고른다(같은 사람은 늘 같은 색). */
-  var palette = ['#4F25A0', '#4A6C8C', '#4F6E5A', '#7C6A9A', '#5D30B6', '#49268E', '#6133BE', '#5E31B8'];
+  var palette = ['#252422', '#35322D', '#4F6E5A', '#3C3933', '#252422', '#252422', '#252422', '#252422'];
   var h = 0, s = String(name || '');
   for (var j = 0; j < s.length; j++) h = (h * 31 + s.charCodeAt(j)) & 0xffff;
-  return palette[h % palette.length] || '#77758E';
+  return palette[h % palette.length] || '#7A7F89';
 }
 
 /* ---------- 날짜 ---------- */
@@ -163,7 +163,7 @@ function teamSiteItems(anchor){
       }
       out.push({ a: a, b: b, ev: {
         id: 'site:' + s.id + ':' + t.id, title: teamSiteShort(s.name) + ' · ' + (t.name || '공정'), label: '현장',
-        color: '#927EB9', allDay: true, start: a, end: b, members: t.workerName ? [t.workerName] : [],
+        color: '#969AA1', allDay: true, start: a, end: b, members: t.workerName ? [t.workerName] : [],
         _site: s.id, _task: t.id
       } });
     }
@@ -243,7 +243,7 @@ function teamFilterBarHTML(){
     + '<div class="tm-frow" role="group" aria-label="팀원 필터">' + chips + '</div>'
     + '<div class="tm-frow" role="group" aria-label="라벨 필터">' + lchips
     +   '<button type="button" class="tm-fchip site' + (state.teamShowSites ? ' on' : '') + '" data-act="team-toggle-sites">'
-    +     '<i class="tm-fdot" style="--sc:#927EB9"></i>현장 일정</button>'
+    +     '<i class="tm-fdot" style="--sc:#969AA1"></i>현장 일정</button>'
     + '</div>'
     + '</div>';
 }
@@ -433,7 +433,7 @@ function teamReqTitle(r){
   return r.memberName + ' ' + (r.subtype || '연차');
 }
 function teamReqRowHTML(r){
-  var color = r.kind === 'leave' ? '#4A6C8C' : (r.kind === 'sick' ? '#6133BE' : '#7C6A9A');
+  var color = r.kind === 'leave' ? '#35322D' : (r.kind === 'sick' ? '#252422' : '#3C3933');
   var status = TEAM_STATUS_LABEL[r.status] || '대기';
   var period = teamFmtDay(r.start) + (r.end !== r.start ? ' – ' + teamFmtDay(r.end) : '') + ' · ' + durDays(r.start, r.end) + '일';
   var note = r.kind === 'leave' ? (r.handover ? '인수인계: ' + r.handover : (r.reason || ''))
@@ -554,7 +554,7 @@ function teamDaySheetHTML(s){
 function teamMembersSheetHTML(s){
   var list = teamMembersList();
   var rows = list.length ? list.map(function(m){
-    return '<div class="tm-mrow">' + teamAvatarHTML(m.name, m.color || '#77758E')
+    return '<div class="tm-mrow">' + teamAvatarHTML(m.name, m.color || '#7A7F89')
       + '<span class="tm-mrow-main"><b>' + esc(m.name) + '</b>'
       + (m.role || m.phone ? '<span>' + esc([m.role, m.phone].filter(Boolean).join(' · ')) + '</span>' : '')
       + '</span>'
@@ -626,7 +626,7 @@ function teamEventSheetHTML(s){
     + linkedBox
     + (linked ? '' : '<label class="tm-fld"><span>제목</span><input data-field="title" value="' + esc(d.title || '') + '" placeholder="예: 주간회의" maxlength="60"></label>')
     + (linked ? '' : '<div class="tm-fblock"><div class="tm-flabel">라벨</div><div class="tm-lchips">' + labelChips + '</div>'
-      + '<div class="tm-lnew"><input type="color" data-field="newLabelColor" value="' + esc(d.newLabelColor || '#77758E') + '" aria-label="라벨 색">'
+      + '<div class="tm-lnew"><input type="color" data-field="newLabelColor" value="' + esc(d.newLabelColor || '#7A7F89') + '" aria-label="라벨 색">'
       + '<input data-field="newLabel" value="' + esc(d.newLabel || '') + '" placeholder="새 라벨 이름" maxlength="20">'
       + '<button type="button" class="tm-mini" data-act="team-sheet-addlabel">추가</button></div></div>')
     + (linked ? '' : '<div class="tm-swrow"><button type="button" class="tm-switch' + (d.allDay ? ' on' : '') + '" data-act="team-sheet-allday" role="switch" aria-checked="' + (d.allDay ? 'true' : 'false') + '"><i></i></button><b>종일</b></div>')
@@ -728,7 +728,7 @@ function teamObjToDraft(ev){
     place: ev.place || '',
     memo: ev.memo || '',
     todos: (ev.todos || []).map(function(t){ return { id: t.id, text: t.text, done: t.done === true }; }),
-    newLabel: '', newLabelColor: '#77758E', newMember: '', newTodo: ''
+    newLabel: '', newLabelColor: '#7A7F89', newMember: '', newTodo: ''
   };
 }
 function teamOpenEvent(id, date){
@@ -741,7 +741,7 @@ function teamOpenEvent(id, date){
   if (!ev){
     var d = { title: '', label: '회의', allDay: true, startDate: day, endDate: day, startTime: '09:00', endTime: '10:00',
       members: state.teamMemberFilter !== 'all' ? [state.teamMemberFilter] : [], place: '', memo: '', todos: [],
-      newLabel: '', newLabelColor: '#77758E', newMember: '', newTodo: '' };
+      newLabel: '', newLabelColor: '#7A7F89', newMember: '', newTodo: '' };
     openTeamSheet({ type: 'event', eventId: '', draft: d, linked: false });
     return;
   }
@@ -854,7 +854,7 @@ function teamAddLabel(){
   teamSheetSync();
   var name = String(s.draft.newLabel || '').replace(/\s+/g, ' ').trim();
   if (!name){ toast('라벨 이름을 넣어 주세요'); return; }
-  var color = s.draft.newLabelColor || '#77758E';
+  var color = s.draft.newLabelColor || '#7A7F89';
   var existing = null;
   var labels = teamLabelsAll();
   for (var i = 0; i < labels.length; i++) if (labels[i].name === name) existing = labels[i];

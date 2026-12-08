@@ -89,7 +89,7 @@
 
     g.save();
     annRoundRectPath(g, r.x, r.y, r.w, r.h, 5 * k);
-    g.fillStyle = 'rgba(8,8,10,.26)';
+    g.fillStyle = 'rgba(24,23,22,.26)';
     g.shadowColor = 'rgba(0,0,0,.62)';
     g.shadowBlur = 18 * k;
     g.shadowOffsetY = 7 * k;

@@ -75,7 +75,7 @@ test('v40.08 완료 팝업 · 공정 팝업 탭 · 색 바꾸기 도구 · 로�
   const sh = fnSource(photos, 'taskSheetHTML');
   for (const a of ['tsh-tabs', 'tsh-photos', 'tsh-resched', '신규 공정 등록']) assert.ok(sh.includes(a), a);
   for (const c of ["case 'tst-apply':", "case 'tst-days':", "case 'tdone-ok':", "case 'tdone-more':"]) assert.ok(events.includes(c), c);
-  execFileSync('node', [join(ROOT, 'tools/theme-indigo.mjs'), '--check'], { cwd: ROOT });
+  execFileSync('node', [join(ROOT, 'tools/theme-warm.mjs'), '--check'], { cwd: ROOT });
   const idx = readFileSync(join(ROOT, 'public/index.html'), 'utf8');
   for (const a of ['sp-ko', 'O:HU', 'sp-ring', '불러오는 중입니다...', '잠시만 기다려주세요.']) assert.ok(idx.includes(a), a);
 });
@@ -96,14 +96,14 @@ test('v40.10 모든 팝업이 그림 모양 · 간트보기도 공정 팝업', (
 
 test('v40.15 새 그림: 보라 색 · 로고 O:HU · 저장 이름 ohu-schedule', async () => {
   const { execFileSync } = await import('node:child_process');
-  execFileSync('node', [join(ROOT, 'tools/theme-violet.mjs'), '--check'], { cwd: ROOT });
+  execFileSync('node', [join(ROOT, 'tools/theme-warm.mjs'), '--check'], { cwd: ROOT });
   const brand = JSON.parse(read('brand.json'));
   assert.equal(brand.mark, 'O:HU');
   assert.match(read('public/sw.js'), /const CACHE = 'ohu-schedule-v[\d.]+'/);
   assert.match(read('public/sw.js'), /keys\.filter\(\(k\) => k !== CACHE\)/, '예전 이름의 저장분도 지운다');
   assert.equal(JSON.parse(read('package.json')).name, 'ohu-schedule');
   const css = read('public/css/app.css');
-  assert.match(css, /--bronze-ink:#4F25A0/);
+  assert.match(css, /--bronze-ink:#1D1B19/);
   assert.ok(css.includes('html body .hm-brand-ic{display:none}'));
   assert.ok(!/OHAU!/.test(read('public/index.html').replace(/<!--[\s\S]*?-->/g, '')), '화면 글자에 OHAU! 가 남지 않는다');
 });
@@ -111,7 +111,7 @@ test('v40.15 새 그림: 보라 색 · 로고 O:HU · 저장 이름 ohu-schedule
 test('v40.16 다크 모드에서도 하단 ＋ 는 동그라미', () => {
   const css = read('public/css/app.css');
   assert.match(css, /@media \(prefers-color-scheme: dark\)\{\s*html body \.tbtn\.mid\{padding-bottom:0\}\s*html body \.tbtn\.mid \.ti\{width:50px;height:50px;border-radius:50%/);
-  assert.ok(css.includes('--bg:#FAF9FC'));
+  assert.ok(css.includes('--bg:#F7F4EE'));
 });
 
 test('v40.17 스크롤을 끝까지 올린 뒤 계속 당겨도 팝업·창이 내려가지 않는다', () => {
@@ -131,6 +131,27 @@ test('v40.17 스크롤을 끝까지 올린 뒤 계속 당겨도 팝업·창이 �
   assert.match(swipe, /if \(!tgt\.closest\(SWIPE_HEADER\)\) return;/);
   assert.ok(!/header/.test(swipe), '제목(h2)·머리에서 시작해도 당겨 닫지 않는다');
   /* 홈 `발송 · 공유` 묶음만 회색이던 것 — 다른 묶음과 같은 보라 */
-  assert.match(css, /body\.home-view \.hm2-cat\.g-send\{--g:#4F25A0;--gb:#E2D8F5\}/);
+  assert.match(css, /body\.home-view \.hm2-cat\.g-send\{--g:#252422;--gb:#E8E7E5\}/);
   assert.ok(!css.includes('--g:#5C6470'), '회색 묶음 색이 남지 않는다');
+});
+
+test('v40.18 웜 아이보리 · 딥차콜 · 모카골드 · 현장 선택 팝업 한 줄 목록', () => {
+  const css = read('public/css/app.css');
+  /* 바탕·카드·글자·포인트 색(대표님 2026-12-08 둘째·셋째 그림) */
+  assert.match(css, /--bg:#F7F4EE/);
+  assert.match(css, /--ink:#22201E/);
+  assert.match(css, /--bronze:#22201E/);
+  assert.match(css, /--sage:#AE8B57/);
+  /* 현장 선택 팝업: 카드 3열 → 한 줄 목록, 고른 줄은 연한 베이지, 선택 완료는 모카골드 */
+  assert.match(css, /\.spk-row\{/);
+  assert.match(css, /\.spk-row\.on\{background:#F3EDE3\}/);
+  assert.match(css, /\.spk-rdo\{/);
+  assert.match(css, /html body \.spk-go\{background:#AE8B57/);
+  const core = read('public/js/app-core.js');
+  for (const a of ['spk-bld', 'spk-rdo', 'spk-sep', 'spk-sub2']) assert.ok(core.includes(a) || read('public/index.html').includes(a), a);
+  /* 로딩창·앱 아이콘·매니페스트도 같은 색감 */
+  assert.match(read('public/manifest.json'), /"theme_color": "#F7F4EE"/);
+  assert.match(read('public/manifest.json'), /"background_color": "#F7F4EE"/);
+  assert.match(read('public/js/img-fallback.js'), /fill="#F1ECE3"/);
+  assert.match(css, /html body #hhauzSplash\{background:#F7F4EE\}/);
 });

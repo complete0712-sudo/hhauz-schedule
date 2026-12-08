@@ -1654,8 +1654,8 @@
       g.style.margin = '0';
       g.style.borderRadius = '14px';
       g.style.overflow = 'hidden';
-      g.style.background = '#FAFAFE';
-      g.style.boxShadow = '0 20px 44px rgba(17,13,24,.30), 0 3px 8px rgba(17,13,24,.16)';
+      g.style.background = '#FCFCFC';
+      g.style.boxShadow = '0 20px 44px rgba(24,23,22,.30), 0 3px 8px rgba(24,23,22,.16)';
       g.style.willChange = 'transform';
       g.setAttribute('aria-hidden', 'true');
       document.body.appendChild(g);
@@ -1721,7 +1721,7 @@
     p.el.style.opacity = '.22';
     p.el.style.transform = 'none';
     p.el.style.boxShadow = 'none';
-    p.el.style.outline = '1.5px dashed #A085D6';
+    p.el.style.outline = '1.5px dashed #252422';
     p.el.style.outlineOffset = '-2px';
     if (orderDrag.container) orderDrag.container.classList.add('dragging');
     document.body.classList.add('order-dragging');
@@ -4564,7 +4564,7 @@
     ctx.clearRect(0, 0, w, h);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
-    ctx.strokeStyle = '#17151B';
+    ctx.strokeStyle = '#191817';
     ctx.lineWidth = 2.6;
     s.ctx = ctx; s.cv = cv; s.w = w; s.h = h; s.dpr = dpr;
     if (prev){
@@ -4741,7 +4741,7 @@
     var txt = hit.workerName
       ? ('담당 ' + hit.workerName + (hit.workerPhone ? ' ' + hit.workerPhone : ''))
       : '공정표 작업자 미배정';
-    return '<div class="as-proc-hint" style="margin-top:5px;padding:6px 10px;border-radius:9px;background:#E7DFF6;color:#1D1A23;font-size:11.5px;font-weight:750">'
+    return '<div class="as-proc-hint" style="margin-top:5px;padding:6px 10px;border-radius:9px;background:#ECEBE9;color:#201F1D;font-size:11.5px;font-weight:750">'
       + '현장 공정 인식 · ' + esc(txt) + '</div>';
   }
 
@@ -5428,7 +5428,7 @@
             +   '<button type="button" class="btn primary" data-act="as-notify-yes" data-id="' + esc(na.id) + '" style="padding:0 6px;font-size:12.5px">문자발송</button>'
             +   '<button type="button" class="btn ghost" data-act="as-notify-no" data-id="' + esc(na.id) + '" style="padding:0 6px;font-size:12.5px">직접입력</button>'
             + '</div>'
-            + '<div style="margin-top:8px"><button type="button" class="linkbtn" data-act="as-notify-hold" data-id="' + esc(na.id) + '" style="font-size:12px;color:#74728E">보류하기</button></div>';
+            + '<div style="margin-top:8px"><button type="button" class="linkbtn" data-act="as-notify-hold" data-id="' + esc(na.id) + '" style="font-size:12px;color:#3C3833">보류하기</button></div>';
         } else if (step === 'manual'){
           notifyBody = '<p class="as-notify-q">보내실 번호를 직접 입력해 주세요.</p>'
             + '<div class="as-sms-direct">'
@@ -5464,7 +5464,7 @@
           +   '<button type="button" class="as-notify-x" data-act="as-notify-close" aria-label="안내 닫기">×</button>'
           +   '<div class="as-notify-badge" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>'
           +   '<div class="as-notify-k">접수 완료</div>'
-          +   (site && site.name ? '<div class="as-notify-site" style="font-size:12.5px;font-weight:800;color:#1D1A23;margin-top:2px">현장명 : ' + esc(site.name) + '</div>' : '')
+          +   (site && site.name ? '<div class="as-notify-site" style="font-size:12.5px;font-weight:800;color:#201F1D;margin-top:2px">현장명 : ' + esc(site.name) + '</div>' : '')
           +   (locStr ? '<div class="as-notify-loc">' + esc(locStr) + '</div>' : '')
           +   notifyBody
           + '</div></div>';
@@ -6177,23 +6177,23 @@
   var CAL_WD = ['일', '월', '화', '수', '목', '금', '토'];
 
   var CAL_TASK_PALETTE = [
-    '#C95B50', '#3D7EA6', '#D18B28', '#4E8C7C', '#5A76B5', '#5827BA',
-    '#816EA6', '#B56584', '#6B8E4E', '#5E8B9E', '#541FBE', '#875F9A',
+    '#C95B50', '#37342F', '#D18B28', '#4E8C7C', '#3E3A35', '#252422',
+    '#838891', '#252422', '#6B8E4E', '#3B3832', '#252422', '#3B3732',
     '#3B8A90', '#52876A'
   ];
   var CAL_TASK_RULES = [
     [/철거|해체|폐기/, '#C95B50'],
-    [/설비|배관|방수|미장|조적/, '#3D7EA6'],
+    [/설비|배관|방수|미장|조적/, '#37342F'],
     [/전기|조명|통신|배선/, '#D18B28'],
     [/샷시|창호|터닝|유리|중문/, '#4E8C7C'],
-    [/에어컨|공조|환기|냉난방/, '#5A76B5'],
-    [/목공|목수|가설|석고|단열/, '#5827BA'],
-    [/타일|석재|대리석|줄눈/, '#816EA6'],
-    [/필름|시트|랩핑/, '#B56584'],
+    [/에어컨|공조|환기|냉난방/, '#3E3A35'],
+    [/목공|목수|가설|석고|단열/, '#252422'],
+    [/타일|석재|대리석|줄눈/, '#838891'],
+    [/필름|시트|랩핑/, '#252422'],
     [/도장|페인트|탄성/, '#6B8E4E'],
-    [/도배|벽지/, '#5E8B9E'],
-    [/마루|바닥|장판|데코타일/, '#541FBE'],
-    [/가구|싱크|주방|붙박이|신발장/, '#875F9A'],
+    [/도배|벽지/, '#3B3832'],
+    [/마루|바닥|장판|데코타일/, '#252422'],
+    [/가구|싱크|주방|붙박이|신발장/, '#3B3732'],
     [/금속|잡철|도어락|하드웨어/, '#3B8A90'],
     [/청소|준공|입주|마감|검수/, '#52876A']
   ];

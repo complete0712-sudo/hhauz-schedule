@@ -11,7 +11,7 @@
    데이터·저장 구조는 하나도 바꾸지 않는다 — app-core.js 의 제안서(site.proposal)를
    그대로 읽고, 누르는 동작은 기존 data-act(mat-open · slot-menu · fin-group …)를 쓴다. */
 
-  var FX_BRONZE = '#4C2795';
+  var FX_BRONZE = '#252422';
 
   var FX_ICO = {
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>',
