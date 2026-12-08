@@ -8211,7 +8211,7 @@ html body .spk-empty{color:#6B6459}
   font-size:12px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
 .ptx-ab svg{width:14px;height:14px;flex:0 0 14px}
 .ptx-ab:active{background:var(--bg-2)}
-@media (min-width:900px){
+@media (min-width:1180px){
   .ptx-sum{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"dn b per acts"}
   .ptx-per{padding-top:0;border-top:0;padding-left:16px;border-left:1px solid var(--line);flex-direction:column;
     align-items:flex-start;gap:2px}
@@ -8237,7 +8237,7 @@ html body .spk-empty{color:#6B6459}
 
 /* 목록 + 타임라인 */
 .ptx-x{--ptx-rh:46px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-@media (min-width:900px){
+@media (min-width:1180px){
   .ptx-x{grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:0;
     border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
   .ptx-x .ptx-list{border:0;border-radius:0}
@@ -8248,7 +8248,7 @@ html body .spk-empty{color:#6B6459}
   align-items:center;gap:6px;padding:0 8px}
 .ptx-lh{height:32px;background:var(--bg-2);border-bottom:1px solid var(--line);
   font-size:12px;font-weight:800;color:var(--faint);letter-spacing:-.02em}
-@media (min-width:900px){
+@media (min-width:1180px){
   /* 왼쪽 목록 머리를 오른쪽 주/일 머리(26+34)와 같은 높이로 — 줄이 1:1로 선다 */
   .ptx-lh{height:61px;align-items:end;padding-bottom:8px}
 }
@@ -8279,7 +8279,7 @@ html body .spk-empty{color:#6B6459}
 .ptx-r .c-mo{display:flex;align-items:center;justify-content:center;width:22px;height:28px;padding:0;
   border:0;background:transparent;color:var(--faint)}
 .ptx-r .c-mo svg{width:14px;height:14px}
-@media (max-width:899px){
+@media (max-width:1179px){
   .ptx-lh{display:none}
   .ptx-r{grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:"no nm st" "no dt pc";
     height:auto;min-height:56px;padding:8px;row-gap:3px}
@@ -8333,8 +8333,8 @@ html body .spk-empty{color:#6B6459}
 /* 한 달(28~31칸)은 요일 글자를 빼고 숫자만 — 칸보다 글자가 넓어 겹치지 않게 */
 .ptx-x.is-month .ptx-d{padding:0;overflow:hidden}
 .ptx-x.is-month .ptx-d i,.ptx-x.is-month .ptx-d b{display:none}
-@media (min-width:900px){ .ptx-x.is-month .ptx-wk em{display:inline} }
-@media (max-width:899px){
+@media (min-width:1180px){ .ptx-x.is-month .ptx-wk em{display:inline} }
+@media (max-width:1179px){
   .ptx-x{--ptx-rh:34px}
   .ptx-x .ptx-tl{border-radius:14px}
   .ptx-wk em{display:none}
@@ -10048,7 +10048,7 @@ html body .spk-sub2{font-size:14px}
 .ptx-st{font-size:12px}
 .ptx-r .c-dt{font-size:12px}
 .ptx-r .c-pc>em{font-size:12px}
-@media (max-width:899px){.ptx-r .c-nm>b{font-size:13.5px}}
+@media (max-width:1179px){.ptx-r .c-nm>b{font-size:13.5px}}
 .ptx-wk b{font-size:12px}
 .ptx-wk em{font-size:12px}
 .ptx-d i{font-size:12px}

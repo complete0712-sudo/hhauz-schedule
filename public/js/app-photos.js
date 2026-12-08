@@ -774,7 +774,8 @@
   function ptxMD(v){
     var d = toDate(v);
     if (!d) return '—';
-    return (d.getMonth() + 1) + '.' + pad2(d.getDate());
+    var y = d.getFullYear() !== new Date().getFullYear() ? String(d.getFullYear()).slice(2) + '.' : '';
+    return y + (d.getMonth() + 1) + '.' + pad2(d.getDate());
   }
   function ptxMode(){ return state.ptxMode === 'month' ? 'month' : 'week'; }
   function schedSummaryHTML(site, st, tasks){
