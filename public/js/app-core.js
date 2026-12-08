@@ -6,6 +6,9 @@
   /* ================= config ================= */
   var API = '/api/schedule';
   var TOKEN_KEY = 'hhauz:edit-token';
+  /* v40.30 — 이 기기를 관리자 화면으로 기억한다. /admin 에서 로그인한 기기는 주소가 /
+     로 바뀌거나 홈 화면 앱으로 다시 열려도 관리자 화면으로 열린다(로그인 유지). */
+  var ADMIN_MODE_KEY = 'hhauz:admin-mode';
   var WORKER_HIDDEN_KEY = 'hhauz:worker-hidden';
   var VENDOR_CACHE_KEY = 'hhauz:worker-vendors';
   var SITE_TOKENS_KEY = 'hhauz:site-tokens';
@@ -4409,6 +4412,13 @@
   }
   function writeToken(token){
     try { localStorage.setItem(TOKEN_KEY, token); } catch(e){}
+    try { localStorage.setItem(ADMIN_MODE_KEY, '1'); } catch(e){}
+  }
+  function readAdminMode(){
+    try { return localStorage.getItem(ADMIN_MODE_KEY) === '1'; } catch(e){ return false; }
+  }
+  function clearAdminMode(){
+    try { localStorage.removeItem(ADMIN_MODE_KEY); } catch(e){}
   }
   function clearToken(){
     try { localStorage.removeItem(TOKEN_KEY); } catch(e){}
@@ -4817,6 +4827,7 @@
     try { path = location.pathname.replace(/\/+$/, ''); } catch(e){}
     if (path === '/admin' || path === '/admin.html') return true;
     if (window.HHAUZ_ADMIN === true) return true;
+    if (readAdminMode()) return true;
     try {
       var q = new URLSearchParams(location.search);
       if (q.get('login') === '1' || q.get('edit') === '1') return true;

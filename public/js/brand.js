@@ -7,7 +7,7 @@ var BRAND = {
   "tagline": "인테리어부터 홈스타일링까지, 우리 집의 모든 것",
   "category": "인테리어 · 홈스타일링",
   "appName": "현장공정표",
-  "adminName": "업무지원",
+  "adminName": "앱",
   "baseUrl": "https://hhauz-schedule.vercel.app"
 };
 BRAND.app = BRAND.name + ' ' + BRAND.appName;

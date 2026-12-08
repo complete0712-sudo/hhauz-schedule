@@ -7159,11 +7159,14 @@ body.order-dragging .fx-grid9>.fx-spc,body.order-dragging .hm2-tiles>.hm2-tile{
   .tm-cal .cal-week-days .cal-d{min-height:104px}
   .tm-cal .cal-span b{font-size:10.5px}
 }
-/* v39.85 — 막대 글자는 한 줄로(긴 제목은 …), 주 높이는 날짜 칸이 정한다(월 전체가 한눈에). */
-.tm-cal .cal-span b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:1;display:block}
+/* v40.30 — 막대 글자가 잘리지 않게 두 줄까지 보여 준다(칸 폭이 좁아 한 줄로는 제목이 거의 다 잘렸다). */
+.tm-cal .cal-span{min-height:20px;padding:1px 0;align-items:center;overflow:visible}
+.tm-cal .cal-span-c{padding:1px 3px 1px 5px}
+.tm-cal .cal-span b{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;
+  -webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-size:9px;line-height:1.15;letter-spacing:-.05em}
 .tm-cal .cal-week{min-height:74px}
 .tm-cal .cal-week-days .cal-d{min-height:74px}
-.tm-cal .cal-week-bars{padding-top:22px}
+.tm-cal .cal-week-bars{padding-top:22px;grid-auto-rows:minmax(20px,auto);row-gap:2px}
 @media (min-width:900px){
   .tm-cal .cal-week{min-height:92px}
   .tm-cal .cal-week-days .cal-d{min-height:92px}

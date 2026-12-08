@@ -2868,6 +2868,7 @@
 
   function logout(){
     clearToken();
+    clearAdminMode(); /* 직접 로그아웃했을 때는 다음에 열 때 관리자 화면으로 돌아오지 않는다 */
     state.canEdit = false;
     state.editingTask = null;
     state.confirmDeleteTask = null;
