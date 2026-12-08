@@ -925,6 +925,9 @@
     mailOverlay: 'mail-close', taskMenuOverlay: 'task-menu-close', matPreview: 'mat-preview-close',
     matOverlay: 'mat-close', matDetailOverlay: 'mat-detail-close', matCompareOverlay: 'mat-compare-close',
     askOverlay: 'ask-cancel', matFilterOverlay: 'mat-filter-close',
+    /* v40.34 — 뒤로가기로도 닫히게 닫기 단추를 창마다 정확히 가리킨다 */
+    sitePickOverlay: 'site-pick-close', spaceAddOverlay: 'space-add-close',
+    finAdmOverlay: 'fin-adm-close', finMultiOverlay: 'fin-multi-close', manualOverlay: 'manual-close',
     homeSitePickOverlay: 'home-site-pick-close', homeGroupOverlay: 'home-subgrp-close',
     homeNoticeOverlay: 'home-notice-close', homeStatOverlay: 'home-stat-close',
     tabPrintOverlay: 'tabbar-print-close', workerContactsOverlay: 'worker-contacts-close',
@@ -1074,6 +1077,18 @@
     }
     /* 맨 위 창을 닫았으면 거기서 멈춘다 — 화면은 다음 뒤로가기에서 닫힌다. */
     if (modalStack.length) return;
+    /* 1.2) v40.34 — 화면 안에서 열린 편집 창(공정 팝업·일정 추가/수정)은 화면을 나가기 전에 먼저 닫는다.
+       이 창들은 .overlay 가 아니라 히스토리 칸을 쌓지 않으므로, 되돌린 칸을 다시 세워 화면에 남는다. */
+    if (state.editingTask){
+      try { if (typeof closeEditor === 'function') closeEditor(); } catch(e){}
+      try { history.pushState({ hhauzNav: navStack.length }, ''); } catch(e){}
+      return;
+    }
+    if (state.optOpen){
+      try { closeOptFab(); } catch(e){}
+      try { history.pushState({ hhauzNav: navStack.length }, ''); } catch(e){}
+      return;
+    }
     /* 1.5) v39.72 — 마감재 공간 상세: 상세 칸에서 내려오면 화면을 닫지 않고 상세만 닫는다. */
     if (fxDetailHist){
       if (st && st.hhauzFx) return;   /* 상세 칸으로 되돌아온 경우(앞으로가기) — 그대로 둔다 */
@@ -2846,7 +2861,7 @@
     if (state.confirmDeleteTask === t.id){
       return '<div class="editor" data-id="' + esc(t.id) + '">' + head
         + '<div class="confirmbox" style="margin-top:0">'
-        +   '<span>이 공정을 삭제할까요?</span>'
+        +   '<span>이 공정을 삭제하시겠습니까?</span>'
         +   '<span class="cb-actions">'
         +     '<button type="button" class="btn danger sm" data-act="confirm-del-task" data-id="' + esc(t.id) + '">삭제</button>'
         +     '<button type="button" class="btn ghost sm" data-act="cancel-del-task">취소</button>'
@@ -6218,43 +6233,45 @@
     var ask = isPartner
       ? '시공자 링크를 새로 발급합니다.\n지금까지 보낸 옛 시공자 링크는 바로 열리지 않습니다.\n재발급할까요?'
       : '고객 링크를 새로 발급합니다.\n지금까지 보낸 옛 고객 링크는 바로 열리지 않습니다.\n재발급할까요?';
-    if (!window.confirm(ask)) return;
-    try {
+    hhConfirm(ask, async function(){
+      try {
       var res = await apiPost({ action: isPartner ? 'rotate-partner-key' : 'rotate-client-key', siteId: site.id });
       closeModal();
       var text, title, label;
       if (isPartner){
-        site.partnerKey = res.partnerKey || '';
-        text = partnerShareText(site, site.partnerKey);
-        title = '시공자에게 보낼 안내';
-        label = '시공자 링크를 새로 발급해 복사했어요 · 새 링크를 보내 주세요';
+      site.partnerKey = res.partnerKey || '';
+      text = partnerShareText(site, site.partnerKey);
+      title = '시공자에게 보낼 안내';
+      label = '시공자 링크를 새로 발급해 복사했어요 · 새 링크를 보내 주세요';
       } else {
-        site.clientKey = res.clientKey || '';
-        text = shareText(site);
-        title = '고객에게 보낼 안내';
-        label = '고객 링크를 새로 발급해 복사했어요 · 새 링크를 보내 주세요';
+      site.clientKey = res.clientKey || '';
+      text = shareText(site);
+      title = '고객에게 보낼 안내';
+      label = '고객 링크를 새로 발급해 복사했어요 · 새 링크를 보내 주세요';
       }
       render();
       var ok = await copyText(text);
       if (ok) toast(label, { label: '미리보기', fn: function(){ openShareSheet(text, title); } });
       else openShareSheet(text, title);
-    } catch(err){
+      } catch(err){
       toast(err.message || '링크를 재발급하지 못했어요', 'err');
-    }
+      }
+    });
   }
 
   /* v37 — 모든 기기 로그아웃(서버의 토큰 세대를 올려 이전 토큰을 전부 무효로). */
   async function revokeAllDevices(){
     if (!state.canEdit) return;
-    if (!window.confirm('다른 기기의 관리자 로그인을 모두 끊습니다.\n폰을 잃어버렸을 때 쓰세요. 이 기기는 그대로 남습니다.\n계속할까요?')) return;
-    try {
+    hhConfirm('다른 기기의 관리자 로그인을 모두 끊습니다.\n폰을 잃어버렸을 때 쓰세요. 이 기기는 그대로 남습니다.\n계속할까요?', async function(){
+      try {
       var res = await apiPost({ action: 'revoke-tokens' });
       if (res && res.token){ state.token = res.token; writeToken(res.token); }
       closeSettings();
       toast('다른 기기는 모두 로그아웃됐어요 · 이 기기만 남았습니다');
-    } catch(err){
+      } catch(err){
       toast(err.message || '다른 기기를 로그아웃하지 못했어요', 'err');
-    }
+      }
+    });
   }
 
   /* 관리자 화면 서브뷰 — 상단 탭 버튼 하나만 보고 그 섹션만 연다 */

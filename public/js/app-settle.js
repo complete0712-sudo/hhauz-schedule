@@ -673,15 +673,15 @@
     var n = 0;
     for (var i = 0; i < d.base.length; i++) if (d.base[i].by === '고객') n++;
     if (!n){ toast('지울 고객 표시가 없어요'); return; }
-    if (!window.confirm('고객이 남긴 표시 ' + n + '개를 모두 지울까요?\n원본 사진은 그대로 남고, 고객 표시만 사라집니다.')) return;
-    d.busy = true;
-    state.saving++;
-    renderSync();
-    syncDrawUI();
-    try {
+    hhConfirm('고객이 남긴 표시 ' + n + '개를 모두 삭제하시겠습니까?\n원본 사진은 그대로 남고, 고객 표시만 사라집니다.', async function(){
+      d.busy = true;
+      state.saving++;
+      renderSync();
+      syncDrawUI();
+      try {
       var body = await apiPost(withToken({
-        action: 'clear-customer-annotations',
-        siteId: d.siteId, taskId: d.taskId, fileId: d.fileId
+      action: 'clear-customer-annotations',
+      siteId: d.siteId, taskId: d.taskId, fileId: d.fileId
       }));
       applyServerState(body);
       var list = loadTasks(d.siteId);
@@ -689,13 +689,14 @@
       d.base = idx >= 0 ? annotationsOf(list[idx], d.fileId).slice() : [];
       redrawInk();
       toast('고객 표시 ' + (body.removed || n) + '개를 지웠어요');
-    } catch(err){
+      } catch(err){
       toast((err && err.message) || '고객 표시를 지우지 못했어요', 'err', 4000);
-    }
-    d.busy = false;
-    state.saving--;
-    renderSync();
-    syncDrawUI();
+      }
+      d.busy = false;
+      state.saving--;
+      renderSync();
+      syncDrawUI();
+    });
   }
 
   /* ---------- 되돌리기 · 모두 지우기(이번에 새로 그린 것) ---------- */

@@ -35,7 +35,30 @@ var TEAM_STATUS_LABEL = { waiting: '대기', approved: '승인', rejected: '반�
 var TEAM_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
 function teamEventsList(){ return Array.isArray(state.teamEvents) ? state.teamEvents : []; }
-function teamMembersList(){ return Array.isArray(state.teamMembers) ? state.teamMembers : []; }
+/* v40.34 — 직책별 자동 순번(대표 → 부대표·이사·본부장 → 실장 → 팀장 → 과장 → 대리 → 주임 → 사원·매니저·인턴
+   → 시공·기사·기타 → 직책 없음). 같은 직책은 이름 가나다순. 직원 목록·참석자 칩·필터가 함께 쓴다. */
+var TEAM_ROLE_RANK = [
+  ['대표', 1], ['부대표', 2], ['이사', 2], ['본부장', 2],
+  ['실장', 3], ['팀장', 4], ['과장', 5], ['대리', 6], ['주임', 7],
+  ['사원', 8], ['매니저', 8], ['인턴', 8],
+  ['시공', 9], ['기사', 9], ['기타', 9]
+];
+function teamRoleRank(role){
+  var r = String(role || '').replace(/\s+/g, '');
+  if (!r) return 99;
+  for (var i = 0; i < TEAM_ROLE_RANK.length; i++){
+    if (r.indexOf(TEAM_ROLE_RANK[i][0]) >= 0) return TEAM_ROLE_RANK[i][1];
+  }
+  return 9;
+}
+function teamSortMembers(list){
+  return (list || []).slice().sort(function(a, b){
+    var ra = teamRoleRank(a && a.role), rb = teamRoleRank(b && b.role);
+    if (ra !== rb) return ra - rb;
+    return String((a && a.name) || '').localeCompare(String((b && b.name) || ''), 'ko');
+  });
+}
+function teamMembersList(){ return teamSortMembers(Array.isArray(state.teamMembers) ? state.teamMembers : []); }
 function teamRequestsList(){ return Array.isArray(state.teamRequests) ? state.teamRequests : []; }
 function teamCustomLabels(){ return Array.isArray(state.teamLabels) ? state.teamLabels : []; }
 
@@ -428,7 +451,13 @@ function renderTeamRequestView(view, kind){
     + '</div>';
 
   var listHTML = rows.length ? rows.map(function(r){ return teamReqRowHTML(r); }).join('')
-    : '<p class="tm-empty">' + (all.length ? '이 상태의 신청이 없어요.' : '아직 신청 내역이 없어요.<br>아래 버튼으로 첫 신청서를 올려 보세요.') + '</p>';
+    : '<div class="tm-empty-card">'
+      + '<b>' + (all.length ? '이 상태의 신청이 없어요' : '아직 신청 내역이 없어요') + '</b>'
+      + '<p>' + (all.length ? '다른 상태를 눌러 보거나 새 신청서를 올려 보세요.' : '신청서를 올리면 여기에 쌓이고, 팀 캘린더에도 일정으로 함께 표시됩니다.') + '</p>'
+      + '<div class="tm-empty-acts">'
+      +   '<button type="button" class="btn primary" data-act="team-req-new" data-req="' + esc(kind) + '">신청서 올리기</button>'
+      +   '<button type="button" class="btn ghost" data-act="team-open">팀 캘린더에서 보기</button>'
+      + '</div></div>';
 
   var html = '<section class="tm">'
     + '<div class="tm-head">'
@@ -439,7 +468,7 @@ function renderTeamRequestView(view, kind){
     + '</div>'
     + filters
     + '<div class="tm-reqlist">' + listHTML + '</div>'
-    + '<div class="tm-foot"><button type="button" class="tm-link" data-act="team-open">팀 캘린더에서 보기</button></div>'
+    + (rows.length ? '<div class="tm-foot"><button type="button" class="tm-link" data-act="team-open">팀 캘린더에서 보기</button></div>' : '')
     + '</section>';
   paintView(view, html);
 }
@@ -677,19 +706,23 @@ function teamEventSheetHTML(s){
      고친 줄 알고 확인을 눌렀는데 조용히 버려진다. 기간은 머리말에 이미 나오므로 입력칸을 두지 않는다.
      v40.31 — 날짜는 시작·종료 한 줄, 시각은 종일을 끈 뒤에야 한 줄 더 그린다.
      (예전에는 날짜/시각 4칸이 두 줄을 차지해 폰 한 화면에 들어가지 않았다.) */
+  /* v40.34 — 시안대로 `시작(날짜 + 시간) ~ 종료(날짜 + 시간)`을 한 블록에 나란히 둔다.
+     종일이면 시간 칸을 감춘다(값은 그대로 두어 다시 켜면 살아난다). */
   var dateFields = linked ? ''
-    : '<div class="tm-daterow-head"><span class="tm-flabel">날짜</span>'
+    : '<div class="tm-daterow-head"><span class="tm-flabel">날짜 · 시간</span>'
       + '<button type="button" class="tm-allday' + (d.allDay ? ' on' : '') + '" data-act="team-sheet-allday" role="switch" aria-checked="' + (d.allDay ? 'true' : 'false') + '">'
-      +   '<i></i><b>종일</b></button></div>'
-      + '<div class="tm-daterow">'
-      +   '<label class="tm-date"><span>시작</span><input type="date" data-field="startDate" value="' + esc(d.startDate) + '"></label>'
-      +   '<label class="tm-date"><span>종료</span><input type="date" data-field="endDate" value="' + esc(d.endDate) + '"></label>'
-      + '</div>'
-      + (d.allDay ? '' : '<div class="tm-timerow">'
-      +   '<input type="time" data-field="startTime" value="' + esc(d.startTime) + '" aria-label="시작 시각">'
-      +   '<span>~</span>'
-      +   '<input type="time" data-field="endTime" value="' + esc(d.endTime) + '" aria-label="종료 시각">'
-      + '</div>');
+      +   '<i></i><b>종일 일정</b></button></div>'
+      + '<div class="tm-daterow two">'
+      +   '<div class="tm-dcol"><span>시작</span>'
+      +     '<input type="date" data-field="startDate" value="' + esc(d.startDate) + '" aria-label="시작 날짜">'
+      +     (d.allDay ? '' : '<input type="time" data-field="startTime" value="' + esc(d.startTime) + '" aria-label="시작 시각">')
+      +   '</div>'
+      +   '<i class="tm-dcol-tilde" aria-hidden="true">~</i>'
+      +   '<div class="tm-dcol"><span>종료</span>'
+      +     '<input type="date" data-field="endDate" value="' + esc(d.endDate) + '" aria-label="종료 날짜">'
+      +     (d.allDay ? '' : '<input type="time" data-field="endTime" value="' + esc(d.endTime) + '" aria-label="종료 시각">')
+      +   '</div>'
+      + '</div>';
 
   var linkedBox = linked
     ? '<div class="tm-linked"><b>' + esc(TEAM_REQ_META[s.reqKind || 'leave'].label) + ' · ' + esc(TEAM_STATUS_LABEL[s.reqStatus] || '') + '</b>'
@@ -1107,6 +1140,13 @@ function teamAddMemberRow(){
 }
 
 function teamDeleteMember(id){
+  /* v40.34 — 바로 지우지 않고 가운데 확인 팝업(‘이름’을 삭제하시겠습니까? [아니오][예]) */
+  var m = null;
+  var list = teamMembersList();
+  for (var i = 0; i < list.length; i++) if (list[i].id === id){ m = list[i]; break; }
+  hhConfirm('\u2018' + ((m && m.name) || '이 직원') + '\u2019을(를) 삭제하시겠습니까?', function(){ teamDeleteMemberNow(id); });
+}
+function teamDeleteMemberNow(id){
   apiPost({ action: 'delete-team-member', id: id }).then(function(body){
     applyServerState(body);
     paintTeamSheet();
@@ -1133,3 +1173,12 @@ function teamDeleteTodo(id){
   s.draft.todos = s.draft.todos.filter(function(t){ return t.id !== id; });
   paintTeamSheet();
 }
+
+/* ---------- v40.34 — 화면 어디서든 쓰는 확인 팝업 ----------
+   브라우저 기본 confirm() 은 폰에서 투박하고 앱 톤과 따로 논다(대표 지시).
+   모든 화면의 삭제·되돌리기 확인은 v40.31 의 가운데 확인 팝업을 그대로 쓴다.
+   쓰는 법: hhConfirm('‘이름’을(를) 삭제하시겠습니까?', function(){ ...예를 눌렀을 때... }); */
+function hhConfirm(message, onYes, yesText, noText){
+  teamConfirm(message, onYes, yesText, noText);
+}
+try { window.hhConfirm = hhConfirm; } catch(e){}

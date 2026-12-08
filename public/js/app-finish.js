@@ -62,6 +62,8 @@
     /* v40.20 — 스위치 · 콘센트를 조명에서 떼어 낸 분류 아이콘 */
     switch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="3.2" width="15.6" height="17.6" rx="2.2"/><rect x="9.2" y="7.4" width="5.6" height="9.2" rx="1.4"/><path d="M12 16.6v1.4"/></svg>',
     outlet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="3.2" width="15.6" height="17.6" rx="2.2"/><circle cx="9.4" cy="9.2" r="1.05"/><circle cx="14.6" cy="9.2" r="1.05"/><path d="M12 13.4v3.2"/></svg>',
+    /* v40.34 — 고객 제안서(A4 문서) 아이콘 */
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.4h7L18.8 8.6v12H6.6z"/><path d="M13.4 3.6v5.2h5.2"/><path d="M9.4 13.2h6M9.4 16.4h4.2"/></svg>',
     /* v39.82 — 자재 찾기 시트 `색상` 탭 */
     palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4a8.6 8.6 0 0 0 0 17.2c1.2 0 1.9-.8 1.9-1.8 0-.6-.3-1-.6-1.4-.3-.4-.6-.8-.6-1.3 0-1 .8-1.8 1.9-1.8h1.6a4.4 4.4 0 0 0 4.4-4.4c0-3.7-3.9-6.5-8.6-6.5z"/><circle cx="8.2" cy="10.2" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.2" cy="7.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="16.4" cy="9.6" r="1.05" fill="currentColor" stroke="none"/></svg>'
   };
@@ -233,6 +235,8 @@
       +   '<b>' + esc(site.name) + '</b>' + fxS('caret')
       + '</button>'
       + '<div class="fx-hact">'
+      +   '<button type="button" class="fx-hbtn fx-hbtn-t" data-act="prop-open-finish" aria-label="고객 제안서 보기" title="고객 제안서 보기">'
+      +     fxS('doc') + '<b>제안서</b></button>'
       +   '<button type="button" class="fx-hbtn" data-act="push-toggle" aria-label="알림">' + fxS(typeof pushUI !== 'undefined' && pushUI.state === 'on' ? 'bell' : 'bellOff') + '</button>'
       +   '<button type="button" class="fx-hbtn" data-act="fx-menu" aria-label="메뉴">' + fxS('dots') + '</button>'
       + '</div>'
@@ -1081,17 +1085,18 @@
     for (var i = 0; i < groups.length; i++) if (groups[i].name === name) g = groups[i];
     if (!g || !g.rows.length) return;
     var keys = g.rows.map(function(r){ return r.k; });
-    if (!window.confirm('「' + name + '」 카테고리와 그 안 항목 ' + keys.length + '개를 이 현장 목록에서 숨길까요?\n고른 마감재는 지워지지 않고, `기본 항목으로 되돌리기`로 언제든 다시 보입니다.')) return;
-    var p = proposalOf(currentSite());
-    var lay = ensureLayout(p, sp);
-    p.layout[sp.key] = lay.filter(function(x){ return keys.indexOf(x.k) < 0; });
-    if (!p.itemOff || typeof p.itemOff !== 'object') p.itemOff = {};
-    var off = Array.isArray(p.itemOff[sp.key]) ? p.itemOff[sp.key].slice() : [];
-    keys.forEach(function(k){ if (off.indexOf(k) < 0) off.push(k); });
-    p.itemOff[sp.key] = off.slice(0, 24);
-    state.finCat = ''; state.fxCatEdit = false;
-    saveProposal(p, '카테고리를 숨겼어요');
-    render();
+    hhConfirm('「' + name + '」 카테고리와 그 안 항목 ' + keys.length + '개를 이 현장 목록에서 숨길까요?\n고른 마감재는 지워지지 않고, `기본 항목으로 되돌리기`로 언제든 다시 보입니다.', function(){
+      var p = proposalOf(currentSite());
+      var lay = ensureLayout(p, sp);
+      p.layout[sp.key] = lay.filter(function(x){ return keys.indexOf(x.k) < 0; });
+      if (!p.itemOff || typeof p.itemOff !== 'object') p.itemOff = {};
+      var off = Array.isArray(p.itemOff[sp.key]) ? p.itemOff[sp.key].slice() : [];
+      keys.forEach(function(k){ if (off.indexOf(k) < 0) off.push(k); });
+      p.itemOff[sp.key] = off.slice(0, 24);
+      state.finCat = ''; state.fxCatEdit = false;
+      saveProposal(p, '카테고리를 숨겼어요');
+      render();
+    });
   }
   function fxSaveSpec(spaceKey, itemKey){
     var site = currentSite();
@@ -1606,14 +1611,15 @@
     if (!g) return;
     if (!g.rows.length){ toast('이 종류에는 항목이 없어요'); return; }
     var keys = g.rows.map(function(r){ return r.k; });
-    if (!window.confirm('「' + name + '」 종류와 그 안 항목 ' + keys.length + '개를 이 현장 목록에서 숨길까요?\n고른 마감재는 지워지지 않고, `공간 관리 → 복원`으로 언제든 다시 보입니다.')) return;
-    var lay = ensureLayout(p, sp);
-    p.layout[sp.key] = lay.filter(function(x){ return keys.indexOf(x.k) < 0; });
-    if (!p.itemOff || typeof p.itemOff !== 'object') p.itemOff = {};
-    var off = Array.isArray(p.itemOff[sp.key]) ? p.itemOff[sp.key].slice() : [];
-    keys.forEach(function(k){ if (off.indexOf(k) < 0) off.push(k); });
-    p.itemOff[sp.key] = off.slice(0, 24);
-    state.finCat = '';
-    saveProposal(p, '종류를 숨겼어요');
-    render();
+    hhConfirm('「' + name + '」 종류와 그 안 항목 ' + keys.length + '개를 이 현장 목록에서 숨길까요?\n고른 마감재는 지워지지 않고, `공간 관리 → 복원`으로 언제든 다시 보입니다.', function(){
+      var lay = ensureLayout(p, sp);
+      p.layout[sp.key] = lay.filter(function(x){ return keys.indexOf(x.k) < 0; });
+      if (!p.itemOff || typeof p.itemOff !== 'object') p.itemOff = {};
+      var off = Array.isArray(p.itemOff[sp.key]) ? p.itemOff[sp.key].slice() : [];
+      keys.forEach(function(k){ if (off.indexOf(k) < 0) off.push(k); });
+      p.itemOff[sp.key] = off.slice(0, 24);
+      state.finCat = '';
+      saveProposal(p, '종류를 숨겼어요');
+      render();
+    });
   }

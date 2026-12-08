@@ -2417,9 +2417,9 @@
     var h = null;
     (p.common.history || []).forEach(function(x){ if (x.id === histId) h = x; });
     if (!h) return;
-    if (!window.confirm('이 시점으로 되돌릴까요?\n지금 설정은 이력에 남겨 두고, 복원 내용도 새 이력으로 기록합니다.')) return;
-    var rows = [];
-    (h.rows || []).forEach(function(r){
+    hhConfirm('이 시점으로 되돌릴까요?\n지금 설정은 이력에 남겨 두고, 복원 내용도 새 이력으로 기록합니다.', function(){
+      var rows = [];
+      (h.rows || []).forEach(function(r){
       var key = String(r.slot || '');
       if (!key) return;
       var before = p.slots[key] || null;
@@ -2427,32 +2427,33 @@
       if (r.before && r.ov) p.common.overrides[key] = { at: nowIso(), by: '관리자' };
       else if (!r.ov) delete p.common.overrides[key];
       rows.push({ slot: key, before: commonSnap(before), after: r.before || null, ov: !!r.ov });
-    });
-    var item = commonItemOf(p, h.itemId);
-    var valueBefore = item ? commonSnap(item.value) : null;
-    /* 공통 값이 바뀐 이력만 값을 되돌린다(적용 공간만 바꾼 이력은 값이 비어 있다). */
-    var touchesValue = !!(h.valueChanged || h.valueBefore || h.valueAfter);
-    if (item && touchesValue) item.value = h.valueBefore ? Object.assign({}, h.valueBefore) : null;
-    /* 적용 공간·순서를 바꾼 이력은 그 목록까지 되돌린다(자재 값은 건드리지 않는다). */
-    if (item && Array.isArray(h.spacesBefore)){
+      });
+      var item = commonItemOf(p, h.itemId);
+      var valueBefore = item ? commonSnap(item.value) : null;
+      /* 공통 값이 바뀐 이력만 값을 되돌린다(적용 공간만 바꾼 이력은 값이 비어 있다). */
+      var touchesValue = !!(h.valueChanged || h.valueBefore || h.valueAfter);
+      if (item && touchesValue) item.value = h.valueBefore ? Object.assign({}, h.valueBefore) : null;
+      /* 적용 공간·순서를 바꾼 이력은 그 목록까지 되돌린다(자재 값은 건드리지 않는다). */
+      if (item && Array.isArray(h.spacesBefore)){
       var nowSpaces = spacesOf(p).map(function(x){ return x.key; });
       item.spaces = h.spacesBefore.filter(function(k){ return nowSpaces.indexOf(k) >= 0; });
       item.spaces.forEach(function(k){
-        var lk2 = k + '.' + item.slot;
-        var sp3 = propSpaceOf(k);
-        var has3 = false;
-        if (sp3) slotsOf(p, sp3).forEach(function(x){ if (x[0] === item.slot) has3 = true; });
-        if (has3) p.common.links[lk2] = item.id; else delete p.common.links[lk2];
+      var lk2 = k + '.' + item.slot;
+      var sp3 = propSpaceOf(k);
+      var has3 = false;
+      if (sp3) slotsOf(p, sp3).forEach(function(x){ if (x[0] === item.slot) has3 = true; });
+      if (has3) p.common.links[lk2] = item.id; else delete p.common.links[lk2];
       });
       for (var lkx in p.common.links) if (has(p.common.links, lkx) && p.common.links[lkx] === item.id && item.spaces.indexOf(lkx.slice(0, lkx.indexOf('.'))) < 0) delete p.common.links[lkx];
-    }
-    commonHistoryAdd(p, {
+      }
+      commonHistoryAdd(p, {
       scope: 'restore', itemId: h.itemId, itemLabel: h.itemLabel,
       spaces: h.spaces || [], rows: rows.slice(0, 16),
       valueBefore: valueBefore, valueAfter: h.valueBefore || null, valueChanged: touchesValue, note: h.id
+      });
+      saveProposal(p, '이전 설정으로 되돌렸어요');
+      if (state.ci.open) renderCommonSheet();
     });
-    saveProposal(p, '이전 설정으로 되돌렸어요');
-    if (state.ci.open) renderCommonSheet();
   }
   /* 공통 항목에 연결된 슬롯은 반드시 변경 범위를 고르게 한다(연결되지 않은 슬롯은 지금처럼 바로 저장). */
   function applySlotMaterial(spaceKey, itemKey, mat){
@@ -3071,19 +3072,20 @@
   async function deleteLibraryMaterial(id){
     var m = matById(id);
     if (!m) return;
-    if (!window.confirm('「' + matTitle(m) + '」 자재를 라이브러리에서 지울까요?\n이미 제안서에 넣은 자재는 그대로 남습니다.')) return;
-    try {
+    hhConfirm('「' + matTitle(m) + '」 자재를 라이브러리에서 삭제하시겠습니까?\n이미 제안서에 넣은 자재는 그대로 남습니다.', async function(){
+      try {
       var body = await apiPost({ action: 'delete', id: id }, '/api/materials');
       if (body && Array.isArray(body.materials)){
-        state.matCustom = body.materials.map(function(x){ return normMat(x, true); }).filter(Boolean);
-        state.matAllCache = null;
-        writeMatCache(state.matCustom);
+      state.matCustom = body.materials.map(function(x){ return normMat(x, true); }).filter(Boolean);
+      state.matAllCache = null;
+      writeMatCache(state.matCustom);
       }
       state.matCustomForm = null;
       state.matEditDraft = null;
       toast('자재를 지웠어요');
       render();
-    } catch(err){ toast(err.message || '지우지 못했어요'); }
+      } catch(err){ toast(err.message || '지우지 못했어요'); }
+    });
   }
 
   /* ---------- 마감재 리스트 화면 ---------- */
@@ -3792,6 +3794,28 @@
   function propLogoHTML(){
     return '<div class="pp-logo"><b>' + esc(BRAND.mark) + '</b><i>' + esc(BRAND.name) + '</i></div>';
   }
+  /* v40.34 — 제안서 카드에도 `종류 분류`를 보여 준다(대표 지시).
+     카탈로그의 대분류 라벨을 그대로 쓰되, 좁은 칸에서는 짧게 적는다. */
+  var PP_CAT_SHORT = {
+    wallpaper: '벽지', flooring: '마루', tile: '타일', film: '필름',
+    furniture_door: '가구도어', furniture_film: '가구필름', door: '문짝',
+    molding: '몰딩', baseboard: '걸레받이', glass_mirror: '유리·거울',
+    handle: '손잡이', hardware: '하드웨어', window: '창호', bath: '욕실',
+    countertop: '상판', sink: '싱크', hood: '후드', kitchen_acc: '주방용품',
+    smallappliance: '조리기기', switch: '스위치', outlet: '콘센트',
+    lighting: '조명', appliance: '가전', electronics: '전자기기', grout: '줄눈'
+  };
+  function propCatLabel(v){
+    if (!v) return '';
+    var key = matCatKey(v.category || '');
+    if (key === 'furniture_film'){
+      var mm = v.materialId ? matById(String(v.materialId)) : null;
+      if (mm) return matIsDoorSub(mm) ? '가구도어' : '가구필름';
+    }
+    if (key && PP_CAT_SHORT[key]) return PP_CAT_SHORT[key];
+    var full = String(v.categoryLabel || '').trim();
+    return full ? String(full).split('·')[0].trim() : '';
+  }
   function propBoxHTML(spaceKey, item, v){
     var label = item[1];
     var st = (v && v.status === 'todo') ? 'todo' : (v ? 'fixed' : '');
@@ -3804,6 +3828,7 @@
       +   '<span class="sw-fb">' + esc(fb) + '</span>'
       +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
       + '</span>'
+      + (v && propCatLabel(v) ? '<em class="pp-bcat">' + esc(propCatLabel(v)) + '</em>' : '')
       + '<b class="pp-bn">' + esc(fb) + '</b>'
       + '<small class="pp-bm">' + esc(v ? ([v.model, v.spec].filter(Boolean).join(' · ') || v.categoryLabel || '') : '모델명') + '</small>'
       + (st === 'todo' ? '<em class="pp-bs">미정</em>' : '')
@@ -3828,6 +3853,7 @@
       +   '<span class="sw-fb">' + esc(fb) + '</span>'
       +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
       + '</span>'
+      + (m.label ? '<em class="pp-bcat">' + esc(String(m.label).slice(0, 8)) + '</em>' : '')
       + '<b class="pp-bn">' + esc(manualTitle(m)) + '</b>'
       + '<small class="pp-bm">' + esc([m.spec, m.memo].filter(Boolean).join(' · ') || m.label || '직접 입력') + '</small>'
       + '<em class="pp-bs manual">수기</em>'
@@ -3933,7 +3959,7 @@
       cards.push('<div class="pp-litem">'
         + sw
         + '<span class="pp-lmain">'
-        +   '<span class="pp-luse">' + esc(it.usages.slice(0, 3).join(' · ') || it.mat.categoryLabel || '') + (it.todoCount && it.todoCount >= (it.usages.length || 1) ? ' · 미정' : '') + '</span>'
+        +   '<span class="pp-luse">' + (propCatLabel(it.mat) ? esc(propCatLabel(it.mat)) + ' · ' : '') + esc(it.usages.slice(0, 3).join(' · ') || it.mat.categoryLabel || '') + (it.todoCount && it.todoCount >= (it.usages.length || 1) ? ' · 미정' : '') + '</span>'
         +   '<b class="pp-lnm">' + esc(matTitle(it.mat) || it.mat.model) + '</b>'
         +   '<span class="pp-lspec">' + esc(it.mat.spec || it.mat.model || '') + '</span>'
         +   '<span class="pp-lplace">적용 위치 · ' + esc(it.places.join(' · ') || site.name) + '</span>'

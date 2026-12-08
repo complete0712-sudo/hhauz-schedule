@@ -1155,19 +1155,20 @@
     if (!state.canEdit || !id) return;
     var c = contactById(id);
     if (!c) return;
-    if (!window.confirm(contactLabel(c) + ' 거래처를 삭제할까요?')) return;
-    saveContactsCache(contactsList().filter(function(x){ return x.id !== id; }));
-    state.contactEdit = null;
-    state.contactConfirmDel = null;
-    render();
-    toast('거래처를 삭제했어요');
-    try {
+    hhConfirm(contactLabel(c) + ' 거래처를 삭제하시겠습니까?', async function(){
+      saveContactsCache(contactsList().filter(function(x){ return x.id !== id; }));
+      state.contactEdit = null;
+      state.contactConfirmDel = null;
+      render();
+      toast('거래처를 삭제했어요');
+      try {
       var body = await apiPost({ action: 'delete', id: id }, '/api/contacts');
       if (body && Array.isArray(body.contacts)) saveContactsCache(body.contacts);
       render();
-    } catch(err){
+      } catch(err){
       toast(err && err.message ? err.message : '서버 저장은 실패했어요', null, 4200);
-    }
+      }
+    });
   }
 
   /* v38.11 — 공정명과 거래처 공종(trade)을 단어로 맞춰 본다. `타일` ↔ `욕실 타일`, `도배` ↔ `도배·장판`. */

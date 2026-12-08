@@ -8610,9 +8610,437 @@ body.ptx-one #view > .ptx-x{flex:1 1 auto;min-height:0;min-width:0}
 @media (min-width:900px){
   body.client-mode .content{max-width:860px;margin-left:auto;margin-right:auto;padding:20px 30px 64px}
 }
+/* ============================================================
+   v40.31 — 팀 캘린더 일정 창: 폰 한 화면(390x844)에 스크롤 없이
+   · 라벨 머리의 `+ 새 라벨` / `직원등록` 은 작은 글자 버튼
+   · 종일 스위치는 날짜 머리 오른쪽으로 옮겼다(별도 줄 하나를 없앰)
+   · 확인 팝업(.tm-cf)은 화면 정중앙 — 삭제 같은 되돌릴 수 없는 동작 전에 쓴다
+   ============================================================ */
+.tm-sheet{padding:6px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  max-height:calc(100dvh - 4px)}
+.tm-sheet .grab{margin:2px auto 8px}
+.tm-sheet .tm-sh-head{margin-bottom:8px}
+.tm-sheet .tm-sh-head h2{font-size:17px}
+.tm-sheet .tm-sh-head p{margin-top:1px;line-height:1.35}
+.tm-sheet .tm-fld{margin-top:7px;gap:3px}
+.tm-sheet .tm-fld input{padding:7px 9px}
+.tm-sheet .tm-fld textarea{padding:7px 9px;line-height:1.4}
+.tm-sheet .tm-flabel,.tm-sheet .tm-fld > span{font-size:12.5px}
+.tm-sheet .tm-fblock{margin-top:8px;gap:5px}
+.tm-sheet .tm-flabelrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:19px}
+.tm-sheet .tm-tinybtn{flex:0 0 auto;border:0;background:transparent;color:var(--sub);
+  font-size:12px;font-weight:800;line-height:1.2;padding:2px 1px;font-family:inherit}
+.tm-sheet .tm-tinybtn.on{color:var(--ink)}
+.tm-sheet .tm-lchips,.tm-sheet .tm-mchips{gap:4px}
+.tm-sheet .tm-lchip{height:26px;padding:0 8px;gap:5px}
+.tm-sheet .tm-lchip::before{width:9px;height:9px}
+.tm-sheet .tm-mchip{height:27px}
+.tm-sheet .tm-lnew{margin-top:2px}
+.tm-sheet .tm-lnew input[type="color"]{width:34px;height:32px}
+.tm-sheet .tm-lnew input[type="text"],.tm-sheet .tm-lnew input:not([type]){height:32px}
+.tm-sheet .tm-daterow-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.tm-sheet .tm-daterow{margin-top:5px;gap:6px}
+.tm-sheet .tm-date input,.tm-sheet .tm-time input{height:34px}
+.tm-sheet .tm-date > span,.tm-sheet .tm-time > span{font-size:12px}
+.tm-sheet .tm-allday{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;
+  padding:0;flex:0 0 auto;font-family:inherit}
+.tm-sheet .tm-allday i{position:relative;width:38px;height:22px;border-radius:99px;
+  border:1px solid var(--line-strong);background:var(--bg-2);transition:background .16s ease;flex:0 0 auto}
+.tm-sheet .tm-allday i::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;
+  border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:left .16s ease}
+.tm-sheet .tm-allday.on i{background:var(--esp);border-color:var(--esp)}
+.tm-sheet .tm-allday.on i::after{left:18px}
+.tm-sheet .tm-allday b{font-size:12.5px;font-weight:800;color:var(--ink)}
+.tm-sheet .tm-addrow{margin-top:0}
+.tm-sheet .tm-addrow input[type="text"],.tm-sheet .tm-addrow input:not([type]){height:32px}
+.tm-sheet .tm-mini{height:32px;font-size:12px}
+.tm-sheet .tm-todolist{display:grid;gap:0}
+.tm-sheet .tm-todo{padding:4px 0}
+.tm-sheet .tm-sh-actions{margin-top:10px}
+.tm-sheet .tm-sh-actions .btn{height:44px}
+.tm-sheet .tm-hint{font-size:12.5px}
+
+.tm-cf{position:fixed;top:0;right:0;bottom:0;left:0;z-index:320;display:grid;place-items:center;
+  padding:24px;background:rgba(22,21,20,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  animation:fade .16s ease}
+.tm-cf[hidden]{display:none}
+.tm-cf-card{width:100%;max-width:330px;background:var(--card);border-radius:18px;padding:20px 18px 14px;
+  box-shadow:0 24px 60px -24px rgba(24,23,22,.6);text-align:center}
+.tm-cf-msg{margin:0 0 16px;font-size:15px;font-weight:750;color:var(--ink);line-height:1.5;
+  word-break:keep-all;overflow-wrap:anywhere}
+.tm-cf-acts{display:flex;gap:8px}
+.tm-cf-btn{flex:1;height:44px;border-radius:12px;font-size:14.5px;font-weight:800;font-family:inherit}
+.tm-cf-btn.no{background:var(--card);border:1.5px solid var(--line-strong);color:var(--ink)}
+.tm-cf-btn.yes{background:#A2452F;border:1.5px solid #A2452F;color:#FFFFFF}
+
+/* v40.31 — 일정 창은 화면을 거의 다 쓴다(폼이 길어서 하단 탭 위 띄움 높이로는 모자란다). */
+@media (max-width:999px){
+  html body .overlay#teamSheetOverlay > .sheet.tm-sheet{
+    margin-bottom:6px!important;
+    max-height:calc(100dvh - 14px)!important;
+    padding:14px 14px calc(10px + env(safe-area-inset-bottom, 0px))!important;
+    border-radius:24px!important;
+    overflow-y:auto!important;
+  }
+}
+
+.tm-sheet .tm-timerow{display:flex;align-items:center;gap:8px;margin-top:5px}
+.tm-sheet .tm-timerow input{flex:1 1 0;min-width:0;height:32px;border:1px solid var(--line-strong);
+  border-radius:10px;background:var(--card);color:var(--ink);font-size:13.5px;font-weight:650;
+  padding:0 9px;font-family:inherit;outline:none}
+.tm-sheet .tm-timerow span{color:var(--sub);font-size:13px;font-weight:800;flex:0 0 auto}
+.tm-sheet .tm-chip-input{flex:1 1 96px;min-width:0;height:28px;border:1px dashed var(--line-strong);
+  border-radius:99px;background:transparent;padding:0 10px;font-size:12.5px;font-family:inherit;
+  color:var(--ink);outline:none}
+.tm-sheet .tm-chip-input::placeholder{color:var(--faint)}
+.tm-sheet .tm-mchips .tm-mini{height:28px;padding:0 10px;font-size:12px}
+.tm-sheet .tm-fblock{gap:4px}
+.tm-sheet .tm-fld{margin-top:6px}
+.tm-sheet .tm-sh-actions{margin-top:8px}
+.tm-sheet .tm-sh-head{margin-bottom:7px}
+.tm-sheet .tm-sh-head h2{font-size:19px}
+.tm-sheet .tm-fld textarea{padding:6px 9px;line-height:1.35}
+
+.tm-sheet .tm-fld{margin-top:5px}
+.tm-sheet .tm-fblock{margin-top:7px}
+.tm-sheet .tm-fld textarea{line-height:1.3}
+.tm-sheet .tm-daterow{margin-top:4px}
+
+/* v40.31 — 폭 360 안팎 폰(갤럭시 등)에서도 일정 창이 한 화면에 들어가게 한 번 더 조인다. */
+@media (max-width:400px){
+  html body .overlay#teamSheetOverlay > .sheet.tm-sheet{
+    padding:12px 12px calc(8px + env(safe-area-inset-bottom, 0px))!important;
+  }
+  .tm-sheet .tm-sh-head h2{font-size:17px}
+  .tm-sheet .tm-sh-head p{font-size:12px}
+  .tm-sheet .tm-sh-head{margin-bottom:4px}
+  .tm-sheet .grab{margin:0 auto 6px}
+  .tm-sheet .tm-flabel,.tm-sheet .tm-fld > span{font-size:12px}
+  .tm-sheet .tm-fld{margin-top:3px;gap:2px}
+  .tm-sheet .tm-fld input{padding:6px 9px}
+  .tm-sheet .tm-fld textarea{height:46px;min-height:46px;resize:none}
+  .tm-sheet .tm-fblock{margin-top:5px;gap:3px}
+  .tm-sheet .tm-lchips,.tm-sheet .tm-mchips{gap:3px}
+  .tm-sheet .tm-lchip{height:24px;padding:0 7px;gap:4px;font-size:12px}
+  .tm-sheet .tm-lchip::before{width:8px;height:8px}
+  .tm-sheet .tm-mchip{height:25px;font-size:12.5px}
+  .tm-sheet .tm-chip-input{flex:1 1 74px;height:26px;font-size:12px}
+  .tm-sheet .tm-mchips .tm-mini{height:26px;padding:0 9px;font-size:11.5px}
+  .tm-sheet .tm-daterow{margin-top:3px;gap:5px}
+  .tm-sheet .tm-date input,.tm-sheet .tm-time input{height:32px}
+  .tm-sheet .tm-timerow{margin-top:4px}
+  .tm-sheet .tm-timerow input{height:30px}
+  .tm-sheet .tm-mini{height:30px;font-size:11.5px}
+  .tm-sheet .tm-addrow input[type="text"],.tm-sheet .tm-addrow input:not([type]){height:30px}
+  .tm-sheet .tm-todo{padding:3px 0}
+  .tm-sheet .tm-sh-actions{margin-top:7px}
+  .tm-sheet .tm-sh-actions{margin-top:6px}
+  .tm-sheet .tm-sh-actions .btn{height:40px}
+}
+
+/* ============================================================
+   v40.32 — 폰 팀 캘린더 막대 글씨 · 자재 고르기 상단 · 인기 배지
+   ============================================================ */
+/* 1) 팀 캘린더 막대 — 390px 에서 11px 로 커져 2줄에서 잘리던 것을 9.5px·3줄로.
+      (앞쪽 v40.30 규칙을 뒤쪽 가독성 규칙이 덮어쓰고 있었다) */
+.tm-cal .cal-span{height:auto;min-height:26px;padding:2px 0;align-items:stretch}
+.tm-cal .cal-span-c{padding:2px 3px 2px 5px}
+.tm-cal .cal-span b{font-size:9.5px;line-height:1.14;letter-spacing:-.055em;white-space:normal;
+  word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;
+  -webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.tm-cal .cal-week-bars{grid-auto-rows:minmax(26px,auto)}
+@media (max-width:360px){ .tm-cal .cal-span b{font-size:9px} }
+@media (min-width:900px){
+  .tm-cal .cal-span b{font-size:11.5px;line-height:1.2}
+  .tm-cal .cal-week-bars{grid-auto-rows:minmax(30px,auto)}
+}
+
+/* 2) 자재 고르기 상단 — 현장명이 모서리에 걸려 잘리지 않게 위 여백 확보 */
+.mat4.mp .mp-top{height:auto;min-height:56px;padding:9px 12px 9px}
+.mat4.mp .mp-top .mp-ttl b{font-size:15px;line-height:1.25}
+/* 검색창 돋보기와 첫 글자가 겹치지 않게 */
+.mat4.mp .mp-searchbar .fxi{left:26px;width:15px;height:15px}
+html body .mat4.mp .mp-searchbar input{padding-left:50px!important;padding-right:40px!important}
+/* 슬롯에 연결된 자재가 없어 넓혀 보여 줄 때의 한 줄 안내 */
+.mat4.mp .mp-note{margin:10px 12px 0;padding:8px 11px;border-radius:10px;background:#F4F1EA;
+  border:1px solid #E2DCCF;color:#4A443B;font-size:11.5px;font-weight:650;line-height:1.45}
+
+/* 3) PC 마감재 카드 — 규격 `1,220W × 2,440L × 18T` 두께 글자가 잘리지 않게 두 줄 허용 */
+.m4-spec{word-break:break-word;overflow-wrap:anywhere}
+@media (min-width:900px){
+  .m4-spec{-webkit-line-clamp:2;line-clamp:2;min-height:2.7em}
+}
+
+/* 4) 네이버 쇼핑 인기 1·2·3위 배지 — 단정한 회색 3단(이모지 없음) */
+.pop-rank{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:5px;
+  font-size:12px;font-weight:850;letter-spacing:-.02em;white-space:nowrap;line-height:1}
+.pop-rank.p1{background:#252422;color:#FBFAF7}
+.pop-rank.p2{background:#5A5751;color:#FBFAF7}
+.pop-rank.p3{background:#E7E2D9;color:#3B372F}
+.m4-card .pop-rank,.mp-card .pop-rank{position:absolute;left:8px;top:8px;z-index:2;
+  box-shadow:0 1px 3px rgba(20,19,18,.18)}
+.mp-brand .pop-rank,.m4-brand .pop-rank{margin-right:5px;vertical-align:1px}
+
+/* v40.32 — 자재 고르기: 브랜드 로고 줄(검수 안내 바 자리) */
+.mat4.mp .mp-brands{display:flex;align-items:stretch;gap:7px;overflow-x:auto;padding:10px 12px 4px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.mat4.mp .mp-brands::-webkit-scrollbar{display:none}
+.mat4.mp .mp-brands-t{flex:0 0 auto;align-self:center;font-size:10.5px;font-weight:850;color:#797E88;
+  letter-spacing:-.02em;margin-right:1px;writing-mode:horizontal-tb}
+.mat4.mp .mp-bcard{flex:0 0 auto;width:78px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:8px 6px 7px;border:1px solid #E0E1E3;border-radius:12px;background:#fff;min-width:0}
+.mat4.mp .mp-bcard:active{background:#F1F0EF}
+.mat4.mp .mp-bcard.on{border-color:#252422;background:#F7F6F4;box-shadow:0 0 0 1px #252422 inset}
+.mat4.mp .mp-blogo{display:flex;align-items:center;justify-content:center;width:100%;height:26px;overflow:hidden}
+.mat4.mp .mp-blogo.is-logo svg{width:100%;height:26px;display:block}
+.mat4.mp .mp-blogo img{width:100%;height:26px;object-fit:contain;display:block}
+.mat4.mp .mp-blogo.is-mark{width:26px;height:26px;border-radius:8px;background:#EDE9E2;color:#4A443B;
+  font-size:11px;font-weight:850}
+.mat4.mp .mp-bcard b{font-size:10.5px;font-weight:800;color:#201F1D;line-height:1.15;letter-spacing:-.03em;
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mat4.mp .mp-bcard em{font-style:normal;font-size:9.5px;font-weight:750;color:#797E88;line-height:1}
+
+/* ============================================================
+   v40.34 — 자재 선택 · 마감재 리스트 시안 정돈 (좌측 자재분류 레일)
+   상단 바 → 공간 탭 → 좌 레일 | 우 검색·조건·2열 카드 → 하단 선택 바.
+   자재 고르기(mat)와 자재 라이브러리(lib)가 같은 뼈대를 쓴다.
+   ============================================================ */
+.mat4.mp{background:#FFFFFF;color:#201E1C}
+.mat4.mp .mp-top{height:56px;padding:0 10px 0 6px;gap:6px;background:#FFFFFF;border-bottom:1px solid #EEECE8}
+.mat4.mp .mp-back{width:34px;height:34px;border-radius:10px}
+.mat4.mp .mp-ttl{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0;border:0;background:none;text-align:left;min-width:0}
+.mat4.mp button.mp-ttl{border-radius:10px;padding:3px 4px;margin-left:-4px}
+.mat4.mp button.mp-ttl:active{background:#F3F1ED}
+.mat4.mp .mp-ttl b{font-size:16.5px;font-weight:850;letter-spacing:-.045em;color:#191817;line-height:1.18}
+.mat4.mp .mp-ttl span{font-size:10.5px;font-weight:650;color:#8B8781;letter-spacing:-.02em}
+.mat4.mp .mp-acts{gap:4px}
+.mat4.mp .mp-a{width:32px;height:32px;border-radius:10px;border:1px solid #E5E2DD;background:#fff;color:#252220}
+.mat4.mp .mp-applytop{display:inline-flex;align-items:center;gap:4px;height:32px;margin-left:2px;padding:0 11px;
+  border:0;border-radius:999px;background:#1B1A19;color:#fff;font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.mat4.mp .mp-applytop .fxi{width:13px;height:13px}
+.mat4.mp .mp-applytop:active{opacity:.88}
+
+/* 공간 탭 */
+.mat4.mp .mp-spaces{display:flex;gap:6px;overflow-x:auto;padding:9px 10px 10px;background:#fff;
+  border-bottom:1px solid #EEECE8;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mat4.mp .mp-spaces::-webkit-scrollbar{display:none}
+.mat4.mp .mp-sp{flex:0 0 auto;height:31px;padding:0 13px;border:1px solid #E5E2DD;border-radius:999px;
+  background:#fff;color:#413E38;font-size:12px;font-weight:750;letter-spacing:-.03em;white-space:nowrap}
+.mat4.mp .mp-sp.on{background:#1B1A19;border-color:#1B1A19;color:#fff}
+
+/* 본문: 좌 레일 | 우 목록 */
+.mat4.mp .mp-body{flex:1 1 auto;min-height:0;display:flex;align-items:stretch;background:#fff}
+.mat4.mp .mp-rail{flex:0 0 84px;width:84px;padding:9px 6px 18px;border-right:1px solid #EFEDE9;
+  background:#FBFBFA;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mat4.mp .mp-rail::-webkit-scrollbar{display:none}
+.mat4.mp .mp-rail-h{display:block;font-size:9.5px;font-weight:850;letter-spacing:.1em;color:#98938B;
+  padding:2px 6px 8px}
+.mat4.mp .mp-rcat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  width:100%;min-height:56px;margin-bottom:4px;padding:7px 2px;border:0;border-radius:12px;
+  background:transparent;color:#4C4842;font-size:10.5px;font-weight:750;letter-spacing:-.04em}
+.mat4.mp .mp-rcat .fxi{width:19px;height:19px;opacity:.9}
+.mat4.mp .mp-rcat em{font-style:normal;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mat4.mp .mp-rcat:active{background:#F0EEEA}
+.mat4.mp .mp-rcat.half{background:#EDEAE5}
+.mat4.mp .mp-rcat.on{background:#1B1A19;color:#fff;box-shadow:0 8px 16px -14px rgba(24,23,22,.95)}
+.mat4.mp .mp-rcat.on .fxi{opacity:1}
+
+.mat4.mp .mp-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;min-height:0}
+.mat4.mp .mp-headrow{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:9px 10px 4px;background:#fff}
+.mat4.mp .mp-headrow .mp-searchbar{flex:1 1 auto;min-width:0;padding:0;border:0;background:none}
+.mat4.mp .mp-headrow .mp-searchbar .fxi{left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px}
+.mat4.mp .mp-headrow .mp-searchbar input{height:38px;border:1px solid #E3E0DB;border-radius:11px;background:#fff;
+  padding:0 30px 0 33px;font-size:12.5px;font-weight:650;letter-spacing:-.02em;color:#201E1C;
+  box-shadow:none;-webkit-appearance:none;appearance:none}
+.mat4.mp .mp-headrow .mp-searchbar input:focus{border-color:#1B1A19;box-shadow:0 0 0 3px rgba(27,26,25,.08)}
+.mat4.mp .mp-headrow .mp-searchbar input::placeholder{color:#9C978F;font-weight:600}
+.mat4.mp .mp-headrow .mp-searchbar .sx{right:6px;top:50%;transform:translateY(-50%);width:22px;height:22px;
+  background:#EFEDE9;color:#5E626A;font-size:12px}
+.mat4.mp .mp-headrow .mp-view{flex:0 0 auto;height:38px;align-items:center;padding:2px;border-radius:10px;background:#fff}
+.mat4.mp .mp-headrow .mp-view button{width:29px;height:32px;border-radius:8px}
+
+.mat4.mp .mp-main .mp-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:14px}
+
+/* 조건 드롭다운 칩 */
+.mat4.mp .mp-fdrops{display:flex;align-items:center;gap:5px;overflow-x:auto;padding:6px 10px 2px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mat4.mp .mp-fdrops::-webkit-scrollbar{display:none}
+.mat4.mp .mp-fdrop{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:32px;padding:0 10px;
+  border:1px solid #E1DED9;border-radius:999px;background:#fff;color:#2F2C28;font-size:11.5px;font-weight:750;letter-spacing:-.03em}
+.mat4.mp .mp-fdrop em{font-style:normal;font-size:10px;font-weight:850;color:#fff;background:#1B1A19;
+  min-width:15px;height:15px;line-height:15px;border-radius:99px;text-align:center;padding:0 3px}
+.mat4.mp .mp-fdrop .car{width:10px;height:10px;color:#6E6A64}
+.mat4.mp .mp-fdrop .car svg{width:100%;height:100%;display:block}
+.mat4.mp .mp-fdrop.on{background:#F4F2EE;border-color:#D6D1C9}
+.mat4.mp .mp-fdrop:active{background:#F1EFEB}
+.mat4.mp .mp-fall{flex:0 0 auto;width:32px;height:32px;display:grid;place-items:center;border:1px solid #E1DED9;
+  border-radius:10px;background:#fff;color:#2F2C28}
+.mat4.mp .mp-fall .fxi{width:16px;height:16px}
+
+/* 브랜드 로고 줄 — 높이를 눌러 목록이 위로 올라오게 */
+.mat4.mp .mp-brands{padding:8px 10px 0;gap:6px}
+.mat4.mp .mp-brands-t{font-size:9.5px;font-weight:850;letter-spacing:.06em;color:#98938B}
+.mat4.mp .mp-bcard{width:70px;padding:6px 5px 5px;border-radius:11px}
+.mat4.mp .mp-blogo{height:22px}
+.mat4.mp .mp-blogo.is-logo svg{height:22px}
+.mat4.mp .mp-blogo img{height:22px}
+.mat4.mp .mp-blogo.is-mark{width:22px;height:22px;border-radius:7px;font-size:10px}
+.mat4.mp .mp-bcard b{font-size:10px}
+.mat4.mp .mp-bcard em{font-size:9px}
+
+/* 선택 필터 */
+.mat4.mp .mp-fsum{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:9px 10px 0}
+.mat4.mp .mp-fsum-t{font-size:10px;font-weight:800;letter-spacing:-.01em;color:#4C4842;margin-right:1px}
+.mat4.mp .mp-fsum-t b{font-size:10.5px;font-weight:850;color:#1B1A19}
+.mat4.mp .mp-fsum .m4-fchip{height:26px;font-size:10.5px}
+.mat4.mp .mp-reset{display:inline-flex;align-items:center;gap:3px;height:26px;margin-left:auto;padding:0 7px;
+  border:0;border-radius:8px;background:none;color:#6E6A64;font-size:10.5px;font-weight:750}
+.mat4.mp .mp-reset .fxi{width:12px;height:12px}
+.mat4.mp .mp-reset:active{background:#F1EFEB}
+
+/* 개수 · 정렬 */
+.mat4.mp .mp-bar{display:flex;align-items:center;gap:7px;padding:10px 10px 2px}
+.mat4.mp .mp-count{font-size:11px;font-weight:650;color:#8B8781;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.mat4.mp .mp-count b{font-size:13px;font-weight:850;color:#1B1A19}
+.mat4.mp .mp-sort{display:inline-flex;align-items:center;gap:2px;height:30px;margin-left:auto;padding:0 9px;
+  border:1px solid #E3E0DB;border-radius:9px;background:#fff;color:#2F2C28;font-size:11px;font-weight:750}
+.mat4.mp .mp-sort .car{width:10px;height:10px;color:#6E6A64}
+.mat4.mp .mp-sort .car svg{width:100%;height:100%;display:block}
+
+/* 2열 카드 */
+.mat4.mp .mp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px 10px 0}
+.mat4.mp .mp-card{border:1px solid #E8E5E0;border-radius:14px;box-shadow:none;background:#fff}
+.mat4.mp .mp-card.on{border-color:#1B1A19;box-shadow:0 0 0 1.5px #1B1A19 inset}
+.mat4.mp .mp-card.cur{border-color:#C9C4BC}
+.mat4.mp .mp-ph{aspect-ratio:1/1;background:#F2F0ED}
+.mat4.mp .mp-fav{top:6px;right:6px;width:26px;height:26px}
+.mat4.mp .mp-fav svg{width:14px;height:14px}
+.mat4.mp .mp-tag{left:6px;top:6px;height:18px;font-size:9px}
+.mat4.mp .mp-tag.sel{left:6px;right:auto;top:28px;background:#1B1A19;color:#fff}
+.mat4.mp .mp-b{padding:8px 9px 10px;gap:2px}
+.mat4.mp .mp-brand{font-size:9.5px;font-weight:750;color:#6E6A64}
+.mat4.mp .mp-name{font-size:12px;font-weight:800;letter-spacing:-.04em;line-height:1.3;min-height:2.6em}
+.mat4.mp .mp-model{font-size:9.5px;font-weight:650;color:#98938B}
+.mat4.mp .mp-chips{margin-top:5px;min-height:17px;gap:3px}
+.mat4.mp .mp-chips span{height:17px;padding:0 5px;border-radius:5px;background:#F2F0ED;color:#565149;font-size:9px;font-weight:750}
+.mat4.mp .mp-btns{display:none}
+
+/* 리스트 보기 */
+.mat4.mp .mp-list{padding:8px 10px 0;gap:7px}
+.mat4.mp .mp-row{padding:8px 32px 8px 8px;grid-template-columns:64px minmax(0,1fr);border-color:#E8E5E0}
+.mat4.mp .mp-row-ph{width:64px;height:64px;border-radius:10px;background:#F2F0ED}
+.mat4.mp .mp-row .mp-name{font-size:12px}
+.mat4.mp .mp-row>.mp-fav{top:50%;transform:translateY(-50%)}
+
+/* 하단 선택 바 */
+.mat4.mp .mp-selbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:9px 10px;
+  background:#fff;border-top:1px solid #E8E5E0;box-shadow:0 -8px 18px -16px rgba(20,19,18,.6)}
+.mat4.mp .mp-sel-n{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:-.03em;color:#6E6A64}
+.mat4.mp .mp-sel-n b{font-size:11px;font-weight:850;color:#1B1A19}
+.mat4.mp .mp-sel-item{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;
+  padding:3px 4px 3px 3px;border-radius:11px;background:#F6F4F1}
+.mat4.mp .mp-sel-open{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;padding:0;border:0;background:none;text-align:left;color:inherit}
+.mat4.mp .mp-sel-sw{flex:0 0 30px;width:30px;height:30px;border-radius:8px;overflow:hidden;background:#E9E6E1;display:block}
+.mat4.mp .mp-sel-sw img{width:100%;height:100%;object-fit:cover;display:block}
+.mat4.mp .mp-sel-t{min-width:0;display:flex;flex-direction:column;gap:0}
+.mat4.mp .mp-sel-t b{font-size:11px;font-weight:800;color:#1B1A19;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mat4.mp .mp-sel-t small{font-size:9px;font-weight:650;color:#8B8781;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mat4.mp .mp-sel-x{flex:0 0 20px;width:20px;height:20px;border:0;border-radius:50%;background:#E7E3DD;color:#4C4842;
+  font-size:12px;font-weight:800;line-height:1;padding:0}
+.mat4.mp .mp-apply{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 12px;
+  border:0;border-radius:10px;background:#1B1A19;color:#fff;font-size:12px;font-weight:850;letter-spacing:-.02em;white-space:nowrap}
+.mat4.mp .mp-apply .fxi{width:13px;height:13px}
+.mat4.mp .mp-apply:active{opacity:.88}
+
+/* 자재 라이브러리(페이지) — 창 안에서 자체 스크롤 */
+.mat4.mp.mp-page{height:calc(100dvh - 138px);min-height:420px;background:#fff}
+.mat4.mp.mp-page .mp-main .mp-scroll{overscroll-behavior:auto}
+.mat4.mp.mp-page .m4-formwrap,.mat4.mp.mp-page .m4-admin,.mat4.mp.mp-page .fxboard{padding:8px 10px 0}
+
+@media (max-width:360px){
+  .mat4.mp .mp-rail{flex:0 0 76px;width:76px}
+  .mat4.mp .mp-rcat{min-height:52px;font-size:10px}
+  .mat4.mp .mp-ttl b{font-size:15px}
+  .mat4.mp .mp-applytop span{display:none}
+  .mat4.mp .mp-applytop{width:32px;padding:0;justify-content:center}
+}
+
+/* v40.34 — 자재 고르기 시트는 휴대폰에서 화면을 꽉 채운다(시안) */
+@media (max-width:999px){
+  #matOverlay{padding:0!important;align-items:stretch!important}
+  #matOverlay .sheet.mat-sheet.m4-sheet{width:100%!important;max-width:none!important;margin:0!important;
+    height:100dvh!important;max-height:100dvh!important;border-radius:0!important;padding:0!important;
+    padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}
+  #matOverlay .grab{display:none!important}
+}
+.mat4.mp .mp-top{flex:0 0 auto}
+.mat4.mp .mp-spaces{flex:0 0 auto}
+.mat4.mp .mp-selbar{flex:0 0 auto}
+
+/* v40.34 — 제안서 카드의 `종류 분류` 칩 + 마감재 리스트 헤더의 고객 제안서 버튼 */
+.pp-bcat{display:inline-block;align-self:flex-start;max-width:100%;margin-bottom:.2mm;padding:.35mm 1.1mm;
+  border:.18mm solid #E4E1DC;border-radius:.9mm;background:#F5F4F2;color:#57524B;
+  font-size:2.15mm;font-weight:800;letter-spacing:-.01em;line-height:1.2;font-style:normal;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-body.common .pp-bcat{font-size:3mm}
+.pp-luse .pp-bcat{font-size:2.1mm}
+.fx-head .fx-hbtn-t{width:auto;min-width:0;height:34px;padding:0 10px 0 8px;gap:4px;display:inline-flex;
+  align-items:center;border:1px solid #E3E0DB;border-radius:999px;background:#fff;color:#252220}
+.fx-head .fx-hbtn-t .fxi{width:15px;height:15px;color:#3E3A34}
+.fx-head .fx-hbtn-t b{font-size:11.5px;font-weight:800;letter-spacing:-.03em;color:#252220;white-space:nowrap}
+.fx-head .fx-hbtn-t:active{background:#F1EFEB}
+/* 제안서 화면 — 창 머리에 안내 문구 첫 줄이 가리지 않게 위 여백을 준다 */
+.pp-tools{margin-top:6px}
+.pp-note{margin-top:0}
+.winbar{background:#F1F1F2}
+.mat4.mp .mp-fdrops{position:relative}
+.mat4.mp .mp-fall{position:sticky;right:0;z-index:2;background:#fff;box-shadow:-10px 0 10px -8px rgba(255,255,255,.98)}
+
+/* v40.34 — 자재 라이브러리 보드 머리의 `고객 제안서` · 제안서 도구 줄이 한 줄에 서게 */
+.msec-h{flex-wrap:wrap;row-gap:6px}
+.msec-h .msec-prop{white-space:nowrap}
+@media (max-width:600px){
+  .pp-tools{gap:5px;flex-wrap:nowrap}
+  .pp-tools .btn.sm{height:32px;padding:0 10px;font-size:11.5px;white-space:nowrap}
+  .pp-tools .grow{min-width:0}
+  .pp-zoom{flex:0 0 auto}
+  .pp-zoom button{height:30px;min-width:28px;padding:0 6px;font-size:11.5px}
+  .pp-zoom button[data-z="fit"]{min-width:38px}
+}
+
+/* ===== v40.34 — 팀 화면: 신청서 빈 상태 · 가운데 모달 · 직원 목록 ===== */
+.tm-empty-card{margin:22px auto;max-width:420px;padding:22px 18px;border:1px solid #E8E4DE;border-radius:16px;
+  background:#FFFDFA;text-align:center}
+.tm-empty-card>b{display:block;font-size:14px;font-weight:850;letter-spacing:-.03em;color:#1F1D1A}
+.tm-empty-card>p{margin:8px 0 0;font-size:12px;font-weight:650;line-height:1.6;color:#6E6960}
+.tm-empty-acts{display:flex;flex-direction:column;gap:7px;margin-top:16px}
+.tm-empty-acts .btn{height:38px;width:100%;font-size:12.5px;border-radius:11px}
+.tm-reqlist{display:flex;flex-direction:column;flex:1 1 auto}
+.tm-reqlist>.tm-empty-card{margin:auto}
+/* 직원등록·일정·신청서 시트 — 폰에서도 화면 가운데 모달 */
+@media (max-width:999px){
+  #teamSheetOverlay{align-items:center!important;justify-content:center!important;padding:16px!important}
+  #teamSheetOverlay>.sheet.tm-sheet{width:100%;max-width:430px;max-height:86dvh;overflow-y:auto;border-radius:18px;margin:0 auto}
+  #teamSheetOverlay>.sheet.tm-sheet .grab{display:none}
+  #teamSheetOverlay>.sheet.tm-sheet .tm-sh-head{padding-right:34px}
+}
+/* v40.34 — 화면 가운데 확인 팝업(v40.31)은 모든 화면에서 같은 모양 */
+.tm-cf{position:fixed;inset:0;z-index:520;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:rgba(24,23,22,.34);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.tm-cf[hidden]{display:none}
+.tm-cf-card{width:100%;max-width:330px;padding:20px 18px 16px;border-radius:18px;background:#FFFDFB;
+  box-shadow:0 24px 60px -24px rgba(20,19,18,.6);text-align:center}
+.tm-cf-msg{margin:0;font-size:13.5px;font-weight:750;line-height:1.55;color:#1F1D1A;letter-spacing:-.02em;white-space:pre-line}
+.tm-cf-acts{display:flex;gap:8px;margin-top:18px}
+.tm-cf-btn{flex:1 1 0;height:40px;border-radius:11px;border:1px solid #E1DDD6;background:#fff;
+  font-size:13px;font-weight:800;letter-spacing:-.02em;color:#252220}
+.tm-cf-btn.no{background:#fff}
+.tm-cf-btn.yes{background:#252422;border-color:#252422;color:#fff}
+.tm-cf-btn:active{opacity:.86}
 
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
-/* 글자 크기 1295곳 키움 · 흐린 글자색 158곳 진하게. 원래 선언 순서 그대로 다시 적음. */
+/* 글자 크기 1361곳 키움 · 흐린 글자색 167곳 진하게. 원래 선언 순서 그대로 다시 적음. */
 @media (max-width:600px){
 body{font-size:15px}
 .brandline .mark{font-size:12px}
@@ -10140,6 +10568,7 @@ body.home-view .hm-brand-tx i{font-size:12px}
 .tm-mrow-main span{font-size:13.5px}
 .tm-mrow-x{font-size:13.5px}
 @media (min-width:900px){.tm-cal .cal-span b{font-size:11.5px}}
+.tm-cal .cal-span b{font-size:10.5px}
 body.home-view .hm2-cat-h b{font-size:14px}
 body.home-view .hm2-lb{font-size:13.5px}
 body.home-view .hm2-mlb{font-size:12.5px}
@@ -10366,6 +10795,84 @@ html body .spk-sub2{font-size:14px}
 @media (min-width:1180px){.fxp-r{font-size:12.5px}}
 @media (min-width:1180px){.fxp-r>i{font-size:12.5px}}
 @media (min-width:1600px){.ptx-x.is-month .ptx-d b{font-size:12px}}
+.tm-sheet .tm-sh-head h2{font-size:17px}
+.tm-sheet .tm-flabel,.tm-sheet .tm-fld > span{font-size:14px}
+.tm-sheet .tm-tinybtn{font-size:14px}
+.tm-sheet .tm-date > span,.tm-sheet .tm-time > span{font-size:14px}
+.tm-sheet .tm-allday b{font-size:14px}
+.tm-sheet .tm-mini{font-size:14px}
+.tm-sheet .tm-hint{font-size:14px}
+.tm-cf-msg{font-size:15px}
+.tm-cf-btn{font-size:14.5px}
+.tm-sheet .tm-timerow input{font-size:15px}
+.tm-sheet .tm-timerow span{font-size:15px}
+.tm-sheet .tm-chip-input{font-size:14px}
+.tm-sheet .tm-mchips .tm-mini{font-size:14px}
+.tm-sheet .tm-sh-head h2{font-size:19px}
+@media (max-width:400px){.tm-sheet .tm-sh-head h2{font-size:17px}}
+@media (max-width:400px){.tm-sheet .tm-sh-head p{font-size:14px}}
+@media (max-width:400px){.tm-sheet .tm-flabel,.tm-sheet .tm-fld > span{font-size:14px}}
+@media (max-width:400px){.tm-sheet .tm-lchip{font-size:14px}}
+@media (max-width:400px){.tm-sheet .tm-mchip{font-size:14px}}
+@media (max-width:400px){.tm-sheet .tm-chip-input{font-size:14px}}
+@media (max-width:400px){.tm-sheet .tm-mchips .tm-mini{font-size:13.5px}}
+@media (max-width:400px){.tm-sheet .tm-mini{font-size:13.5px}}
+.tm-cal .cal-span b{font-size:11px}
+@media (max-width:360px){.tm-cal .cal-span b{font-size:10.5px}}
+@media (min-width:900px){.tm-cal .cal-span b{font-size:12.5px}}
+.mat4.mp .mp-top .mp-ttl b{font-size:15px}
+.mat4.mp .mp-note{font-size:13.5px}
+.pop-rank{font-size:12px}
+.mat4.mp .mp-brands-t{font-size:12.5px}
+.mat4.mp .mp-blogo.is-mark{font-size:13.5px}
+.mat4.mp .mp-bcard b{font-size:12.5px}
+.mat4.mp .mp-bcard em{font-size:12px}
+.mat4.mp .mp-ttl b{font-size:16.5px}
+.mat4.mp .mp-ttl span{font-size:12.5px}
+.mat4.mp .mp-applytop{font-size:14px}
+.mat4.mp .mp-sp{font-size:14px}
+.mat4.mp .mp-rail-h{font-size:12px}
+.mat4.mp .mp-rcat{font-size:12.5px}
+.mat4.mp .mp-headrow .mp-searchbar input{font-size:14px}
+.mat4.mp .mp-headrow .mp-searchbar .sx{font-size:14px}
+.mat4.mp .mp-fdrop{font-size:13.5px}
+.mat4.mp .mp-fdrop em{font-size:12.5px}
+.mat4.mp .mp-brands-t{font-size:12px}
+.mat4.mp .mp-blogo.is-mark{font-size:12.5px}
+.mat4.mp .mp-bcard b{font-size:12.5px}
+.mat4.mp .mp-bcard em{font-size:12px}
+.mat4.mp .mp-fsum-t{font-size:12.5px}
+.mat4.mp .mp-fsum-t b{font-size:12.5px}
+.mat4.mp .mp-fsum .m4-fchip{font-size:12.5px}
+.mat4.mp .mp-reset{font-size:12.5px}
+.mat4.mp .mp-count{font-size:13.5px}
+.mat4.mp .mp-count b{font-size:15px}
+.mat4.mp .mp-sort{font-size:13.5px}
+.mat4.mp .mp-tag{font-size:12px}
+.mat4.mp .mp-brand{font-size:12px}
+.mat4.mp .mp-name{font-size:14px}
+.mat4.mp .mp-model{font-size:12px}
+.mat4.mp .mp-chips span{font-size:12px}
+.mat4.mp .mp-row .mp-name{font-size:14px}
+.mat4.mp .mp-sel-n{font-size:12.5px}
+.mat4.mp .mp-sel-n b{font-size:13.5px}
+.mat4.mp .mp-sel-t b{font-size:13.5px}
+.mat4.mp .mp-sel-t small{font-size:12px}
+.mat4.mp .mp-sel-x{font-size:14px}
+.mat4.mp .mp-apply{font-size:14px}
+@media (max-width:360px){.mat4.mp .mp-rcat{font-size:12.5px}}
+@media (max-width:360px){.mat4.mp .mp-ttl b{font-size:15px}}
+.pp-bcat{font-size:2.15mm}
+.pp-body.common .pp-bcat{font-size:3mm}
+.pp-luse .pp-bcat{font-size:2.1mm}
+.fx-head .fx-hbtn-t b{font-size:13.5px}
+@media (max-width:600px){.pp-tools .btn.sm{font-size:13.5px}}
+@media (max-width:600px){.pp-zoom button{font-size:13.5px}}
+.tm-empty-card>b{font-size:14px}
+.tm-empty-card>p{font-size:14px}
+.tm-empty-acts .btn{font-size:14px}
+.tm-cf-msg{font-size:15px}
+.tm-cf-btn{font-size:15px}
 }
 :root{--sub:#6B6459;--faint:#756E63}
 @media (prefers-color-scheme: dark){:root{--sub:#A69D8F;--faint:#7C7468}}
@@ -12622,194 +13129,67 @@ html body .spk-empty{color:#6B6459}
 @media (prefers-color-scheme: dark){.ptx-st.done{color:#9CC59A}}
 @media (prefers-color-scheme: dark){.ptx-st.doing{color:#8AA6CC}}
 @media (prefers-color-scheme: dark){.ptx-st.plan{color:#B7AE9E}}
-/* ==== /가독성 자동 생성 끝 ==== */
-
-/* ============================================================
-   v40.31 — 팀 캘린더 일정 창: 폰 한 화면(390x844)에 스크롤 없이
-   · 라벨 머리의 `+ 새 라벨` / `직원등록` 은 작은 글자 버튼
-   · 종일 스위치는 날짜 머리 오른쪽으로 옮겼다(별도 줄 하나를 없앰)
-   · 확인 팝업(.tm-cf)은 화면 정중앙 — 삭제 같은 되돌릴 수 없는 동작 전에 쓴다
-   ============================================================ */
-.tm-sheet{padding:6px 14px calc(10px + env(safe-area-inset-bottom, 0px));
-  max-height:calc(100dvh - 4px)}
-.tm-sheet .grab{margin:2px auto 8px}
-.tm-sheet .tm-sh-head{margin-bottom:8px}
-.tm-sheet .tm-sh-head h2{font-size:17px}
-.tm-sheet .tm-sh-head p{margin-top:1px;line-height:1.35}
-.tm-sheet .tm-fld{margin-top:7px;gap:3px}
-.tm-sheet .tm-fld input{padding:7px 9px}
-.tm-sheet .tm-fld textarea{padding:7px 9px;line-height:1.4}
-.tm-sheet .tm-flabel,.tm-sheet .tm-fld > span{font-size:12.5px}
-.tm-sheet .tm-fblock{margin-top:8px;gap:5px}
-.tm-sheet .tm-flabelrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:19px}
-.tm-sheet .tm-tinybtn{flex:0 0 auto;border:0;background:transparent;color:var(--sub);
-  font-size:12px;font-weight:800;line-height:1.2;padding:2px 1px;font-family:inherit}
+.tm-sheet .tm-tinybtn{color:var(--sub)}
 .tm-sheet .tm-tinybtn.on{color:var(--ink)}
-.tm-sheet .tm-lchips,.tm-sheet .tm-mchips{gap:4px}
-.tm-sheet .tm-lchip{height:26px;padding:0 8px;gap:5px}
-.tm-sheet .tm-lchip::before{width:9px;height:9px}
-.tm-sheet .tm-mchip{height:27px}
-.tm-sheet .tm-lnew{margin-top:2px}
-.tm-sheet .tm-lnew input[type="color"]{width:34px;height:32px}
-.tm-sheet .tm-lnew input[type="text"],.tm-sheet .tm-lnew input:not([type]){height:32px}
-.tm-sheet .tm-daterow-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
-.tm-sheet .tm-daterow{margin-top:5px;gap:6px}
-.tm-sheet .tm-date input,.tm-sheet .tm-time input{height:34px}
-.tm-sheet .tm-date > span,.tm-sheet .tm-time > span{font-size:12px}
-.tm-sheet .tm-allday{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;
-  padding:0;flex:0 0 auto;font-family:inherit}
-.tm-sheet .tm-allday i{position:relative;width:38px;height:22px;border-radius:99px;
-  border:1px solid var(--line-strong);background:var(--bg-2);transition:background .16s ease;flex:0 0 auto}
-.tm-sheet .tm-allday i::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;
-  border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:left .16s ease}
-.tm-sheet .tm-allday.on i{background:var(--esp);border-color:var(--esp)}
-.tm-sheet .tm-allday.on i::after{left:18px}
-.tm-sheet .tm-allday b{font-size:12.5px;font-weight:800;color:var(--ink)}
-.tm-sheet .tm-addrow{margin-top:0}
-.tm-sheet .tm-addrow input[type="text"],.tm-sheet .tm-addrow input:not([type]){height:32px}
-.tm-sheet .tm-mini{height:32px;font-size:12px}
-.tm-sheet .tm-todolist{display:grid;gap:0}
-.tm-sheet .tm-todo{padding:4px 0}
-.tm-sheet .tm-sh-actions{margin-top:10px}
-.tm-sheet .tm-sh-actions .btn{height:44px}
-.tm-sheet .tm-hint{font-size:12.5px}
-
-.tm-cf{position:fixed;top:0;right:0;bottom:0;left:0;z-index:320;display:grid;place-items:center;
-  padding:24px;background:rgba(22,21,20,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
-  animation:fade .16s ease}
-.tm-cf[hidden]{display:none}
-.tm-cf-card{width:100%;max-width:330px;background:var(--card);border-radius:18px;padding:20px 18px 14px;
-  box-shadow:0 24px 60px -24px rgba(24,23,22,.6);text-align:center}
-.tm-cf-msg{margin:0 0 16px;font-size:15px;font-weight:750;color:var(--ink);line-height:1.5;
-  word-break:keep-all;overflow-wrap:anywhere}
-.tm-cf-acts{display:flex;gap:8px}
-.tm-cf-btn{flex:1;height:44px;border-radius:12px;font-size:14.5px;font-weight:800;font-family:inherit}
-.tm-cf-btn.no{background:var(--card);border:1.5px solid var(--line-strong);color:var(--ink)}
-.tm-cf-btn.yes{background:#A2452F;border:1.5px solid #A2452F;color:#FFFFFF}
-
-/* v40.31 — 일정 창은 화면을 거의 다 쓴다(폼이 길어서 하단 탭 위 띄움 높이로는 모자란다). */
-@media (max-width:999px){
-  html body .overlay#teamSheetOverlay > .sheet.tm-sheet{
-    margin-bottom:6px!important;
-    max-height:calc(100dvh - 14px)!important;
-    padding:14px 14px calc(10px + env(safe-area-inset-bottom, 0px))!important;
-    border-radius:24px!important;
-    overflow-y:auto!important;
-  }
-}
-
-.tm-sheet .tm-timerow{display:flex;align-items:center;gap:8px;margin-top:5px}
-.tm-sheet .tm-timerow input{flex:1 1 0;min-width:0;height:32px;border:1px solid var(--line-strong);
-  border-radius:10px;background:var(--card);color:var(--ink);font-size:13.5px;font-weight:650;
-  padding:0 9px;font-family:inherit;outline:none}
-.tm-sheet .tm-timerow span{color:var(--sub);font-size:13px;font-weight:800;flex:0 0 auto}
-.tm-sheet .tm-chip-input{flex:1 1 96px;min-width:0;height:28px;border:1px dashed var(--line-strong);
-  border-radius:99px;background:transparent;padding:0 10px;font-size:12.5px;font-family:inherit;
-  color:var(--ink);outline:none}
+.tm-sheet .tm-allday b{color:var(--ink)}
+.tm-cf-msg{color:var(--ink)}
+.tm-cf-btn.no{color:var(--ink)}
+.tm-cf-btn.yes{color:#FFFFFF}
+.tm-sheet .tm-timerow input{color:var(--ink)}
+.tm-sheet .tm-timerow span{color:var(--sub)}
+.tm-sheet .tm-chip-input{color:var(--ink)}
 .tm-sheet .tm-chip-input::placeholder{color:var(--faint)}
-.tm-sheet .tm-mchips .tm-mini{height:28px;padding:0 10px;font-size:12px}
-.tm-sheet .tm-fblock{gap:4px}
-.tm-sheet .tm-fld{margin-top:6px}
-.tm-sheet .tm-sh-actions{margin-top:8px}
-.tm-sheet .tm-sh-head{margin-bottom:7px}
-.tm-sheet .tm-sh-head h2{font-size:19px}
-.tm-sheet .tm-fld textarea{padding:6px 9px;line-height:1.35}
-
-.tm-sheet .tm-fld{margin-top:5px}
-.tm-sheet .tm-fblock{margin-top:7px}
-.tm-sheet .tm-fld textarea{line-height:1.3}
-.tm-sheet .tm-daterow{margin-top:4px}
-
-/* v40.31 — 폭 360 안팎 폰(갤럭시 등)에서도 일정 창이 한 화면에 들어가게 한 번 더 조인다. */
-@media (max-width:400px){
-  html body .overlay#teamSheetOverlay > .sheet.tm-sheet{
-    padding:12px 12px calc(8px + env(safe-area-inset-bottom, 0px))!important;
-  }
-  .tm-sheet .tm-sh-head h2{font-size:17px}
-  .tm-sheet .tm-sh-head p{font-size:12px}
-  .tm-sheet .tm-sh-head{margin-bottom:4px}
-  .tm-sheet .grab{margin:0 auto 6px}
-  .tm-sheet .tm-flabel,.tm-sheet .tm-fld > span{font-size:12px}
-  .tm-sheet .tm-fld{margin-top:3px;gap:2px}
-  .tm-sheet .tm-fld input{padding:6px 9px}
-  .tm-sheet .tm-fld textarea{height:46px;min-height:46px;resize:none}
-  .tm-sheet .tm-fblock{margin-top:5px;gap:3px}
-  .tm-sheet .tm-lchips,.tm-sheet .tm-mchips{gap:3px}
-  .tm-sheet .tm-lchip{height:24px;padding:0 7px;gap:4px;font-size:12px}
-  .tm-sheet .tm-lchip::before{width:8px;height:8px}
-  .tm-sheet .tm-mchip{height:25px;font-size:12.5px}
-  .tm-sheet .tm-chip-input{flex:1 1 74px;height:26px;font-size:12px}
-  .tm-sheet .tm-mchips .tm-mini{height:26px;padding:0 9px;font-size:11.5px}
-  .tm-sheet .tm-daterow{margin-top:3px;gap:5px}
-  .tm-sheet .tm-date input,.tm-sheet .tm-time input{height:32px}
-  .tm-sheet .tm-timerow{margin-top:4px}
-  .tm-sheet .tm-timerow input{height:30px}
-  .tm-sheet .tm-mini{height:30px;font-size:11.5px}
-  .tm-sheet .tm-addrow input[type="text"],.tm-sheet .tm-addrow input:not([type]){height:30px}
-  .tm-sheet .tm-todo{padding:3px 0}
-  .tm-sheet .tm-sh-actions{margin-top:7px}
-  .tm-sheet .tm-sh-actions{margin-top:6px}
-  .tm-sheet .tm-sh-actions .btn{height:40px}
-}
-
-/* ============================================================
-   v40.32 — 폰 팀 캘린더 막대 글씨 · 자재 고르기 상단 · 인기 배지
-   ============================================================ */
-/* 1) 팀 캘린더 막대 — 390px 에서 11px 로 커져 2줄에서 잘리던 것을 9.5px·3줄로.
-      (앞쪽 v40.30 규칙을 뒤쪽 가독성 규칙이 덮어쓰고 있었다) */
-.tm-cal .cal-span{height:auto;min-height:26px;padding:2px 0;align-items:stretch}
-.tm-cal .cal-span-c{padding:2px 3px 2px 5px}
-.tm-cal .cal-span b{font-size:9.5px;line-height:1.14;letter-spacing:-.055em;white-space:normal;
-  word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;
-  -webkit-line-clamp:3;line-clamp:3;overflow:hidden}
-.tm-cal .cal-week-bars{grid-auto-rows:minmax(26px,auto)}
-@media (max-width:360px){ .tm-cal .cal-span b{font-size:9px} }
-@media (min-width:900px){
-  .tm-cal .cal-span b{font-size:11.5px;line-height:1.2}
-  .tm-cal .cal-week-bars{grid-auto-rows:minmax(30px,auto)}
-}
-
-/* 2) 자재 고르기 상단 — 현장명이 모서리에 걸려 잘리지 않게 위 여백 확보 */
-.mat4.mp .mp-top{height:auto;min-height:56px;padding:9px 12px 9px}
-.mat4.mp .mp-top .mp-ttl b{font-size:15px;line-height:1.25}
-/* 검색창 돋보기와 첫 글자가 겹치지 않게 */
-.mat4.mp .mp-searchbar .fxi{left:26px;width:15px;height:15px}
-html body .mat4.mp .mp-searchbar input{padding-left:50px!important;padding-right:40px!important}
-/* 슬롯에 연결된 자재가 없어 넓혀 보여 줄 때의 한 줄 안내 */
-.mat4.mp .mp-note{margin:10px 12px 0;padding:8px 11px;border-radius:10px;background:#F4F1EA;
-  border:1px solid #E2DCCF;color:#4A443B;font-size:11.5px;font-weight:650;line-height:1.45}
-
-/* 3) PC 마감재 카드 — 규격 `1,220W × 2,440L × 18T` 두께 글자가 잘리지 않게 두 줄 허용 */
-.m4-spec{word-break:break-word;overflow-wrap:anywhere}
-@media (min-width:900px){
-  .m4-spec{-webkit-line-clamp:2;line-clamp:2;min-height:2.7em}
-}
-
-/* 4) 네이버 쇼핑 인기 1·2·3위 배지 — 단정한 회색 3단(이모지 없음) */
-.pop-rank{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:5px;
-  font-size:10px;font-weight:850;letter-spacing:-.02em;white-space:nowrap;line-height:1}
-.pop-rank.p1{background:#252422;color:#FBFAF7}
-.pop-rank.p2{background:#5A5751;color:#FBFAF7}
-.pop-rank.p3{background:#E7E2D9;color:#3B372F}
-.m4-card .pop-rank,.mp-card .pop-rank{position:absolute;left:8px;top:8px;z-index:2;
-  box-shadow:0 1px 3px rgba(20,19,18,.18)}
-.mp-brand .pop-rank,.m4-brand .pop-rank{margin-right:5px;vertical-align:1px}
-
-/* v40.32 — 자재 고르기: 브랜드 로고 줄(검수 안내 바 자리) */
-.mat4.mp .mp-brands{display:flex;align-items:stretch;gap:7px;overflow-x:auto;padding:10px 12px 4px;
-  scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.mat4.mp .mp-brands::-webkit-scrollbar{display:none}
-.mat4.mp .mp-brands-t{flex:0 0 auto;align-self:center;font-size:10.5px;font-weight:850;color:#797E88;
-  letter-spacing:-.02em;margin-right:1px;writing-mode:horizontal-tb}
-.mat4.mp .mp-bcard{flex:0 0 auto;width:78px;display:flex;flex-direction:column;align-items:center;gap:3px;
-  padding:8px 6px 7px;border:1px solid #E0E1E3;border-radius:12px;background:#fff;min-width:0}
-.mat4.mp .mp-bcard:active{background:#F1F0EF}
-.mat4.mp .mp-bcard.on{border-color:#252422;background:#F7F6F4;box-shadow:0 0 0 1px #252422 inset}
-.mat4.mp .mp-blogo{display:flex;align-items:center;justify-content:center;width:100%;height:26px;overflow:hidden}
-.mat4.mp .mp-blogo.is-logo svg{width:100%;height:26px;display:block}
-.mat4.mp .mp-blogo img{width:100%;height:26px;object-fit:contain;display:block}
-.mat4.mp .mp-blogo.is-mark{width:26px;height:26px;border-radius:8px;background:#EDE9E2;color:#4A443B;
-  font-size:11px;font-weight:850}
-.mat4.mp .mp-bcard b{font-size:10.5px;font-weight:800;color:#201F1D;line-height:1.15;letter-spacing:-.03em;
-  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mat4.mp .mp-bcard em{font-style:normal;font-size:9.5px;font-weight:750;color:#797E88;line-height:1}
+.mat4.mp .mp-note{color:#4A443B}
+.pop-rank.p1{color:#FBFAF7}
+.pop-rank.p2{color:#FBFAF7}
+.pop-rank.p3{color:#3B372F}
+.mat4.mp .mp-brands-t{color:#6B6F78}
+.mat4.mp .mp-blogo.is-mark{color:#4A443B}
+.mat4.mp .mp-bcard b{color:#201F1D}
+.mat4.mp .mp-bcard em{color:#6B6F78}
+.mat4.mp{color:#201E1C}
+.mat4.mp .mp-ttl b{color:#191817}
+.mat4.mp .mp-ttl span{color:#716E69}
+.mat4.mp .mp-a{color:#252220}
+.mat4.mp .mp-applytop{color:#fff}
+.mat4.mp .mp-sp{color:#413E38}
+.mat4.mp .mp-sp.on{color:#fff}
+.mat4.mp .mp-rail-h{color:#726E68}
+.mat4.mp .mp-rcat{color:#4C4842}
+.mat4.mp .mp-rcat.on{color:#fff}
+.mat4.mp .mp-headrow .mp-searchbar input{color:#201E1C}
+.mat4.mp .mp-headrow .mp-searchbar input::placeholder{color:#716D67}
+.mat4.mp .mp-headrow .mp-searchbar .sx{color:#5E626A}
+.mat4.mp .mp-fdrop{color:#2F2C28}
+.mat4.mp .mp-fdrop em{color:#fff}
+.mat4.mp .mp-fdrop .car{color:#6E6A64}
+.mat4.mp .mp-fall{color:#2F2C28}
+.mat4.mp .mp-brands-t{color:#726E68}
+.mat4.mp .mp-fsum-t{color:#4C4842}
+.mat4.mp .mp-fsum-t b{color:#1B1A19}
+.mat4.mp .mp-reset{color:#6E6A64}
+.mat4.mp .mp-count{color:#716E69}
+.mat4.mp .mp-count b{color:#1B1A19}
+.mat4.mp .mp-sort{color:#2F2C28}
+.mat4.mp .mp-sort .car{color:#6E6A64}
+.mat4.mp .mp-tag.sel{color:#fff}
+.mat4.mp .mp-brand{color:#6E6A64}
+.mat4.mp .mp-model{color:#726E68}
+.mat4.mp .mp-chips span{color:#565149}
+.mat4.mp .mp-sel-n{color:#6E6A64}
+.mat4.mp .mp-sel-n b{color:#1B1A19}
+.mat4.mp .mp-sel-open{color:inherit}
+.mat4.mp .mp-sel-t b{color:#1B1A19}
+.mat4.mp .mp-sel-t small{color:#716E69}
+.mat4.mp .mp-sel-x{color:#4C4842}
+.mat4.mp .mp-apply{color:#fff}
+.pp-bcat{color:#57524B}
+.fx-head .fx-hbtn-t{color:#252220}
+.fx-head .fx-hbtn-t .fxi{color:#3E3A34}
+.fx-head .fx-hbtn-t b{color:#252220}
+.tm-empty-card>b{color:#1F1D1A}
+.tm-empty-card>p{color:#6E6960}
+.tm-cf-msg{color:#1F1D1A}
+.tm-cf-btn{color:#252220}
+.tm-cf-btn.yes{color:#fff}
+/* ==== /가독성 자동 생성 끝 ==== */
