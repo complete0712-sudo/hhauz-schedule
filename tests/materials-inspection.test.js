@@ -53,7 +53,7 @@ test('카탈로그: 제안서에 쓸 수 있는 자재만 남는다(미검수·�
   /* v40.11 — 사용자 지시: 미검수 자재 전부 삭제, 윤현상재(수입) 할인%·Special Price·SOLD OUT 컷 삭제.
      v40.13 — 하츠(haatzmall) 쇼핑몰 배지가 남은 54종(대체 컷 없음) 삭제, 카티파티 공식 컷의 KATY PATY 워터마크 제거.
      카티파티 8종은 대표 지시(2026-12-08)대로 공식 사이트에도 로고 없는 컷이 없어 사진을 비우고 카드에 색상 스와치·"사진 없음" 자리표시로 둔다.
-     원래 이미지 URL 은 backups/katypaty-image-urls-v4012.json 에 남겨 두어 한 줄로 되돌릴 수 있다. */
+     원래 이미지 URL 은 작업 폴더 backups/katypaty-image-urls-v4012.json 에 남겨 두어 한 줄로 되돌릴 수 있다. */
   const NO_PHOTO = new Set(['katypaty-roo-10', 'katypaty-roo-2', 'katypaty-roo-17', 'katypaty-roox-544',
     'katypaty-roox-548', 'katypaty-pura-366', 'katypaty-pura-493', 'katypaty-roo-1891']);
   let noPhoto = 0;
