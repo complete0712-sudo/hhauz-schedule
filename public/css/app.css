@@ -8519,8 +8519,8 @@ body.ptx-one #view > .ptx-x{flex:1 1 auto;min-height:0;min-width:0}
   .ptx-dn{width:56px;height:56px}
   .ptx-bar{margin:0 0 5px}
   .ptx-sg{height:26px;font-size:12.5px}
-  .ptx-x{grid-template-columns:minmax(470px,34%) minmax(0,1fr)}
-  .ptx-lh,.ptx-r{grid-template-columns:36px minmax(0,1fr) 100px 124px 78px 24px;gap:8px;padding:0 10px}
+  .ptx-x{grid-template-columns:minmax(500px,34%) minmax(0,1fr)}
+  .ptx-lh,.ptx-r{grid-template-columns:32px minmax(0,1fr) 92px 112px 64px 20px;gap:6px;padding:0 8px}
   .ptx-lh{font-size:12.5px}
   .ptx-r .c-nm>b{font-size:14px}
   .ptx-r .c-no{font-size:12.5px}
