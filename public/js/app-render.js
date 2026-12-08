@@ -418,7 +418,7 @@
   /* v40.07 — ③ ＋ 큰 버튼 팝업: 지금 보고 있는 현장에 바로 넣는다(현장을 다시 고르지 않음, 바꾸려면 위 현장 줄).
      예전 빠른 추가 항목(지출 입력 · AS 접수 · 공정 추가 · 팀 일정 추가 · 현장 등록)은 모두 그대로 있고,
      입금 확인 · 추가견적 두 칸을 더했다. 현장이 정해지지 않았으면 예전처럼 현장 고르기 창이 먼저 뜬다. */
-  /* v40.08 — ② 작업 추가하기 팝업(대표님 그림): 머리(⊕ · 작업 추가하기 · ×) · 📍 현장 줄(누르면 현장 바꾸기)
+  /* v40.08 — ② 작업 추가하기 팝업(대표님 그림): 머리(⊕ · 작업 추가하기 · ×) · 현장 줄(누르면 현장 바꾸기)
      · 한 줄 목록(아이콘 · 이름 · ›). 예전 항목은 모두 그대로 + `자재 입력`(그 현장 마감재 리스트). */
   /* v40.19 — `작업 추가하기` 팝업 항목 순서(이 기기에 저장). 꾹 눌러 끌어 옮긴 순서를 그대로 기억한다. */
   var QUICK_ORDER_KEY = 'ohau:quick-order';
@@ -2191,7 +2191,7 @@
       pacts = '<div class="pacts">'
         + '<button type="button" class="pact primary cam" data-act="partner-photo-add" data-id="' + esc(t.id) + '"'
         +   (camBusy ? ' disabled aria-busy="true"' : '') + '>'
-        +   (camBusy ? '📸 올리는 중…' : '📸 마감사진 올리기') + '</button>'
+        +   (camBusy ? '올리는 중…' : '마감사진 올리기') + '</button>'
         + (pcount ? '<button type="button" class="pact" data-act="photo" data-id="' + esc(t.id) + '" data-index="0">사진 크게 보기 ' + pcount + '</button>' : '')
         + (woFirst ? '<button type="button" class="pact" data-act="wo-open" data-id="' + esc(t.id) + '" data-file="' + esc(woFirst.id) + '">작업지시서</button>' : '')
         /* 담당자 전화는 화면 맨 위 큰 버튼 하나로 모은다 — 공정마다 같은 링크를 되풀이하지 않는다. */
@@ -3281,14 +3281,14 @@
     }
   }
 
-  /* 화면 이름 — 관리자(/admin·편집 모드)는 '오하우 업무지원', 고객·시공자는 '현장공정표'. */
+  /* 화면 이름 — 관리자는 `오하우 앱`, 고객·시공자도 같은 이름(· 시공자용)으로 통일(v40.32). */
   function syncBrandTitle(){
     var ttl = document.querySelector('.brandline .title');
     if (!ttl) return;
     /* v38.49 — 관리자 홈은 시안처럼 워드마크 `OHAU!`만. */
     if (state.tab === 'home' && !PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.loaded){ ttl.textContent = BRAND.mark; return; }
-    if (PARTNER_MODE){ ttl.textContent = '현장공정표 · 시공자용'; return; }
-    if (CLIENT_MODE){ ttl.textContent = '현장공정표'; return; }
+    if (PARTNER_MODE){ ttl.textContent = BRAND.app + ' · 시공자용'; return; }
+    if (CLIENT_MODE){ ttl.textContent = BRAND.app; return; }
     ttl.textContent = (state.canEdit || ADMIN_ENTRY) ? BRAND.admin : BRAND.appName;
   }
 
@@ -4420,7 +4420,7 @@
     return { total: total, count: count };
   }
   function changeBadgeHTML(c){
-    if (c.approved) return '<span class="donebadge">✅ 합의 완료</span>';
+    if (c.approved) return '<span class="donebadge">합의 완료</span>';
     return '<span class="waitbadge">⏳ 고객 확인 대기</span>';
   }
   function changeMetaHTML(c, noDate){
@@ -4514,7 +4514,7 @@
               : (confirming
                 ? '<button type="button" class="btn danger sm" data-act="chg-del-confirm" data-id="' + esc(c.id) + '">삭제</button>'
                   + '<button type="button" class="btn ghost sm" data-act="chg-del-cancel">취소</button>'
-                : '<button type="button" class="btn primary sm" data-act="sign-open" data-id="' + esc(c.id) + '">✍️ 확인 및 서명</button>'
+                : '<button type="button" class="btn primary sm" data-act="sign-open" data-id="' + esc(c.id) + '">확인 및 서명</button>'
                   + '<button type="button" class="btn sm" data-act="chg-edit" data-id="' + esc(c.id) + '">수정</button>'
                   + '<button type="button" class="btn ghost sm" data-act="chg-del-ask" data-id="' + esc(c.id) + '">삭제</button>'))
           + '</div></div></div>';
@@ -4528,7 +4528,7 @@
     var list = changesOf(site);
     if (!list.length) return '';
     var html = '<section class="changes">'
-      + '<div class="chg-head"><b>➕ 추가공사·변경 내역</b>'
+      + '<div class="chg-head"><b>추가공사·변경 내역</b>'
       +   '<span class="ac-note">합의 금액 <b>' + moneyText(changeTotalOf(site)) + '원</b></span></div>'
       + '<div class="chg-list">';
     for (var i = 0; i < list.length; i++){
@@ -4540,7 +4540,7 @@
         + changeMetaHTML(c)
         + changeSigHTML(c)
         + (c.approved ? ''
-          : '<div class="chg-acts"><button type="button" class="btn primary sm" data-act="sign-open" data-id="' + esc(c.id) + '">✍️ 확인 및 서명하기</button></div>')
+          : '<div class="chg-acts"><button type="button" class="btn primary sm" data-act="sign-open" data-id="' + esc(c.id) + '">확인 및 서명하기</button></div>')
         + '</div>';
     }
     html += '</div><p class="fin-note" style="margin-top:9px">서명하시면 표시된 내용과 금액에 합의하신 것으로 기록됩니다. 합의 후에는 수정할 수 없습니다.</p></section>';
@@ -4852,7 +4852,7 @@
     var wish = asWantText(a);
     if (wish) out += '<span class="as-tag wish">희망 ' + esc(wish) + '</span>';
     if (a.customerPhone){
-      out += '<a class="as-tag tel" href="' + esc(telHref(a.customerPhone)) + '">☎ ' + esc(a.customerPhone) + '</a>';
+      out += '<a class="as-tag tel" href="' + esc(telHref(a.customerPhone)) + '">' + esc(a.customerPhone) + '</a>';
       if (admin) out += '<span class="as-tag' + (a.sharePhoneWithWorker ? ' share' : '') + '">' + (a.sharePhoneWithWorker ? '시공자 공개' : '시공자 비공개') + '</span>';
     }
     return out ? '<div class="as-meta">' + out + '</div>' : '';
@@ -4887,7 +4887,7 @@
   function asDoneBlockHTML(a){
     if (a.status !== 'done') return '';
     return '<div class="as-done-wrap">'
-      + '<div class="as-done-lbl">✅ 처리 완료' + (a.doneAt ? ' <span class="as-done-at">' + esc(fmtStamp(a.doneAt)) + '</span>' : '') + '</div>'
+      + '<div class="as-done-lbl">처리 완료' + (a.doneAt ? ' <span class="as-done-at">' + esc(fmtStamp(a.doneAt)) + '</span>' : '') + '</div>'
       + (a.donePhotos && a.donePhotos.length ? asPhotosHTML(a.donePhotos, '완료 사진') : '<p class="as-prog" style="color:#2C6B41">처리 완료로 기록됐습니다.</p>')
       + '</div>';
   }
@@ -4998,7 +4998,7 @@
       : '<span class="ph">공종 선택</span>';
     return '<form class="as-form" data-form="as" data-site-id="' + esc(site.id) + '" novalidate>'
       + '<div class="field" style="gap:6px"><span>사진 <em>선택 · 최대 5장</em></span>'
-      +   '<div class="chg-acts" style="margin-top:0"><button type="button" class="btn sm" data-act="as-pick">📷 사진 첨부</button>'
+      +   '<div class="chg-acts" style="margin-top:0"><button type="button" class="btn sm" data-act="as-pick">사진 첨부</button>'
       +   '<span class="as-tip" id="asFileCount">' + (state.asFiles.length ? state.asFiles.length + '장 선택됨' : '증상을 보여 주는 사진이 있으면 함께 올려 주세요') + '</span></div>'
       +   '<div class="as-thumbs" id="asThumbs">' + asThumbHTML() + '</div></div>'
       + '<label class="field"><span>위치 <em>필수</em></span>'
@@ -5108,7 +5108,7 @@
       + '<form class="as-form" data-form="as-edit" data-id="' + esc(a.id) + '" novalidate>'
       + '<div class="field" style="gap:6px"><span>사진 <em>최대 5장</em></span>'
       +   '<div class="as-thumbs" id="asEditPhotos">' + asEditPhotosHTML() + '</div>'
-      +   '<div class="chg-acts" style="margin-top:0"><button type="button" class="btn sm" data-act="as-pick"' + (total >= 5 ? ' disabled' : '') + '>📷 사진 추가</button>'
+      +   '<div class="chg-acts" style="margin-top:0"><button type="button" class="btn sm" data-act="as-pick"' + (total >= 5 ? ' disabled' : '') + '>사진 추가</button>'
       +   '<span class="as-tip" id="asEditFileCount">' + (total ? total + '/5장' : '증상을 보여 주는 사진이 있으면 함께 올려 주세요') + '</span></div>'
       +   '<div class="as-thumbs" id="asThumbs">' + asThumbHTML() + '</div></div>'
       + '<label class="field"><span>위치 <em>필수</em></span>'
@@ -5280,7 +5280,7 @@
     else if (a.moveIn === 'living') chipsHtml += '<span class="hd-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>입주 완료</span>';
     if (a.customerPhone){
       chipsHtml += '<span class="hd-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>' + (a.sharePhoneWithWorker ? '시공자 공개' : '시공자 비공개') + '</span>';
-      chipsHtml += '<a class="hd-chip tel" href="' + esc(telHref(a.customerPhone)) + '">☎ ' + esc(a.customerPhone) + '</a>';
+      chipsHtml += '<a class="hd-chip tel" href="' + esc(telHref(a.customerPhone)) + '">' + esc(a.customerPhone) + '</a>';
     }
     chipsHtml += '<label class="hd-chip sel"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
       + '<span>공종 : <b>' + esc(procName) + '</b></span>'
@@ -5628,7 +5628,7 @@
   function partnerCallHTML(site){
     if (!site) return '';
     var who = [managerNameOf(site), String(site.managerTitle || '').trim()].filter(Boolean).join(' ');
-    var ic = '<span class="pcall-ic" aria-hidden="true">📞</span>';
+    var ic = '<span class="pcall-ic" aria-hidden="true"></span>';
     if (!site.managerPhone){
       return '<div class="pcall off" role="note" data-call="none">' + ic
         + '<span class="pcall-tx"><b>담당자 전화하기</b>'
@@ -5707,8 +5707,8 @@
             +   (state.partnerAsBusy === a.id
               ? '<span class="pbusy">저장 중…</span>'
               : (a.status === 'done'
-                ? '<button type="button" class="pact green ghost" data-act="partner-as-status" data-id="' + esc(a.id) + '" data-status="assigned">↩ 진행중으로 되돌리기</button>'
-                : '<button type="button" class="pact green" data-act="partner-as-status" data-id="' + esc(a.id) + '" data-status="done">✅ 처리 완료</button>'))
+                ? '<button type="button" class="pact green ghost" data-act="partner-as-status" data-id="' + esc(a.id) + '" data-status="assigned">진행중으로 되돌리기</button>'
+                : '<button type="button" class="pact green" data-act="partner-as-status" data-id="' + esc(a.id) + '" data-status="done">처리 완료</button>'))
             + '</div>'
           : '')
         + '</div>';
@@ -5996,7 +5996,7 @@
       '[' + BRAND.app + ' · 시공자용]',
       '아래 링크를 누르면 로그인 없이 「' + site.name + '」 현장의 일정·작업지시서·현장사진을 바로 볼 수 있습니다.',
       '',
-      '🔗 ' + APP_URL + '/partner?site=' + encodeURIComponent(site.id) + '&k=' + encodeURIComponent(key),
+      APP_URL + '/partner?site=' + encodeURIComponent(site.id) + '&k=' + encodeURIComponent(key),
       '',
       '※ 이 링크로 마감사진 올리기와 하자 처리 완료까지 할 수 있습니다. 다른 곳에는 공유하지 말아 주세요.'
     ].join('\n');
@@ -6116,7 +6116,7 @@
         toast(ok0
           ? '연락처가 등록된 시공담당이 없어 링크만 복사했어요 · 카톡에 붙여넣어 보내세요'
           : '연락처가 등록된 시공담당이 없어요. 공정수정에서 연락처를 먼저 넣어 주세요', null, 5400);
-        if (!ok0) openShareSheet(text0, '👷 시공자에게 보낼 안내');
+        if (!ok0) openShareSheet(text0, '시공자에게 보낼 안내');
         return;
       }
       state.psSiteId = site.id;
@@ -6192,7 +6192,7 @@
     if (!text){ toast('보낼 문구가 없어요. 창을 닫고 다시 시도해 주세요'); return; }
     var ok = await copyText(text);
     if (ok) toast('링크와 안내 문구를 복사했어요 · 카톡에 붙여넣어 보내세요', null, 4600);
-    else openShareSheet(text, '👷 시공자에게 보낼 안내');
+    else openShareSheet(text, '시공자에게 보낼 안내');
   }
 
   async function copyPartnerLink(){
@@ -6203,9 +6203,9 @@
     var text = partnerShareText(site, key);
     var ok = await copyText(text);
     if (ok){
-      toast('시공자용 링크를 복사했어요 · 카톡에 붙여넣어 보내세요', { label: '미리보기', fn: function(){ openShareSheet(text, '👷 시공자에게 보낼 안내'); } });
+      toast('시공자용 링크를 복사했어요 · 카톡에 붙여넣어 보내세요', { label: '미리보기', fn: function(){ openShareSheet(text, '시공자에게 보낼 안내'); } });
     } else {
-      openShareSheet(text, '👷 시공자에게 보낼 안내');
+      openShareSheet(text, '시공자에게 보낼 안내');
     }
   }
 
@@ -6226,12 +6226,12 @@
       if (isPartner){
         site.partnerKey = res.partnerKey || '';
         text = partnerShareText(site, site.partnerKey);
-        title = '👷 시공자에게 보낼 안내';
+        title = '시공자에게 보낼 안내';
         label = '시공자 링크를 새로 발급해 복사했어요 · 새 링크를 보내 주세요';
       } else {
         site.clientKey = res.clientKey || '';
         text = shareText(site);
-        title = '📤 고객에게 보낼 안내';
+        title = '고객에게 보낼 안내';
         label = '고객 링크를 새로 발급해 복사했어요 · 새 링크를 보내 주세요';
       }
       render();

@@ -37,7 +37,7 @@ BRAND = {k: v for k, v in json.loads(BRAND_JSON.read_text(encoding="utf-8")).ite
 BASE_URL = BRAND["baseUrl"].rstrip("/")
 # v40.31 — 카카오톡·메신저는 og:image 주소가 같으면 예전 그림을 계속 보여 준다.
 # 카드 주소 뒤에 판 번호를 붙여, 그림을 다시 그릴 때 미리보기가 바로 바뀌게 한다.
-CARD_V = "4031"
+CARD_V = "4032"
 APP = f"{BRAND['name']} {BRAND['appName']}"          # 오하우 현장공정표
 ADMIN_NAME = f"{BRAND['name']} {BRAND['adminName']}"  # 오하우 업무지원
 
@@ -153,7 +153,7 @@ def render(src_html, spec):
 def apply_body(text):
     """본문의 data-brand="키" 자리(시작 화면·상단 로고)에 brand.json 값을 넣는다."""
     out = text
-    for key in ("mark", "name", "slogan", "tagline", "category"):
+    for key in ("mark", "name", "slogan", "tagline", "category", "appName"):
         pat = r'(<(\w+)\b[^>]*\bdata-brand="' + key + r'"[^>]*>)[^<]*(</\2>)'
         val = html.escape(BRAND[key], quote=False)
         out, n = re.subn(pat, lambda m: m.group(1) + val + m.group(3), out)

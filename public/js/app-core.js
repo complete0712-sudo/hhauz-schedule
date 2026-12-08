@@ -509,7 +509,7 @@
      /data 는 1년 immutable 캐시라 판 번호로 무효화한다(40.21-6963b → 40.23-6832a → 40.25-6741a → 40.26-9302a
      → 40.27-9302a: 티앤피세라믹 458종 이미지를 라이브 CSP에 막히는 http:// 원본 대신 /data/tnp-tile 로 바꿈
      → 40.28-9645a: 영림 인테리어필름 343종 병합(9,302 → 9,645종). */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.28-9645a';
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.32-9651a';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
@@ -757,7 +757,7 @@
      공통 `마루` 는 마루(강마루·원목마루·강화/온돌마루)만 먼저 보여 주되 칩으로 장판·데코타일까지 넓힌다. */
   var SLOT_FILTER = {
     wallpaper: { cat: 'wallpaper' },
-    flooring: { cat: 'flooring', subs: ['강마루', '원목마루', '패턴마루', '리니어 비스포크 마루', '강화·온돌마루'], subLabel: '마루' },
+    flooring: { cat: 'flooring', subs: ['강마루', '원목마루', '패턴마루', '리니어 비스포크 마루', '벽장재'], subLabel: '마루' },
     film: { cat: 'film' },
     furn1: { cats: ['furniture_door', 'furniture_film'] }, furn2: { cats: ['furniture_door', 'furniture_film'] },
     tile: { cat: 'tile' },
@@ -776,13 +776,13 @@
     aircon: { cat: 'appliance', sub: '시스템에어컨', exact: true },
     turning: { cat: 'door' },
     doorframe: { cat: 'door', sub: '문틀', exact: true }, doorleaf: { cat: 'door', sub: '문짝·도어', exact: true },
-    door: { cat: 'door', sub: '중문', exact: true }, lock: { cat: 'door', sub: '도어락' },
+    door: { cat: 'door', sub: '중문', exact: true }, lock: { cat: 'hardware', sub: '도어락', exact: true },
     wallpad: { cat: 'lighting' },
     sink: { cat: 'sink', sub: '싱크볼', exact: true }, faucet: { cat: 'sink', sub: '주방 수전' },
     hood: { cat: 'hood', sub: '후드' },
     toilet: { cat: 'bath', sub: '양변기' }, basin: { cat: 'bath', sub: '세면기' },
-    basinfaucet: { cat: 'bath', sub: '세면·샤워 수전' }, slidebar: { cat: 'bath', sub: '샤워기·욕조' },
-    shower: { cat: 'bath', sub: '샤워기·욕조' }, cabinet: { cat: 'bath', sub: '욕실장·거울' },
+    basinfaucet: { cat: 'bath', sub: '세면·샤워 수전' }, slidebar: { cat: 'bath', sub: '세면·샤워 수전', kw: '슬라이드|샤워' },
+    shower: { cat: 'bath', sub: '세면·샤워 수전', kw: '샤워' }, cabinet: { cat: 'bath', sub: '욕실장·거울' },
     switch: { cat: 'switch' }, outlet: { cat: 'outlet' },
     handle: { cat: 'handle', sub: '손잡이', exact: true }
   };
@@ -820,8 +820,8 @@
       { k: 'shoe', label: '키큰신발장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'cabinet', label: '하프신발장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'pantry', label: '팬트리장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'molding', label: '몰딩', g: '마감', mk: 'palette', f: [{ cat: 'molding' }] },
-      { k: 'baseboard', label: '걸레받이', g: '마감', mk: 'palette', f: [{ cat: 'baseboard' }] },
+      { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
+      { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
       { k: 'wall', label: '도배', g: '도배', mk: 'palette', f: [{ cat: 'wallpaper' }] },
       { k: 'film', label: '벽필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'filmsill', label: '디딤석필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
@@ -831,19 +831,19 @@
       { k: 'tilewall', label: '벽타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
       { k: 'tilesill', label: '디딤석', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
       { k: 'glass', label: '유리·거울', g: '유리·거울', mk: 'palette', f: [{ cat: 'glass_mirror' }] },
-      { k: 'door', label: '중문', g: '문·보안', mk: 'product', f: [{ cat: 'door', sub: '중문', exact: true }] },
+      { k: 'door', label: '중문', g: '문·보안', mk: 'product', f: [{ cat: 'door', sub: '중문', exact: true }, { cat: 'door', sub: '문짝·도어', exact: true, kw: '중문|아치|파티션' }] },
       { k: 'lock', label: '도어락', g: '문·보안', mk: 'product', f: [{ cat: 'hardware', sub: '도어락', exact: true }] }
     ],
     living: [
       { k: 'tvwall', label: 'TV장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'storage', label: '거실 수납장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'film', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'molding', label: '몰딩', g: '마감', mk: 'palette', f: [{ cat: 'molding' }] },
-      { k: 'baseboard', label: '걸레받이', g: '마감', mk: 'palette', f: [{ cat: 'baseboard' }] },
-      { k: 'artwall', label: '아트월', g: '마감', mk: 'palette', f: [{ cat: 'film' }, { cat: 'tile' }, { cat: 'wallpaper', subs: ['프리미엄 실크', '실크벽지'] }] },
-      { k: 'flooring', label: '거실 바닥재', g: '마감', mk: 'palette', f: [{ cat: 'flooring' }] },
-      { k: 'curtainbox', label: '커튼박스', g: '마감', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
-      { k: 'ceiling', label: '천장 특화 마감', g: '마감', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
+      { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
+      { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
+      { k: 'artwall', label: '아트월', g: '마감재', mk: 'palette', f: [{ cat: 'film' }, { cat: 'tile' }, { cat: 'wallpaper', subs: ['프리미엄 실크', '실크벽지'] }] },
+      { k: 'flooring', label: '거실 바닥재', g: '마감재', mk: 'palette', f: [{ cat: 'flooring' }] },
+      { k: 'curtainbox', label: '커튼박스', g: '마감재', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
+      { k: 'ceiling', label: '천장 특화 마감', g: '마감재', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
       { k: 'wallpaper', label: '거실 벽지', g: '도배', mk: 'palette', f: [{ cat: 'wallpaper' }] },
       { k: 'indirect', label: '간접조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting', sub: '간접조명(T5·라인)', exact: true }] },
       { k: 'p1', label: '제품 1', g: '제품', mk: 'product', f: [] },
@@ -860,9 +860,9 @@
       { k: 'kdoor', label: '주방 도어', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
       { k: 'furn1', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'furn2', label: '가구 필름 / 마루', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'molding', label: '몰딩', g: '마감', mk: 'palette', f: [{ cat: 'molding' }] },
-      { k: 'baseboard', label: '걸레받이', g: '마감', mk: 'palette', f: [{ cat: 'baseboard' }] },
-      { k: 'flooring', label: '마루', g: '마감', mk: 'palette', f: [{ cat: 'flooring' }] },
+      { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
+      { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
+      { k: 'flooring', label: '마루', g: '마감재', mk: 'palette', f: [{ cat: 'flooring' }] },
       { k: 'wallpaper', label: '도배', g: '도배', mk: 'palette', f: [{ cat: 'wallpaper' }] },
       { k: 'walltile', label: '주방 벽 타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
       { k: 'ct1', label: '인조대리석', g: '상판', mk: 'palette', f: [{ cat: 'countertop', sub: '인조대리석', exact: true }] },
@@ -884,10 +884,10 @@
       { k: 'cabinet', label: '수납장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'sysfurn', label: '시스템 가구', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'film', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'molding', label: '몰딩', g: '마감', mk: 'palette', f: [{ cat: 'molding' }] },
-      { k: 'baseboard', label: '걸레받이', g: '마감', mk: 'palette', f: [{ cat: 'baseboard' }] },
-      { k: 'flooring', label: '방별 바닥재', g: '마감', mk: 'palette', f: [{ cat: 'flooring' }] },
-      { k: 'curtainbox', label: '커튼박스', g: '마감', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
+      { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
+      { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
+      { k: 'flooring', label: '방별 바닥재', g: '마감재', mk: 'palette', f: [{ cat: 'flooring' }] },
+      { k: 'curtainbox', label: '커튼박스', g: '마감재', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
       { k: 'wallpaper', label: '방별 벽지', g: '도배', mk: 'palette', f: [{ cat: 'wallpaper' }] },
       { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
       { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'switch' }] },
@@ -902,10 +902,10 @@
       { k: 'vanity', label: '화장대', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'cabinet', label: '안방 수납장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'film', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'molding', label: '몰딩', g: '마감', mk: 'palette', f: [{ cat: 'molding' }] },
-      { k: 'baseboard', label: '걸레받이', g: '마감', mk: 'palette', f: [{ cat: 'baseboard' }] },
-      { k: 'flooring', label: '안방 바닥재', g: '마감', mk: 'palette', f: [{ cat: 'flooring' }] },
-      { k: 'curtainbox', label: '커튼박스', g: '마감', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
+      { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
+      { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
+      { k: 'flooring', label: '안방 바닥재', g: '마감재', mk: 'palette', f: [{ cat: 'flooring' }] },
+      { k: 'curtainbox', label: '커튼박스', g: '마감재', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
       { k: 'wallpaper', label: '안방 벽지', g: '도배', mk: 'palette', f: [{ cat: 'wallpaper' }] },
       { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
       { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'switch' }] },
@@ -918,25 +918,25 @@
       { k: 'toilet', label: '양변기', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '양변기', exact: true }] },
       { k: 'basin', label: '세면대', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면기', exact: true }] },
       { k: 'basinfaucet', label: '세면 수전', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면·샤워 수전', exact: true }] },
-      { k: 'shower', label: '샤워기', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '샤워기·욕조', exact: true }] },
-      { k: 'slidebar', label: '슬라이드바', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '샤워기·욕조', exact: true }] },
+      { k: 'shower', label: '샤워기', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면·샤워 수전', exact: true, kw: '샤워' }] },
+      { k: 'slidebar', label: '슬라이드바', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면·샤워 수전', exact: true, kw: '슬라이드|샤워' }] },
       { k: 'cabinet', label: '욕실장', g: '수납·거울', mk: 'product', f: [{ cat: 'bath', sub: '욕실장·거울', exact: true }] },
       { k: 'mirror', label: '거울', g: '수납·거울', mk: 'product', f: [{ cat: 'bath', sub: '욕실장·거울', exact: true, kw: '거울|미러' }] },
-      { k: 'partition', label: '파티션', g: '수납·거울', mk: 'product', f: [{ cat: 'hardware', sub: '중문', exact: true, kw: '파티션' }] },
+      { k: 'partition', label: '파티션', g: '수납·거울', mk: 'product', f: [{ cat: 'hardware', sub: '중문', exact: true, kw: '파티션' }, { cat: 'door', sub: '문짝·도어', exact: true, kw: '파티션|중문|아치' }] },
       { k: 'acc', label: '욕실 액세서리', g: '수납·거울', mk: 'palette', f: [{ cat: 'bath', sub: '욕실 액세서리', exact: true, nkw: '환풍기|휴젠뜨|환기' }] },
       { k: 'fan', label: '환풍기', g: '환기·설비', mk: 'product', f: [{ cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '환풍기|휴젠뜨|환기' }, { cat: 'electronics', sub: '공조·환기', kw: '환풍|욕실팬' }] },
-      { k: 'drain', label: '배수 및 설비', g: '환기·설비', mk: 'palette', f: [{ cat: 'bath', sub: '세면기', kw: '트랩|폽업|배수' }, { cat: 'bath', sub: '욕실 액세서리', kw: '트랩|폽업|배수' }, { cat: 'sink', sub: '싱크볼 부속', kw: '트랩|폽업|배수' }] },
-      { k: 'ceil', label: '욕실 천장재', g: '마감', mk: 'palette', f: [{ cat: 'wallpaper', subs: ['방염·기능성벽지', '일반·기타 벽지'] }, { cat: 'film' }] },
-      { k: 'tile1', label: '타일', g: '마감', mk: 'palette', f: [{ cat: 'tile' }] },
-      { k: 'tile2', label: '타일 / 필름', g: '마감', mk: 'palette', f: [{ cat: 'tile' }, { cat: 'film' }] },
-      { k: 'film', label: '문·문틀 필름', g: '마감', mk: 'palette', f: [{ cat: 'film' }] }
+      { k: 'drain', label: '배수 및 설비', g: '환기·설비', mk: 'palette', f: [{ cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '트랩|폽업|배수|오수' }, { cat: 'bath', sub: '세면기', exact: true, kw: '트랩|폽업|배수' }, { cat: 'sink', sub: '싱크볼', exact: true, kw: '트랩|폽업|배수' }] },
+      { k: 'ceil', label: '욕실 천장재', g: '마감재', mk: 'palette', f: [{ cat: 'wallpaper', subs: ['방염·기능성벽지', '일반·기타 벽지'] }, { cat: 'film' }] },
+      { k: 'tile1', label: '타일', g: '마감재', mk: 'palette', f: [{ cat: 'tile' }] },
+      { k: 'tile2', label: '타일 / 필름', g: '마감재', mk: 'palette', f: [{ cat: 'tile' }, { cat: 'film' }] },
+      { k: 'film', label: '문·문틀 필름', g: '마감재', mk: 'palette', f: [{ cat: 'film' }] }
     ],
     balcony: [
-      { k: 'tile', label: '바닥 타일', g: '마감', mk: 'palette', f: [{ cat: 'tile' }] },
-      { k: 'finish', label: '발코니 특화 마감', g: '마감', mk: 'palette', f: [{ cat: 'film' }, { cat: 'tile' }] },
+      { k: 'tile', label: '바닥 타일', g: '마감재', mk: 'palette', f: [{ cat: 'tile' }] },
+      { k: 'finish', label: '발코니 특화 마감', g: '마감재', mk: 'palette', f: [{ cat: 'film' }, { cat: 'tile' }] },
       { k: 'cabinet', label: '보조 수납장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'dryer', label: '빨래건조대', g: '수납·설비', mk: 'palette', f: [{ cat: 'electronics', sub: '청소·세탁', kw: '건조대' }] },
-      { k: 'drain', label: '배수 및 설비', g: '수납·설비', mk: 'palette', f: [{ cat: 'bath', sub: '세면기', kw: '트랩|폽업|배수' }, { cat: 'bath', sub: '욕실 액세서리', kw: '트랩|폽업|배수' }, { cat: 'sink', sub: '싱크볼 부속', kw: '트랩|폽업|배수' }] },
+      { k: 'drain', label: '배수 및 설비', g: '수납·설비', mk: 'palette', f: [{ cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '트랩|폽업|배수|오수' }, { cat: 'bath', sub: '세면기', exact: true, kw: '트랩|폽업|배수' }, { cat: 'sink', sub: '싱크볼', exact: true, kw: '트랩|폽업|배수' }] },
       { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
       { k: 'p1', label: '제품 1', g: '제품', mk: 'product', f: [] },
       { k: 'p2', label: '제품 2', g: '제품', mk: 'product', f: [] },
@@ -1226,6 +1226,11 @@
     m.pop = (isFinite(pop) && pop > 0) ? pop : 0;
     m.reviews = (isFinite(rev) && rev > 0) ? rev : 0;
     m.popSource = String(raw.pop_source || raw.popSource || '');
+    /* v40.32 — 네이버 쇼핑 리뷰 많은 순 인기 1·2·3위(대표 지시). 실제 조회로 확인된 값만 넣는다. */
+    var pr = parseInt(raw.popular_rank || raw.popularRank, 10);
+    m.popularRank = (isFinite(pr) && pr >= 1 && pr <= 3) ? pr : 0;
+    var prv = parseInt(raw.popular_reviews || raw.popularReviews, 10);
+    m.popularReviews = (isFinite(prv) && prv > 0) ? prv : 0;
     /* v38.17 — 마감재 DB 2.1 품질·검수 필드. 관리자 오버라이드가 있으면 이미 합쳐진 raw 가 들어온다. */
     m.colorName = String(raw.color_name || raw.colorName || '');
     /* v39.90 — 기본 카탈로그는 '검수대기' 를 파일에서 빼 두었다(직접 추가분은 예전처럼 빈 값). */
@@ -1419,6 +1424,12 @@
       if (brandRank){
         var ra = brandRank[matBrandKey(a.brand)], rb = brandRank[matBrandKey(b.brand)];
         if (ra !== rb) return ra - rb;
+      }
+      /* v40.32 — 같은 브랜드 안에서 네이버 인기 1·2·3위를 먼저 세운다. */
+      if (mode !== 'name' && (a.popularRank || b.popularRank)
+        && matBrandKey(a.brand) === matBrandKey(b.brand)){
+        var pa = a.popularRank || 99, pb = b.popularRank || 99;
+        if (pa !== pb) return pa - pb;
       }
       if (mode !== 'name'){
         var ta = matTier(a), tb = matTier(b);
@@ -3234,7 +3245,7 @@
         + '</div>'
         + '<div class="fin-tools">'
         +   (isCommon ? '' : '<button type="button" class="btn sm ghost" data-act="prop-img" data-space="' + esc(sp.key) + '">' + (img ? '대표 이미지 바꾸기' : '대표 이미지 넣기') + '</button>')
-        +   (img ? '<button type="button" class="fin-rep" data-act="prop-img" data-space="' + esc(sp.key) + '" aria-label="대표 이미지 크게 보기 · 바꾸기"><img src="' + esc(img) + '" alt=""></button>' : '')
+        +   (img ? '<button type="button" class="fin-rep" data-act="prop-img" data-space="' + esc(sp.key) + '" aria-label="대표 이미지 크게 보기 · 바꾸기"><img src="' + esc(img) + '" alt="" referrerpolicy="no-referrer"></button>' : '')
         +   (img ? '<button type="button" class="btn sm ghost" data-act="prop-img-clear" data-space="' + esc(sp.key) + '">이미지 지우기</button>' : '')
         +   '<button type="button" class="btn sm" data-act="fin-add-slot" data-space="' + esc(sp.key) + '">+ 항목 추가</button>'
         +   '<button type="button" class="btn sm ghost" data-act="manual-open" data-space="' + esc(sp.key) + '">수기 입력</button>'
@@ -3664,7 +3675,7 @@
     var size = isWide ? '3910 × 2460 px' : (space.key === 'bath' || space.key === 'balcony' ? '2400 × 3000 px' : '2304 × 4096 px');
     return '<button type="button" class="pp-visual" data-act="prop-img" data-space="' + esc(space.key) + '">'
       + '<span class="pp-vimg">'
-      +   (img ? '<img src="' + esc(img) + '" alt="">' : '<span class="pp-vph"><span>렌더링 · 시안 이미지</span><b>' + esc(size) + '</b><span>눌러서 넣기</span></span>')
+      +   (img ? '<img src="' + esc(img) + '" alt="" referrerpolicy="no-referrer">' : '<span class="pp-vph"><span>렌더링 · 시안 이미지</span><b>' + esc(size) + '</b><span>눌러서 넣기</span></span>')
       + '</span>'
       + '<span class="pp-vnote">본 이미지는 이해를 돕기 위한 예시이며, 실제 시공 결과는 색상·질감·형태 등에 차이가 있을 수 있습니다.</span>'
       + '</button>';
@@ -4909,7 +4920,6 @@
             ? '오른쪽 위 <em>⋯</em> 또는 공유 버튼을 눌러 <em>Safari로 열기</em>를 선택해 주세요.'
             : '메뉴에서 <em>브라우저로 열기</em>를 선택해 주세요.');
       html += '<div class="ncard accent">'
-        + '<span class="nico">🔗</span>'
         + '<div class="ntext"><b>크롬·사파리로 열어야 앱처럼 설치돼요</b><span>' + sub + '</span></div>'
         + '<div class="nact"><button type="button" class="btn primary sm" data-act="open-external">' + (isAndroid() ? '크롬으로 열기' : '여는 방법') + '</button>'
         + '<button type="button" class="nclose" data-act="dismiss-inapp" aria-label="안내 닫기">×</button></div>'
@@ -4920,13 +4930,12 @@
 
     if (deferredPrompt && !installBannerHidden()){
       html += '<div class="ncard">'
-        + '<span class="nico">📱</span>'
         + '<div class="ntext"><b>앱으로 설치하기</b><span>한 번만 누르면 홈 화면에 바로 추가돼요.</span></div>'
         + '<div class="nact"><button type="button" class="btn primary sm" data-act="install">설치</button>'
         + '<button type="button" class="nclose" data-act="dismiss-install" aria-label="배너 닫기">×</button></div>'
         + '</div>';
     } else if (!installBannerHidden()){
-      html += '<div class="notice-line"><button type="button" class="installpill" data-act="install-help">📱 홈 화면에 앱으로 추가</button></div>';
+      html += '<div class="notice-line"><button type="button" class="installpill" data-act="install-help">홈 화면에 앱으로 추가</button></div>';
     }
 
     el.innerHTML = html;
@@ -4983,7 +4992,7 @@
     ios: {
       desc: '사파리에서만 홈 화면에 추가할 수 있어요. 두 단계면 끝나요.',
       steps: [
-        ['공유 버튼 누르기', '사파리 화면 아래(기종에 따라 위쪽)의 <em>공유</em> 버튼(⬆︎)을 누릅니다.'],
+        ['공유 버튼 누르기', '사파리 화면 아래(기종에 따라 위쪽)의 <em>공유</em> 버튼(공유 아이콘)을 누릅니다.'],
         ['\'홈 화면에 추가\' 선택', '목록을 조금 내리면 <em>홈 화면에 추가</em>가 있어요. 누른 뒤 <em>추가</em>를 선택합니다.']
       ],
       hint: '카톡·인스타 안에서 열렸다면 먼저 <b>Safari로 열기</b>를 해 주세요.'
@@ -5096,10 +5105,10 @@
     var pin = site.viewPin || sitePins()[site.id] || '';
     var link = clientLinkOf(site) || (APP_URL + '/');
     var lines = [
-      '[' + BRAND.app + ' 앱]',
+      '[' + BRAND.app + ']',
       '아래 링크를 눌러 우리 집 공사 일정과 마감사진을 확인하세요.',
       '',
-      '🔗 ' + link,
+      link,
       '아파트명: ' + site.name
     ];
     if (pin) lines.push('동·호수: ' + pin);
@@ -5111,7 +5120,7 @@
     var box = document.getElementById('sharePreview');
     if (box) box.textContent = text;
     var head = document.getElementById('shareTitle');
-    if (head) head.textContent = title || '📤 고객에게 보낼 안내';
+    if (head) head.textContent = title || '고객에게 보낼 안내';
     var overlay = document.getElementById('shareOverlay');
     if (overlay){ overlay.hidden = false; document.body.classList.add('modal-open'); }
   }
@@ -5337,8 +5346,8 @@
     if (role !== 'admin' && !state.currentId) return '';
     var on = pushUI.state === 'on';
     var label = role === 'admin'
-      ? (on ? '🔔 알람켜짐' : '🔕 알람꺼짐')
-      : (on ? '🔔 알림 받는 중' : '🔕 알림 켜기');
+      ? (on ? '알람 켜짐' : '알람 꺼짐')
+      : (on ? '알림 받는 중' : '알림 켜기');
     var html = '<button type="button" class="pill pushpill' + (on ? ' on' : '') + '" data-act="push-toggle"'
       + ' aria-pressed="' + (on ? 'true' : 'false') + '"'
       + (pushUI.busy ? ' disabled' : '')

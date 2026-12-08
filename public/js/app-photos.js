@@ -450,7 +450,7 @@
           +   '<button type="button" class="linkbtn util" data-act="print">인쇄</button>'
           +   '<button type="button" class="linkbtn util" data-act="pdf-save">PDF 저장</button>'
           +   '<button type="button" class="linkbtn util set" data-act="settings-open" aria-label="설정 열기">'
-          +     '<span class="gear" aria-hidden="true">⚙</span>설정</button>'
+          +     '설정</button>'
           + '</div>'
         : '');
     /* 전체일정으로 넘어갈 때도 paintView 를 지난다 — 작성 중이던 값이 초안에 남아 돌아왔을 때 살아난다. */
@@ -1759,7 +1759,6 @@
 
     if (!state.loaded && state.failed){
       view.innerHTML = '<div class="empty">'
-        + '<div class="empty-emoji">' + (PARTNER_MODE ? '🔗' : '📶') + '</div>'
         + '<h2>' + (PARTNER_MODE ? '시공자용 링크를 열지 못했어요' : '현장 정보를 불러오지 못했어요') + '</h2>'
         + '<p>' + esc(state.failMessage || '잠시 후 다시 시도해 주세요.') + '</p>'
         + '<button type="button" class="btn primary" data-act="refresh">다시 시도</button>'
@@ -1840,7 +1839,6 @@
     if (!site){
       if (PARTNER_MODE){
         view.innerHTML = '<div class="empty">'
-          + '<div class="empty-emoji">🔗</div>'
           + '<h2>현장을 찾지 못했어요</h2>'
           + '<p>링크가 만료되었거나 주소가 빠진 것 같아요.<br>담당자에게 시공자용 링크를 다시 받아 주세요.</p>'
           + '</div>';
@@ -1862,7 +1860,6 @@
         return;
       }
       view.innerHTML = '<div class="empty">'
-        + '<div class="empty-emoji">🏗️</div>'
         + '<h2>' + (state.canEdit ? '현장을 하나 만들어 볼까요?' : '아직 공정표가 없어요') + '</h2>'
         + '<p>' + (state.canEdit
             ? '단지명과 공사 기간만 넣으면<br>표준 인테리어 11공정이 자동으로 짜여요.'
@@ -1957,7 +1954,7 @@
       +         (site.pyeong ? '<span class="tag">' + esc(site.pyeong) + '</span>' : '')
       +         (site.sample ? '<span class="tag sample">예시</span>' : '')
       +         (PARTNER_MODE ? '<span class="tag">시공자용</span>' : '')
-      +         (site.locked ? '<span class="tag">🔒 동·호수 확인</span>' : ((site.unit || site.viewPin) && String(site.name || '').indexOf(String(site.unit || site.viewPin)) < 0 ? '<span class="tag unit">' + esc(site.unit || site.viewPin) + '</span>' : ''))
+      +         (site.locked ? '<span class="tag">동·호수 확인</span>' : ((site.unit || site.viewPin) && String(site.name || '').indexOf(String(site.unit || site.viewPin)) < 0 ? '<span class="tag unit">' + esc(site.unit || site.viewPin) + '</span>' : ''))
       +         (isClientView ? '<span class="tag sample">보기 전용</span>' : '')
       +       '</div>'
       +       '<h1>' + esc(site.name) + '</h1>'
@@ -2146,7 +2143,7 @@
         + '<button type="button" class="linkbtn util" data-act="print">인쇄</button>'
         + '<button type="button" class="linkbtn util" data-act="pdf-save">PDF 저장</button>'
         + '<button type="button" class="linkbtn util set" data-act="settings-open" aria-label="설정 열기">'
-        +   '<span class="gear" aria-hidden="true">⚙</span>설정</button>'
+        +   '설정</button>'
         + '</div>';
     }
 
@@ -2182,7 +2179,7 @@
   }
   function tagCountHTML(t, fileId){
     var n = tagsOf(t, fileId).length;
-    return n ? '<span class="tagcount">🏷 ' + n + '</span>' : '';
+    return n ? '<span class="tagcount">' + n + '</span>' : '';
   }
 
   function photosHTML(t){
@@ -2209,7 +2206,7 @@
         + ' aria-label="작업지시서 ' + esc(w.name || (i + 1)) + ' 열기">'
         + '<span class="k">' + (isPdf ? 'PDF' : 'IMG') + '</span>'
         + '<b>' + esc(w.name || ('작업지시서 ' + (i + 1))) + '</b>'
-        + (n ? '<span class="cnt">🏷 ' + n + '</span>' : '')
+        + (n ? '<span class="cnt">' + n + '</span>' : '')
         + '</button>';
     }).join('');
     var memoHtml = memo
@@ -2583,7 +2580,7 @@
     try {
       var body = await apiPost({ action: 'partner-set-as-status', siteId: site.id, requestId: id, status: status });
       if (body && body.sites) applyServerState(body);
-      toast(status === 'done' ? '✅ 처리 완료로 바꿨어요 · 담당자 화면에도 표시됩니다' : '↩ 진행중으로 되돌렸어요');
+      toast(status === 'done' ? '처리 완료로 바꿨어요 · 담당자 화면에도 표시됩니다' : '진행중으로 되돌렸어요');
     } catch(err){
       toast(err.message || '상태를 바꾸지 못했어요', null, 4200);
     }
@@ -2626,7 +2623,7 @@
   function editorWorkOrdersHTML(t){
     var wos = Array.isArray(t.workOrders) ? t.workOrders : [];
     var pub = t.woPublic !== false;
-    var html = '<div class="photos-label" style="margin-top:14px">📋 작업지시서 <em>' + wos.length + '/' + MAX_WORK_ORDERS + ' · 사진·PDF</em></div>';
+    var html = '<div class="photos-label" style="margin-top:14px">작업지시서 <em>' + wos.length + '/' + MAX_WORK_ORDERS + ' · 사진·PDF</em></div>';
     if (wos.length){
       html += '<div class="doclist">' + wos.map(function(w){
         var isPdf = w.type === 'application/pdf';

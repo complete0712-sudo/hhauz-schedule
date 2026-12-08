@@ -95,7 +95,7 @@
     var tasks = loadTasks(site.id);
     state.zipBusy = true;
     state.zipResult = null;
-    zipSetTitle('📦 현장 백업(ZIP)');
+    zipSetTitle('현장 백업(ZIP)');
     zipOpen();
 
     var entries = [];
@@ -227,7 +227,7 @@
       triggerDownload(blob, filename);
       zipSetBar(100);
       state.zipResult = { ok: true, filename: filename, size: blob.size, files: outFiles.length, missing: missing.length };
-      zipSetNote('✅ ' + filename + ' (' + fmtBytes(blob.size) + ') · 파일 ' + outFiles.length + '개'
+      zipSetNote(filename + ' (' + fmtBytes(blob.size) + ') · 파일 ' + outFiles.length + '개'
         + (missing.length ? ' · 누락 ' + missing.length + '건(누락파일안내.txt)' : ''), missing.length ? 'warn' : 'done');
       var desc2 = document.getElementById('zipDesc');
       if (desc2) desc2.textContent = missing.length
@@ -235,7 +235,7 @@
         : '백업이 끝났어요. 내려받은 ZIP 파일을 확인해 보세요.';
       toast(missing.length ? ('백업 완료 · 누락 ' + missing.length + '건') : '백업 파일을 내려받았어요');
       if (state.zipFromDelete){
-        toast('백업 완료 · 이제 삭제해도 돼요', { label: '🗑 완전 삭제', fn: function(){ openDelSite(); } }, 8000);
+        toast('백업 완료 · 이제 삭제해도 돼요', { label: '완전 삭제', fn: function(){ openDelSite(); } }, 8000);
       }
     } catch(err){
       state.zipResult = { ok: false, message: (err && err.message) || '백업하지 못했어요' };
@@ -254,7 +254,7 @@
   /* ================= 전체 백업(ZIP) · 복구 =================
      데이터 JSON + 저장소에 든 사진·계약서·작업지시서·서명을 한 ZIP 으로 묶는다.
      복구는 그 ZIP 을 그 자리에서 풀어 파일을 하나씩 되돌려 쓴 뒤 데이터를 한 번에 교체한다.
-     기존 현장별 📦 현장 백업(ZIP) 은 그대로 둔다. */
+     기존 현장별 현장 백업(ZIP) 은 그대로 둔다. */
   async function backupApiGet(){
     var res = await fetch('/api/backup', {
       method: 'GET',
@@ -311,7 +311,7 @@
     if (!state.canEdit || state.zipBusy) return;
     state.zipBusy = true;
     state.zipResult = null;
-    zipSetTitle('🗄 전체 백업(ZIP)');
+    zipSetTitle('전체 백업(ZIP)');
     zipOpen();
     zipSetBar(2);
     try {
@@ -373,7 +373,7 @@
       var filename = BRAND.name + '_전체백업_' + todayStr() + '.zip';
       triggerDownload(blob, filename);
       zipSetBar(100);
-      zipSetNote('✅ ' + filename + ' (' + fmtBytes(blob.size) + ') · 현장 '
+      zipSetNote(filename + ' (' + fmtBytes(blob.size) + ') · 현장 '
         + ((data.state && data.state.sites) ? data.state.sites.length : 0) + '개 · 파일 ' + got.length + '개'
         + (missing.length ? ' · 누락 ' + missing.length + '건' : ''), missing.length ? 'warn' : 'done');
       toast(missing.length ? ('전체 백업 완료 · 누락 ' + missing.length + '건') : '전체 백업 파일을 내려받았어요');
@@ -429,7 +429,7 @@
     if (!okConfirm) return;
     state.zipBusy = true;
     state.zipResult = null;
-    zipSetTitle('♻️ 백업으로 복구');
+    zipSetTitle('백업으로 복구');
     zipOpen();
     zipSetBar(2);
     try {
@@ -476,7 +476,7 @@
       zipSetBar(96);
       var verify = await backupApiPost({ action: 'verify' });
       zipSetBar(100);
-      zipSetNote('✅ 복구 완료 · 현장 ' + res.sites + '개 · 파일 ' + uploaded + '개'
+      zipSetNote('복구 완료 · 현장 ' + res.sites + '개 · 파일 ' + uploaded + '개'
         + (skipped.length ? ' · 건너뜀 ' + skipped.length + '개' : '')
         + (res.verified ? ' · 데이터 검증 통과' : ' · 검증 실패')
         + ((verify.missing && verify.missing.length) ? ' · 저장소 누락 ' + verify.missing.length + '건' : ''),
@@ -1770,6 +1770,18 @@
         state.matSort = (state.matSort === 'name') ? 'comp' : (state.matSort === 'comp' ? 'pop' : 'name');
         state.mpExist = null;
         mat4Paint('mat', { toTop: true });
+        break;
+      }
+      case 'mp-brand-pick': {
+        var pb = el.getAttribute('data-brand') || '';
+        var wasOn = mpArr(state.matBrand).indexOf(pb) >= 0;
+        state.matBrand = wasOn ? '' : pb;
+        state.matSub = ''; state.matSubs = null; state.matSubExact = false; state.matSeries = '';
+        state.mpEmptyNote = '';
+        state.mpExist = null;
+        state.matShown = MAT_PAGE;
+        mat4Paint('mat', { toTop: true });
+        if (!wasOn) mpOpenFacet('sub');
         break;
       }
       case 'mp-facet':
@@ -4352,7 +4364,7 @@
       state.canEdit = false;
       document.body.classList.add('partner-mode');
       var ttl = document.querySelector('.brandline .title');
-      if (ttl) ttl.textContent = '현장공정표 · 시공자용';
+      if (ttl) ttl.textContent = BRAND.app + ' · 시공자용';
     }
 
     try {
@@ -5585,10 +5597,10 @@
     return '<div class="mat-row" data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="' + kind + '" role="button" tabindex="0">'
       + '<span class="mat-sw mat-sw-lg imgbox' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
       +   '<span class="sw-fb">' + esc((m.categoryLabel || '제품').slice(0, 2)) + '</span>'
-      +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : '')
+      +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
       + '</span>'
       + '<span class="mat-main">'
-      +   (p.brand ? '<span class="m4-brand">' + esc(p.brand) + (m.series ? ' · ' + esc(m.series) : '') + '</span>' : '')
+      +   (p.brand || m.popularRank ? '<span class="m4-brand">' + (m.popularRank ? matPopBadge(m) : '') + esc(p.brand) + (m.series ? ' · ' + esc(m.series) : '') + '</span>' : '')
       +   '<span class="m4-name" style="min-height:0;-webkit-line-clamp:1">' + esc(p.name) + '</span>'
       +   '<span class="m4-spec" style="-webkit-line-clamp:1">' + esc([m.model, m.spec].filter(Boolean).join(' · ') || m.subType || m.categoryLabel || '') + '</span>'
       + '</span>'
@@ -5688,6 +5700,7 @@
       var ffStart = sp0 ? finFiltersOf(sp0, cfg.item) : { f: [], noLink: true };
       finPickLinkScope(ffStart);
       state.matSplit = mpSplitFromLink(ffStart);
+      mpFallbackCheck();
     } else {
       var slotFilter = cfg.mode === 'common'
         ? slotDefaultFilter('common', ((commonItemOf(commonProposal(), cfg.itemId) || {}).slot) || '')
@@ -5704,10 +5717,11 @@
     if (!ov) return;
     var sheet = ov.querySelector('.sheet');
     if (sheet) sheet.classList.add('m4-sheet');
+    mpFallbackCheck();
     renderMatSheet();
     ov.hidden = false;
     document.body.classList.add('modal-open');
-    if (!state.matLoaded) loadMaterials().then(function(){ if (state.matPick) renderMatSheet(); });
+    if (!state.matLoaded) loadMaterials().then(function(){ if (state.matPick){ mpFallbackCheck(); renderMatSheet(); } });
   }
   function renderMatSheet(){
     var body = document.getElementById('matSheetBody');
@@ -5851,7 +5865,7 @@
       var src = matImageSrc(m.image);
       var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
       return '<th><div class="cimg"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
-        + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="sw-fb">' + esc((m.categoryLabel || '').slice(0, 2)) + '</span>')
+        + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="sw-fb">' + esc((m.categoryLabel || '').slice(0, 2)) + '</span>')
         + '</div><div class="cnm">' + esc(m.name || m.model) + '</div><div class="cbr">' + (m.brand ? esc(m.brand) : '&nbsp;') + '</div>'
         + '<button type="button" class="cdel" data-act="mat-compare-del" data-id="' + esc(m.id) + '">빼기</button>'
         + (canPick ? '<button type="button" class="capply" data-act="mat-compare-apply" data-id="' + esc(m.id) + '">선택하기</button>' : '')
@@ -6459,6 +6473,13 @@
   }
   /* v40.14 — 사진이 없어도 공식 색상값이 있으면(줄눈 색상 등) `사진 없음` 대신 `색상`으로 적는다. */
   function matNoImgLabel(src, hex){ return src ? '' : (hex ? '색상' : '사진 없음'); }
+  /* v40.32 — 네이버 쇼핑 리뷰 많은 순 인기 1·2·3위 배지(대표 지시). 값이 없으면 아무것도 그리지 않는다. */
+  function matPopBadge(m, cls){
+    var r = m && m.popularRank ? Number(m.popularRank) : 0;
+    if (!(r >= 1 && r <= 3)) return '';
+    var tip = m.popularReviews ? ('네이버 쇼핑 리뷰 ' + Number(m.popularReviews).toLocaleString('ko-KR') + '건 기준 인기 ' + r + '위') : ('네이버 쇼핑 인기 ' + r + '위');
+    return '<span class="pop-rank p' + r + (cls ? ' ' + cls : '') + '" title="' + esc(tip) + '">인기 ' + r + '위</span>';
+  }
   function mat4Card(m, kind, sel){
     if (!m) return '';
     var p = matNameParts(m);
@@ -6478,6 +6499,7 @@
       +   '<span class="fb"><i>' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + matNoImgLabel(src, hex) + '</span></span>'
       +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
       +   badge
+      +   matPopBadge(m)
       +   matStarHTML(m)
       +   '<button type="button" class="retry" data-act="mat-img-retry" data-id="' + esc(m.id) + '" data-kind="' + kind + '">다시 불러오기</button>'
       + '</div>'
@@ -7149,6 +7171,24 @@
     return matSortRows(list, sort);
   }
   function mpState(){ return matKindState('mat'); }
+  /* v40.32 — 슬롯에 연결된 자재가 카탈로그에 아직 없으면(도어락·배수 등) `총 0개`로 막히지 않게
+     같은 대분류 → 전체 자재 순으로 넓혀서 보여 준다. 넓혔다는 사실은 목록 위 한 줄로 알린다. */
+  function mpFallbackCheck(){
+    state.mpEmptyNote = '';
+    if (!state.matPick || state.matPick.mode !== 'slot' || !state.matLoaded) return;
+    var s = mpState();
+    if (s.q || mpArr(s.sub).length || mpArr(s.brand).length || mpArr(s.series).length
+      || mpArr(state.matFinish).length || mpArr(state.matColor).length
+      || mpArr(state.matSize).length || mpArr(state.matThick).length) return;
+    if (mpPool().length) return;
+    var cat0 = (state.matLink[0] && state.matLink[0].cat) || state.matCat || 'all';
+    state.matScope = 'all'; state.matLink = [];
+    state.matSub = ''; state.matSubs = null; state.matSubExact = false;
+    state.matCat = cat0;
+    if (!mpPool().length) state.matCat = 'all';
+    if (!mpPool().length) return;
+    state.mpEmptyNote = '이 항목에 연결된 자재가 아직 없어 ' + (state.matCat === 'all' ? '전체 자재' : matCatLabel(state.matCat)) + '에서 골라 주세요.';
+  }
   function mpTitleText(){ return String(pickTitle() || '자재 고르기').replace(/\s*·\s*공통 연결$/, ''); }
   function mpSiteText(){ var st = currentSite(); return st ? String(st.name || '현장') : '자재 고르기'; }
   function mpCur(){ try { return pickSlotMaterial(); } catch(e){ return null; } }
@@ -7401,6 +7441,7 @@
       + '<div class="mp-ph' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
       +   '<span class="fb"><i>' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + matNoImgLabel(src, hex) + '</span></span>'
       +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
+      +   matPopBadge(m, 'on-ph')
       +   (m.subMat ? '<span class="mp-tag">부자재</span>' : '')
       +   (noPick ? '<span class="mp-tag no">미검수</span>' : '')
       +   (sel ? '<span class="mp-tag sel">선택됨</span>' : '')
@@ -7434,7 +7475,7 @@
       + '</div>'
       + '<div class="mp-row-m">'
       +   '<div class="mp-row-t">'
-      +     (p.brand ? '<span class="mp-brand">' + esc(p.brand) + (m.subMat ? ' · 부자재' : '') + '</span>' : '')
+      +     (p.brand || m.popularRank ? '<span class="mp-brand">' + (m.popularRank ? matPopBadge(m) : '') + esc(p.brand) + (m.subMat ? ' · 부자재' : '') + '</span>' : '')
       +     '<b class="mp-name">' + esc(p.name) + '</b>'
       +     '<span class="mp-model">' + esc([m.model, m.spec].filter(Boolean).join(' · ') || m.subType || '') + '</span>'
       +     '<div class="mp-chips">' + chips.map(function(c){ return '<span>' + esc(c) + '</span>'; }).join('') + '</div>'
@@ -7483,6 +7524,47 @@
       + (q ? '<button type="button" class="sx" data-act="mat-search-clear" data-kind="mat" aria-label="검색어 지우기">×</button>' : '')
       + '</div>';
   }
+  /* v40.32 — 검수 안내 바가 있던 자리에 `지금 목록에 있는 브랜드`를 로고·이름 카드로 깐다.
+     누르면 그 브랜드로 걸러 바로 `종류` 선택으로 넘어간다(대표 지시). */
+  function mpBrandLogoHTML(brand, first){
+    var logos = (typeof window !== 'undefined' && window.MPB_LOGOS) || {};
+    var base = String(brand || '').replace(/\s*[\(\[].*$/, '').trim();
+    var resolved = logos[brand] ? brand : (logos[base] ? base : '');
+    if (!resolved && base === '계림') resolved = '계림요업';
+    if (!resolved && brand && /베니프/.test(brand)) resolved = 'LX하우시스 베니프';
+    if (resolved) return '<span class="mp-blogo is-logo">' + window.mpBrandLogo(resolved) + '</span>';
+    var src = first ? mat4ImgSrc(first) : '';
+    if (src) return '<span class="mp-blogo"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>';
+    return '<span class="mp-blogo is-mark">' + esc(String(brand || '?').replace(/[\(\[].*$/, '').slice(0, 2)) + '</span>';
+  }
+  function mpBrandStripHTML(){
+    var pool;
+    try { pool = mpPool({ noBrand: true }); } catch(e){ return ''; }
+    if (!pool.length) return '';
+    var cnt = {}, first = {}, order = [];
+    for (var i = 0; i < pool.length; i++){
+      var b = String(pool[i].brand || '').trim();
+      if (!b) continue;
+      if (!has(cnt, b)){ cnt[b] = 0; first[b] = pool[i]; order.push(b); }
+      cnt[b]++;
+    }
+    if (order.length < 2) return '';
+    order.sort(function(a, c){ return cnt[c] - cnt[a] || a.localeCompare(c, 'ko'); });
+    var sel = mpArr(mpState().brand);
+    var top = order.slice(0, 14);
+    return '<div class="mp-brands" role="group" aria-label="브랜드별 보기">'
+      + '<span class="mp-brands-t">브랜드</span>'
+      + top.map(function(b){
+          var on = sel.indexOf(b) >= 0;
+          return '<button type="button" class="mp-bcard' + (on ? ' on' : '') + '" data-act="mp-brand-pick" data-brand="' + esc(b) + '"'
+            + ' aria-pressed="' + (on ? 'true' : 'false') + '">'
+            + mpBrandLogoHTML(b, first[b])
+            + '<b>' + esc(b.replace(/[\(\[].*$/, '').trim()) + '</b>'
+            + '<em>' + cnt[b] + '</em>'
+            + '</button>';
+        }).join('')
+      + '</div>';
+  }
   function mpHTML(){
     var rows = mpRows();
     var view = state.matView || 'grid';
@@ -7490,10 +7572,10 @@
       + mpTopHTML()
       + mpSearchBarHTML()
       + '<div class="mp-scroll">'
-      +   mpHeroHTML()
+      +   (state.mpEmptyNote ? '<p class="mp-note">' + esc(state.mpEmptyNote) + '</p>' : '')
       +   mpRailHTML()
       +   mpFiltersHTML()
-      +   mpGateHTML()
+      +   mpBrandStripHTML()
       +   '<div class="mp-listbox">'
       +     mpToolsHTML(rows)
       +     mpCurHTML()
@@ -7526,6 +7608,8 @@
     if (cats) cats.outerHTML = mpRailHTML();
     var flt = root.querySelector('.mp-findbar');
     if (flt) flt.outerHTML = mpFiltersHTML();
+    var bds = root.querySelector('.mp-brands');
+    if (bds) bds.outerHTML = mpBrandStripHTML();
     var acts = root.querySelector('.mp-acts');
     if (acts) acts.innerHTML = mpActsHTML();
     if (sc) sc.scrollTop = top;
@@ -8444,7 +8528,7 @@
     else if (a || b) period = fmtShort(a || b) + ' (기간 미정)';
     return '<button type="button" class="hp-card" data-act="home-stat-row" data-kind="active" data-site="' + esc(s.id) + '"'
       + ' aria-label="' + esc(s.name || '현장') + ' 공정표 열기">'
-      + '<span class="hp-ph"><img src="' + esc(siteCoverSrc(s)) + '" alt="" loading="lazy" decoding="async"></span>'
+      + '<span class="hp-ph"><img src="' + esc(siteCoverSrc(s)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>'
       + '<span class="hp-b">'
       +   '<span class="hp-r1"><b>' + esc(s.name || '현장') + '</b>'
       +     '<span class="hp-nbadge ' + status + '">' + label + '</span>'

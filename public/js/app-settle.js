@@ -2131,7 +2131,7 @@
   function expReceiptsHTML(){
     var total = expReceiptTotal();
     return '<div class="field" style="gap:6px"><span>영수증 사진 <em>선택 · 최대 5장</em></span>'
-      + '<div class="chg-acts" style="margin-top:0"><button type="button" class="btn sm" data-act="exp-receipt-pick"' + (total >= 5 ? ' disabled' : '') + '>📷 영수증 첨부</button>'
+      + '<div class="chg-acts" style="margin-top:0"><button type="button" class="btn sm" data-act="exp-receipt-pick"' + (total >= 5 ? ' disabled' : '') + '>영수증 첨부</button>'
       +   '<span class="as-tip exp-receipt-count">' + (total ? total + '장 첨부됨' : '없어도 저장할 수 있어요') + '</span></div>'
       + '<div class="as-thumbs exp-receipts">' + expReceiptCellsHTML() + '</div></div>';
   }

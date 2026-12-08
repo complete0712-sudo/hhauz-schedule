@@ -9,21 +9,21 @@
 <title>O:HU 오하우</title>
 <meta name="description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="오하우 현장공정표">
-<meta property="og:title" content="오하우 현장공정표">
+<meta property="og:site_name" content="오하우 앱">
+<meta property="og:title" content="오하우 앱">
 <meta property="og:description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">
 <meta property="og:url" content="https://hhauz-schedule.vercel.app/">
-<meta property="og:image" content="https://hhauz-schedule.vercel.app/og-card-client.png?v=4031">
-<meta property="og:image:secure_url" content="https://hhauz-schedule.vercel.app/og-card-client.png?v=4031">
+<meta property="og:image" content="https://hhauz-schedule.vercel.app/og-card-client.png?v=4032">
+<meta property="og:image:secure_url" content="https://hhauz-schedule.vercel.app/og-card-client.png?v=4032">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="오하우 현장공정표 — 우리 집 공사 일정 · 마감사진 실시간 확인">
+<meta property="og:image:alt" content="오하우 앱 — 우리 집 공사 일정 · 마감사진 실시간 확인">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="오하우 현장공정표">
+<meta name="twitter:title" content="오하우 앱">
 <meta name="twitter:description" content="우리 집 공사 일정과 마감사진을 실시간으로 확인하세요.">
-<meta name="twitter:image" content="https://hhauz-schedule.vercel.app/og-card-client.png?v=4031">
+<meta name="twitter:image" content="https://hhauz-schedule.vercel.app/og-card-client.png?v=4032">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -36,11 +36,11 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin>
 <input type="file" id="contactCertInput" accept="image/*,application/pdf" hidden>
-<link rel="stylesheet" href="/css/app.css?v=40.31">
+<link rel="stylesheet" href="/css/app.css?v=40.32">
 </head>
 <body>
 <div id="hhauzSplash" aria-label="O:HU 시작 화면">
-<script src="/js/boot.js?v=40.31"></script>
+<script src="/js/boot.js?v=40.32"></script>
   <div class="sp-inner">
     <div class="sp-stage" aria-hidden="true">
       <div class="sp-ground"></div>
@@ -78,7 +78,7 @@
   <aside class="sidebar">
     <div class="side-brand">
       <div class="mark" data-brand="name">오하우</div>
-      <h2>현장공정표</h2>
+      <h2 data-brand="appName">앱</h2>
       <p>단지별 공정 · 진행률 한눈에</p>
     </div>
     <div class="side-newrow">
@@ -97,7 +97,7 @@
     <div class="topbar">
       <div class="brandline">
         <span class="mark" data-brand="name">오하우</span>
-        <span class="title">현장공정표</span>
+        <span class="title">오하우 앱</span>
         <!-- v39.66 — 홈 상단은 시안처럼 `집 라인 아이콘 + OHAU! + 인테리어 · 홈스타일링`. 다른 화면은 기존 브랜드 줄 그대로. -->
         <span class="hm-brand">
           <svg class="hm-brand-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20.4V10.4L12 4.6l6 5.8v9.9"/><path d="M2.6 20.6h18.8"/><circle cx="10.1" cy="14.4" r=".85" fill="currentColor" stroke="none"/><circle cx="13.9" cy="14.4" r=".85" fill="currentColor" stroke="none"/></svg>
@@ -231,7 +231,7 @@
       </details>
       <p class="err" id="siteErr" hidden></p>
       <div class="sheet-info" id="siteInfoRow" hidden>
-        <button type="button" class="btn btn-copy-site" data-act="copy-site-info">📋 내용 복사하기</button>
+        <button type="button" class="btn btn-copy-site" data-act="copy-site-info">내용 복사하기</button>
       </div>
       <div class="sheet-actions">
         <button type="button" class="btn ghost" id="sitePrevBtn" data-act="site-wiz-prev" hidden>← 이전</button>
@@ -379,7 +379,7 @@
 <div class="overlay" id="installOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="installTitle">
     <div class="grab"></div>
-    <h2 id="installTitle">📱 홈 화면에 앱으로 추가</h2>
+    <h2 id="installTitle">홈 화면에 앱으로 추가</h2>
     <p class="login-desc" id="installDesc">홈 화면에 추가하면 주소창 없이 앱처럼 바로 열리고, 새 소식도 알림으로 볼 수 있어요.</p>
     <div class="steps" id="installSteps"></div>
     <p class="login-hint" id="installHint"></p>
@@ -393,7 +393,7 @@
 <div class="overlay" id="shareOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
     <div class="grab"></div>
-    <h2 id="shareTitle">📤 고객에게 보낼 안내</h2>
+    <h2 id="shareTitle">고객에게 보낼 안내</h2>
     <p class="login-desc">아래 문구를 그대로 복사해 카톡·문자로 보내주세요.</p>
     <div class="share-preview" id="sharePreview"></div>
     <div class="sheet-actions">
@@ -449,7 +449,7 @@
 <div class="overlay" id="zipOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="zipTitle">
     <div class="grab"></div>
-    <h2 id="zipTitle">📦 현장 백업(ZIP)</h2>
+    <h2 id="zipTitle">현장 백업(ZIP)</h2>
     <p class="login-desc" id="zipDesc">사진·계약서·작업지시서를 모아 ZIP으로 묶는 중이에요.</p>
     <div class="zipbar"><span id="zipBar" style="width:0%"></span></div>
     <p class="zipnote" id="zipNote"></p>
@@ -466,14 +466,14 @@
 <div class="overlay" id="delOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delTitle">
     <div class="grab"></div>
-    <h2 id="delTitle">🗑 현장 삭제</h2>
+    <h2 id="delTitle">현장 삭제</h2>
     <p class="login-desc" id="delDesc"></p>
     <div class="delbox" id="delFiles"></div>
-    <p class="hint" style="margin-top:10px">이 현장의 일정·손익·사진·계약서·작업지시서가 <b>저장소에서 영구 삭제</b>됩니다.<br>먼저 📦 백업(ZIP)을 받으셨나요?</p>
+    <p class="hint" style="margin-top:10px">이 현장의 일정·손익·사진·계약서·작업지시서가 <b>저장소에서 영구 삭제</b>됩니다.<br>먼저 백업(ZIP)을 받으셨나요?</p>
     <div class="sheet-actions wrap">
       <button type="button" class="btn ghost" data-act="cancel-del-site">취소</button>
-      <button type="button" class="btn" data-act="zip-backup">📦 먼저 백업 받기</button>
-      <button type="button" class="btn danger" data-act="confirm-del-site">🗑 저장소까지 완전 삭제</button>
+      <button type="button" class="btn" data-act="zip-backup">먼저 백업 받기</button>
+      <button type="button" class="btn danger" data-act="confirm-del-site">저장소까지 완전 삭제</button>
     </div>
   </div>
 </div>
@@ -482,7 +482,7 @@
 <div class="overlay" id="signOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="signTitle">
     <div class="grab"></div>
-    <h2 id="signTitle">✍️ 추가공사 확인 및 서명</h2>
+    <h2 id="signTitle">추가공사 확인 및 서명</h2>
     <p class="login-desc" id="signDesc">아래 내용과 금액을 확인하시고 이름과 서명을 남겨 주세요.</p>
     <div class="sign-summary" id="signSummary"></div>
     <label class="field"><span>고객 이름</span>
@@ -872,16 +872,16 @@
 <noscript><p style="padding:24px">이 화면은 자바스크립트가 필요해요.</p></noscript>
 
 
-<script src="/js/brand.js?v=40.31" defer></script>
-<script src="/js/app-core.js?v=40.31" defer></script>
-<script src="/js/app-finish.js?v=40.31" defer></script>
-<script src="/js/app-render.js?v=40.31" defer></script>
-<script src="/js/app-photos.js?v=40.31" defer></script>
-<script src="/js/app-settle.js?v=40.31" defer></script>
-<script src="/js/app-actions.js?v=40.31" defer></script>
-<script src="/js/brand-logos.js?v=40.31" defer></script>
-<script src="/js/app-team.js?v=40.31" defer></script>
-<script src="/js/app-events.js?v=40.31" defer></script>
-<script src="/js/img-fallback.js?v=40.31"></script>
+<script src="/js/brand.js?v=40.32" defer></script>
+<script src="/js/app-core.js?v=40.32" defer></script>
+<script src="/js/app-finish.js?v=40.32" defer></script>
+<script src="/js/app-render.js?v=40.32" defer></script>
+<script src="/js/app-photos.js?v=40.32" defer></script>
+<script src="/js/app-settle.js?v=40.32" defer></script>
+<script src="/js/app-actions.js?v=40.32" defer></script>
+<script src="/js/brand-logos.js?v=40.32" defer></script>
+<script src="/js/app-team.js?v=40.32" defer></script>
+<script src="/js/app-events.js?v=40.32" defer></script>
+<script src="/js/img-fallback.js?v=40.32"></script>
 </body>
 </html>

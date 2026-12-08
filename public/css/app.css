@@ -12751,3 +12751,65 @@ html body .spk-empty{color:#6B6459}
   .tm-sheet .tm-sh-actions{margin-top:6px}
   .tm-sheet .tm-sh-actions .btn{height:40px}
 }
+
+/* ============================================================
+   v40.32 — 폰 팀 캘린더 막대 글씨 · 자재 고르기 상단 · 인기 배지
+   ============================================================ */
+/* 1) 팀 캘린더 막대 — 390px 에서 11px 로 커져 2줄에서 잘리던 것을 9.5px·3줄로.
+      (앞쪽 v40.30 규칙을 뒤쪽 가독성 규칙이 덮어쓰고 있었다) */
+.tm-cal .cal-span{height:auto;min-height:26px;padding:2px 0;align-items:stretch}
+.tm-cal .cal-span-c{padding:2px 3px 2px 5px}
+.tm-cal .cal-span b{font-size:9.5px;line-height:1.14;letter-spacing:-.055em;white-space:normal;
+  word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;
+  -webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.tm-cal .cal-week-bars{grid-auto-rows:minmax(26px,auto)}
+@media (max-width:360px){ .tm-cal .cal-span b{font-size:9px} }
+@media (min-width:900px){
+  .tm-cal .cal-span b{font-size:11.5px;line-height:1.2}
+  .tm-cal .cal-week-bars{grid-auto-rows:minmax(30px,auto)}
+}
+
+/* 2) 자재 고르기 상단 — 현장명이 모서리에 걸려 잘리지 않게 위 여백 확보 */
+.mat4.mp .mp-top{height:auto;min-height:56px;padding:9px 12px 9px}
+.mat4.mp .mp-top .mp-ttl b{font-size:15px;line-height:1.25}
+/* 검색창 돋보기와 첫 글자가 겹치지 않게 */
+.mat4.mp .mp-searchbar .fxi{left:26px;width:15px;height:15px}
+html body .mat4.mp .mp-searchbar input{padding-left:50px!important;padding-right:40px!important}
+/* 슬롯에 연결된 자재가 없어 넓혀 보여 줄 때의 한 줄 안내 */
+.mat4.mp .mp-note{margin:10px 12px 0;padding:8px 11px;border-radius:10px;background:#F4F1EA;
+  border:1px solid #E2DCCF;color:#4A443B;font-size:11.5px;font-weight:650;line-height:1.45}
+
+/* 3) PC 마감재 카드 — 규격 `1,220W × 2,440L × 18T` 두께 글자가 잘리지 않게 두 줄 허용 */
+.m4-spec{word-break:break-word;overflow-wrap:anywhere}
+@media (min-width:900px){
+  .m4-spec{-webkit-line-clamp:2;line-clamp:2;min-height:2.7em}
+}
+
+/* 4) 네이버 쇼핑 인기 1·2·3위 배지 — 단정한 회색 3단(이모지 없음) */
+.pop-rank{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:5px;
+  font-size:10px;font-weight:850;letter-spacing:-.02em;white-space:nowrap;line-height:1}
+.pop-rank.p1{background:#252422;color:#FBFAF7}
+.pop-rank.p2{background:#5A5751;color:#FBFAF7}
+.pop-rank.p3{background:#E7E2D9;color:#3B372F}
+.m4-card .pop-rank,.mp-card .pop-rank{position:absolute;left:8px;top:8px;z-index:2;
+  box-shadow:0 1px 3px rgba(20,19,18,.18)}
+.mp-brand .pop-rank,.m4-brand .pop-rank{margin-right:5px;vertical-align:1px}
+
+/* v40.32 — 자재 고르기: 브랜드 로고 줄(검수 안내 바 자리) */
+.mat4.mp .mp-brands{display:flex;align-items:stretch;gap:7px;overflow-x:auto;padding:10px 12px 4px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.mat4.mp .mp-brands::-webkit-scrollbar{display:none}
+.mat4.mp .mp-brands-t{flex:0 0 auto;align-self:center;font-size:10.5px;font-weight:850;color:#797E88;
+  letter-spacing:-.02em;margin-right:1px;writing-mode:horizontal-tb}
+.mat4.mp .mp-bcard{flex:0 0 auto;width:78px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:8px 6px 7px;border:1px solid #E0E1E3;border-radius:12px;background:#fff;min-width:0}
+.mat4.mp .mp-bcard:active{background:#F1F0EF}
+.mat4.mp .mp-bcard.on{border-color:#252422;background:#F7F6F4;box-shadow:0 0 0 1px #252422 inset}
+.mat4.mp .mp-blogo{display:flex;align-items:center;justify-content:center;width:100%;height:26px;overflow:hidden}
+.mat4.mp .mp-blogo.is-logo svg{width:100%;height:26px;display:block}
+.mat4.mp .mp-blogo img{width:100%;height:26px;object-fit:contain;display:block}
+.mat4.mp .mp-blogo.is-mark{width:26px;height:26px;border-radius:8px;background:#EDE9E2;color:#4A443B;
+  font-size:11px;font-weight:850}
+.mat4.mp .mp-bcard b{font-size:10.5px;font-weight:800;color:#201F1D;line-height:1.15;letter-spacing:-.03em;
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mat4.mp .mp-bcard em{font-style:normal;font-size:9.5px;font-weight:750;color:#797E88;line-height:1}

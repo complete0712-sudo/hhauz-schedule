@@ -2937,7 +2937,7 @@
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = '현장공정표-' + todayStr() + '.json';
+    a.download = (BRAND.app.replace(/\s+/g, '-') || 'ohau') + '-' + todayStr() + '.json';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -3075,7 +3075,7 @@
     var mb = st.bytes / (1024 * 1024);
     var pct = Math.max(0, Math.round((st.bytes / st.limit) * 1000) / 10);
     var cls = pct >= 90 ? ' hot' : (pct >= 75 ? ' warn' : '');
-    var mark = pct >= 90 ? '🔴 ' : (pct >= 75 ? '🟠 ' : '');
+    var mark = pct >= 90 ? '' : (pct >= 75 ? '' : '');
     return '<span class="sep">|</span>'
       + '<span class="usage' + cls + '">' + mark + '약 ' + mb.toFixed(1) + ' MB / 250 MB · ' + pct + '%</span>';
   }
@@ -3085,7 +3085,7 @@
     var pct = Math.round((st.bytes / st.limit) * 1000) / 10;
     if (pct < 75) return '';
     return '<div class="usage-warn' + (pct >= 90 ? ' hot' : '') + '">'
-      + (pct >= 90 ? '🔴' : '🟠') + ' 저장 공간이 ' + pct + '% 찼어요 — 완료된 현장은 <b>ZIP 백업 후 삭제</b>를 권장합니다.'
+      + (pct >= 90 ? '' : '') + ' 저장 공간이 ' + pct + '% 찼어요 — 완료된 현장은 <b>ZIP 백업 후 삭제</b>를 권장합니다.'
       + '</div>';
   }
   function storageHTML(site){
