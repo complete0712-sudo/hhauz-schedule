@@ -1,4 +1,4 @@
-// v40.12 — 자재 카탈로그 6,248종(미검수·할인배지·품절 컷 정리 + 전기·스위치 24종 보강)의 검수 상태와 제안서 검수 제한.
+// v40.13 — 자재 카탈로그 6,194종(하츠 배지 54종 삭제 · 카티파티 워터마크 컷 제거)의 검수 상태와 제안서 검수 제한.
 //   ① 카탈로그의 inspection_status·proposal_ok 가 서로 맞고, 검수완료만 proposal_ok=true 인지
 //   ② 제안서 자재 고르기의 gate(matProposalGateOn)가 슬롯·공통·줄눈·추가에서만 켜지는지
 //   ③ applyPickedMaterial 이 검수 전 자재를 막는지
@@ -23,8 +23,8 @@ function extractFunction(src, name) {
   throw new Error('괄호가 맞지 않습니다: ' + name);
 }
 
-test('카탈로그: 6,248종 · ID 중복 없음 · 검수 값은 세 가지뿐', () => {
-  assert.equal(catalog.length, 6248);
+test('카탈로그: 6,194종 · ID 중복 없음 · 검수 값은 세 가지뿐', () => {
+  assert.equal(catalog.length, 6194);
   const ids = new Set();
   const allowed = new Set(['검수완료', '검수대기', '검수보류']);
   for (const m of catalog) {
@@ -42,7 +42,7 @@ test('카탈로그: proposal_ok 는 검수완료와 정확히 일치한다', () 
     assert.equal(m.proposal_ok === true, want, '검수 상태와 proposal_ok 가 어긋납니다: ' + m.id);
     if (want) ok++;
   }
-  assert.equal(ok, 6248, '검수완료 건수가 바뀌었습니다');
+  assert.equal(ok, 6194, '검수완료 건수가 바뀌었습니다');
   const hold = catalog.filter((m) => m.inspection_status === '검수보류').length;
   const wait = catalog.filter((m) => m.inspection_status === '검수대기').length;
   assert.equal(hold, 0, '미검수 자재는 카탈로그에 남기지 않습니다');
@@ -51,12 +51,26 @@ test('카탈로그: proposal_ok 는 검수완료와 정확히 일치한다', () 
 
 test('카탈로그: 제안서에 쓸 수 있는 자재만 남는다(미검수·품절·할인배지 정리)', () => {
   /* v40.11 — 사용자 지시: 미검수 자재 전부 삭제, 윤현상재(수입) 할인%·Special Price·SOLD OUT 컷 삭제.
-     남은 6,248종은 모두 검수완료·제품컷이다(전기 24종은 카티파티·베코·진흥 공식/유통 컷). */
+     v40.13 — 하츠(haatzmall) 쇼핑몰 배지가 남은 54종(대체 컷 없음) 삭제, 카티파티 공식 컷의 KATY PATY 워터마크 제거.
+     카티파티 8종은 대표 지시(2026-12-08)대로 공식 사이트에도 로고 없는 컷이 없어 사진을 비우고 카드에 색상 스와치·"사진 없음" 자리표시로 둔다.
+     원래 이미지 URL 은 backups/katypaty-image-urls-v4012.json 에 남겨 두어 한 줄로 되돌릴 수 있다. */
+  const NO_PHOTO = new Set(['katypaty-roo-10', 'katypaty-roo-2', 'katypaty-roo-17', 'katypaty-roox-544',
+    'katypaty-roox-548', 'katypaty-pura-366', 'katypaty-pura-493', 'katypaty-roo-1891']);
+  let noPhoto = 0;
   for (const m of catalog) {
     assert.equal(m.proposal_ok, true, '미검수 자재가 남아 있습니다: ' + m.id);
     assert.equal(m.inspection_status, '검수완료', '검수완료가 아닌 자재가 남아 있습니다: ' + m.id);
+    if (NO_PHOTO.has(m.id)) {
+      assert.ok(!m.image_url, '워터마크 컷을 비워 둔 카티파티 항목에 사진이 남아 있습니다: ' + m.id);
+      noPhoto++;
+      continue;
+    }
     assert.ok(m.image_url, '이미지 없는 자재가 남아 있습니다: ' + m.id);
+    assert.ok(!/KATY PATY/i.test(String(m.image_url)), '브랜드 워터마크가 있는 카티파티 컷이 남아 있습니다: ' + m.id);
   }
+  assert.equal(noPhoto, 8, '사진 없이 두는 카티파티 항목이 8종이 아닙니다');
+  const haatzBadge = catalog.filter((m) => /쇼핑몰 배지(무상A\/S·복합연동) 표시가 이미지에 남아 있음/.test(String(m.img_quality_note || '')));
+  assert.equal(haatzBadge.length, 0, '하츠 쇼핑몰 배지 컷이 남아 있습니다: ' + haatzBadge.map((m) => m.id).join(', '));
   const bad = catalog.filter((m) => /sold\s*-?\s*out/i.test(JSON.stringify(m)));
   assert.equal(bad.length, 0, '품절(SOLD OUT) 표기가 남아 있습니다: ' + bad.map((m) => m.id).join(', '));
 });
