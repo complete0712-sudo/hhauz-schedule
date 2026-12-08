@@ -1126,12 +1126,69 @@
     return lines.join('\n');
   }
 
-  function payRowHTML(row, site){
+  /* v40.06 — 입금 줄 상태(공정표 알약 색): 입금 완료=완료색 · 예정일이 지났는데 미입금=지연색 · 그 밖=예정색 */
+  function payStateOf(it){
+    it = it || {};
+    if (it.paid) return { cls: 'done', label: '입금 완료' };
+    if (it.date && Number(it.amount) > 0 && String(it.date) < todayStr()) return { cls: 'late', label: '입금 지연' };
+    return { cls: 'plan', label: '입금 예정' };
+  }
+  function payDtText(it){
+    it = it || {};
+    var d = it.date ? fmtFull(it.date) : '예정일 미정';
+    return d + (Number(it.amount) ? ' · ' + moneyText(it.amount) + '원' : '');
+  }
+  function paySwitchSync(sw, it){
+    if (!sw) return;
+    var ps = payStateOf(it);
+    sw.className = 'payswitch ptc-st ' + ps.cls + (it && it.paid ? ' on' : '');
+    var ic = sw.querySelector('.uc-pic');
+    if (ic) ic.innerHTML = PT_IC[ps.cls] || '';
+    var tx = sw.querySelector('.uc-ptx');
+    if (tx) tx.textContent = ps.label;
+  }
+  /* 입력하는 동안 카드 윗줄(예정일·금액 · 상태 알약)과 위 요약 카드를 바로 맞춘다. */
+  function payCardsSync(form, p){
+    var rows = payRows(p);
+    for (var i = 0; i < rows.length; i++){
+      var el = form.querySelector('.payrow[data-key="' + rows[i].key + '"]');
+      if (!el) continue;
+      var dt = el.querySelector('.uc-pdt');
+      if (dt) dt.textContent = payDtText(rows[i].item);
+      paySwitchSync(el.querySelector('.payswitch'), rows[i].item);
+    }
+    var top = document.getElementById('paySumTop');
+    if (top) top.outerHTML = paySumTopHTML(p);
+  }
+  function paySumTopHTML(p){
+    var rows = payRows(p);
+    var total = 0, paid = 0, nDone = 0, nLate = 0, nPlan = 0;
+    for (var i = 0; i < rows.length; i++){
+      var it = rows[i].item || {};
+      var amt = Number(it.amount) || 0;
+      total += amt;
+      if (it.paid) paid += amt;
+      var ps = payStateOf(it).cls;
+      if (ps === 'done') nDone++; else if (ps === 'late') nLate++; else nPlan++;
+    }
+    var items = [{ cls: 'done', label: '완료', num: nDone }, { cls: 'plan', label: '예정', num: nPlan }];
+    if (nLate) items.push({ cls: 'late', label: '지연', num: nLate });
+    return ucSumHTML({ id: 'paySumTop', pct: total ? paid / total * 100 : 0, cap: '입금률',
+      title: '계약 합계 <b>' + moneyText(total) + '</b>원', items: items });
+  }
+
+  function payRowHTML(row, site, n){
     var k = row.key, it = row.item || {};
-    var head = '<div class="payrow-head"><b>' + row.label + '</b>'
-      + (row.extra
-          ? '<button type="button" class="btn ghost sm paydel" data-act="pay-extra-del" data-idx="' + row.idx + '">삭제</button>'
-          : '')
+    var ps = payStateOf(it);
+    /* v40.06 — 공정표와 같은 카드: 번호 · 지갑 아이콘 · 이름/예정일·금액 · 입금 알약(누르면 입금 완료 켜고 끄기) · 카톡·문자 · (추가 중도금) 삭제.
+       금액·예정일·메모 칸은 카드 아래에 그대로. */
+    var head = '<span class="ptc-no">' + pad2((n || 0) + 1) + '</span>'
+      + '<span class="ptc-ic">' + UI_ICON.wallet + '</span>'
+      + '<span class="ptc-main"><b class="ptc-nm">' + row.label + '</b>'
+      +   '<span class="ptc-dt">' + PT_IC.cal + '<span class="uc-pdt">' + esc(payDtText(it)) + '</span></span></span>'
+      + '<span class="ptc-meta">'
+      +   '<label class="payswitch ptc-st ' + ps.cls + (it.paid ? ' on' : '') + '"><input type="checkbox" name="' + k + '.paid"' + (it.paid ? ' checked' : '') + '>'
+      +     '<i class="uc-pic">' + (PT_IC[ps.cls] || '') + '</i><span class="uc-ptx">' + ps.label + '</span></label>'
       /* v39.69 — 카톡(앞) · 문자(뒤) 안내 — AS 접수 카드와 같은 무색 테두리 아이콘. */
       +   '<span class="pay-guide">'
       +     '<button type="button" class="as-row-ico pay-ico" data-act="pay-kakao" data-key="' + esc(k) + '" aria-label="카톡으로 안내" title="카톡으로 안내">'
@@ -1141,11 +1198,13 @@
       +       '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>'
       +     '</button>'
       +   '</span>'
-      +   '<label class="payswitch' + (it.paid ? ' on' : '') + '"><input type="checkbox" name="' + k + '.paid"' + (it.paid ? ' checked' : '') + '><span>입금 완료</span></label>'
-      + '</div>';
-    return '<div class="payrow" data-key="' + k + '"' + (row.extra ? ' data-extra="1" data-id="' + esc(row.id) + '"' : '') + '>'
+      + (row.extra
+          ? '<button type="button" class="btn ghost sm paydel" data-act="pay-extra-del" data-idx="' + row.idx + '">삭제</button>'
+          : '')
+      + '</span>';
+    return '<div class="payrow uc-card pt-card" data-key="' + k + '"' + (row.extra ? ' data-extra="1" data-id="' + esc(row.id) + '"' : '') + '>'
       + head
-      + '<div class="paygrid">'
+      + '<div class="paygrid uc-ext">'
       +   '<label class="payfield"><span>금액</span><span class="moneywrap"><input class="pay-amount" name="' + k + '.amount" inputmode="numeric" autocomplete="off" value="' + (it.amount ? esc(moneyText(it.amount)) : '') + '" placeholder="0"><em>원</em></span></label>'
       +   '<label class="payfield"><span>입금 예정일</span><input type="date" name="' + k + '.date" value="' + esc(it.date || '') + '"></label>'
       +   '<input class="pay-memo" name="' + k + '.memo" maxlength="120" autocomplete="off" placeholder="메모 · 관리자만 보입니다" value="' + esc(it.memo || '') + '">'
@@ -1154,10 +1213,11 @@
 
   function paymentsCardHTML(site){
     var p = sitePayments(site);
-    var html = '<section class="admincard" id="sec-payment" data-site="' + esc(site.id) + '">'
+    var html = '<section class="admincard uc-page" id="sec-payment" data-site="' + esc(site.id) + '">'
       + '<div class="ac-head"><b>계약 · 중도 · 잔금 정산</b><span class="tag">관리자 전용</span>'
       +   '<button type="button" class="btn ghost sm cf-open" data-act="cf-open">계약서로 자동 입력</button>'
       +   '<span class="ac-status" id="payStatus"></span></div>'
+      + paySumTopHTML(p)
       + '<form data-form="payments" data-site-id="' + esc(site.id) + '" novalidate>';
 
     var rows = payRows(p);
@@ -1166,7 +1226,7 @@
       if (rows[i].key === 'balance' && p.extraInterims.length < MAX_EXTRA_INTERIMS){
         html += '<button type="button" class="btn ghost sm payadd" data-act="pay-extra-add">+ 중도금 추가</button>';
       }
-      html += payRowHTML(rows[i], site);
+      html += payRowHTML(rows[i], site, i);
     }
 
     html += '<div class="paysum">' + paySumInner(p) + '</div>';
@@ -1358,6 +1418,7 @@
     if (!form) return;
     var box = form.querySelector('.paysum');
     if (box) box.innerHTML = paySumInner(p);
+    payCardsSync(form, p);
   }
 
   var payTimer = null;

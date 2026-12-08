@@ -912,7 +912,7 @@
     var have = form.querySelectorAll('.payrow[data-extra="1"]');
     for (var i = have.length; i < extras.length; i++){
       var box = document.createElement('div');
-      box.innerHTML = payRowHTML({ key: 'extra' + i, label: '중도금 ' + (i + 2) + '차', item: {}, extra: true, idx: i, id: '' });
+      box.innerHTML = payRowHTML({ key: 'extra' + i, label: '중도금 ' + (i + 2) + '차', item: {}, extra: true, idx: i, id: '' }, null, 3 + i);
       var newRow = box.firstChild;
       var bal = form.querySelector('.payrow[data-key="balance"]');
       if (bal) form.insertBefore(newRow, bal); else form.appendChild(newRow);
@@ -4931,8 +4931,9 @@
       var form = t.closest ? t.closest('form[data-form="payments"]') : null;
       if (!form) return;
       if (/\.paid$/.test(t.name)){
+        /* v40.06 — 알약 색·글자는 updatePaySummary → payCardsSync 가 맞춘다 */
         var sw = t.closest('.payswitch');
-        if (sw) sw.className = 'payswitch' + (t.checked ? ' on' : '');
+        if (sw) sw.classList.toggle('on', t.checked);
       }
       if (t.name === 'showDatesToClient'){
         var sw2 = t.closest('.switchrow');

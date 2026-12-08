@@ -791,6 +791,32 @@
       + '</section>';
   }
 
+  /* v40.06 — 공정표와 같은 요약 카드(도넛 · 숫자 줄 · 막대)를 AS · 입금일정 · 추가견적도 같이 쓴다.
+     o = { pct, cap(도넛 아래 글), title(HTML), items:[{ cls: done|doing|plan|late, label, num }], id } */
+  function ucSumHTML(o){
+    var pct = Math.max(0, Math.min(100, Math.round(Number(o.pct) || 0)));
+    var C = 2 * Math.PI * 41;
+    var off = C * (1 - pct / 100);
+    var items = (o.items || []).map(function(it){
+      return '<span class="pt-sr ' + it.cls + '">' + (PT_IC[it.cls] || '') + esc(it.label) + ' <b>' + it.num + '</b></span>';
+    }).join('<i class="pt-div" aria-hidden="true"></i>');
+    return '<section class="pt-sum uc-sum"' + (o.id ? ' id="' + o.id + '"' : '') + '>'
+      + '<div class="pt-donut" role="img" aria-label="' + esc(o.cap || '') + ' ' + pct + '%">'
+      +   '<svg viewBox="0 0 100 100" aria-hidden="true">'
+      +     '<circle class="bg" cx="50" cy="50" r="41"></circle>'
+      +     '<circle class="fg" cx="50" cy="50" r="41" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"></circle>'
+      +   '</svg>'
+      +   '<span class="pt-dc"><b>' + pct + '<i>%</i></b><em>' + esc(o.cap || '') + '</em></span>'
+      + '</div>'
+      + '<div class="pt-sum-r">'
+      +   '<div class="pt-sum-t">' + (o.title || '') + '</div>'
+      +   '<div class="pt-sum-row">' + items + '</div>'
+      +   '<div class="pt-sum-bar" role="img" aria-label="' + esc(o.cap || '') + ' ' + pct + '%"><span style="width:' + pct + '%"></span></div>'
+      + '</div>'
+      + '</section>';
+  }
+  window.__hhauzUcSumHTML = ucSumHTML;
+
   function schedToolbarHTML(tasks){
     var g = schedGroups(tasks);
     var n = taskCountsOf(tasks);

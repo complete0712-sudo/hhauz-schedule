@@ -287,8 +287,12 @@
   var TABBAR_DEFS = [
     { nav: 'home', label: '홈', icon: 'home' },
     { nav: 'tasks', label: '공정표', icon: 'schedule' },
+    /* v40.06 — 하단 6칸(＋ 포함 7개): 현장관리 · 자재 추가.
+       두 칸은 홈 타일 `현장별정보` · `마감재 리스트` 와 똑같이 현장 선택 창 → 그 화면을 연다. */
+    { nav: 'site', label: '현장관리', icon: 'sitecard', act: 'edit-site' },
     { nav: 'quick', label: '추가', icon: 'plus', mid: true },
     { nav: 'agenda', label: '일정', icon: 'calendar' },
+    { nav: 'mat', label: '자재', icon: 'finish', act: 'tab', tab: 'finish' },
     { nav: 'more', label: '더보기', icon: 'menu' }
   ];
 
@@ -304,6 +308,7 @@
     if (state.tab === 'home') return 'home';
     if (state.tab === 'schedule' && normSubTab(state.subTab) === 'tasks') return 'tasks';
     if (state.tab === 'agenda') return 'agenda';
+    if (state.tab === 'finish') return 'mat';
     return '';
   }
   function renderTabBar(){
@@ -322,7 +327,10 @@
     box.innerHTML = TABBAR_DEFS.map(function(d){
       var active = on === d.nav;
       var extra = d.mid ? ' mid' : '';
-      return '<button type="button" class="tbtn' + (active ? ' on' : '') + extra + '" data-act="tabbar" data-nav="' + d.nav + '"'
+      var actAttr = d.act
+        ? 'data-act="' + d.act + '"' + (d.tab ? ' data-tab="' + d.tab + '"' : '') + ' data-pick-site="1" data-tile="' + esc(d.label) + '"'
+        : 'data-act="tabbar"';
+      return '<button type="button" class="tbtn' + (active ? ' on' : '') + extra + '" ' + actAttr + ' data-nav="' + d.nav + '"'
         + (active ? ' aria-current="true"' : '') + '>'
         + '<span class="ti" aria-hidden="true">' + (UI_ICON[d.icon] || '') + '</span>'
         + '<span class="tl">' + esc(d.label) + '</span></button>';
@@ -4279,9 +4287,10 @@
     if (c.approved) return '<span class="donebadge">✅ 합의 완료</span>';
     return '<span class="waitbadge">⏳ 고객 확인 대기</span>';
   }
-  function changeMetaHTML(c){
-    var html = '<div class="chg-meta"><span>등록 ' + fmtFull(c.date) + '</span>'
-      + '<span>' + (c.vatIncluded !== false ? '부가세 포함' : '부가세 별도') + '</span>';
+  function changeMetaHTML(c, noDate){
+    /* v40.06 — 관리자 카드는 등록일·부가세를 카드 윗줄에 보이므로 여기서는 뺀다(noDate). */
+    var html = '<div class="chg-meta">' + (noDate ? '' : '<span>등록 ' + fmtFull(c.date) + '</span>'
+      + '<span>' + (c.vatIncluded !== false ? '부가세 포함' : '부가세 별도') + '</span>');
     if (c.approved) html += '<span>' + esc(c.approvedBy || '고객') + ' 서명 · ' + esc(fmtStamp(c.approvedAt)) + '</span>';
     /* v38.27 — 합의된 추가공사 금액이 통장에 들어왔는지도 한 줄로 남긴다(미수금 계산에 쓰인다).
        v38.28 — 관리자 화면에만. 고객·시공자 화면에는 돈이 들어왔는지를 보여 주지 않는다(서버도 paid 를 보내지 않는다). */
@@ -4321,14 +4330,19 @@
   function changesAdminHTML(site){
     var list = changesOf(site);
     var total = changeTotalOf(site);
-    var html = '<section class="changes" id="sec-changes">'
-      + '<div class="chg-head"><b>➕ 추가공사·변경</b><span class="tag">관리자 전용</span>'
-      +   '<span class="ac-note">합의 ' + changeApprovedCount(site) + '/' + list.length + '건 · 합의 금액 <b>' + moneyText(total) + '원</b></span></div>';
+    /* v40.06 — 공정표와 같은 요약 카드(합의율) + 카드 목록. 버튼·동작은 예전 그대로. */
+    var apN = changeApprovedCount(site), paidN = 0;
+    for (var pi = 0; pi < list.length; pi++) if (list[pi].approved && list[pi].paid) paidN++;
+    var html = '<section class="changes uc-page" id="sec-changes">'
+      + '<div class="chg-head"><b>추가공사·변경</b><span class="tag">관리자 전용</span></div>'
+      + ucSumHTML({ pct: list.length ? apN / list.length * 100 : 0, cap: '합의율',
+          title: '합의 금액 <b>' + moneyText(total) + '</b>원',
+          items: [{ cls: 'done', label: '합의', num: apN + '/' + list.length }, { cls: 'plan', label: '대기', num: list.length - apN }, { cls: 'doing', label: '입금', num: paidN }] });
 
     if (state.changeEdit === 'new'){
       html += changeFormHTML(site, null);
     } else if (!state.changeEdit){
-      html += '<div class="chg-acts" style="margin-top:10px"><button type="button" class="btn primary sm" data-act="chg-add">+ 추가공사 등록</button>'
+      html += '<div class="uc-addrow"><button type="button" class="ptc-fbtn add" data-act="chg-add"><span aria-hidden="true">＋</span>추가공사 등록</button>'
         + '<span class="as-tip">등록한 항목은 고객 화면에 보이고, 고객이 서명하면 잠깁니다.</span></div>';
     }
 
@@ -4340,11 +4354,20 @@
         var c = list[i];
         if (state.changeEdit === c.id){ html += changeFormHTML(site, c); continue; }
         var confirming = state.confirmDelChange === c.id;
-        html += '<div class="chg' + (c.approved ? ' approved' : '') + '">'
-          + '<div class="chg-top"><span class="chg-title">' + esc(c.title) + '</span>' + changeBadgeHTML(c)
-          +   '<span class="chg-amt">' + moneyText(c.amount) + '원</span></div>'
+        /* v40.06 — 카드: 번호 · 아이콘 · 항목명/등록일·부가세 · 상태 알약(대기/합의) · 입금 알약 · 금액, 아래에 상세·서명·버튼 */
+        html += '<div class="chg uc-card pt-card' + (c.approved ? ' approved' : '') + '">'
+          + '<span class="ptc-no">' + pad2(i + 1) + '</span>'
+          + '<span class="ptc-ic">' + UI_ICON.fileplus + '</span>'
+          + '<span class="ptc-main"><b class="ptc-nm chg-title">' + esc(c.title) + '</b>'
+          +   '<span class="ptc-dt">' + PT_IC.cal + '<span>등록 ' + esc(fmtFull(c.date)) + ' · ' + (c.vatIncluded !== false ? '부가세 포함' : '부가세 별도') + '</span></span></span>'
+          + '<span class="ptc-meta">'
+          +   (c.approved ? '<span class="ptc-st done">' + PT_IC.done + '합의 완료</span>' : '<span class="ptc-st plan">' + PT_IC.plan + '고객 확인 대기</span>')
+          +   (c.approved ? (c.paid ? '<span class="ptc-st doing">' + PT_IC.doing + '입금 확인</span>' : '<span class="ptc-st late">' + PT_IC.late + '입금 전</span>') : '')
+          +   '<b class="uc-amt chg-amt">' + moneyText(c.amount) + '원</b>'
+          + '</span>'
+          + '<div class="uc-ext">'
           + (c.detail ? '<div class="chg-detail">' + esc(c.detail) + '</div>' : '')
-          + changeMetaHTML(c)
+          + changeMetaHTML(c, true)
           + changeSigHTML(c)
           + '<div class="chg-acts">'
           +   (c.approved
@@ -4358,7 +4381,7 @@
                 : '<button type="button" class="btn primary sm" data-act="sign-open" data-id="' + esc(c.id) + '">✍️ 확인 및 서명</button>'
                   + '<button type="button" class="btn sm" data-act="chg-edit" data-id="' + esc(c.id) + '">수정</button>'
                   + '<button type="button" class="btn ghost sm" data-act="chg-del-ask" data-id="' + esc(c.id) + '">삭제</button>'))
-          + '</div></div>';
+          + '</div></div></div>';
       }
       html += '</div>';
     }
@@ -5228,7 +5251,13 @@
       + '</div>';
   }
 
-  function asAdminItemHTML(site, a){
+  /* v40.06 — AS 상태를 공정표 상태 알약 색으로: 접수됨=예정색 · 시공자 전달=진행중색 · 처리 완료=완료색 */
+  function asPillHTML(a){
+    if (a.status === 'done') return '<span class="ptc-st done">' + PT_IC.done + '처리 완료</span>';
+    if (a.status === 'assigned') return '<span class="ptc-st doing">' + PT_IC.doing + '시공자 전달</span>';
+    return '<span class="ptc-st plan">' + PT_IC.plan + '접수됨</span>';
+  }
+  function asAdminItemHTML(site, a, idx){
     if (state.asEdit === a.id) return asEditFormHTML(site, a);
     var procLbl = a.process ? normProcName(a.process) : '공종미정';
     var sumTxt = [a.location, a.symptom].filter(Boolean).join(' · ') || '내용 없음';
@@ -5248,19 +5277,23 @@
       + '<button type="button" class="as-row-ico danger" data-act="as-del-ask" data-id="' + esc(a.id) + '" aria-label="삭제" title="삭제">'
       +   '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>'
       + '</button>';
-    return '<div class="asitem compact st-' + esc(a.status || 'received') + (a.status === 'done' ? ' done' : '') + (a.hold ? ' is-hold' : '') + '">'
-      + '<div class="as-row-wrap">'
-      +   '<button type="button" class="as-row-btn" data-act="as-toggle" data-id="' + esc(a.id) + '">'
-      +     asStatusHTML(a)
-      +     (a.hold ? '<span class="as-hold-badge">보류</span>' : '')
-      +     '<span class="as-row-proc">' + esc(procLbl) + '</span>'
-      +     '<span class="as-row-sum">' + esc(sumTxt) + '</span>'
-      +     thumbHtml
-      +     (a.repairCost ? '<span class="as-row-cost">' + moneyText(a.repairCost) + '원</span>' : '')
-      +     (dateShort ? '<span class="as-row-date">' + esc(dateShort) + '</span>' : '')
-      +   '</button>'
-      +   smsBtn
-      + '</div>'
+    /* v40.06 — 공정표와 같은 카드: 번호 · 공종 아이콘 · 공종·위치(굵게)/접수일·증상 · 상태 알약 · 사진·비용 · 카톡·문자·삭제.
+       카드 아무 곳이나 누르면 예전처럼 상세가 열린다(as-toggle). */
+    var nm = procLbl + (a.location ? ' · ' + a.location : '');
+    var sub = (dateShort ? dateShort + ' 접수' : '') + (a.symptom ? (dateShort ? ' · ' : '') + a.symptom : '');
+    return '<div class="asitem compact uc-card pt-card st-' + esc(a.status || 'received') + (a.status === 'done' ? ' done' : '') + (a.hold ? ' is-hold' : '') + '"'
+      +   ' data-act="as-toggle" data-id="' + esc(a.id) + '" role="button" tabindex="0" aria-label="' + esc(nm) + ' 상세 보기">'
+      + '<span class="ptc-no">' + pad2((idx || 0) + 1) + '</span>'
+      + '<span class="ptc-ic">' + (typeof ptTradeIcon === 'function' ? ptTradeIcon(procLbl) : '') + '</span>'
+      + '<span class="ptc-main"><b class="ptc-nm">' + esc(nm) + '</b>'
+      +   '<span class="ptc-dt">' + PT_IC.cal + '<span>' + esc(sub || sumTxt) + '</span></span></span>'
+      + '<span class="ptc-meta">'
+      +   asPillHTML(a)
+      +   (a.hold ? '<span class="ptc-st late">' + PT_IC.warn + '보류</span>' : '')
+      +   thumbHtml
+      +   (a.repairCost ? '<span class="as-row-cost uc-amt">' + moneyText(a.repairCost) + '원</span>' : '')
+      +   '<span class="uc-acts">' + smsBtn + '</span>'
+      + '</span>'
       + '</div>';
   }
 
@@ -5278,21 +5311,20 @@
       if (flt === 'hold') return !!x.hold;
       return true;
     });
-    var html = '<section class="ascard ascard-clean" id="sec-as">'
+    /* v40.06 — 공정표와 같은 요약 카드 + 상태 칩(전체 · 진행중 · 완료 · 보류). 칩 동작(as-filter)은 그대로. */
+    var asChip = function(key, cls, label, num){
+      var on = flt === key;
+      return '<button type="button" class="pt-chip c-' + cls + (on ? ' on' : '') + '" data-act="as-filter" data-val="' + key + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+        + label + ' <b>' + num + '</b></button>';
+    };
+    var html = '<section class="ascard ascard-clean uc-page" id="sec-as">'
       + '<div class="as-page-head"><h2>AS 접수 관리</h2></div>'
-      + '<div class="as-filter-bar">'
-      +   '<button type="button" class="as-fchip' + (flt === 'all' ? ' on' : '') + '" data-act="as-filter" data-val="all">'
-      +     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
-      +     '<span>전체</span><em>' + list.length + '</em></button>'
-      +   '<button type="button" class="as-fchip' + (flt === 'open' ? ' on' : '') + '" data-act="as-filter" data-val="open">'
-      +     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>'
-      +     '<span>진행중</span><em>' + open + '</em></button>'
-      +   '<button type="button" class="as-fchip' + (flt === 'done' ? ' on' : '') + '" data-act="as-filter" data-val="done">'
-      +     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11.5 14.5 15.5 10"/></svg>'
-      +     '<span>완료</span><em>' + done + '</em></button>'
-      +   '<button type="button" class="as-fchip' + (flt === 'hold' ? ' on' : '') + '" data-act="as-filter" data-val="hold">'
-      +     '<span>보류</span><em>' + holdCnt + '</em></button>'
-      + '</div>';
+      + ucSumHTML({ pct: list.length ? done / list.length * 100 : 0, cap: '처리율',
+          title: '전체 <b>' + list.length + '</b>건 AS',
+          items: [{ cls: 'done', label: '완료', num: done }, { cls: 'doing', label: '진행중', num: open }, { cls: 'late', label: '보류', num: holdCnt }] })
+      + '<div class="pt-bar uc-bar"><div class="pt-chips as-filter-bar" role="group" aria-label="AS 상태별 보기">'
+      +   asChip('all', 'all', '전체', list.length) + asChip('open', 'doing', '진행중', open) + asChip('done', 'done', '완료', done) + asChip('hold', 'late', '보류', holdCnt)
+      + '</div></div>';
     var notifyOverlayHtml = '';
     if (state.confirmDelAs){
       var delItem = null;
@@ -5431,7 +5463,7 @@
       html += '<p class="as-empty">' + (list.length ? '선택한 조건에 해당하는 AS가 없어요.' : '고객이 AS를 접수하면 여기에서 상태 변경·메모·완료 사진을 관리할 수 있어요.') + '</p>';
     } else {
       html += '<div class="as-list">';
-      for (var j = 0; j < filtered.length; j++) html += asAdminItemHTML(site, filtered[j]);
+      for (var j = 0; j < filtered.length; j++) html += asAdminItemHTML(site, filtered[j], j);
       html += '</div>';
     }
     return html + '</section>';

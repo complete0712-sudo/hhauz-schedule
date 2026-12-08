@@ -2535,7 +2535,7 @@
     backdrop-filter:saturate(180%) blur(14px);border-top:1px solid #EBE5DA;
     padding:6px 6px calc(6px + env(safe-area-inset-bottom, 0px))}
   .tabbar[hidden]{display:none}
-  .tabbar-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:520px;margin:0 auto}
+  .tabbar-in{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));max-width:560px;margin:0 auto}
   .tbtn{display:grid;justify-items:center;gap:3px;padding:3px 0 2px;border:0;background:none;
     color:#9C9387;-webkit-tap-highlight-color:transparent;cursor:pointer;transition:color .15s}
   .tbtn .ti{display:grid;place-items:center;width:23px;height:23px}
@@ -7579,6 +7579,72 @@ html body :is(input[type=date],input[type=time],input[type=datetime-local],input
   html body :is(input,textarea)::placeholder{color:var(--faint)}
 }
 
+/* v40.06 — 하단 메뉴 6칸(＋ 포함 7개). 라벨이 두 줄로 꺾이지 않게. */
+.tabbar-in .tbtn{min-width:0}
+.tabbar-in .tbtn .tl{white-space:nowrap;letter-spacing:-.04em}
+@media (max-width:380px){.tabbar{padding-left:2px;padding-right:2px}}
+
+/* ===== v40.06 — AS · 입금일정 · 추가견적도 공정표와 같은 카드 모양 =====
+   위: 공정표와 같은 요약 카드(도넛 · 숫자 줄 · 막대). 목록: 공정표 카드(.pt-card · .ptc-*)를 그대로 쓰고,
+   아래쪽에 상세·입력칸·버튼이 들어가는 줄(.uc-ext)만 더했다. 마감재 리스트 · 제안서는 손대지 않았다. */
+html body section.uc-page{background:transparent!important;border:0!important;box-shadow:none!important;padding:2px 0 0!important;margin-top:6px;border-radius:0}
+.uc-page .uc-sum{margin:10px 0 12px}
+.uc-page .chg-head{display:flex;align-items:center;gap:8px;margin:2px 2px 0}
+.uc-page .chg-head b{font-size:18px;font-weight:850;color:#1C1B18;letter-spacing:-.03em}
+.uc-bar{margin:0 0 12px}
+.uc-bar .pt-chips{margin:0}
+html body .uc-card.pt-card{grid-template-columns:40px 34px minmax(0,1fr) auto;grid-template-areas:"no ic main meta" ". . ext ext";
+  row-gap:10px;margin:0;padding:12px;background:#FFFFFF;border:1px solid #ECE4D8!important;border-radius:16px;overflow:visible;
+  box-shadow:0 1px 2px rgba(60,40,20,.04)}
+html body .uc-card.pt-card.done,html body .uc-card.pt-card.approved{background:#FFFFFF}
+html body .uc-card.chg,html body .uc-card.payrow{cursor:default}
+html body .uc-card.chg:active,html body .uc-card.payrow:active{background:#FFFFFF}
+.uc-card .ptc-meta{flex-wrap:wrap;justify-content:flex-end;row-gap:6px}
+.uc-card span.ptc-st{cursor:default}
+.uc-card .uc-ext{grid-area:ext;min-width:0}
+.uc-card .uc-ext:empty{display:none}
+html body .uc-card .uc-amt{font-size:15.5px;font-weight:850;color:#1C1B18;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.uc-acts{display:inline-flex;align-items:center;gap:6px}
+.uc-acts:empty{display:none}
+html body .uc-card .as-row-ico{width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center}
+html body .uc-card .as-row-ico svg{width:16px;height:16px}
+.uc-card .as-row-thumb{width:34px;height:34px;border-radius:9px;overflow:hidden;position:relative;flex:0 0 34px}
+.uc-card .as-row-thumb img{width:100%;height:100%;object-fit:cover}
+.uc-addrow{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0 0 12px}
+.uc-addrow .ptc-fbtn{width:100%}
+/* 입금 알약 = 입금 완료 스위치(누르면 켜고 끄기) */
+html body .uc-card .payswitch{position:relative;margin-left:0;height:34px;padding:0 12px;border:0;border-radius:10px;gap:6px;font-size:14.5px;font-weight:700;cursor:pointer}
+html body .uc-card .payswitch::before{display:none}
+html body .uc-card .payswitch.plan{background:#F4EFE7;color:#5E5244}
+html body .uc-card .payswitch.late{background:#FBE7E4;color:#C0312A}
+html body .uc-card .payswitch.done{background:#E6F3EA;color:#277046}
+.uc-card .uc-pic{display:inline-flex}
+.uc-card .uc-pic svg{width:17px;height:17px}
+.uc-card .pay-guide{display:inline-flex;gap:6px}
+html body .uc-card .paydel{height:34px;padding:0 12px;border-radius:10px;font-size:14px}
+html body .uc-card .paygrid{margin:0}
+.uc-page .payadd{margin:0}
+.uc-page form[data-form="payments"]{display:flex;flex-direction:column;gap:8px}
+/* 금액 칸: 오른쪽 `원` 글자와 숫자가 겹치지 않게(v40.05 입력칸 여백이 덮어쓰던 것) */
+html body .moneywrap input:not(.no-box){padding-right:34px!important}
+html body .moneywrap em{right:12px}
+.uc-card.chg .chg-meta:empty{display:none}
+/* 추가견적 아래 줄 */
+.uc-card.chg .chg-detail{margin:0 0 6px;font-size:14.5px;color:#3C342B;line-height:1.5}
+.uc-card.chg .chg-meta{margin:0}
+.uc-card.chg .chg-acts{margin-top:8px}
+@media (max-width:639px){
+  html body .uc-card.pt-card{grid-template-columns:36px 28px minmax(0,1fr);grid-template-areas:"no ic main" "no meta meta" "ext ext ext";
+    row-gap:9px;column-gap:10px;padding:12px 10px}
+  .uc-card .ptc-meta{justify-content:flex-start}
+  .uc-card .ptc-meta .uc-amt,.uc-card .ptc-meta .uc-acts,.uc-card .ptc-meta .paydel{margin-left:auto}
+  .uc-card .ptc-meta .uc-amt~.uc-acts{margin-left:0}
+}
+@media (prefers-color-scheme: dark){
+  html body .uc-card.pt-card,html body .uc-card.chg:active,html body .uc-card.payrow:active{background:var(--card);border-color:var(--line-strong)!important}
+  html body .uc-card .uc-amt,.uc-page .chg-head b{color:var(--ink)}
+}
+
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
 /* 글자 크기 1291곳 키움 · 흐린 글자색 369곳 진하게. 원래 선언 순서 그대로 다시 적음. */
 @media (max-width:600px){
@@ -9186,6 +9252,11 @@ form[data-form="payments"] .ed-actions .ac-note{font-size:13.5px}
 html body :is(input:not([type]),input[type=text],input[type=tel],input[type=email],input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=password],input[type=url],input[type=search]):not(.cx-search):not(.cx-search *):not(.no-box):not([hidden]),
 html body textarea:not(.pp-check):not(.no-box),
 html body select:not(.no-box){font-size:16px}
+.uc-page .chg-head b{font-size:18px}
+html body .uc-card .uc-amt{font-size:15.5px}
+html body .uc-card .payswitch{font-size:14.5px}
+html body .uc-card .paydel{font-size:14px}
+.uc-card.chg .chg-detail{font-size:14.5px}
 }
 :root{--sub:#69625A;--faint:#746E65}
 @media (prefers-color-scheme: dark){:root{--sub:#A99F93;--faint:#7F766B}}
@@ -11222,4 +11293,11 @@ html body :is(input,textarea,select):not(.no-box):disabled{color:#6E6252}
   html body textarea:not(.pp-check):not(.no-box),
   html body select:not(.no-box){color:var(--ink)}}
 @media (prefers-color-scheme: dark){html body :is(input,textarea)::placeholder{color:var(--faint)}}
+.uc-page .chg-head b{color:#1C1B18}
+html body .uc-card .uc-amt{color:#1C1B18}
+html body .uc-card .payswitch.plan{color:#5E5244}
+html body .uc-card .payswitch.late{color:#C0312A}
+html body .uc-card .payswitch.done{color:#277046}
+.uc-card.chg .chg-detail{color:#3C342B}
+@media (prefers-color-scheme: dark){html body .uc-card .uc-amt,.uc-page .chg-head b{color:var(--ink)}}
 /* ==== /가독성 자동 생성 끝 ==== */
