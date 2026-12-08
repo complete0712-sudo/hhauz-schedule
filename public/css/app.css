@@ -6455,6 +6455,20 @@
   .mp-f:active{background:#F1F0EF}
   .mp-f-lead{background:#FCFCFD}
 
+  /* v40.26 — 가로 필터 슬라이드바 대신 `자재 찾기` 버튼 한 칸 */
+  .mp-findbar{display:flex;padding:9px 12px 2px}
+  .mp-find{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;
+    border:1px solid #DBDCDE;border-radius:11px;background:#fff;color:#201F1D;
+    font-size:12.5px;font-weight:750;letter-spacing:-.02em;white-space:nowrap}
+  .mp-find .fxi{width:15px;height:15px;color:#5E626A}
+  .mp-find small{font-size:11.5px;font-weight:600;color:#8A8E96}
+  .mp-find em{display:inline-flex;min-width:18px;height:18px;padding:0 5px;align-items:center;justify-content:center;
+    border-radius:99px;background:#252422;color:#fff;font-size:10.5px;font-style:normal;font-weight:800}
+  .mp-find .car{width:10px;height:10px;color:#433F39;margin-left:1px}
+  .mp-find .car svg{width:100%;height:100%;display:block}
+  .mp-find.on{background:#F4F3F1;border-color:#C9C5BE}
+  .mp-find:active{background:#F1F0EF}
+
   /* 적용 조건 · 개수 · 정렬 · 보기 */
   .mp-tools{padding:10px 12px 0}
   .mp-cond{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 8px}
@@ -8426,7 +8440,7 @@ body.ptx-one #view > .ptx-x{flex:1 1 auto;min-height:0;min-width:0}
 }
 
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
-/* 글자 크기 1288곳 키움 · 흐린 글자색 157곳 진하게. 원래 선언 순서 그대로 다시 적음. */
+/* 글자 크기 1291곳 키움 · 흐린 글자색 158곳 진하게. 원래 선언 순서 그대로 다시 적음. */
 @media (max-width:600px){
 body{font-size:15px}
 .brandline .mark{font-size:12px}
@@ -9808,6 +9822,9 @@ body.home-view .hm-brand-tx i{font-size:12px}
 .mp-hero-t p{font-size:12.5px}
 .mp-cat em{font-size:12.5px}
 .mp-f{font-size:13.5px}
+.mp-find{font-size:14px}
+.mp-find small{font-size:13.5px}
+.mp-find em{font-size:12.5px}
 .mp-cond-t{font-size:12px}
 .mp-tools .m4-fchip{font-size:12.5px}
 .mp-count{font-size:13.5px}
@@ -11874,6 +11891,11 @@ body.home-view .hm-refresh{color:#201F1D}
 .mp-f .car{color:#433F39}
 .mp-f.on{color:#201F1D}
 .mp-f.on .car{color:#252422}
+.mp-find{color:#201F1D}
+.mp-find .fxi{color:#5E626A}
+.mp-find small{color:#6C6F75}
+.mp-find em{color:#fff}
+.mp-find .car{color:#433F39}
 .mp-cond-t{color:#252422}
 .mp-count{color:#6B6F78}
 .mp-count b{color:#201E1C}

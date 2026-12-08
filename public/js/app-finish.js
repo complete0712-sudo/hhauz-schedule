@@ -62,8 +62,6 @@
     /* v40.20 — 스위치 · 콘센트를 조명에서 떼어 낸 분류 아이콘 */
     switch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="3.2" width="15.6" height="17.6" rx="2.2"/><rect x="9.2" y="7.4" width="5.6" height="9.2" rx="1.4"/><path d="M12 16.6v1.4"/></svg>',
     outlet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="3.2" width="15.6" height="17.6" rx="2.2"/><circle cx="9.4" cy="9.2" r="1.05"/><circle cx="14.6" cy="9.2" r="1.05"/><path d="M12 13.4v3.2"/></svg>',
-    /* v39.83 — 자재 찾기 시트 `사이즈` 탭(눈금자) */
-    ruler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 15.1 15.1 3.6l5.3 5.3L8.9 20.4z"/><path d="m6.9 11.8 1.9 1.9M9.9 8.8l1.9 1.9M12.9 5.8l1.9 1.9"/></svg>',
     /* v39.82 — 자재 찾기 시트 `색상` 탭 */
     palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4a8.6 8.6 0 0 0 0 17.2c1.2 0 1.9-.8 1.9-1.8 0-.6-.3-1-.6-1.4-.3-.4-.6-.8-.6-1.3 0-1 .8-1.8 1.9-1.8h1.6a4.4 4.4 0 0 0 4.4-4.4c0-3.7-3.9-6.5-8.6-6.5z"/><circle cx="8.2" cy="10.2" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.2" cy="7.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="16.4" cy="9.6" r="1.05" fill="currentColor" stroke="none"/></svg>'
   };
@@ -278,18 +276,17 @@
       + '</div>'
       + '</section>';
   }
-  /* ---------- 4개 보기 탭 (v40.19 — 자재 선택 · 자재 목록 · 선택 현황 · 비교담기) ---------- */
+  /* ---------- 3개 보기 탭 (v40.26 — 자재 선택 · 자재 목록 · 선택 현황. 비교담기 탭은 없앴다) ---------- */
   function fxView(){
     var v = state.finView;
     if (v === 'list' || v === 'all' || v === 'mat') return 'list';
-    if (v === 'status' || v === 'compare') return v;
+    if (v === 'status') return v;
     return 'pick';
   }
   var FX_TABS = [
     ['pick', '자재 선택', 'layer'],
     ['list', '자재 목록', 'list'],
-    ['status', '선택 현황', 'checkCircle'],
-    ['compare', '비교담기', 'scale']
+    ['status', '선택 현황', 'checkCircle']
   ];
   function fxTabsHTML(){
     var cur = fxView();
@@ -726,6 +723,7 @@
   /* 세부 카테고리 아이콘 — 이름의 낱말로 고른다(가구·상판·타일·벽마감·문·조명·설비·가전). */
   var FX_CAT_RULES = [
     [/가구|수납|붙박이|드레스|화장|책상|책장|시스템|키큰|싱크대|도어|장/, 'cabinet'],
+    [/^유리·거울$/, 'panel'],
     [/상판|대리석|칸스톤|세라믹/, 'counter'],
     [/타일|바닥|마루/, 'tile'],
     [/벽|도배|벽지|필름|마감|도장|페인트|탄성|천장/, 'roller'],
@@ -1187,62 +1185,6 @@
           : '<p class="fx-none">모든 항목을 골랐어요.</p>');
   }
 
-  /* ---------- 비교담기 ---------- */
-  function fxCompareHTML(p, rows){
-    var keys = Array.isArray(state.finCompare) ? state.finCompare : [];
-    var byKey = {};
-    rows.forEach(function(x){ byKey[x.spaceKey + '.' + x.itemKey] = x; });
-    var picked = [];
-    keys.forEach(function(k){ var x = byKey[k]; if (x && x.v) picked.push(x); });
-    var head = '<section class="fx-sec"><h2 class="fx-sec-t">비교담기 <em>' + picked.length + ' / 4</em></h2>'
-      + (picked.length ? '<div class="fx-sec-a"><button type="button" class="fx-sec-clear" data-act="fxv-cmp-clear">비우기</button></div>' : '')
-      + '</section>';
-    var body;
-    if (picked.length){
-      var cell = function(x){
-        return '<div class="fx-cmp-c">'
-          + '<span class="fx-cmp-ph">' + matSwatchHTML(x.v, 'fx-thumb') + '</span>'
-          + '<b>' + esc(specShort(finMatName(x.v) || x.v.model || x.label)) + '</b>'
-          + '<em>' + esc(x.spaceKo) + ' · ' + esc(x.label) + '</em>'
-          + '<button type="button" class="fx-cmp-x" data-act="fxv-cmp-del" data-key="' + esc(x.spaceKey + '.' + x.itemKey) + '" aria-label="비교에서 빼기">×</button>'
-          + '</div>';
-      };
-      var fields = [
-        ['브랜드', function(x){ return x.v.brand || '—'; }],
-        ['제품명', function(x){ return finMatName(x.v) || '—'; }],
-        ['모델', function(x){ return x.v.model || '—'; }],
-        ['규격', function(x){ return x.v.spec || '—'; }],
-        ['색상', function(x){ return x.v.colorName || x.v.color || '—'; }],
-        ['공간', function(x){ return x.spaceKo + ' · ' + x.label; }]
-      ].map(function(f){
-        return '<div class="fx-cmp-r"><span class="fx-cmp-k">' + f[0] + '</span>'
-          + picked.map(function(x){ return '<span class="fx-cmp-v">' + esc(String(f[1](x))) + '</span>'; }).join('')
-          + '</div>';
-      }).join('');
-      body = '<div class="fx-cmp-t" style="--n:' + picked.length + '">'
-        + '<div class="fx-cmp-r fx-cmp-h"><span class="fx-cmp-k"></span>' + picked.map(cell).join('') + '</div>'
-        + fields + '</div>';
-    } else {
-      body = '<p class="fx-cmp-none">아래에서 자재를 담으면 브랜드 · 모델 · 규격을 나란히 놓고 비교할 수 있어요. (최대 4개)</p>';
-    }
-    var picks = rows.filter(function(x){ return x.v; });
-    var addRows = picks.map(function(x){
-      var k = x.spaceKey + '.' + x.itemKey;
-      var on = keys.indexOf(k) >= 0;
-      return '<div class="fx-prow">'
-        + '<span class="fx-prow-ph">' + matSwatchHTML(x.v, 'fx-thumb') + '</span>'
-        + '<span class="fx-prow-b"><b>' + esc(specShort(finMatName(x.v) || x.v.model || x.label)) + '</b>'
-        +   '<em>' + esc(x.spaceKo) + ' · ' + esc(x.label) + '</em></span>'
-        + (on ? '<span class="fx-prow-on">담김</span>'
-              : '<button type="button" class="fx-prow-add" data-act="fxv-cmp-add" data-key="' + esc(k) + '">담기</button>')
-        + '</div>';
-    }).join('');
-    return head + body
-      + '<section class="fx-sec"><h2 class="fx-sec-t">담을 수 있는 자재 <em>' + picks.length + '개</em></h2></section>'
-      + (picks.length ? '<div class="fx-picks">' + addRows + '</div>'
-                      : '<p class="fx-none">아직 고른 자재가 없어요. 공간별에서 자재를 먼저 골라 주세요.</p>');
-  }
-
   /* ---------- 화면 ---------- */
   function fxLiveHTML(site, p){
     var rows = fxRows(p);
@@ -1258,8 +1200,6 @@
         + '</div>';
     } else if (v === 'status'){
       body = fxStatusHTML(p, rows, c);
-    } else if (v === 'compare'){
-      body = fxCompareHTML(p, rows);
     } else {
       body = state.finDetail ? fxSpaceDetailHTML(p) : fxpViewHTML(site, p, rows, c);
     }
@@ -1393,19 +1333,6 @@
       } else if (act === 'fxv-prog'){
         state.finProgOn = state.finProgOn === false;
         render();
-      } else if (act === 'fxv-cmp-add'){
-        var k = el.getAttribute('data-key') || '';
-        var list = Array.isArray(state.finCompare) ? state.finCompare.slice() : [];
-        if (k && list.indexOf(k) < 0){
-          if (list.length >= 4){ if (typeof toast === 'function') toast('비교는 4개까지 담을 수 있어요'); return; }
-          list.push(k);
-        }
-        state.finCompare = list;
-        render();
-      } else if (act === 'fxv-cmp-del'){
-        var dk = el.getAttribute('data-key') || '';
-        state.finCompare = (Array.isArray(state.finCompare) ? state.finCompare : []).filter(function(x){ return x !== dk; });
-        render();
       } else if (act === 'fxv-mgroup'){
         var gname = 'mat|' + (el.getAttribute('data-group') || '');
         state.finClosed[gname] = state.finClosed[gname] !== true;
@@ -1419,9 +1346,6 @@
           var el2 = document.getElementById(to);
           if (el2 && el2.scrollIntoView){ try { el2.scrollIntoView({ block: 'start' }); } catch(e){} }
         }, 30);
-      } else if (act === 'fxv-cmp-clear'){
-        state.finCompare = [];
-        render();
       }
     });
   }

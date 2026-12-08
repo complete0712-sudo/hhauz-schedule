@@ -21,7 +21,7 @@ vm.createContext(ctx);
 const groups = src.match(/var MAT_GROUPS = \{[\s\S]*?\n  \};/)[0]
   + src.match(/var MAT_CAT_GROUP = \{[\s\S]*?\n  \};/)[0];
 vm.runInContext(src.match(/var MAT_CATS = (\[[\s\S]*?\]);/)[0] + groups
-  + grab('matGroupCats') + grab('matCatGroupKey') + grab('matCatLabel') + grab('matNorm') + grab('normMat')
+  + grab('matCatKey') + grab('matGroupCats') + grab('matCatGroupKey') + grab('matCatLabel') + grab('matNorm') + grab('normMat')
   + ';this.normMat=normMat;this.MAT_CATS=MAT_CATS;this.matNorm=matNorm;', ctx);
 const view = (r, custom) => JSON.stringify(ctx.normMat(r, custom));
 
@@ -44,7 +44,7 @@ test('값을 빼도 화면에 보이는 자재 정보는 같다', () => {
     ...o
   });
   const cases = [
-    full({ id: 'a', category: 'tile_porcelain', brand: '윤현상재(수입)', name: '플레인 55 PLAIN 55', model: 'PLAIN 55 600x600', spec: '600x600mm', image_url: 'https://x/y.jpg', source_url: 'https://x' }),
+    full({ id: 'a', category: 'tile', sub_type: '600×600 포세린', brand: '윤현상재(수입)', name: '플레인 55 PLAIN 55', model: 'PLAIN 55 600x600', spec: '600x600mm', image_url: 'https://x/y.jpg', source_url: 'https://x' }),
     full({ id: 'b', category: 'furniture_door', sub_type: '가구 도어·PET/PP', brand: '한솔', name: '스토리필름 클레이크림', spec: '1,220W' }),
     full({ id: 'c', category: 'grout', brand: '아덱스', name: 'FG 4 화이트', review_status: '확인완료', dup_status: '중복후보', dup_key: 'k' }),
     full({ id: 'd', category: 'wallpaper', brand: 'LX', name: '디아망', search_name: '사람이적은검색어', img_status: '미확보' })
@@ -53,7 +53,7 @@ test('값을 빼도 화면에 보이는 자재 정보는 같다', () => {
 });
 
 test('직접 추가한 자재(custom)는 예전처럼 빈 값으로 둔다', () => {
-  const m = ctx.normMat({ id: 'x', category: 'tile_porcelain', brand: 'A', name: 'B' }, true);
+  const m = ctx.normMat({ id: 'x', category: 'tile', brand: 'A', name: 'B' }, true);
   assert.equal(m.reviewStatus, '');
   assert.equal(m.dupStatus, '');
   assert.equal(m.sBrand, '');

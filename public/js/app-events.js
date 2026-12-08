@@ -5336,7 +5336,7 @@
      kw/nkw 는 제품명·브랜드·시리즈·비고에서만 찾는다(분류 이름 때문에 엉뚱한 제품이 섞이지 않게). */
   function matLinkMatch(m, f){
     if (!f || !m) return false;
-    if (f.cat && f.cat !== 'all' && m.category !== f.cat) return false;
+    if (f.cat && f.cat !== 'all' && m.category !== matCatKey(f.cat)) return false;
     if (Array.isArray(f.subs) && f.subs.length){
       if (f.subs.indexOf(m.subType) < 0) return false;
     } else if (f.sub){
@@ -5791,7 +5791,7 @@
           var ff0 = finFiltersOf(sp, slots[j][0]);
           var sc0 = 0;
           (ff0 && ff0.f ? ff0.f : []).forEach(function(f0){
-            if (f0.cat !== m.category) return;
+            if (matCatKey(f0.cat) !== m.category) return;
             sc0 = Math.max(sc0, 2);
             if (m.subType && ((Array.isArray(f0.subs) && f0.subs.indexOf(m.subType) >= 0)
               || (f0.sub && (m.subType.indexOf(f0.sub) >= 0 || f0.sub.indexOf(m.subType) >= 0)))) sc0 = 3;
@@ -6495,9 +6495,6 @@
       +   (inPicker ? (m.proposalOk
             ? '<button type="button" class="primary" data-act="mat-pick" data-id="' + esc(m.id) + '">넣기</button>'
             : '<button type="button" class="primary" disabled title="검수 완료 자재만 제안서에 넣을 수 있어요">검수 전</button>') : '')
-      +   '<button type="button" class="icon' + (matCompareHas(m.id) ? ' inc' : '') + '" data-act="mat-compare-add" data-id="' + esc(m.id) + '" aria-label="비교 담기" title="비교 담기">'
-      +     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>'
-      +   '</button>'
       + '</div>'
       + '</article>';
   }
@@ -6520,7 +6517,6 @@
     var pick = state.matPick;
     var canPick = !!(pick && (kind === 'mat') && (pick.mode === 'slot' || pick.mode === 'grout' || pick.mode === 'extra' || pick.mode === 'manual'));
     var fav = matIsFav(m.id);
-    var inCmp = matCompareHas(m.id);
     var chips = '';
     chips += mat4VerifyChip(m);
     /* v39.90 — 검증과 별도로 제안서 노출 승인 상태를 보여 준다. */
@@ -6563,7 +6559,6 @@
       + (rows ? '<dl class="d-rows">' + rows + '</dl>' : '')
       + '<div class="d-acts">'
       +   '<button type="button" class="btn sm' + (fav ? ' primary' : '') + '" data-act="mat-fav" data-id="' + esc(m.id) + '">' + (fav ? '★ 즐겨찾기' : '☆ 즐겨찾기') + '</button>'
-      +   '<button type="button" class="btn sm' + (inCmp ? ' primary' : '') + '" data-act="mat-compare-add" data-id="' + esc(m.id) + '">' + (inCmp ? '비교에서 빼기' : '비교 담기') + '</button>'
       +   (mat4SrcOK(m) ? '<a class="btn sm ghost" href="' + esc(m.source) + '" target="_blank" rel="noopener noreferrer">공식 출처</a>' : '')
       + '</div>';
     if (canPick){
@@ -6672,10 +6667,6 @@
     }
     return html + '</div>';
   }
-  function mat4CmpHTML(kind){
-    var n = matCompareList().length;
-    return '<button type="button" class="m4-cmp" data-act="mat-compare-open"' + (n >= 2 ? '' : ' disabled') + '>비교 ' + (n || '') + '</button>';
-  }
   function mat4TopHTML(kind){
     var s = matKindState(kind);
     var lib = kind === 'lib';
@@ -6706,7 +6697,6 @@
       + '<span class="lbl">즐겨찾기</span><em>' + matFav().length + '</em></button>';
     acts += '<button type="button" class="m4-act pc-only' + (s.home === 'recent' ? ' on' : '') + '" data-act="mat-home" data-kind="' + kind + '" data-home="recent">최근 본</button>';
     acts += '<button type="button" class="m4-act pc-only' + (s.home === 'pop' ? ' on' : '') + '" data-act="mat-home" data-kind="' + kind + '" data-home="pop">인기</button>';
-    acts += mat4CmpHTML(kind);
     if (lib){
       acts += '<button type="button" class="m4-act pc-only' + (state.libAdmin ? ' on' : '') + '" data-act="lib-admin">' + (state.libAdmin ? '품질 닫기' : '품질·검수') + '</button>';
       acts += '<button type="button" class="m4-act primary" data-act="' + (state.matCustomForm === 'lib' ? 'mat-custom-cancel' : 'lib-new') + '">' + (state.matCustomForm === 'lib' ? '닫기' : '+ 자재') + '</button>';
@@ -6810,12 +6800,6 @@
     if (strip) strip.outerHTML = mat4FStrip(kind);
     var nav = root.querySelector('.m4-nav');
     if (nav) nav.innerHTML = mat4Tree(kind);
-    var cmp = root.querySelector('.m4-cmp');
-    if (cmp){
-      var n = matCompareList().length;
-      cmp.textContent = '비교 ' + (n || '');
-      cmp.disabled = !n;
-    }
     if (sc) sc.scrollTop = top;
   }
   function mat4Panel(kind){
@@ -6851,7 +6835,9 @@
     all: 'layout', wallpaper: 'roller', flooring: 'plank', film: 'film',
     furniture_film: 'panel', furniture_door: 'door', furniture_panel: 'panel',
     hardware: 'handle', window: 'window', tile: 'tile', bath: 'tub', kitchen: 'kitchen',
-    lighting: 'bulb', appliance: 'washer', grout: 'grout', switch: 'switch', outlet: 'outlet'
+    lighting: 'bulb', appliance: 'washer', grout: 'grout', switch: 'switch', outlet: 'outlet',
+    /* v40.26 — 몰딩·걸레받이·유리·거울 */
+    molding: 'plank', baseboard: 'plank', glass_mirror: 'panel'
   };
   function mpIco(key, cls){
     return '<i class="fxi' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + (FX_ICO[MP_CAT_ICO[key] || 'layout'] || '') + '</i>';
@@ -6875,8 +6861,9 @@
     return mpJoin(arr);
   }
   function mpDrop(v, val){ var arr = mpArr(v), i = arr.indexOf(String(val)); if (i >= 0) arr.splice(i, 1); return mpJoin(arr); }
-  /* 분류는 빈 값 대신 `all` 을 쓰는 자리가 많다 — 목록에서는 `all` 을 빼고 본다. */
-  function mpCats(v){ return mpArr(v).filter(function(x){ return x && x !== 'all'; }); }
+  /* 분류는 빈 값 대신 `all` 을 쓰는 자리가 많다 — 목록에서는 `all` 을 빼고 본다.
+     v40.26 — 예전 타일 키(tile_porcelain …)가 상태·저장값에 남아 있어도 `tile` 로 읽는다. */
+  function mpCats(v){ return mpArr(v).filter(function(x){ return x && x !== 'all'; }).map(matCatKey); }
   function matIsDoorSub(m){ return /도어/.test(String((m && m.subType) || '')); }
   function matSplitMatch(m, k){
     if (k === undefined) k = state.matSplit;
@@ -7215,12 +7202,9 @@
   /* ---- 상단 바 ---- */
   function mpActsHTML(){
     var s = mpState();
-    var nCmp = matCompareList().length;
     var cur = mpCur();
     var favOn = s.home === 'fav';
     return '<button type="button" class="mp-a" data-act="m4-search-toggle" aria-label="검색">' + fxIco('search') + '</button>'
-      + '<button type="button" class="mp-a' + (nCmp ? ' on' : '') + '" data-act="mat-compare-open" aria-label="비교 담기 ' + nCmp + '개">'
-      +   fxIco('scale') + (nCmp ? '<em>' + nCmp + '</em>' : '') + '</button>'
       + '<button type="button" class="mp-a' + (favOn ? ' on' : '') + '" data-act="mat-home" data-kind="mat" data-home="' + (favOn ? 'all' : 'fav') + '" aria-label="찜한 자재">'
       +   heartSvg(favOn) + (matFav().length ? '<em>' + matFav().length + '</em>' : '') + '</button>'
       + '<button type="button" class="mp-a' + (cur ? ' on' : '') + '" data-act="mp-current" aria-label="' + (cur ? '선택한 자재 보기' : '아직 선택하지 않았어요') + '">'
@@ -7288,49 +7272,20 @@
     html += '</div>';
     return html;
   }
-  function mpFacetExist(){
-    var s0 = mpState();
-    var key = [s0.cat, s0.home, s0.q, s0.brand, state.matSplit || '', (state.matSubs || []).join('|'),
-      matAll().length, state.matDataVer || 0].join('~');
-    if (state.mpExist && state.mpExistKey === key) return state.mpExist;
-    var pool = mpPool({ noFacet: true, noBrand: true, noSeries: true });
-    var out = { series: 0, finish: 0, color: 0, size: 0, thick: 0, sub: 0 };
-    for (var i = 0; i < pool.length; i++){
-      var m = pool[i];
-      if (!out.series && m.series) out.series = 1;
-      if (!out.finish && matFinishTags(m).length) out.finish = 1;
-      if (!out.color && mpColorFamily(m)) out.color = 1;
-      if (!out.size && matDimTag(m)) out.size = 1;
-      if (!out.thick && matThickTag(m)) out.thick = 1;
-      if (!out.sub && m.subType) out.sub = 1;
-      if (out.series && out.finish && out.color && out.size && out.thick && out.sub) break;
-    }
-    state.mpExist = out;
-    state.mpExistKey = key;
-    return out;
-  }
+  /* v40.26 — 가로로 늘어서던 필터 슬라이드바(필터·브랜드·종류·시리즈·마감·색상·사이즈·두께)를 없애고
+     버튼 한 칸(`자재 찾기`)만 남긴다. 조건은 그 시트에서 한 번에 고르고, 적용 조건 칩은 아래 목록에 그대로 보인다. */
   function mpFiltersHTML(){
     var s = mpState();
-    var has = (mpCats(s.cat).length) ? mpFacetExist() : null;
-    var f = function(facet, label, value, ico){
-      var arr = mpArr(value);
-      var on = arr.length > 0;
-      var txt = !on ? label : (arr.length > 1 ? label + ' ' + arr.length : arr[0]);
-      return '<button type="button" class="mp-f' + (on ? ' on' : '') + '" data-act="mp-facet" data-facet="' + facet + '" aria-label="' + esc(label) + ' 조건">'
-        + (ico || '') + '<span>' + esc(txt) + '</span>' + '<i class="car" aria-hidden="true">' + (FX_ICO.caret || '') + '</i></button>';
-    };
-    var html = '<div class="mp-filters">';
-    html += '<button type="button" class="mp-f mp-f-lead' + ((mpArr(s.brand).length || mpArr(s.series).length || mpArr(state.matFinish).length || mpArr(state.matColor).length || mpArr(state.matSize).length || mpArr(state.matThick).length || mpArr(s.sub).length) ? ' on' : '') + '" data-act="mp-facet" data-facet="cat">'
-      + fxIco('filter') + '<span>필터</span></button>';
-    html += f('brand', '브랜드', s.brand);
-    if (has && has.sub && mpCats(s.cat).length) html += f('sub', '종류', s.sub);
-    if (has && has.series) html += f('series', '시리즈', s.series);
-    if (has && has.finish) html += f('finish', '마감·재질', state.matFinish);
-    if (has && has.color) html += f('color', '색상', state.matColor);
-    if (has && has.size) html += f('size', '사이즈', state.matSize);
-    if (has && has.thick) html += f('thick', '두께', state.matThick);
-    html += '</div>';
-    return html;
+    var n = mpArr(s.sub).length + mpArr(s.brand).length + mpArr(s.series).length
+      + mpArr(state.matFinish).length + mpArr(state.matColor).length
+      + mpArr(state.matSize).length + mpArr(state.matThick).length;
+    return '<div class="mp-findbar">'
+      + '<button type="button" class="mp-find' + (n ? ' on' : '') + '" data-act="mp-facet" data-facet="cat" aria-label="자재 찾기 조건 열기">'
+      +   fxIco('filter') + '<span>자재 찾기</span>'
+      +   (n ? '<em>' + n + '</em>' : '<small>브랜드 · 종류 · 색상</small>')
+      +   '<i class="car" aria-hidden="true">' + (FX_ICO.caret || '') + '</i>'
+      + '</button>'
+      + '</div>';
   }
 
   /* ---- 조건 · 개수 · 정렬 · 보기 ---- */
@@ -7439,7 +7394,6 @@
     var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
     var sel = mpSelected(m);
     var fav = matIsFav(m.id);
-    var cmp = matCompareHas(m.id);
     var title = [p.brand, p.name].filter(Boolean).join(' ');
     var chips = mpSpecChips(m);
     var noPick = !m.proposalOk;
@@ -7450,7 +7404,6 @@
       +   (m.subMat ? '<span class="mp-tag">부자재</span>' : '')
       +   (noPick ? '<span class="mp-tag no">미검수</span>' : '')
       +   (sel ? '<span class="mp-tag sel">선택됨</span>' : '')
-      +   '<button type="button" class="mp-cmp' + (cmp ? ' on' : '') + '" data-act="mat-compare-add" data-id="' + esc(m.id) + '" aria-label="비교 담기" aria-pressed="' + (cmp ? 'true' : 'false') + '">' + fxIco('scale') + '</button>'
       +   '<button type="button" class="mp-fav' + (fav ? ' on' : '') + '" data-act="mat-fav" data-id="' + esc(m.id) + '" aria-label="찜" aria-pressed="' + (fav ? 'true' : 'false') + '">' + heartSvg(fav) + '</button>'
       + '</div>'
       + '<div class="mp-b">'
@@ -7472,14 +7425,12 @@
     var hex = (m.color && /^#[0-9a-fA-F]{3,8}$/.test(m.color)) ? m.color : '';
     var sel = mpSelected(m);
     var fav = matIsFav(m.id);
-    var cmp = matCompareHas(m.id);
     var chips = mpSpecChips(m);
     var noPick = !m.proposalOk;
     return '<article class="mp-row' + (sel ? ' on' : '') + '" data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="mat" role="button" tabindex="0">'
       + '<div class="mp-row-ph' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
       +   '<span class="fb">' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</span>'
       +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
-      +   '<button type="button" class="mp-cmp' + (cmp ? ' on' : '') + '" data-act="mat-compare-add" data-id="' + esc(m.id) + '" aria-label="비교 담기" aria-pressed="' + (cmp ? 'true' : 'false') + '">' + fxIco('scale') + '</button>'
       + '</div>'
       + '<div class="mp-row-m">'
       +   '<div class="mp-row-t">'
@@ -7573,7 +7524,7 @@
     if (box) box.innerHTML = mpToolsHTML(rows) + mpCurHTML() + '<div class="mp-cards">' + mpCardsHTML(rows, view) + '</div>';
     var cats = root.querySelector('.mp-cats');
     if (cats) cats.outerHTML = mpRailHTML();
-    var flt = root.querySelector('.mp-filters');
+    var flt = root.querySelector('.mp-findbar');
     if (flt) flt.outerHTML = mpFiltersHTML();
     var acts = root.querySelector('.mp-acts');
     if (acts) acts.innerHTML = mpActsHTML();
@@ -7583,7 +7534,7 @@
   /* ---- 조건 시트(분류 · 세부 · 브랜드 · 시리즈 · 마감 · 색상 · 두께 · 정렬) ---- */
   var MP_FACET_TABS = [
     ['cat', '분류'], ['sub', '세부'], ['brand', '브랜드'], ['series', '시리즈'],
-    ['finish', '마감·재질'], ['color', '색상'], ['size', '두께·규격'], ['sort', '정렬']
+    ['finish', '마감·재질'], ['color', '색상'], ['thick', '두께'], ['sort', '정렬']
   ];
   function mpCountBy(pool, fn){
     var map = {}, order = [];
@@ -7604,6 +7555,7 @@
      왼쪽 세로 탭(자재리스트·브랜드·종류·시리즈·마감·재질·색상·사이즈·두께) + 오른쪽 3열 카드.
      시트에서 고른 값은 '초안(draft)'에만 담고, `조건 적용하기`를 눌러야 목록에 반영한다.
      v39.83 — 모든 탭에서 여러 값을 동시에 체크(OR)한다. 값은 `|` 로 잇는다. */
+  /* v40.26 — `사이즈` 탭은 없앴다(대표 지시). 규격은 `두께` 탭과 검색어로 찾는다. */
   var MPF2_TABS = [
     ['cat', '자재리스트', 'grout'],
     ['brand', '브랜드', 'layer'],
@@ -7611,13 +7563,12 @@
     ['series', '시리즈', 'filter'],
     ['finish', '마감·재질', 'panel'],
     ['color', '색상', 'palette'],
-    ['size', '사이즈', 'ruler'],
     ['thick', '두께', 'plank']
   ];
   var MPF2_PH = {
     cat: '자재 분류 검색', brand: '브랜드 검색 (예: 한솔, LX, 영림)', sub: '종류 검색',
     series: '시리즈 검색', finish: '마감·재질 검색', color: '색상 검색',
-    size: '사이즈 검색 (예: 600×600)', thick: '두께 검색 (예: 9.5)'
+    thick: '두께 검색 (예: 9.5)'
   };
   var MPF2_SW = {
     '화이트': '#EBECED', '아이보리': '#DDDEE0', '베이지': '#C4BEB6', '그레이': '#9C9C98',
@@ -7651,8 +7602,7 @@
   function mpf2DraftInit(){
     var s = mpState();
     var tab = state.mpFacet || 'brand';
-    if (tab === 'sort') tab = 'brand';
-    if (tab === 'size' && state.matSize && !state.matThick) tab = 'size';
+    if (tab === 'sort' || tab === 'size') tab = 'brand';
     state.mpDraftTab = tab;
     state.mpDraft = {
       cat: mpCats(s.cat).join('|'), split: mpArr(state.matSplit).join('|'), sub: mpArr(s.sub).join('|'),

@@ -36,20 +36,32 @@ const MAX_OVR_NOTE = 200;
 const RATE_MAX = 120;
 const RATE_WINDOW_S = 600;
 
-/* 11개 대분류 — 앱의 필터와 같은 키·이름을 쓴다. */
+/* 대분류 — 앱의 MAT_CATS 와 같은 키·이름·순서를 쓴다(v40.26). */
 const CATEGORIES = {
   wallpaper: '벽지·도배',
   flooring: '바닥재·마루',
-  film: '인테리어필름',
-  furniture_film: '가구 필름',
-  hardware: '도어·하드웨어',
   tile: '타일',
+  film: '인테리어필름',
+  furniture_door: '가구',
+  furniture_film: '가구 필름',
+  door: '문짝·도어',
+  molding: '몰딩',
+  baseboard: '걸레받이',
+  glass_mirror: '유리·거울',
+  handle: '손잡이',
+  hardware: '하드웨어',
+  window: '창호',
   bath: '욕실 도기·수전',
-  kitchen: '주방 싱크·후드·상판',
+  countertop: '주방 상판',
+  sink: '싱크볼·수전',
+  hood: '후드',
+  kitchen_acc: '주방 액세서리',
+  smallappliance: '빌트인 조리기기',
   switch: '스위치',
   outlet: '콘센트',
   lighting: '조명',
   appliance: '빌트인 가전·시스템에어컨',
+  electronics: '일반 전자기기',
   grout: '줄눈·케라폭시'
 };
 
