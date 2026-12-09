@@ -9521,6 +9521,14 @@ html body .mat4.mp .mp-searchbar input{padding-left:50px!important;padding-right
   #notice .ncard,#notice .notice-line{display:none !important}
 }
 
+/* v40.42 — PC 하자 접수·수정 폼: 한 줄에 1,050px짜리 입력칸이 되지 않게 읽기 폭으로 */
+@media (min-width:900px){
+  form.as-form{max-width:780px}
+  form.as-form textarea{min-height:96px;max-height:220px}
+  form.as-form .as-2col,form.as-form .as-row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ascard .as-add-wide{margin-bottom:16px}
+}
+
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
 /* 글자 크기 1396곳 키움 · 흐린 글자색 168곳 진하게. 원래 선언 순서 그대로 다시 적음. */
 @media (max-width:600px){
