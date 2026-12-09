@@ -51,6 +51,9 @@ test('직원 이름을 바꾸면 달력 참석자 · 신청서 신청자 이름�
   const leave = renamed.body.teamRequests.find((r) => r.memberName === '박영숙');
   assert.ok(leave, '신청서 신청자 이름이 함께 바뀌어야 한다');
   assert.equal(leave.start, '2026-12-15');
+  /* 신청서가 만든 달력 일정 제목도 새 이름으로 */
+  const leaveEvent = renamed.body.teamEvents.find((e) => e.requestId && e.title.indexOf('박영') === 0);
+  if (leaveEvent) assert.equal(leaveEvent.title.indexOf('박영숙 ') === 0, true, '신청서 일정 제목도 새 이름이어야 한다');
 });
 
 test('같은 이름의 직원은 둘로 저장되지 않는다', async () => {

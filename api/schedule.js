@@ -554,6 +554,10 @@ function cleanTeamMember(raw) {
 function renameTeamMemberRefs(doc, from, to) {
   if (!from || !to || from === to) return;
   for (const ev of Array.isArray(doc.teamEvents) ? doc.teamEvents : []) {
+    /* 신청서가 만든 달력 일정 제목은 `이름 신청종류`라, 이름을 바꾸면 제목도 함께 바꾼다. */
+    if (ev.requestId && typeof ev.title === 'string' && ev.title.indexOf(from + ' ') === 0) {
+      ev.title = to + ev.title.slice(from.length);
+    }
     if (!Array.isArray(ev.members) || ev.members.indexOf(from) < 0) continue;
     const next = [];
     for (const nm of ev.members) {
