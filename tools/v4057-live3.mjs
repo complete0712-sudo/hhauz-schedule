@@ -2,11 +2,16 @@
 //   node --experimental-websocket tools/v4057-live3.mjs
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+/* v40.58 — 관리자 비밀번호는 코드에 적지 않는다(공개 저장소). 실행할 때 HHAUZ_PIN 환경변수로 넣는다. */
+const HH_PIN = process.env.HHAUZ_PIN || '';
+if (!HH_PIN) { console.error('HHAUZ_PIN 환경변수가 필요합니다'); process.exit(1); }
+/* 실제 사이트(운영 데이터)를 건드리는 스크립트 — HHAUZ_LIVE=1 일 때만 돈다. */
+if (process.env.HHAUZ_LIVE !== '1') { console.error('실제 사이트용입니다. HHAUZ_LIVE=1 을 함께 주어야 실행됩니다.'); process.exit(1); }
 
 const CHROME = '/workspace/tools/chrome/chrome-linux64/chrome';
 const DBG = 9761;
 const BASE = 'https://hhauz-schedule.vercel.app';
-const PIN = process.env.HHAUZ_PIN || '701512';
+const PIN = HH_PIN;
 const OUT = '/workspace/shots/v40.57-live';
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

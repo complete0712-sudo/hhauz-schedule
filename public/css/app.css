@@ -9583,9 +9583,301 @@ html body .mat4.mp .mp-searchbar input{padding-left:50px!important;padding-right
   /* 5) 자재 찾기 조건 창 — 화면 높이에 맞춰 늘리고, 좌우 카드가 잘리지 않게 */
   html body #matFilterOverlay.mp-sheet > .sheet.matfilter-sheet{max-height:calc(100dvh - 48px)}
 }
+/* ================= v40.48 — 홈 카테고리 개인화 (시안 #39433 / #39470) =================
+   카테고리 카드(흰 상자)를 걷어내고 시안처럼 `제목 + 편집 알약 + 흰 타일`만 남긴다.
+   색은 그대로(쿨 화이트·그레이 · 다크 슬레이트/블루) 쓰고 장식은 넣지 않는다. */
+.hm2-cats{display:flex;flex-direction:column;gap:10px;min-width:0}
+.hm2-cat{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  padding:0!important;display:flex;flex-direction:column;gap:5px;min-width:0}
+.hm2-cat-h{display:flex;align-items:center;gap:6px;min-height:24px}
+.hm2-cic{flex:none;width:14px;height:14px;color:#29231D;display:grid;place-items:center}
+.hm2-cic svg{display:block;width:14px;height:14px;stroke-width:1.7}
+.hm2-ct{min-width:0;max-width:100%;font-size:13px;font-weight:800;letter-spacing:-.03em;color:#29231D;
+  padding:1px 3px;margin-left:-3px;border-radius:5px;cursor:text;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm2-ct:active{background:#F0E9DE}
+.hm2-renin{width:100%;max-width:220px;font:inherit;font-size:13px;font-weight:800;letter-spacing:-.03em;color:#29231D;
+  border:1.5px solid #8A6E54;border-radius:7px;padding:2px 6px;background:#fff;outline:none;-webkit-appearance:none;appearance:none}
+.hm2-cedit{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;
+  border:1px solid #EBE4DA;border-radius:999px;background:#FFFCF6;color:#5A4D42;
+  font:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hm2-cedit svg{width:11px;height:11px;stroke-width:1.7}
+.hm2-cedit:active{background:#F4F0EA;border-color:#D9CEC5}
+.hm2-cat .hm2-tiles{display:grid;gap:7px;margin-top:0}
+.hm2-cat .hm2-tile{min-height:58px;border-radius:13px;border:1px solid #EEE7DC;background:#fff;
+  box-shadow:0 1px 2px rgba(41,35,29,.05);gap:5px;padding:6px 3px}
+.hm2-cat .hm2-tile:active{background:#F9F5F0}
+.hm2-cempty{margin:0;padding:16px 12px;border:1px dashed #E1DBD0;border-radius:12px;background:#FEFAF5;
+  font-size:11px;font-weight:650;line-height:1.45;color:#796C61;text-align:center}
+.hm2-allhidden{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 14px;
+  border:1px dashed #E1DBD0;border-radius:14px;background:#FEFAF5}
+.hm2-allhidden b{font-size:12.5px;font-weight:800;color:#29231D}
+/* 끌어서 옮기는 중 — 옮겨 갈 카테고리의 그릇을 옅게 표시 */
+body.order-dragging .hm2-tiles.drop-on{background:#F4F1EB;border-radius:13px;outline:1.5px dashed #CFAF94;outline-offset:2px}
+body.order-dragging .hm2-cat{user-select:none}
+body.order-dragging .hm2-cedit{pointer-events:none}
+
+@media (max-width:820px){
+  /* 폰 한 화면: 카테고리를 늘리지 않고 내용 높이만큼 — 모자라면 안전 여백 안에서 스크롤. */
+  body.home-view{height:auto;min-height:100dvh;overflow-y:auto;overscroll-behavior-y:auto}
+  body.home-view .app{height:auto;min-height:100dvh;overflow:visible}
+  body.home-view .main{min-height:0}
+  body.home-view .hm2{justify-content:flex-start;gap:10px}
+  body.home-view .hm2-cats{flex:0 0 auto;gap:10px}
+  body.home-view .hm2-cat{flex:0 0 auto;max-height:none}
+  body.home-view .hm2-cat .hm2-tiles{flex:0 0 auto;max-height:none}
+  body.home-view .hm2-cat .hm2-tile{min-height:clamp(46px,6.2vh,56px)}
+  body.home-view .content{padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))!important}
+}
+
+/* PC 대시보드 `주요 업무` — 같은 카테고리 구성을 넓은 카드 안에 */
+.pcd-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;padding:0 18px 16px}
+.pcd-cats .hm2-cat{gap:6px}
+.pcd-cats .hm2-ct{font-size:13px;cursor:text}
+.pcd-cats .hm2-tiles{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}
+.pcd-cats .hm2-tile{min-height:58px;font-weight:700}
+.pcd-cats .hm2-tile .hm2-lb{font-size:11px}
+.pcd-cats .hm2-cedit{height:22px;padding:0 8px;font-size:10px}
+.pcd-hcempty{display:flex;align-items:center;gap:10px;padding:16px 18px 6px;font-size:12px;color:#5A4D42}
+.pcd-hcempty b{font-size:12.5px;font-weight:800;color:#2F2922}
+
+/* ================= v40.48 — 카테고리 관리/편집 시트 ================= */
+.hc-sheet{display:flex;flex-direction:column;max-height:90dvh;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.hc-h{display:flex;align-items:flex-start;gap:8px;flex:none;margin:0 0 10px}
+.hc-h h2{margin:0;font-size:16px;font-weight:850;letter-spacing:-.03em;color:#29231D}
+.hc-sub{margin:3px 0 0;font-size:11px;font-weight:600;color:#796C61;line-height:1.4}
+.hc-h .addr-close{margin-left:auto;flex:none}
+.hc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;
+  overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+.hc-row{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 10px;border:1px solid #EBE4DA;border-radius:12px;background:#FEFBF5}
+.hc-row.off{background:#F8F5EF;border-style:dashed}
+.hc-pick{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:9px;padding:0;border:0;background:none;
+  font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hc-ic{flex:none;width:26px;height:26px;border-radius:8px;background:#F2ECE2;color:#4B3F35;display:grid;place-items:center}
+.hc-ic svg{width:15px;height:15px;stroke-width:1.7}
+.hc-nm{min-width:0;font-size:13px;font-weight:800;letter-spacing:-.02em;color:#29231D;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-badge{flex:none;padding:2px 6px;border-radius:6px;background:#F0E9DE;color:#6B5E53;font-size:9.5px;font-weight:800;font-style:normal}
+.hc-ct{flex:none;margin-left:auto;font-size:10.5px;font-weight:750;color:#978B81;white-space:nowrap}
+.hc-rows{flex:none;display:flex;gap:3px}
+.hc-rows button{width:26px;height:26px;border:1px solid #EBE4DA;border-radius:7px;background:#fff;color:#4B3F35;
+  font-size:12px;font-weight:800;line-height:1;cursor:pointer;padding:0;font-family:inherit}
+.hc-rows button:disabled{opacity:.32;cursor:default}
+.hc-foot{flex:none;display:flex;gap:8px;margin-top:10px}
+.hc-foot .btn{flex:1 1 0}
+.hc-note{margin:10px 0 0;font-size:10.5px;font-weight:600;line-height:1.5;color:#978B81}
+.hc-body{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.hc-back{align-self:flex-start;border:0;background:none;padding:2px 0;font:inherit;font-size:11.5px;font-weight:800;
+  color:#5A4D42;cursor:pointer}
+.hc-f{display:flex;flex-direction:column;gap:6px}
+.hc-f > span{font-size:10.5px;font-weight:800;letter-spacing:-.01em;color:#796C61}
+.hc-f input[type=text],.hc-f input:not([type]){height:38px;border:1px solid #EBE4DA;border-radius:10px;background:#fff;
+  padding:0 11px;font-family:inherit;font-size:13.5px;font-weight:750;color:#29231D;outline:none}
+.hc-f input:focus{border-color:#8A6E54}
+.hc-icons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.hc-iconic{height:40px;border:1px solid #EBE4DA;border-radius:10px;background:#fff;color:#4B3F35;
+  display:grid;place-items:center;cursor:pointer;padding:0;font-family:inherit}
+.hc-iconic svg{width:17px;height:17px;stroke-width:1.7}
+.hc-iconic.on{border-color:#8A6E54;background:#F4F1EB;color:#71563E}
+.hc-me{flex:none;display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 10px;border:1px solid #EBE4DA;border-radius:12px;background:#F8F3EA}
+.hc-me-l{font-size:12px;font-weight:750;color:#796C61}
+.hc-me b{min-width:0;font-size:13.5px;font-weight:850;color:#29231D;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc-me-ch{margin-left:auto;flex:none;height:30px;padding:0 12px;border:1px solid #D9CBB7;border-radius:99px;background:#fff;
+  font:inherit;font-size:12px;font-weight:800;color:#71563E;cursor:pointer}
+.hc-me-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hc-me-opt{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:52px;padding:8px 12px;
+  border:1px solid #EBE4DA;border-radius:12px;background:#fff;font:inherit;font-size:14px;font-weight:850;color:#29231D;text-align:left;cursor:pointer}
+.hc-me-opt small{font-size:11.5px;font-weight:650;color:#978B81}
+.hc-me-opt.on{border-color:#8A6E54;background:#F4F1EB;box-shadow:inset 0 0 0 1px #8A6E54}
+.hc-me-common{width:100%;min-height:46px;align-items:center;text-align:center;font-size:13px;color:#4B3F35}
+.hc-order{display:flex;gap:8px}
+.hc-hide,.hc-del{flex:0 0 auto}
+.hc-del{color:#AC4137!important;border-color:#E9CFCB!important}
+@media (min-width:821px){
+  /* PC: 가운데 창으로 — 위아래 모서리까지 둥글게(바텀시트 모양이 남지 않게) */
+  .overlay > .hc-sheet{max-width:520px;border-radius:20px;overflow:hidden;padding:0 22px 20px;margin:auto}
+  .overlay > .hc-sheet > .grab{display:none}
+  .hc-h{margin-top:18px}
+}
+
+/* v40.48 — 폰 홈 카테고리 타일은 시안처럼 낮게(한 화면에 5개 카테고리가 들어가게).
+   앞선 v40.x 규칙(html body.home-view .hm2-tile)보다 우선해야 해서 선택자를 더 좁혔다. */
+@media (max-width:820px){
+  html body.home-view .hm2-cat .hm2-tile{min-height:52px;padding:5px 3px;gap:4px;border-radius:13px}
+  html body.home-view .hm2-cat .hm2-tile .hm2-ic svg{width:20px;height:20px}
+  html body.home-view .hm2-cat .hm2-tile .hm2-lb{font-size:10px}
+  html body.home-view .hm2-cat-h{min-height:22px}
+  /* v40.58 — 글자는 가독성 기준(12px 이상)으로 커지므로, 긴 이름(거래처 관리 · 현황 · 병가·경조사)은
+     잘라 내지 않고 단어 단위로 두 줄까지 보인다. */
+  html body.home-view .hm2-cat .hm2-tile .hm2-lb{white-space:normal;overflow:visible;text-overflow:clip;
+    word-break:keep-all;overflow-wrap:anywhere;line-height:1.15;text-align:center}
+}
+@media (min-width:821px){
+  html body.home-view .hm2-cat .hm2-tile{min-height:58px;padding:6px 4px}
+}
+
+  /* ============================================================================
+     v40.52 — 활성 칩·세그먼트·토글을 검정 대신 웜 브라운으로 (시안 #39701)
+     검정(--ink)은 글자에 그대로 두고, 눌린 상태의 바탕만 타우프 브라운으로 바꾼다.
+     ============================================================================ */
+  .ptx-sg.on{background:#725842; color:#FFFDF9; box-shadow:0 4px 10px -8px rgba(114,88,66,.9)}
+  .pt-chip.on{border-color:#725842; background:#725842; color:#FFFDF9; box-shadow:0 6px 14px -12px rgba(114,88,66,.95)}
+  .pt-chip.on b{color:#F1E3D2}
+  .as-tchip.on{background:#725842; border-color:transparent; color:#FFFDF9}
+  .fxp-spb.on .fxp-sp,.fxp-kb.on .fxp-k{background:#725842; border-color:#725842; color:#FFFDF9}
+  .fxp-f.on{background:#725842; border-color:#725842; color:#FFFDF9}
+  .fxp-ebtn.on{background:#725842; border-color:#725842; color:#FFFDF9}
+  .fxp-ebar button.all{background:#725842; border-color:#725842; color:#FFFDF9}
+  .fxp-bd.chk.on{background:#725842; color:#FFFDF9}
+  .siteinfo .si-save{background:#725842; color:#FFFDF9}
+  .side-newrow .btn.on{background:#725842; border-color:#725842; color:#FFFDF9}
+  .mtab.on::after{background:#8A6D53}
+  .sg-step b{background:#8A6D53}
+  /* 기본 동작 버튼(저장·만들기)도 웜 브라운 — 모카 포인트 블록의 검정을 덮는다 */
+  html body .btn.primary,html body .btn.primary:hover{background:#725842; border-color:#725842; color:#FFFDF9}
+  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .sheet .btn.primary{background:#725842; border-color:#725842; color:#FFFDF9}
+  html body .spk-chk{background:#8A6D53; color:#FFFDF9}
+  html body .tst-bar span{background:#8A6D53}
+  html body .tst-opt input:checked+i{background:#8A6D53; border-color:#8A6D53}
+
+  /* ============================================================================
+     v40.52 — 상태 배지 톤 확정 (대표님 모바일 시안 #39762 `딱이느낌`)
+       완료  세이지 그린 #5F8756 · #E9F2E6      진행중 스틸 블루 #3B76B8 · #E8F0FA
+       지연  테라코타   #C05446 · #FBECE9      예정    웜 그레이 #7B7064 · #EFECE6
+     주 버튼·활성 탭·도넛·막대는 웜 브라운 #7B5D45 / #8A6D53.
+     ============================================================================ */
+  :root{
+    --st-done:#5F8756; --st-done-bg:#E9F2E6; --st-done-line:#D3E4CE;
+    --st-doing:#3B76B8; --st-doing-bg:#E8F0FA; --st-doing-line:#CBDBEF;
+    --st-late:#C05446; --st-late-bg:#FBECE9; --st-late-line:#F2D3CD;
+    --st-plan:#7B7064; --st-plan-bg:#EFECE6; --st-plan-line:#E2DCD2;
+  }
+  /* 완료 */
+  .ptc-st.done,.tsh-pill.done,.tsh-tab.done,.hp-nbadge.done,.tm-badge.approved,
+  .hs-badge.today,.tst-row .tst-ic.done,html body .uc-card .payswitch.done,
+  .tsh-big-b.on{background:var(--st-done-bg); color:var(--st-done); border-color:var(--st-done-line)}
+  .pt-chip.c-done:not(.on){background:var(--st-done-bg); border-color:var(--st-done-line); color:var(--st-done)}
+  .pt-chip.c-done.on,.tm-statusseg button.on.approved{background:var(--st-done); border-color:var(--st-done); color:#FFFFFF}
+  .hp-fact.done .hp-fl svg,.pt-sr.done svg,.pt-st.done,.ptx-st.done{color:var(--st-done)}
+  /* 진행중 — 스틸 블루 */
+  .ptc-st.doing,.pt-badge.doing,.tst-row .tst-ic.doing{background:var(--st-doing-bg); color:var(--st-doing); border-color:var(--st-doing-line)}
+  .pt-st.doing,.pt-sr.doing svg,.hp-fact.doing .hp-fl svg{color:var(--st-doing)}
+  .pt-chip.c-doing:not(.on){background:var(--st-doing-bg); border-color:var(--st-doing-line); color:var(--st-doing)}
+  .pt-chip.c-doing.on{background:var(--st-doing); border-color:var(--st-doing); color:#FFFFFF}
+  .tsh-pill.doing{background:var(--st-doing); color:#FFFFFF}
+  .tsh-pill.doing i{display:inline-block; background:#FFFFFF}
+  .ptx-st.doing{background:var(--st-doing-bg); color:var(--st-doing)}
+  .ptx-r.doing .c-pc>i>b,.ptx-b.doing{background:var(--st-doing)}
+  /* 지연 */
+  .ptc-st.late,.pt-badge.late,.tsh-pill.late,.tst-row .tst-ic.late{background:var(--st-late-bg); color:var(--st-late); border-color:var(--st-late-line)}
+  .pt-st.late,.pt-sr.late svg,.hp-fact.late .hp-fl svg{color:var(--st-late)}
+  .pt-chip.c-late:not(.on){background:var(--st-late-bg); border-color:var(--st-late-line); color:var(--st-late)}
+  .pt-chip.c-late.on{background:var(--st-late); border-color:var(--st-late); color:#FFFFFF}
+  .ptx-st.late{background:var(--st-late-bg); color:var(--st-late)}
+  .ptx-r.late .c-pc>i>b,.ptx-b.late{background:var(--st-late)}
+  /* 예정 */
+  .ptc-st.plan,.pt-badge.plan,.tsh-pill.plan,.tst-row .tst-ic.plan{background:var(--st-plan-bg); color:var(--st-plan); border-color:var(--st-plan-line)}
+  .pt-st.plan,.pt-sr.plan svg,.hp-fact.plan .hp-fl svg{color:var(--st-plan)}
+  .pt-chip.c-plan:not(.on){background:var(--st-plan-bg); border-color:var(--st-plan-line); color:var(--st-plan)}
+  .pt-chip.c-plan.on{background:var(--st-plan); border-color:var(--st-plan); color:#FFFFFF}
+  .ptx-st.plan{background:var(--st-plan-bg); color:var(--st-plan)}
+  .ptx-r.plan .c-pc>i>b,.ptx-b.plan{background:#C9C0B4}
+  /* 주 버튼·활성 탭 — 웜 브라운 통일 */
+  html body .btn.primary,html body .btn.primary:hover,
+  .ptx-sg.on,.pt-chip.on,.as-tchip.on,.fxp-f.on,.fxp-ebtn.on,
+  .fxp-ebar button.all,.fxp-spb.on .fxp-sp,.fxp-kb.on .fxp-k{background:#7B5D45; border-color:#7B5D45}
+  .mtab.on::after,.tst-bar span,html body .tst-bar span{background:#8A6D53}
+
+  /* v40.52 — 간트 막대 색을 시안(#39762)대로: 완료 세이지 · 진행 스틸 블루 · 지연 테라코타 · 예정 웜그레이 */
+  .ptx-b.done{background:#5F8756}
+  .ptx-b.plan{background:#B9AE9E}
+  .ptx-add{background:#7B5D45; border-color:#7B5D45; color:#FFFDF9}
+  .ptx-add:active{background:#6B4F3A}
+  .ptx-tint i.t{background:#F5EFE6; opacity:1}
+  .ptx-tint i.td{background:rgba(192,84,70,.55)}
+
+  /* v40.55 — 견적·목록 화면의 기본 버튼까지 확실히 브라운으로 (가장 마지막 한 줄) */
+  html body #view .btn.primary,
+  html body #view .btn.primary:hover,
+  html body .est-lhead .btn.primary,
+  html body .est-lhead .btn.primary:hover{background:#7B5D45!important; border-color:#7B5D45!important; color:#FFFDF9!important}
+
+  /* ============================================================================
+     v40.57 — 공정표 상단 요약 카드 + 간트 막대 표기 (대표님 시안 #39968 대조)
+       ① 요약 카드: `전체 공정 진행률` · `12개 공정 | 공사기간 12.02 ~ 12.23` · 진행 막대 · 상태 4칸
+          `현장정보 · 고객정보`는 카드 **아래 2열 가로 풀폭** 버튼으로 내렸다.
+       ② 간트 막대: 상태를 막대 **안**에만 적는다 — 완료 ✓ · 진행중 `진행 95%` · 지연 `지연 95%` · 예정 공정명.
+          (예전에는 1~2일 막대의 공정명이 막대 밖으로 튀어나와 줄이 어수선했다)
+       ============================================================================ */
+  .ptx-sum{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"dn b" "acts acts";
+    gap:7px 11px;align-items:center;padding:9px 11px 8px}
+  .ptx-dn{grid-area:dn}
+  .ptx-sum-b{grid-area:b;min-width:0}
+  .ptx-sum-t{font-size:12.5px;font-weight:850;color:var(--ink);letter-spacing:-.03em}
+  .ptx-sum-meta{display:flex;align-items:center;gap:6px;margin-top:2px;min-width:0;
+    font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden}
+  .ptx-sum-meta .ptx-sm-n b{font-size:12.5px;font-weight:850;color:var(--ink)}
+  .ptx-sm-d{width:1px;height:10px;background:var(--line-strong);flex:0 0 1px}
+  .ptx-sm-p{display:inline-flex;align-items:center;gap:3px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .ptx-sm-p svg{width:11px;height:11px;flex:0 0 11px;color:var(--faint)}
+  .ptx-sm-p b{font-weight:850;color:var(--ink);font-variant-numeric:tabular-nums}
+  .ptx-sm-p em{font-style:normal;font-weight:750;color:var(--faint)}
+  .ptx-sum .pt-sum-bar{margin:6px 0 5px;max-width:440px}
+  .ptx-sum .ptx-sum-row{margin:0}
+  .ptx-acts{grid-area:acts;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+  .ptx-acts .ptx-ab{width:100%;height:32px;padding:0 8px;border-radius:9px;justify-content:center}
+  .ptx-acts .ptx-ab svg{width:13px;height:13px;flex:0 0 13px}
+  @media (min-width:1180px){
+    .ptx-sum{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"dn b acts";gap:8px 16px;padding:10px 14px}
+    .ptx-sum-t{font-size:13px}
+    .ptx-sum-meta{font-size:12px}
+    .ptx-acts{grid-template-columns:auto auto;gap:6px;width:auto;align-content:center}
+    .ptx-acts .ptx-ab{width:auto;min-width:108px;height:34px;padding:0 14px}
+    .ptx-sum .pt-sum-bar{max-width:420px;margin:7px 0 6px}
+  }
+  @media (max-width:1179px){
+    .ptx-dn{width:52px;height:52px}
+    .ptx-dn .pt-dc b{font-size:16px}
+    .ptx-dn .pt-dc b i{font-size:12.5px}
+    .ptx-sum-meta{font-size:12px;gap:5px}  /* v40.58 — 가독성 12px */
+    .ptx-sum .pt-sr{font-size:12px}
+    .ptx-sum .pt-sr b{font-size:12px}
+    .ptx-acts .ptx-ab{height:30px;font-size:12px}
+  }
+  /* 막대 안 상태 — 가운데 정렬, 넘치면 말줄임(밖으로 나가지 않는다) */
+  .ptx-bl.in{left:0;right:auto;display:flex;align-items:center;justify-content:center;gap:3px;
+    padding:0 3px;overflow:hidden;white-space:nowrap;transform:translateY(-50%);text-align:center}
+  .ptx-bl.in b{font-size:11px;font-weight:850;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis}
+  .ptx-bl.in svg{width:11px;height:11px;flex:0 0 11px;color:#FFFFFF}
+  .ptx-bl.in.has-ic{padding:0}
+  .ptx-bl.in.b-plan{color:#3B3128}
+  .ptx-bl.in.b-plan svg{color:#3B3128}
+  @media (max-width:1179px){
+    .ptx-bl.in b{font-size:10.5px}
+    .ptx-bl.in svg{width:10px;height:10px;flex:0 0 10px}
+  }
+  /* v40.57 — 좁은 막대의 상태 배지: 막대와 같은 색으로 이어 붙여 오른쪽으로만 늘어난다 */
+  .ptx-bl.in.bl-badge{width:auto !important;min-width:32px;justify-content:flex-start;
+    padding:0 5px;border-radius:6px;overflow:visible}
+  .ptx-bl.in.bl-badge b{overflow:visible}
+  .ptx-bl.in.bl-badge.b-late{background:var(--st-late)}
+  .ptx-bl.in.bl-badge.b-doing{background:var(--st-doing)}
+  .ptx-bl.in.bl-badge.b-done{background:#5F8756}
+  /* 요약 카드 진행 막대는 휴대폰에서도 보인다(예전 규칙이 숨기고 있었다) */
+  .ptx-sum .pt-sum-bar{display:block}
+  /* v40.57 — 목표 마진 숫자칸이 줄어들어 `20` 이 `2` 로 잘려 보이던 것(PC 손익관리) */
+  .ft-ctrl-grp{flex:0 0 auto}
+  .ft-pct-box{flex:0 0 auto}
+  .ft-pct-in{flex:0 0 auto;width:46px;min-width:46px;padding:0 2px}
+  /* v40.57 — 숫자칸은 라벨 상자 안에만(전역 입력칸 테두리·패딩이 겹쳐 `20` 이 잘려 보이던 것) */
+  .ft-pct-box .ft-pct-in.no-box{height:26px;width:44px;min-width:44px;padding:0;border:0;border-radius:0;
+    background:transparent;box-shadow:none;font-size:15px;font-weight:850;text-align:center;color:#211A14}
+  /* v40.57 — 공정 팝업의 눌린 탭만 검정으로 남아 있어 웜 브라운으로 맞춘다(다른 활성 탭과 같은 값) */
+  .tsh-tab.on{background:#725842;border-color:#725842;color:#FFFCF6}
+  .tsh-tab.on svg circle[fill]{fill:#FFFCF6}
 
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
-/* 글자 크기 1396곳 키움 · 흐린 글자색 168곳 진하게. 원래 선언 순서 그대로 다시 적음. */
+/* 글자 크기 1421곳 키움 · 흐린 글자색 229곳 진하게. 원래 선언 순서 그대로 다시 적음. */
 @media (max-width:600px){
 body{font-size:15px}
 .brandline .mark{font-size:12px}
@@ -11497,9 +11789,50 @@ html body .spk-sub2{font-size:14px}
 @media (min-width:900px){.ascard .pt-dc em{font-size:12px}}
 @media (min-width:900px){html body .tsh .tsh-sheet h2,html body .tsh .pop-tt b{font-size:19px}}
 @media (min-width:900px){html body .tsh input,html body .tsh textarea{font-size:14.5px}}
+.hm2-ct{font-size:15px}
+.hm2-renin{font-size:15px}
+.hm2-cedit{font-size:12.5px}
+.hm2-cempty{font-size:13.5px}
+.hm2-allhidden b{font-size:14px}
+.pcd-cats .hm2-ct{font-size:15px}
+.pcd-cats .hm2-tile .hm2-lb{font-size:13.5px}
+.pcd-cats .hm2-cedit{font-size:12.5px}
+.pcd-hcempty{font-size:14px}
+.pcd-hcempty b{font-size:14px}
+.hc-h h2{font-size:16px}
+.hc-sub{font-size:13.5px}
+.hc-nm{font-size:15px}
+.hc-badge{font-size:12px}
+.hc-ct{font-size:12.5px}
+.hc-rows button{font-size:14px}
+.hc-note{font-size:12.5px}
+.hc-back{font-size:13.5px}
+.hc-f > span{font-size:12.5px}
+.hc-f input[type=text],.hc-f input:not([type]){font-size:15px}
+.hc-me-l{font-size:14px}
+.hc-me b{font-size:15px}
+.hc-me-ch{font-size:14px}
+.hc-me-opt{font-size:14px}
+.hc-me-opt small{font-size:13.5px}
+.hc-me-common{font-size:15px}
+@media (max-width:820px){html body.home-view .hm2-cat .hm2-tile .hm2-lb{font-size:12.5px}}
+.ptx-sum-t{font-size:12.5px}
+.ptx-sum-meta{font-size:12px}
+.ptx-sum-meta .ptx-sm-n b{font-size:12.5px}
+@media (min-width:1180px){.ptx-sum-t{font-size:13px}}
+@media (min-width:1180px){.ptx-sum-meta{font-size:12px}}
+@media (max-width:1179px){.ptx-dn .pt-dc b{font-size:16px}}
+@media (max-width:1179px){.ptx-dn .pt-dc b i{font-size:12.5px}}
+@media (max-width:1179px){.ptx-sum-meta{font-size:12px}}
+@media (max-width:1179px){.ptx-sum .pt-sr{font-size:12px}}
+@media (max-width:1179px){.ptx-sum .pt-sr b{font-size:12px}}
+@media (max-width:1179px){.ptx-acts .ptx-ab{font-size:12px}}
+.ptx-bl.in b{font-size:11px}
+@media (max-width:1179px){.ptx-bl.in b{font-size:10.5px}}
+.ft-pct-box .ft-pct-in.no-box{font-size:15px}
 }
-:root{--sub:#796C61;--faint:#60554B}
-@media (prefers-color-scheme: dark){:root{--sub:#9B8C80;--faint:#60554B}}
+:root{--sub:#766C60;--faint:#756E65}
+@media (prefers-color-scheme: dark){:root{--sub:#B3A598;--faint:#8B7E71}}
 body{color:var(--ink)}
 button{color:inherit}
 input,textarea{color:inherit}
@@ -11558,7 +11891,7 @@ input,textarea{color:inherit}
 .sign-summary{color:var(--sub)}
 .sign-summary b{color:var(--ink)}
 .sign-summary .sign-amt{color:var(--ink)}
-.sigpad .sigph{color:#60554B}
+.sigpad .sigph{color:#746960}
 .sig-state{color:var(--faint)}
 .sig-state.on{color:#29231D}
 .as-tchip{color:var(--sub)}
@@ -11571,7 +11904,7 @@ input,textarea{color:inherit}
 .as-notify-non{color:var(--sub)}
 .as-notify-x{color:var(--faint)}
 .as-badge.received{color:#362D25}
-.as-badge.assigned{color:#9A6A18}
+.as-badge.assigned{color:#946617}
 .as-date{color:var(--faint)}
 .as-sym{color:var(--sub)}
 .as-note{color:var(--sub)}
@@ -11687,9 +12020,9 @@ input,textarea{color:inherit}
 .storage b{color:var(--sub)}
 .storage .usage{color:var(--sub)}
 .storage .usage.warn{color:#7F634A}
-.storage .usage.hot{color:#C05446}
+.storage .usage.hot{color:#B14D41}
 .usage-warn{color:#8A5A12}
-.usage-warn.hot{color:#C05446}
+.usage-warn.hot{color:#B14D41}
 .zipnote{color:var(--sub)}
 .zipnote.done{color:var(--sage)}
 .zipnote.warn{color:var(--danger)}
@@ -11740,47 +12073,47 @@ body.pdf-export .ag-print-head span{color:var(--sub)}
 .pv-brand i{color:#362D25}
 .pv-range{color:#29231D}
 .pv-legend{color:#29231D}
-.pv-mtitle span{color:#776D62}
-.pv-mtitle em{color:#776D62}
-.pv-w{color:#776D62}
-.pv-w.sun{color:#C05446}
+.pv-mtitle span{color:#756D63}
+.pv-mtitle em{color:#756D63}
+.pv-w{color:#756D63}
+.pv-w.sun{color:#B14D41}
 .pv-w.sat{color:#765B42}
 .pv-day .dn{color:#211A14}
-.pv-day.sun .dn{color:#C05446}
+.pv-day.sun .dn{color:#B14D41}
 .pv-day.sat .dn{color:#765B42}
-.pv-day.hol .dn{color:#C05446}
-.pv-hol{color:#C05446}
+.pv-day.hol .dn{color:#B14D41}
+.pv-hol{color:#B14D41}
 .pv-bc b{color:#29231D}
 .pv-bc em{color:#4A3D31}
 .pv-bar.done .pv-bc b{color:#6B6357}
-.pv-bar.more .pv-bc b{color:#746B5F}
-.pv-legend .pv-lg-more{color:#776D62}
+.pv-bar.more .pv-bc b{color:#746B64}
+.pv-legend .pv-lg-more{color:#756D63}
 .pv-sheet-foot{color:#40362E}
-.pv-sch-stats span{color:#776D62}
-.pv-sch-table th{color:#776D62}
+.pv-sch-stats span{color:#756D63}
+.pv-sch-table th{color:#756D63}
 .pv-sch-table td.n{color:#29231D}
 .pv-sch-table td.per{color:#29231D}
 .pv-sch-table td.wk{color:#29231D}
 .pv-sch-table td.sup{color:#29231D}
-.pv-sch-table .pv-dim{color:#766D61}
+.pv-sch-table .pv-dim{color:#746E65}
 .pv-sch-table .stb{color:#29231D}
 .pv-sch-table .stb.done{color:#29231D}
-.pv-sch-table .stb.late{color:#C05446}
-.pv-sch-table .stb.ready{color:#746B5F}
-.pv-sch-memo{color:#746B5F}
-.pv-sch-empty{color:#746B5F}
+.pv-sch-table .stb.late{color:#B14D41}
+.pv-sch-table .stb.ready{color:#746B64}
+.pv-sch-memo{color:#736B5F}
+.pv-sch-empty{color:#746B64}
 .pv-fmeta b{color:#211A14}
 .pv-fmeta span{color:#4A3D31}
 .pv-ffoot{color:#40362E}
 .pv-flow-v{color:#211A14}
-.pv-flow-v.dim{color:#766D61}
-.pv-flow-memo{color:#746B5F}
-.pv-flow-note{color:#746B5F}
-.pv-flow-empty{color:#746B5F}
+.pv-flow-v.dim{color:#746E65}
+.pv-flow-memo{color:#736B5F}
+.pv-flow-note{color:#746B64}
+.pv-flow-empty{color:#746B64}
 .pv-sheet-flow .pv-chk{color:#29231D}
-.pv-mat-table th{color:#776D62}
+.pv-mat-table th{color:#756D63}
 .pv-mat-table .md{color:#29231D}
-.pv-mat-table .sp{color:#746B5F}
+.pv-mat-table .sp{color:#736B5F}
 .toast{color:var(--toast-ink)}
 .toast-action{color:var(--toast-accent)}
 .ncard .ntext span{color:var(--sub)}
@@ -11801,21 +12134,21 @@ body.pdf-export .ag-print-head span{color:var(--sub)}
 .photos-label em{color:var(--faint)}
 .photo-note b{color:var(--ink)}
 .photo-note span{color:var(--faint)}
-.photo-note.err b{color:#C05446}
+.photo-note.err b{color:#B14D41}
 .mtab{color:var(--sub)}
 .mtab.on{color:var(--ink)}
 .fin-head .tag{color:var(--danger)}
 .bhead{color:var(--muted)}
 .bname{color:var(--ink)}
 .bname em{color:var(--muted)}
-.bname em.u{color:#C05446}
+.bname em.u{color:#B14D41}
 .binput input{color:var(--ink)}
 .binput i{color:var(--muted)}
 .bnote{color:var(--muted)}
 .bact{color:var(--ink)}
 .bact em{color:var(--muted)}
 .bdiff.room{color:#29231D}
-.bdiff.over{color:#C05446}
+.bdiff.over{color:#B14D41}
 .bdiff em{color:var(--muted)}
 .brow.unlinked .bact{color:var(--muted)}
 .fstat span{color:var(--faint)}
@@ -11970,7 +12303,7 @@ body.pdf-export .ag-print-head span{color:var(--sub)}
 .womemo-state{color:var(--sage)}
 .womemo-state.err{color:var(--danger)}
 .photo .tagcount{color:#fff}
-.fin-pending{color:#9A6A18}
+.fin-pending{color:#946617}
 .lb-panel{color:#fff}
 .lb-kind{color:#29231D}
 .lb-count-inline{color:rgba(255,255,255,.72)}
@@ -12000,7 +12333,7 @@ body.pdf-export .ag-print-head span{color:var(--sub)}
 .ld-modes .ld-tool.on{color:#211A14}
 .ld-tool{color:rgba(255,255,255,.86)}
 .ld-tool.on{color:#211A14}
-.ld-tool.danger{color:#C05446}
+.ld-tool.danger{color:#B14D41}
 .ld-lbl{color:rgba(255,255,255,.4)}
 .ld-btn{color:#fff}
 .ld-btn.primary{color:#211A14}
@@ -12122,7 +12455,7 @@ body.pdf-export .ag-print-head span{color:var(--sub)}
 .pc-row span{color:rgba(241,237,232,.55)}
 .pc-row b{color:#fff}
 .pc-btn{color:#29231D}
-.pc-btn .ct{color:#6F6E6D}
+.pc-btn .ct{color:#706D6B}
 .pcall{color:#FEFBF5}
 .pcall .pcall-tx b{color:#FEFBF5}
 .pcall .pcall-tx > span{color:rgba(254,251,245,.80)}
@@ -12145,7 +12478,7 @@ body.pdf-export .ag-print-head span{color:var(--sub)}
 .lookupform .field>span{color:var(--faint)}
 .look-foot{color:var(--faint)}
 body.home-view .installpill{color:#4A3D31}
-body.home-view .brandline .mark{color:#736A5F}
+body.home-view .brandline .mark{color:#726B62}
 body.home-view .brandline .title{color:#211A14}
 .hsum-tag{color:#4A3D31}
 .hsum-tag.unit{color:#211A14}
@@ -12156,10 +12489,10 @@ body.home-view .brandline .title{color:#211A14}
 .hsum-facts{color:var(--faint)}
 .hsum-facts b{color:var(--ink)}
 .hsum-facts .late b{color:var(--danger)}
-.hsum-foot{color:#736A5F}
+.hsum-foot{color:#726B62}
 .hsum-foot .usage{color:var(--sub)}
 .hsum-foot .usage.warn{color:#7F634A}
-.hsum-foot .usage.hot{color:#C05446}
+.hsum-foot .usage.hot{color:#B14D41}
 .hsum-foot .hot{color:var(--danger)}
 .hsum-empty p{color:var(--sub)}
 .hsum-empty b{color:var(--ink)}
@@ -12175,7 +12508,7 @@ body.home-view .brandline .title{color:#211A14}
 @media (prefers-color-scheme:dark){.htile.on .hl{color:#FEFAF4}}
 @media (prefers-color-scheme:dark){.tbtn{color:#40362E}}
 @media (prefers-color-scheme:dark){.tbtn.on,.tbtn.on .ti{color:#FEFAF4}}
-.tbtn{color:#736A5F}
+.tbtn{color:#726B62}
 .tbtn.on{color:#211A14}
 .tbtn.on .ti{color:#211A14}
 .tbtn.push.pushon{color:#29231D}
@@ -12192,7 +12525,7 @@ body.home-view .brandline .title{color:#211A14}
 .sh-warn{color:var(--danger)}
 .mf-k{color:#4A3D31}
 .mf-go{color:#29231D}
-.mf-del{color:#756C60}
+.mf-del{color:#736B62}
 .mail-kinds button{color:var(--sub)}
 .mail-kinds button.on{color:#fff}
 .sheet-del .linkbtn{color:var(--danger)}
@@ -12222,7 +12555,7 @@ body.home-view .brandline .title{color:#211A14}
 .cx-tab.on{color:#F9F5F0}
 .cx-search > svg{color:#29231D}
 .cx-search input{color:var(--cx-ink)}
-.cx-search input::placeholder{color:#766D61}
+.cx-search input::placeholder{color:#736C64}
 .cx-qx{color:#29231D}
 .cx-filterbtn{color:#29231D}
 .cx-filterbtn svg{color:#29231D}
@@ -12236,7 +12569,7 @@ body.home-view .brandline .title{color:#211A14}
 .cx-sortbtn svg{color:#29231D}
 .cx-sortmenu button{color:#29231D}
 .cx-sortmenu button.on{color:#29231D}
-.cx-star{color:#60554B}
+.cx-star{color:#746B65}
 .cx-star.on{color:#29231D}
 .cx-kb.pt{color:#29231D}
 .cx-kb.mt{color:#362D25}
@@ -12245,7 +12578,7 @@ body.home-view .brandline .title{color:#211A14}
 .cx-who{color:var(--cx-sub)}
 .cx-tel{color:#29231D}
 .cx-tel svg{color:#29231D}
-.cx-tel.empty{color:#766D61}
+.cx-tel.empty{color:#736C64}
 .cx-ml{color:#29231D}
 .cx-ml svg{color:#29231D}
 .cx-st.as{color:#F9F5F0}
@@ -12260,7 +12593,7 @@ body.home-view .brandline .title{color:#211A14}
 .cx-empty b{color:#29231D}
 .cx-bookhead{color:#29231D}
 .cx-bh-t b{color:var(--cx-ink)}
-.cx-bh-s{color:#766D61}
+.cx-bh-s{color:#736C64}
 .cx-grp{color:#29231D}
 .cx-av{color:#29231D}
 .cx-btop b{color:var(--cx-ink)}
@@ -12270,11 +12603,11 @@ body.home-view .brandline .title{color:#211A14}
 .cx-formcard-h b{color:var(--cx-ink)}
 .cx-x{color:#29231D}
 .ccert-info b svg{color:#29231D}
-.ci-star{color:#60554B}
+.ci-star{color:#746B65}
 .ci-star.on{color:#29231D}
 .cx-fab{color:#F9F5F0}
 .mp-flash{color:#F7F4EE}
-.mp-flash-ic{color:#8A6E54}
+.mp-flash-ic{color:#846A51}
 .mp-flash.off{color:#29231D}
 .mp-flash.off .mp-flash-ic{color:#29231D}
 @media (prefers-color-scheme:dark){.cx-tab{color:#C0B5AC}}
@@ -12294,7 +12627,7 @@ body.home-view .brandline .title{color:#211A14}
 @media (prefers-color-scheme:dark){.cx-bsrc{color:#29231D}}
 @media (prefers-color-scheme:dark){.cx-empty{color:#978D81}}
 @media (prefers-color-scheme:dark){.cx-x{color:#C0B5AC}}
-:root{--sub:#4A3D31;--faint:#4A3D31}
+:root{--sub:#766C60;--faint:#756E65}
 body:not(.client-mode):not(.partner-mode) .site-chip.on{color:#FFFCF6}
 .st-prog b{color:#211A14}
 .st-prog b i{color:var(--sub)}
@@ -12303,7 +12636,7 @@ body:not(.client-mode):not(.partner-mode) .site-chip.on{color:#FFFCF6}
 .st-prog .late b{color:var(--danger)}
 .st-cols{color:#4A3D31}
 .st-warn{color:var(--danger)}
-.task-more{color:#60554B}
+.task-more{color:#746B65}
 .task-more:active{color:#211A14}
 .task-worker{color:var(--sub)}
 .task-worker b{color:#211A14}
@@ -12313,20 +12646,20 @@ body:not(.client-mode):not(.partner-mode) .site-chip.on{color:#FFFCF6}
 .amrow{color:var(--ink)}
 .amrow .am-ic{color:#29231D}
 .amrow .am-t em{color:var(--faint)}
-.amrow .am-arrow{color:#796C61}
-.amrow.danger .am-ic{color:#C05446}
-.amrow.danger .am-t b{color:#C05446}
+.amrow .am-arrow{color:#746B65}
+.amrow.danger .am-ic{color:#B14D41}
+.amrow.danger .am-t b{color:#B14D41}
 .amrow.danger.confirm .am-ic{color:#fff}
 .amrow.danger.confirm .am-t b,.amrow.danger.confirm .am-t em{color:#fff}
 .as-more-btn{color:#40362E}
 .as-more-btn.on{color:#FFFCF6}
-.danger-ink{color:#C05446!important}
+.danger-ink{color:#B14D41!important}
 .lockmark{color:#4A3D31}
 .as-tools .as-tip{color:var(--faint)}
 .mat-tools .mt-note{color:var(--faint)}
 .mat-search svg{color:var(--faint)}
 .mat-search input{color:var(--ink)}
-.mat-search input::placeholder{color:#60554B}
+.mat-search input::placeholder{color:#746B65}
 .brandrow button.on{color:var(--bronze-ink)}
 .matprev-img.swatch{color:#40362E}
 .mat-row{color:var(--ink)}
@@ -12334,14 +12667,14 @@ body:not(.client-mode):not(.partner-mode) .site-chip.on{color:#FFFCF6}
 .mat-view button.on{color:#FFFCF6}
 .mat-card{color:inherit}
 .mat-card .sw-fb{color:#4A3D31}
-.mat-card .mcard-br{color:#60554B}
+.mat-card .mcard-br{color:#746B65}
 .mat-card .mcard-nm{color:var(--ink)}
 .mat-card .mcard-sp{color:var(--sub)}
 .mat-card .mcard-pop{color:#fff}
 .mat-card .mcard-rev{color:#29231D}
 .mat-pop-mini{color:var(--bronze-ink)}
 .matprev-src{color:var(--sub)}
-.mat-sw{color:#60554B}
+.mat-sw{color:#746B65}
 .mat-br{color:var(--faint)}
 .mat-sp{color:var(--sub)}
 .mat-own{color:var(--bronze-ink)}
@@ -12358,7 +12691,7 @@ body:not(.client-mode):not(.partner-mode) .site-chip.on{color:#FFFCF6}
 .fin-nav .emptyfilter.on{color:#fff}
 .fin-sum{color:var(--faint)}
 .fin-sum b{color:var(--ink)}
-.sp-more{color:#60554B}
+.sp-more{color:#746B65}
 .sp-more:active{color:#211A14}
 .site-pick-list button{color:var(--ink)}
 .site-pick-list small{color:var(--faint)}
@@ -12368,10 +12701,10 @@ body:not(.client-mode):not(.partner-mode) .site-chip.on{color:#FFFCF6}
 .fin-sec-h em{color:var(--faint)}
 .fin-sec-h > span{color:var(--faint)}
 .finrow{color:var(--ink)}
-.fr-more{color:#60554B}
+.fr-more{color:#746B65}
 .fr-more:active{color:#211A14}
 .fr-menu button{color:#211A14}
-.fr-menu button.del{color:#C05446}
+.fr-menu button.del{color:#B14D41}
 .finrow.manual .fr-k{color:var(--ink)}
 .finrow.manual .fr-main{color:inherit}
 .finrow .fr-del{color:var(--muted)}
@@ -12381,11 +12714,11 @@ body:not(.client-mode):not(.partner-mode) .site-chip.on{color:#FFFCF6}
 .manual-picked b{color:var(--ink)}
 .manual-picked small{color:var(--muted)}
 .fr-k{color:#4A3D31}
-.fr-go{color:#60554B}
-.fr-arrow{color:#C0B5AC}
+.fr-go{color:#746B65}
+.fr-arrow{color:#716A65}
 .fr-b.todo{color:var(--faint)}
 .fr-m{color:var(--sub)}
-.fr-sw{color:#60554B}
+.fr-sw{color:#746B65}
 .fl-item{color:var(--faint)}
 .fl-item.done{color:#29231D}
 .fl-item.todo{color:#7F634A}
@@ -12393,21 +12726,21 @@ body:not(.client-mode):not(.partner-mode) .site-chip.on{color:#FFFCF6}
 .fl-item.own{color:#72695D}
 .fl-item.manual{color:#4A3D31}
 .fin-sum .fsum-pct{color:var(--bronze-ink)}
-.fin-n{color:#60554B}
+.fin-n{color:#746B65}
 .fin-nav .cfilter button.on .fin-n{color:rgba(255,255,255,.72)}
 .fb-step{color:#29231D}
 .fb-step[disabled]{color:#EDE6DB}
 .fb-now span{color:var(--sub)}
 .fb-now span b{color:var(--ink)}
 .fg-head{color:var(--ink)}
-.fg-head .fg-car{color:#60554B}
+.fg-head .fg-car{color:#746B65}
 .fg-head b{color:#29231D}
 .fg-head span{color:var(--faint)}
 .fg-head span b{color:var(--ink)}
 .fg-head em.todo{color:#7F634A}
-.fg-head em.empty{color:#60554B}
+.fg-head em.empty{color:#746B65}
 .fst.done{color:#29231D}
-.fst.todo{color:#9A6A18}
+.fst.todo{color:#946617}
 .fst.empty{color:#40362E}
 .fst.manual{color:#4A3D31}
 .fin-none{color:var(--faint)}
@@ -12417,11 +12750,11 @@ body:not(.client-mode):not(.partner-mode) .site-chip.on{color:#FFFCF6}
 .fa-tab.on{color:#FFFCF6}
 .fa-note{color:var(--faint)}
 .fa-main small{color:var(--sub)}
-.fa-main small.fa-cur{color:#9A6A18}
+.fa-main small.fa-cur{color:#946617}
 .fa-badge{color:#29231D}
 .fa-badge.add{color:var(--bronze-ink)}
 .fa-acts button{color:#29231D}
-.fa-acts button.del{color:#C05446}
+.fa-acts button.del{color:#B14D41}
 .fa-chk{color:#29231D}
 .fm-row{color:var(--ink)}
 .fm-bx{color:#fff}
@@ -12433,7 +12766,7 @@ body:not(.client-mode):not(.partner-mode) .site-chip.on{color:#FFFCF6}
 .chip.st-custom{color:#4A3D31}
 .ci-tab{color:#29231D}
 .ci-tab.on{color:#FFFCF6}
-.ci-tab.off{color:#60554B}
+.ci-tab.off{color:#746B65}
 .ci-tab.add{color:#29231D}
 .ci-legend{color:var(--faint)}
 .ci-head-t code{color:#40362E}
@@ -12443,7 +12776,7 @@ body:not(.client-mode):not(.partner-mode) .site-chip.on{color:#FFFCF6}
 .ci-space .ci-sp-v{color:var(--sub)}
 .ci-acts button{color:#40362E}
 .ci-acts button[disabled]{color:#EDE6DB}
-.ci-acts button.wide{color:#9A6A18}
+.ci-acts button.wide{color:#946617}
 .ci-add select{color:var(--ink)}
 .ci-hist-h span{color:#29231D}
 .ci-hist-h em{color:var(--faint)}
@@ -12467,7 +12800,7 @@ body:not(.client-mode):not(.partner-mode) .site-chip.on{color:#FFFCF6}
 .gr-row .gr-del{color:var(--danger)}
 .pp-firm-lb{color:var(--sub)}
 .pp-firm-in{color:var(--ink)}
-.pp-firm-in::placeholder{color:#60554B}
+.pp-firm-in::placeholder{color:#746960}
 .pp-zoom button{color:var(--sub)}
 .pp-zoom button.on{color:#FFFCF6}
 .pp-note{color:var(--faint)}
@@ -12480,31 +12813,31 @@ body:not(.client-mode):not(.partner-mode) .site-chip.on{color:#FFFCF6}
 .pp-vnote{color:#4A3D31}
 .pp-sect > h3{color:#4A3D31}
 .pp-box{color:inherit}
-.pp-bx{color:#60554B}
+.pp-bx{color:#746B65}
 .pp-bn{color:#211A14}
 .pp-bm{color:#4A3D31}
-.pp-bs{color:#B4741F}
+.pp-bs{color:#99631A}
 .pp-foot{color:#4A3D31}
 .pp-cover-title h1{color:#29231D}
 .pp-cover-title span{color:#4A3D31}
 .pp-cover-meta{color:#4A3D31}
 .pp-cover-meta b{color:#211A14}
-.pp-lsw{color:#60554B}
+.pp-lsw{color:#746B65}
 .pp-luse{color:#4A3D31}
 .pp-lnm{color:#4A3D31}
 .pp-lspec{color:#4A3D31}
 .pp-lplace{color:#4A3D31}
 .pp-grhead{color:#4A3D31}
-.pp-grsw{color:#60554B}
+.pp-grsw{color:#746B65}
 .pp-grplace span{color:#211A14}
 .pp-grcolor{color:inherit}
 .pp-grmodel{color:#4A3D31}
 .pp-grcolor span{color:#4A3D31}
 .pp-grcrit{color:#4A3D31}
 .pp-pin{color:inherit}
-.pp-pin::placeholder{color:#796C61}
+.pp-pin::placeholder{color:#746B65}
 .pp-check textarea{color:#211A14}
-.pp-check textarea::placeholder{color:#796C61}
+.pp-check textarea::placeholder{color:#746B65}
 .stc{color:#4A3D31}
 .stc b{color:#211A14}
 .stc.on{color:#FFFCF6}
@@ -12515,7 +12848,7 @@ body:not(.client-mode):not(.partner-mode) .site-chip.on{color:#FFFCF6}
 .stc.late.on b{color:#fff}
 .st-late{color:var(--danger)}
 .st-late span{color:var(--danger)}
-.st-late .go{color:#60554B}
+.st-late .go{color:#876763}
 .task-meta .tm-late{color:var(--danger)}
 .st-mark{color:transparent}
 .st-mark.done{color:var(--on-strong)}
@@ -12538,15 +12871,15 @@ body:not(.client-mode):not(.partner-mode) .site-chip.on{color:#FFFCF6}
 body.home-view .ht-chip{color:#29231D}
 body.home-view .ht-chip i{color:#29231D}
 body.home-view .ht-chip.now i{color:var(--bronze-ink)}
-body.home-view .ht-empty{color:#736A5F}
+body.home-view .ht-empty{color:#726B62}
 .hsum-late{color:var(--danger)}
 @media (hover:hover) and (pointer:fine){.task-acts .tq:not(.del):hover,.tq:not(.del):hover{color:var(--ink)}}
 @media (min-width:900px){:root{--faint:#40362E}}
 @media (min-width:900px) and (prefers-color-scheme:dark){:root{--faint:#A2988C}}
 .mtabs button{color:#4A3D31}
 .mtabs button.on{color:#211A14}
-.mtabs button em{color:#60554B}
-.mtabs button.on em{color:#7F634A}
+.mtabs button em{color:#746B65}
+.mtabs button.on em{color:#846A51}
 .msearch-x{color:#4A3D31}
 .mbar .mcount{color:var(--faint)}
 .mbar .mcount b{color:var(--ink)}
@@ -12557,19 +12890,19 @@ body.home-view .ht-empty{color:#736A5F}
 .mcard2 .mci .sw-fb{color:#4A3D31}
 .mcard2 .mcbadge{color:#7F634A}
 .mcard2 .mcrev{color:#4A3D31}
-.mstar{color:#C0B5AC}
+.mstar{color:#716A65}
 .mstar.on{color:#29231D}
-.mcard2 .mbr{color:#60554B}
+.mcard2 .mbr{color:#746B65}
 .mcard2 .mnm{color:var(--ink)}
 .mcard2 .mcode,.mcard2 .mspec{color:var(--sub)}
 .mcard2 .mcode b{color:#4A3D31}
-.mcard2 .mcolors span{color:#60554B}
+.mcard2 .mcolors span{color:#746B65}
 .mcard2 .mquick button{color:#211A14}
 .mcard2 .mquick button.primary{color:#FFFCF6}
 .mempty{color:var(--faint)}
 .mempty b{color:var(--ink)}
 .mdhero .swatch{color:#40362E}
-.mdhead .mbr{color:#60554B}
+.mdhead .mbr{color:#746B65}
 .mdhead b{color:var(--ink)}
 .mdhead .msub{color:var(--sub)}
 .mdpill{color:#4A3D31}
@@ -12578,12 +12911,12 @@ body.home-view .ht-empty{color:#736A5F}
 .mdpill.bronze{color:var(--bronze-ink)}
 .mdrows dt{color:#4A3D31}
 .mdrows dd{color:var(--ink)}
-.mdrows dd.empty{color:#C0B5AC}
+.mdrows dd.empty{color:#716A65}
 .mdslot select{color:var(--ink)}
 .mcmp th,.mcmp td{color:var(--ink)}
 .mcmp tbody th{color:#4A3D31}
 .mcmp .cimg .sw-fb{color:#4A3D31}
-.mcmp .cbr{color:#60554B}
+.mcmp .cbr{color:#746B65}
 .mcmp .cdel{color:#60554B}
 .mcmp .capply{color:#fff}
 .mqbox b{color:var(--ink)}
@@ -12596,18 +12929,18 @@ body.home-view .ht-empty{color:#736A5F}
 .mboard-row{color:var(--ink)}
 .mboard-row .kb{color:#4A3D31}
 .mboard-row .bv small{color:var(--faint)}
-.mboard-row .bg{color:#60554B}
-.mboard-row.on .bg{color:#7F634A}
+.mboard-row .bg{color:#746B65}
+.mboard-row.on .bg{color:#846A51}
 .msec-h span{color:var(--faint)}
 .mat4{color:var(--ink,#211A14)}
 .m4-back{color:#211A14}
 .m4-ttl span{color:#40362E}
 .m4-search svg{color:#4A3D31}
 .m4-search input{color:#211A14}
-.m4-search input::placeholder{color:#736A5F}
+.m4-search input::placeholder{color:#726B62}
 .m4-search .sx{color:#4A3D31}
 .m4-act{color:#211A14}
-.m4-act em{color:#60554B}
+.m4-act em{color:#746B65}
 .m4-act.on{color:#FFFCF6}
 .m4-act.on em{color:rgba(255,255,255,.72)}
 .m4-act.primary{color:#FFFCF6}
@@ -12618,21 +12951,21 @@ body.home-view .ht-empty{color:#736A5F}
 @media (max-width:999px){.m4-fbtn .car{color:var(--faint)}}
 @media (max-width:999px){.m4-fbtn.on .car{color:#fff}}
 .m4-nav-h{color:#4A3D31}
-.m4-nav-h .cnt{color:#736A5F}
+.m4-nav-h .cnt{color:#726B62}
 .m4-scope button{color:#29231D}
 .m4-scope button.on{color:#FFFCF6}
 .m4-crow.on .m4-cat{color:#fff}
 .m4-crow.on .m4-cat .n{color:rgba(255,255,255,.7)}
-.m4-fold{color:#60554B}
+.m4-fold{color:#746B65}
 .m4-crow.on .m4-fold{color:rgba(255,255,255,.72)}
 .m4-cat{color:#29231D}
-.m4-cat .n{color:#736A5F}
+.m4-cat .n{color:#726B62}
 .m4-sub{color:#4A3D31}
-.m4-sub .n{color:#60554B}
+.m4-sub .n{color:#746960}
 .m4-sub.on{color:#211A14}
 .m4-sub.on .n{color:#4A3D31}
-.m4-nav-empty{color:#736A5F}
-.m4-nav-h .m4-all{color:#7F634A}
+.m4-nav-empty{color:#726B62}
+.m4-nav-h .m4-all{color:#846A51}
 .m4-tools .m4-count{color:#4A3D31}
 .m4-tools .m4-count b{color:#211A14}
 .m4-seg button{color:#4A3D31}
@@ -12641,7 +12974,7 @@ body.home-view .ht-empty{color:#736A5F}
 .m4-iconbtn.on{color:#FFFCF6}
 .m4-cmp{color:#29231D}
 .m4-more button{color:#211A14}
-.m4-more p{color:#736A5F}
+.m4-more p{color:#726B62}
 .m4-statusbar{color:#29231D}
 .m4-statusbar button{color:#29231D}
 .m4-fsum-t{color:#29231D}
@@ -12655,11 +12988,11 @@ body.home-view .ht-empty{color:#736A5F}
 .m4-cur-acts button.ghost{color:#29231D}
 .m4-card{color:var(--ink,#211A14)}
 .m4-card .ph .fb{color:#29231D}
-.m4-card .ph .fb i{color:#756C60}
+.m4-card .ph .fb i{color:#736C64}
 .m4-card .ph.fail .fb{color:#29231D}
 .m4-card .ph .retry{color:#29231D}
-.m4-card .mstar{color:#C0B5AC}
-.m4-card .mstar.on{color:#7F634A}
+.m4-card .mstar{color:#716A65}
+.m4-card .mstar.on{color:#846A51}
 .m4-brand{color:#29231D}
 .m4-origin.imp{color:#29231D}
 .m4-origin.dom{color:#3E6147}
@@ -12667,26 +13000,26 @@ body.home-view .ht-empty{color:#736A5F}
 .m4-model{color:#40362E}
 .m4-spec{color:#4A3D31}
 .m4-chip{color:#40362E}
-.m4-chip.todo{color:#9A6A18}
+.m4-chip.todo{color:#946617}
 .m4-chip.vok{color:#29231D}
 .m4-chip.vrt{color:#40362E}
-.m4-chip.sub{color:#766D62}
-.m4-subtag{color:#766D62}
+.m4-chip.sub{color:#776E66}
+.m4-subtag{color:#776E66}
 .m4-chip.ok{color:#29231D}
 .m4-chip.fix{color:#29231D}
 .m4-chip.dup{color:#72695D}
 .m4-chip.off{color:#4A3D31}
 .m4-chip.own{color:#72695D}
-.m4-chip.info{color:#9A6A18}
+.m4-chip.info{color:#946617}
 .m4-quick button{color:var(--ink,#211A14)}
 .m4-quick button.primary{color:#fff}
 .m4-quick button.inc{color:#29231D}
 .m4-ph b{color:#4A3D31}
 .m4-ph button{color:#4A3D31}
-.m4-hint{color:#736A5F}
+.m4-hint{color:#726B62}
 .m4-hint b{color:#211A14}
-.m4-hint svg{color:#C0B5AC}
-.m4-detail .d-ph .fb{color:#736A5F}
+.m4-hint svg{color:#716A65}
+.m4-detail .d-ph .fb{color:#726B62}
 .m4-detail .d-ph.fail .fb{color:#29231D}
 .m4-detail .d-ph .retry{color:#29231D}
 .m4-detail .d-brand{color:#40362E}
@@ -12697,7 +13030,7 @@ body.home-view .ht-empty{color:#736A5F}
 .m4-detail .d-spaces span{color:#29231D}
 .m4-detail .d-rows dt{color:#40362E}
 .m4-detail .d-rows dd{color:#211A14}
-.m4-detail .d-rows dd.muted{color:#736A5F}
+.m4-detail .d-rows dd.muted{color:#726B62}
 .m4-detail .d-desc{color:#211A14}
 .m4-detail .d-slot select{color:#211A14}
 .m4-empty{color:#4A3D31}
@@ -12710,16 +13043,16 @@ body.home-view .ht-empty{color:#736A5F}
 .ask-sheet input{color:#211A14}
 .ask-kinds button{color:#29231D}
 .ask-kinds button.on{color:#FFFCF6}
-.fst.info{color:#9A6A18}
+.fst.info{color:#946617}
 .fst.done{color:#29231D}
-.fst.todo{color:#9A6A18}
+.fst.todo{color:#946617}
 .fst.manual{color:#4A3D31}
 .fg-head b{color:#29231D}
 .fg-head span{color:#4A3D31}
 .finrow .fr-m{color:#4A3D31}
-.fr-sw-empty{color:#736A5E}
+.fr-sw-empty{color:#716A63}
 .fr-b-empty{color:#29231D}
-.finrow.is-empty .fr-m{color:#60554B}
+.finrow.is-empty .fr-m{color:#746B65}
 .finrow.is-empty .fr-arrow{color:#29231D}
 .finrow-extra .gr-del{color:var(--danger)}
 .fin-ratio{color:#4A3D31}
@@ -12738,32 +13071,32 @@ body.home-view .ht-empty{color:#736A5F}
 .sp-logo{color:#211A14}
 .sp-sub{color:#29231D}
 .sp-tag{color:#40362E}
-.sp-status{color:#766D62}
+.sp-status{color:#776E66}
 .sp-login-t{color:#211A14}
 .sp-login-d{color:#40362E}
 .sp-pin{color:#211A14}
 .sp-btn{color:#FAF7F2}
-.sp-err{color:#C05446}
+.sp-err{color:#B14D41}
 .fx-hbtn{color:#29231D}
 .fx-site b{color:#211A14}
-.fx-site .fxi{color:#756C60}
+.fx-site .fxi{color:#746C62}
 .fx-panel-t{color:#40362E}
 .fx-srow b{color:#29231D}
 .fx-srow em{color:#40362E}
 .fx-srow .fx-srow-ck{color:#29231D}
 .fx-panel-menu button span{color:#29231D}
-.fx-panel-menu button em{color:#736A5E}
+.fx-panel-menu button em{color:#716A62}
 .fx-hero-t{color:#fff}
 .fx-hero-t p{color:rgba(255,255,255,.86)}
-.fx-prog-k{color:#776E62}
+.fx-prog-k{color:#736A63}
 .fx-pct{color:#211A14}
-.fx-prog-sub{color:#776E62}
+.fx-prog-sub{color:#736A63}
 .fx-prog-sub b{color:#29231D}
 .fx-strow span{color:#776E62}
 .fx-strow b{color:#29231D}
 .fx-dot.is-done{color:#fff}
 .fx-dot.is-info{color:#7F634A}
-.fx-dot.is-empty{color:#6E6C6A}
+.fx-dot.is-empty{color:#746B65}
 .fx-dot.is-todo{color:#796C61}
 .fx-pill{color:#696155}
 .fx-pill.on{color:#fff}
@@ -12776,62 +13109,62 @@ body.home-view .ht-empty{color:#736A5F}
 .fx-bar-t{color:#211A14}
 .fx-bar-t em{color:#40362E}
 .fx-bar-n{color:#40362E}
-.fx-bar-all{color:#776E62}
+.fx-bar-all{color:#756E65}
 .fx-ib{color:#29231D}
 .fx-ib.on{color:#29231D}
 .fx-add{color:#fff}
 .fx-search .fxi{color:#40362E}
 .fx-search input{color:#29231D}
-.fx-search input::placeholder{color:#796C61}
+.fx-search input::placeholder{color:#746B65}
 .fx-fchip{color:#696155}
 .fx-fchip.on{color:#fff}
 .fx-space-h b{color:#29231D}
-.fx-space-h span{color:#796C61}
+.fx-space-h span{color:#746B65}
 .fx-grp-n{color:#29231D}
 .fx-grp-s{color:#40362E}
 .fx-grp-s b{color:#29231D}
 .fx-grp-s .t{color:#7F634A}
-.fx-grp-s .e{color:#736A5E}
-.fx-grp-c{color:#796C61}
+.fx-grp-s .e{color:#716A62}
+.fx-grp-c{color:#746B65}
 .fx-sw .sw-fb{color:currentColor}
-.fx-sw-ph{color:#706E6B}
+.fx-sw-ph{color:#746B65}
 .fx-tag{color:#40362E}
-.fx-tag.sp{color:#746A5F}
+.fx-tag.sp{color:#726A60}
 .fx-title{color:#29231D}
-.fx-title.dim{color:#776E62}
+.fx-title.dim{color:#736A63}
 .fx-meta{color:#60554B}
 .fx-chip.is-done{color:#29231D}
 .fx-chip.is-info{color:#7F634A}
-.fx-chip.is-empty{color:#766D62}
+.fx-chip.is-empty{color:#776E66}
 .fx-chip.is-todo{color:#40362E}
 .fx-chip.is-common{color:#29231D}
-.fx-chip.is-own{color:#776E62}
+.fx-chip.is-own{color:#756E63}
 .fx-chip.is-manual{color:#4A3D31}
 .fx-chip-del{color:#29231D}
-.fx-more{color:#60554B}
+.fx-more{color:#746960}
 .fx-more.on{color:#29231D}
 .fx-m2 button{color:#29231D}
-.fx-m2 button.del{color:#C05446}
+.fx-m2 button.del{color:#B14D41}
 .fx-none{color:#40362E}
 .fx-tail-h span{color:#29231D}
-.fx-tail-h em{color:#736A5E}
+.fx-tail-h em{color:#716A62}
 .fx-spn b{color:#29231D}
-.fx-spn em{color:#736A5E}
+.fx-spn em{color:#716A62}
 .fx-mini{color:#696155}
-.fx-mini-more{color:#736A5E}
-.fx-spmenu button.del{color:#C05446}
+.fx-mini-more{color:#716A62}
+.fx-spmenu button.del{color:#B14D41}
 .fx-ex-h b{color:#29231D}
-.fx-ex-h em{color:#736A5E}
+.fx-ex-h em{color:#716A62}
 .fx-exb b{color:#29231D}
-.fx-exb small{color:#736A5E}
+.fx-exb small{color:#716A62}
 .fx-sw2{color:#40362E}
-.fx-sw2>.fxi{color:#60554B}
-.fx-ex-none{color:#736A5E}
+.fx-sw2>.fxi{color:#746960}
+.fx-ex-none{color:#716A62}
 .fx-hero-badge{color:#fff}
 .fx-hero-t p{color:rgba(255,255,255,.9)}
 .fx-donut b{color:#29231D}
-.fx-prog-k{color:#776E62}
-.fx-prog-sub{color:#776E62}
+.fx-prog-k{color:#736A63}
+.fx-prog-sub{color:#736A63}
 .fx-prog-sub b{color:#29231D}
 .fx-tab{color:#696155}
 .fx-tab.on{color:#fff}
@@ -12846,7 +13179,7 @@ body.home-view .ht-empty{color:#736A5F}
 .fx-spc-bot em{color:#29231D}
 .fx-spc-cam{color:#29231D}
 .fx-recent-h b{color:#29231D}
-.fx-recent-more{color:#776E62}
+.fx-recent-more{color:#736A63}
 .fx-rc b{color:#29231D}
 .fx-rc em{color:#40362E}
 .fx-thumb{color:#4A3D31}
@@ -12858,11 +13191,11 @@ body.home-view .ht-empty{color:#736A5F}
 .fx-sd-pg{color:#fff}
 .fx-sd-tools button{color:#696155}
 .fx-st-ph i{color:#fff}
-.fx-st-ph.is-add .fxi{color:#776E62}
-.fx-st-ph.is-add b{color:#776E62}
+.fx-st-ph.is-add .fxi{color:#736A63}
+.fx-st-ph.is-add b{color:#736A63}
 .fx-sdh-acts button{color:#29231D}
 .fx-sdh-menu button{color:#29231D}
-.fx-sdh-menu button.del{color:#C05446}
+.fx-sdh-menu button.del{color:#B14D41}
 .fx-sdh-t{color:#fff}
 .fx-sdh-ic{color:#fff}
 .fx-sdh-t p{color:rgba(255,255,255,.84)}
@@ -12876,36 +13209,36 @@ body.home-view .ht-empty{color:#736A5F}
 .fx-cat.on .fx-cat-t{color:#fff}
 .fx-cat-s{color:#40362E}
 .fx-cat.on .fx-cat-s{color:rgba(255,255,255,.74)}
-.fx-cat-c{color:#776E62}
+.fx-cat-c{color:#736A63}
 .fx-cat.on .fx-cat-c{color:rgba(255,255,255,.82)}
 .fx-cat-ed button{color:#696155}
-.fx-cat-ed button.del{color:#C05446}
-.fx-cat.on .fx-cat-ed button.del{color:#C05446}
-.fx-cat-none{color:#776E62}
+.fx-cat-ed button.del{color:#B14D41}
+.fx-cat.on .fx-cat-ed button.del{color:#B14D41}
+.fx-cat-none{color:#736A63}
 .fx-cat-none b{color:#29231D}
 .fx-catadd{color:#29231D}
 .fx-catedit{color:#696155}
 .fx-catedit.on{color:#fff}
 .fx-sum-h b{color:#29231D}
 .fx-sum-r i{color:#fff}
-.fx-sum-r em{color:#776E62}
+.fx-sum-r em{color:#736A63}
 .fx-sum-r b{color:#29231D}
 .fx-sdrh b{color:#29231D}
 .fx-sdrh em{color:#40362E}
 .fx-sdmini{color:#696155}
 .fx-sdadd{color:#fff}
-.fx-sp2-empty{color:#706E6B}
+.fx-sp2-empty{color:#746B65}
 .fx-sp2-t b{color:#29231D}
-.fx-sp2.is-empty .fx-sp2-t b{color:#776E62}
-.fx-bd{color:#766D62}
+.fx-sp2.is-empty .fx-sp2-t b{color:#736A63}
+.fx-bd{color:#776E66}
 .fx-bd.on{color:#fff}
 .fx-bd.manual{color:#4A3D31}
-.fx-spec-r i{color:#736A5E}
+.fx-spec-r i{color:#716A62}
 .fx-spec-r em{color:#29231D}
 .fx-sp2-go{color:#29231D}
 .fx-spec-ft{color:#29231D}
-.fx-spec-ft em{color:#736A5E}
-.fx-spec-f span{color:#776E62}
+.fx-spec-ft em{color:#716A62}
+.fx-spec-f span{color:#736A63}
 .fx-spec-f input{color:#29231D}
 .fx-spec-fa button{color:#696155}
 .fx-spec-fa button.primary{color:#fff}
@@ -12913,10 +13246,10 @@ body.home-view .ht-empty{color:#736A5F}
 .fx-srow2 em{color:#40362E}
 .fx-srow2 b{color:#29231D}
 .fx-srow2-go{color:#29231D}
-.fx-mrow-s{color:#736A5E}
+.fx-mrow-s{color:#716A62}
 .fx-mrow b{color:#29231D}
 .fx-mrow-b{color:#29231D}
-.fx-cmp-none{color:#776E62}
+.fx-cmp-none{color:#736A63}
 .fx-cmp-k{color:#40362E}
 .fx-cmp-v{color:#29231D}
 .fx-cmp-c b{color:#29231D}
@@ -12926,7 +13259,7 @@ body.home-view .ht-empty{color:#736A5F}
 .fx-prow-b em{color:#40362E}
 .fx-prow-add{color:#29231D}
 .fx-prow-on{color:#40362E}
-@media (prefers-color-scheme: light){:root{--sub:#40362E;--faint:#736A5F}}
+@media (prefers-color-scheme: light){:root{--sub:#766C60;--faint:#756E65}}
 @media (prefers-color-scheme: light){body{color:var(--ink)}}
 @media (prefers-color-scheme: light){.brandline .mark{color:var(--bronze)}}
 @media (prefers-color-scheme: light){.brandline .title{color:var(--ink)}}
@@ -12944,8 +13277,8 @@ body.home-view .ht-empty{color:#736A5F}
 @media (prefers-color-scheme: light){.sch-dd small{color:var(--faint)}}
 @media (prefers-color-scheme: light){.seg-adm-b{color:var(--sub)}}
 @media (prefers-color-scheme: light){.seg-adm-b.on{color:#FFFCF6}}
-@media (prefers-color-scheme: light){.tbtn{color:#736A5F}}
-@media (prefers-color-scheme: light){.tbtn .tl{color:#736A5F}}
+@media (prefers-color-scheme: light){.tbtn{color:#726B62}}
+@media (prefers-color-scheme: light){.tbtn .tl{color:#726B62}}
 @media (prefers-color-scheme: light){.tbtn.on{color:var(--bronze)}}
 @media (prefers-color-scheme: light){.tbtn.on .ti,.tbtn.on .tl{color:var(--bronze)}}
 @media (prefers-color-scheme: light){.tbtn.mid .ti{color:#FFFCF6}}
@@ -13058,14 +13391,14 @@ body.home-view .ht-empty{color:#736A5F}
 .as-row-thumb em{color:#fff}
 .as-row-date{color:#4A3D31}
 .as-row-ico{color:#29231D}
-.as-row-ico.danger{color:#C05446}
+.as-row-ico.danger{color:#B14D41}
 .as-sms-outline{color:#29231D !important}
 .as-kakao-btn{color:#1E1812 !important}
 .h-select-btn{color:#211A14}
 .h-select-val b{color:#211A14}
 .h-select-val em{color:#29231D}
 .h-select-val .ph{color:#4A3D31}
-.h-trade-eyebrow{color:#776E62}
+.h-trade-eyebrow{color:#776D62}
 .h-trade-head b{color:#211A14}
 .h-trade-x{color:#29231D}
 .h-trade-nm{color:#211A14}
@@ -13094,10 +13427,10 @@ body.home-view .ht-empty{color:#736A5F}
 .hd-all-btn{color:#6B5E53}
 .hd-step{color:#29231D}
 .hd-step.on{color:#fff}
-.hd-step-arr{color:#766D61}
+.hd-step-arr{color:#746D64}
 .hd-tip{color:#4A3D31}
 .hd-foot-done{color:#fff}
-.hd-foot-del{color:#C05446}
+.hd-foot-del{color:#B14D41}
 .as-page-head h2{color:#211A14}
 .as-fchip{color:#29231D}
 .as-fchip em{color:#fff}
@@ -13116,7 +13449,7 @@ body.home-view .ht-empty{color:#736A5F}
 .hm2-nic{color:#29231D}
 .hm2-nk{color:#29231D}
 .hm2-nt{color:#29231D}
-.hm2-nt.hot{color:#C05446}
+.hm2-nt.hot{color:#B14D41}
 .hm2-cic{color:#29231D}
 .hm2-cat-h b{color:#29231D}
 .hm2-tile{color:#29231D}
@@ -13132,7 +13465,7 @@ body.home-view .hm-avatar{color:#29231D}
 .hm2-note-sub{color:#29231D}
 .hm2-note-k{color:#29231D}
 .hm2-note-t{color:#29231D}
-.hm2-note-row.hot .hm2-note-k{color:#C05446}
+.hm2-note-row.hot .hm2-note-k{color:#B14D41}
 .hm2-note-go{color:#29231D}
 .hm2-note-empty{color:#29231D}
 .hs-h h2{color:#29231D}
@@ -13141,10 +13474,10 @@ body.home-view .hm-avatar{color:#29231D}
 .hs-r1 b{color:#29231D}
 .hs-badge{color:#29231D}
 .hs-badge.now{color:#29231D}
-.hs-badge.today{color:#5F8756}
+.hs-badge.today{color:#54774C}
 .hs-badge.go{color:#362D25}
 .hs-badge.done{color:#686054}
-.hs-badge.late{color:#C05446}
+.hs-badge.late{color:#B14D41}
 .hs-badge.pay{color:#7F634A}
 .hs-r2{color:#29231D}
 .hs-r3{color:#29231D}
@@ -13198,16 +13531,16 @@ body.home-view .hm-refresh{color:#29231D}
 .spk-row{color:#29231D}
 .spk-bld{color:#29231D}
 .spk-nm{color:#29231D}
-.spk-sub{color:#60554B}
+.spk-sub{color:#746B65}
 .spk-dt{color:#211A14}
 .spk-dt svg{color:#211A14}
-.spk-pic{color:#60554B}
+.spk-pic{color:#746960}
 .spk-empty{color:#796C61}
 .spk-new{color:#211A14}
 .spk-go{color:#FFFFFF}
 .spk-go:disabled{color:#FFFFFF}
 .pc-ic{color:#29231D}
-.pc-card.on .pc-ic{color:#5F8756}
+.pc-card.on .pc-ic{color:#54774C}
 .pc-tt b{color:#29231D}
 .pc-tt em{color:#29231D}
 .pc-text{color:#29231D}
@@ -13215,16 +13548,16 @@ body.home-view .hm-refresh{color:#29231D}
 .pc-sec span{color:#29231D}
 .push-row[data-zero="1"] .pr-n{color:#29231D}
 .pr-n{color:#29231D}
-.push-row.hot .pr-n{color:#C05446}
+.push-row.hot .pr-n{color:#B14D41}
 .push-row.bronze .pr-n{color:#29231D}
 .pr-t b{color:#29231D}
 .pr-t em{color:#29231D}
 .pr-go{color:#29231D}
-.pc-note{color:#746A5F}
+.pc-note{color:#726A60}
 .mat4.mp{color:#29231D}
 .mp-back{color:#29231D}
 .mp-ttl b{color:#29231D}
-.mp-ttl span{color:#776E62}
+.mp-ttl span{color:#736A63}
 .mp-a{color:#29231D}
 .mp-a.on{color:#FFFCF6}
 .mp-a em{color:#fff}
@@ -13245,17 +13578,17 @@ body.home-view .hm-refresh{color:#29231D}
 .mp-f.on .car{color:#29231D}
 .mp-find{color:#29231D}
 .mp-find .fxi{color:#696155}
-.mp-find small{color:#776E62}
+.mp-find small{color:#756E64}
 .mp-find em{color:#fff}
 .mp-find .car{color:#40362E}
 .mp-cond-t{color:#29231D}
-.mp-count{color:#776E62}
+.mp-count{color:#736A63}
 .mp-count b{color:#29231D}
 .mp-sort{color:#29231D}
 .mp-sort .fxi{color:#40362E}
 .mp-view button{color:#40362E}
 .mp-view button.on{color:#fff}
-.mp-cur-sw .sw-fb{color:#766D61}
+.mp-cur-sw .sw-fb{color:#766C62}
 .mp-cur-t>span{color:#29231D}
 .mp-cur-t b{color:#29231D}
 .mp-cur-t small{color:#29231D}
@@ -13265,12 +13598,12 @@ body.home-view .hm-refresh{color:#29231D}
 .mp-ph .fb{color:#40362E}
 .mp-ph .fb i{color:#362D25}
 .mp-fav{color:#29231D}
-.mp-fav.on{color:#7F634A}
+.mp-fav.on{color:#846A51}
 .mp-tag{color:#29231D}
 .mp-tag.sel{color:#fff}
 .mp-brand{color:#29231D}
 .mp-name{color:#29231D}
-.mp-model{color:#776E62}
+.mp-model{color:#736A63}
 .mp-chips span{color:#696155}
 .mp-btns button{color:#29231D}
 .mp-btns button.primary{color:#FFFCF6}
@@ -13278,10 +13611,10 @@ body.home-view .hm-refresh{color:#29231D}
 .mp-row{color:#29231D}
 .mp-row-ph .fb{color:#362D25}
 .mp-row>.mp-fav{color:#29231D}
-.mp-row>.mp-fav.on{color:#7F634A}
+.mp-row>.mp-fav.on{color:#846A51}
 .mpf-tab{color:#696155}
 .mpf-tab.on{color:#fff}
-.mpf-hint{color:#776E62}
+.mpf-hint{color:#736A63}
 .mpf-v{color:#29231D}
 .mpf-v em{color:#40362E}
 .mpf-v.on{color:#fff}
@@ -13299,7 +13632,7 @@ body.home-view .hm-refresh{color:#29231D}
 .mpf2-search input::placeholder{color:#29231D}
 .mpf2-chip{color:#29231D}
 .mpf2-chip svg{color:#29231D}
-.mpf2-nochip{color:#776E62}
+.mpf2-nochip{color:#756E65}
 .mpf2-reset{color:#40362E}
 .mpf2-hdr b{color:#29231D}
 .mpf2-hdr b em{color:#29231D}
@@ -13317,7 +13650,7 @@ body.home-view .hm-refresh{color:#29231D}
 .mpf2-apply{color:#F9F5F0}
 .mpf2-apply .fxi{color:#EEE7DC}
 #mpf2Toast{color:#F7F4EE}
-#mpf2Toast i{color:#8A6E54}
+#mpf2Toast i{color:#846A51}
 .mat4.mp .mp-searchbar .fxi{color:#40362E}
 .mat4.mp .mp-searchbar input{color:#29231D}
 .mat4.mp .mp-searchbar input::placeholder{color:#29231D}
@@ -13327,7 +13660,7 @@ body.home-view .hm-refresh{color:#29231D}
 .mpf2-card.brand .mpf2-t{color:#29231D}
 .mpf2-card.val .mpf2-t em{color:#29231D}
 .pt-dc b{color:#29231D}
-.pt-dc em{color:#776E62}
+.pt-dc em{color:#736A63}
 .pt-sum-t{color:#29231D}
 .pt-sum-t b{color:#29231D}
 .pt-sr{color:#29231D}
@@ -13342,42 +13675,42 @@ body.home-view .hm-refresh{color:#29231D}
 .pt-vbtn{color:#29231D}
 .pt-vbtn.on{color:#29231D}
 .pt-vbtn.on svg{color:#29231D}
-.pt-tbl thead th{color:#776E62}
-.pt-tbl th.pt-h-no,.pt-tbl td.pt-c-no{color:#746B60}
+.pt-tbl thead th{color:#736A63}
+.pt-tbl th.pt-h-no,.pt-tbl td.pt-c-no{color:#736B62}
 .pt-c-nm b{color:#29231D}
 .pt-st{color:#29231D}
 .pt-st.done{color:#29231D}
 .pt-st.doing{color:#29231D}
-.pt-st.late{color:#C05446}
+.pt-st.late{color:#B14D41}
 .pt-c-dt{color:#29231D}
 .pt-c-du{color:#29231D}
 .pt-c-pg em{color:#29231D}
-.pt-row.late .pt-c-pg em{color:#C05446}
+.pt-row.late .pt-c-pg em{color:#B14D41}
 .pt-row.plan .pt-c-pg em{color:#40362E}
 .pt-badge.done{color:#29231D}
 .pt-badge.doing{color:#7F644B}
-.pt-badge.plan{color:#776E62}
-.pt-badge.late{color:#C05446}
+.pt-badge.plan{color:#736A63}
+.pt-badge.late{color:#B14D41}
 .pt-who{color:#29231D}
 .pt-call{color:#29231D}
 .pt-sup{color:#40362E}
-.pt-sup a{color:#776E62}
+.pt-sup a{color:#736A63}
 .pt-none{color:#29231D}
 .pt-file{color:#29231D}
 .pt-file.off{color:#29231D}
 .pt-more{color:#29231D}
 .hp-ht .hp-hic{color:#29231D}
 .hp-ht h2{color:#29231D}
-.hp-sub{color:#776E62}
+.hp-sub{color:#736A63}
 .hp-close{color:#29231D}
 .hp-mo select{color:#29231D}
-.hp-mo .hp-mc{color:#776E62}
-.hp-fact .hp-fl{color:#776E62}
-.hp-fact.done .hp-fl svg{color:#5F8756}
+.hp-mo .hp-mc{color:#736A63}
+.hp-fact .hp-fl{color:#736A63}
+.hp-fact.done .hp-fl svg{color:#54774C}
 .hp-fact.doing .hp-fl svg{color:#7F644B}
 .hp-fact.plan .hp-fl svg{color:#29231D}
 .hp-fact b{color:#29231D}
-.hp-fact b i{color:#776E62}
+.hp-fact b i{color:#736A63}
 .hp-fact.lead .hp-fl{color:#29231D}
 .hp-chip{color:#29231D}
 .hp-chip b{color:#40362E}
@@ -13386,15 +13719,15 @@ body.home-view .hm-refresh{color:#29231D}
 .hp-chip.on svg{color:#EEE7DC}
 .hp-r1 b{color:#29231D}
 .hp-nbadge{color:#29231D}
-.hp-nbadge.plan{color:#776E62}
-.hp-nbadge.done{color:#5F8756}
-.hp-go{color:#756C60}
-.hp-dt{color:#776E62}
+.hp-nbadge.plan{color:#736A63}
+.hp-nbadge.done{color:#54774C}
+.hp-go{color:#736C64}
+.hp-dt{color:#736A63}
 .hp-dt svg{color:#29231D}
 .hp-pg em{color:#29231D}
 .hp-ft{color:#29231D}
 .hp-ft svg{color:#40362E}
-.hp-ft .d svg{color:#5F8756}
+.hp-ft .d svg{color:#54774C}
 .hp-ft .n svg{color:#7F644B}
 .hp-foot{color:#F9F5F0}
 .hp-foot svg{color:#EEE7DC}
@@ -13420,8 +13753,8 @@ body.home-view .hm-refresh{color:#29231D}
 .tm-row-2{color:var(--faint)}
 .tm-lb{color:var(--sc,var(--bronze-ink))}
 .tm-badge.waiting{color:#29231D}
-.tm-badge.approved{color:#5F8756}
-.tm-badge.rejected{color:#C05446}
+.tm-badge.approved{color:#54774C}
+.tm-badge.rejected{color:#B14D41}
 @media (prefers-color-scheme: dark){.tm-badge.waiting{color:#8A6E54}}
 @media (prefers-color-scheme: dark){.tm-badge.approved{color:#A1C7AA}}
 @media (prefers-color-scheme: dark){.tm-badge.rejected{color:#C05446}}
@@ -13434,7 +13767,7 @@ body.home-view .hm-refresh{color:#29231D}
 .tm-req-note{color:var(--faint)}
 .tm-statusseg button.on{color:#F9F5F0}
 .tm-req-tools button{color:var(--sub)}
-.tm-req-tools button.ask{color:#C05446}
+.tm-req-tools button.ask{color:#B14D41}
 .tm-sh-head p{color:var(--sub)}
 .tm-sh-x{color:var(--sub)}
 .tm-fld > span{color:var(--sub)}
@@ -13457,13 +13790,13 @@ body.home-view .hm-refresh{color:#29231D}
 .tm-ttx{color:var(--ink)}
 .tm-todo.done .tm-ttx{color:var(--faint)}
 .tm-tdel{color:var(--faint)}
-.tm-sh-actions .btn.tm-del{color:#C05446}
+.tm-sh-actions .btn.tm-del{color:#B14D41}
 .tm-sh-actions .btn.tm-del.ask{color:#F9F5F0}
 .tm-linked b{color:var(--ink)}
 .tm-linked p{color:var(--sub)}
 .tm-mrow-main b{color:var(--ink)}
 .tm-mrow-main span{color:var(--faint)}
-.tm-mrow-x{color:#C05446}
+.tm-mrow-x{color:#B14D41}
 .tm-span.site b{color:var(--sub)}
 .tm-row.site .tm-row-1 b{color:var(--sub)}
 .tm-row.site .tm-lb{color:#6B6357}
@@ -13522,14 +13855,14 @@ form[data-form="payments"] .ed-actions .ac-note{color:#29231D}
 .ptc-mv{color:#29231D}
 .ptc-fbtn{color:#29231D}
 .ptc-fbtn.sort.on{color:#FFFCF6}
-.pt-chip.c-late:not(.on){color:#C05446}
+.pt-chip.c-late:not(.on){color:#B14D41}
 .pt-chip.c-doing:not(.on){color:#735840}
-.pt-chip.c-done:not(.on){color:#5F8756}
+.pt-chip.c-done:not(.on){color:#54774C}
 .pt-chip.c-late.on{color:#FFFFFF}
 .pt-chip.c-doing.on{color:#FFFFFF}
 .pt-chip.c-done.on{color:#FFFFFF}
-.pt-sr.late{color:#C05446}
-.pt-sr.late svg{color:#C05446}
+.pt-sr.late{color:#B14D41}
+.pt-sr.late svg{color:#B14D41}
 @media (prefers-color-scheme: dark){.ptc-nm{color:var(--ink)}}
 @media (prefers-color-scheme: dark){.ptc-dt,.ptc-who,.ptc-file,.ptc-who.none b{color:var(--sub)}}
 @media (prefers-color-scheme: dark){.ptc-no{color:var(--bronze-ink)}}
@@ -13578,7 +13911,7 @@ html body .sp-btn{color:#FFFFFF}
 .sp-ko{color:#29231D}
 .sp-en{color:#29231D}
 .sp-load-t{color:#211A14}
-html body .sp-status{color:#736A5E}
+html body .sp-status{color:#716A61}
 .pop-ic{color:#29231D}
 .pop-tt b{color:#211A14}
 .pop-tt em{color:#362D25}
@@ -13642,7 +13975,7 @@ html body .tbtn.on .tl,html body .tbtn[aria-current="page"] .tl{color:#29231D}
 @media (prefers-color-scheme: dark){html body #tabBarIn .tbtn.on .tl,html body #tabBarIn .tbtn.on .ti{color:#C0B5AC}}
 @media (prefers-color-scheme: dark){html body #tabBarIn .tbtn.mid .ti{color:#FFFFFF}}
 html body .hm2-stat-h b{color:#211A14}
-html body .hm2-chev{color:#60554B}
+html body .hm2-chev{color:#746B65}
 html body .hm2-mv,html body .hm2-mv b,html body .hm2-mv i{color:#211A14}
 html body .hm2-metric.hot .hm2-mv,html body .hm2-metric.hot .hm2-mv b,html body .hm2-metric.hot .hm2-mv i{color:#211A14}
 html body .hm2-cat-h b{color:#211A14}
@@ -13651,11 +13984,11 @@ html body .hm2-lb{color:#211A14}
 html body .hm2-badge{color:#FFFFFF}
 html body .hm2-nk{color:#211A14}
 html body .hm2-nt{color:#40362E}
-html body .hm2-nt.hot{color:#C05446}
+html body .hm2-nt.hot{color:#B14D41}
 html body #tabBarIn .tbtn .ti{color:#4A3D31}
 html body #tabBarIn .tbtn .tl{color:#796C61}
-html body #tabBarIn .tbtn.on .ti,html body #tabBarIn .tbtn[aria-current="true"] .ti{color:#7F634A}
-html body #tabBarIn .tbtn.on .tl,html body #tabBarIn .tbtn[aria-current="true"] .tl{color:#7F634A}
+html body #tabBarIn .tbtn.on .ti,html body #tabBarIn .tbtn[aria-current="true"] .ti{color:#846A51}
+html body #tabBarIn .tbtn.on .tl,html body #tabBarIn .tbtn[aria-current="true"] .tl{color:#846A51}
 html body .tbtn.mid .ti{color:#FFFFFF}
 html body .btn.primary,html body .btn.primary:hover{color:#FFFFFF}
 html body .spk-chk{color:#FFFFFF}
@@ -13782,44 +14115,44 @@ html body .spk-empty{color:#796C61}
 .pop-rank.p1{color:#FBFAF7}
 .pop-rank.p2{color:#FBFAF7}
 .pop-rank.p3{color:#4A3D31}
-.mat4.mp .mp-brands-t{color:#776E62}
+.mat4.mp .mp-brands-t{color:#736A63}
 .mat4.mp .mp-blogo.is-mark{color:#60554B}
 .mat4.mp .mp-bcard b{color:#29231D}
-.mat4.mp .mp-bcard em{color:#776E62}
+.mat4.mp .mp-bcard em{color:#736A63}
 .mat4.mp{color:#29231D}
 .mat4.mp .mp-ttl b{color:#191817}
-.mat4.mp .mp-ttl span{color:#60554B}
+.mat4.mp .mp-ttl span{color:#746960}
 .mat4.mp .mp-a{color:#29231D}
 .mat4.mp .mp-applytop{color:#fff}
 .mat4.mp .mp-sp{color:#40362E}
 .mat4.mp .mp-sp.on{color:#fff}
-.mat4.mp .mp-rail-h{color:#60554B}
+.mat4.mp .mp-rail-h{color:#746960}
 .mat4.mp .mp-rcat{color:#60554B}
 .mat4.mp .mp-rcat.on{color:#fff}
 .mat4.mp .mp-headrow .mp-searchbar input{color:#29231D}
-.mat4.mp .mp-headrow .mp-searchbar input::placeholder{color:#60554B}
+.mat4.mp .mp-headrow .mp-searchbar input::placeholder{color:#746960}
 .mat4.mp .mp-headrow .mp-searchbar .sx{color:#696155}
 .mat4.mp .mp-fdrop{color:#4A3D31}
 .mat4.mp .mp-fdrop em{color:#fff}
 .mat4.mp .mp-fdrop .car{color:#796C61}
 .mat4.mp .mp-fall{color:#4A3D31}
-.mat4.mp .mp-brands-t{color:#60554B}
+.mat4.mp .mp-brands-t{color:#746960}
 .mat4.mp .mp-fsum-t{color:#60554B}
 .mat4.mp .mp-fsum-t b{color:#211A14}
 .mat4.mp .mp-reset{color:#796C61}
-.mat4.mp .mp-count{color:#60554B}
+.mat4.mp .mp-count{color:#746960}
 .mat4.mp .mp-count b{color:#211A14}
 .mat4.mp .mp-sort{color:#4A3D31}
 .mat4.mp .mp-sort .car{color:#796C61}
 .mat4.mp .mp-tag.sel{color:#fff}
 .mat4.mp .mp-brand{color:#796C61}
-.mat4.mp .mp-model{color:#60554B}
+.mat4.mp .mp-model{color:#746960}
 .mat4.mp .mp-chips span{color:#4B423A}
 .mat4.mp .mp-sel-n{color:#796C61}
 .mat4.mp .mp-sel-n b{color:#211A14}
 .mat4.mp .mp-sel-open{color:inherit}
 .mat4.mp .mp-sel-t b{color:#211A14}
-.mat4.mp .mp-sel-t small{color:#60554B}
+.mat4.mp .mp-sel-t small{color:#746960}
 .mat4.mp .mp-sel-x{color:#60554B}
 .mat4.mp .mp-apply{color:#fff}
 .pp-bcat{color:#4B423A}
@@ -13842,282 +14175,84 @@ html body .spk-empty{color:#796C61}
 @media (min-width:900px){.pc-modal-x{color:var(--sub)}}
 @media (min-width:900px){.pc-modal-x:hover{color:var(--danger)}}
 .fx-search .fx-sx{color:#40362E}
-/* ==== /가독성 자동 생성 끝 ==== */
-
-/* ================= v40.48 — 홈 카테고리 개인화 (시안 #39433 / #39470) =================
-   카테고리 카드(흰 상자)를 걷어내고 시안처럼 `제목 + 편집 알약 + 흰 타일`만 남긴다.
-   색은 그대로(쿨 화이트·그레이 · 다크 슬레이트/블루) 쓰고 장식은 넣지 않는다. */
-.hm2-cats{display:flex;flex-direction:column;gap:10px;min-width:0}
-.hm2-cat{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
-  padding:0!important;display:flex;flex-direction:column;gap:5px;min-width:0}
-.hm2-cat-h{display:flex;align-items:center;gap:6px;min-height:24px}
-.hm2-cic{flex:none;width:14px;height:14px;color:#29231D;display:grid;place-items:center}
-.hm2-cic svg{display:block;width:14px;height:14px;stroke-width:1.7}
-.hm2-ct{min-width:0;max-width:100%;font-size:13px;font-weight:800;letter-spacing:-.03em;color:#29231D;
-  padding:1px 3px;margin-left:-3px;border-radius:5px;cursor:text;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hm2-ct:active{background:#F0E9DE}
-.hm2-renin{width:100%;max-width:220px;font:inherit;font-size:13px;font-weight:800;letter-spacing:-.03em;color:#29231D;
-  border:1.5px solid #8A6E54;border-radius:7px;padding:2px 6px;background:#fff;outline:none;-webkit-appearance:none;appearance:none}
-.hm2-cedit{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;
-  border:1px solid #EBE4DA;border-radius:999px;background:#FFFCF6;color:#5A4D42;
-  font:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hm2-cedit svg{width:11px;height:11px;stroke-width:1.7}
-.hm2-cedit:active{background:#F4F0EA;border-color:#D9CEC5}
-.hm2-cat .hm2-tiles{display:grid;gap:7px;margin-top:0}
-.hm2-cat .hm2-tile{min-height:58px;border-radius:13px;border:1px solid #EEE7DC;background:#fff;
-  box-shadow:0 1px 2px rgba(41,35,29,.05);gap:5px;padding:6px 3px}
-.hm2-cat .hm2-tile:active{background:#F9F5F0}
-.hm2-cempty{margin:0;padding:16px 12px;border:1px dashed #E1DBD0;border-radius:12px;background:#FEFAF5;
-  font-size:11px;font-weight:650;line-height:1.45;color:#796C61;text-align:center}
-.hm2-allhidden{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 14px;
-  border:1px dashed #E1DBD0;border-radius:14px;background:#FEFAF5}
-.hm2-allhidden b{font-size:12.5px;font-weight:800;color:#29231D}
-/* 끌어서 옮기는 중 — 옮겨 갈 카테고리의 그릇을 옅게 표시 */
-body.order-dragging .hm2-tiles.drop-on{background:#F4F1EB;border-radius:13px;outline:1.5px dashed #CFAF94;outline-offset:2px}
-body.order-dragging .hm2-cat{user-select:none}
-body.order-dragging .hm2-cedit{pointer-events:none}
-
-@media (max-width:820px){
-  /* 폰 한 화면: 카테고리를 늘리지 않고 내용 높이만큼 — 모자라면 안전 여백 안에서 스크롤. */
-  body.home-view{height:auto;min-height:100dvh;overflow-y:auto;overscroll-behavior-y:auto}
-  body.home-view .app{height:auto;min-height:100dvh;overflow:visible}
-  body.home-view .main{min-height:0}
-  body.home-view .hm2{justify-content:flex-start;gap:10px}
-  body.home-view .hm2-cats{flex:0 0 auto;gap:10px}
-  body.home-view .hm2-cat{flex:0 0 auto;max-height:none}
-  body.home-view .hm2-cat .hm2-tiles{flex:0 0 auto;max-height:none}
-  body.home-view .hm2-cat .hm2-tile{min-height:clamp(46px,6.2vh,56px)}
-  body.home-view .content{padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))!important}
-}
-
-/* PC 대시보드 `주요 업무` — 같은 카테고리 구성을 넓은 카드 안에 */
-.pcd-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;padding:0 18px 16px}
-.pcd-cats .hm2-cat{gap:6px}
-.pcd-cats .hm2-ct{font-size:13px;cursor:text}
-.pcd-cats .hm2-tiles{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}
-.pcd-cats .hm2-tile{min-height:58px;font-weight:700}
-.pcd-cats .hm2-tile .hm2-lb{font-size:11px}
-.pcd-cats .hm2-cedit{height:22px;padding:0 8px;font-size:10px}
-.pcd-hcempty{display:flex;align-items:center;gap:10px;padding:16px 18px 6px;font-size:12px;color:#5A4D42}
-.pcd-hcempty b{font-size:12.5px;font-weight:800;color:#2F2922}
-
-/* ================= v40.48 — 카테고리 관리/편집 시트 ================= */
-.hc-sheet{display:flex;flex-direction:column;max-height:90dvh;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))}
-.hc-h{display:flex;align-items:flex-start;gap:8px;flex:none;margin:0 0 10px}
-.hc-h h2{margin:0;font-size:16px;font-weight:850;letter-spacing:-.03em;color:#29231D}
-.hc-sub{margin:3px 0 0;font-size:11px;font-weight:600;color:#796C61;line-height:1.4}
-.hc-h .addr-close{margin-left:auto;flex:none}
-.hc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;
-  overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
-.hc-row{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 10px;border:1px solid #EBE4DA;border-radius:12px;background:#FEFBF5}
-.hc-row.off{background:#F8F5EF;border-style:dashed}
-.hc-pick{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:9px;padding:0;border:0;background:none;
-  font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hc-ic{flex:none;width:26px;height:26px;border-radius:8px;background:#F2ECE2;color:#4B3F35;display:grid;place-items:center}
-.hc-ic svg{width:15px;height:15px;stroke-width:1.7}
-.hc-nm{min-width:0;font-size:13px;font-weight:800;letter-spacing:-.02em;color:#29231D;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hc-badge{flex:none;padding:2px 6px;border-radius:6px;background:#F0E9DE;color:#6B5E53;font-size:9.5px;font-weight:800;font-style:normal}
-.hc-ct{flex:none;margin-left:auto;font-size:10.5px;font-weight:750;color:#978B81;white-space:nowrap}
-.hc-rows{flex:none;display:flex;gap:3px}
-.hc-rows button{width:26px;height:26px;border:1px solid #EBE4DA;border-radius:7px;background:#fff;color:#4B3F35;
-  font-size:12px;font-weight:800;line-height:1;cursor:pointer;padding:0;font-family:inherit}
-.hc-rows button:disabled{opacity:.32;cursor:default}
-.hc-foot{flex:none;display:flex;gap:8px;margin-top:10px}
-.hc-foot .btn{flex:1 1 0}
-.hc-note{margin:10px 0 0;font-size:10.5px;font-weight:600;line-height:1.5;color:#978B81}
-.hc-body{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.hc-back{align-self:flex-start;border:0;background:none;padding:2px 0;font:inherit;font-size:11.5px;font-weight:800;
-  color:#5A4D42;cursor:pointer}
-.hc-f{display:flex;flex-direction:column;gap:6px}
-.hc-f > span{font-size:10.5px;font-weight:800;letter-spacing:-.01em;color:#796C61}
-.hc-f input[type=text],.hc-f input:not([type]){height:38px;border:1px solid #EBE4DA;border-radius:10px;background:#fff;
-  padding:0 11px;font-family:inherit;font-size:13.5px;font-weight:750;color:#29231D;outline:none}
-.hc-f input:focus{border-color:#8A6E54}
-.hc-icons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.hc-iconic{height:40px;border:1px solid #EBE4DA;border-radius:10px;background:#fff;color:#4B3F35;
-  display:grid;place-items:center;cursor:pointer;padding:0;font-family:inherit}
-.hc-iconic svg{width:17px;height:17px;stroke-width:1.7}
-.hc-iconic.on{border-color:#8A6E54;background:#F4F1EB;color:#71563E}
-.hc-order{display:flex;gap:8px}
-.hc-hide,.hc-del{flex:0 0 auto}
-.hc-del{color:#AC4137!important;border-color:#E9CFCB!important}
-@media (min-width:821px){
-  /* PC: 가운데 창으로 — 위아래 모서리까지 둥글게(바텀시트 모양이 남지 않게) */
-  .overlay > .hc-sheet{max-width:520px;border-radius:20px;overflow:hidden;padding:0 22px 20px;margin:auto}
-  .overlay > .hc-sheet > .grab{display:none}
-  .hc-h{margin-top:18px}
-}
-
-/* v40.48 — 폰 홈 카테고리 타일은 시안처럼 낮게(한 화면에 5개 카테고리가 들어가게).
-   앞선 v40.x 규칙(html body.home-view .hm2-tile)보다 우선해야 해서 선택자를 더 좁혔다. */
-@media (max-width:820px){
-  html body.home-view .hm2-cat .hm2-tile{min-height:52px;padding:5px 3px;gap:4px;border-radius:13px}
-  html body.home-view .hm2-cat .hm2-tile .hm2-ic svg{width:20px;height:20px}
-  html body.home-view .hm2-cat .hm2-tile .hm2-lb{font-size:10px}
-  html body.home-view .hm2-cat-h{min-height:22px}
-}
-@media (min-width:821px){
-  html body.home-view .hm2-cat .hm2-tile{min-height:58px;padding:6px 4px}
-}
-
-  /* ============================================================================
-     v40.52 — 활성 칩·세그먼트·토글을 검정 대신 웜 브라운으로 (시안 #39701)
-     검정(--ink)은 글자에 그대로 두고, 눌린 상태의 바탕만 타우프 브라운으로 바꾼다.
-     ============================================================================ */
-  .ptx-sg.on{background:#725842; color:#FFFDF9; box-shadow:0 4px 10px -8px rgba(114,88,66,.9)}
-  .pt-chip.on{border-color:#725842; background:#725842; color:#FFFDF9; box-shadow:0 6px 14px -12px rgba(114,88,66,.95)}
-  .pt-chip.on b{color:#F1E3D2}
-  .as-tchip.on{background:#725842; border-color:transparent; color:#FFFDF9}
-  .fxp-spb.on .fxp-sp,.fxp-kb.on .fxp-k{background:#725842; border-color:#725842; color:#FFFDF9}
-  .fxp-f.on{background:#725842; border-color:#725842; color:#FFFDF9}
-  .fxp-ebtn.on{background:#725842; border-color:#725842; color:#FFFDF9}
-  .fxp-ebar button.all{background:#725842; border-color:#725842; color:#FFFDF9}
-  .fxp-bd.chk.on{background:#725842; color:#FFFDF9}
-  .siteinfo .si-save{background:#725842; color:#FFFDF9}
-  .side-newrow .btn.on{background:#725842; border-color:#725842; color:#FFFDF9}
-  .mtab.on::after{background:#8A6D53}
-  .sg-step b{background:#8A6D53}
-  /* 기본 동작 버튼(저장·만들기)도 웜 브라운 — 모카 포인트 블록의 검정을 덮는다 */
-  html body .btn.primary,html body .btn.primary:hover{background:#725842; border-color:#725842; color:#FFFDF9}
-  html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .sheet .btn.primary{background:#725842; border-color:#725842; color:#FFFDF9}
-  html body .spk-chk{background:#8A6D53; color:#FFFDF9}
-  html body .tst-bar span{background:#8A6D53}
-  html body .tst-opt input:checked+i{background:#8A6D53; border-color:#8A6D53}
-
-  /* ============================================================================
-     v40.52 — 상태 배지 톤 확정 (대표님 모바일 시안 #39762 `딱이느낌`)
-       완료  세이지 그린 #5F8756 · #E9F2E6      진행중 스틸 블루 #3B76B8 · #E8F0FA
-       지연  테라코타   #C05446 · #FBECE9      예정    웜 그레이 #7B7064 · #EFECE6
-     주 버튼·활성 탭·도넛·막대는 웜 브라운 #7B5D45 / #8A6D53.
-     ============================================================================ */
-  :root{
-    --st-done:#5F8756; --st-done-bg:#E9F2E6; --st-done-line:#D3E4CE;
-    --st-doing:#3B76B8; --st-doing-bg:#E8F0FA; --st-doing-line:#CBDBEF;
-    --st-late:#C05446; --st-late-bg:#FBECE9; --st-late-line:#F2D3CD;
-    --st-plan:#7B7064; --st-plan-bg:#EFECE6; --st-plan-line:#E2DCD2;
-  }
-  /* 완료 */
-  .ptc-st.done,.tsh-pill.done,.tsh-tab.done,.hp-nbadge.done,.tm-badge.approved,
+.hm2-cic{color:#29231D}
+.hm2-ct{color:#29231D}
+.hm2-renin{color:#29231D}
+.hm2-cedit{color:#5A4D42}
+.hm2-cempty{color:#796C61}
+.hm2-allhidden b{color:#29231D}
+.pcd-hcempty{color:#5A4D42}
+.pcd-hcempty b{color:#2F2922}
+.hc-h h2{color:#29231D}
+.hc-sub{color:#796C61}
+.hc-ic{color:#4B3F35}
+.hc-nm{color:#29231D}
+.hc-badge{color:#6B5E53}
+.hc-ct{color:#766D65}
+.hc-rows button{color:#4B3F35}
+.hc-note{color:#766D65}
+.hc-back{color:#5A4D42}
+.hc-f > span{color:#796C61}
+.hc-f input[type=text],.hc-f input:not([type]){color:#29231D}
+.hc-iconic{color:#4B3F35}
+.hc-iconic.on{color:#71563E}
+.hc-me-l{color:#796C61}
+.hc-me b{color:#29231D}
+.hc-me-ch{color:#71563E}
+.hc-me-opt{color:#29231D}
+.hc-me-opt small{color:#766D65}
+.hc-me-common{color:#4B3F35}
+.hc-del{color:#AC4137!important}
+.ptx-sg.on{color:#FFFDF9}
+.pt-chip.on{color:#FFFDF9}
+.pt-chip.on b{color:#F1E3D2}
+.as-tchip.on{color:#FFFDF9}
+.fxp-spb.on .fxp-sp,.fxp-kb.on .fxp-k{color:#FFFDF9}
+.fxp-f.on{color:#FFFDF9}
+.fxp-ebtn.on{color:#FFFDF9}
+.fxp-ebar button.all{color:#FFFDF9}
+.fxp-bd.chk.on{color:#FFFDF9}
+.siteinfo .si-save{color:#FFFDF9}
+.side-newrow .btn.on{color:#FFFDF9}
+html body .btn.primary,html body .btn.primary:hover{color:#FFFDF9}
+html body .overlay:not(#pvOverlay):not(#photoOverlay):not(#docOverlay):not(#matCompareOverlay):not(#manualOverlay):not(#matDetailOverlay) .sheet .btn.primary{color:#FFFDF9}
+html body .spk-chk{color:#FFFDF9}
+.ptc-st.done,.tsh-pill.done,.tsh-tab.done,.hp-nbadge.done,.tm-badge.approved,
   .hs-badge.today,.tst-row .tst-ic.done,html body .uc-card .payswitch.done,
-  .tsh-big-b.on{background:var(--st-done-bg); color:var(--st-done); border-color:var(--st-done-line)}
-  .pt-chip.c-done:not(.on){background:var(--st-done-bg); border-color:var(--st-done-line); color:var(--st-done)}
-  .pt-chip.c-done.on,.tm-statusseg button.on.approved{background:var(--st-done); border-color:var(--st-done); color:#FFFFFF}
-  .hp-fact.done .hp-fl svg,.pt-sr.done svg,.pt-st.done,.ptx-st.done{color:var(--st-done)}
-  /* 진행중 — 스틸 블루 */
-  .ptc-st.doing,.pt-badge.doing,.tst-row .tst-ic.doing{background:var(--st-doing-bg); color:var(--st-doing); border-color:var(--st-doing-line)}
-  .pt-st.doing,.pt-sr.doing svg,.hp-fact.doing .hp-fl svg{color:var(--st-doing)}
-  .pt-chip.c-doing:not(.on){background:var(--st-doing-bg); border-color:var(--st-doing-line); color:var(--st-doing)}
-  .pt-chip.c-doing.on{background:var(--st-doing); border-color:var(--st-doing); color:#FFFFFF}
-  .tsh-pill.doing{background:var(--st-doing); color:#FFFFFF}
-  .tsh-pill.doing i{display:inline-block; background:#FFFFFF}
-  .ptx-st.doing{background:var(--st-doing-bg); color:var(--st-doing)}
-  .ptx-r.doing .c-pc>i>b,.ptx-b.doing{background:var(--st-doing)}
-  /* 지연 */
-  .ptc-st.late,.pt-badge.late,.tsh-pill.late,.tst-row .tst-ic.late{background:var(--st-late-bg); color:var(--st-late); border-color:var(--st-late-line)}
-  .pt-st.late,.pt-sr.late svg,.hp-fact.late .hp-fl svg{color:var(--st-late)}
-  .pt-chip.c-late:not(.on){background:var(--st-late-bg); border-color:var(--st-late-line); color:var(--st-late)}
-  .pt-chip.c-late.on{background:var(--st-late); border-color:var(--st-late); color:#FFFFFF}
-  .ptx-st.late{background:var(--st-late-bg); color:var(--st-late)}
-  .ptx-r.late .c-pc>i>b,.ptx-b.late{background:var(--st-late)}
-  /* 예정 */
-  .ptc-st.plan,.pt-badge.plan,.tsh-pill.plan,.tst-row .tst-ic.plan{background:var(--st-plan-bg); color:var(--st-plan); border-color:var(--st-plan-line)}
-  .pt-st.plan,.pt-sr.plan svg,.hp-fact.plan .hp-fl svg{color:var(--st-plan)}
-  .pt-chip.c-plan:not(.on){background:var(--st-plan-bg); border-color:var(--st-plan-line); color:var(--st-plan)}
-  .pt-chip.c-plan.on{background:var(--st-plan); border-color:var(--st-plan); color:#FFFFFF}
-  .ptx-st.plan{background:var(--st-plan-bg); color:var(--st-plan)}
-  .ptx-r.plan .c-pc>i>b,.ptx-b.plan{background:#C9C0B4}
-  /* 주 버튼·활성 탭 — 웜 브라운 통일 */
-  html body .btn.primary,html body .btn.primary:hover,
-  .ptx-sg.on,.pt-chip.on,.as-tchip.on,.fxp-f.on,.fxp-ebtn.on,
-  .fxp-ebar button.all,.fxp-spb.on .fxp-sp,.fxp-kb.on .fxp-k{background:#7B5D45; border-color:#7B5D45}
-  .mtab.on::after,.tst-bar span,html body .tst-bar span{background:#8A6D53}
-
-  /* v40.52 — 간트 막대 색을 시안(#39762)대로: 완료 세이지 · 진행 스틸 블루 · 지연 테라코타 · 예정 웜그레이 */
-  .ptx-b.done{background:#5F8756}
-  .ptx-b.plan{background:#B9AE9E}
-  .ptx-add{background:#7B5D45; border-color:#7B5D45; color:#FFFDF9}
-  .ptx-add:active{background:#6B4F3A}
-  .ptx-tint i.t{background:#F5EFE6; opacity:1}
-  .ptx-tint i.td{background:rgba(192,84,70,.55)}
-
-  /* v40.55 — 견적·목록 화면의 기본 버튼까지 확실히 브라운으로 (가장 마지막 한 줄) */
-  html body #view .btn.primary,
+  .tsh-big-b.on{color:var(--st-done)}
+.pt-chip.c-done:not(.on){color:var(--st-done)}
+.pt-chip.c-done.on,.tm-statusseg button.on.approved{color:#FFFFFF}
+.hp-fact.done .hp-fl svg,.pt-sr.done svg,.pt-st.done,.ptx-st.done{color:var(--st-done)}
+.ptc-st.doing,.pt-badge.doing,.tst-row .tst-ic.doing{color:var(--st-doing)}
+.pt-st.doing,.pt-sr.doing svg,.hp-fact.doing .hp-fl svg{color:var(--st-doing)}
+.pt-chip.c-doing:not(.on){color:var(--st-doing)}
+.pt-chip.c-doing.on{color:#FFFFFF}
+.tsh-pill.doing{color:#FFFFFF}
+.ptx-st.doing{color:var(--st-doing)}
+.ptc-st.late,.pt-badge.late,.tsh-pill.late,.tst-row .tst-ic.late{color:var(--st-late)}
+.pt-st.late,.pt-sr.late svg,.hp-fact.late .hp-fl svg{color:var(--st-late)}
+.pt-chip.c-late:not(.on){color:var(--st-late)}
+.pt-chip.c-late.on{color:#FFFFFF}
+.ptx-st.late{color:var(--st-late)}
+.ptc-st.plan,.pt-badge.plan,.tsh-pill.plan,.tst-row .tst-ic.plan{color:var(--st-plan)}
+.pt-st.plan,.pt-sr.plan svg,.hp-fact.plan .hp-fl svg{color:var(--st-plan)}
+.pt-chip.c-plan:not(.on){color:var(--st-plan)}
+.pt-chip.c-plan.on{color:#FFFFFF}
+.ptx-st.plan{color:var(--st-plan)}
+.ptx-add{color:#FFFDF9}
+html body #view .btn.primary,
   html body #view .btn.primary:hover,
   html body .est-lhead .btn.primary,
-  html body .est-lhead .btn.primary:hover{background:#7B5D45!important; border-color:#7B5D45!important; color:#FFFDF9!important}
-
-  /* ============================================================================
-     v40.57 — 공정표 상단 요약 카드 + 간트 막대 표기 (대표님 시안 #39968 대조)
-       ① 요약 카드: `전체 공정 진행률` · `12개 공정 | 공사기간 12.02 ~ 12.23` · 진행 막대 · 상태 4칸
-          `현장정보 · 고객정보`는 카드 **아래 2열 가로 풀폭** 버튼으로 내렸다.
-       ② 간트 막대: 상태를 막대 **안**에만 적는다 — 완료 ✓ · 진행중 `진행 95%` · 지연 `지연 95%` · 예정 공정명.
-          (예전에는 1~2일 막대의 공정명이 막대 밖으로 튀어나와 줄이 어수선했다)
-       ============================================================================ */
-  .ptx-sum{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"dn b" "acts acts";
-    gap:7px 11px;align-items:center;padding:9px 11px 8px}
-  .ptx-dn{grid-area:dn}
-  .ptx-sum-b{grid-area:b;min-width:0}
-  .ptx-sum-t{font-size:12.5px;font-weight:850;color:var(--ink);letter-spacing:-.03em}
-  .ptx-sum-meta{display:flex;align-items:center;gap:6px;margin-top:2px;min-width:0;
-    font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden}
-  .ptx-sum-meta .ptx-sm-n b{font-size:12.5px;font-weight:850;color:var(--ink)}
-  .ptx-sm-d{width:1px;height:10px;background:var(--line-strong);flex:0 0 1px}
-  .ptx-sm-p{display:inline-flex;align-items:center;gap:3px;min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .ptx-sm-p svg{width:11px;height:11px;flex:0 0 11px;color:var(--faint)}
-  .ptx-sm-p b{font-weight:850;color:var(--ink);font-variant-numeric:tabular-nums}
-  .ptx-sm-p em{font-style:normal;font-weight:750;color:var(--faint)}
-  .ptx-sum .pt-sum-bar{margin:6px 0 5px;max-width:440px}
-  .ptx-sum .ptx-sum-row{margin:0}
-  .ptx-acts{grid-area:acts;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
-  .ptx-acts .ptx-ab{width:100%;height:32px;padding:0 8px;border-radius:9px;justify-content:center}
-  .ptx-acts .ptx-ab svg{width:13px;height:13px;flex:0 0 13px}
-  @media (min-width:1180px){
-    .ptx-sum{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"dn b acts";gap:8px 16px;padding:10px 14px}
-    .ptx-sum-t{font-size:13px}
-    .ptx-sum-meta{font-size:12px}
-    .ptx-acts{grid-template-columns:auto auto;gap:6px;width:auto;align-content:center}
-    .ptx-acts .ptx-ab{width:auto;min-width:108px;height:34px;padding:0 14px}
-    .ptx-sum .pt-sum-bar{max-width:420px;margin:7px 0 6px}
-  }
-  @media (max-width:1179px){
-    .ptx-dn{width:52px;height:52px}
-    .ptx-dn .pt-dc b{font-size:16px}
-    .ptx-dn .pt-dc b i{font-size:12.5px}
-    .ptx-sum-meta{font-size:11px;gap:5px}
-    .ptx-sum .pt-sr{font-size:11.5px}
-    .ptx-sum .pt-sr b{font-size:12px}
-    .ptx-acts .ptx-ab{height:30px;font-size:12px}
-  }
-  /* 막대 안 상태 — 가운데 정렬, 넘치면 말줄임(밖으로 나가지 않는다) */
-  .ptx-bl.in{left:0;right:auto;display:flex;align-items:center;justify-content:center;gap:3px;
-    padding:0 3px;overflow:hidden;white-space:nowrap;transform:translateY(-50%);text-align:center}
-  .ptx-bl.in b{font-size:11px;font-weight:850;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis}
-  .ptx-bl.in svg{width:11px;height:11px;flex:0 0 11px;color:#FFFFFF}
-  .ptx-bl.in.has-ic{padding:0}
-  .ptx-bl.in.b-plan{color:#3B3128}
-  .ptx-bl.in.b-plan svg{color:#3B3128}
-  @media (max-width:1179px){
-    .ptx-bl.in b{font-size:10.5px}
-    .ptx-bl.in svg{width:10px;height:10px;flex:0 0 10px}
-  }
-  /* v40.57 — 좁은 막대의 상태 배지: 막대와 같은 색으로 이어 붙여 오른쪽으로만 늘어난다 */
-  .ptx-bl.in.bl-badge{width:auto !important;min-width:32px;justify-content:flex-start;
-    padding:0 5px;border-radius:6px;overflow:visible}
-  .ptx-bl.in.bl-badge b{overflow:visible}
-  .ptx-bl.in.bl-badge.b-late{background:var(--st-late)}
-  .ptx-bl.in.bl-badge.b-doing{background:var(--st-doing)}
-  .ptx-bl.in.bl-badge.b-done{background:#5F8756}
-  /* 요약 카드 진행 막대는 휴대폰에서도 보인다(예전 규칙이 숨기고 있었다) */
-  .ptx-sum .pt-sum-bar{display:block}
-  /* v40.57 — 목표 마진 숫자칸이 줄어들어 `20` 이 `2` 로 잘려 보이던 것(PC 손익관리) */
-  .ft-ctrl-grp{flex:0 0 auto}
-  .ft-pct-box{flex:0 0 auto}
-  .ft-pct-in{flex:0 0 auto;width:46px;min-width:46px;padding:0 2px}
-  /* v40.57 — 숫자칸은 라벨 상자 안에만(전역 입력칸 테두리·패딩이 겹쳐 `20` 이 잘려 보이던 것) */
-  .ft-pct-box .ft-pct-in.no-box{height:26px;width:44px;min-width:44px;padding:0;border:0;border-radius:0;
-    background:transparent;box-shadow:none;font-size:15px;font-weight:850;text-align:center;color:#211A14}
-  /* v40.57 — 공정 팝업의 눌린 탭만 검정으로 남아 있어 웜 브라운으로 맞춘다(다른 활성 탭과 같은 값) */
-  .tsh-tab.on{background:#725842;border-color:#725842;color:#FFFCF6}
-  .tsh-tab.on svg circle[fill]{fill:#FFFCF6}
+  html body .est-lhead .btn.primary:hover{color:#FFFDF9!important}
+.ptx-sum-t{color:var(--ink)}
+.ptx-sum-meta{color:var(--sub)}
+.ptx-sum-meta .ptx-sm-n b{color:var(--ink)}
+.ptx-sm-p svg{color:var(--faint)}
+.ptx-sm-p b{color:var(--ink)}
+.ptx-sm-p em{color:var(--faint)}
+.ptx-bl.in svg{color:#FFFFFF}
+.ptx-bl.in.b-plan{color:#3B3128}
+.ptx-bl.in.b-plan svg{color:#3B3128}
+.ft-pct-box .ft-pct-in.no-box{color:#211A14}
+.tsh-tab.on{color:#FFFCF6}
+/* ==== /가독성 자동 생성 끝 ==== */

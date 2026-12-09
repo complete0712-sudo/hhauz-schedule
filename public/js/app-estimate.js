@@ -967,19 +967,16 @@ function estOpenEditor(id){
   EST.add = null;
   EST.open = {};
   EST.draft.changes.forEach(estChgNorm);
-  /* v40.48 — 예전에 수량 0 으로 저장된 줄은 열자마자 1(평 단위면 평형)로 채운다. */
-  var qtyFixed = false;
-  EST.draft.items.forEach(function(l){
-    EST.open[l.trade] = true;
-    if (!(estNum(l.qty) > 0)){ l.qty = estDefaultQty(l, EST.draft); qtyFixed = true; }
-  });
+  /* v40.58 — 열기만 해서는 아무것도 바꾸지 않는다. v40.48 은 수량 0 인 줄을 열자마자 1(평 단위면 평형)로
+     바꾸고 자동 저장해, 견적서를 열어 보기만 해도 합계가 달라졌다. 수량은 넣은 그대로 둔다
+     (새로 고르는 품목만 estDefaultQty 로 채운다). */
+  EST.draft.items.forEach(function(l){ EST.open[l.trade] = true; });
   /* 아직 고른 품목이 없으면 앞 공정 3개(가설·보양 · 철거 · 설비)를 펼쳐 둔다. */
   if (!EST.draft.items.length){
     (EST.db.trades || []).slice(0, 3).forEach(function(t){ EST.open[t.key] = true; });
   }
-  EST.dirty = qtyFixed;
+  EST.dirty = false;
   renderView();
-  if (qtyFixed) estQueueSave();
   window.scrollTo({ top: 0 });
   /* 고른 품목이 있으면 그 첫 줄이 바로 보이게 내려 둔다(설계·실측 빈 공종을 지나치지 않게). */
   setTimeout(function(){

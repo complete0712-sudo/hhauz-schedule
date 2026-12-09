@@ -1,6 +1,9 @@
 // v40.44 — 자재 라이브러리 화면 실측용 (로컬)
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+/* v40.58 — 관리자 비밀번호는 코드에 적지 않는다(공개 저장소). 실행할 때 HHAUZ_PIN 환경변수로 넣는다. */
+const HH_PIN = process.env.HHAUZ_PIN || '';
+if (!HH_PIN) { console.error('HHAUZ_PIN 환경변수가 필요합니다'); process.exit(1); }
 const CHROME = '/workspace/tools/chrome/chrome-linux64/chrome';
 const DBG = 9531;
 const BASE = process.argv[2] || 'http://127.0.0.1:8899';
@@ -18,7 +21,7 @@ const metrics=(w,h,mob)=>cdp(ws,'Emulation.setDeviceMetricsOverride',{width:w,he
 const shot=async(n)=>{ const c=await cdp(ws,'Page.captureScreenshot',{format:'png'}); fs.writeFileSync(OUT+'/'+n+'.png',Buffer.from(c.data,'base64')); console.log('shot '+n); };
 await metrics(1440,900,false);
 await cdp(ws,'Page.navigate',{url:BASE+'/admin'}); await sleep(5000);
-await evalJs(`(function(){ var i=document.querySelector('input[type="password"], #spPin'); if(i){ i.value='701512'; i.dispatchEvent(new Event('input',{bubbles:true})); } var b=document.querySelector('[data-act="sp-pin-ok"], #spGo, button[type="submit"]'); if(b) b.click(); return 'ok'; })()`);
+await evalJs(`(function(){ var i=document.querySelector('input[type="password"], #spPin'); if(i){ i.value=${JSON.stringify(HH_PIN)}; i.dispatchEvent(new Event('input',{bubbles:true})); } var b=document.querySelector('[data-act="sp-pin-ok"], #spGo, button[type="submit"]'); if(b) b.click(); return 'ok'; })()`);
 await sleep(3000);
 await evalJs(`(async function(){ try{ await loadMaterials(); }catch(e){} var s=(state.sites||[])[0]; if(s) selectSite(s.id); state.tab='materials'; render(); window.scrollTo(0,0); return (matAll()||[]).length; })()`);
 await sleep(2500); await shot('30c-materials-1440');

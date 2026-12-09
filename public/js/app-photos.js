@@ -1600,6 +1600,56 @@
      저장은 `카테고리 순서 · 이름 · 아이콘 · 숨김`과 `어느 카테고리에 어떤 타일이 어떤 순서로`만 한다.
      서버(api/schedule.js `homeLayout`) + 이 기기(localStorage)에 함께 저장해 PC·모바일이 같은 구성을 본다. */
   var HOME_LAYOUT_KEY = 'ohau:home-layout';
+  /* v40.58 — 직원별 홈. 이 기기를 쓰는 직원(팀원 id)을 기기에 기억하고, 홈 설정은 서버의
+     homeLayouts[직원 id] 에 따로 둔다. 이름을 고르지 않은 기기는 예전처럼 회사 공통(homeLayout)을 본다. */
+  var HOME_ME_KEY = 'ohau:home-me';
+  function homeMeId(){
+    var id = '';
+    try { id = localStorage.getItem(HOME_ME_KEY) || ''; } catch(e){}
+    if (!id || id === '-') return '';      /* '-' = 회사 공통을 고른 기기 */
+    var list = Array.isArray(state.teamMembers) ? state.teamMembers : [];
+    /* 직원 목록을 받았는데 그 사람이 없으면(삭제됨) 공통으로 돌아간다. 아직 못 받았으면 기억한 값을 믿는다. */
+    if (state.teamMembersLoaded && !list.some(function(m){ return m && m.id === id; })) return '';
+    return id;
+  }
+  /* 이 기기에서 '누구의 홈'을 한 번이라도 골랐는지(공통 포함). 안 골랐으면 편집 창이 먼저 묻는다. */
+  function homeMeAsked(){
+    try { return !!localStorage.getItem(HOME_ME_KEY) && !!(homeMeId() || localStorage.getItem(HOME_ME_KEY) === '-'); } catch(e){ return false; }
+  }
+  function homeMeName(){
+    var id = homeMeId();
+    if (!id) return '';
+    var list = Array.isArray(state.teamMembers) ? state.teamMembers : [];
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return String(list[i].name || '');
+    return '';
+  }
+  function homeLayoutValid(v){ return !!(v && typeof v === 'object' && Array.isArray(v.cats)); }
+  function homeLayoutKey(me){ return me ? HOME_LAYOUT_KEY + ':' + me : HOME_LAYOUT_KEY; }
+  /* 지금 홈 주인(직원 또는 공통)의 서버 값. */
+  function homeLayoutCurrent(){
+    var me = homeMeId();
+    if (me) return (state.homeLayouts && homeLayoutValid(state.homeLayouts[me])) ? state.homeLayouts[me] : null;
+    return homeLayoutValid(state.homeLayout) ? state.homeLayout : null;
+  }
+  function homeLayoutCacheRead(me){
+    try {
+      var raw = localStorage.getItem(homeLayoutKey(me));
+      var o = raw ? JSON.parse(raw) : null;
+      if (homeLayoutValid(o)) return o;
+    } catch(e){}
+    return null;
+  }
+  /* 이 기기를 쓰는 직원을 고른다('' = 공통). 처음 고른 사람은 지금 보던 공통 홈을 복사해 시작한다. */
+  function homeMeSet(id){
+    id = String(id || '');
+    try { localStorage.setItem(HOME_ME_KEY, id || '-'); } catch(e){}
+    homeSaveSeq++;
+    if (id && !homeLayoutCurrent()){
+      var common = homeLayoutValid(state.homeLayout) ? state.homeLayout : homeLayoutCacheRead('');
+      if (common) homeLayoutWrite(JSON.parse(JSON.stringify(common)));
+    }
+    render();
+  }
   var HOME_LAYOUT_ICONS = ['home', 'schedule', 'calendar', 'checkcircle', 'tool', 'send', 'worker', 'users', 'user', 'chart',
     'wallet', 'expense', 'contract', 'fileplus', 'print', 'mail', 'inbox', 'image', 'finish', 'proposal', 'library',
     'gear', 'megaphone', 'taskadd', 'leave', 'sick', 'family', 'spark', 'sitecard', 'menu'];
@@ -1644,13 +1694,16 @@
 
   /* 저장본을 읽는다 — 서버 값이 있으면 그것, 없으면 이 기기 캐시(첫 화면 깜박임 방지). */
   function homeLayoutRead(){
-    var v = state.homeLayout;
-    if (v && typeof v === 'object' && Array.isArray(v.cats)) return v;
-    try {
-      var raw = localStorage.getItem(HOME_LAYOUT_KEY);
-      var o = raw ? JSON.parse(raw) : null;
-      if (o && typeof o === 'object' && Array.isArray(o.cats)) return o;
-    } catch(e){}
+    var me = homeMeId();
+    var v = homeLayoutCurrent();
+    if (v) return v;
+    var loaded = me ? state.homeLayouts !== undefined : state.homeLayout !== undefined;
+    if (!loaded){ var c = homeLayoutCacheRead(me); if (c) return c; }
+    /* 직원 설정이 아직 없으면 회사 공통 홈을 그대로 보여 준다. */
+    if (me){
+      if (homeLayoutValid(state.homeLayout)) return state.homeLayout;
+      if (state.homeLayout === undefined) return homeLayoutCacheRead('');
+    }
     return null;
   }
   function homeLayoutCleanTitle(t, fallback){
@@ -1722,20 +1775,40 @@
         hidden: !!c.hidden, tiles: (c.items || []).map(function(t){ return t.label; }) };
     }) };
   }
-  function homeLayoutCacheWrite(layout){
-    try {
-      if (layout) localStorage.setItem(HOME_LAYOUT_KEY, JSON.stringify(layout));
-      else localStorage.removeItem(HOME_LAYOUT_KEY);
-    } catch(e){}
+  /* 기기 캐시 — 공통 값과 지금 직원 값을 각각의 칸에 둔다(첫 화면 깜박임 방지). */
+  function homeLayoutCacheWrite(){
+    var me = homeMeId();
+    var pairs = [['', homeLayoutValid(state.homeLayout) ? state.homeLayout : null]];
+    if (me) pairs.push([me, homeLayoutCurrent()]);
+    pairs.forEach(function(p){
+      try {
+        if (p[1]) localStorage.setItem(homeLayoutKey(p[0]), JSON.stringify(p[1]));
+        else localStorage.removeItem(homeLayoutKey(p[0]));
+      } catch(e){}
+    });
   }
+  /* 지금 홈 주인(직원 또는 공통)의 설정을 바꾼다. */
   function homeLayoutWrite(layout){
-    state.homeLayout = layout || null;
+    homeSaveSeq++;
+    var me = homeMeId();
+    if (me){
+      var all = {};
+      var cur = state.homeLayouts || {};
+      Object.keys(cur).forEach(function(k){ all[k] = cur[k]; });
+      if (layout) all[me] = layout; else delete all[me];
+      state.homeLayouts = all;
+    } else {
+      state.homeLayout = layout || null;
+    }
     state.homeDirty = true;
-    homeLayoutCacheWrite(state.homeLayout);
+    homeLayoutCacheWrite();
     homeLayoutSaveSoon();
   }
   /* 서버 저장 — 연달아 바꿔도 마지막 것만 올린다(350ms). 실패하면 토스트에서 바로 다시 시도. */
   var homeSaveTimer = null, homeSaving = false, homeSaveAgain = false;
+  /* v40.58 — 고칠 때마다 1씩 오르는 판 번호. 저장 응답이 늦게 와도, 그사이 또 고쳤으면(번호가 달라졌으면)
+     응답 속 옛 값으로 화면·기기 캐시를 덮지 않는다(이름을 빨리 고치면 마지막 글자가 사라지던 문제). */
+  var homeSaveSeq = 0;
   function homeLayoutSaveSoon(){
     if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
     clearTimeout(homeSaveTimer);
@@ -1747,13 +1820,18 @@
     if (homeSaving){ homeSaveAgain = true; return; }
     homeSaving = true;
     homeSaveAgain = false;
-    apiPost(withToken({ action: 'save-home-layout', homeLayout: state.homeLayout || null }))
+    var sentSeq = homeSaveSeq;
+    var me = homeMeId();
+    apiPost(withToken({ action: 'save-home-layout', memberId: me, homeLayout: homeLayoutCurrent() }))
       .then(function(body){
         homeSaving = false;
+        var fresh = sentSeq === homeSaveSeq;      /* 보낸 뒤 더 고친 것이 없다 */
+        if (!fresh) homeSaveAgain = true;
         state.homeDirty = homeSaveAgain;
-        if (body && body.homeLayout !== undefined && !homeSaveAgain){
-          state.homeLayout = body.homeLayout || null;
-          homeLayoutCacheWrite(state.homeLayout);
+        if (body && fresh && !homeSaveAgain){
+          if (body.homeLayout !== undefined) state.homeLayout = body.homeLayout || null;
+          if (body.homeLayouts !== undefined) state.homeLayouts = body.homeLayouts || {};
+          homeLayoutCacheWrite();
         }
         if (homeSaveAgain) homeLayoutFlush();
       })
@@ -1771,9 +1849,16 @@
     render();
   }
   function homeLayoutReset(){
-    state.homeLayout = null;
-    state.homeDirty = true;
-    try { localStorage.removeItem(HOME_LAYOUT_KEY); } catch(e){}
+    if (homeMeId()){
+      /* 직원 홈은 '처음 상태'를 그대로 적어 둔다(비워 두면 회사 공통 홈이 다시 보이므로). */
+      var defs = homeDefaultCats();
+      homeLayoutWrite({ v: 1, cats: defs.map(function(c){
+        return { id: c.id, title: c.title, icon: c.icon, hidden: false,
+          tiles: (c.items || []).map(function(t){ return t.label; }) };
+      }) });
+    } else {
+      homeLayoutWrite(null);
+    }
     homeLayoutFlush();
     render();
     toast('홈 카테고리를 처음 상태로 되돌렸어요');

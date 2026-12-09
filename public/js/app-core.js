@@ -5007,15 +5007,17 @@
     /* v39.85 — 팀 캘린더 · 사내 신청서(관리자 응답에만 실린다).
        고객·시공자 응답에는 없으므로, 없을 때는 지금 값을 그대로 둔다. */
     if (Array.isArray(body.teamEvents)) state.teamEvents = body.teamEvents;
-    if (Array.isArray(body.teamMembers)) state.teamMembers = body.teamMembers;
+    if (Array.isArray(body.teamMembers)) { state.teamMembers = body.teamMembers; state.teamMembersLoaded = true; }
     if (Array.isArray(body.teamLabels)) state.teamLabels = body.teamLabels;
     if (Array.isArray(body.teamRequests)) state.teamRequests = body.teamRequests;
     if (Array.isArray(body.estimates)) state.estimates = body.estimates;
     /* v40.48 — 홈 카테고리 개인화 설정(관리자 응답에만 실린다).
        아직 서버에 못 올린 편집이 있으면(homeDirty) 서버 값으로 덮지 않는다. */
-    if (body.homeLayout !== undefined && !state.homeDirty){
-      state.homeLayout = body.homeLayout || null;
-      if (typeof homeLayoutCacheWrite === 'function') homeLayoutCacheWrite(state.homeLayout);
+    if ((body.homeLayout !== undefined || body.homeLayouts !== undefined) && !state.homeDirty){
+      if (body.homeLayout !== undefined) state.homeLayout = body.homeLayout || null;
+      /* v40.58 — 직원별 홈 설정 */
+      if (body.homeLayouts !== undefined) state.homeLayouts = body.homeLayouts || {};
+      if (typeof homeLayoutCacheWrite === 'function') homeLayoutCacheWrite();
     }
     if (!state.currentId || !map.hasOwnProperty(state.currentId)) {
       state.currentId = state.sites.length ? state.sites[0].id : null;

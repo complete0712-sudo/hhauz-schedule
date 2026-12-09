@@ -132,6 +132,11 @@ function hcOpen(id){
   if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
   HC.view = id ? 'cat' : 'list';
   HC.id = id || '';
+  /* v40.58 — 이 기기 사용자를 아직 고르지 않았고 직원이 등록돼 있으면, 먼저 '누구의 홈인지' 고른다. */
+  if (hcMembers().length && typeof homeMeAsked === 'function' && !homeMeAsked()){
+    HC.after = { view: HC.view, id: HC.id };
+    HC.view = 'me';
+  }
   hcRender();
   var ov = hcOverlay();
   ov.hidden = false;
@@ -143,6 +148,45 @@ function hcHeadHTML(title, sub){
     + '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
     + '</button></div>';
 }
+/* ---------- v40.58 직원별 홈: 이 기기를 쓰는 사람 ---------- */
+function hcMembers(){
+  return (Array.isArray(state.teamMembers) ? state.teamMembers : []).filter(function(m){ return m && m.id && m.name; });
+}
+function hcMeBarHTML(){
+  var list = hcMembers();
+  if (!list.length){
+    return '<div class="hc-me"><span class="hc-me-l">누구의 홈</span><b>회사 공통</b>'
+      + '<button type="button" class="hc-me-ch" data-act="hc-members">직원등록</button></div>';
+  }
+  var nm = (typeof homeMeName === 'function' && homeMeName()) || '';
+  return '<div class="hc-me"><span class="hc-me-l">누구의 홈</span><b>' + (nm ? esc(nm) + ' 님' : '회사 공통') + '</b>'
+    + '<button type="button" class="hc-me-ch" data-act="hc-me-pick">바꾸기</button></div>';
+}
+function hcMeHTML(){
+  var me = (typeof homeMeId === 'function') ? homeMeId() : '';
+  var btns = hcMembers().map(function(m){
+    return '<button type="button" class="hc-me-opt' + (m.id === me ? ' on' : '') + '" data-act="hc-me" data-id="' + esc(m.id) + '"'
+      + ' aria-pressed="' + (m.id === me) + '">' + esc(m.name) + (m.role ? '<small>' + esc(m.role) + '</small>' : '') + '</button>';
+  }).join('');
+  return hcHeadHTML('누구의 홈인가요?', '이름을 고르면 홈 구성이 그 직원에게만 저장돼요')
+    + '<div class="hc-body">'
+    +   '<div class="hc-me-list">' + btns + '</div>'
+    +   '<button type="button" class="hc-me-opt hc-me-common' + (me ? '' : ' on') + '" data-act="hc-me" data-id="">회사 공통 홈(이름 안 고름)</button>'
+    +   '<p class="hc-note">이 기기에 한 번만 고르면 됩니다. 같은 이름을 고른 휴대폰·PC는 같은 홈이 보이고, 다른 직원의 홈은 바뀌지 않아요. '
+    +   '처음 고르면 지금 보던 홈 구성을 그대로 가져가서 시작합니다.</p>'
+    + '</div>';
+}
+function hcMeChoose(id){
+  if (typeof homeMeSet === 'function') homeMeSet(id);
+  var nm = (typeof homeMeName === 'function' && homeMeName()) || '';
+  toast(id && nm ? nm + ' 님의 홈으로 바꿨어요' : '회사 공통 홈을 고쳐요');
+  var nx = HC.after || { view: 'list', id: '' };
+  HC.after = null;
+  HC.view = nx.view === 'cat' && hcCat(nx.id) ? 'cat' : 'list';
+  HC.id = HC.view === 'cat' ? nx.id : '';
+  hcRender();
+}
+
 function hcListHTML(){
   var cats = hcCats();
   var rows = cats.map(function(c, i){
@@ -161,6 +205,7 @@ function hcListHTML(){
       + '</div></li>';
   }).join('');
   return hcHeadHTML('카테고리 관리', '순서 · 이름 · 숨김을 바꾸거나 새 카테고리를 만들 수 있어요')
+    + hcMeBarHTML()
     + '<ul class="hc-list">' + rows + '</ul>'
     + '<div class="hc-foot">'
     +   '<button type="button" class="btn sm" data-act="hc-add">+ 카테고리 추가</button>'
@@ -200,7 +245,7 @@ function hcCatHTML(){
 function hcRender(){
   if (!HC.view) return;
   var ov = hcOverlay();
-  var inner = HC.view === 'cat' ? hcCatHTML() : hcListHTML();
+  var inner = HC.view === 'me' ? hcMeHTML() : HC.view === 'cat' ? hcCatHTML() : hcListHTML();
   ov.innerHTML = '<div class="sheet hc-sheet" role="dialog" aria-modal="true" aria-labelledby="hcTitle">'
     + '<div class="grab"></div>' + inner + '</div>';
   delete ov.__hhauzSoft;
@@ -276,6 +321,9 @@ function homeCatAct(act, el){
     case 'hc-add': hcAdd(); return true;
     case 'hc-reset': hcResetAsk(); return true;
     case 'hc-rename': homeCatRenameStart(id); return true;
+    case 'hc-me-pick': HC.after = { view: 'list', id: '' }; HC.view = 'me'; hcRender(); return true;
+    case 'hc-me': hcMeChoose(id); return true;
+    case 'hc-members': hcClose(); if (typeof teamOpenMembers === 'function') teamOpenMembers(); return true;
   }
   return false;
 }

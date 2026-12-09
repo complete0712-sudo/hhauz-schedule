@@ -426,6 +426,33 @@ function cleanHomeLayout(raw) {
   if (!cats.length) return null;
   return { v: 1, cats };
 }
+/* v40.58 — 직원별 홈 설정 { [팀원 id]: homeLayout }. 키는 팀원 id 형식만, 개수는 팀원 한도까지. */
+function cleanHomeLayouts(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  let n = 0;
+  for (const k of Object.keys(raw)) {
+    if (n >= LIMITS.teamMembers) break;
+    const id = cleanId(k);
+    if (!id) continue;
+    const lay = cleanHomeLayout(raw[k]);
+    if (!lay) continue;
+    out[id] = lay;
+    n++;
+  }
+  return out;
+}
+/* 저장이 겹칠 때 직원별 설정을 사람 단위로 합친다 — 이번 저장이 바꾼 사람 것만 내 값, 나머지는 먼저 저장된 값. */
+function mergeHomeLayouts(base, mine, latest) {
+  const b = cleanHomeLayouts(base), m = cleanHomeLayouts(mine), l = cleanHomeLayouts(latest);
+  const out = Object.assign({}, l);
+  const keys = new Set(Object.keys(b).concat(Object.keys(m)));
+  for (const k of keys) {
+    if (jsonEq(b[k] || null, m[k] || null)) continue;   /* 이번 저장이 건드리지 않은 사람 */
+    if (m[k]) out[k] = m[k]; else delete out[k];
+  }
+  return cleanHomeLayouts(out);
+}
 
 
 /* 공정명 → 예상 원가. 이름은 40자, 줄 수는 공정 한도(60)까지만 받는다. 0 은 지운 것으로 본다. */
@@ -2204,6 +2231,8 @@ function normalizeDoc(raw) {
     estimates: cleanEstimateList(raw.estimates),
     /* v40.48 — 홈 카테고리 개인화 설정(관리자 응답에만 실린다). */
     homeLayout: cleanHomeLayout(raw.homeLayout),
+    /* v40.58 — 직원별 홈 설정(관리자 응답에만 실린다). */
+    homeLayouts: cleanHomeLayouts(raw.homeLayouts),
     sites
   };
 }
@@ -2361,6 +2390,12 @@ function mergeDoc(base, mine, latest) {
     teamLabels: mergeList((base || {}).teamLabels, (mine || {}).teamLabels, (latest || {}).teamLabels),
     teamRequests: mergeList((base || {}).teamRequests, (mine || {}).teamRequests, (latest || {}).teamRequests),
     estimates: mergeList((base || {}).estimates, (mine || {}).estimates, (latest || {}).estimates),
+    /* v40.58 — 홈 카테고리 설정. 이번 저장이 바꾼 게 아니면 다른 기기가 먼저 저장한 값(latest)을 지킨다.
+       (v40.48 에는 이 줄이 없어, 저장이 겹치면 홈 설정이 통째로 사라졌다.) */
+    homeLayout: (mine && jsonEq((base || {}).homeLayout || null, (mine || {}).homeLayout || null))
+      ? cleanHomeLayout((latest || {}).homeLayout)
+      : cleanHomeLayout((mine || {}).homeLayout),
+    homeLayouts: mergeHomeLayouts((base || {}).homeLayouts, (mine || {}).homeLayouts, (latest || {}).homeLayouts),
     sites
   };
 }
@@ -2725,6 +2760,7 @@ function publicDoc(doc, pin, isEditor, siteTokens) {
       estimates: doc.estimates || [],
       /* v40.48 — 홈 카테고리 개인화 설정(관리자 전용). 고객·시공자 응답에는 없다. */
       homeLayout: cleanHomeLayout(doc.homeLayout),
+      homeLayouts: cleanHomeLayouts(doc.homeLayouts),
       sites: (doc.sites || []).map((s) => sanitizeSiteForClient(s, true, null))
     };
   }
@@ -3656,11 +3692,28 @@ async function handle(req, res) {
   /* v40.48 — 홈 카테고리 개인화 설정 저장(이름 · 아이콘 · 순서 · 숨김 · 타일 소속).
      업무 데이터(sites)는 건드리지 않는다. null 이면 기본값으로 되돌린다. */
   if (action === 'save-home-layout') {
-    doc.homeLayout = cleanHomeLayout(body.homeLayout);
+    /* v40.58 — memberId 가 있으면 그 직원의 홈 설정만 바꾼다(다른 직원·회사 공통 설정은 그대로).
+       없으면 예전처럼 회사 공통(아직 이름을 고르지 않은 기기가 보는 설정). */
+    const memberId = body.memberId == null || body.memberId === '' ? '' : cleanId(body.memberId);
+    if (body.memberId != null && body.memberId !== '' && !memberId) {
+      return send(res, 400, { ok: false, error: '직원 정보가 올바르지 않습니다.' });
+    }
+    if (memberId) {
+      if (!(doc.teamMembers || []).some((m) => m.id === memberId)) {
+        return send(res, 404, { ok: false, error: '직원 목록에 없는 사람입니다. 직원등록을 확인해 주세요.' });
+      }
+      const all = cleanHomeLayouts(doc.homeLayouts);
+      const lay = cleanHomeLayout(body.homeLayout);
+      if (lay) all[memberId] = lay; else delete all[memberId];
+      doc.homeLayouts = all;
+    } else {
+      doc.homeLayout = cleanHomeLayout(body.homeLayout);
+    }
     doc.updatedAt = nowIso();
     await writeDoc(doc);
     const outLayout = publicDoc(doc, pin, true, null);
     outLayout.homeLayout = cleanHomeLayout(doc.homeLayout);
+    outLayout.homeLayouts = cleanHomeLayouts(doc.homeLayouts);
     return send(res, 200, outLayout);
   }
 
@@ -4335,6 +4388,8 @@ async function handle(req, res) {
     const before = doc.teamMembers.length;
     doc.teamMembers = doc.teamMembers.filter((m) => m.id !== id);
     if (doc.teamMembers.length === before) return send(res, 404, { ok: false, error: '팀원을 찾지 못했습니다.' });
+    /* v40.58 — 그 직원의 홈 설정도 함께 지운다. */
+    if (doc.homeLayouts && doc.homeLayouts[id]) { doc.homeLayouts = cleanHomeLayouts(doc.homeLayouts); delete doc.homeLayouts[id]; }
     await writeDoc(doc);
     return send(res, 200, publicDoc(doc, pin, true, null));
   }

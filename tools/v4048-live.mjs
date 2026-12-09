@@ -1,6 +1,11 @@
 /* v40.48 라이브 검증 — PC(1440×900) · 모바일(390×844) 스크린샷 + 홈 개인화 저장/초기화 + 견적서 수량 즉시 반영 */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+/* v40.58 — 관리자 비밀번호는 코드에 적지 않는다(공개 저장소). 실행할 때 HHAUZ_PIN 환경변수로 넣는다. */
+const HH_PIN = process.env.HHAUZ_PIN || '';
+if (!HH_PIN) { console.error('HHAUZ_PIN 환경변수가 필요합니다'); process.exit(1); }
+/* 실제 사이트(운영 데이터)를 건드리는 스크립트 — HHAUZ_LIVE=1 일 때만 돈다. */
+if (process.env.HHAUZ_LIVE !== '1') { console.error('실제 사이트용입니다. HHAUZ_LIVE=1 을 함께 주어야 실행됩니다.'); process.exit(1); }
 const CHROME='/workspace/tools/chrome/chrome-linux64/chrome';
 const DBG=9603, BASE='https://hhauz-schedule.vercel.app';
 const OUT='/workspace/shots/v40.48-live';
@@ -19,7 +24,7 @@ const J=(x)=>JSON.stringify(x);
 
 await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
 await cdp('Page.navigate',{url:BASE+'/admin'}); await sleep(7000);
-await ev("(function(){var i=document.querySelector('#spPin');if(i){i.value='701512';i.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#spSubmit').click();}return 1})()");
+await ev("(function(){var i=document.querySelector('#spPin');if(i){i.value="+JSON.stringify(HH_PIN)+";i.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#spSubmit').click();}return 1})()");
 await sleep(5000);
 await ev("(function(){window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno)});return 1})()");
 console.log('ver: '+J(await ev("(function(){var s=document.querySelector('script[src*=app-core]');return {src:s&&s.src, canEdit:state.canEdit, layout:!!state.homeLayout}})()")));
@@ -46,7 +51,7 @@ console.log('saved layout: '+J(await ev("(function(){return state.homeLayout&&st
 await shot('04-mobile-home-after-icon');
 // 새로고침 후 유지(서버 저장 확인)
 await cdp('Page.navigate',{url:BASE+'/admin'}); await sleep(7000);
-await ev("(function(){var i=document.querySelector('#spPin');if(i){i.value='701512';i.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#spSubmit').click();}return 1})()");
+await ev("(function(){var i=document.querySelector('#spPin');if(i){i.value="+JSON.stringify(HH_PIN)+";i.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#spSubmit').click();}return 1})()");
 await sleep(5000);
 await ev("(function(){state.tab='home'; render(); return 1})()");
 await sleep(1500);

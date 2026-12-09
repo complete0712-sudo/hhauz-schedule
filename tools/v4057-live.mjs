@@ -7,6 +7,8 @@ import fs from 'node:fs';
 const CHROME = '/workspace/tools/chrome/chrome-linux64/chrome';
 const DBG = 9741;
 const BASE = 'https://hhauz-schedule.vercel.app';
+/* v40.58 — 실제 사이트(운영 데이터)용 — HHAUZ_LIVE=1 일 때만 돈다. */
+if (process.env.HHAUZ_LIVE !== '1') { console.error('실제 사이트용입니다. HHAUZ_LIVE=1 을 함께 주어야 실행됩니다.'); process.exit(1); }
 const PIN = process.env.HHAUZ_PIN || '7015';
 const OUT = '/workspace/shots/v40.57-live';
 fs.mkdirSync(OUT, { recursive: true });
