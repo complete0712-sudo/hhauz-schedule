@@ -779,6 +779,9 @@
     return y + (d.getMonth() + 1) + '.' + pad2(d.getDate());
   }
   function ptxMode(){ return state.ptxMode === 'month' ? 'month' : 'week'; }
+  /* v40.57 — 대표님 시안(공정표 화면)대로 요약 카드를 다시 짰다.
+     도넛 오른쪽: `전체 공정 진행률` 제목 → `12개 공정 | 공사기간 12.02 ~ 12.23` 한 줄 → 진행 막대 → 상태 4칸.
+     `현장정보 · 고객정보`는 카드 아래 2열 가로 풀폭 버튼으로 내렸다(예전엔 오른쪽에 작게 붙어 있었다). */
   function schedSummaryHTML(site, st, tasks){
     var g = schedGroups(tasks);
     var lateN = taskCountsOf(tasks).late || 0;
@@ -786,6 +789,9 @@
     var C = 2 * Math.PI * 41;
     var off = C * (1 - pct / 100);
     var days = (site.start && site.end) ? durDays(site.start, site.end) : 0;
+    var period = (site.start && site.end)
+      ? '<b>' + ptxMD(site.start) + ' ~ ' + ptxMD(site.end) + '</b>'
+      : '<b>기간 미정</b>';
     return '<section class="ptx-sum">'
       + '<div class="pt-donut ptx-dn" role="img" aria-label="공정 진행률 ' + pct + '%">'
       +   '<svg viewBox="0 0 100 100" aria-hidden="true">'
@@ -795,7 +801,13 @@
       +   '<span class="pt-dc"><b>' + pct + '<i>%</i></b><em>공정 진행률</em></span>'
       + '</div>'
       + '<div class="ptx-sum-b">'
-      +   '<div class="ptx-sum-t">전체 <b>' + g.total + '</b>개 공정</div>'
+      +   '<div class="ptx-sum-t">전체 공정 진행률</div>'
+      +   '<div class="ptx-sum-meta">'
+      +     '<span class="ptx-sm-n"><b>' + g.total + '</b>개 공정</span>'
+      +     '<i class="ptx-sm-d" aria-hidden="true"></i>'
+      +     '<span class="ptx-sm-p">' + PT_IC.cal + '공사기간 ' + period + '</span>'
+      +   '</div>'
+      +   '<div class="pt-sum-bar" role="img" aria-label="공정 진행률 ' + pct + '%"><span style="width:' + pct + '%"></span></div>'
       +   '<div class="ptx-sum-row">'
       +     '<span class="pt-sr done">' + PT_IC.done + '완료 <b>' + g.done + '</b></span>'
       +     '<i class="pt-div" aria-hidden="true"></i>'
@@ -804,13 +816,6 @@
       +     '<span class="pt-sr plan">' + PT_IC.plan + '예정 <b>' + g.plan + '</b></span>'
       +     (lateN ? '<i class="pt-div" aria-hidden="true"></i><span class="pt-sr late">' + PT_IC.late + '지연 <b>' + lateN + '</b></span>' : '')
       +   '</div>'
-      +   '<div class="pt-sum-bar" role="img" aria-label="공정 진행률 ' + pct + '%"><span style="width:' + pct + '%"></span></div>'
-      + '</div>'
-      + '<div class="ptx-per">'
-      +   '<span class="ptx-pk">' + PT_IC.cal + '공사기간</span>'
-      +   (site.start && site.end
-          ? '<b>' + ptxDateW(site.start) + ' ~ ' + ptxDateW(site.end) + '</b><em>총 <b>' + days + '</b>일</em>'
-          : '<b>기간 미정</b>')
       + '</div>'
       + '<div class="ptx-acts">'
       +   '<button type="button" class="ptx-ab" data-act="edit-site">' + PT_IC.pin + '현장정보</button>'
@@ -1009,8 +1014,11 @@
     var tl = (w >= 1180) ? view - 472 : view;
     return Math.max(160, tl) / Math.max(1, n);
   }
-  /* v40.24 — 막대 안에 넣은 공정명이 칸에 다 안 들어가면 막대 옆으로 옮긴다. */
-  function ptxFitBarLabels(root){
+  /* v40.24 — 막대 안에 넣은 공정명이 칸에 다 안 들어가면 막대 옆으로 옮긴다.
+     v40.57 — 시안대로 막대 **안**에만 상태를 적으므로(옆으로 튀어나오던 글자 없앰) 이 보정은 더 쓰지 않는다.
+     함수는 그대로 두어 부르는 곳이 깨지지 않게 한다. */
+  function ptxFitBarLabels(root){ return; }
+  function ptxFitBarLabelsOld(root){
     if (!root || !root.querySelectorAll) return;
     var labs = root.querySelectorAll('.ptx-bl.in');
     for (var i = 0; i < labs.length; i++){
@@ -1124,22 +1132,41 @@
     }
     var a = Math.max(0, i0), b = Math.min(n - 1, i1);
     var left = a / n * 100, width = (b - a + 1) / n * 100;
-    var endPct = (b + 1) / n * 100;
-    /* 글자가 막대 안에 들어가면 안에, 좁으면 자리가 넓은 쪽(막대 오른쪽/왼쪽)에 붙인다. */
-    /* v40.28 — 줄 높이를 줄여 막대가 얇아졌으니 글자도 그에 맞춘다(넘치면 옆으로). */
+    /* v40.57 — 시안대로 막대 안에 상태를 적는다(밖으로 튀어나오던 공정명·`새 공정` 글자를 없앴다).
+       완료 = ✓ · 진행중 = `진행 95%` · 지연 = `▲ 지연` · 예정 = 공정명(들어갈 때만).
+       좁아서 다 안 들어가면 짧은 표기로 줄이고, 그것도 안 되면 글자를 두지 않는다(막대 색·상태 칸으로 읽힌다). */
     var fontPx = (typeof window !== 'undefined' && window.innerWidth && window.innerWidth <= 1179) ? 10.5 : 11.5;
     var barPx = (b - a + 1) * ptxDayPx(n);
-    var labPx = nm.length * fontPx * 0.92 + 12;
-    var label;
-    if (barPx >= labPx){
-      label = '<span class="ptx-bl in ' + pi.bcls + '" style="left:calc(' + left.toFixed(3) + '% + 6px);max-width:calc(' + width.toFixed(3) + '% - 10px)">' + esc(nm) + '</span>';
+    var fits = function(txt, pad){
+      var w = 0;
+      for (var k = 0; k < txt.length; k++) w += (txt.charCodeAt(k) > 127 ? fontPx : fontPx * 0.56);
+      return barPx >= w + (pad == null ? 10 : pad);
+    };
+    var labIn = '', labIcon = '', labBadge = '';
+    var okSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.4 4.6 4.6L19 7"/></svg>';
+    if (pi.bcls === 'done'){
+      if (barPx >= 18) labIcon = okSvg;
+    } else if (pi.bcls === 'late'){
+      if (fits('▲ 지연 ' + pi.pct + '%')) labIn = '▲ 지연 ' + pi.pct + '%';
+      else if (fits('▲ 지연', 8)) labIn = '▲ 지연';
+      /* v40.57 — 좁은(1~2일) 막대는 글자가 안 들어간다. 그러면 막대와 같은 색 배지로
+         바로 이어 붙여 `▲ 지연`을 읽히게 한다(예전처럼 막대 밖에 맨 글자로 뜨지 않는다). */
+      else labBadge = '▲ 지연';
+    } else if (pi.bcls === 'doing'){
+      if (fits('진행 ' + pi.pct + '%')) labIn = '진행 ' + pi.pct + '%';
+      else if (fits(pi.pct + '%', 6)) labIn = pi.pct + '%';
+      else labBadge = pi.pct + '%';
     } else {
-      var roomR = 100 - endPct, roomL = left;
-      var toRight = roomR >= 26 || roomR >= roomL;
-      label = toRight
-        ? '<span class="ptx-bl side" style="left:calc(' + endPct.toFixed(3) + '% + 5px);max-width:calc(' + roomR.toFixed(3) + '% - 8px)">' + esc(nm) + '</span>'
-        : '<span class="ptx-bl side" style="right:calc(' + (100 - left).toFixed(3) + '% + 5px);max-width:calc(' + roomL.toFixed(3) + '% - 8px)">' + esc(nm) + '</span>';
+      if (fits(nm)) labIn = esc(nm);
     }
+    var labStyle = 'left:' + left.toFixed(3) + '%';
+    var labCls = 'ptx-bl in b-' + pi.bcls;
+    if (labIcon || labIn) labStyle += ';width:' + width.toFixed(3) + '%';
+    if (labBadge) labCls += ' bl-badge';
+    var label = (labIn || labIcon || labBadge)
+      ? '<span class="' + labCls + (labIcon ? ' has-ic' : '') + '" style="' + labStyle + '">'
+          + (labIcon ? labIcon : '') + (labIn || labBadge ? '<b>' + (labIn || labBadge) + '</b>' : '') + '</span>'
+      : '';
     return '<i class="ptx-b ' + pi.bcls + (i0 < 0 ? ' off-l' : '') + (i1 > n - 1 ? ' off-r' : '') + '"'
       + ' style="left:' + left.toFixed(3) + '%;width:' + width.toFixed(3) + '%"'
       + ' title="' + esc(nm + ' · ' + span) + '"></i>' + label;

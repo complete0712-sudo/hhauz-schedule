@@ -14047,3 +14047,77 @@ body.order-dragging .hm2-cedit{pointer-events:none}
   html body #view .btn.primary:hover,
   html body .est-lhead .btn.primary,
   html body .est-lhead .btn.primary:hover{background:#7B5D45!important; border-color:#7B5D45!important; color:#FFFDF9!important}
+
+  /* ============================================================================
+     v40.57 — 공정표 상단 요약 카드 + 간트 막대 표기 (대표님 시안 #39968 대조)
+       ① 요약 카드: `전체 공정 진행률` · `12개 공정 | 공사기간 12.02 ~ 12.23` · 진행 막대 · 상태 4칸
+          `현장정보 · 고객정보`는 카드 **아래 2열 가로 풀폭** 버튼으로 내렸다.
+       ② 간트 막대: 상태를 막대 **안**에만 적는다 — 완료 ✓ · 진행중 `진행 95%` · 지연 `지연 95%` · 예정 공정명.
+          (예전에는 1~2일 막대의 공정명이 막대 밖으로 튀어나와 줄이 어수선했다)
+       ============================================================================ */
+  .ptx-sum{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"dn b" "acts acts";
+    gap:7px 11px;align-items:center;padding:9px 11px 8px}
+  .ptx-dn{grid-area:dn}
+  .ptx-sum-b{grid-area:b;min-width:0}
+  .ptx-sum-t{font-size:12.5px;font-weight:850;color:var(--ink);letter-spacing:-.03em}
+  .ptx-sum-meta{display:flex;align-items:center;gap:6px;margin-top:2px;min-width:0;
+    font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden}
+  .ptx-sum-meta .ptx-sm-n b{font-size:12.5px;font-weight:850;color:var(--ink)}
+  .ptx-sm-d{width:1px;height:10px;background:var(--line-strong);flex:0 0 1px}
+  .ptx-sm-p{display:inline-flex;align-items:center;gap:3px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .ptx-sm-p svg{width:11px;height:11px;flex:0 0 11px;color:var(--faint)}
+  .ptx-sm-p b{font-weight:850;color:var(--ink);font-variant-numeric:tabular-nums}
+  .ptx-sm-p em{font-style:normal;font-weight:750;color:var(--faint)}
+  .ptx-sum .pt-sum-bar{margin:6px 0 5px;max-width:440px}
+  .ptx-sum .ptx-sum-row{margin:0}
+  .ptx-acts{grid-area:acts;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+  .ptx-acts .ptx-ab{width:100%;height:32px;padding:0 8px;border-radius:9px;justify-content:center}
+  .ptx-acts .ptx-ab svg{width:13px;height:13px;flex:0 0 13px}
+  @media (min-width:1180px){
+    .ptx-sum{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"dn b acts";gap:8px 16px;padding:10px 14px}
+    .ptx-sum-t{font-size:13px}
+    .ptx-sum-meta{font-size:12px}
+    .ptx-acts{grid-template-columns:auto auto;gap:6px;width:auto;align-content:center}
+    .ptx-acts .ptx-ab{width:auto;min-width:108px;height:34px;padding:0 14px}
+    .ptx-sum .pt-sum-bar{max-width:420px;margin:7px 0 6px}
+  }
+  @media (max-width:1179px){
+    .ptx-dn{width:52px;height:52px}
+    .ptx-dn .pt-dc b{font-size:16px}
+    .ptx-dn .pt-dc b i{font-size:12.5px}
+    .ptx-sum-meta{font-size:11px;gap:5px}
+    .ptx-sum .pt-sr{font-size:11.5px}
+    .ptx-sum .pt-sr b{font-size:12px}
+    .ptx-acts .ptx-ab{height:30px;font-size:12px}
+  }
+  /* 막대 안 상태 — 가운데 정렬, 넘치면 말줄임(밖으로 나가지 않는다) */
+  .ptx-bl.in{left:0;right:auto;display:flex;align-items:center;justify-content:center;gap:3px;
+    padding:0 3px;overflow:hidden;white-space:nowrap;transform:translateY(-50%);text-align:center}
+  .ptx-bl.in b{font-size:11px;font-weight:850;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis}
+  .ptx-bl.in svg{width:11px;height:11px;flex:0 0 11px;color:#FFFFFF}
+  .ptx-bl.in.has-ic{padding:0}
+  .ptx-bl.in.b-plan{color:#3B3128}
+  .ptx-bl.in.b-plan svg{color:#3B3128}
+  @media (max-width:1179px){
+    .ptx-bl.in b{font-size:10.5px}
+    .ptx-bl.in svg{width:10px;height:10px;flex:0 0 10px}
+  }
+  /* v40.57 — 좁은 막대의 상태 배지: 막대와 같은 색으로 이어 붙여 오른쪽으로만 늘어난다 */
+  .ptx-bl.in.bl-badge{width:auto !important;min-width:32px;justify-content:flex-start;
+    padding:0 5px;border-radius:6px;overflow:visible}
+  .ptx-bl.in.bl-badge b{overflow:visible}
+  .ptx-bl.in.bl-badge.b-late{background:var(--st-late)}
+  .ptx-bl.in.bl-badge.b-doing{background:var(--st-doing)}
+  .ptx-bl.in.bl-badge.b-done{background:#5F8756}
+  /* 요약 카드 진행 막대는 휴대폰에서도 보인다(예전 규칙이 숨기고 있었다) */
+  .ptx-sum .pt-sum-bar{display:block}
+  /* v40.57 — 목표 마진 숫자칸이 줄어들어 `20` 이 `2` 로 잘려 보이던 것(PC 손익관리) */
+  .ft-ctrl-grp{flex:0 0 auto}
+  .ft-pct-box{flex:0 0 auto}
+  .ft-pct-in{flex:0 0 auto;width:46px;min-width:46px;padding:0 2px}
+  /* v40.57 — 숫자칸은 라벨 상자 안에만(전역 입력칸 테두리·패딩이 겹쳐 `20` 이 잘려 보이던 것) */
+  .ft-pct-box .ft-pct-in.no-box{height:26px;width:44px;min-width:44px;padding:0;border:0;border-radius:0;
+    background:transparent;box-shadow:none;font-size:15px;font-weight:850;text-align:center;color:#211A14}
+  /* v40.57 — 공정 팝업의 눌린 탭만 검정으로 남아 있어 웜 브라운으로 맞춘다(다른 활성 탭과 같은 값) */
+  .tsh-tab.on{background:#725842;border-color:#725842;color:#FFFCF6}
+  .tsh-tab.on svg circle[fill]{fill:#FFFCF6}

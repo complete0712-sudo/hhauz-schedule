@@ -1925,7 +1925,7 @@
       +   '<span class="ft-ctrl-lbl">목표 마진율 설정</span>'
       +   '<div class="ft-ctrl-grp">'
       +     '<button type="button" class="ft-step-btn" data-act="target-margin-step" data-delta="-1" aria-label="목표 마진 1% 내리기">−</button>'
-      +     '<label class="ft-pct-box"><input type="number" inputmode="decimal" class="ft-pct-in" data-act="target-margin-input" min="0" max="99" step="0.5" value="' + p + '" aria-label="목표 이윤율"><span>%</span></label>'
+      +     '<label class="ft-pct-box"><input type="number" inputmode="decimal" class="ft-pct-in no-box" data-act="target-margin-input" min="0" max="99" step="0.5" value="' + p + '" aria-label="목표 이윤율"><span>%</span></label>'
       +     '<button type="button" class="ft-step-btn" data-act="target-margin-step" data-delta="1" aria-label="목표 마진 1% 올리기">+</button>'
       +   '</div>'
       + '</div>'

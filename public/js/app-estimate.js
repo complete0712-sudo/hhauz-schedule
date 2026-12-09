@@ -934,10 +934,13 @@ function renderEstimateView(view){
     }
     EST.force = false;
     var scroll = (document.getElementById('estBody') || {}).scrollTop || 0;
+    var winY = window.scrollY || 0;
     view.innerHTML = estEditorHTML();
     estMarkInputs(view);
     var b = document.getElementById('estBody');
     if (b && EST.tab === 'doc') b.scrollTop = 0; else if (b) b.scrollTop = scroll;
+    /* v40.56 — 휴대폰은 화면 전체가 내려가므로 창 위치를 지킨다. */
+    if (estPageScroll() && EST.tab !== 'doc') window.scrollTo(0, winY);
     estRefreshNumbers();
     return;
   }
@@ -986,6 +989,13 @@ function estOpenEditor(id){
     /* v40.48 — 고른 품목으로 내리되, 공종 머리(제목·소계)는 위에 남겨 둔다(표 머리줄까지 보이게). */
     var anchor = first.closest ? (first.closest('.est-trade') || first) : first;
     var br = anchor.getBoundingClientRect(), bb = body.getBoundingClientRect();
+    if (estPageScroll()){
+      /* 위에 붙은 머리줄·탭 높이만큼 남기고 창을 내린다. */
+      var tabs = document.querySelector('.est-tabs');
+      var off = tabs ? tabs.getBoundingClientRect().height + 61 : 110;
+      window.scrollTo({ top: Math.max(0, window.scrollY + br.top - off - 6) });
+      return;
+    }
     body.scrollTop = Math.max(0, body.scrollTop + (br.top - bb.top) - 4);
   }, 120);
 }
@@ -1523,6 +1533,16 @@ function estimateAct(act, el){
     case 'est-toggle-pick':
       estToggleItem(el.getAttribute('data-id'));
       break;
+    /* v40.57 — 이미 담은 품목 줄의 체크표시(✓)를 눌러 빼기.
+       40.46 에서 줄을 그릴 때 `data-act="est-toggle-item"` 을 달아 두고 이 자리 처리를 빠뜨려,
+       눌러도 아무 일이 없었다(빈 체크로 담기는 되는데 뺴기는 먹통). */
+    case 'est-toggle-item': {
+      var tiLine = (EST.draft.items || []).filter(function(l){ return l.id === id; })[0];
+      if (!tiLine) break;
+      estToggleItem(id);
+      toast(String(tiLine.name || '품목') + ' 뺐어요');
+      break;
+    }
     /* v40.48 — 카테고리(공종) 전체 선택 / 전체 해제 */
     case 'est-trade-all':
       estTradeToggleAll(el.getAttribute('data-key'));
@@ -1872,4 +1892,9 @@ function qaMarkManual(line){
   if (tag && tag.parentNode) tag.parentNode.removeChild(tag);
   var st = document.querySelector('[data-est-line="' + line.id + '"] .est-step');
   if (st) st.classList.remove('qa');
+}
+
+/* v40.56 — 900px 이하에서는 견적서 품목을 화면 전체 스크롤로 본다(estimate.css 와 같은 기준). */
+function estPageScroll(){
+  try { return !!(window.matchMedia && window.matchMedia('(max-width: 900px)').matches); } catch (e) { return false; }
 }

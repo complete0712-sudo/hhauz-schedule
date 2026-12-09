@@ -249,7 +249,10 @@
   .pcd-day.weekend .pcd-dh b{color:#AF7369}
   .pcd-day.weekend .pcd-dh em{color:#B99B96}
   .pcd-db{display:flex; flex-direction:column; gap:4px; padding:6px 4px}
-  .pcd-ev{display:flex; flex-direction:column; gap:1px; padding:5px 6px; border:0; border-radius:6px; text-align:left; cursor:pointer; min-width:0}
+  /* v40.57 — button 의 UA 정렬(align-items:center) 때문에 자식 b 가 max-content 로 넓어져
+     일정 칸 글자가 칸 밖에서 잘렸다. flex 시작 정렬로 바꿔 칸 폭 안에서 말줄임되게 한다. */
+  .pcd-ev{display:flex; flex-direction:column; align-items:stretch; gap:1px; padding:5px 6px; border:0; border-radius:6px; text-align:left; cursor:pointer; min-width:0; overflow:hidden}
+  .pcd-ev b, .pcd-ev small{display:block; width:100%; min-width:0}
   .pcd-ev b{font-size:10px; font-weight:750; color:#362C24; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.3}
   .pcd-ev small{font-size:9.5px; font-weight:550; color:#6D6054; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.3}
   .pcd-ev.st-done{background:#E9F4EB}

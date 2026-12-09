@@ -973,3 +973,21 @@ body.est-view .content{padding-bottom:10px}
 .est-n .qa-tag{display:block;margin-top:2px;font-size:11px;font-weight:700;color:var(--qa);line-height:1.3}
 .est-n .qa-order{display:block;margin-top:1px;font-size:11px;font-weight:600;color:var(--sub);line-height:1.3}
 .est-step.qa input{color:var(--qa);font-weight:800}
+
+/* v40.56 — 휴대폰·태블릿(900px 이하) 견적서: 품목 목록이 한 화면에서 보이게.
+   예전에는 머리 카드·탭·하단 합계 사이에 고정 높이 상자(375×667 에서 96px, 390×844 에서 273px)만 남아
+   품목이 한 줄도 안 보였다. 이제 화면 전체가 함께 내려가고, 탭은 위에·합계 막대는 하단 메뉴 위에 붙어 있다. */
+@media (max-width: 900px){
+  .est-ed{height:auto;min-height:0}
+  .est-body{flex:none;overflow:visible;padding-bottom:10px}
+  .est-tabs{position:sticky;top:calc(61px + env(safe-area-inset-top, 0px));z-index:8;background:var(--bg);
+    margin-left:-2px;margin-right:-2px;padding:6px 2px}
+  .est-bbar{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom, 0px));z-index:8;margin-top:0;
+    box-shadow:0 -6px 16px -12px rgba(33,26,20,.35)}
+  .est-bbar .bb-s{display:none}
+  .est-bbar .bb-line{padding-bottom:5px}
+  .est-bbar .bb-add,.est-bbar .bb-prev{height:38px}
+  /* 하단 메뉴 가운데 ＋ 동그라미가 버튼을 가리지 않게 아래 여백 */
+  .est-bbar{padding-bottom:26px}
+  body.est-view .content{padding-bottom:72px}
+}
