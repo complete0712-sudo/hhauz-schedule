@@ -123,7 +123,7 @@ function hcResetAsk(){
   hhConfirm('홈 카테고리의 순서 · 이름 · 아이콘 · 숨김을 처음 상태로 되돌릴까요?\n공정·계약·현장 같은 업무 데이터는 그대로 남습니다.', function(){
     if (typeof homeLayoutReset === 'function') homeLayoutReset();
     HC.view = 'list'; HC.id = '';
-    hcRender();
+    hcClose();   /* 초기화 뒤에는 창도 닫아 홈을 바로 보여 준다 */
   }, '되돌리기', '취소');
 }
 
