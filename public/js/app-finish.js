@@ -20,6 +20,8 @@
     bellOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/><line x1="3" y1="3" x2="21" y2="21" stroke-width="2"/></svg>',
     dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>',
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.2 4.2"/></svg>',
+    /* v40.42 — 검색어 지우기 ✕ */
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>',
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     layer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>',
@@ -334,6 +336,7 @@
       + '<i aria-hidden="true">' + fxS('search') + '</i>'
       + '<input id="fxQ" type="search" data-act="fin-q" value="' + esc(state.finQ || '') + '"'
       + ' placeholder="제품명 · 브랜드 · 모델로 찾기" autocomplete="off" enterkeyhint="search" aria-label="마감재 검색">'
+      + (state.finQ ? '<button type="button" class="fx-sx" data-act="fx-q-clear" aria-label="검색어 지우기" title="검색어 지우기">' + fxS('x') + '</button>' : '')
       + '</label></div>';
   }
   function fxChip(st){

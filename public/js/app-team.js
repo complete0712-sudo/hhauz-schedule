@@ -12,19 +12,19 @@
 var TEAM_LABEL_DEFS = [
   { name: '공사시작일', color: '#0D9488' },
   { name: '공사종료일', color: '#E11D48' },
-  { name: '연차/휴무', color: '#0284C7' },
+  { name: '연차/휴무', color: '#33302C' },
   { name: '회의', color: '#7C3AED' },
-  { name: '실측/미팅', color: '#2563EB' },
+  { name: '실측/미팅', color: '#3E3A35' },
   { name: '외근/본사', color: '#65A30D' },
   { name: '인증/행사', color: '#D97706' },
   { name: '현장/AS', color: '#0E9F6E' },
   { name: '병가', color: '#DC2626' },
   { name: '경조사', color: '#DB2777' },
-  { name: '기타', color: '#64748B' }
+  { name: '기타', color: '#393631' }
 ];
 
 var TEAM_REQ_META = {
-  leave: { label: '연차신청서', short: '연차', icon: 'leave', color: '#0284C7', sub: '연차 · 반차 · 공가' },
+  leave: { label: '연차신청서', short: '연차', icon: 'leave', color: '#33302C', sub: '연차 · 반차 · 공가' },
   sick: { label: '병가', short: '병가', icon: 'sick', color: '#DC2626', sub: '병가 신청과 처리 상태' },
   family: { label: '경조사', short: '경조사', icon: 'family', color: '#DB2777', sub: '경조사 신청과 처리 상태' }
 };
@@ -68,8 +68,8 @@ function teamCustomLabels(){ return Array.isArray(state.teamLabels) ? state.team
 function teamLabelColorOf(name){
   for (var i = 0; i < TEAM_LABEL_DEFS.length; i++) if (TEAM_LABEL_DEFS[i].name === name) return TEAM_LABEL_DEFS[i].color;
   var custom = teamCustomLabels();
-  for (var j = 0; j < custom.length; j++) if (custom[j].name === name) return custom[j].color || '#64748B';
-  return '#64748B';
+  for (var j = 0; j < custom.length; j++) if (custom[j].name === name) return custom[j].color || '#393631';
+  return '#393631';
 }
 function teamLabelIsDefault(name){
   for (var i = 0; i < TEAM_LABEL_DEFS.length; i++) if (TEAM_LABEL_DEFS[i].name === name) return true;
@@ -81,7 +81,7 @@ function teamLabelsAll(){
   for (var i = 0; i < custom.length; i++){
     var seen = false;
     for (var j = 0; j < out.length; j++) if (out[j].name === custom[i].name){ seen = true; break; }
-    if (!seen && custom[i].name) out.push({ name: custom[i].name, color: custom[i].color || '#64748B', id: custom[i].id });
+    if (!seen && custom[i].name) out.push({ name: custom[i].name, color: custom[i].color || '#393631', id: custom[i].id });
   }
   return out;
 }
@@ -740,7 +740,7 @@ function teamEventSheetHTML(s){
     + (linked ? '' : '<div class="tm-fblock"><div class="tm-flabelrow"><div class="tm-flabel">라벨</div>'
       + '<button type="button" class="tm-tinybtn' + (s.newLabelOpen ? ' on' : '') + '" data-act="team-sheet-newlabel">+ 새 라벨</button></div>'
       + '<div class="tm-lchips">' + labelChips + '</div>'
-      + (s.newLabelOpen ? '<div class="tm-lnew"><input type="color" data-field="newLabelColor" value="' + esc(d.newLabelColor || '#64748B') + '" aria-label="라벨 색">'
+      + (s.newLabelOpen ? '<div class="tm-lnew"><input type="color" data-field="newLabelColor" value="' + esc(d.newLabelColor || '#393631') + '" aria-label="라벨 색">'
         + '<input data-field="newLabel" value="' + esc(d.newLabel || '') + '" placeholder="새 라벨 이름" maxlength="20">'
         + '<button type="button" class="tm-mini" data-act="team-sheet-addlabel">추가</button></div>' : '')
       + '</div>')
@@ -844,7 +844,7 @@ function teamObjToDraft(ev){
     place: ev.place || '',
     memo: ev.memo || '',
     todos: (ev.todos || []).map(function(t){ return { id: t.id, text: t.text, done: t.done === true }; }),
-    newLabel: '', newLabelColor: '#64748B', newMember: '', newTodo: ''
+    newLabel: '', newLabelColor: '#393631', newMember: '', newTodo: ''
   };
 }
 function teamOpenEvent(id, date){
@@ -857,7 +857,7 @@ function teamOpenEvent(id, date){
   if (!ev){
     var d = { title: '', label: '회의', allDay: true, startDate: day, endDate: day, startTime: '09:00', endTime: '10:00',
       members: state.teamMemberFilter !== 'all' ? [state.teamMemberFilter] : [], place: '', memo: '', todos: [],
-      newLabel: '', newLabelColor: '#64748B', newMember: '', newTodo: '' };
+      newLabel: '', newLabelColor: '#393631', newMember: '', newTodo: '' };
     openTeamSheet({ type: 'event', eventId: '', draft: d, linked: false });
     return;
   }
@@ -975,7 +975,7 @@ function teamAddLabel(){
   teamSheetSync();
   var name = String(s.draft.newLabel || '').replace(/\s+/g, ' ').trim();
   if (!name){ toast('라벨 이름을 넣어 주세요'); return; }
-  var color = s.draft.newLabelColor || '#64748B';
+  var color = s.draft.newLabelColor || '#393631';
   var existing = null;
   var labels = teamLabelsAll();
   for (var i = 0; i < labels.length; i++) if (labels[i].name === name) existing = labels[i];

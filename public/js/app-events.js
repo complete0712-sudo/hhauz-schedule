@@ -1163,6 +1163,10 @@
       case 'tabbar':
         navTabBar(el.getAttribute('data-nav') || 'home');
         break;
+      /* v40.42 — PC 창 머리의 `← 뒤로`: 창 → 화면 → 홈 순서로 한 칸씩 되돌린다. */
+      case 'win-back':
+        navBack();
+        break;
       /* 홈에서 연 화면을 닫고 홈으로 — X 버튼 · 하위 화면 `홈으로 돌아가기` */
       case 'go-home':
         /* v39.72 — 마감재 공간 상세가 열려 있으면 홈이 아니라 공간 목록으로 돌아온다. */
@@ -2271,6 +2275,12 @@
         state.finSearch = !state.finSearch;
         if (!state.finSearch) state.finQ = '';
         render();
+        break;
+      /* v40.42 — 마감재 검색어 한 번에 지우기(PC 마우스) */
+      case 'fx-q-clear':
+        state.finQ = '';
+        render();
+        try { var fq = document.getElementById('fxQ'); if (fq) fq.focus(); } catch(e){}
         break;
       case 'fx-tail':
         state.finTailOpen = state.finTailOpen === false;
@@ -4537,7 +4547,7 @@
       /* v39.82 — `자재 찾기` 시트 검색: 카드만 거른다(입력 커서 유지) */
       if (el.getAttribute('data-act') === 'mpf2-q'){ state.mpDraftQ = el.value; mpf2FilterList(); }
       /* v38.47 — 마감재 검색은 목록만 다시 그린다(입력 커서·글자를 잃지 않게). */
-      if (el.getAttribute('data-act') === 'fin-q'){ state.finQ = el.value; if (typeof fxPaintList === 'function') fxPaintList(); }
+      if (el.getAttribute('data-act') === 'fin-q'){ state.finQ = el.value; syncClearBtn(el, 'fx-sx', 'fx-q-clear'); if (typeof fxPaintList === 'function') fxPaintList(); }
     });
     document.addEventListener('focusout', function(e){
       var el = e.target;
@@ -4746,6 +4756,29 @@
     });
 
     document.addEventListener('keydown', function(e){
+      /* v40.42 — PC 검색창: Esc 는 화면을 닫지 않고 검색어만 지운다(비었으면 검색창에서 나온다). */
+      var typeTarget = e.target;
+      var typing = !!(typeTarget && typeTarget.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(typeTarget.tagName));
+      if (e.key === 'Escape' && typing && typeTarget.type === 'search'){
+        if (String(typeTarget.value || '')){
+          e.preventDefault();
+          typeTarget.value = '';
+          typeTarget.dispatchEvent(new Event('input', { bubbles: true }));
+          return;
+        }
+        e.preventDefault();
+        try { typeTarget.blur(); } catch(err){}
+        return;
+      }
+      /* v40.42 — `/` 를 누르면 지금 화면의 검색창으로 바로 간다(입력 중이 아닐 때만). */
+      if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey){
+        var sIn = document.querySelector('#view .m4-search input, #view .cx-search input, #view .fx-search input, #view .mp-searchbar input, #view input[type="search"]');
+        if (sIn && sIn.offsetParent !== null){
+          e.preventDefault();
+          try { sIn.focus(); sIn.select(); } catch(err){}
+          return;
+        }
+      }
       /* 달력 칸·공정 줄처럼 역할 버튼으로 그린 요소도 키보드로 열 수 있게. */
       if ((e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar')
         && !state.draw && !(lightbox && !lightbox.hidden)){
@@ -4819,6 +4852,9 @@
       var signOv = document.getElementById('signOverlay');
       if (signOv && !signOv.hidden){ closeSign(); return; }
       if (overlay && !overlay.hidden){ closeModal(); return; }
+      /* v40.42 — 그 밖의 창(현장 고르기 · 4대 현황 · 공지 · 팀 시트 · 전체 시트 등)도 Esc 한 번에 닫는다. */
+      var escOv = escTopModal();
+      if (escOv){ modalRequestClose(escOv); return; }
       if (state.editingTask){ closeEditor(); }
     });
 
@@ -4865,6 +4901,7 @@
       /* v39.81 — 거래처 · 담당자 검색: 목록 칸만 다시 그리고 입력 칸(커서)은 건드리지 않는다. */
       if (t.id === 'cxQuery'){
         state.contactQuery = String(t.value || '');
+        if (typeof syncClearBtn === 'function') syncClearBtn(t, 'cx-qx', 'cx-query-clear');
         if (typeof window.cxPaintList === 'function') window.cxPaintList();
         return;
       }
@@ -6252,6 +6289,24 @@
       x.setAttribute('data-kind', input.id === 'libQuery' ? 'lib' : 'mat');
       x.setAttribute('aria-label', '검색어 지우기');
       x.textContent = '×';
+      wrap.appendChild(x);
+    } else if (!input.value && x){
+      x.parentNode.removeChild(x);
+    }
+  }
+  /* v40.42 — 거래처·마감재 검색도 글자를 치는 즉시 ✕(지우기)가 붙고 사라지게. */
+  function syncClearBtn(input, cls, act){
+    if (!input || !input.parentNode){ return; }
+    var wrap = input.parentNode;
+    var x = wrap.querySelector ? wrap.querySelector('.' + cls) : null;
+    if (input.value && !x){
+      x = document.createElement('button');
+      x.type = 'button';
+      x.className = cls;
+      x.setAttribute('data-act', act);
+      x.setAttribute('aria-label', '검색어 지우기');
+      x.setAttribute('title', '검색어 지우기');
+      x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
       wrap.appendChild(x);
     } else if (!input.value && x){
       x.parentNode.removeChild(x);

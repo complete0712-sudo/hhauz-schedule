@@ -717,11 +717,44 @@
       ? '<button type="button" class="wt wt-btn" data-act="win-screen-pick" aria-label="다른 화면으로 · 지금 ' + esc(winTitle()) + '" title="다른 화면으로">'
         + esc(winTitle()) + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>'
       : '<span class="wt">' + esc(winTitle()) + '</span>';
-    return '<div class="winbar" data-winbar="1"><span class="winbar-l">' + lead + tt + winSiteHTML() + '</span>'
+    /* v40.42 — PC(마우스)에서는 창 머리 왼쪽에 `← 뒤로` 를 크게 둔다. 폰에서는 CSS 로 감춘다
+       (폰은 화면을 당겨 닫기·휴대폰 뒤로가기·우측 X 그대로). */
+    var back = '<button type="button" class="wback" data-act="win-back" aria-label="뒤로 가기" title="뒤로 (Esc)">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-7 6.5 7 6.5"/></svg>'
+      + '<span>뒤로</span></button>';
+    return '<div class="winbar" data-winbar="1"><span class="winbar-l">' + back + lead + tt + winSiteHTML() + '</span>'
       + '<span class="wgrab" aria-hidden="true"></span>'
       + '<button type="button" class="wx" data-act="go-home" aria-label="홈으로 돌아가기" title="홈으로 돌아가기">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
       + '</button></div>';
+  }
+  /* v40.42 — PC `← 뒤로`: 창(모달) → 화면 → 홈 순서로 앱 히스토리를 한 칸 되돌린다.
+     되돌릴 칸이 없으면(주소로 바로 연 경우) 홈으로 보낸다. 두 번 눌림(더블클릭)은 무시한다. */
+  function navBack(){
+    var now = Date.now();
+    if (now - (window.__navBackAt || 0) < 380) return;
+    window.__navBackAt = now;
+    /* 앱이 방금 스스로 history 를 움직인 직후(histGuard)에는 popstate 가 무시된다.
+       그 창에 걸린 클릭은 삼키지 말고, 창이 끝난 뒤 한 번 다시 되돌린다. */
+    if (now < histGuardAt){
+      clearTimeout(window.__navBackTimer);
+      window.__navBackTimer = setTimeout(function(){ window.__navBackAt = 0; navBack(); }, (histGuardAt - now) + 40);
+      return;
+    }
+    var deep = (modalStack && modalStack.length) || (navStack && navStack.length)
+      || state.editingTask || state.allOpen || state.optOpen || fxDetailHist
+      || (state.tab && state.tab !== 'home');
+    if (!deep){ goHome(); return; }
+    try { history.back(); } catch(e){ goHome(); }
+  }
+  /* v40.42 — Esc 로 닫을 창을 하나 고른다: 지금 화면에 떠 있는 창 중 가장 나중에 열린 것. */
+  function escTopModal(){
+    var list = document.querySelectorAll('.overlay:not([hidden]), .sheetwrap:not([hidden])');
+    for (var i = list.length - 1; i >= 0; i--){
+      if (list[i].offsetParent === null && getComputedStyle(list[i]).position !== 'fixed') continue;
+      return list[i];
+    }
+    return null;
   }
   /* v39.94 — 현장에 딸린 화면(공정표·AS·추가견적·입금·계약서·손익·제안서)은 창 머리에
      지금 현장 이름을 보여 준다. 현장이 2곳 이상이면 눌러서 그 화면 그대로 현장만 바꾼다. */
@@ -1029,13 +1062,40 @@
     histGuard();
     try { history.back(); } catch(e){}
   }
+  /* v40.42 — PC: 창 어디를 눌러도 보이는 우측 상단 `✕` 를 하나 보장한다.
+     이미 창 안에 닫기 단추(주소 닫기·인쇄 닫기·하자 상세 × 등)가 있으면 그대로 둔다. */
+  function pcNeedClose(root){
+    if (!root || !root.querySelector) return false;
+    if (!window.matchMedia || !window.matchMedia('(min-width:900px)').matches) return false;
+    if (root.querySelector('.pc-modal-x')) return false;
+    return !root.querySelector('.addr-close, .pv-close, .hd-x, .spk-x, .cx-x, .nclose, .all-close, .lb-close, .dv-close, .tm-sh-x, [data-act="settings-close"], [data-act="cancel-del-site"], [data-act="sig-cancel"], [data-act="doc-close"], [data-act="all-close"]');
+  }
+  function ensurePcClose(root){
+    if (!pcNeedClose(root)) return;
+    var sheet = modalSheetOf(root) || root.querySelector('.sheet');
+    if (!sheet) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pc-modal-x';
+    b.setAttribute('aria-label', '닫기');
+    b.setAttribute('title', '닫기 (Esc)');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    b.addEventListener('click', function(ev){
+      ev.preventDefault();
+      ev.stopPropagation();
+      try { modalRequestClose(root); } catch(e){}
+    });
+    if (getComputedStyle(sheet).position === 'static') sheet.style.position = 'relative';
+    sheet.appendChild(b);
+  }
+
   function modalObserve(records){
     for (var i = 0; i < records.length; i++){
       var el = records[i].target;
       if (!el || el.nodeType !== 1 || !el.matches || !el.matches(MODAL_SEL)) continue;
       var open = !el.hidden;
       var known = modalIndex(el) >= 0;
-      if (open && !known) modalPush(el);
+      if (open && !known){ ensurePcClose(el); modalPush(el); }
       else if (!open && known){
         var soft = !!el.__hhauzSoft;
         if (soft) delete el.__hhauzSoft;
