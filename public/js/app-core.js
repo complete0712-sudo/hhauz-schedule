@@ -516,7 +516,7 @@
      → 40.51-14869: 점검 정리본 반영 — 카탈로그는 14,869종 그대로, 판 번호만 올림.
      → 40.58-14836: 예림 `렉스판` 8종을 몰딩 → 욕실 천장재로 옮기고 · 동아글라스 33종 삭제(14,869 → 14,836).
      → 40.59-14836: 카탈로그는 그대로, 배포 직후 폰 캐시를 갈아 끼우려고 판 번호만 올림. */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.62-13798';
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.63-14836';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
