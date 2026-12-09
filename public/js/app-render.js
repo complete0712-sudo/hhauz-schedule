@@ -21,7 +21,7 @@
     renderTabs();
     /* 전체일정 탭은 달력이 화면을 넓게 쓰도록 현장 칩 줄을 접는다(필터는 화면 안에 있음). */
     var chipsWrap = document.getElementById('chipsWrap');
-    if (chipsWrap && (state.tab === 'agenda' || state.tab === 'team' || state.tab === 'sites' || state.tab === 'clients' || state.tab === 'send') && state.canEdit && !PARTNER_MODE && !CLIENT_MODE) chipsWrap.hidden = true;
+    if (chipsWrap && (state.tab === 'agenda' || state.tab === 'team' || state.tab === 'sites' || state.tab === 'clients' || state.tab === 'send' || state.tab === 'estimate') && state.canEdit && !PARTNER_MODE && !CLIENT_MODE) chipsWrap.hidden = true;
     else if (chipsWrap) chipsWrap.hidden = false;
     renderView();
     /* v39.76 — 지출관리 팝업이 열려 있으면 저장 뒤 새 값으로 다시 그린다(입력 중이면 건너뛴다). */
@@ -31,6 +31,9 @@
     /* v38.18 — 열려 있는 공통 항목 창은 저장 뒤에도 최신 값으로 다시 그린다. */
     if (state.ci.open) renderCommonSheet();
     if (state.commonScope) renderCommonScope();
+    /* v40.46 — 견적서 화면은 자체 머리·요약·탭을 쓴다(현장 칩 줄 접음). */
+    document.body.classList.toggle('est-view',
+      state.tab === 'estimate' && !PARTNER_MODE && !CLIENT_MODE && !!state.canEdit);
     /* v40.44 — PC 셸(좌측 사이드바·공통 헤더)을 화면 상태에 맞춘다. 폰에서는 아무것도 하지 않는다. */
     if (typeof pcAfterRender === 'function') pcAfterRender();
     renderSync();
@@ -148,6 +151,7 @@
   ];
 
   function menuNowLabel(){
+    if (state.tab === 'estimate') return '견적서';
     if (state.tab === 'finance') return '손익정산';
     if (state.tab === 'agenda') return '전체일정';
     var sub = normSubTab(state.subTab);
@@ -695,6 +699,7 @@
       for (var i = 0; i < MENU_SUB.length; i++) if (MENU_SUB[i].key === sub) return MENU_SUB[i].label;
       return '공정표';
     }
+    if (state.tab === 'estimate') return '견적서';
     if (state.tab === 'finance') return '손익정산';
     if (state.tab === 'agenda') return (state.calSite && state.calSite !== 'all') ? '현장일정' : '전체일정';
     if (state.tab === 'team'){
@@ -1524,7 +1529,7 @@
     }
     var html = '';
     if (admin){
-      var tab = ['finance', 'agenda', 'home', 'company', 'contacts', 'unpaid', 'materials', 'finish', 'proposal', 'team'].indexOf(state.tab) >= 0
+      var tab = ['finance', 'agenda', 'home', 'company', 'contacts', 'unpaid', 'materials', 'finish', 'proposal', 'team', 'estimate'].indexOf(state.tab) >= 0
         ? state.tab : 'schedule';
       if (state.tab !== tab) state.tab = tab;
       /* v37.7 — 관리자 화면의 상단 2줄 탭은 화면에서 걷어냈다(위쪽 공간 확보).
@@ -3557,6 +3562,7 @@
     if (tab === 'agenda') return '전체일정';
     if (tab === 'finish') return '마감재 리스트';
     if (tab === 'proposal') return '고객 제안서';
+    if (tab === 'estimate') return '견적서';
     if (tab === 'finance') return '현장별 손익';
     if (tab === 'company') return '사업 전체 손익';
     if (tab === 'contacts') return '거래처 · 담당자';

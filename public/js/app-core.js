@@ -138,6 +138,8 @@
     companyBank: null, bankBusy: false, asCostBusy: false,
     /* v39.85 — 팀 캘린더 · 사내 신청서(연차 · 병가 · 경조사) */
     teamEvents: [], teamMembers: [], teamLabels: [], teamRequests: [],
+    /* v40.46 — 견적서(계약 · 정산). 현장·계약·손익과 섞이지 않는 독립 장부. */
+    estimates: [],
     teamMonth: null, teamSel: null, teamView: 'month', teamMemberFilter: 'all', teamLabelFilter: 'all',
     teamSheet: null, teamBusy: false, teamReqKind: '', teamReqStatusFilter: 'all', teamShowSites: false, teamReqDelAsk: ''
   };
@@ -442,7 +444,7 @@
     if (f.siteId && f.siteId !== state.currentId){ clearDraft(); return; }
     var site = currentSite();
     var changed = false;
-    if (state.canEdit && (f.tab === 'finance' || f.tab === 'agenda' || f.tab === 'schedule' || f.tab === 'home' || f.tab === 'company' || f.tab === 'contacts' || f.tab === 'unpaid' || f.tab === 'materials' || f.tab === 'finish' || f.tab === 'proposal') && f.tab !== state.tab){ state.tab = f.tab; changed = true; }
+    if (state.canEdit && (f.tab === 'finance' || f.tab === 'agenda' || f.tab === 'schedule' || f.tab === 'home' || f.tab === 'company' || f.tab === 'contacts' || f.tab === 'unpaid' || f.tab === 'materials' || f.tab === 'finish' || f.tab === 'proposal' || f.tab === 'estimate') && f.tab !== state.tab){ state.tab = f.tab; changed = true; }
     if (state.canEdit && f.subTab && f.subTab !== state.subTab){ state.subTab = f.subTab; changed = true; }
     if (!state.canEdit && f.clientTab && f.clientTab !== state.clientTab){ state.clientTab = f.clientTab; changed = true; }
     /* 되살릴 대상이 아직 있는지 확인한다 — 사라진 항목을 가리키면 폼이 영영 열린 채로 남는다. */
@@ -5005,6 +5007,7 @@
     if (Array.isArray(body.teamMembers)) state.teamMembers = body.teamMembers;
     if (Array.isArray(body.teamLabels)) state.teamLabels = body.teamLabels;
     if (Array.isArray(body.teamRequests)) state.teamRequests = body.teamRequests;
+    if (Array.isArray(body.estimates)) state.estimates = body.estimates;
     if (!state.currentId || !map.hasOwnProperty(state.currentId)) {
       state.currentId = state.sites.length ? state.sites[0].id : null;
     }

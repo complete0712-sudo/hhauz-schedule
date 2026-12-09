@@ -1071,6 +1071,12 @@
     /* 공정 `⋮` 메뉴에서 하나를 고르면 시트는 접힌다(삭제 확인 단계는 시트 안에서). */
     if (act !== 'task-menu-close' && act !== 'task-menu-del' && act !== 'tst-days' && el.closest && el.closest('#taskMenuOverlay')) closeTaskMenu();
 
+    /* v40.46 — 견적서(계약 · 정산) 화면의 동작은 app-estimate.js 가 맡는다. */
+    if (act.indexOf('est-') === 0){
+      if (typeof estimateAct === 'function') estimateAct(act, el);
+      return;
+    }
+
     switch (act){
       case 'refresh': refreshNow(true); break;
       /* v39.69 — 홈 헤더 새로고침: 서버 재조회 + 서비스워커 업데이트 확인 + 회전 피드백 */
@@ -2849,7 +2855,7 @@
         var nextTab = (wantTab === 'finance' || wantTab === 'agenda' || wantTab === 'home' || wantTab === 'company'
           || wantTab === 'contacts' || wantTab === 'unpaid' || wantTab === 'materials' || wantTab === 'finish'
           || wantTab === 'proposal' || wantTab === 'team' || wantTab === 'sites' || wantTab === 'clients'
-          || wantTab === 'send') ? wantTab : 'schedule';
+          || wantTab === 'send' || wantTab === 'estimate') ? wantTab : 'schedule';
         if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) nextTab = 'schedule';
         var backToTasks = nextTab === 'schedule' && normSubTab(state.subTab) !== 'tasks';
         var wantFocus = el.getAttribute('data-focus') || '';

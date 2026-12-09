@@ -1668,8 +1668,9 @@
         { label: '병가·경조사', icon: 'family', act: 'home-subgrp', grp: 'sickfam' },
         { label: '직원등록', icon: 'user', act: 'team-members-open' }
       ] },
-      { title: '계약 · 정산', g: 'company', icon: 'contract', cols: 3, items: [
+      { title: '계약 · 정산', g: 'company', icon: 'contract', cols: 4, items: [
         { label: '계약 관리', icon: 'contract', act: 'home-subgrp', grp: 'contract', badge: badges.chgWait },
+        { label: '견적서', icon: 'fileplus', act: 'tab', tab: 'estimate' },
         { label: '손익 관리', icon: 'chart', act: 'home-subgrp', grp: 'finance' },
         { label: '거래처 관리 · 현황', icon: 'users', act: 'tab', tab: 'contacts' }
       ] }
@@ -1831,6 +1832,12 @@
     if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'proposal'){
       injectFinishPaperStyle();
       renderProposalView(view);
+      return;
+    }
+
+    /* v40.46 — 계약 · 정산 · 견적서 (순수 견적 장부) */
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'estimate' && typeof renderEstimateView === 'function'){
+      renderEstimateView(view);
       return;
     }
 

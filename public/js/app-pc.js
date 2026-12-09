@@ -105,6 +105,7 @@ var PC_NAV = [
   { key: 'finish', label: '마감재 리스트', icon: 'layers', act: 'tab', tab: 'finish', pick: 1 },
   { key: 'deal', label: '계약 · 정산', icon: 'contract', children: [
     { label: '계약관리', act: 'subtab', sub: 'contract', pick: 1 },
+    { label: '견적서', act: 'tab', tab: 'estimate' },
     { label: '손익관리', act: 'tab', tab: 'finance', pick: 1 },
     { label: '거래처 관리 · 현황', act: 'tab', tab: 'contacts' }
   ] },
@@ -143,6 +144,7 @@ function pcActiveNav(){
   if (t === 'finish') return { key: 'finish', child: '' };
   if (t === 'contacts') return { key: 'deal', child: '거래처 관리 · 현황' };
   if (t === 'unpaid') return { key: 'deal', child: '거래처 관리 · 현황' };
+  if (t === 'estimate') return { key: 'deal', child: '견적서' };
   if (t === 'finance') return { key: 'deal', child: '손익관리' };
   if (t === 'company') return { key: 'stats', child: '사업 전체 손익' };
   if (t === 'team') return { key: 'team', child: '팀 캘린더' };
@@ -227,6 +229,7 @@ function pcTitleOf(){
   if (t === 'proposal') return '고객 제안서';
   if (t === 'contacts') return '거래처 관리 · 현황';
   if (t === 'unpaid') return '미수금';
+  if (t === 'estimate') return '견적서';
   if (t === 'finance') return '손익관리';
   if (t === 'company') return '사업 전체 손익';
   if (t === 'agenda') return (state.calSite && state.calSite !== 'all') ? '현장일정' : '전체일정';
@@ -447,6 +450,7 @@ function pcShortcutsHTML(st){
     { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', pick: 1 },
     { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', pick: 1 },
     { label: '계약 관리', icon: 'contract', act: 'subtab', sub: 'contract', pick: 1 },
+    { label: '견적서', icon: 'contract', act: 'tab', tab: 'estimate' },
     { label: '손익 관리', icon: 'chart', act: 'tab', tab: 'finance', pick: 1 },
     { label: '거래처 관리', icon: 'users', act: 'tab', tab: 'contacts' }
   ];

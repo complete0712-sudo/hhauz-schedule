@@ -72,6 +72,10 @@ const LIMITS = {
   teamPlace: 80,
   teamMemo: 1000,
   teamTodos: 30,
+  /* v40.46 — 견적서(계약·정산). 현장·계약·손익과 섞이지 않는 독립 목록. */
+  estimates: 60,
+  estItems: 400,
+  estChanges: 80,
   teamTodoText: 120,
   teamMemberName: 20,
   teamReason: 300,
@@ -2024,7 +2028,7 @@ function sampleSite() {
 function seedDoc() {
   return {
     version: 1, rev: 1, updatedAt: nowIso(), companyBank: cleanCompanyBank(null), sites: [sampleSite()],
-    teamEvents: [], teamMembers: [], teamLabels: [], teamRequests: []
+    teamEvents: [], teamMembers: [], teamLabels: [], teamRequests: [], estimates: []
   };
 }
 
@@ -2040,6 +2044,105 @@ function cleanTeamList(raw, max, cleanOne) {
     out.push(c);
   }
   return out;
+}
+
+
+/* ================= v40.46 — 견적서 (순수 견적 장부) =================
+   현장(sites)·계약·손익(finance)과 연동하지 않는다. 독립 목록 `estimates` 하나로만 저장한다. */
+const EST_UNITS = ['평', '㎡', 'm', '식', '개', '세트', '회', '품', '롤', 'BOX', '짝', '개소', 'H', '회로', '구', '1T', '자'];
+const EST_CHANGE_KIND = ['추가', '변경', '삭제'];
+const EST_CHANGE_STATUS = ['요청', '승인', '완료', '반려'];
+function cleanEstMoney(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n === 0) return 0;
+  return Math.max(-1000000000, Math.min(1000000000, Math.round(n)));
+}
+function cleanEstQty(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.round(n * 100) / 100;
+}
+function cleanEstLine(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const name = cleanText(raw.name, 120);
+  if (!name) return null;
+  const trade = cleanText(raw.trade, 20);
+  if (!trade) return null;
+  const unit = EST_UNITS.indexOf(raw.unit) >= 0 ? raw.unit : cleanText(raw.unit, 6) || '식';
+  return {
+    id: cleanId(raw.id) || newId('el'),
+    trade,
+    mid: cleanText(raw.mid, 40),
+    name,
+    spec: cleanText(raw.spec, 120),
+    brand: cleanText(raw.brand, 80),
+    unit,
+    qty: cleanEstQty(raw.qty),
+    sale: cleanEstMoney(raw.sale),
+    cost: cleanEstMoney(raw.cost),
+    mat: cleanEstMoney(raw.mat), labor: cleanEstMoney(raw.labor), out: cleanEstMoney(raw.out),
+    trans: cleanEstMoney(raw.trans), exp: cleanEstMoney(raw.exp),
+    note: cleanText(raw.note, 120)
+  };
+}
+function cleanEstChange(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const content = cleanText(raw.content, 200);
+  /* 빈 줄도 남긴다 — 화면에서 방금 추가한 줄이 저장 때 사라지지 않게. */
+  if (!content && !cleanId(raw.id)) return null;
+  return {
+    id: cleanId(raw.id) || newId('ch'),
+    date: cleanDate(raw.date),
+    kind: EST_CHANGE_KIND.indexOf(raw.kind) >= 0 ? raw.kind : '추가',
+    trade: cleanText(raw.trade, 20),
+    content,
+    spec: cleanText(raw.spec, 80),
+    unit: cleanText(raw.unit, 6),
+    amount: cleanEstMoney(raw.amount),
+    status: EST_CHANGE_STATUS.indexOf(raw.status) >= 0 ? raw.status : '요청'
+  };
+}
+function cleanEstimate(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const id = cleanId(raw.id);
+  if (!id) return null;
+  const items = [];
+  for (const it of Array.isArray(raw.items) ? raw.items : []) {
+    if (items.length >= LIMITS.estItems) break;
+    const c = cleanEstLine(it);
+    if (c) items.push(c);
+  }
+  const changes = [];
+  for (const ch of Array.isArray(raw.changes) ? raw.changes : []) {
+    if (changes.length >= LIMITS.estChanges) break;
+    const c = cleanEstChange(ch);
+    if (c) changes.push(c);
+  }
+  const co = (raw.company && typeof raw.company === 'object') ? raw.company : {};
+  const mg = (raw.manager && typeof raw.manager === 'object') ? raw.manager : {};
+  return {
+    id,
+    siteName: cleanText(raw.siteName, LIMITS.name),
+    address: cleanText(raw.address, 200),
+    pyeong: cleanText(raw.pyeong, LIMITS.pyeong),
+    clientName: cleanText(raw.clientName, 40),
+    clientPhone: cleanText(raw.clientPhone, 30),
+    quoteDate: cleanDate(raw.quoteDate),
+    validUntil: cleanDate(raw.validUntil),
+    period: cleanText(raw.period, 40),
+    scope: cleanText(raw.scope, 300),
+    company: {
+      name: cleanText(co.name, 60), ceo: cleanText(co.ceo, 30), phone: cleanText(co.phone, 30),
+      bizNo: cleanText(co.bizNo, 30), address: cleanText(co.address, 200)
+    },
+    manager: { name: cleanText(mg.name, 30), phone: cleanText(mg.phone, 30) },
+    items, changes,
+    createdAt: isoText(raw.createdAt),
+    updatedAt: isoText(raw.updatedAt)
+  };
+}
+function cleanEstimateList(raw) {
+  return cleanTeamList(raw, LIMITS.estimates, cleanEstimate);
 }
 
 function normalizeDoc(raw) {
@@ -2060,6 +2163,8 @@ function normalizeDoc(raw) {
     teamMembers: cleanTeamList(raw.teamMembers, LIMITS.teamMembers, cleanTeamMember),
     teamLabels: cleanTeamList(raw.teamLabels, LIMITS.teamLabels, cleanTeamLabel),
     teamRequests: cleanTeamList(raw.teamRequests, LIMITS.teamRequests, cleanTeamRequest),
+    /* v40.46 — 견적서(관리자 응답에만 실린다). */
+    estimates: cleanEstimateList(raw.estimates),
     sites
   };
 }
@@ -2216,6 +2321,7 @@ function mergeDoc(base, mine, latest) {
     teamMembers: mergeList((base || {}).teamMembers, (mine || {}).teamMembers, (latest || {}).teamMembers),
     teamLabels: mergeList((base || {}).teamLabels, (mine || {}).teamLabels, (latest || {}).teamLabels),
     teamRequests: mergeList((base || {}).teamRequests, (mine || {}).teamRequests, (latest || {}).teamRequests),
+    estimates: mergeList((base || {}).estimates, (mine || {}).estimates, (latest || {}).estimates),
     sites
   };
 }
@@ -2576,6 +2682,8 @@ function publicDoc(doc, pin, isEditor, siteTokens) {
       teamMembers: doc.teamMembers || [],
       teamLabels: doc.teamLabels || [],
       teamRequests: doc.teamRequests || [],
+      /* v40.46 — 견적서(관리자 전용). 고객·시공자 응답에는 없다. */
+      estimates: doc.estimates || [],
       sites: (doc.sites || []).map((s) => sanitizeSiteForClient(s, true, null))
     };
   }
@@ -4068,6 +4176,40 @@ async function handle(req, res) {
     const out = publicDoc(doc, pin, true, null);
     out.companyBank = next;
     return send(res, 200, out);
+  }
+
+  /* ================= v40.46 — 견적서 (순수 견적 장부) ================= */
+  if (action === 'save-estimate') {
+    const est = cleanEstimate(body.estimate || {});
+    if (!est) return send(res, 400, { ok: false, error: '견적서 형식이 올바르지 않습니다.' });
+    const list = Array.isArray(doc.estimates) ? doc.estimates : (doc.estimates = []);
+    est.updatedAt = nowIso();
+    const idx = list.findIndex((e) => e.id === est.id);
+    if (idx >= 0) {
+      if (!est.createdAt) est.createdAt = list[idx].createdAt;
+      list[idx] = est;
+    } else {
+      if (list.length >= LIMITS.estimates) {
+        return send(res, 400, { ok: false, error: '견적서는 ' + LIMITS.estimates + '개까지 저장할 수 있습니다.' });
+      }
+      if (!est.createdAt) est.createdAt = est.updatedAt;
+      list.push(est);
+    }
+    await writeDoc(doc);
+    const out = publicDoc(doc, pin, true, null);
+    out.estimate = est;
+    return send(res, 200, out);
+  }
+
+  if (action === 'delete-estimate') {
+    const id = cleanId(body.id);
+    if (!id) return send(res, 400, { ok: false, error: '견적서 id 가 없습니다.' });
+    const list = Array.isArray(doc.estimates) ? doc.estimates : (doc.estimates = []);
+    const next = list.filter((e) => e.id !== id);
+    if (next.length === list.length) return send(res, 404, { ok: false, error: '견적서를 찾지 못했습니다.' });
+    doc.estimates = next;
+    await writeDoc(doc);
+    return send(res, 200, publicDoc(doc, pin, true, null));
   }
 
   /* ================= v39.85 — 팀 캘린더 · 사내 신청서 ================= */

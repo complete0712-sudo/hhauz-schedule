@@ -343,7 +343,7 @@
  *   · 신규 브랜드 로고 6종(도무스메탈·동아글라스·브라운스톤·파나리아·폰도발레·재현하늘창) — 82종.
  *   화면 캐시 올림. */
 try { importScripts('/js/brand.js?v=40.18'); } catch (e) {}
-const CACHE = 'ohu-schedule-v40.45';
+const CACHE = 'ohu-schedule-v40.46';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
