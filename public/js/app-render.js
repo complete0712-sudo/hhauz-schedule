@@ -4735,7 +4735,8 @@
       + '<div class="hr"><span>추가·변경금액</span><b class="' + (n.add < 0 ? 'neg' : 'pos') + '">' + (n.add > 0 ? '+' : '') + moneyText(n.add) + '<u>원</u></b></div>'
       + '<div class="hr total"><span>변경 후 총 계약금액</span><b>' + moneyText(n.final) + '<u>원</u></b></div>'
       + '<div class="hr-sub"><span>합의 ' + moneyText(n.approved) + ' · 대기 ' + moneyText(n.pending) + '</span>'
-      + '<em class="es-band ' + (n.pending ? 'low' : 'ok') + '">' + (n.pending ? '서명 대기' : '합의 완료') + '</em></div></div></div>';
+      + (n.count ? '<em class="es-band ' + (n.pending ? 'low' : 'ok') + '">' + (n.pending ? '서명 대기' : '합의 완료') + '</em>'
+        : '<em class="es-band">등록된 추가견적이 없습니다</em>') + '</div></div></div>';
 
     /* 내부 3서브탭 */
     html += '<div class="cg-subtabs">'

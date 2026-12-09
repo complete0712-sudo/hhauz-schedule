@@ -310,7 +310,8 @@ function estSummaryHTML(e){
     + '<div class="hr"><span>부가세(10%)</span><b>' + estWon(c.vat) + '<u>원</u></b></div>'
     + '<div class="hr total"><span>총 견적금액</span><b>' + estWon(c.total) + '<u>원</u></b></div>'
     + '<div class="hr-sub"><span>원가 ' + estWon(c.cost) + ' · 이익 ' + estWon(c.profit) + '</span>'
-    + '<em class="es-band ' + st + '">이익률 ' + estPct(c.margin) + ' ' + estMarginLabel(c.margin) + '</em></div>';
+    + (c.count ? '<em class="es-band ' + st + '">이익률 ' + estPct(c.margin) + ' ' + estMarginLabel(c.margin) + '</em>'
+      : '<em class="es-band">품목을 고르면 이익률이 나옵니다</em>') + '</div>';
 }
 
 function estQtyStep(line){
