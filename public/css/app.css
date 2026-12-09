@@ -9523,9 +9523,9 @@ html body .mat4.mp .mp-searchbar input{padding-left:50px!important;padding-right
 
 /* v40.42 — PC 하자 접수·수정 폼: 한 줄에 1,050px짜리 입력칸이 되지 않게 읽기 폭으로 */
 @media (min-width:900px){
-  form.as-form{max-width:780px}
-  form.as-form textarea{min-height:96px;max-height:220px}
-  form.as-form .as-2col,form.as-form .as-row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .as-form{max-width:780px}
+  .as-form textarea{min-height:96px;max-height:220px}
+  .as-form .as-2col,.as-form .as-row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .ascard .as-add-wide{margin-bottom:16px}
 }
 
