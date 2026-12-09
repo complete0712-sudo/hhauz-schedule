@@ -8618,7 +8618,9 @@ body.ptx-one #view > .ptx-x{flex:1 1 auto;min-height:0;min-width:0}
 /* --- 4) 일정 — 달력은 왼쪽, 오늘 일정은 오른쪽(세로 스크롤 없이 한 화면) --- */
 @media (min-width:1180px){
   .agenda{grid-template-columns:minmax(0,1fr) 350px;gap:6px 14px;align-items:start;
-    grid-template-areas:"head day" "filters day" "chips day" "cal day"}
+    grid-template-areas:"head day" "sum day" "filters day" "chips day" "cal day"}
+  /* v40.58 — 요약 카드가 이름 없는 칸(grid-area:auto)이라 마지막 줄로 밀려 화면 아래(912px)에 숨어 있던 것 */
+  .ag-sum{grid-area:sum;margin:0}
   .ag-head{grid-area:head}
   .ag-filters{grid-area:filters}
   .ag-filters .sfbtn{height:32px}
@@ -9236,7 +9238,10 @@ html body .mat4.mp .mp-searchbar input{padding-left:50px!important;padding-right
 /* ---------- 6) 일정(현장일정 · 전체일정) — 달력·오늘 목록 가독성 ---------- */
 @media (min-width:900px){
   html:not([data-view="mobile"]) .agenda{grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;
-    grid-template-areas:"head" "filters" "chips" "cal" "day"}
+    grid-template-areas:"head" "sum" "filters" "chips" "cal" "day"}
+  /* v40.58 — PC `현장일정` 요약 카드(전체 현장·전체 일정·완료/진행중/예정/지연)가
+     grid-area 가 없어 자동 배치로 6번째 줄(화면 아래 912px)에 밀려 보이지 않던 것. 제 줄에 앉힌다. */
+  html:not([data-view="mobile"]) .ag-sum{grid-area:sum;margin:0}
   html:not([data-view="mobile"]) .ag-head{grid-area:head}
   html:not([data-view="mobile"]) .ag-filters{grid-area:filters}
   html:not([data-view="mobile"]) .ag-sitechips{grid-area:chips}
@@ -9583,6 +9588,7 @@ html body .mat4.mp .mp-searchbar input{padding-left:50px!important;padding-right
   /* 5) 자재 찾기 조건 창 — 화면 높이에 맞춰 늘리고, 좌우 카드가 잘리지 않게 */
   html body #matFilterOverlay.mp-sheet > .sheet.matfilter-sheet{max-height:calc(100dvh - 48px)}
 }
+
 /* ================= v40.48 — 홈 카테고리 개인화 (시안 #39433 / #39470) =================
    카테고리 카드(흰 상자)를 걷어내고 시안처럼 `제목 + 편집 알약 + 흰 타일`만 남긴다.
    색은 그대로(쿨 화이트·그레이 · 다크 슬레이트/블루) 쓰고 장식은 넣지 않는다. */
@@ -9707,7 +9713,7 @@ body.order-dragging .hm2-cedit{pointer-events:none}
   html body.home-view .hm2-cat .hm2-tile .hm2-ic svg{width:20px;height:20px}
   html body.home-view .hm2-cat .hm2-tile .hm2-lb{font-size:10px}
   html body.home-view .hm2-cat-h{min-height:22px}
-  /* v40.58 — 글자는 가독성 기준(12px 이상)으로 커지므로, 긴 이름(거래처 관리 · 현황 · 병가·경조사)은
+  /* v40.61 — 글자는 가독성 기준(12px 이상)으로 커지므로, 긴 이름(거래처 관리 · 현황 · 병가·경조사)은
      잘라 내지 않고 단어 단위로 두 줄까지 보인다. */
   html body.home-view .hm2-cat .hm2-tile .hm2-lb{white-space:normal;overflow:visible;text-overflow:clip;
     word-break:keep-all;overflow-wrap:anywhere;line-height:1.15;text-align:center}
@@ -9839,7 +9845,7 @@ body.order-dragging .hm2-cedit{pointer-events:none}
     .ptx-dn{width:52px;height:52px}
     .ptx-dn .pt-dc b{font-size:16px}
     .ptx-dn .pt-dc b i{font-size:12.5px}
-    .ptx-sum-meta{font-size:12px;gap:5px}  /* v40.58 — 가독성 12px */
+    .ptx-sum-meta{font-size:12px;gap:5px}  /* v40.61 — 가독성 12px */
     .ptx-sum .pt-sr{font-size:12px}
     .ptx-sum .pt-sr b{font-size:12px}
     .ptx-acts .ptx-ab{height:30px;font-size:12px}
@@ -9893,7 +9899,7 @@ body.order-dragging .hm2-cedit{pointer-events:none}
   .ptx-nb:active{background:var(--line)}
   @media (max-width:420px){
     .ptx-nb{min-width:22px;height:22px;padding:0 4px}
-    .ptx-nb.today{padding:0 7px;font-size:12px}  /* v40.58 — 가독성 12px */
+    .ptx-nb.today{padding:0 7px;font-size:12px}  /* v40.61 — 가독성 12px */
   }
   /* v40.57 — 공정표 달력을 현장 전체 기간으로: 오른쪽 달력만 가로 스크롤, 왼쪽 목록은 고정 */
   .ptx-tlscroll{height:100%;min-height:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
@@ -10048,8 +10054,241 @@ body.order-dragging .hm2-cedit{pointer-events:none}
     .cal-span .cal-bl-per{display:none!important}
   }
 
+  /* ============================================================================
+     v40.58 — 현장일정 마감: 폰 오늘 칸 배지 겹침 · 하루 일정 글자 잘림
+       · 오늘 칸: 날짜 숫자는 좌상단, `오늘` 알약은 우상단 — 폰 칸(46px)에서 둘이
+         겹치지 않게 배지를 조금 줄이고(9→8px, 좌우 여백 6→4px) 숫자도 12px 로 맞춘다.
+       · 하루짜리 막대: `설비·방수`, `새 공정` 처럼 칸 폭(45px)보다 긴 공정명이
+         오른쪽에서 잘리던 것 → 한 줄 말줄임 대신 시안(#40115)처럼 공정명을 두 줄까지
+         줄바꿈해 글자가 잘리지 않게 한다(한 줄짜리 공정명은 그대로 한 줄).
+     ============================================================================ */
+  @media (max-width:600px){
+    .cal-d.today::after{font-size:8px!important;padding:0 4px!important;height:13px!important;
+      line-height:13px!important;right:3px!important;top:3px!important}
+    .cal-d.today .dn{font-size:12px!important}
+    .cal-span.cal-bar.s1{padding:1px 2px 1px 4px!important;min-height:0!important}
+    .cal-span.cal-bar.s1 .cal-bl{align-items:flex-start}
+    .cal-span.cal-bar.s1 .cal-bl-nm{display:block!important;flex:1 1 auto!important;min-width:0!important;
+      white-space:normal!important;overflow:visible!important}
+    .cal-span.cal-bar.s1 .cal-bl-tk{display:block!important;white-space:normal!important;overflow:visible!important;
+      text-overflow:clip!important;font-size:9.5px!important;line-height:1.16!important;word-break:normal}
+  }
+  /* v40.58 — 하루 일정 막대의 `설비·방수` 같은 이름이 `·` 자리에서 끊기게 묶는 덩어리 */
+  .cal-nmseg{font-style:normal;display:inline-block;white-space:nowrap}
+
+  /* ================= v40.60 — 전체일정 (대표 시안 #40252) =================
+     화이트 기반 업무용 달력. 장식·그림자 없이 선과 상태색만 쓴다.
+     날짜 칸은 7열 그리드의 한 열을 세로로 다 차지하고, 그 위에 공정 막대가
+     줄(lane)별로 얹힌다. 막대는 칸 경계를 넘어 이어지고 이름을 자르지 않는다. */
+  .c60{
+    --c-done:#2F7A4F; --c-done-bg:#EAF4ED;
+    --c-doing:#2563A8; --c-doing-bg:#EAF1FA;
+    --c-plan:#9A6A12; --c-plan-bg:#FBF2DE;
+    --c-late:#B3382A; --c-late-bg:#FCEBE8;
+  }
+  @media (prefers-color-scheme: dark){
+    .c60{
+      --c-done:#8FC7A4; --c-done-bg:#22301F;
+      --c-doing:#9CC0EC; --c-doing-bg:#1E2A38;
+      --c-plan:#E0BE7A; --c-plan-bg:#332A18;
+      --c-late:#E79A8E; --c-late-bg:#38211D;
+    }
+  }
+  .c60{gap:11px}
+  /* ---- 상단 현황 ---- */
+  .c60-sum{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px}
+  .c60-sumline{display:flex;align-items:baseline;gap:7px;font-size:12.5px;font-weight:650;color:var(--sub);letter-spacing:-.01em}
+  .c60-sumline b{font-size:15px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;margin:0 1px}
+  .c60-sumline i{font-style:normal;color:var(--faint)}
+  .c60-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .c60-st{display:flex;align-items:center;justify-content:center;gap:4px;height:33px;border-radius:9px;
+    font-size:11.5px;font-weight:750;letter-spacing:-.02em;white-space:nowrap;min-width:0}
+  .c60-st i{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+  .c60-st em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+  .c60-st b{font-size:13px;font-weight:850;font-variant-numeric:tabular-nums}
+  .c60-st.done{background:var(--c-done-bg);color:var(--c-done)}   .c60-st.done i{background:var(--c-done)}
+  .c60-st.doing{background:var(--c-doing-bg);color:var(--c-doing)} .c60-st.doing i{background:var(--c-doing)}
+  .c60-st.plan{background:var(--c-plan-bg);color:var(--c-plan)}   .c60-st.plan i{background:var(--c-plan)}
+  .c60-st.late{background:var(--c-late-bg);color:var(--c-late)}   .c60-st.late i{background:var(--c-late)}
+  /* ---- 달력 ---- */
+  .c60-cal{padding:12px 10px 10px;box-shadow:none}
+  .c60 .cal-head{gap:6px;margin-bottom:8px}
+  .c60 .cal-title{font-size:15.5px}
+  .c60 .cal-nav{width:29px;height:29px;border-radius:50%;font-size:14px}
+  .c60 .cal-today{height:27px;padding:0 12px;border-radius:999px;font-size:11.5px}
+  .c60 .cal-seg{background:var(--bg-2)}
+  .c60 .cal-seg button{height:24px;padding:0 11px}
+  .c60-wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--line)}
+  .c60-w{text-align:center;font-size:10.5px;font-weight:750;color:var(--faint);padding:1px 0 7px;letter-spacing:.02em}
+  .c60-w.sun{color:var(--sun)}
+  .c60-w.sat{color:var(--sat)}
+  .c60-weeks{display:grid}
+  .c60-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:24px;grid-auto-rows:auto;
+    border-bottom:1px solid var(--line);min-width:0}
+  .c60-week:last-child{border-bottom:0}
+  .c60-d{position:relative;grid-row:1 / span 2;min-width:0;min-height:calc(24px + var(--lanes,1) * 22px + 7px);
+    padding:0;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;
+    text-align:left;overflow:hidden;z-index:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .c60-week > .c60-d:first-child{border-left:0}
+  .c60-d.out{background:transparent;cursor:default;pointer-events:none}
+  .c60-d .c60-dn{position:absolute;top:5px;left:7px;font-size:11.5px;font-weight:750;line-height:1;
+    color:var(--ink);font-variant-numeric:tabular-nums}
+  .c60-d.sun .c60-dn{color:var(--sun)}
+  .c60-d.sat .c60-dn{color:var(--sat)}
+  .c60-d.hol .c60-dn{color:var(--sun)}
+  .c60-d.out .c60-dn{color:var(--faint);font-weight:650}
+  .c60-d.today{box-shadow:inset 0 0 0 1.5px var(--ink);border-radius:8px;z-index:1}
+  .c60-d.sel{background:var(--bronze-soft)}
+  .c60-d.today.sel{background:var(--bronze-soft);box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .c60-today{position:absolute;top:4px;right:4px;padding:1px 5px;border-radius:999px;background:var(--ink);
+    color:var(--bg);font-size:8.5px;font-weight:800;line-height:1.35;letter-spacing:-.02em}
+  .c60-more{position:absolute;right:5px;bottom:3px;z-index:4;font-size:9px;font-weight:850;color:var(--sub);
+    pointer-events:none;font-variant-numeric:tabular-nums}
+  /* ---- 공정 막대 ---- */
+  .c60-bar{grid-row:2;display:flex;align-items:flex-start;gap:3px;margin:1px 2px;padding:2px 4px;
+    min-width:0;min-height:19px;border:0;border-radius:5px;text-align:left;z-index:2;overflow:visible;
+    cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .c60-bar.cont-l{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}
+  .c60-bar.cont-r{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
+  .c60-bar.done{background:var(--c-done-bg);color:var(--c-done)}
+  .c60-bar.doing{background:var(--c-doing-bg);color:var(--c-doing)}
+  .c60-bar.plan{background:var(--c-plan-bg);color:var(--c-plan)}
+  .c60-bar.late{background:var(--c-late-bg);color:var(--c-late)}
+  .c60-dot{width:5px;height:5px;min-width:5px;border-radius:50%;margin-top:3.5px;background:var(--sc,var(--bronze));flex:0 0 auto}
+  .c60-bar.done .c60-dot{background:var(--c-done)}
+  .c60-bar.doing .c60-dot{background:var(--c-doing)}
+  .c60-bar.plan .c60-dot{background:var(--c-plan)}
+  .c60-bar.late .c60-dot{background:var(--c-late)}
+  .c60-bar .c60-nm{font-size:9.5px;font-weight:750;line-height:1.16;letter-spacing:-.04em;
+    white-space:normal;overflow-wrap:anywhere;word-break:keep-all;min-width:0;color:inherit}
+  .c60-bar .c60-nm em{font-style:normal;font-weight:800;opacity:.72;margin-right:2px}
+  .c60-mk{font-style:normal;font-size:9px;font-weight:850;line-height:1.3;flex:0 0 auto;opacity:.95}
+  .c60-mk.num{font-variant-numeric:tabular-nums}
+  .cal-nmseg{font-style:normal;display:inline-block;white-space:nowrap}
+  /* ---- 날짜별 일정 ---- */
+  .c60-daylist{padding:12px 13px 10px}
+  .c60-lh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+  .c60-lh b{font-size:14px;font-weight:800;letter-spacing:-.02em}
+  .c60-lhw{font-size:11px;font-weight:650;color:var(--sub)}
+  .c60-lhn{margin-left:auto;padding:3px 9px;border-radius:999px;background:var(--bronze-soft);
+    color:var(--bronze-ink);font-size:10.5px;font-weight:800;white-space:nowrap}
+  .c60-row{display:grid;grid-template-columns:7px minmax(0,1fr) 14px;
+    grid-template-areas:"dot t go" "dot sub .";gap:1px 7px;align-items:center;
+    padding:9px 3px;border-top:1px solid var(--line);cursor:pointer;min-width:0}
+  .c60-row:first-of-type{border-top:0}
+  .c60-row:active{background:var(--bg-2)}
+  .c60-row .c60-dot{grid-area:dot;align-self:center;margin-top:0}
+  .c60-rt{grid-area:t;display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+  .c60-rt b{font-size:13px;font-weight:750;color:var(--ink);letter-spacing:-.02em;overflow-wrap:anywhere}
+  .c60-badge{font-style:normal;font-size:9.5px;font-weight:800;line-height:1.5;padding:0 6px;border-radius:999px;white-space:nowrap}
+  .c60-badge.done{background:var(--c-done-bg);color:var(--c-done)}
+  .c60-badge.doing{background:var(--c-doing-bg);color:var(--c-doing)}
+  .c60-badge.plan{background:var(--c-plan-bg);color:var(--c-plan)}
+  .c60-badge.late{background:var(--c-late-bg);color:var(--c-late)}
+  .c60-sub{grid-area:sub;display:flex;align-items:center;gap:7px;min-width:0}
+  .c60-rs{grid-area:s;font-size:11.5px;font-weight:650;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .c60-rp{grid-area:p;font-size:11px;font-weight:650;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .c60-go{grid-area:go;font-size:17px;line-height:1;color:var(--faint);text-align:right;font-weight:600}
+  .c60-empty{margin:8px 0 2px;padding:16px 4px;text-align:center;font-size:12px;color:var(--faint);
+    border:1px dashed var(--line-strong);border-radius:10px}
+  @media (min-width:640px){
+    .c60-cal{padding:14px 14px 12px}
+    .c60-week{grid-template-rows:26px}
+    .c60-d{min-height:calc(26px + var(--lanes,1) * 24px + 8px)}
+    .c60-d .c60-dn{font-size:12px;top:6px;left:8px}
+    .c60-bar{padding:3px 5px;min-height:21px}
+    .c60-bar .c60-nm{font-size:10.5px}
+    .c60-mk{font-size:10px}
+  }
+  @media (min-width:760px){
+    .c60-row{grid-template-columns:7px minmax(0,1.15fr) minmax(0,1.1fr) auto 14px;
+      grid-template-areas:"dot t s p go";gap:10px;padding:10px 4px}
+    .c60-sub{display:contents}
+    .c60-rp{text-align:right}
+    .c60-rt b{font-size:13.5px}
+  }
+  @media (min-width:1100px){
+    .c60-week{grid-template-rows:28px}
+    .c60-d{min-height:calc(28px + var(--lanes,1) * 26px + 9px)}
+    .c60-bar .c60-nm{font-size:11px}
+  }
+  @media print{
+    .c60-sum,.c60 .cal-head,.c60-daylist,.ag-sitechips{display:none!important}
+    .c60-cal{border:0!important;box-shadow:none!important;padding:0!important}
+    .c60-bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .c60-week{break-inside:avoid;page-break-inside:avoid}
+  }
+  .c60-row.done{--sc:var(--c-done)}
+  .c60-row.doing{--sc:var(--c-doing)}
+  .c60-row.plan{--sc:var(--c-plan)}
+  .c60-row.late{--sc:var(--c-late)}
+
+  /* ================= v40.60 — 자재 고르기(휴대폰) 간소화 (시안 #40220) =================
+     앞 화면에서 공간·분류를 이미 골랐으므로 좌측 분류 레일과 공간 탭을 걷어내고
+     브랜드 줄 → 시리즈/종류/색상 줄 → 전체 N개·보기·정렬 → 2열 카드만 남긴다. */
+  .mat4.mp.mp-pick .mp-body-pick{display:block;background:#fff}
+  .mat4.mp.mp-pick .mp-main{display:block;min-height:0}
+  .mat4.mp.mp-pick .mp-scroll{height:100%}
+  .mat4.mp.mp-pick .mp-brands{padding:12px 12px 2px}
+  .mat4.mp.mp-pick .mp-bcard{width:74px}
+  .mp-frows{display:grid;gap:9px;padding:10px 12px 12px;border-bottom:1px solid #F2ECE2}
+  .mp-frow{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:7px;min-width:0}
+  .mp-frow-t{font-size:11.5px;font-weight:800;color:#40362E;letter-spacing:-.03em}
+  .mp-frow-v{display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px 0}
+  .mp-frow-v::-webkit-scrollbar{display:none}
+  .mp-fc{flex:0 0 auto;height:30px;padding:0 12px;border:1px solid #EDE6DB;border-radius:999px;
+    background:#fff;color:#4A3D31;font-size:11.5px;font-weight:750;letter-spacing:-.03em;white-space:nowrap}
+  .mp-fc.on{background:#211A14;border-color:#211A14;color:#fff}
+  .mp-fc:active{background:#F9F5F0}
+  .mp-fc.on:active{background:#211A14}
+  .mp-csw{flex:0 0 auto;width:26px;height:26px;padding:0;border:1px solid rgba(33,26,20,.14);
+    border-radius:50%;background:var(--sw,#EFE9E1);-webkit-appearance:none;appearance:none}
+  .mp-csw.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #211A14}
+  .mp-cfilter{flex:0 0 auto;width:28px;height:28px;margin-left:2px;display:grid;place-items:center;
+    border:1px solid #EDE6DB;border-radius:8px;background:#fff;color:#4A3D31}
+  .mp-cfilter .fxi{width:15px;height:15px}
+  .mp-pbar{display:flex;align-items:center;gap:8px;padding:12px 12px 2px}
+  .mp-pcount{font-size:11.5px;font-weight:650;color:#796C61;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .mp-pcount b{font-size:13.5px;font-weight:850;color:#191817}
+  .mat4.mp .mp-view{display:inline-flex;align-items:center;gap:0;margin-left:auto;padding:2px;
+    border-radius:9px;background:#F4EFE7}
+  .mat4.mp .mp-view button{width:30px;height:26px;display:grid;place-items:center;border:0;border-radius:7px;
+    background:transparent;color:#796C61;padding:0}
+  .mat4.mp .mp-view button svg{width:15px;height:15px}
+  .mat4.mp .mp-view button.on{background:#211A14;color:#fff}
+  .mp-psort{display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 10px;
+    border:1px solid #EDE6DB;border-radius:9px;background:#fff;color:#4A3D31;font-size:11px;font-weight:750;white-space:nowrap}
+  .mp-psort .car{width:10px;height:10px;color:#796C61}
+  .mp-psort .car svg{width:100%;height:100%;display:block}
+  .mat4.mp.mp-pick .mp-fsum{padding:9px 12px 0}
+  .mat4.mp.mp-pick .mp-grid{padding:9px 12px 0}
+  /* v40.60 — 오늘 테두리는 막대 위로 또렷하게, 폰에서는 `오늘` 글자 대신 날짜를 채운 동그라미로 */
+  .c60-d.today{box-shadow:none}
+  .c60-d.today::after{content:'';position:absolute;inset:0;border:1.5px solid var(--ink);border-radius:8px;
+    pointer-events:none;z-index:3}
+  @media (max-width:639px){
+    .c60-today{display:none}
+    .c60-d.today .c60-dn{background:var(--ink);color:var(--bg);border-radius:999px;min-width:17px;height:17px;
+      padding:0 4px;display:inline-flex;align-items:center;justify-content:center;top:3px;left:4px;font-size:9.5px}
+  }
+  /* 하루짜리 막대는 색 점을 빼고 이름이 한 줄에 들어가게 */
+  .c60-bar.one{gap:0;padding:2px 3px}
+  .c60-bar.one .c60-dot{display:none}
+  .c60-bar.one .c60-nm{font-size:9px;letter-spacing:-.05em}
+  @media (min-width:640px){ .c60-bar.one .c60-nm{font-size:10px} }
+  /* 현장 한 곳만 볼 때는 현장명 칸을 비우고 기간이 넓게 쓰이게 */
+  .c60-row.one-site .c60-rs{display:none}
+  .c60-rs:empty{display:none}
+  /* v40.60 — 현장 칩 줄이 길어도 화면(그리드)이 옆으로 늘어나지 않게 한다.
+     (칩 줄의 max-content 가 agenda 그리드 폭을 밀어 달력이 화면 밖으로 나가던 문제) */
+  .c60{grid-template-columns:minmax(0,1fr)}
+  .c60 > *{min-width:0}
+  .c60 .ag-sitechips{max-width:100%;min-width:0}
+  .c60-cal,.c60-daylist{min-width:0;max-width:100%}
+
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
-/* 글자 크기 1447곳 키움 · 흐린 글자색 233곳 진하게. 원래 선언 순서 그대로 다시 적음. */
+/* 글자 크기 1480곳 키움 · 흐린 글자색 233곳 진하게. 원래 선언 순서 그대로 다시 적음. */
 @media (max-width:600px){
 body{font-size:15px}
 .brandline .mark{font-size:12px}
@@ -12033,6 +12272,44 @@ html body .spk-sub2{font-size:14px}
 .sfbtn{font-size:13.5px}
 @media (max-width:600px){.cal-chip b{font-size:11.5px!important}}
 @media (max-width:600px){.cal-span .cal-bl-tk{font-size:11px}}
+@media (max-width:600px){.cal-d.today::after{font-size:9.5px!important}}
+@media (max-width:600px){.cal-d.today .dn{font-size:12.5px!important}}
+@media (max-width:600px){.cal-span.cal-bar.s1 .cal-bl-tk{font-size:11px!important}}
+.c60-sumline{font-size:14px}
+.c60-sumline b{font-size:15px}
+.c60-st{font-size:13.5px}
+.c60-st b{font-size:15px}
+.c60 .cal-title{font-size:15.5px}
+.c60 .cal-nav{font-size:14px}
+.c60 .cal-today{font-size:12.5px}
+.c60-w{font-size:12.5px}
+.c60-d .c60-dn{font-size:13.5px}
+.c60-today{font-size:12px}
+.c60-more{font-size:12px}
+.c60-bar .c60-nm{font-size:12px}
+.c60-mk{font-size:12px}
+.c60-lh b{font-size:14px}
+.c60-lhw{font-size:13.5px}
+.c60-lhn{font-size:12.5px}
+.c60-rt b{font-size:15px}
+.c60-badge{font-size:12px}
+.c60-rs{font-size:13.5px}
+.c60-rp{font-size:13.5px}
+.c60-go{font-size:17px}
+.c60-empty{font-size:14px}
+@media (min-width:640px){.c60-d .c60-dn{font-size:14px}}
+@media (min-width:640px){.c60-bar .c60-nm{font-size:12.5px}}
+@media (min-width:640px){.c60-mk{font-size:12.5px}}
+@media (min-width:760px){.c60-rt b{font-size:15px}}
+@media (min-width:1100px){.c60-bar .c60-nm{font-size:13.5px}}
+.mp-frow-t{font-size:13.5px}
+.mp-fc{font-size:13.5px}
+.mp-pcount{font-size:13.5px}
+.mp-pcount b{font-size:15px}
+.mp-psort{font-size:13.5px}
+@media (max-width:639px){.c60-d.today .c60-dn{font-size:12px}}
+.c60-bar.one .c60-nm{font-size:12px}
+@media (min-width:640px){.c60-bar.one .c60-nm{font-size:12.5px}}
 }
 :root{--sub:#766C60;--faint:#756E65}
 @media (prefers-color-scheme: dark){:root{--sub:#B3A598;--faint:#8B7E71}}
@@ -14476,4 +14753,48 @@ html body #view .btn.primary,
 .ag-sb.late{color:#B14D41}
 .sfbtn.on{color:#FFFDF9}
 .sfbtn.on b{color:#F1E3D2}
+.c60-sumline{color:var(--sub)}
+.c60-sumline b{color:var(--ink)}
+.c60-sumline i{color:var(--faint)}
+.c60-st.done{color:var(--c-done)}
+.c60-st.doing{color:var(--c-doing)}
+.c60-st.plan{color:var(--c-plan)}
+.c60-st.late{color:var(--c-late)}
+.c60-w{color:var(--faint)}
+.c60-w.sun{color:var(--sun)}
+.c60-w.sat{color:var(--sat)}
+.c60-d .c60-dn{color:var(--ink)}
+.c60-d.sun .c60-dn{color:var(--sun)}
+.c60-d.sat .c60-dn{color:var(--sat)}
+.c60-d.hol .c60-dn{color:var(--sun)}
+.c60-d.out .c60-dn{color:var(--faint)}
+.c60-today{color:var(--bg)}
+.c60-more{color:var(--sub)}
+.c60-bar.done{color:var(--c-done)}
+.c60-bar.doing{color:var(--c-doing)}
+.c60-bar.plan{color:var(--c-plan)}
+.c60-bar.late{color:var(--c-late)}
+.c60-bar .c60-nm{color:inherit}
+.c60-lhw{color:var(--sub)}
+.c60-lhn{color:var(--bronze-ink)}
+.c60-rt b{color:var(--ink)}
+.c60-badge.done{color:var(--c-done)}
+.c60-badge.doing{color:var(--c-doing)}
+.c60-badge.plan{color:var(--c-plan)}
+.c60-badge.late{color:var(--c-late)}
+.c60-rs{color:var(--sub)}
+.c60-rp{color:var(--faint)}
+.c60-go{color:var(--faint)}
+.c60-empty{color:var(--faint)}
+.mp-frow-t{color:#40362E}
+.mp-fc{color:#4A3D31}
+.mp-fc.on{color:#fff}
+.mp-cfilter{color:#4A3D31}
+.mp-pcount{color:#796C61}
+.mp-pcount b{color:#191817}
+.mat4.mp .mp-view button{color:#796C61}
+.mat4.mp .mp-view button.on{color:#fff}
+.mp-psort{color:#4A3D31}
+.mp-psort .car{color:#796C61}
+@media (max-width:639px){.c60-d.today .c60-dn{color:var(--bg)}}
 /* ==== /가독성 자동 생성 끝 ==== */

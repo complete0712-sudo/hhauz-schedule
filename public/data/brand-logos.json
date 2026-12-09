@@ -2,7 +2,7 @@
  "version": "1.0",
  "generated": "2026-12-09",
  "note": "브랜드별 공식 로고 파일. 모든 파일은 각 제조사 공식 홈페이지(또는 위키미디어 공용의 공식 로고 파일)에서 받아 여백을 다듬어 저장했다. light=true 는 흰색/밝은색 로고라 어두운 배경 위에 올려야 보이는 경우다. (v40.36: 누오보·루바인·하나바스·디앤메종·코콤·직방·Soma(삼성SDS)·시리우스·팔맥·게이트맨·솔리티·쌍곰·한샘 13종 추가) (v40.38: 조명 베르몬드·루이스폴센·두영조명 3종 추가 — data/v4037-lighting-logos.json 통합) (v40.41: 부족 분류 6종 수집분의 신규 브랜드 로고 도무스메탈·동아글라스·브라운스톤·파나리아·폰도발레·재현하늘창 6종 추가 — data/v4041-logos.json 통합. 락소(LAXO)·아틀라스콩코드·깔레·가르데니아는 공식 사이트가 텍스트 로고뿐이라 이미지 로고를 만들지 않았다)",
- "count": 82,
+ "count": 81,
  "logos": [
   {
    "brand": "3M",
@@ -1072,20 +1072,6 @@
    "source_url": "https://www.domusmetal.co.kr/image/main/logo.png",
    "source_page": "https://www.domusmetal.co.kr",
    "note": "도무스메탈 공식 사이트 헤더의 화이트 워드마크 — 어두운 배경 위에서 보인다."
-  },
-  {
-   "brand": "동아글라스",
-   "slug": "dongaglass",
-   "file": "/data/brand-logos/dongaglass.png",
-   "kind": "png",
-   "light": false,
-   "aliases": [
-    "DONGAGLASS",
-    "동아글라스"
-   ],
-   "source_url": "https://dongaglass.co.kr/wp-content/uploads/2025/03/LOGO2-3.jpg",
-   "source_page": "https://dongaglass.co.kr",
-   "note": "제조사(또는 국내 총판) 공식 사이트 로고에서 여백을 다듬어 저장."
   },
   {
    "brand": "브라운스톤",

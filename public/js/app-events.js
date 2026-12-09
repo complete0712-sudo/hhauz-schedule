@@ -1776,6 +1776,14 @@
         var sroot = el.closest ? el.closest('.mat4') : null;
         if (sroot){
           /* v39.83 — 검색창이 늘 떠 있으니, 돋보기는 그 칸으로 초점만 옮긴다. */
+          if (sroot.classList.contains('mp-pick')){
+            state.mpSearchOpen = !state.mpSearchOpen;
+            mpPaint({ toTop: true });
+            if (state.mpSearchOpen){
+              setTimeout(function(){ try { var q = document.getElementById('matQuery'); if (q) q.focus(); } catch(e){} }, 60);
+            }
+            break;
+          }
           var sin = sroot.querySelector('.mp-searchbar input') || sroot.querySelector('.m4-search input');
           if (sin) setTimeout(function(){ try { sin.focus(); } catch(e){} }, 30);
         }
@@ -7920,9 +7928,113 @@
     if (currentSite()) html += matBoardSectionHTML(currentSite());
     return html;
   }
+  /* v40.60 — 대표 시안(#40220): 앞 화면에서 공간+분류를 이미 골랐으므로
+     자재 고르기 창은 `브랜드 로고 줄 → 시리즈/종류/색상 줄 → 전체 N개·보기·정렬 → 2열 카드`만 남긴다.
+     (좌측 분류 레일·공간 탭·늘 떠 있던 검색창은 이 화면에서 뺀다. 검색은 상단 돋보기로 연다.) */
+  function mpPickFacetPool(f){
+    try {
+      if (f === 'series') return mpPool({ noSeries: true });
+      if (f === 'sub') return mpPool({ noSub: true, noSplit: true });
+      return mpPool({ noFacet: 'color' });
+    } catch(e){ return []; }
+  }
+  function mpPickChipRow(label, f, items, selArr){
+    if (!items || items.length < 2) return '';
+    var on = function(v){ return mpArr(selArr).indexOf(String(v)) >= 0; };
+    return '<div class="mp-frow"><span class="mp-frow-t">' + label + '</span>'
+      + '<div class="mp-frow-v" role="group" aria-label="' + label + '">'
+      + '<button type="button" class="mp-fc' + (!mpArr(selArr).length ? ' on' : '') + '"'
+      +   ' data-act="m4-fclear" data-f="' + f + '" data-kind="mat">전체</button>'
+      + items.map(function(it){
+          return '<button type="button" class="mp-fc' + (on(it.v) ? ' on' : '') + '"'
+            + ' data-act="mp-set" data-f="' + f + '" data-v="' + esc(it.v) + '"'
+            + ' aria-pressed="' + (on(it.v) ? 'true' : 'false') + '">' + esc(it.label) + '</button>';
+        }).join('')
+      + '</div></div>';
+  }
+  function mpPickFacetHTML(){
+    var s = mpState();
+    var seriesItems = [], seen = {};
+    mpPickFacetPool('series').forEach(function(m){
+      var v = String(m.series || '').trim();
+      if (!v || seen[v]) return;
+      seen[v] = 1; seriesItems.push({ v: v, label: v });
+    });
+    var subItems = [], seenSub = {};
+    mpPickFacetPool('sub').forEach(function(m){
+      var v = String(m.subType || '').trim();
+      if (!v || seenSub[v]) return;
+      seenSub[v] = 1; subItems.push({ v: v, label: v });
+    });
+    /* 색상 — 실제 색(hex)이 있는 자재만 계열로 묶는다. */
+    var famN = {}, famOrder = [];
+    mpPickFacetPool('color').forEach(function(m){
+      var fam = mpColorFamily(m);
+      if (!fam) return;
+      if (!has(famN, fam)){ famN[fam] = 0; famOrder.push(fam); }
+      famN[fam]++;
+    });
+    famOrder.sort(function(a, b){ return famN[b] - famN[a]; });
+    var colorSel = mpArr(state.matColor);
+    var colorRow = famOrder.length >= 2
+      ? '<div class="mp-frow"><span class="mp-frow-t">색상</span>'
+        + '<div class="mp-frow-v mp-frow-colors" role="group" aria-label="색상">'
+        + '<button type="button" class="mp-fc' + (!colorSel.length ? ' on' : '') + '" data-act="m4-fclear" data-f="color" data-kind="mat">전체</button>'
+        + famOrder.slice(0, 9).map(function(fam){
+            var on = colorSel.indexOf(fam) >= 0;
+            return '<button type="button" class="mp-csw' + (on ? ' on' : '') + '" data-act="mp-set" data-f="color" data-v="' + esc(fam) + '"'
+              + ' style="--sw:' + mpf2Hex(fam) + '" title="' + esc(fam) + '" aria-label="' + esc(fam) + '" aria-pressed="' + (on ? 'true' : 'false') + '"></button>';
+          }).join('')
+        + '<button type="button" class="mp-cfilter" data-act="mp-facet" data-facet="color" aria-label="색상 조건 자세히">'
+        +   fxIco('filter') + '</button>'
+        + '</div></div>'
+      : '';
+    var html = mpPickChipRow('시리즈', 'series', seriesItems, mpArr(s.series))
+      + (subItems.length >= 2 ? mpPickChipRow('종류', 'sub', subItems, mpArr(s.sub)) : '')
+      + colorRow;
+    return html ? '<div class="mp-frows">' + html + '</div>' : '';
+  }
+  function mpPickBarHTML(rows, view){
+    var s = mpState();
+    return '<div class="mp-pbar">'
+      + '<span class="mp-pcount">전체 <b>' + rows.length.toLocaleString('ko-KR') + '</b>개</span>'
+      + '<div class="mp-view" role="group" aria-label="보기 방식">'
+      +   '<button type="button" class="' + (view === 'grid' ? 'on' : '') + '" data-act="mat-view" data-kind="mat" data-view="grid" aria-label="2열로 보기">'
+      +     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.6" y="3.6" width="7.2" height="7.2" rx="1.3"/><rect x="13.2" y="3.6" width="7.2" height="7.2" rx="1.3"/><rect x="3.6" y="13.2" width="7.2" height="7.2" rx="1.3"/><rect x="13.2" y="13.2" width="7.2" height="7.2" rx="1.3"/></svg></button>'
+      +   '<button type="button" class="' + (view === 'list' ? 'on' : '') + '" data-act="mat-view" data-kind="mat" data-view="list" aria-label="리스트로 보기">'
+      +     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'
+      + '</div>'
+      + '<button type="button" class="mp-psort" data-act="mp-sort-cycle" data-kind="mat" aria-label="목록 정렬 바꾸기">'
+      +   esc(mpSortLabel(s.sort)) + '<i class="car" aria-hidden="true">' + (FX_ICO.caret || '') + '</i></button>'
+      + '</div>';
+  }
+  function mpPickHTML(){
+    var rows = mpRows();
+    var view = state.matView || 'grid';
+    return '<div class="mat4 mp mp-pick" data-kind="mat">'
+      + mpTopHTML()
+      + '<div class="mp-body mp-body-pick">'
+      +   '<section class="mp-main">'
+      +     '<div class="mp-scroll">'
+      +       (state.mpSearchOpen ? mpSearchBarHTML() : '')
+      +       (state.mpEmptyNote ? '<p class="mp-note">' + esc(state.mpEmptyNote) + '</p>' : '')
+      +       mpBrandStripHTML()
+      +       mpPickFacetHTML()
+      +       mpFSumHTML()
+      +       mpPickBarHTML(rows, view)
+      +       '<div class="mp-cards">' + mpCardsHTML(rows, view) + '</div>'
+      +       mpExtraHTML()
+      +     '</div>'
+      +   '</section>'
+      + '</div>'
+      + mpSelBarHTML()
+      + '</div>';
+  }
+
   function mpHTML(){
     var rows = mpRows();
     var view = (mpLib() ? state.libView : state.matView) || 'grid';
+    if (!mpLib()) return mpPickHTML();
     return '<div class="mat4 mp' + (mpLib() ? ' mp-page' : '') + '" data-kind="' + MPK + '">'
       + mpTopHTML()
       + mpSpacesHTML()

@@ -8,7 +8,7 @@
    (v40.46b) 견적서를 열면 고른 첫 품목이 바로 보이게 스크롤하고, 저장 표시 폭을 고정했다. */
 'use strict';
 
-var EST_DB_URL = '/data/estimate-db.json?v=40.57';
+var EST_DB_URL = '/data/estimate-db.json?v=40.60';
 var EST_UNITS = ['평', '㎡', 'm', '식', '개', '세트', '회', '품', '롤', 'BOX', '짝', '개소', 'H', '회로', '구', '1T', '자'];
 var EST_CHANGE_KIND = ['추가', '변경', '삭제'];
 var EST_CHANGE_STATUS = ['요청', '승인', '완료', '반려'];
@@ -105,6 +105,27 @@ function estMarginState(m){
 function estMarginLabel(m){
   var st = estMarginState(m);
   return st === 'warn' ? '경고' : st === 'low' ? '주의' : st === 'ok' ? '적정' : '여유';
+}
+/* v40.60 — 작성·저장 완료 시각 표시 (#40263). 예: `12.10 00:53 완료` / `2026.12.10 00:53` */
+function estStamp(iso){
+  if (!iso) return '';
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return (d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function estStampFull(iso){
+  if (!iso) return '';
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function estStampLine(e){
+  if (!e) return '';
+  var made = estStamp(e.createdAt), saved = estStamp(e.updatedAt);
+  return '<span class="est-stamp" id="estStamp">'
+    + (made ? '작성 ' + esc(made) : '')
+    + (saved ? (made ? ' · ' : '') + '저장 ' + esc(saved) + ' 완료' : '')
+    + '</span>';
 }
 function estDayAdd(days){
   var d = new Date(); d.setDate(d.getDate() + days);
@@ -264,7 +285,9 @@ function estListHTML(){
     return '<article class="est-card" data-act="est-open" data-id="' + esc(e.id) + '">'
       + '<div class="ec-top"><b>' + esc(e.siteName || '제목 없는 견적서') + '</b>'
       + (e.pyeong ? '<span class="ec-badge">' + esc(e.pyeong) + '</span>' : '') + '</div>'
-      + '<div class="ec-meta">' + esc(String(e.quoteDate || '').slice(0, 10) || '—') + ' · 품목 ' + c.count + '개</div>'
+      + '<div class="ec-meta">' + esc(String(e.quoteDate || '').slice(0, 10) || '—') + ' · 품목 ' + c.count + '개'
+      +   (e.updatedAt ? '<b class="ec-stamp">' + esc(estStamp(e.updatedAt)) + ' 저장 완료</b>' : '')
+      + '</div>'
       + '<div class="ec-amt"><b>' + estWon(c.total) + '</b><i>원 · VAT 포함</i></div>'
       + '<div class="ec-sub">공급가 ' + estWon(c.supply) + ' · 원가 ' + estWon(c.cost) + ' · 이익률 ' + estPct(c.margin) + '</div>'
       + '<div class="ec-acts">'
@@ -875,7 +898,9 @@ function estEditorHTML(){
   return '<div class="est-ed" data-est-ed="1">'
     + '<div class="est-ehead">'
     + '<button type="button" class="est-back" data-act="est-back" aria-label="견적서 목록">‹</button>'
-    + '<div class="est-eh-ttl"><b>견적서</b><span class="est-save" id="estSaveState">' + (EST.saving ? '저장 중…' : (EST.dirty ? '저장 대기' : '저장됨')) + '</span></div>'
+    + '<div class="est-eh-ttl"><b>견적서</b><span class="est-save" id="estSaveState">' + (EST.saving ? '저장 중…' : (EST.dirty ? '저장 대기' : '저장됨')) + '</span>'
+    +   (EST.saving || EST.dirty ? '' : estStampLine(e))
+    + '</div>'
     + '<div class="est-eh-acts">'
     + '<button type="button" data-act="est-pdf" aria-label="PDF 저장" title="PDF 저장">' + estIcon('file') + '</button>'
     + '<button type="button" data-act="est-print" aria-label="인쇄" title="인쇄">' + estIcon('printer') + '</button>'
@@ -1070,6 +1095,8 @@ function estSave(force){
     EST.saving = false;
     EST.dirty = false;
     estSaveState('저장됨');
+    var stp = document.getElementById('estStamp');
+    if (stp) stp.outerHTML = estStampLine(EST.draft);
   }).catch(function(err){
     EST.saving = false;
     EST.dirty = true;
@@ -1246,21 +1273,12 @@ function estToggleItem(itemId){
   }
   var item = estDbItem(itemId);
   if (!item) return;
-  var qty = 1;
-  if (item.unit === '평'){
-    var p = parseFloat(String(e.pyeong || '').replace(/[^0-9.]/g, ''));
-    if (isFinite(p) && p > 0) qty = p;
-  }
-  e.items.push({
-    id: item.id, trade: item.trade, mid: item.mid || '', name: item.name,
-    spec: item.spec || '', brand: item.brand || '', unit: item.unit,
-    qty: qty, sale: estNum(item.sale), cost: estNum(item.cost),
-    mat: item.mat, labor: item.labor, out: item.out, trans: item.trans, exp: item.exp,
-    note: ''
-  });
+  e.items.push(estLineFromDb(item));
   qaInitLine(e.items[e.items.length - 1], e);
   /* 타일을 새로 담으면 이미 담긴 자동 박스·부자재 수량도 시공 면적에 맞춘다. */
   if (QA_TILE_AREA[item.id]) qaRefill();
+  /* 라인조명·마그네틱을 담으면 조명 전원장치(SMPS)를 길이 합 ÷ 2 로 자동 체크한다. */
+  if (item.id === 'e120' || item.id === 'e121') qaSyncSmps(e);
   estQueueSave();
   renderView();
 }
@@ -1492,6 +1510,21 @@ function estimateAct(act, el){
       EST.filter = !EST.filter; renderView(); break;
     case 'est-qa-edit':
       EST.qaOpen = !EST.qaOpen; renderView(); break;
+    case 'est-qa-guide': {
+      var gn = qaGuideAdd();
+      toast(gn ? '34평 기본 가이드 ' + gn + '개 품목을 담았어요' : '기본 가이드 품목이 이미 다 담겨 있어요');
+      break;
+    }
+    case 'est-qa-toggle': {
+      if (!EST.draft) break;
+      var qOn = el.getAttribute('data-on') !== '0';
+      EST.draft.qa = EST.draft.qa || {};
+      if (qOn) delete EST.draft.qa.off;
+      else EST.draft.qa.off = true;
+      estQueueSave(); renderView();
+      toast(qOn ? '물량 자동 산출을 켰어요' : '물량 자동 산출을 정지했어요 — 직접 입력한 수량만 씁니다');
+      break;
+    }
     case 'est-qa-fill': {
       var nq = qaRefill(true);
       estQueueSave(); renderView();
@@ -1734,11 +1767,61 @@ function qaUp(n, step){ step = step || 1; return Math.ceil(n / step - 1e-9) * st
 function qaR1(n){ return Math.round(n * 10) / 10; }
 function qaWon(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
+// v40.60 — 34평 기본 가이드 (#40373) 수량표·면적 기준·부속 연동
+var QA_EPY_RATIO = 27 / 34;          /* 공급 34평 = 전용 27평 */
+var QA_GUIDE_PY = 34;                /* 아래 수치의 기준 평형 */
+/* 34평 기준 기본 수량. kind: 'fix' = 평형과 무관한 개수, 'lin' = 평형에 비례 */
+var QA34 = {
+  e047: { q: 13, kind: 'lin', why: '붙박이·신발장 13자' },
+  e034: { q: 3, kind: 'lin', why: '가벽 3㎡' },
+  e025: { q: 104, kind: 'lin', why: '천장 석고보드·틀 104㎡' },
+  e050: { q: 5, kind: 'lin', why: '곰팡이 제거 5평' },
+  e213: { q: 4, kind: 'lin', why: '발코니 바닥 4㎡' },
+  e211: { q: 2, kind: 'bath', why: '욕실 2곳' },
+  e114: { q: 3, kind: 'lin', why: '입배선 4SQ 3평' },
+  e505: { q: 6, kind: 'fix', why: '누전차단기 6개' },
+  e123: { q: 2, kind: 'fix', why: '실링팬 배선 2개소' },
+  e141: { q: 27, kind: 'lin', why: '발코니 단창 27㎡' },
+  e144: { q: 27, kind: 'lin', why: '실내 이중창 27㎡' },
+  e171: { q: 5, kind: 'fix', why: '문틀·문짝 5세트' },
+  e191: { q: 7, kind: 'fix', why: 'TV 반매립 7㎡' },
+  /* 몰딩·걸레받이 — 34평 기준 합계 28본(2.4m) */
+  e188: { q: 14, kind: 'lin', why: '천장 몰딩 14본' },
+  e189: { q: 14, kind: 'lin', why: '걸레받이 14본' },
+  e164: { q: 34, kind: 'lin', why: '몰딩 34m(14본)' },
+  e180: { q: 34, kind: 'lin', why: '걸레받이 34m(14본)' }
+};
+/* 타일 — 욕실 2곳 기본 담기(박스). 34평 기준 거실욕실 20박스 · 안방욕실 17박스 */
+var QA_TILE_GUIDE = {
+  e530: 20, e531: 20, e532: 20,
+  e533: 17, e534: 17, e535: 17
+};
+function qaGuideQty(id, e){
+  var g = QA34[id];
+  if (!g) return null;
+  var b = qaBase(e);
+  if (g.kind === 'fix') return g.q;
+  if (g.kind === 'bath') return Math.max(1, Math.round(b.baths || g.q));
+  if (g.kind === 'lin'){
+    var py = b.py || QA_GUIDE_PY;
+    return Math.max(1, Math.round(g.q * py / QA_GUIDE_PY * 10) / 10);
+  }
+  return g.q;
+}
+function qaGuideWhy(id, e){
+  var g = QA34[id];
+  if (!g) return '';
+  var b = qaBase(e);
+  if (g.kind === 'lin' && b.py && b.py !== QA_GUIDE_PY) return g.why + ' · ' + b.py + '평 비례';
+  return g.why;
+}
+
 function qaBase(e){
   e = e || EST.draft || {};
   var q = e.qa || {};
   var py = parseFloat(String(e.pyeong || '').replace(/[^0-9.]/g, '')) || 0;
-  var area = estNum(q.area) || (py ? Math.round(py * 2.48) : 0);
+  /* v40.60 — 대표 지시(#40373): 공급 34평 = 전용 27평. 다른 평형도 같은 비율로 계산한다. */
+  var area = estNum(q.area) || (py ? Math.round(py * QA_EPY_RATIO * 3.3058) : 0);
   var rooms = (q.rooms === undefined || q.rooms === '') ? (py && py < 20 ? 2 : 3) : estNum(q.rooms);
   var baths = (q.baths === undefined || q.baths === '') ? (py && py < 25 ? 1 : 2) : estNum(q.baths);
   var ceil = estNum(q.ceil) || 2.3;
@@ -1765,13 +1848,38 @@ function qaTileSize(name){
 }
 
 /* 품목 하나의 자동 수량 · 근거 · 발주 안내. 규칙이 없으면 null. */
+/* v40.60 — `사용 / 정지` 토글. 정지면 자동 계산·참고값·자동 덮어쓰기를 모두 멈추고
+   사용자가 직접 넣은 수량만 쓴다(견적서에 저장된다). */
+function qaOn(e){
+  e = e || EST.draft || {};
+  return !(e.qa && e.qa.off);
+}
 function qaRule(line, e){
   e = e || EST.draft || {};
+  if (!qaOn(e)) return null;
   var b = qaBase(e);
   if (!b.ok || !line) return null;
   var id = line.id, unit = line.unit;
   var wT = qaWaste('타일', 0.08), wM = qaWaste('마루', 0.07), wW = qaWaste('도배', 0.10), wF = 0.15, wB = 0.05;
   var r = null;
+  /* v40.60 — 34평 기본 가이드(#40373)가 있는 품목은 그 수량을 먼저 쓴다. */
+  if (QA34[id]){
+    var gq = qaGuideQty(id, e);
+    return { qty: gq, why: qaGuideWhy(id, e) };
+  }
+  if (QA_TILE_GUIDE[id] != null){
+    return { qty: QA_TILE_GUIDE[id], why: /안방/.test(line.name) ? '안방욕실 17박스' : '거실욕실 20박스' };
+  }
+  /* 조명 전원장치(SMPS) — 라인조명 + 마그네틱 길이 합 ÷ 2 (올림) */
+  if (id === 'e107'){
+    var mLight = 0;
+    (e.items || []).forEach(function(l2){
+      if (l2 === line) return;
+      if (/라인조명|마그네틱/.test(String(l2.name || ''))) mLight += estNum(l2.qty);
+    });
+    if (!mLight) return { qty: null, why: '' };
+    return { qty: Math.ceil(mLight / 2), why: '라인·마그네틱 ' + mLight + 'm ÷ 2' };
+  }
   if (QA_TILE_AREA[id]){
     var key = QA_TILE_AREA[id], base = b[key], qty = qaUp(base * (1 + wT));
     var sz = QA_TILE_SIZE[key], bx = QA_TILE_BOX[sz];
@@ -1808,7 +1916,8 @@ function qaRule(line, e){
     var len = qaUp(b.perim * (1 + wB));
     r = { qty: len, why: '둘레 ' + Math.round(b.perim) + 'm+' + Math.round(wB * 100) + '%', order: '약 ' + qaUp(len / 2.4) + '본 (2.4m)' };
   } else if (id === 'e027'){
-    r = { qty: qaUp(b.perim * 2), why: '둘레 ' + Math.round(b.perim) + 'm × 2 (몰딩+걸레받이)' };
+    var m27 = Math.round(28 * (b.py || QA_GUIDE_PY) / QA_GUIDE_PY) * 2.4;
+    r = { qty: qaUp(m27), why: '몰딩·걸레받이 28본 × 2.4m (34평 기준)' };
   } else if (id === 'e334' || id === 'e335'){
     r = { qty: b.py, why: '공급 ' + b.py + '평', order: '필름 약 ' + qaUp(b.perim * (1 + wF)) + 'm' };
   } else if (QA_PER_DOOR.indexOf(id) >= 0){
@@ -1837,7 +1946,8 @@ function qaInitLine(line, e){
 /* 「수량 다시 채우기」 — 자동 줄만 다시 계산(직접 고친 줄은 그대로). 타일 박스·부자재는 시공 면적 다음에. */
 function qaRefill(all){
   var e = EST.draft;
-  if (!e) return 0;
+  if (!e || !qaOn(e)) return 0;
+  qaSyncSmps(e);
   var n = 0;
   [false, true].forEach(function(second){
     (e.items || []).forEach(function(l){
@@ -1850,6 +1960,67 @@ function qaRefill(all){
   });
   return n;
 }
+/* DB 품목 하나로 견적 줄을 만든다(담기·가이드·부속 자동 담기가 같은 모양을 쓴다). */
+function estLineFromDb(item){
+  var e = EST.draft || {};
+  var qty = 1;
+  if (item.unit === '평'){
+    var p = parseFloat(String(e.pyeong || '').replace(/[^0-9.]/g, ''));
+    if (isFinite(p) && p > 0) qty = p;
+  }
+  return {
+    id: item.id, trade: item.trade, mid: item.mid || '', name: item.name,
+    spec: item.spec || '', brand: item.brand || '', unit: item.unit,
+    qty: qty, sale: estNum(item.sale), cost: estNum(item.cost),
+    mat: item.mat, labor: item.labor, out: item.out, trans: item.trans, exp: item.exp,
+    note: ''
+  };
+}
+
+/* v40.60 — 조명 전원장치(SMPS): 라인조명 + 마그네틱 길이 합 ÷ 2(올림)로 자동 체크·수량 반영. */
+function qaSyncSmps(e){
+  e = e || EST.draft;
+  if (!e || !qaOn(e)) return false;
+  var m = 0;
+  (e.items || []).forEach(function(l){ if (/라인조명|마그네틱/.test(String(l.name || ''))) m += estNum(l.qty); });
+  if (!m) return false;
+  var q = Math.ceil(m / 2);
+  var line = (e.items || []).filter(function(l){ return l.id === 'e107'; })[0];
+  if (!line){
+    var it = estDbItem('e107');
+    if (!it) return false;
+    line = estLineFromDb(it);
+    e.items.push(line);
+  }
+  line.qty = q;
+  line.qa = 1;
+  return true;
+}
+
+/* v40.60 — `34평 기본 가이드 담기`: 34평 기준 기본 품목을 한 번에 체크하고 수량을 채운다. */
+function qaGuideAdd(){
+  var e = EST.draft;
+  if (!e) return 0;
+  var ids = Object.keys(QA34).concat(Object.keys(QA_TILE_GUIDE));
+  var add = 0;
+  ids.forEach(function(id){
+    if ((e.items || []).some(function(l){ return l.id === id; })) return;
+    var it = estDbItem(id);
+    if (!it) return;
+    var line = estLineFromDb(it);
+    var r = qaRule(line, e);
+    if (r && r.qty) { line.qty = r.qty; line.qa = 1; }
+    if (QA_TILE_GUIDE[id] != null){ line.qty = QA_TILE_GUIDE[id]; line.qa = 1; }
+    e.items.push(line);
+    add++;
+  });
+  qaSyncSmps(e);
+  /* 기본 가이드는 공종을 펼쳐 눈에 보이게 */
+  ids.forEach(function(id){ var it = estDbItem(id); if (it) EST.open[it.trade] = true; });
+  if (add){ estQueueSave(); renderView(); }
+  return add;
+}
+
 function qaLineNoteHTML(line){
   var r = qaRule(line);
   if (!r) return '';
@@ -1858,12 +2029,25 @@ function qaLineNoteHTML(line){
   if (r.order) out += '<span class="qa-order">발주 · ' + esc(r.order) + '</span>';
   return out;
 }
+/* v40.60 — `사용 / 정지` 토글 버튼 한 쌍. 정지 상태는 견적서(e.qa.off)에 저장된다. */
+function qaToggleHTML(){
+  var on = qaOn(EST.draft);
+  return '<span class="qa-sw" role="group" aria-label="물량 자동 산출">'
+    + '<button type="button" class="' + (on ? 'on' : '') + '" data-act="est-qa-toggle" data-on="1" aria-pressed="' + (on ? 'true' : 'false') + '">사용</button>'
+    + '<button type="button" class="' + (on ? '' : 'on') + '" data-act="est-qa-toggle" data-on="0" aria-pressed="' + (on ? 'false' : 'true') + '">정지</button>'
+    + '</span>';
+}
 function qaBarHTML(){
   var e = EST.draft;
   if (!e) return '';
+  var on = qaOn(e);
   var b = qaBase(e);
+  if (!on){
+    return '<div class="qa-bar paused"><div class="qa-top"><b>물량 자동 산출</b>' + qaToggleHTML() + '</div>'
+      + '<p class="qa-note">자동 산출을 정지했어요. 품목 수량은 직접 입력한 값만 씁니다(발주 참고값도 표시하지 않아요).</p></div>';
+  }
   if (!b.py){
-    return '<div class="qa-bar off"><div class="qa-top"><b>물량 자동 산출</b></div>'
+    return '<div class="qa-bar off"><div class="qa-top"><b>물량 자동 산출</b>' + qaToggleHTML() + '</div>'
       + '<p class="qa-note">견적서 기본정보에 평형(예: 34평)을 넣으면 품목 수량과 발주 수량이 자동으로 채워져요.</p></div>';
   }
   var auto = (e.items || []).filter(function(l){ return l.qa; }).length;
@@ -1875,7 +2059,9 @@ function qaBarHTML(){
     + '<label><i>천장고(m)</i><input type="number" inputmode="decimal" step="0.1" data-qa-f="ceil" value="' + esc(q.ceil || '') + '" placeholder="2.3"></label>'
     + '</div>' : '';
   return '<div class="qa-bar">'
-    + '<div class="qa-top"><b>물량 자동 산출</b><button type="button" class="qa-fill" data-act="est-qa-fill">수량 다시 채우기</button></div>'
+    + '<div class="qa-top"><b>물량 자동 산출</b>' + qaToggleHTML()
+    +   '<button type="button" class="qa-fill" data-act="est-qa-fill">수량 다시 채우기</button>'
+    +   '<button type="button" class="qa-guide" data-act="est-qa-guide">34평 기본 가이드 담기</button></div>'
     + '<div class="qa-chips"><span>' + b.py + '평 · 전용 약 ' + Math.round(b.area) + '㎡ · 방 ' + b.rooms + ' · 욕실 ' + b.baths + '</span>'
     + '<button type="button" class="qa-edit' + (EST.qaOpen ? ' on' : '') + '" data-act="est-qa-edit">' + (EST.qaOpen ? '닫기' : '기준 수정 ›') + '</button></div>'
     + form
