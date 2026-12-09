@@ -1,0 +1,3585 @@
+{
+ "generated": "2026-12-09T12:32:59+09:00",
+ "task": "v40.41 · 자재 이미지 4종 품질 개선(욕실 조적파티션 / 두영조명 / 티앤피세라믹 / 계림바스)",
+ "base_commit": "946a833 (v40.40)",
+ "warning": "public/data/materials-catalog.json · public/js/* · git commit/push 는 병행 작업(🛠️ 고객제안서 최상단 상호명 직접 입력 v40.40) 충돌 방지를 위해 이번 작업에서 손대지 않았습니다. 아래 패치를 병합해야 화면에 반영됩니다.",
+ "bath_partition": {
+  "patched": [
+   {
+    "id": "bath-partition-masonry",
+    "name": "조적파티션",
+    "sub_type": "파티션",
+    "brand": "공통",
+    "image_url_before": "/data/bath-partition/juck-partition.jpg",
+    "image_url": "/data/bath-partition/masonry-partition-stock.jpg",
+    "source_url": "https://www.pexels.com/photo/shower-in-bathroom-12700528/",
+    "license": "Pexels License (무료 · 상업적 이용 가능 · 저작자 표시 불필요)",
+    "verify": {
+     "local_file": "/data/bath-partition/masonry-partition-stock.jpg",
+     "exists": true,
+     "bytes": 321127,
+     "size": [
+      1600,
+      1221
+     ]
+    },
+    "note": "워크씨엔 로고/워터마크가 박힌 기존 시공사진을 대체하는 무료 스톡 컷(반조적 반높이 타일벽 + 상부 유리 샤워 파티션). 시공 실적 사진이 아니므로 카탈로그 note의 \"실제 시공 사진(워크씨엔 파티션·샤워부스)\" 문구와 image_origin을 \"무료 스톡(참고 이미지)\"로 함께 바꿔야 함. 기존 파일은 그대로 보존."
+   }
+  ],
+  "note": "파일 1건 교체(새 파일명 추가, 원본 juck-partition.jpg 보존)"
+ },
+ "lighting_dooyoung": {
+  "patched": [
+   {
+    "id": "dooyoung-516",
+    "name": "BULB 9w~20w",
+    "sub_type": "센서등·레일·기타",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-516.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-516.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA004CB001&search=&searchstring=&b_url=contents_p&list_no=516&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/516_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-516.jpg",
+     "exists": true,
+     "bytes": 11586,
+     "size": [
+      374,
+      408
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-546",
+    "name": "LED BALL 램프 7.5W 9.5W 13W",
+    "sub_type": "센서등·레일·기타",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-546.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-546.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA004CB001&search=&searchstring=&b_url=contents_p&list_no=546&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/546_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-546.jpg",
+     "exists": true,
+     "bytes": 24134,
+     "size": [
+      528,
+      869
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-554",
+    "name": "LED 엣지면조명 320x320 - 국산",
+    "sub_type": "직부·펜던트·벽등",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-554.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-554.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA001CB001&search=&searchstring=&b_url=contents_p&list_no=554&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/554_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-554.jpg",
+     "exists": true,
+     "bytes": 20709,
+     "size": [
+      600,
+      598
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-555",
+    "name": "LED 엣지면조명 600x600 - 국산",
+    "sub_type": "직부·펜던트·벽등",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-555.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-555.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA001CB001&search=&searchstring=&b_url=contents_p&list_no=555&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/555_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-555.jpg",
+     "exists": true,
+     "bytes": 17836,
+     "size": [
+      600,
+      595
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-556",
+    "name": "LED 엣지면조명 540x540 - 국산",
+    "sub_type": "직부·펜던트·벽등",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-556.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-556.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA001CB001&search=&searchstring=&b_url=contents_p&list_no=556&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/556_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-556.jpg",
+     "exists": true,
+     "bytes": 19072,
+     "size": [
+      600,
+      600
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-557",
+    "name": "LED 엣지면조명 600x180 - 국산",
+    "sub_type": "직부·펜던트·벽등",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-557.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-557.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA001CB001&search=&searchstring=&b_url=contents_p&list_no=557&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/557_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-557.jpg",
+     "exists": true,
+     "bytes": 9884,
+     "size": [
+      600,
+      168
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-558",
+    "name": "LED 엣지면조명 640x320 - 국산",
+    "sub_type": "직부·펜던트·벽등",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-558.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-558.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA001CB001&search=&searchstring=&b_url=contents_p&list_no=558&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/558_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-558.jpg",
+     "exists": true,
+     "bytes": 12894,
+     "size": [
+      600,
+      300
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-559",
+    "name": "LED 엣지면조명 640x640 - 국산",
+    "sub_type": "직부·펜던트·벽등",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-559.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-559.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA001CB001&search=&searchstring=&b_url=contents_p&list_no=559&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/559_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-559.jpg",
+     "exists": true,
+     "bytes": 16885,
+     "size": [
+      600,
+      600
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-560",
+    "name": "LED 엣지면조명 900x180 - 국산",
+    "sub_type": "직부·펜던트·벽등",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-560.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-560.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA001CB001&search=&searchstring=&b_url=contents_p&list_no=560&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/560_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-560.jpg",
+     "exists": true,
+     "bytes": 7783,
+     "size": [
+      600,
+      120
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-561",
+    "name": "LED 엣지면조명1285x180 - 국산",
+    "sub_type": "직부·펜던트·벽등",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-561.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-561.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA001CB001&search=&searchstring=&b_url=contents_p&list_no=561&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/561_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-561.jpg",
+     "exists": true,
+     "bytes": 6973,
+     "size": [
+      600,
+      86
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-562",
+    "name": "LED 엣지면조명 1285x320 - 국산",
+    "sub_type": "직부·펜던트·벽등",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-562.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-562.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA001CB001&search=&searchstring=&b_url=contents_p&list_no=562&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/562_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-562.jpg",
+     "exists": true,
+     "bytes": 7788,
+     "size": [
+      600,
+      150
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-563",
+    "name": "LED 엣지면조명 450x450 - 국산",
+    "sub_type": "직부·펜던트·벽등",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-563.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-563.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA001CB001&search=&searchstring=&b_url=contents_p&list_no=563&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/563_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-563.jpg",
+     "exists": true,
+     "bytes": 19257,
+     "size": [
+      600,
+      593
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-564",
+    "name": "LED 직하면조명 640x320 - 국산",
+    "sub_type": "직부·펜던트·벽등",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-564.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-564.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA001CB001&search=&searchstring=&b_url=contents_p&list_no=564&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/564_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-564.jpg",
+     "exists": true,
+     "bytes": 11870,
+     "size": [
+      600,
+      298
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-565",
+    "name": "LED 직하면조명 640x180 - 국산",
+    "sub_type": "직부·펜던트·벽등",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-565.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-565.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA001CB001&search=&searchstring=&b_url=contents_p&list_no=565&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/565_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-565.jpg",
+     "exists": true,
+     "bytes": 8301,
+     "size": [
+      600,
+      169
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-566",
+    "name": "LED 직하면조명 640x640 - 국산",
+    "sub_type": "직부·펜던트·벽등",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-566.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-566.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA001CB001&search=&searchstring=&b_url=contents_p&list_no=566&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/566_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-566.jpg",
+     "exists": true,
+     "bytes": 14793,
+     "size": [
+      567,
+      564
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-567",
+    "name": "LED 직하면조명 540x540 - 국산",
+    "sub_type": "직부·펜던트·벽등",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-567.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-567.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA001CB001&search=&searchstring=&b_url=contents_p&list_no=567&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/567_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-567.jpg",
+     "exists": true,
+     "bytes": 13016,
+     "size": [
+      519,
+      516
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-568",
+    "name": "LED 직하면조명 1285x180 - 국산",
+    "sub_type": "직부·펜던트·벽등",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-568.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-568.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA001CB001&search=&searchstring=&b_url=contents_p&list_no=568&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/568_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-568.jpg",
+     "exists": true,
+     "bytes": 6059,
+     "size": [
+      600,
+      78
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   },
+   {
+    "id": "dooyoung-569",
+    "name": "LED 직하면조명 1285x320 - 국산",
+    "sub_type": "직부·펜던트·벽등",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-569.jpg",
+    "image_url": "/data/lighting/dooyoung/dooyoung-569.jpg",
+    "source_url": "http://www.dy-l.co.kr/product/?dir_in=&p_url=product_1&B_Name=center&b_dir=talkclub&category=CA001CB001&search=&searchstring=&b_url=contents_p&list_no=569&p_sort=&p_select=&page=1",
+    "detail_image_url": "http://www.dy-l.co.kr/upload/board/569_body.jpg",
+    "verify": {
+     "local_file": "/data/lighting/dooyoung/dooyoung-569.jpg",
+     "exists": true,
+     "bytes": 6263,
+     "size": [
+      600,
+      150
+     ]
+    },
+    "note": "두영조명 상세 페이지(내용 이미지)에서 규격표·치수도가 없는 순수 제품 사진 영역만 크롭"
+   }
+  ],
+  "unresolved": [
+   {
+    "id": "dooyoung-596",
+    "name": "LED 이지 홈 시스템조명 시리즈",
+    "image_url_before": "/data/lighting/dooyoung/dooyoung-596.jpg",
+    "reason": "현재 컷에 \"New 이지홈 Lighting\" 로고가 합성되어 있고, 공식 상세는 카탈로그형 합성 이미지(제품+규격표)뿐이라 로고 없는 단독 제품컷을 확보하지 못함"
+   }
+  ]
+ },
+ "tnp": {
+  "brand": "티앤피세라믹 (TNP Ceramics)",
+  "total": 150,
+  "patched": [
+   {
+    "id": "tnp-1549519298",
+    "name": "NORD 노드",
+    "sub_type": "600×600 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1549519298.gif",
+    "image_url": "/data/tnp/tnp-1549519298.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1549519298",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2312/f6b0a120d3132623c0cd8a62f0602855_1702611377_6375.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1549519298.jpg",
+     "exists": true,
+     "bytes": 113001,
+     "size": [
+      757,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1549875355",
+    "name": "CORE 코어",
+    "sub_type": "600×1200 대형 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1549875355.jpg",
+    "image_url": "/data/tnp/tnp-1549875355.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1549875355",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2510/0d55e15d9cf4fd63123c17373ee1c0f9_1761550979_0059.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1549875355.jpg",
+     "exists": true,
+     "bytes": 68068,
+     "size": [
+      760,
+      386
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1549875516",
+    "name": "APPIA 아피아",
+    "sub_type": "600×1200 대형 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1549875516.jpg",
+    "image_url": "/data/tnp/tnp-1549875516.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1549875516",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2510/0d55e15d9cf4fd63123c17373ee1c0f9_1761551270_3844.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1549875516.jpg",
+     "exists": true,
+     "bytes": 30930,
+     "size": [
+      760,
+      363
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1553671817",
+    "name": "ECO STONE 에코스톤",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1553671817.jpg",
+    "image_url": "/data/tnp/tnp-1553671817.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1553671817",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2312/2a811ae974813206c150a0ac02c4a20d_1701835951_0091.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1553671817.jpg",
+     "exists": true,
+     "bytes": 104844,
+     "size": [
+      760,
+      399
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1560327020",
+    "name": "PRIMEWOOD 프라임우드",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1560327020.jpg",
+    "image_url": "/data/tnp/tnp-1560327020.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1560327020",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2510/9be5f40adc8d965a4d3ed74fb487af7a_1761614335_0308.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1560327020.jpg",
+     "exists": true,
+     "bytes": 27320,
+     "size": [
+      760,
+      169
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1568109539",
+    "name": "ROMANZA 로만자",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1568109539.jpg",
+    "image_url": "/data/tnp/tnp-1568109539.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1568109539",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2003/97bc3b56a465cbcc8ce5be79eac2beaa_1585528392_6.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1568109539.jpg",
+     "exists": true,
+     "bytes": 47104,
+     "size": [
+      468,
+      468
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1568109602",
+    "name": "TERRA 테라",
+    "sub_type": "600×600 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1568109602.jpg",
+    "image_url": "/data/tnp/tnp-1568109602.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1568109602",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2308/9751ad4df7fd0c45c3666a4e47f8a1e4_1692255666_9586.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1568109602.jpg",
+     "exists": true,
+     "bytes": 88525,
+     "size": [
+      760,
+      758
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1577423442",
+    "name": "GREY AMANI 그레이 아마니",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1577423442.jpg",
+    "image_url": "/data/tnp/tnp-1577423442.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1577423442",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2510/9be5f40adc8d965a4d3ed74fb487af7a_1761617653_9078.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1577423442.jpg",
+     "exists": true,
+     "bytes": 58308,
+     "size": [
+      341,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1587186116",
+    "name": "BOSTON 보스턴",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1587186116.jpg",
+    "image_url": "/data/tnp/tnp-1587186116.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1587186116",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2506/21d9443bf4a94bcc11506e58742dbd85_1750663108_4421.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1587186116.jpg",
+     "exists": true,
+     "bytes": 19428,
+     "size": [
+      471,
+      468
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1587191541",
+    "name": "MATELIER 마뜰리에",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1587191541.jpg",
+    "image_url": "/data/tnp/tnp-1587191541.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1587191541",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2006/129c8e86034c060caf28436411bfaed6_1591776066_71.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1587191541.jpg",
+     "exists": true,
+     "bytes": 8812,
+     "size": [
+      426,
+      210
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1589445257",
+    "name": "INNER PEAK 이너 피크",
+    "sub_type": "600×600 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1589445257.jpg",
+    "image_url": "/data/tnp/tnp-1589445257.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1589445257",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2005/5264e5f463ee5fa6b35bd4060f6a7613_1589446749_67.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1589445257.jpg",
+     "exists": true,
+     "bytes": 83048,
+     "size": [
+      760,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1592356029",
+    "name": "FLOW 플로우",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1592356029.jpg",
+    "image_url": "/data/tnp/tnp-1592356029.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1592356029",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2211/ae973451378654ff579b14272bfde568_1669165402_2515.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1592356029.jpg",
+     "exists": true,
+     "bytes": 47825,
+     "size": [
+      343,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1592356074",
+    "name": "IMPERIALE EFFECT 임페리얼 이펙트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1592356074.jpg",
+    "image_url": "/data/tnp/tnp-1592356074.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1592356074",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2006/9579686a6a1071c9884e30b4d1eec438_1592356091_56.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1592356074.jpg",
+     "exists": true,
+     "bytes": 72233,
+     "size": [
+      360,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1592356191",
+    "name": "PORFIRICA 포르피리카",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1592356191.jpg",
+    "image_url": "/data/tnp/tnp-1592356191.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1592356191",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2006/9579686a6a1071c9884e30b4d1eec438_1592356287_98.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1592356191.jpg",
+     "exists": true,
+     "bytes": 129604,
+     "size": [
+      359,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1594628008",
+    "name": "TORTONA 토르토나",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1594628008.jpg",
+    "image_url": "/data/tnp/tnp-1594628008.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1594628008",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2510/9be5f40adc8d965a4d3ed74fb487af7a_1761620575_5386.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1594628008.jpg",
+     "exists": true,
+     "bytes": 99546,
+     "size": [
+      760,
+      754
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1634610284",
+    "name": "GRANITO EFFECT 그래니토 이펙트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1634610284.jpg",
+    "image_url": "/data/tnp/tnp-1634610284.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1634610284",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2110/48d13dd264c288ed3c4afb617a75ff39_1634610310_38.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1634610284.jpg",
+     "exists": true,
+     "bytes": 55471,
+     "size": [
+      335,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1642127259",
+    "name": "BORGHI 보르기",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1642127259.jpg",
+    "image_url": "/data/tnp/tnp-1642127259.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1642127259",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2201/360e1a4a7c6117e0b902376b1ec38139_1642750559_45.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1642127259.jpg",
+     "exists": true,
+     "bytes": 163291,
+     "size": [
+      545,
+      1243
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1642661895",
+    "name": "ALTEA 알테아",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1642661895.jpg",
+    "image_url": "/data/tnp/tnp-1642661895.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1642661895",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2201/43740c0565bf52d25086ef3a9c3541d3_1642661925_99.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1642661895.jpg",
+     "exists": true,
+     "bytes": 39090,
+     "size": [
+      603,
+      576
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1642661976",
+    "name": "BAUHOME 바우홈",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1642661976.jpg",
+    "image_url": "/data/tnp/tnp-1642661976.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1642661976",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2201/43740c0565bf52d25086ef3a9c3541d3_1642661997_73.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1642661976.jpg",
+     "exists": true,
+     "bytes": 33081,
+     "size": [
+      576,
+      576
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1646193251",
+    "name": "BLEND STONE 블렌드 스톤",
+    "sub_type": "600×1200 대형 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1646193251.jpg",
+    "image_url": "/data/tnp/tnp-1646193251.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1646193251",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2510/9be5f40adc8d965a4d3ed74fb487af7a_1761641441_3249.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1646193251.jpg",
+     "exists": true,
+     "bytes": 61288,
+     "size": [
+      760,
+      367
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1647912347",
+    "name": "CEPPO STONE 체포 스톤",
+    "sub_type": "600×600 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1647912347.gif",
+    "image_url": "/data/tnp/tnp-1647912347.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1647912347",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2511/55af73a465211743b49b2b09834b2c5f_1762488917_8092.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1647912347.jpg",
+     "exists": true,
+     "bytes": 140629,
+     "size": [
+      760,
+      755
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1650433065",
+    "name": "ARGILE 아르길",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1650433065.gif",
+    "image_url": "/data/tnp/tnp-1650433065.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1650433065",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2511/55af73a465211743b49b2b09834b2c5f_1762489240_3408.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1650433065.jpg",
+     "exists": true,
+     "bytes": 30657,
+     "size": [
+      760,
+      411
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1651035554",
+    "name": "STATUARIO 스타투아리오",
+    "sub_type": "600×600 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1651035554.gif",
+    "image_url": "/data/tnp/tnp-1651035554.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1651035554",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2511/55af73a465211743b49b2b09834b2c5f_1762490911_5602.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1651035554.jpg",
+     "exists": true,
+     "bytes": 6339,
+     "size": [
+      312,
+      305
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1653551887",
+    "name": "CITY 시티",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1653551887.gif",
+    "image_url": "/data/tnp/tnp-1653551887.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1653551887",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2603/12a99c1a2dd89a497822893fafca0a18_1773016453_1086.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1653551887.jpg",
+     "exists": true,
+     "bytes": 44979,
+     "size": [
+      386,
+      869
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1654663838",
+    "name": "STYLISH TAUPE 스타일리시 타우페",
+    "sub_type": "600×1200 대형 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1654663838.gif",
+    "image_url": "/data/tnp/tnp-1654663838.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1654663838",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2301/d0262b1b82258dde09b0440f5d81d9e9_1672896610_73.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1654663838.jpg",
+     "exists": true,
+     "bytes": 45706,
+     "size": [
+      760,
+      365
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1655878145",
+    "name": "ETNO MIX 에트노 믹스",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1655878145.gif",
+    "image_url": "/data/tnp/tnp-1655878145.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1655878145",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2511/55af73a465211743b49b2b09834b2c5f_1762495095_3861.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1655878145.jpg",
+     "exists": true,
+     "bytes": 175179,
+     "size": [
+      760,
+      592
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1655881391",
+    "name": "STRING MIX 스트링 믹스",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1655881391.gif",
+    "image_url": "/data/tnp/tnp-1655881391.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1655881391",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2511/55af73a465211743b49b2b09834b2c5f_1762495353_7996.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1655881391.jpg",
+     "exists": true,
+     "bytes": 175095,
+     "size": [
+      760,
+      513
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1659076450",
+    "name": "BRYSTONE 브라이스톤",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1659076450.gif",
+    "image_url": "/data/tnp/tnp-1659076450.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1659076450",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2208/0e09d1b91bb9ac040a2622612b269462_1660640224_3251.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1659076450.jpg",
+     "exists": true,
+     "bytes": 51511,
+     "size": [
+      340,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1659080683",
+    "name": "ELEMENT DESIGN 엘리먼트 디자인",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1659080683.gif",
+    "image_url": "/data/tnp/tnp-1659080683.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1659080683",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2511/b63564abc3f618b9a986f489d5e6646d_1762572656_1105.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1659080683.jpg",
+     "exists": true,
+     "bytes": 29305,
+     "size": [
+      760,
+      758
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1659418037",
+    "name": "BEAT 비트",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1659418037.gif",
+    "image_url": "/data/tnp/tnp-1659418037.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1659418037",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2208/0e09d1b91bb9ac040a2622612b269462_1660640854_6267.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1659418037.jpg",
+     "exists": true,
+     "bytes": 73489,
+     "size": [
+      760,
+      440
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1659425264",
+    "name": "LINEO 리네오",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1659425264.gif",
+    "image_url": "/data/tnp/tnp-1659425264.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1659425264",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2208/0e09d1b91bb9ac040a2622612b269462_1660640927_9228.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1659425264.jpg",
+     "exists": true,
+     "bytes": 64620,
+     "size": [
+      760,
+      432
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1659601115",
+    "name": "EVOKE 이보크",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1659601115.gif",
+    "image_url": "/data/tnp/tnp-1659601115.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1659601115",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2208/0e09d1b91bb9ac040a2622612b269462_1660641011_6375.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1659601115.jpg",
+     "exists": true,
+     "bytes": 65364,
+     "size": [
+      760,
+      432
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1660897799",
+    "name": "MATERICI 마테리치",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1660897799.gif",
+    "image_url": "/data/tnp/tnp-1660897799.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1660897799",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2511/f073306d0d59732189d635a4ca3d8590_1763080686_2612.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1660897799.jpg",
+     "exists": true,
+     "bytes": 58524,
+     "size": [
+      760,
+      445
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1669612794",
+    "name": "CALACATTA MACCHIA VECCHIA 칼라카타 마키아 베키아",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1669612794.gif",
+    "image_url": "/data/tnp/tnp-1669612794.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1669612794",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2504/6473b65e19f20ac5d27b53b14b8db68f_1743837772_74.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1669612794.jpg",
+     "exists": true,
+     "bytes": 53399,
+     "size": [
+      369,
+      794
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1671669289",
+    "name": "TRAVERTINO 트라버티노",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1671669289.gif",
+    "image_url": "/data/tnp/tnp-1671669289.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1671669289",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2504/6473b65e19f20ac5d27b53b14b8db68f_1743838083_6419.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1671669289.jpg",
+     "exists": true,
+     "bytes": 28681,
+     "size": [
+      190,
+      780
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1674017058",
+    "name": "ONICE 오니스",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1674017058.gif",
+    "image_url": "/data/tnp/tnp-1674017058.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1674017058",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2511/f073306d0d59732189d635a4ca3d8590_1763087299_761.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1674017058.jpg",
+     "exists": true,
+     "bytes": 31805,
+     "size": [
+      341,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1679466270",
+    "name": "PARADISO 파라디소",
+    "sub_type": "600×1200 대형 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1679466270.gif",
+    "image_url": "/data/tnp/tnp-1679466270.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1679466270",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2511/f073306d0d59732189d635a4ca3d8590_1763089102_5163.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1679466270.jpg",
+     "exists": true,
+     "bytes": 30115,
+     "size": [
+      760,
+      385
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1680680072",
+    "name": "CALACATTA EMERALD 칼라카타 에메랄드",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1680680072.gif",
+    "image_url": "/data/tnp/tnp-1680680072.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1680680072",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2511/25026c896f288c0455a6a06c816d3956_1763347850_9721.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1680680072.jpg",
+     "exists": true,
+     "bytes": 74425,
+     "size": [
+      332,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1683788408",
+    "name": "LAVAREDO HLA 라바레도",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1683788408.gif",
+    "image_url": "/data/tnp/tnp-1683788408.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1683788408",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2305/a48f2f2047cceb21d8f3f16945e4d2f7_1685090377_947.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1683788408.jpg",
+     "exists": true,
+     "bytes": 50485,
+     "size": [
+      651,
+      648
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1686189911",
+    "name": "ROOTS 루츠",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1686189911.gif",
+    "image_url": "/data/tnp/tnp-1686189911.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1686189911",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2306/7b6bf4ffc500a50844dec51667dfaf1c_1686619560_0218.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1686189911.jpg",
+     "exists": true,
+     "bytes": 76095,
+     "size": [
+      760,
+      426
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1687767550",
+    "name": "SOLDEU 솔듀",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1687767550.gif",
+    "image_url": "/data/tnp/tnp-1687767550.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1687767550",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2306/b263d4df44ff745911ccea3c6b0ca2a8_1687850156_2784.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1687767550.jpg",
+     "exists": true,
+     "bytes": 27849,
+     "size": [
+      760,
+      188
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1687850198",
+    "name": "GLOBE 글로브",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1687850198.gif",
+    "image_url": "/data/tnp/tnp-1687850198.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1687850198",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2306/b263d4df44ff745911ccea3c6b0ca2a8_1687850310_3804.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1687850198.jpg",
+     "exists": true,
+     "bytes": 22174,
+     "size": [
+      760,
+      187
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1689836768",
+    "name": "EVER STONE 에버 스톤",
+    "sub_type": "600×600 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1689836768.gif",
+    "image_url": "/data/tnp/tnp-1689836768.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1689836768",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2511/07f6f8dfdb19401ff5a8573ae94f81cb_1763442283_58.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1689836768.jpg",
+     "exists": true,
+     "bytes": 119737,
+     "size": [
+      760,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1692767942",
+    "name": "PIETRA GREY 피에트라 그레이",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1692767942.gif",
+    "image_url": "/data/tnp/tnp-1692767942.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1692767942",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2405/14955cbbda159244ffe0624f58045666_1715746174_6672.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1692767942.jpg",
+     "exists": true,
+     "bytes": 58531,
+     "size": [
+      369,
+      794
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1693448030",
+    "name": "OYSTER WHITE 오이스터 화이트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1693448030.gif",
+    "image_url": "/data/tnp/tnp-1693448030.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1693448030",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2308/44009589e2e797b22b526a447059d138_1693448168_1322.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1693448030.jpg",
+     "exists": true,
+     "bytes": 63227,
+     "size": [
+      332,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1693448777",
+    "name": "OYSTER GOLD 오이스터 골드",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1693448777.gif",
+    "image_url": "/data/tnp/tnp-1693448777.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1693448777",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2308/44009589e2e797b22b526a447059d138_1693448819_5539.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1693448777.jpg",
+     "exists": true,
+     "bytes": 82546,
+     "size": [
+      333,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1694676313",
+    "name": "4 SEASONS 포 시즌즈",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1694676313.gif",
+    "image_url": "/data/tnp/tnp-1694676313.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1694676313",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2310/d9a831bb0a5e4487e6de174d42b4543f_1696573876_7253.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1694676313.jpg",
+     "exists": true,
+     "bytes": 77560,
+     "size": [
+      760,
+      485
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1696483509",
+    "name": "HONEY 허니 (4 SEASONS 포 시즌즈)",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1696483509.gif",
+    "image_url": "/data/tnp/tnp-1696483509.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1696483509",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2603/12a99c1a2dd89a497822893fafca0a18_1773017781_7784.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1696483509.jpg",
+     "exists": true,
+     "bytes": 67542,
+     "size": [
+      369,
+      795
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1698987833",
+    "name": "J'ADORE 자도르",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1698987833.gif",
+    "image_url": "/data/tnp/tnp-1698987833.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1698987833",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2311/0580314dc0903b19f3c68a137981d143_1699489367_0798.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1698987833.jpg",
+     "exists": true,
+     "bytes": 70322,
+     "size": [
+      334,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1699934860",
+    "name": "TITANIUM BLACK 티타늄 블랙",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1699934860.gif",
+    "image_url": "/data/tnp/tnp-1699934860.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1699934860",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2311/709302a3dd7a718e953f0837a1320c1a_1699934925_8396.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1699934860.jpg",
+     "exists": true,
+     "bytes": 92195,
+     "size": [
+      341,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1701414967",
+    "name": "NOLITA 노리타",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1701414967.gif",
+    "image_url": "/data/tnp/tnp-1701414967.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1701414967",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2401/75eed9b191b85888a62dd6e3e212b4a9_1706678815_8522.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1701414967.jpg",
+     "exists": true,
+     "bytes": 32848,
+     "size": [
+      760,
+      356
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1707268802",
+    "name": "ROMA IMPERIALE 로마 임페리얼",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1707268802.gif",
+    "image_url": "/data/tnp/tnp-1707268802.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1707268802",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2403/85173171fec7945fbe59db795a928fe7_1711077710_7587.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1707268802.jpg",
+     "exists": true,
+     "bytes": 92096,
+     "size": [
+      339,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1707293525",
+    "name": "CALACATTA VISIO 칼라카타 비시오",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1707293525.gif",
+    "image_url": "/data/tnp/tnp-1707293525.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1707293525",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2410/8c041e025be64ddfe58d7239c556ead3_1730264494_0661.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1707293525.jpg",
+     "exists": true,
+     "bytes": 62300,
+     "size": [
+      369,
+      794
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1707293537",
+    "name": "CALACATTA VIOLA 칼라카타 비올라",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1707293537.gif",
+    "image_url": "/data/tnp/tnp-1707293537.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1707293537",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2410/8c041e025be64ddfe58d7239c556ead3_1730264450_4249.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1707293537.jpg",
+     "exists": true,
+     "bytes": 132687,
+     "size": [
+      369,
+      794
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1711069597",
+    "name": "CALACATTA GREY 칼라카타 그레이",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1711069597.gif",
+    "image_url": "/data/tnp/tnp-1711069597.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1711069597",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2405/59d2c17125297638266950cbfa8277f4_1716958105_5306.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1711069597.jpg",
+     "exists": true,
+     "bytes": 31812,
+     "size": [
+      411,
+      790
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1711070143",
+    "name": "WHITE MACAUBAS 화이트 마카우바스",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1711070143.gif",
+    "image_url": "/data/tnp/tnp-1711070143.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1711070143",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2405/6ddc181e4c07bd6deb5d1ebae9b7525d_1716014215_5063.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1711070143.jpg",
+     "exists": true,
+     "bytes": 33773,
+     "size": [
+      334,
+      772
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1711498916",
+    "name": "ISKRA FUJII 이스크라 후지이",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1711498916.gif",
+    "image_url": "/data/tnp/tnp-1711498916.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1711498916",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2501/2a38191c519f87392d567f216baca646_1736830265_2753.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1711498916.jpg",
+     "exists": true,
+     "bytes": 69740,
+     "size": [
+      334,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1712885925",
+    "name": "ARABESCATO CORCHIA 아라베스카토 코르치아",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1712885925.gif",
+    "image_url": "/data/tnp/tnp-1712885925.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1712885925",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2405/59d2c17125297638266950cbfa8277f4_1716958195_4909.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1712885925.jpg",
+     "exists": true,
+     "bytes": 85713,
+     "size": [
+      406,
+      798
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1714542541",
+    "name": "ARMANI GREY 알마니 그레이",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1714542541.jpg",
+    "image_url": "/data/tnp/tnp-1714542541.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1714542541",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2405/59d2c17125297638266950cbfa8277f4_1716956118_6901.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1714542541.jpg",
+     "exists": true,
+     "bytes": 61391,
+     "size": [
+      410,
+      807
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1714545453",
+    "name": "NEW CALACATTA GOLD 뉴 칼라카타 골드",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1714545453.gif",
+    "image_url": "/data/tnp/tnp-1714545453.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1714545453",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2405/59d2c17125297638266950cbfa8277f4_1716956020_6485.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1714545453.jpg",
+     "exists": true,
+     "bytes": 77847,
+     "size": [
+      417,
+      817
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1715924874",
+    "name": "ALASKA WHITE 알라스카 화이트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1715924874.gif",
+    "image_url": "/data/tnp/tnp-1715924874.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1715924874",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2405/021b29c1a9782604bb7191b0324a54b5_1716613456_6156.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1715924874.jpg",
+     "exists": true,
+     "bytes": 115193,
+     "size": [
+      335,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1716166208",
+    "name": "BARSOOM 바숨",
+    "sub_type": "600×1200 대형 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1716166208.gif",
+    "image_url": "/data/tnp/tnp-1716166208.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1716166208",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2405/c3f0a4c6bbf65f295821b7f7c33fa6dd_1716535827_8106.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1716166208.jpg",
+     "exists": true,
+     "bytes": 59618,
+     "size": [
+      760,
+      606
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1716423786",
+    "name": "PLATE 플레이트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1716423786.gif",
+    "image_url": "/data/tnp/tnp-1716423786.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1716423786",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2406/4f83191a0b31e6ea33458d4ad10765d1_1717574296_6069.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1716423786.jpg",
+     "exists": true,
+     "bytes": 37455,
+     "size": [
+      331,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1716512188",
+    "name": "LINE STONE 라인 스톤",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1716512188.gif",
+    "image_url": "/data/tnp/tnp-1716512188.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1716512188",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2405/c3f0a4c6bbf65f295821b7f7c33fa6dd_1716529856_967.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1716512188.jpg",
+     "exists": true,
+     "bytes": 31653,
+     "size": [
+      345,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1719039318",
+    "name": "VITRAL 비트랄",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1719039318.gif",
+    "image_url": "/data/tnp/tnp-1719039318.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1719039318",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2407/30eb97a8ea2fae8765d9cd6bd6515ff7_1721088631_4416.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1719039318.jpg",
+     "exists": true,
+     "bytes": 5437,
+     "size": [
+      760,
+      93
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1719453332",
+    "name": "PORTLAND 포트랜드",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1719453332.gif",
+    "image_url": "/data/tnp/tnp-1719453332.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1719453332",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2407/4880cabf2c511336f3bc1042e02f6787_1721263185_7209.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1719453332.jpg",
+     "exists": true,
+     "bytes": 50844,
+     "size": [
+      419,
+      824
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1719453348",
+    "name": "CHIANCA 치앙카",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1719453348.gif",
+    "image_url": "/data/tnp/tnp-1719453348.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1719453348",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2407/4880cabf2c511336f3bc1042e02f6787_1721263006_3991.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1719453348.jpg",
+     "exists": true,
+     "bytes": 55769,
+     "size": [
+      420,
+      826
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1720052446",
+    "name": "ART WALLS DRRIPING 아트 월스 드리핑",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1720052446.gif",
+    "image_url": "/data/tnp/tnp-1720052446.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1720052446",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2407/645c64d6dfbfdf0a268629d346bb41e2_1720052777_5773.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1720052446.jpg",
+     "exists": true,
+     "bytes": 100455,
+     "size": [
+      336,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1720053427",
+    "name": "ART WALLS FRESCO 아트 월스 프레스코",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1720053427.gif",
+    "image_url": "/data/tnp/tnp-1720053427.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1720053427",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2407/645c64d6dfbfdf0a268629d346bb41e2_1720053460_011.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1720053427.jpg",
+     "exists": true,
+     "bytes": 122637,
+     "size": [
+      335,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1723262268",
+    "name": "ELEMENT CREAM 엘리먼트 크림",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1723262268.gif",
+    "image_url": "/data/tnp/tnp-1723262268.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1723262268",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2408/e5757291567bd1f68a9dfeae24e5a617_1723267870_1297.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1723262268.jpg",
+     "exists": true,
+     "bytes": 27034,
+     "size": [
+      409,
+      804
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1725064401",
+    "name": "OXYDE IRON 옥사이드 아이언",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1725064401.gif",
+    "image_url": "/data/tnp/tnp-1725064401.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1725064401",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2408/7429e678c1e61da119ad8986e48c0a15_1725064437_9049.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1725064401.jpg",
+     "exists": true,
+     "bytes": 56210,
+     "size": [
+      339,
+      785
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1725064641",
+    "name": "YLICO TROPICAL GREEN 일리코 트로피칼 그린",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1725064641.gif",
+    "image_url": "/data/tnp/tnp-1725064641.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1725064641",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2408/7429e678c1e61da119ad8986e48c0a15_1725064683_0251.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1725064641.jpg",
+     "exists": true,
+     "bytes": 59161,
+     "size": [
+      326,
+      741
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1725070345",
+    "name": "BLAST BIANCO 블라스트 비앙코",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1725070345.gif",
+    "image_url": "/data/tnp/tnp-1725070345.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1725070345",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2411/8f0af4f8a51e2a23218529d74a5f0ce3_1730532950_9622.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1725070345.jpg",
+     "exists": true,
+     "bytes": 39181,
+     "size": [
+      450,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1725071185",
+    "name": "PIETRA LAURANT 피에트라 로랑",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1725071185.gif",
+    "image_url": "/data/tnp/tnp-1725071185.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1725071185",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2410/8ad920cbb46da12cb2c53c204b210008_1730193948_7964.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1725071185.jpg",
+     "exists": true,
+     "bytes": 105283,
+     "size": [
+      407,
+      799
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1725074181",
+    "name": "URBAN WHITE CEMENT 얼반 화이트 시멘트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1725074181.gif",
+    "image_url": "/data/tnp/tnp-1725074181.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1725074181",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2410/8ad920cbb46da12cb2c53c204b210008_1730190123_8129.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1725074181.jpg",
+     "exists": true,
+     "bytes": 47145,
+     "size": [
+      410,
+      798
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1725074879",
+    "name": "TRA WHITE 트라 화이트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1725074879.gif",
+    "image_url": "/data/tnp/tnp-1725074879.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1725074879",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2410/8ad920cbb46da12cb2c53c204b210008_1730193737_8821.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1725074879.jpg",
+     "exists": true,
+     "bytes": 76866,
+     "size": [
+      394,
+      788
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1725085444",
+    "name": "SILVER STONE 실버 스톤",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1725085444.gif",
+    "image_url": "/data/tnp/tnp-1725085444.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1725085444",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2409/49d0694d032ffc3c7edb9e73851dfd6c_1727496039_2848.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1725085444.jpg",
+     "exists": true,
+     "bytes": 55585,
+     "size": [
+      388,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1726883254",
+    "name": "VENATO CREAM 베나토 크림",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1726883254.gif",
+    "image_url": "/data/tnp/tnp-1726883254.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1726883254",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2410/8ad920cbb46da12cb2c53c204b210008_1730193457_1884.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1726883254.jpg",
+     "exists": true,
+     "bytes": 81685,
+     "size": [
+      414,
+      807
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1729231813",
+    "name": "ALPES 알프스",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1729231813.gif",
+    "image_url": "/data/tnp/tnp-1729231813.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1729231813",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2508/3e097d412b73a7fa33e4c8e7732b37f0_1755045486_2082.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1729231813.jpg",
+     "exists": true,
+     "bytes": 107330,
+     "size": [
+      760,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1729238905",
+    "name": "W3 더블유3",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1729238905.gif",
+    "image_url": "/data/tnp/tnp-1729238905.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1729238905",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2410/07d3f7281fa4098ea84038d42d69ed95_1729238952_7709.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1729238905.jpg",
+     "exists": true,
+     "bytes": 24651,
+     "size": [
+      760,
+      127
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1732844168",
+    "name": "CRYSTAL SNOW 크리스탈 스노우",
+    "sub_type": "600×600 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1732844168.gif",
+    "image_url": "/data/tnp/tnp-1732844168.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1732844168",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2411/5a2defffd6886df4878df856222b751d_1732844205_7478.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1732844168.jpg",
+     "exists": true,
+     "bytes": 34843,
+     "size": [
+      760,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1732927976",
+    "name": "REVERSO2 리베르소2",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1732927976.gif",
+    "image_url": "/data/tnp/tnp-1732927976.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1732927976",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2602/ff19fef5c1b6fd4812530ff617405d1e_1772067633_9668.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1732927976.jpg",
+     "exists": true,
+     "bytes": 45817,
+     "size": [
+      424,
+      834
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1732929651",
+    "name": "PLANETO JUPITER 플라니토 주피터",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1732929651.gif",
+    "image_url": "/data/tnp/tnp-1732929651.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1732929651",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2411/980ee991f87a397a151c3deebe65bfbf_1732928722_774_1732929651.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1732929651.jpg",
+     "exists": true,
+     "bytes": 123802,
+     "size": [
+      422,
+      828
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1732930594",
+    "name": "PATAGONIA 파타고니아",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1732930594.gif",
+    "image_url": "/data/tnp/tnp-1732930594.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1732930594",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2411/5a2defffd6886df4878df856222b751d_1732846271_9869_1732930594.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1732930594.jpg",
+     "exists": true,
+     "bytes": 98052,
+     "size": [
+      387,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1734423578",
+    "name": "(LMS) LIME STONE 3.0 라임스톤 3.0",
+    "sub_type": "600×600 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1734423578.gif",
+    "image_url": "/data/tnp/tnp-1734423578.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1734423578",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2511/f073306d0d59732189d635a4ca3d8590_1763078631_5372.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1734423578.jpg",
+     "exists": true,
+     "bytes": 59727,
+     "size": [
+      687,
+      678
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1735099275",
+    "name": "CALACATTA OYSTER 칼라카타 오이스터",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1735099275.gif",
+    "image_url": "/data/tnp/tnp-1735099275.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1735099275",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2412/3a6e7168819cc7228996ec5100b7e9a5_1735099161_7574_1735099275.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1735099275.jpg",
+     "exists": true,
+     "bytes": 86504,
+     "size": [
+      401,
+      788
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1735099397",
+    "name": "ROMA IMPERIALE 로마 임페리얼",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1735099397.gif",
+    "image_url": "/data/tnp/tnp-1735099397.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1735099397",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2412/3a6e7168819cc7228996ec5100b7e9a5_1735099323_8567_1735099397.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1735099397.jpg",
+     "exists": true,
+     "bytes": 116660,
+     "size": [
+      410,
+      789
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1735361573",
+    "name": "SUPER WHITE 슈퍼 화이트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1735361573.gif",
+    "image_url": "/data/tnp/tnp-1735361573.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1735361573",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2501/2a38191c519f87392d567f216baca646_1736827496_3721.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1735361573.jpg",
+     "exists": true,
+     "bytes": 63812,
+     "size": [
+      428,
+      842
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1736924537",
+    "name": "ABRA GREY TRAVERTINE 아브라 그레이 트라버틴",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1736924537.gif",
+    "image_url": "/data/tnp/tnp-1736924537.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1736924537",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2501/002cce91bef840ebb433057595d9db34_1736924557_4469.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1736924537.jpg",
+     "exists": true,
+     "bytes": 45665,
+     "size": [
+      387,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1736988417",
+    "name": "BVLGARI BLACK 불가리 블랙",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1736988417.gif",
+    "image_url": "/data/tnp/tnp-1736988417.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1736988417",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2501/72ef8c0aec3990943b3c446ad37ff220_1736988440_3402.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1736988417.jpg",
+     "exists": true,
+     "bytes": 125326,
+     "size": [
+      346,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1736988692",
+    "name": "BVLGARI WHITE 불가리 화이트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1736988692.gif",
+    "image_url": "/data/tnp/tnp-1736988692.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1736988692",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2501/72ef8c0aec3990943b3c446ad37ff220_1736988724_651.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1736988692.jpg",
+     "exists": true,
+     "bytes": 103565,
+     "size": [
+      328,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1736988827",
+    "name": "JAZZ WHITE 재즈 화이트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1736988827.gif",
+    "image_url": "/data/tnp/tnp-1736988827.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1736988827",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2501/72ef8c0aec3990943b3c446ad37ff220_1736998227_6248.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1736988827.jpg",
+     "exists": true,
+     "bytes": 33309,
+     "size": [
+      309,
+      694
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1736989004",
+    "name": "KATA GOLD 카타 골드",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1736989004.gif",
+    "image_url": "/data/tnp/tnp-1736989004.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1736989004",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2501/72ef8c0aec3990943b3c446ad37ff220_1736989502_1795.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1736989004.jpg",
+     "exists": true,
+     "bytes": 27511,
+     "size": [
+      298,
+      677
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1736990011",
+    "name": "PANDA WHITE 판다 화이트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1736990011.gif",
+    "image_url": "/data/tnp/tnp-1736990011.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1736990011",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2501/72ef8c0aec3990943b3c446ad37ff220_1736990046_8379.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1736990011.jpg",
+     "exists": true,
+     "bytes": 28340,
+     "size": [
+      306,
+      698
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1736991661",
+    "name": "VENETIAN 베네시안",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1736991661.gif",
+    "image_url": "/data/tnp/tnp-1736991661.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1736991661",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2501/72ef8c0aec3990943b3c446ad37ff220_1736991687_9202.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1736991661.jpg",
+     "exists": true,
+     "bytes": 97121,
+     "size": [
+      330,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1742955581",
+    "name": "CALACATTA ORO 칼라카타 오로",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1742955581.gif",
+    "image_url": "/data/tnp/tnp-1742955581.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1742955581",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2605/48c30a9341dad2086a7b6b9ed2bea38a_1778806366_97.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1742955581.jpg",
+     "exists": true,
+     "bytes": 40179,
+     "size": [
+      421,
+      827
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1744765751",
+    "name": "OCEAN GREEN 오션 그린",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1744765751.gif",
+    "image_url": "/data/tnp/tnp-1744765751.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1744765751",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2509/6d4cdd0c82a3f5596411849e9c61a5c1_1756964819_9132.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1744765751.jpg",
+     "exists": true,
+     "bytes": 94723,
+     "size": [
+      387,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1744765757",
+    "name": "ARABESCATO GOLD 아라베스카토 골드",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1744765757.gif",
+    "image_url": "/data/tnp/tnp-1744765757.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1744765757",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2509/6d4cdd0c82a3f5596411849e9c61a5c1_1756964883_523.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1744765757.jpg",
+     "exists": true,
+     "bytes": 94789,
+     "size": [
+      388,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1744784077",
+    "name": "PANDA WHITE 판다 화이트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1744784077.gif",
+    "image_url": "/data/tnp/tnp-1744784077.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1744784077",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2509/6d4cdd0c82a3f5596411849e9c61a5c1_1756964767_7438.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1744784077.jpg",
+     "exists": true,
+     "bytes": 109220,
+     "size": [
+      760,
+      737
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1745028803",
+    "name": "ART WALLS METAL 아트월 메탈",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1745028803.gif",
+    "image_url": "/data/tnp/tnp-1745028803.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1745028803",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2504/fcb5cb753c538692e6100fc9ec0715e3_1745028680_67_1745028803.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1745028803.jpg",
+     "exists": true,
+     "bytes": 73528,
+     "size": [
+      335,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1750657894",
+    "name": "VIOLET BVLGARI 바이올렛 불가리",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1750657894.gif",
+    "image_url": "/data/tnp/tnp-1750657894.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1750657894",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2506/6fc364af8d026eb256384e5e7a53fbe0_1750657913_6254.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1750657894.jpg",
+     "exists": true,
+     "bytes": 93247,
+     "size": [
+      388,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1751437438",
+    "name": "CYAN MONET 사이언 모네",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1751437438.gif",
+    "image_url": "/data/tnp/tnp-1751437438.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1751437438",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2507/552df26bdeb64f882a28568e49e8bf30_1751437400_9171_1751437438.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1751437438.jpg",
+     "exists": true,
+     "bytes": 55121,
+     "size": [
+      388,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1752465880",
+    "name": "TM01 티엠공일",
+    "sub_type": "600×600 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1752465880.gif",
+    "image_url": "/data/tnp/tnp-1752465880.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1752465880",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2507/d528857bb4c81a8a97c5513bce43bb40_1752465913_0649.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1752465880.jpg",
+     "exists": true,
+     "bytes": 81322,
+     "size": [
+      750,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1754377278",
+    "name": "BRECCIA 브레시아",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1754377278.gif",
+    "image_url": "/data/tnp/tnp-1754377278.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1754377278",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2508/8585c4b51a557089a5ed8bd1b3a2dae8_1755244212_987.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1754377278.jpg",
+     "exists": true,
+     "bytes": 132371,
+     "size": [
+      430,
+      845
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1754377415",
+    "name": "ORO BLANCO 오로 블랑코",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1754377415.gif",
+    "image_url": "/data/tnp/tnp-1754377415.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1754377415",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2508/8585c4b51a557089a5ed8bd1b3a2dae8_1755244140_0646.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1754377415.jpg",
+     "exists": true,
+     "bytes": 86975,
+     "size": [
+      431,
+      843
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1754527339",
+    "name": "FD 에프디",
+    "sub_type": "600×1200 대형 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1754527339.gif",
+    "image_url": "/data/tnp/tnp-1754527339.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1754527339",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2508/27475aa4a58449ae7c1687c73711ff8d_1754527383_4915.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1754527339.jpg",
+     "exists": true,
+     "bytes": 48344,
+     "size": [
+      760,
+      606
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1754551406",
+    "name": "ARABESCATO BVLGARI 아라베스카토 불가리",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1754551406.gif",
+    "image_url": "/data/tnp/tnp-1754551406.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1754551406",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2508/27475aa4a58449ae7c1687c73711ff8d_1754551338_5376_1754551406.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1754551406.jpg",
+     "exists": true,
+     "bytes": 101381,
+     "size": [
+      378,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1754957525",
+    "name": "PANDORIA 판도리아",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1754957525.gif",
+    "image_url": "/data/tnp/tnp-1754957525.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1754957525",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2508/c417b01da0e1a5dbed54a7087dae15fb_1754957474_9976_1754957525.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1754957525.jpg",
+     "exists": true,
+     "bytes": 101865,
+     "size": [
+      388,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1754957674",
+    "name": "FENDI WHITE 펜디 화이트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1754957674.gif",
+    "image_url": "/data/tnp/tnp-1754957674.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1754957674",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2508/8585c4b51a557089a5ed8bd1b3a2dae8_1755244052_7875.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1754957674.jpg",
+     "exists": true,
+     "bytes": 71728,
+     "size": [
+      431,
+      850
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1756455256",
+    "name": "GRAPHITE 그래파이트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1756455256.gif",
+    "image_url": "/data/tnp/tnp-1756455256.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1756455256",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2508/f493158f39d7a5e3ebc2127661c42b27_1756455181_8402_1756455256.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1756455256.jpg",
+     "exists": true,
+     "bytes": 55267,
+     "size": [
+      420,
+      826
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1761961916",
+    "name": "CIOTTOLI SASSI 시오톨리 사씨",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1761961916.gif",
+    "image_url": "/data/tnp/tnp-1761961916.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1761961916",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2511/5b1cda5847171c8bce53645abff1162e_1763963849_3829.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1761961916.jpg",
+     "exists": true,
+     "bytes": 126562,
+     "size": [
+      422,
+      831
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1764912566",
+    "name": "KAURI 카우리",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1764912566.gif",
+    "image_url": "/data/tnp/tnp-1764912566.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1764912566",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2512/c2c12c13869de034226d331438cc640e_1764912657_2719.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1764912566.jpg",
+     "exists": true,
+     "bytes": 66850,
+     "size": [
+      421,
+      828
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1766625057",
+    "name": "GRACE WHITE 그레이스 화이트 (상표출원)",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1766625057.gif",
+    "image_url": "/data/tnp/tnp-1766625057.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1766625057",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2512/99d5be2bb6c9f971ead0b9ccea8bb6f7_1766723586_6308.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1766625057.jpg",
+     "exists": true,
+     "bytes": 75820,
+     "size": [
+      419,
+      817
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1766625134",
+    "name": "SWAN SILVER 스완 실버 (상표출원)",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1766625134.gif",
+    "image_url": "/data/tnp/tnp-1766625134.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1766625134",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2512/d7b46572a56c1f2ed8bad1acf995e77a_1766969660_0854.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1766625134.jpg",
+     "exists": true,
+     "bytes": 77805,
+     "size": [
+      419,
+      817
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1768893413",
+    "name": "(LMS) LIME STONE 3.0 라임스톤 3.0",
+    "sub_type": "600×600 포세린",
+    "image_url_before": "/data/tnp-tile/tnp-1768893413.gif",
+    "image_url": "/data/tnp/tnp-1768893413.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1768893413",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2511/f073306d0d59732189d635a4ca3d8590_1763078631_5372_1768893413.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1768893413.jpg",
+     "exists": true,
+     "bytes": 59727,
+     "size": [
+      687,
+      678
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1772677896",
+    "name": "TRAVERTINO IVORY CROSS 트라버티노 아이보리 크로스",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1772677896.gif",
+    "image_url": "/data/tnp/tnp-1772677896.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1772677896",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2603/bc7c8aa04fc63a1c1c19b1d69846ed6f_1772677942_1931.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1772677896.jpg",
+     "exists": true,
+     "bytes": 67986,
+     "size": [
+      431,
+      831
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1772685430",
+    "name": "TAJ MAHAL IVORY 타지 마할 아이보리",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1772685430.gif",
+    "image_url": "/data/tnp/tnp-1772685430.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1772685430",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2603/bc7c8aa04fc63a1c1c19b1d69846ed6f_1772685498_9024.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1772685430.jpg",
+     "exists": true,
+     "bytes": 100004,
+     "size": [
+      760,
+      733
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1775634774",
+    "name": "APIEN STONE 아피엔 스톤",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1775634774.gif",
+    "image_url": "/data/tnp/tnp-1775634774.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1775634774",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2604/76476ab11a9982f373c78175f44c0ac4_1775880272_625.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1775634774.jpg",
+     "exists": true,
+     "bytes": 33524,
+     "size": [
+      390,
+      780
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1776241912",
+    "name": "NOVA WHITE 노바 화이트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1776241912.gif",
+    "image_url": "/data/tnp/tnp-1776241912.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1776241912",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2604/ae3ab3784c371ba48fdcaeddb1a13172_1776474106_1569.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1776241912.jpg",
+     "exists": true,
+     "bytes": 65034,
+     "size": [
+      390,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1778130771",
+    "name": "BIANCO TRAVERTINE BEVEL-CUT 비앙코 트라버틴 베벨-컷",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1778130771.gif",
+    "image_url": "/data/tnp/tnp-1778130771.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1778130771",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2605/e03babcc0d7d9a10c8ec07dda7dc561e_1778116881_7221_1778130771.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1778130771.jpg",
+     "exists": true,
+     "bytes": 42201,
+     "size": [
+      383,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1780641377",
+    "name": "CALACATTA VIOLA MATT 칼라카타 비올라 매트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1780641377.gif",
+    "image_url": "/data/tnp/tnp-1780641377.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1780641377",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2606/ca3e463d757680ed215d0257cf224276_1780641391_0685.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1780641377.jpg",
+     "exists": true,
+     "bytes": 132965,
+     "size": [
+      389,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1780909774",
+    "name": "VIBE BRICK 바이브 브릭",
+    "sub_type": "기타 타일",
+    "image_url_before": "/data/tnp-tile/tnp-1780909774.gif",
+    "image_url": "/data/tnp/tnp-1780909774.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1780909774",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2606/59594da8d0c963f5e8bb4703369e50ce_1781835848_4786.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1780909774.jpg",
+     "exists": true,
+     "bytes": 39795,
+     "size": [
+      760,
+      459
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1782112118",
+    "name": "QUARTZ SMOKE 쿼츠 스모크",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1782112118.gif",
+    "image_url": "/data/tnp/tnp-1782112118.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1782112118",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2606/25dbded96add6f51be73d6b0b46e21b7_1782181637_8944.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1782112118.jpg",
+     "exists": true,
+     "bytes": 80983,
+     "size": [
+      411,
+      809
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1782276575",
+    "name": "QUARTZ ICE 쿼츠 아이스",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1782276575.gif",
+    "image_url": "/data/tnp/tnp-1782276575.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1782276575",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2607/0dad85340eb2215d9a27b3653146ab46_1784876606_0246.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1782276575.jpg",
+     "exists": true,
+     "bytes": 65673,
+     "size": [
+      412,
+      809
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1782717990",
+    "name": "TRAVERTINO RAINBOW 트라버티노 레인보우",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1782717990.gif",
+    "image_url": "/data/tnp/tnp-1782717990.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1782717990",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2608/e8b50e978c22de9cc56ba762a5a72fde_1787620300_2576.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1782717990.jpg",
+     "exists": true,
+     "bytes": 97372,
+     "size": [
+      435,
+      841
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1782718357",
+    "name": "BRECCIA MEDICI 브레시아 메디치",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1782718357.gif",
+    "image_url": "/data/tnp/tnp-1782718357.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1782718357",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2608/e8b50e978c22de9cc56ba762a5a72fde_1787620088_6276.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1782718357.jpg",
+     "exists": true,
+     "bytes": 160280,
+     "size": [
+      436,
+      841
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1782980444",
+    "name": "SOLOMOS 솔로모스",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1782980444.gif",
+    "image_url": "/data/tnp/tnp-1782980444.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1782980444",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2607/0dad85340eb2215d9a27b3653146ab46_1784876791_7657.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1782980444.jpg",
+     "exists": true,
+     "bytes": 167339,
+     "size": [
+      412,
+      809
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1782980559",
+    "name": "PALLISSANDRO GOLD 팔리산드로 골드",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1782980559.gif",
+    "image_url": "/data/tnp/tnp-1782980559.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1782980559",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2607/0dad85340eb2215d9a27b3653146ab46_1784876939_5577.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1782980559.jpg",
+     "exists": true,
+     "bytes": 47911,
+     "size": [
+      385,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1784784562",
+    "name": "CALIFEA 칼리피아",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1784784562.gif",
+    "image_url": "/data/tnp/tnp-1784784562.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1784784562",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2608/8de48e56e08bab5bdf9fc32c022f55fe_1785745206_7903.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1784784562.jpg",
+     "exists": true,
+     "bytes": 83130,
+     "size": [
+      387,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1786004457",
+    "name": "ZEUS 제우스",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1786004457.gif",
+    "image_url": "/data/tnp/tnp-1786004457.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1786004457",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2608/9bab2542fcf5c15d8efde82f6688eed7_1786004414_3853_1786004457.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1786004457.jpg",
+     "exists": true,
+     "bytes": 66961,
+     "size": [
+      356,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1786435282",
+    "name": "BIANCO PERSIA 비앙코 페르시아",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1786435282.gif",
+    "image_url": "/data/tnp/tnp-1786435282.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1786435282",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2609/a4f939024209f59ecb92c537265a5a72_1790647004_4768.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1786435282.jpg",
+     "exists": true,
+     "bytes": 67162,
+     "size": [
+      436,
+      841
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1786435697",
+    "name": "CARRARA GIOIA 카라라 지오이아",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1786435697.gif",
+    "image_url": "/data/tnp/tnp-1786435697.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1786435697",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2609/a4f939024209f59ecb92c537265a5a72_1790647122_234.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1786435697.jpg",
+     "exists": true,
+     "bytes": 62794,
+     "size": [
+      436,
+      841
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1786438144",
+    "name": "RAPLANO CROSS CUT 라프라노 크로스 컷",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1786438144.gif",
+    "image_url": "/data/tnp/tnp-1786438144.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1786438144",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2608/49b74f4e693d60a4248cbde3c95a4a64_1786438190_1565.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1786438144.jpg",
+     "exists": true,
+     "bytes": 66034,
+     "size": [
+      432,
+      850
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1788497977",
+    "name": "MINERAL HAZE 미네랄 헤이즈",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1788497977.gif",
+    "image_url": "/data/tnp/tnp-1788497977.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1788497977",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2609/bc742525920cda1388586bb214ca69a4_1788498011_5921.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1788497977.jpg",
+     "exists": true,
+     "bytes": 98709,
+     "size": [
+      432,
+      850
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1788498081",
+    "name": "INVISIBLE KONTE 인비저블 콘테",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1788498081.gif",
+    "image_url": "/data/tnp/tnp-1788498081.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1788498081",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2609/bc742525920cda1388586bb214ca69a4_1788498114_7437.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1788498081.jpg",
+     "exists": true,
+     "bytes": 80240,
+     "size": [
+      390,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1789108058",
+    "name": "BRECCIA IMPERIALE 브레시아 임페리얼",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1789108058.gif",
+    "image_url": "/data/tnp/tnp-1789108058.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1789108058",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2609/9b01fbf930f270255deeb7d6f32e2058_1789108251_0774.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1789108058.jpg",
+     "exists": true,
+     "bytes": 108455,
+     "size": [
+      437,
+      841
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1790564402",
+    "name": "SILVER ROOT 실버 루트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1790564402.gif",
+    "image_url": "/data/tnp/tnp-1790564402.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1790564402",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2609/5c9c75889fc46225a4d93164cc562d45_1790564462_9743.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1790564402.jpg",
+     "exists": true,
+     "bytes": 93851,
+     "size": [
+      388,
+      760
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1790564529",
+    "name": "NORDIC WHITE 노르딕 화이트",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1790564529.gif",
+    "image_url": "/data/tnp/tnp-1790564529.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1790564529",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2609/5c9c75889fc46225a4d93164cc562d45_1790564577_551.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1790564529.jpg",
+     "exists": true,
+     "bytes": 149224,
+     "size": [
+      438,
+      851
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1790564604",
+    "name": "GREEN MARBLE 그린 마블",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1790564604.gif",
+    "image_url": "/data/tnp/tnp-1790564604.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1790564604",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2609/5c9c75889fc46225a4d93164cc562d45_1790564640_4586.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1790564604.jpg",
+     "exists": true,
+     "bytes": 130115,
+     "size": [
+      432,
+      850
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   },
+   {
+    "id": "tnp-1794618937",
+    "name": "CANYON GREY 캐니언 그레이",
+    "sub_type": "수입·모자이크·특수타일",
+    "image_url_before": "/data/tnp-tile/tnp-1794618937.gif",
+    "image_url": "/data/tnp/tnp-1794618937.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1794618937",
+    "swatch_source_url": "http://www.tileplan.co.kr/mall/data/editor/2611/156f8ec6197da7c95f2a3deacd0c4610_1795140955_638.gif",
+    "verify": {
+     "local_file": "/data/tnp/tnp-1794618937.jpg",
+     "exists": true,
+     "bytes": 90568,
+     "size": [
+      416,
+      818
+     ]
+    },
+    "note": "공식 타일플랜 상세의 스와치/제품컷 영역만 크롭(3D 연출컷·규격표 제외)"
+   }
+  ],
+  "unresolved": [
+   {
+    "id": "tnp-1550033530",
+    "name": "ARTISAN 아티산",
+    "image_url_before": "/data/tnp-tile/tnp-1550033530.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1550033530",
+    "reason": "상품 페이지 삭제(에디터 이미지 0건)"
+   },
+   {
+    "id": "tnp-1550207871",
+    "name": "STONE PIT 스톤핏",
+    "image_url_before": "/data/tnp-tile/tnp-1550207871.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1550207871",
+    "reason": "상품 페이지 삭제(에디터 이미지 0건)"
+   },
+   {
+    "id": "tnp-1577422216",
+    "name": "ARDESIA 아르데시아",
+    "image_url_before": "/data/tnp-tile/tnp-1577422216.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1577422216",
+    "reason": "상품 페이지 삭제(상품 없음 안내)"
+   },
+   {
+    "id": "tnp-1598497133",
+    "name": "SHAPE 쉐이프",
+    "image_url_before": "/data/tnp-tile/tnp-1598497133.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1598497133",
+    "reason": "상품 페이지 삭제(상품 없음 안내)"
+   },
+   {
+    "id": "tnp-1692926768",
+    "name": "ROMAN TRAVERTINO 로만 트라버티노",
+    "image_url_before": "/data/tnp-tile/tnp-1692926768.gif",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1692926768",
+    "reason": "상품 페이지 삭제(상품 없음 안내)"
+   },
+   {
+    "id": "tnp-1550135267",
+    "name": "MIAMI 마이애미",
+    "image_url_before": "/data/tnp-tile/tnp-1550135267.jpg",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1550135267",
+    "reason": "상품 페이지 삭제(상품 없음 안내)"
+   },
+   {
+    "id": "tnp-1661151119",
+    "name": "SPLIT LOOP 스플릿 루프",
+    "image_url_before": "/data/tnp-tile/tnp-1661151119.gif",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1661151119",
+    "reason": "제품 면 사진 없이 연출 오브제(나무 진열대) 컷만 제공"
+   },
+   {
+    "id": "tnp-1668761939",
+    "name": "VIBE 바이브",
+    "image_url_before": "/data/tnp-tile/tnp-1668761939.gif",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1668761939",
+    "reason": "60px 미만 소형 컬러칩 팔레트뿐 — 단독컷 확보 불가"
+   },
+   {
+    "id": "tnp-1718756882",
+    "name": "VALDORCIA 발도르시아",
+    "image_url_before": "/data/tnp-tile/tnp-1718756882.gif",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1718756882",
+    "reason": "라벨 포함 스와치 그리드(140px 미만)뿐 — 단독컷 확보 불가"
+   },
+   {
+    "id": "tnp-1664945505",
+    "name": "COSTA NOVA 코스타 노바",
+    "image_url_before": "/data/tnp-tile/tnp-1664945505.gif",
+    "source_url": "http://www.tileplan.co.kr/mall/shop/item.php?it_id=1664945505",
+    "reason": "컬러칩 팔레트 도식(라벨 포함)만 제공 — 단독컷 확보 불가"
+   }
+  ]
+ },
+ "kelim": {
+  "brand": "계림(계림바스)",
+  "total": 19,
+  "patched": [
+   {
+    "id": "kl-KBAC100SD",
+    "name": "KBAC-100S/D 샤워욕조용",
+    "model": "KBAC-100S/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KBAC100SD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=KBAC100S",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 307618,
+     "local_bytes": 110135,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 110135
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=KBAC100S",
+    "image_source_url": "https://www.kelim.net/assets/product/KBAC-100S_02.png"
+   },
+   {
+    "id": "kl-KBBC200CD",
+    "name": "KBBC-200C/D 샤워욕조용",
+    "model": "KBBC-200C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KBBC200CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=KBBC200C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 272410,
+     "local_bytes": 103546,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 103546
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=KBBC200C",
+    "image_source_url": "https://www.kelim.net/assets/product/KBBC-200C_02.png"
+   },
+   {
+    "id": "kl-KBU900CD",
+    "name": "KBU-900C/D 샤워욕조용",
+    "model": "KBU-900C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KBU900CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=BU900C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 235152,
+     "local_bytes": 105066,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 105066
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=BU900C",
+    "image_source_url": "https://www.kelim.net/assets/product/KBU-900C(D)_02.png"
+   },
+   {
+    "id": "kl-KBU950CD",
+    "name": "KBU-950C/D 샤워용",
+    "model": "KBU-950C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KBU950CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=BU950C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 221308,
+     "local_bytes": 98211,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 98211
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=BU950C",
+    "image_source_url": "https://www.kelim.net/assets/product/KBU-950C(D)_02.png"
+   },
+   {
+    "id": "kl-KLAC100CD",
+    "name": "KLAC-100C/D 원홀 세면기용",
+    "model": "KLAC-100C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KLAC100CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=KLAC100C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 377754,
+     "local_bytes": 136496,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 136496
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=KLAC100C",
+    "image_source_url": "https://www.kelim.net/assets/product/KLAC-100C_02.png"
+   },
+   {
+    "id": "kl-KLBC200CD",
+    "name": "KLBC-200C/D 원홀 세면기용",
+    "model": "KLBC-200C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KLBC200CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=KLBC200C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 287333,
+     "local_bytes": 102178,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 102178
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=KLBC200C",
+    "image_source_url": "https://www.kelim.net/assets/product/KLBC-200C_02.png"
+   },
+   {
+    "id": "kl-KLK1100CD",
+    "name": "KLK-1100C/D 원홀 세면기용",
+    "model": "KLK-1100C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KLK1100CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=LK1100C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 268042,
+     "local_bytes": 112151,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 112151
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=LK1100C",
+    "image_source_url": "https://www.kelim.net/assets/product/KLK-1100C(D)_02.png"
+   },
+   {
+    "id": "kl-KLK1190CD",
+    "name": "KLK-1190C/D 세면기용 콘솔형",
+    "model": "KLK-1190C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KLK1190CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=LK1190C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 175824,
+     "local_bytes": 63120,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 63120
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=LK1190C",
+    "image_source_url": "https://www.kelim.net/assets/product/KLK-1190C_02.png"
+   },
+   {
+    "id": "kl-KLM1600CD",
+    "name": "KLM-1600C/D 원홀 세면기용",
+    "model": "KLM-1600C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KLM1600CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=LM1600C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 302627,
+     "local_bytes": 105757,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 105757
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=LM1600C",
+    "image_source_url": "https://www.kelim.net/assets/product/KLM-1600C_02.png"
+   },
+   {
+    "id": "kl-KLU900CD",
+    "name": "KLU-900C/D 원홀 세면기용",
+    "model": "KLU-900C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KLU900CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=LU900C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 254265,
+     "local_bytes": 119504,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 119504
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=LU900C",
+    "image_source_url": "https://www.kelim.net/assets/product/KLU-900C(D)_02.png"
+   },
+   {
+    "id": "kl-KLU920CD",
+    "name": "KLU-920C/D 투홀 세면기용",
+    "model": "KLU-920C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KLU920CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=LU920C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 253181,
+     "local_bytes": 113162,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 113162
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=LU920C",
+    "image_source_url": "https://www.kelim.net/assets/product/KLU-920C(D)_02.png"
+   },
+   {
+    "id": "kl-KLU950CD",
+    "name": "KLU-950C/D 샤워겸용 투홀 세면기용",
+    "model": "KLU-950C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KLU950CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=LU950C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 305553,
+     "local_bytes": 138245,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 138245
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=LU950C",
+    "image_source_url": "https://www.kelim.net/assets/product/KLU-950C(D)_02.png"
+   },
+   {
+    "id": "kl-KLU970CD",
+    "name": "KLU-970C/D 샤워겸용 원홀 세면기용",
+    "model": "KLU-970C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KLU970CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=LU970C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 280684,
+     "local_bytes": 125350,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 125350
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=LU970C",
+    "image_source_url": "https://www.kelim.net/assets/product/KLU-970C(D)_02.png"
+   },
+   {
+    "id": "kl-KSU900CD",
+    "name": "KSU-900C/D 싱크용 착탈식",
+    "model": "KSU-900C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KSU900CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=SU900C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 263135,
+     "local_bytes": 95998,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 95998
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=SU900C",
+    "image_source_url": "https://www.kelim.net/assets/product/KSU-900C_02.png"
+   },
+   {
+    "id": "kl-KSU910CD",
+    "name": "KSU-910C/D 싱크용 착탈식",
+    "model": "KSU-910C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KSU910CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=SU910C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 235194,
+     "local_bytes": 106899,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 106899
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=SU910C",
+    "image_source_url": "https://www.kelim.net/assets/product/KSU-910C(D)_02.png"
+   },
+   {
+    "id": "kl-KSU920CD",
+    "name": "KSU-920C/D 싱크용 회전식",
+    "model": "KSU-920C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KSU920CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=SU920C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 227697,
+     "local_bytes": 93283,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 93283
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=SU920C",
+    "image_source_url": "https://www.kelim.net/assets/product/KSU-920C(D)_02.png"
+   },
+   {
+    "id": "kl-KSU950CD",
+    "name": "KSU-950C/D 싱크용 착탈식",
+    "model": "KSU-950C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KSU950CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=SU950C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 264573,
+     "local_bytes": 112872,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 112872
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=SU950C",
+    "image_source_url": "https://www.kelim.net/assets/product/KSU-950C(D)_02.png"
+   },
+   {
+    "id": "kl-KSU970CD",
+    "name": "KSU-970C/D 싱크용 회전식-220MM",
+    "model": "KSU-970C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KSU970CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=SU970C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 180706,
+     "local_bytes": 77276,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 77276
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=SU970C",
+    "image_source_url": "https://www.kelim.net/assets/product/KSU-970C(D)_02.png"
+   },
+   {
+    "id": "kl-KSU990CD",
+    "name": "KSU-990C/D 싱크용 회전식-150MM",
+    "model": "KSU-990C/D",
+    "sub_type": "세면·샤워 수전",
+    "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+    "image_url": "/data/kelim/kl-KSU990CD.png",
+    "source_url": "https://www.kelim.net/product/view?modelcode=SU990C",
+    "verify": {
+     "http": 200,
+     "content_type": "image/png",
+     "bytes_downloaded": 197550,
+     "local_bytes": 88370,
+     "size": [
+      640,
+      640
+     ],
+     "bytes": 88370
+    },
+    "note": "계림 공식 제품 상세(modelcode 조회) 메인 제품컷 1080×1080 원본 → 640×640 PNG로 경량화. C형 대표컷(모델명이 C/D 병기라 C형 단독컷 사용)",
+    "product_page": "https://www.kelim.net/product/view?modelcode=SU990C",
+    "image_source_url": "https://www.kelim.net/assets/product/KSU-990C(D)_02.png"
+   }
+  ],
+  "unresolved": []
+ },
+ "summary": {
+  "bath_partition": {
+   "replaced": 1,
+   "unresolved": 0
+  },
+  "lighting_dooyoung": {
+   "replaced": 18,
+   "unresolved": 1
+  },
+  "tnp": {
+   "replaced": 140,
+   "unresolved": 10
+  },
+  "kelim": {
+   "replaced": 19,
+   "unresolved": 0
+  }
+ }
+}
