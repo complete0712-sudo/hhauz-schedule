@@ -405,6 +405,28 @@ function cleanCompanyBank(raw) {
     accountHolder: cleanText(o.accountHolder, LIMITS.accountHolder)
   };
 }
+/* v40.48 — 홈 카테고리 개인화(이름 · 아이콘 · 순서 · 숨김 · 타일 소속).
+   업무 데이터와 무관한 화면 설정이라 값만 정리해 그대로 보관한다. */
+function cleanHomeLayout(raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.cats)) return null;
+  const cats = [];
+  const seen = {};
+  for (const c of raw.cats.slice(0, 24)) {
+    if (!c || typeof c !== 'object') continue;
+    const id = String(c.id || '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 40);
+    if (!id || seen[id]) continue;
+    seen[id] = 1;
+    const title = String(c.title == null ? '' : c.title).replace(/\s+/g, ' ').trim().slice(0, 20);
+    const icon = String(c.icon || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 24);
+    const tiles = Array.isArray(c.tiles)
+      ? c.tiles.filter((t) => typeof t === 'string' && t.length > 0 && t.length <= 40).slice(0, 40)
+      : [];
+    cats.push({ id, title: title || '카테고리', icon, hidden: !!c.hidden, tiles });
+  }
+  if (!cats.length) return null;
+  return { v: 1, cats };
+}
+
 
 /* 공정명 → 예상 원가. 이름은 40자, 줄 수는 공정 한도(60)까지만 받는다. 0 은 지운 것으로 본다. */
 function cleanBudgetByTask(raw) {
@@ -2684,6 +2706,8 @@ function publicDoc(doc, pin, isEditor, siteTokens) {
       teamRequests: doc.teamRequests || [],
       /* v40.46 — 견적서(관리자 전용). 고객·시공자 응답에는 없다. */
       estimates: doc.estimates || [],
+      /* v40.48 — 홈 카테고리 개인화 설정(관리자 전용). 고객·시공자 응답에는 없다. */
+      homeLayout: cleanHomeLayout(doc.homeLayout),
       sites: (doc.sites || []).map((s) => sanitizeSiteForClient(s, true, null))
     };
   }
@@ -3610,6 +3634,17 @@ async function handle(req, res) {
     site.updatedAt = nowIso();
     await writeDoc(doc);
     return send(res, 200, publicDoc(doc, pin, true, null));
+  }
+
+  /* v40.48 — 홈 카테고리 개인화 설정 저장(이름 · 아이콘 · 순서 · 숨김 · 타일 소속).
+     업무 데이터(sites)는 건드리지 않는다. null 이면 기본값으로 되돌린다. */
+  if (action === 'save-home-layout') {
+    doc.homeLayout = cleanHomeLayout(body.homeLayout);
+    doc.updatedAt = nowIso();
+    await writeDoc(doc);
+    const outLayout = publicDoc(doc, pin, true, null);
+    outLayout.homeLayout = cleanHomeLayout(doc.homeLayout);
+    return send(res, 200, outLayout);
   }
 
   /* 현장별 대표 이미지 독립 저장(현장 지정 시 그 현장의 __cover만 변경, 공용 homeHeroImage는 건드리지 않는다). */

@@ -440,29 +440,24 @@ function pcWeekHTML(){
     + (pcTeamDayCount() ? '' : '<div class="pcd-tmempty">이번 주 팀 일정 없음</div>')
     + '</section>';
 }
+/* v40.48 — PC 대시보드의 `주요 업무`도 홈과 같은 카테고리 구성을 그대로 쓴다.
+   (이름 · 아이콘 · 순서 · 숨김 · 타일 이동이 PC와 폰에서 함께 적용된다.) */
 function pcShortcutsHTML(st){
-  var items = [
-    { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks', pick: 1 },
-    { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', pick: 1 },
-    { label: '현장별정보', icon: 'image', act: 'edit-site', pick: 1 },
-    { label: 'AS접수', icon: 'tool', act: 'subtab', sub: 'as', asForm: 1, pick: 1, badge: st.asOpen },
-    { label: '고객정보 입력', icon: 'users', act: 'client-info', pick: 1 },
-    { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', pick: 1 },
-    { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', pick: 1 },
-    { label: '계약 관리', icon: 'contract', act: 'subtab', sub: 'contract', pick: 1 },
-    { label: '견적서', icon: 'contract', act: 'tab', tab: 'estimate' },
-    { label: '손익 관리', icon: 'chart', act: 'tab', tab: 'finance', pick: 1 },
-    { label: '거래처 관리', icon: 'users', act: 'tab', tab: 'contacts' }
-  ];
-  return '<section class="pcd-card pcd-shorts"><div class="pcd-ch"><b>' + PC_ICO.grid + ' 주요 업무 바로가기</b></div>'
-    + '<div class="pcd-shgrid">' + items.map(function(it){
-        return '<button type="button" class="pcd-short" data-act="' + it.act + '"'
-          + (it.sub ? ' data-sub="' + it.sub + '"' : '') + (it.tab ? ' data-tab="' + it.tab + '"' : '')
-          + (it.scope ? ' data-scope="' + it.scope + '"' : '') + (it.pick ? ' data-pick-site="1"' : '')
-          + (it.asForm ? ' data-as-form="1"' : '') + '>'
-          + '<i aria-hidden="true">' + (UI_ICON[it.icon] || '') + '</i><b>' + esc(it.label) + '</b>'
-          + (it.badge > 0 ? '<em class="pcd-sbadge">' + (it.badge > 99 ? '99+' : it.badge) + '</em>' : '') + '</button>';
-      }).join('') + '</div></section>';
+  var cats = (typeof homeCatsResolved === 'function') ? homeCatsResolved(st) : [];
+  var vis = cats.filter(function(c){ return !c.hidden; });
+  var groups = vis.map(function(c){
+    return (typeof homeCatSectionHTML === 'function')
+      ? homeCatSectionHTML(c, true, 'pcd-hcc')
+      : '';
+  }).join('');
+  if (!groups){
+    groups = '<div class="pcd-hcempty"><b>모든 카테고리가 숨겨져 있어요</b>'
+      + '<button type="button" class="btn sm" data-act="hc-manage">카테고리 관리</button></div>';
+  }
+  return '<section class="pcd-card pcd-shorts">'
+    + '<div class="pcd-ch"><b>' + PC_ICO.grid + ' 주요 업무</b><em>카테고리별</em>'
+    +   '<button type="button" class="pcd-more" data-act="hc-manage">카테고리 관리 ' + PC_ICO.chevR + '</button></div>'
+    + '<div class="hm2-cats pcd-cats" data-hcats="1">' + groups + '</div></section>';
 }
 function pcNoticeRows(st){
   var rows = [];

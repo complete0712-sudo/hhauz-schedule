@@ -1076,6 +1076,10 @@
       if (typeof estimateAct === 'function') estimateAct(act, el);
       return;
     }
+    /* v40.48 — 홈 카테고리 개인화(이름·아이콘·순서·숨김·추가·초기화)는 app-home.js 가 맡는다. */
+    if (act.indexOf('hc-') === 0){
+      if (typeof homeCatAct === 'function' && homeCatAct(act, el)) return;
+    }
 
     switch (act){
       case 'refresh': refreshNow(true); break;

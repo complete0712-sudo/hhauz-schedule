@@ -13840,3 +13840,121 @@ html body .spk-empty{color:#6B7280}
 @media (min-width:900px){.pc-modal-x:hover{color:var(--danger)}}
 .fx-search .fx-sx{color:#333A44}
 /* ==== /가독성 자동 생성 끝 ==== */
+
+/* ================= v40.48 — 홈 카테고리 개인화 (시안 #39433 / #39470) =================
+   카테고리 카드(흰 상자)를 걷어내고 시안처럼 `제목 + 편집 알약 + 흰 타일`만 남긴다.
+   색은 그대로(쿨 화이트·그레이 · 다크 슬레이트/블루) 쓰고 장식은 넣지 않는다. */
+.hm2-cats{display:flex;flex-direction:column;gap:10px;min-width:0}
+.hm2-cat{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  padding:0!important;display:flex;flex-direction:column;gap:5px;min-width:0}
+.hm2-cat-h{display:flex;align-items:center;gap:6px;min-height:24px}
+.hm2-cic{flex:none;width:14px;height:14px;color:#20242B;display:grid;place-items:center}
+.hm2-cic svg{display:block;width:14px;height:14px;stroke-width:1.7}
+.hm2-ct{min-width:0;max-width:100%;font-size:13px;font-weight:800;letter-spacing:-.03em;color:#20242B;
+  padding:1px 3px;margin-left:-3px;border-radius:5px;cursor:text;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm2-ct:active{background:#E7EAEF}
+.hm2-renin{width:100%;max-width:220px;font:inherit;font-size:13px;font-weight:800;letter-spacing:-.03em;color:#20242B;
+  border:1.5px solid #3978C8;border-radius:7px;padding:2px 6px;background:#fff;outline:none;-webkit-appearance:none;appearance:none}
+.hm2-cedit{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;
+  border:1px solid #E3E5E9;border-radius:999px;background:#FCFCFD;color:#4A5260;
+  font:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hm2-cedit svg{width:11px;height:11px;stroke-width:1.7}
+.hm2-cedit:active{background:#EDF1F6;border-color:#CFD8E3}
+.hm2-cat .hm2-tiles{display:grid;gap:7px;margin-top:0}
+.hm2-cat .hm2-tile{min-height:58px;border-radius:13px;border:1px solid #E6E8EB;background:#fff;
+  box-shadow:0 1px 2px rgba(32,36,43,.05);gap:5px;padding:6px 3px}
+.hm2-cat .hm2-tile:active{background:#F4F6F9}
+.hm2-cempty{margin:0;padding:16px 12px;border:1px dashed #D8DCE2;border-radius:12px;background:#FAFBFC;
+  font-size:11px;font-weight:650;line-height:1.45;color:#6B7280;text-align:center}
+.hm2-allhidden{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 14px;
+  border:1px dashed #D8DCE2;border-radius:14px;background:#FAFBFC}
+.hm2-allhidden b{font-size:12.5px;font-weight:800;color:#20242B}
+/* 끌어서 옮기는 중 — 옮겨 갈 카테고리의 그릇을 옅게 표시 */
+body.order-dragging .hm2-tiles.drop-on{background:#EAF2FC;border-radius:13px;outline:1.5px dashed #9DBEE8;outline-offset:2px}
+body.order-dragging .hm2-cat{user-select:none}
+body.order-dragging .hm2-cedit{pointer-events:none}
+
+@media (max-width:820px){
+  /* 폰 한 화면: 카테고리를 늘리지 않고 내용 높이만큼 — 모자라면 안전 여백 안에서 스크롤. */
+  body.home-view{height:auto;min-height:100dvh;overflow-y:auto;overscroll-behavior-y:auto}
+  body.home-view .app{height:auto;min-height:100dvh;overflow:visible}
+  body.home-view .main{min-height:0}
+  body.home-view .hm2{justify-content:flex-start;gap:10px}
+  body.home-view .hm2-cats{flex:0 0 auto;gap:10px}
+  body.home-view .hm2-cat{flex:0 0 auto;max-height:none}
+  body.home-view .hm2-cat .hm2-tiles{flex:0 0 auto;max-height:none}
+  body.home-view .hm2-cat .hm2-tile{min-height:clamp(46px,6.2vh,56px)}
+  body.home-view .content{padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))!important}
+}
+
+/* PC 대시보드 `주요 업무` — 같은 카테고리 구성을 넓은 카드 안에 */
+.pcd-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;padding:0 18px 16px}
+.pcd-cats .hm2-cat{gap:6px}
+.pcd-cats .hm2-ct{font-size:13px;cursor:text}
+.pcd-cats .hm2-tiles{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}
+.pcd-cats .hm2-tile{min-height:58px;font-weight:700}
+.pcd-cats .hm2-tile .hm2-lb{font-size:11px}
+.pcd-cats .hm2-cedit{height:22px;padding:0 8px;font-size:10px}
+.pcd-hcempty{display:flex;align-items:center;gap:10px;padding:16px 18px 6px;font-size:12px;color:#4A5260}
+.pcd-hcempty b{font-size:12.5px;font-weight:800;color:#252A32}
+
+/* ================= v40.48 — 카테고리 관리/편집 시트 ================= */
+.hc-sheet{display:flex;flex-direction:column;max-height:90dvh;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.hc-h{display:flex;align-items:flex-start;gap:8px;flex:none;margin:0 0 10px}
+.hc-h h2{margin:0;font-size:16px;font-weight:850;letter-spacing:-.03em;color:#20242B}
+.hc-sub{margin:3px 0 0;font-size:11px;font-weight:600;color:#6B7280;line-height:1.4}
+.hc-h .addr-close{margin-left:auto;flex:none}
+.hc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;
+  overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+.hc-row{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 10px;border:1px solid #E3E5E9;border-radius:12px;background:#FBFBFC}
+.hc-row.off{background:#F4F5F7;border-style:dashed}
+.hc-pick{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:9px;padding:0;border:0;background:none;
+  font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hc-ic{flex:none;width:26px;height:26px;border-radius:8px;background:#EEF1F5;color:#3B4450;display:grid;place-items:center}
+.hc-ic svg{width:15px;height:15px;stroke-width:1.7}
+.hc-nm{min-width:0;font-size:13px;font-weight:800;letter-spacing:-.02em;color:#20242B;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-badge{flex:none;padding:2px 6px;border-radius:6px;background:#E7EAEF;color:#5B6472;font-size:9.5px;font-weight:800;font-style:normal}
+.hc-ct{flex:none;margin-left:auto;font-size:10.5px;font-weight:750;color:#8A929E;white-space:nowrap}
+.hc-rows{flex:none;display:flex;gap:3px}
+.hc-rows button{width:26px;height:26px;border:1px solid #E3E5E9;border-radius:7px;background:#fff;color:#3B4450;
+  font-size:12px;font-weight:800;line-height:1;cursor:pointer;padding:0;font-family:inherit}
+.hc-rows button:disabled{opacity:.32;cursor:default}
+.hc-foot{flex:none;display:flex;gap:8px;margin-top:10px}
+.hc-foot .btn{flex:1 1 0}
+.hc-note{margin:10px 0 0;font-size:10.5px;font-weight:600;line-height:1.5;color:#8A929E}
+.hc-body{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.hc-back{align-self:flex-start;border:0;background:none;padding:2px 0;font:inherit;font-size:11.5px;font-weight:800;
+  color:#4A5260;cursor:pointer}
+.hc-f{display:flex;flex-direction:column;gap:6px}
+.hc-f > span{font-size:10.5px;font-weight:800;letter-spacing:-.01em;color:#6B7280}
+.hc-f input[type=text],.hc-f input:not([type]){height:38px;border:1px solid #E3E5E9;border-radius:10px;background:#fff;
+  padding:0 11px;font-family:inherit;font-size:13.5px;font-weight:750;color:#20242B;outline:none}
+.hc-f input:focus{border-color:#3978C8}
+.hc-icons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.hc-iconic{height:40px;border:1px solid #E3E5E9;border-radius:10px;background:#fff;color:#3B4450;
+  display:grid;place-items:center;cursor:pointer;padding:0;font-family:inherit}
+.hc-iconic svg{width:17px;height:17px;stroke-width:1.7}
+.hc-iconic.on{border-color:#3978C8;background:#EAF2FC;color:#1F5FA8}
+.hc-order{display:flex;gap:8px}
+.hc-hide,.hc-del{flex:0 0 auto}
+.hc-del{color:#B23A34!important;border-color:#E9CFCD!important}
+@media (min-width:821px){
+  /* PC: 가운데 창으로 — 위아래 모서리까지 둥글게(바텀시트 모양이 남지 않게) */
+  .overlay > .hc-sheet{max-width:520px;border-radius:20px;overflow:hidden;padding:0 22px 20px;margin:auto}
+  .overlay > .hc-sheet > .grab{display:none}
+  .hc-h{margin-top:18px}
+}
+
+/* v40.48 — 폰 홈 카테고리 타일은 시안처럼 낮게(한 화면에 5개 카테고리가 들어가게).
+   앞선 v40.x 규칙(html body.home-view .hm2-tile)보다 우선해야 해서 선택자를 더 좁혔다. */
+@media (max-width:820px){
+  html body.home-view .hm2-cat .hm2-tile{min-height:52px;padding:5px 3px;gap:4px;border-radius:13px}
+  html body.home-view .hm2-cat .hm2-tile .hm2-ic svg{width:20px;height:20px}
+  html body.home-view .hm2-cat .hm2-tile .hm2-lb{font-size:10px}
+  html body.home-view .hm2-cat-h{min-height:22px}
+}
+@media (min-width:821px){
+  html body.home-view .hm2-cat .hm2-tile{min-height:58px;padding:6px 4px}
+}

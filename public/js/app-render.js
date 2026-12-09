@@ -1788,7 +1788,11 @@
   function orderChip(target){
     if (!target || !target.closest) return null;
     /* v39.80 — 현장 칩·목록에 더해 마감재 공간 카드와 홈 메뉴 타일도 같은 방식으로 끌어서 바꾼다.
-       v40.19 — `작업 추가하기` 팝업의 한 줄 목록도 같은 끌기를 쓴다. */
+       v40.19 — `작업 추가하기` 팝업의 한 줄 목록도 같은 끌기를 쓴다.
+       v40.48 — 홈 카테고리 헤더(편집 버튼 제외)도 꾹 누르면 카테고리째 끌어 순서를 바꾼다. */
+    if (target.closest('.hm2-cedit') || target.closest('.pcd-hcedit')) return null;
+    var catH = target.closest('.hm2-cat-h');
+    if (catH) return catH.closest('.hm2-cat');
     return target.closest('.site-chip') || target.closest('.site-item')
       || target.closest('.fx-grid9 > .fx-spc') || target.closest('.fx-spc')
       || target.closest('.hm2-tiles > .hm2-tile') || target.closest('.hm2-tile')
@@ -1800,13 +1804,14 @@
     if (!c || !c.classList) return '';
     if (c.classList.contains('fx-grid9')) return 'space';
     if (c.classList.contains('hm2-tiles')) return 'tile';
+    if (c.classList.contains('hm2-cats')) return 'hmcat';
     if (c.classList.contains('qk-list')) return 'qk';
     return 'site';
   }
   function orderKeyOf(el){
     if (!el || !el.getAttribute) return '';
     return el.getAttribute('data-id') || el.getAttribute('data-space') || el.getAttribute('data-tile')
-      || el.getAttribute('data-qk') || '';
+      || el.getAttribute('data-cat-id') || el.getAttribute('data-qk') || '';
   }
   function orderKeysOf(container){
     var out = [], nodes = container && container.children ? container.children : [];
@@ -1909,8 +1914,8 @@
     orderPress = null;
     var box = p.el.parentNode;
     var r = p.el.getBoundingClientRect ? p.el.getBoundingClientRect() : null;
-    orderDrag = { el: p.el, container: box, before: orderKeysOf(box), moved: false, touch: p.type === 'touch',
-      px: p.x, py: p.y, rect0: r, ghost: null };
+    orderDrag = { el: p.el, container: box, container0: box, before: orderKeysOf(box), moved: false, touch: p.type === 'touch',
+      px: p.x, py: p.y, rect0: r, ghost: null, dropGrid: null };
     if (r) orderDrag.ghost = orderGhostCreate(p.el, r);
     p.el.classList.add('drag-on');
     /* 자리를 비운 카드는 흐린 점선 윤곽만 남긴다(인라인으로도 보장). */
@@ -1942,14 +1947,17 @@
     var keys = orderKeysOf(d.container);
     var same = keys.length === d.before.length;
     for (var i = 0; same && i < keys.length; i++) if (keys[i] !== d.before[i]) same = false;
-    if (!d.moved || same){ if (kind === 'site'){ renderChips(); renderSidebar(); } return false; }
+    if (d.dropGrid) d.dropGrid.classList.remove('drop-on');
+    var movedOut = !!(d.container0 && d.container !== d.container0);
+    if (!d.moved || (same && !movedOut)){ if (kind === 'site'){ renderChips(); renderSidebar(); } return false; }
 
     if (kind === 'space'){
       if (typeof fxReorderSpaces === 'function') fxReorderSpaces(keys);
       return true;
     }
-    if (kind === 'tile'){
-      if (typeof saveHomeTileOrder === 'function') saveHomeTileOrder(d.container, keys);
+    /* v40.48 — 홈 타일(다른 카테고리로 옮긴 것 포함)과 카테고리 순서는 홈 개인화 설정에 저장한다. */
+    if (kind === 'tile' || kind === 'hmcat'){
+      if (typeof homeLayoutSaveDOM === 'function') homeLayoutSaveDOM();
       return true;
     }
     if (kind === 'qk'){
@@ -1983,6 +1991,7 @@
     d.el.style.outlineOffset = '';
     orderGhostDone(d);
     if (d.container) d.container.classList.remove('dragging');
+    if (d.dropGrid) d.dropGrid.classList.remove('drop-on');
     document.body.classList.remove('order-dragging');
     var kind = orderContainerKind(d.container);
     if (kind === 'qk'){ if (typeof renderAllSheet === 'function') renderAllSheet(); return; }
@@ -2030,6 +2039,33 @@
        계속 '자기 자신 위'로 판단돼 자리가 바뀌지 않았다. 카드 안쪽이어도 손가락 아래를 다시 찾는다. */
     if ((!target || target === orderDrag.el || (orderDrag.el.contains && orderDrag.el.contains(target))) && document.elementFromPoint){
       target = document.elementFromPoint(x, y) || target;
+    }
+    /* v40.48 — 홈 타일을 다른 카테고리의 그릇 위로 끌면 그 카테고리로 옮긴다. */
+    var curKind = orderContainerKind(orderDrag.container);
+    if (curKind === 'tile'){
+      var under = (document.elementFromPoint ? document.elementFromPoint(x, y) : null) || target;
+      var grid = under && under.closest ? under.closest('.hm2-tiles') : null;
+      if (grid && grid !== orderDrag.container){
+        var underTile = under.closest('.hm2-tile');
+        if (orderDrag.dropGrid && orderDrag.dropGrid !== grid) orderDrag.dropGrid.classList.remove('drop-on');
+        orderDrag.dropGrid = grid;
+        grid.classList.add('drop-on');
+        orderDrag.container.classList.remove('dragging');
+        if (underTile && underTile !== orderDrag.el && underTile.parentNode === grid){
+          var tr = underTile.getBoundingClientRect();
+          var before2 = x < tr.left + tr.width / 2;
+          grid.insertBefore(orderDrag.el, before2 ? underTile : (underTile.nextSibling || null));
+        } else {
+          grid.appendChild(orderDrag.el);
+        }
+        orderDrag.container = grid;
+        grid.classList.add('dragging');
+        return;
+      }
+      if (grid === orderDrag.container && orderDrag.dropGrid && orderDrag.dropGrid !== grid){
+        orderDrag.dropGrid.classList.remove('drop-on');
+        orderDrag.dropGrid = null;
+      }
     }
     var hit = orderChip(target);
     if (hit && hit !== orderDrag.el && hit.parentNode === orderDrag.container){

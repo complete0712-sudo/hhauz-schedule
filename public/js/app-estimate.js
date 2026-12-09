@@ -314,23 +314,26 @@ function estSummaryHTML(e){
       : '<em class="es-band">품목을 고르면 이익률이 나옵니다</em>') + '</div>';
 }
 
+/* 수량 칸 — − / 값 / + . 값을 눌러 직접 입력할 수도 있다(v40.48 표 구성). */
 function estQtyStep(line){
+  var q = estNum(line.qty);
   return '<div class="est-step">'
     + '<button type="button" data-act="est-step" data-id="' + esc(line.id) + '" data-step="-1" aria-label="수량 줄이기">' + estIcon('minus') + '</button>'
-    + '<input type="number" inputmode="decimal" step="1" min="0" data-est-item="' + esc(line.id) + '" data-est-f="qty" value="' + (estNum(line.qty) || '') + '" aria-label="수량">'
+    + '<input type="number" inputmode="decimal" step="1" min="1" data-est-item="' + esc(line.id) + '" data-est-f="qty" value="' + (q ? (Math.round(q * 100) / 100) : '') + '" aria-label="수량">'
     + '<button type="button" data-act="est-step" data-id="' + esc(line.id) + '" data-step="1" aria-label="수량 늘리기">' + estIcon('plusline') + '</button>'
     + '</div>';
 }
+/* 한 줄 — [체크] 품목명/규격 · 단위 · 수량 · 단가(판) · 금액 · ⋮ (시안 #39470 표) */
 function estLineRowHTML(line){
   var mg = estNum(line.sale) > 0 ? ((estNum(line.sale) - estNum(line.cost)) / estNum(line.sale) * 100) : 0;
   var open = EST.menu === line.id;
   var row = '<div class="est-row on' + (open ? ' menu' : '') + '" data-est-line="' + esc(line.id) + '" data-est-item-row="' + esc(line.id) + '">'
     + '<button type="button" class="est-ck on" data-act="est-toggle-item" data-id="' + esc(line.id) + '" aria-pressed="true" aria-label="품목 빼기">' + estIcon('check') + '</button>'
     + '<div class="est-n"><b>' + esc(line.name) + '</b>' + (line.spec || line.brand ? '<em>' + esc(line.spec || line.brand) + '</em>' : '') + '</div>'
-    + '<div class="est-r2"><span class="est-u">' + esc(line.unit) + '</span>'
-    + '<input class="est-p" type="number" inputmode="numeric" step="100" min="0" data-est-item="' + esc(line.id) + '" data-est-f="sale" value="' + (estNum(line.sale) || '') + '" aria-label="판매단가">'
+    + '<span class="est-u">' + esc(line.unit) + '</span>'
     + estQtyStep(line)
-    + '<span class="est-a ' + estMarginState(mg) + '" data-est-amt="' + esc(line.id) + '">' + estWon(estLineSupply(line)) + '<u>원</u></span></div>'
+    + '<input class="est-p" type="number" inputmode="numeric" step="100" min="0" data-est-item="' + esc(line.id) + '" data-est-f="sale" value="' + (estNum(line.sale) || '') + '" aria-label="판매단가">'
+    + '<span class="est-a ' + estMarginState(mg) + '" data-est-amt="' + esc(line.id) + '">' + estWon(estLineSupply(line)) + '<u>원</u></span>'
     + '<button type="button" class="est-more' + (open ? ' on' : '') + '" data-act="est-menu" data-id="' + esc(line.id) + '" aria-label="상세 편집" aria-expanded="' + (open ? 'true' : 'false') + '">' + estIcon('dots') + '</button>'
     + '</div>';
   if (open){
@@ -345,18 +348,22 @@ function estLineRowHTML(line){
   return row;
 }
 
+/* 고르지 않은(체크 전) 품목 줄 — 같은 표 열에 흐리게 */
 function estPickRowHTML(item, line){
   if (line) return estLineRowHTML(line);
   return '<div class="est-row off" data-est-item-row="' + esc(item.id) + '">'
     + '<button type="button" class="est-ck" data-act="est-toggle-pick" data-id="' + esc(item.id) + '" aria-pressed="false" aria-label="품목 담기"></button>'
     + '<div class="est-n"><b>' + esc(item.name) + '</b><em>' + esc(item.spec || item.mid || '') + '</em></div>'
-    + '<div class="est-r2"><span class="est-u">' + esc(item.unit) + '</span>'
-    + '<span class="est-p est-p-off">' + estWon(item.sale) + '</span>'
+    + '<span class="est-u">' + esc(item.unit) + '</span>'
     + '<span class="est-qtyoff">—</span>'
-    + '<span class="est-a est-dim">—</span></div>'
+    + '<span class="est-p est-p-off">' + estWon(item.sale) + '</span>'
+    + '<span class="est-a est-dim">—</span>'
     + '<span class="est-more"></span>'
     + '</div>';
 }
+
+/* 직접 추가한 품목 줄 (단가DB에 없는 것) — 같은 표 구성 + ⋮ 에서 삭제 */
+function estRowHTML(line){ return estLineRowHTML(line); }
 
 function estTradeSectionHTML(key){
   var trade = estDbTrade(key) || { key: key, name: key };
@@ -369,12 +376,20 @@ function estTradeSectionHTML(key){
   var custom = lines.filter(function(l){ return !dbIds[l.id]; });
   var opened = EST.open[key] !== undefined ? EST.open[key] : lines.length > 0;
   var sum = lines.reduce(function(a, l){ return a + estLineSupply(l); }, 0);
+  var totalN = all.length + custom.length;
+  var allSel = totalN > 0 && lines.length >= totalN;
   var body = '';
   if (opened){
     body = '<div class="est-tb">'
-      + '<div class="est-hrow"><span></span><span>품목 / 상세내용</span><span>단위</span><span>단가</span><span>수량</span><span>금액</span><span></span></div>'
+      + '<div class="est-hrow">'
+      +   '<button type="button" class="est-ck est-ckall' + (allSel && lines.length ? ' on' : '') + '" data-act="est-trade-all" data-key="' + esc(key) + '"'
+      +     ' aria-pressed="' + (allSel && lines.length ? 'true' : 'false') + '" aria-label="' + esc(trade.name) + ' 전체 선택">' + (allSel && lines.length ? estIcon('check') : '') + '</button>'
+      +   '<span>품목명 / 규격</span><span>단위</span><span>수량</span><span>단가(판)</span><span class="r">금액</span><span></span></div>'
       + all.map(function(it){ return estPickRowHTML(it, byKey[it.id]); }).join('')
       + custom.map(function(l){ return estRowHTML(l); }).join('')
+      + '<div class="est-tfoot" data-est-tfoot="' + esc(key) + '">'
+      +   '<span>선택 <b>' + lines.length + '</b>개 / 전체 <b>' + totalN + '</b>개</span>'
+      +   '<span>소계(선택) <b>' + estWon(sum) + '</b>원</span></div>'
       + (EST.add && EST.add.trade === key ? estAddFormHTML(key) : '<button type="button" class="est-addbtn" data-act="est-add-open" data-key="' + esc(key) + '">' + estIcon('plusline') + esc(trade.name) + '에 직접 품목 추가</button>')
       + '</div>';
   }
@@ -382,7 +397,7 @@ function estTradeSectionHTML(key){
     + '<button type="button" class="est-th" data-act="est-trade" data-key="' + esc(key) + '" aria-expanded="' + (opened ? 'true' : 'false') + '">'
     + '<span class="est-tic">' + estTradeIcon(key) + '</span>'
     + '<span class="est-tn">' + esc(trade.name) + '</span>'
-    + '<span class="est-tc">' + (lines.length ? lines.length + '개 품목' : all.length + '개') + '</span>'
+    + '<span class="est-tc">' + (lines.length ? lines.length + ' / ' + totalN + '개' : totalN + '개') + '</span>'
     + '<span class="est-ta">' + (sum ? estWon(sum) + '<u>원</u>' : '') + '</span>'
     + '<span class="est-tx" aria-hidden="true">' + estIcon('chevron') + '</span>'
     + '</button>' + body + '</section>';
@@ -910,7 +925,10 @@ function renderEstimateView(view){
   if (EST.view === 'edit' && EST.draft){
     /* 폴링·다른 기기 저장으로 화면이 다시 그려질 때 입력 중이면 건드리지 않는다. */
     var focus = document.activeElement;
-    if (!EST.force && focus && view.contains(focus) && (focus.tagName === 'INPUT' || focus.tagName === 'SELECT')){
+    /* v40.48 — 서버 응답·폴링·다른 기기 저장으로 화면이 다시 그려질 때, 사용자가 입력 중인 칸이
+       있으면 force 여부와 상관없이 전체 재렌더를 하지 않는다(입력값이 옛 값으로 덮이던 문제). */
+    if (focus && view.contains(focus) && (focus.tagName === 'INPUT' || focus.tagName === 'SELECT' || focus.tagName === 'TEXTAREA')){
+      EST.force = false;
       estRefreshNumbers();
       return;
     }
@@ -946,21 +964,29 @@ function estOpenEditor(id){
   EST.add = null;
   EST.open = {};
   EST.draft.changes.forEach(estChgNorm);
-  EST.draft.items.forEach(function(l){ EST.open[l.trade] = true; });
+  /* v40.48 — 예전에 수량 0 으로 저장된 줄은 열자마자 1(평 단위면 평형)로 채운다. */
+  var qtyFixed = false;
+  EST.draft.items.forEach(function(l){
+    EST.open[l.trade] = true;
+    if (!(estNum(l.qty) > 0)){ l.qty = estDefaultQty(l, EST.draft); qtyFixed = true; }
+  });
   /* 아직 고른 품목이 없으면 앞 공정 3개(가설·보양 · 철거 · 설비)를 펼쳐 둔다. */
   if (!EST.draft.items.length){
     (EST.db.trades || []).slice(0, 3).forEach(function(t){ EST.open[t.key] = true; });
   }
-  EST.dirty = false;
+  EST.dirty = qtyFixed;
   renderView();
+  if (qtyFixed) estQueueSave();
   window.scrollTo({ top: 0 });
   /* 고른 품목이 있으면 그 첫 줄이 바로 보이게 내려 둔다(설계·실측 빈 공종을 지나치지 않게). */
   setTimeout(function(){
     var body = document.getElementById('estBody');
     var first = body ? body.querySelector('.est-row.on') : null;
     if (!body || !first) return;
-    var br = first.getBoundingClientRect(), bb = body.getBoundingClientRect();
-    body.scrollTop = Math.max(0, body.scrollTop + (br.top - bb.top) - 6);
+    /* v40.48 — 고른 품목으로 내리되, 공종 머리(제목·소계)는 위에 남겨 둔다(표 머리줄까지 보이게). */
+    var anchor = first.closest ? (first.closest('.est-trade') || first) : first;
+    var br = anchor.getBoundingClientRect(), bb = body.getBoundingClientRect();
+    body.scrollTop = Math.max(0, body.scrollTop + (br.top - bb.top) - 4);
   }, 120);
 }
 
@@ -1048,14 +1074,77 @@ function estQueueSave(){
   EST.dirty = true;
   estSaveState('저장 대기');
   clearTimeout(EST.timer);
-  EST.timer = setTimeout(function(){ estSave(); }, 1200);
+  /* v40.48 — 서버 저장은 조금 더 빨리(500ms). 화면 숫자는 이미 그 자리에서 바뀐다. */
+  EST.timer = setTimeout(function(){ estSave(); }, 500);
 }
 function estSaveState(text){
   var el = document.getElementById('estSaveState');
   if (el) el.textContent = text;
 }
 
-/* 숫자만 다시 계산해 화면에 반영 (입력 중 포커스를 잃지 않게) */
+/* 숫자만 다시 계산해 화면에 반영 (입력 중 포커스를 잃지 않게)
+   v40.48 — `+`/`-` 스텝퍼는 수량 state 만 바꾸고 입력칸 value 는 그대로 두어
+   화면 숫자(수량 · 줄 금액 · 공종 소계 · 상단/하단 합계)가 서로 어긋났다.
+   이제 한 줄을 바꾸면 그 줄 입력칸 · 줄 금액 · 공종 소계 · 요약 · 하단 바를 한 번에 맞춘다. */
+function estInputShown(field, val){
+  var n = estNum(val);
+  if (!n) return '';
+  return String(Math.round(n * 100) / 100);
+}
+function estSyncLineInputs(l){
+  if (!l) return;
+  var act = document.activeElement;
+  var inputs = document.querySelectorAll('[data-est-item="' + l.id + '"]');
+  for (var i = 0; i < inputs.length; i++){
+    var el = inputs[i];
+    if (el === act) continue;              /* 지금 타이핑 중인 칸은 건드리지 않는다 */
+    var f = el.getAttribute('data-est-f');
+    if (f !== 'qty' && f !== 'sale' && f !== 'cost') continue;
+    var want = estInputShown(f, l[f]);
+    if (String(el.value) !== want) el.value = want;
+  }
+}
+function estSyncLineAmount(l){
+  if (!l) return;
+  var amt = document.querySelector('[data-est-amt="' + l.id + '"]');
+  if (amt){
+    amt.innerHTML = estWon(estLineSupply(l)) + '<u>원</u>';
+    var mgv = estNum(l.sale) > 0 ? (estNum(l.sale) - estNum(l.cost)) / estNum(l.sale) * 100 : 0;
+    amt.classList.remove('warn', 'low', 'ok', 'high');
+    amt.classList.add(estMarginState(mgv));
+  }
+  var mg = document.querySelector('[data-est-mg="' + l.id + '"]');
+  if (mg){
+    var v = estNum(l.sale) ? (estNum(l.sale) - estNum(l.cost)) / estNum(l.sale) * 100 : 0;
+    mg.textContent = '이익률 ' + estPct(v) + ' · ' + estMarginLabel(v);
+    mg.classList.remove('warn', 'low', 'ok', 'high');
+    mg.classList.add(estMarginState(v));
+  }
+}
+/* 공종(공정) 헤더의 `n개 품목 · 소계` 를 지금 값으로 다시 쓴다. */
+function estSyncTradeHeads(){
+  var secs = document.querySelectorAll('.est-trade');
+  for (var i = 0; i < secs.length; i++){
+    var key = secs[i].getAttribute('data-key');
+    var lines = (EST.draft.items || []).filter(function(l){ return l.trade === key; });
+    var sum = lines.reduce(function(a, l){ return a + estLineSupply(l); }, 0);
+    var ta = secs[i].querySelector('.est-ta');
+    if (ta) ta.innerHTML = sum ? estWon(sum) + '<u>원</u>' : '';
+    var n = secs[i].querySelectorAll('.est-row').length;
+    if (!n) continue;                       /* 접힌 카테고리는 그대로 둔다 */
+    var tc = secs[i].querySelector('.est-tc');
+    if (tc) tc.textContent = lines.length ? lines.length + ' / ' + n + '개' : n + '개';
+    var tf = secs[i].querySelector('[data-est-tfoot]');
+    if (tf){
+      var b = tf.querySelectorAll('b');
+      if (b.length >= 2){
+        b[0].textContent = lines.length;
+        b[1].textContent = n;
+        if (b[2]) b[2].textContent = estWon(sum);
+      }
+    }
+  }
+}
 function estRefreshNumbers(){
   if (!EST.draft) return;
   var c = estCalc(EST.draft);
@@ -1064,16 +1153,13 @@ function estRefreshNumbers(){
   var bb = document.getElementById('estBbar');
   if (bb) bb.innerHTML = EST.tab === 'changes' ? estChgBbarHTML() : estBbarHTML();
   (EST.draft.items || []).forEach(function(l){
-    var amt = document.querySelector('[data-est-amt="' + l.id + '"]');
-    if (amt) amt.textContent = estWon(estLineSupply(l));
-    var mg = document.querySelector('[data-est-mg="' + l.id + '"]');
-    if (mg){
-      var v = estNum(l.sale) ? (estNum(l.sale) - estNum(l.cost)) / estNum(l.sale) * 100 : 0;
-      mg.textContent = estPct(v);
-      mg.classList.remove('warn', 'low', 'ok', 'high');
-      mg.classList.add(estMarginState(v));
-    }
+    estSyncLineInputs(l);
+    estSyncLineAmount(l);
   });
+  if (EST.tab === 'items') estSyncTradeHeads();
+  /* 탭의 품목 수 배지도 함께 */
+  var cnt = document.querySelector('[data-act="est-tab"][data-tab="items"] em');
+  if (cnt) cnt.textContent = c.count;
   /* 변경 줄 VAT */
   (EST.draft.changes || []).forEach(function(ch){
     var el = document.querySelector('[data-est-chvat="' + ch.id + '"]');
@@ -1091,8 +1177,58 @@ function estRefreshNumbers(){
 }
 
 /* 품목 체크 */
+/* 목록을 다시 그리는 동작(체크·전체 선택·탭 이동) 앞에서 입력 포커스를 푼다.
+   입력칸에 커서가 남아 있으면 renderView 가 '입력 중'으로 보고 화면을 그리지 않아,
+   숫자는 바뀌었는데 줄·소계가 그대로인 화면이 남는다. */
+function estDropFocus(){
+  try {
+    var a = document.activeElement;
+    if (a && a !== document.body && a.blur) a.blur();
+  } catch(e){}
+}
+
+/* 체크된 품목의 기본 수량 — 평 단위면 현장 평형, 아니면 1. 0 이 되지 않게 한다. */
+function estDefaultQty(line, est){
+  var p = parseFloat(String((est || EST.draft || {}).pyeong || '').replace(/[^0-9.]/g, ''));
+  if (line && line.unit === '평' && isFinite(p) && p > 0) return p;
+  return 1;
+}
+
+/* 카테고리(공종) 전체 선택 — 하나도 안 골랐으면 전부 담고, 다 골랐으면 전부 뺀다. */
+function estTradeToggleAll(key){
+  if (!EST.draft || !key) return;
+  var e = EST.draft;
+  var all = estItemsOf(key);
+  var lines = (e.items || []).filter(function(l){ return l.trade === key; });
+  var dbIds = {};
+  all.forEach(function(it){ dbIds[it.id] = true; });
+  var custom = lines.filter(function(l){ return !dbIds[l.id]; });
+  var totalN = all.length + custom.length;
+  if (!totalN) return;
+  estDropFocus();
+  if (lines.length >= totalN){
+    e.items = (e.items || []).filter(function(l){ return l.trade !== key; });
+  } else {
+    var have = {};
+    lines.forEach(function(l){ have[l.id] = true; });
+    all.forEach(function(item){
+      if (have[item.id]) return;
+      e.items.push({
+        id: item.id, trade: item.trade, mid: item.mid || '', name: item.name,
+        spec: item.spec || '', brand: item.brand || '', unit: item.unit,
+        qty: estDefaultQty(item, e), sale: estNum(item.sale), cost: estNum(item.cost),
+        mat: item.mat, labor: item.labor, out: item.out, trans: item.trans, exp: item.exp, note: ''
+      });
+    });
+  }
+  estQueueSave();
+  renderView();
+  toast(lines.length >= totalN ? '이 카테고리를 모두 뺐어요' : '이 카테고리 품목을 모두 담았어요');
+}
+
 function estToggleItem(itemId){
   var e = EST.draft;
+  estDropFocus();
   var line = (e.items || []).filter(function(l){ return l.id === itemId || l.id === 'ck_' + itemId; })[0];
   if (line){
     e.items = e.items.filter(function(l){ return l !== line; });
@@ -1250,6 +1386,18 @@ function estBindInputs(){
   document.addEventListener('change', function(ev){
     var t = ev.target;
     if (!t || !t.getAttribute) return;
+    /* v40.48 — 수량 칸을 비우거나 0 으로 두고 나가면 체크된 품목이 0원이 된다.
+       빠져나올 때 최소 1(평 단위면 평형)로 되돌려 화면·저장값을 맞춘다. */
+    var lineChk = t.getAttribute('data-est-item');
+    if (lineChk && t.getAttribute('data-est-f') === 'qty' && EST.draft){
+      var ln0 = (EST.draft.items || []).filter(function(l){ return l.id === lineChk; })[0];
+      if (ln0 && !(estNum(ln0.qty) > 0)){
+        ln0.qty = estDefaultQty(ln0, EST.draft);
+        t.value = estInputShown('qty', ln0.qty);
+        estRefreshNumbers(); estQueueSave();
+      }
+      return;
+    }
     var chSel = t.getAttribute('data-ch');
     if (chSel && EST.draft){
       var cc0 = estChgList().filter(function(x){ return x.id === chSel; })[0];
@@ -1293,9 +1441,11 @@ function estimateAct(act, el){
     case 'est-info': EST.infoOpen = !EST.infoOpen; renderView(); break;
     case 'est-tab':
       EST.tab = el.getAttribute('data-tab') || 'items';
+      estDropFocus();
       renderView();
       break;
     case 'est-trade': {
+      estDropFocus();
       var key = el.getAttribute('data-key');
       var now = EST.open[key] !== undefined ? EST.open[key] : (EST.draft.items || []).some(function(l){ return l.trade === key; });
       EST.open[key] = !now;
@@ -1318,13 +1468,17 @@ function estimateAct(act, el){
       var stp = (EST.draft.items || []).filter(function(l){ return l.id === id; })[0];
       if (stp){
         var d = Number(el.getAttribute('data-step')) || 0;
-        stp.qty = Math.max(0, Math.round((estNum(stp.qty) + d) * 100) / 100);
-        estRefreshNumbers(); estQueueSave();
+        /* v40.48 — 스텝퍼는 서버 저장·재렌더를 기다리지 않고 그 자리에서 숫자를 바꾼다.
+           수량은 최소 1(체크된 품목이 0원이 되지 않게), 입력칸 value 도 함께 맞춘다. */
+        stp.qty = Math.max(1, Math.round((estNum(stp.qty) + d) * 100) / 100);
+        estRefreshNumbers();
+        estQueueSave();
       }
       break;
     }
     case 'est-menu':
       EST.menu = EST.menu === id ? '' : id;
+      estDropFocus();
       renderView(); break;
     case 'est-del-line': {
       EST.draft.items = (EST.draft.items || []).filter(function(l){ return l.id !== id; });
@@ -1340,6 +1494,10 @@ function estimateAct(act, el){
       EST.tab = 'doc'; renderView(); break;
     case 'est-toggle-pick':
       estToggleItem(el.getAttribute('data-id'));
+      break;
+    /* v40.48 — 카테고리(공종) 전체 선택 / 전체 해제 */
+    case 'est-trade-all':
+      estTradeToggleAll(el.getAttribute('data-key'));
       break;
     case 'est-add-open':
       EST.add = { trade: el.getAttribute('data-key'), unit: '식', qty: 1, name: '', spec: '', sale: '', cost: '', note: '' };

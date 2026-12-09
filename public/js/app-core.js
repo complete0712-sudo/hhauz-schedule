@@ -5008,6 +5008,12 @@
     if (Array.isArray(body.teamLabels)) state.teamLabels = body.teamLabels;
     if (Array.isArray(body.teamRequests)) state.teamRequests = body.teamRequests;
     if (Array.isArray(body.estimates)) state.estimates = body.estimates;
+    /* v40.48 — 홈 카테고리 개인화 설정(관리자 응답에만 실린다).
+       아직 서버에 못 올린 편집이 있으면(homeDirty) 서버 값으로 덮지 않는다. */
+    if (body.homeLayout !== undefined && !state.homeDirty){
+      state.homeLayout = body.homeLayout || null;
+      if (typeof homeLayoutCacheWrite === 'function') homeLayoutCacheWrite(state.homeLayout);
+    }
     if (!state.currentId || !map.hasOwnProperty(state.currentId)) {
       state.currentId = state.sites.length ? state.sites[0].id : null;
     }

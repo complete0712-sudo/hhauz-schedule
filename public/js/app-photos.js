@@ -1568,44 +1568,255 @@
       + '<b class="hm2-lb hl">' + esc(t.label) + '</b>' + badge + '</button>';
   }
 
-  /* ===== v39.80 — 홈 메뉴 타일 순서 (이 기기에 저장) =====
-     타일을 350~400ms 꾹 누르면 들리며, 같은 그룹 안에서 끌어다 놓은 순서를 그룹별로 기억한다. */
-  var HOME_TILE_ORDER_KEY = 'ohau:home-tile-order';
-  function homeTileOrder(){
+  /* ===== v40.48 — 홈 카테고리 개인화 =====
+     메뉴의 동작·배지는 데이터에 붙어 있으니 코드가 기본값을 갖고,
+     저장은 `카테고리 순서 · 이름 · 아이콘 · 숨김`과 `어느 카테고리에 어떤 타일이 어떤 순서로`만 한다.
+     서버(api/schedule.js `homeLayout`) + 이 기기(localStorage)에 함께 저장해 PC·모바일이 같은 구성을 본다. */
+  var HOME_LAYOUT_KEY = 'ohau:home-layout';
+  var HOME_LAYOUT_ICONS = ['home', 'schedule', 'calendar', 'checkcircle', 'tool', 'send', 'worker', 'users', 'user', 'chart',
+    'wallet', 'expense', 'contract', 'fileplus', 'print', 'mail', 'inbox', 'image', 'finish', 'proposal', 'library',
+    'gear', 'megaphone', 'taskadd', 'leave', 'sick', 'family', 'spark', 'sitecard', 'menu'];
+
+  /* 기본 카테고리 — v39.96 구성 그대로. id 는 저장·비교에만 쓰고 화면에는 나오지 않는다. */
+  function homeDefaultCats(st, badges){
+    st = st || (typeof homeStatusData === 'function' ? homeStatusData() : { asOpen: 0 });
+    if (!badges){
+      try { badges = tabBadges(currentSite()); } catch(e){ badges = { chgWait: 0 }; }
+    }
+    return [
+      { id: 'site', title: '공정 · 현장', g: 'site', icon: 'finish', items: [
+        { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks', pickSite: true },
+        { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true, pickSite: true },
+        { label: '현장별정보', icon: 'image', act: 'edit-site', pickSite: true },
+        { label: 'AS접수', icon: 'tool', act: 'subtab', sub: 'as', asForm: true, badge: st.asOpen, site: true, pickSite: true }
+      ] },
+      { id: 'client', title: '고객 관리', g: 'client', icon: 'user', items: [
+        { label: '고객정보 입력', icon: 'users', act: 'client-info', site: true, pickSite: true },
+        { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true, pickSite: true },
+        { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', site: true, pickSite: true }
+      ] },
+      { id: 'send', title: '발송 · 공유', g: 'send', icon: 'send', items: [
+        { label: '고객발송', icon: 'send', act: 'share-site', site: true, pickSite: true },
+        { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true, pickSite: true },
+        { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true, pickSite: true }
+      ] },
+      { id: 'team', title: '사내 관리', g: 'team', icon: 'calendar', items: [
+        { label: '팀 캘린더', icon: 'calendar', act: 'team-open' },
+        { label: '연차신청서', icon: 'leave', act: 'team-req-open', req: 'leave' },
+        { label: '병가·경조사', icon: 'family', act: 'home-subgrp', grp: 'sickfam' },
+        { label: '직원등록', icon: 'user', act: 'team-members-open' }
+      ] },
+      { id: 'company', title: '계약 · 정산', g: 'company', icon: 'contract', items: [
+        { label: '계약 관리', icon: 'contract', act: 'home-subgrp', grp: 'contract', badge: badges.chgWait },
+        { label: '견적서', icon: 'fileplus', act: 'tab', tab: 'estimate' },
+        { label: '손익 관리', icon: 'chart', act: 'home-subgrp', grp: 'finance' },
+        { label: '거래처 관리 · 현황', icon: 'users', act: 'tab', tab: 'contacts' }
+      ] }
+    ];
+  }
+
+  /* 저장본을 읽는다 — 서버 값이 있으면 그것, 없으면 이 기기 캐시(첫 화면 깜박임 방지). */
+  function homeLayoutRead(){
+    var v = state.homeLayout;
+    if (v && typeof v === 'object' && Array.isArray(v.cats)) return v;
     try {
-      var raw = localStorage.getItem(HOME_TILE_ORDER_KEY);
+      var raw = localStorage.getItem(HOME_LAYOUT_KEY);
       var o = raw ? JSON.parse(raw) : null;
-      return (o && typeof o === 'object') ? o : {};
-    } catch(e){ return {}; }
+      if (o && typeof o === 'object' && Array.isArray(o.cats)) return o;
+    } catch(e){}
+    return null;
   }
-  function homeTileOrderWrite(o){
-    try { localStorage.setItem(HOME_TILE_ORDER_KEY, JSON.stringify(o || {})); } catch(e){}
+  function homeLayoutCleanTitle(t, fallback){
+    var s2 = String(t == null ? '' : t).replace(/\s+/g, ' ').trim().slice(0, 20);
+    return s2 || fallback || '카테고리';
   }
-  function clearHomeTileOrder(){
-    try { localStorage.removeItem(HOME_TILE_ORDER_KEY); } catch(e){}
-    render();
-    toast('홈 메뉴 순서를 기본으로 되돌렸어요');
+  function homeLayoutIcon(ic, fallback){
+    return (ic && UI_ICON[ic]) ? ic : (fallback || 'menu');
   }
-  function saveHomeTileOrder(container, keys){
-    if (!container || !Array.isArray(keys) || !keys.length) return;
-    var cat = container.closest ? container.closest('.hm2-cat') : null;
-    var title = cat ? (cat.getAttribute('data-cat') || '') : '';
-    if (!title) return;
-    var o = homeTileOrder();
-    o[title] = keys;
-    homeTileOrderWrite(o);
-    render();
-    toast('메뉴 순서를 저장했어요');
-  }
-  /* 저장된 순서를 그룹 항목에 적용 — 모르는 새 타일은 뒤에 기본 순서대로 붙인다. */
-  function homeTilesOrdered(title, items){
-    var saved = homeTileOrder()[title];
-    if (!Array.isArray(saved) || !saved.length) return items;
-    var by = {}, out = [];
-    for (var i = 0; i < items.length; i++) by[items[i].label] = items[i];
-    saved.forEach(function(lb){ if (by[lb]){ out.push(by[lb]); delete by[lb]; } });
-    for (var j = 0; j < items.length; j++) if (by[items[j].label]) out.push(items[j]);
+  /* 기본값 + 저장본을 합쳐 지금 화면에 그릴 카테고리 목록을 만든다. */
+  function homeCatsResolved(st, badges){
+    var defs = homeDefaultCats(st, badges);
+    var byId = {}, byLabel = {}, i, j;
+    for (i = 0; i < defs.length; i++){
+      byId[defs[i].id] = defs[i];
+      for (j = 0; j < defs[i].items.length; j++) byLabel[defs[i].items[j].label] = defs[i].items[j];
+    }
+    var saved = homeLayoutRead();
+    var out = [], used = {}, placed = {};
+    function mk(id, title, icon, g, hidden){
+      return { id: id, title: title, icon: icon, g: g || '', hidden: !!hidden,
+        custom: !byId[id], items: [], cols: 3 };
+    }
+    if (saved){
+      for (i = 0; i < saved.cats.length; i++){
+        var sc = saved.cats[i];
+        if (!sc || typeof sc.id !== 'string' || !sc.id || used[sc.id]) continue;
+        var d = byId[sc.id];
+        var c = mk(sc.id,
+          homeLayoutCleanTitle(sc.title, d ? d.title : '카테고리'),
+          homeLayoutIcon(sc.icon, d ? d.icon : 'menu'),
+          d ? d.g : '', sc.hidden);
+        var tiles = Array.isArray(sc.tiles) ? sc.tiles : [];
+        for (j = 0; j < tiles.length; j++){
+          var lb = tiles[j];
+          if (byLabel[lb] && !placed[lb]){ c.items.push(byLabel[lb]); placed[lb] = 1; }
+        }
+        used[sc.id] = 1;
+        out.push(c);
+      }
+    }
+    /* 저장본에 없는 기본 카테고리(새 버전에서 늘어난 것)는 뒤에 붙인다. */
+    for (i = 0; i < defs.length; i++){
+      if (used[defs[i].id]) continue;
+      var nc = mk(defs[i].id, defs[i].title, defs[i].icon, defs[i].g, false);
+      for (j = 0; j < defs[i].items.length; j++){
+        if (placed[defs[i].items[j].label]) continue;
+        nc.items.push(defs[i].items[j]); placed[defs[i].items[j].label] = 1;
+      }
+      out.push(nc);
+    }
+    /* 어디에도 없는 새 타일은 원래 카테고리로 되돌린다. */
+    for (i = 0; i < defs.length; i++){
+      for (j = 0; j < defs[i].items.length; j++){
+        var t = defs[i].items[j];
+        if (placed[t.label]) continue;
+        var host = null;
+        for (var k = 0; k < out.length; k++) if (out[k].id === defs[i].id) host = out[k];
+        if (!host){ host = mk(defs[i].id, defs[i].title, defs[i].icon, defs[i].g, false); out.push(host); }
+        host.items.push(t); placed[t.label] = 1;
+      }
+    }
+    for (i = 0; i < out.length; i++) out[i].cols = out[i].items.length >= 4 ? 4 : 3;
     return out;
+  }
+  function homeLayoutSnapshot(cats){
+    return { v: 1, cats: (cats || []).map(function(c){
+      return { id: String(c.id), title: homeLayoutCleanTitle(c.title), icon: homeLayoutIcon(c.icon),
+        hidden: !!c.hidden, tiles: (c.items || []).map(function(t){ return t.label; }) };
+    }) };
+  }
+  function homeLayoutCacheWrite(layout){
+    try {
+      if (layout) localStorage.setItem(HOME_LAYOUT_KEY, JSON.stringify(layout));
+      else localStorage.removeItem(HOME_LAYOUT_KEY);
+    } catch(e){}
+  }
+  function homeLayoutWrite(layout){
+    state.homeLayout = layout || null;
+    state.homeDirty = true;
+    homeLayoutCacheWrite(state.homeLayout);
+    homeLayoutSaveSoon();
+  }
+  /* 서버 저장 — 연달아 바꿔도 마지막 것만 올린다(350ms). 실패하면 토스트에서 바로 다시 시도. */
+  var homeSaveTimer = null, homeSaving = false, homeSaveAgain = false;
+  function homeLayoutSaveSoon(){
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+    clearTimeout(homeSaveTimer);
+    homeSaveTimer = setTimeout(homeLayoutFlush, 350);
+  }
+  function homeLayoutFlush(){
+    clearTimeout(homeSaveTimer);
+    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+    if (homeSaving){ homeSaveAgain = true; return; }
+    homeSaving = true;
+    homeSaveAgain = false;
+    apiPost(withToken({ action: 'save-home-layout', homeLayout: state.homeLayout || null }))
+      .then(function(body){
+        homeSaving = false;
+        state.homeDirty = homeSaveAgain;
+        if (body && body.homeLayout !== undefined && !homeSaveAgain){
+          state.homeLayout = body.homeLayout || null;
+          homeLayoutCacheWrite(state.homeLayout);
+        }
+        if (homeSaveAgain) homeLayoutFlush();
+      })
+      .catch(function(err){
+        homeSaving = false;
+        homeSaveAgain = false;
+        toast('홈 카테고리 설정을 저장하지 못했어요', { label: '다시 시도', fn: homeLayoutFlush });
+      });
+  }
+  /* 지금 화면 기준 카테고리 목록을 고쳐 저장하고 다시 그린다. */
+  function homeLayoutEdit(mut){
+    var cats = homeCatsResolved();
+    mut(cats);
+    homeLayoutWrite(homeLayoutSnapshot(cats));
+    render();
+  }
+  function homeLayoutReset(){
+    state.homeLayout = null;
+    state.homeDirty = true;
+    try { localStorage.removeItem(HOME_LAYOUT_KEY); } catch(e){}
+    homeLayoutFlush();
+    render();
+    toast('홈 카테고리를 처음 상태로 되돌렸어요');
+  }
+  /* 설정의 `기본 순서로 되돌리기` — 예전 이름 그대로 부른다. */
+  function clearHomeTileOrder(){ homeLayoutReset(); }
+  /* 끌어서 놓은 결과를 화면 DOM 그대로 저장한다(카테고리 순서 + 타일 소속·순서). */
+  function homeLayoutFromDOM(){
+    var cats = homeCatsResolved();
+    var byId = {};
+    for (var i = 0; i < cats.length; i++) byId[cats[i].id] = cats[i];
+    var byLabel = {};
+    cats.forEach(function(c){ c.items.forEach(function(t){ byLabel[t.label] = t; }); });
+    /* PC 대시보드와 폰 홈이 같은 DOM 에 함께 있을 수 있다 — 지금 보이는 쪽만 읽는다. */
+    var hosts = document.querySelectorAll('.hm2-cats[data-hcats="1"]');
+    var host = null;
+    for (var h = 0; h < hosts.length; h++){ if (hosts[h].getClientRects().length){ host = hosts[h]; break; } }
+    if (!host && hosts.length) host = hosts[0];
+    if (!host) return null;
+    var secs = host.querySelectorAll('.hm2-cat[data-cat-id]');
+    if (!secs.length) return null;
+    var out = [];
+    for (var s2 = 0; s2 < secs.length; s2++){
+      var id = secs[s2].getAttribute('data-cat-id');
+      var base = byId[id];
+      if (!base) continue;
+      var grid = secs[s2].querySelector('[data-cat-tiles]');
+      var labels = [];
+      if (grid){
+        var tiles = grid.querySelectorAll('.hm2-tile[data-tile]');
+        for (var t2 = 0; t2 < tiles.length; t2++){
+          var lb = tiles[t2].getAttribute('data-tile');
+          if (byLabel[lb]) labels.push(lb);
+        }
+      }
+      out.push({ id: id, title: base.title, icon: base.icon, hidden: !!base.hidden, tiles: labels });
+    }
+    /* 화면에 없는(숨긴) 카테고리는 뒤에 그대로 둔다. */
+    cats.forEach(function(c){
+      if (c.hidden) out.push({ id: c.id, title: c.title, icon: c.icon, hidden: true,
+        tiles: c.items.map(function(t){ return t.label; }) });
+    });
+    return { v: 1, cats: out };
+  }
+  function homeLayoutSaveDOM(){
+    var lay = homeLayoutFromDOM();
+    if (!lay) return;
+    homeLayoutWrite(lay);
+    render();
+    toast('홈 카테고리 순서를 저장했어요');
+  }
+
+  /* 카테고리 한 칸 — 모바일 홈과 PC 대시보드(주요 업무)가 같은 함수를 쓴다.
+     헤더 오른쪽 `편집` 알약(v40.48) · 제목을 누르면 이름 바로 수정 · 끌어서 순서/타일 이동. */
+  function homeCatSectionHTML(c, hasSite, extraCls){
+    var tiles = (c.items || []).map(function(t){ return homeTile2HTML(t, !hasSite && t.site); }).join('');
+    return '<section class="hm2-cat' + (c.g ? ' g-' + c.g : '') + (extraCls ? ' ' + extraCls : '') + '"'
+      + ' data-cat="' + esc(c.title) + '" data-cat-id="' + esc(c.id) + '">'
+      + '<div class="hm2-cat-h">'
+      +   '<i class="hm2-cic" aria-hidden="true">' + (UI_ICON[c.icon] || UI_ICON.menu || '') + '</i>'
+      +   '<b class="hm2-ct" data-act="hc-rename" data-id="' + esc(c.id) + '" title="눌러서 이름 수정">' + esc(c.title) + '</b>'
+      +   '<button type="button" class="hm2-cedit" data-act="hc-open" data-id="' + esc(c.id) + '"'
+      +     ' aria-label="' + esc(c.title) + ' 카테고리 편집">'
+      +     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+      +     '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M9 3.5v17M3.5 9h5.5"/></svg>'
+      +     '<span>편집</span></button>'
+      + '</div>'
+      + '<div class="hm2-tiles c' + c.cols + '" data-cat-tiles="' + esc(c.id) + '">'
+      +   (tiles || '<p class="hm2-cempty">아래 편집에서 타일을 끌어다 놓거나, 다른 카테고리 타일을 이리로 옮겨 오세요</p>')
+      + '</div></section>';
   }
 
   function renderHomeView(view){
@@ -1640,41 +1851,10 @@
     var st = homeStatusData();
     var notice = homeNoticeData(st);
 
-    /* 시안 4개 카테고리 — 항목·동작은 기존 홈 타일과 같은 함수를 그대로 부른다. */
-    var cats = [
-      /* v39.96 — 묶음을 하는 일 기준으로 다시 나눴다(기능·동작은 그대로).
-         사내 일은 `사내 관리`, 계약·손익·거래처는 `계약 · 정산`. 전체일정은 하단 `일정` 탭이 맡는다. */
-      { title: '공정 · 현장', g: 'site', icon: 'finish', cols: 4, items: [
-        { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks', pickSite: true },
-        { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', site: true, pickSite: true },
-        { label: '현장별정보', icon: 'image', act: 'edit-site', pickSite: true },
-        { label: 'AS접수', icon: 'tool', act: 'subtab', sub: 'as', asForm: true, badge: st.asOpen, site: true, pickSite: true }
-      ] },
-      { title: '고객 관리', g: 'client', icon: 'user', cols: 3, items: [
-        { label: '고객정보 입력', icon: 'users', act: 'client-info', site: true, pickSite: true },
-        { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', site: true, pickSite: true },
-        { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', site: true, pickSite: true }
-      ] },
-      { title: '발송 · 공유', g: 'send', icon: 'send', cols: 3, items: [
-        { label: '고객발송', icon: 'send', act: 'share-site', site: true, pickSite: true },
-        { label: '시공자발송', icon: 'worker', act: 'copy-partner-link', site: true, pickSite: true },
-        { label: '이메일 보내기', icon: 'mail', act: 'mail-open', site: true, pickSite: true }
-      ] },
-      /* v39.96 — 사내 관리: 팀 캘린더 · 연차 · 병가/경조사(한 칸) · 직원등록(팀원 관리 창).
-         신청서를 저장하면 팀 캘린더에 바로 표시된다. */
-      { title: '사내 관리', g: 'team', icon: 'calendar', cols: 4, items: [
-        { label: '팀 캘린더', icon: 'calendar', act: 'team-open' },
-        { label: '연차신청서', icon: 'leave', act: 'team-req-open', req: 'leave' },
-        { label: '병가·경조사', icon: 'family', act: 'home-subgrp', grp: 'sickfam' },
-        { label: '직원등록', icon: 'user', act: 'team-members-open' }
-      ] },
-      { title: '계약 · 정산', g: 'company', icon: 'contract', cols: 4, items: [
-        { label: '계약 관리', icon: 'contract', act: 'home-subgrp', grp: 'contract', badge: badges.chgWait },
-        { label: '견적서', icon: 'fileplus', act: 'tab', tab: 'estimate' },
-        { label: '손익 관리', icon: 'chart', act: 'home-subgrp', grp: 'finance' },
-        { label: '거래처 관리 · 현황', icon: 'users', act: 'tab', tab: 'contacts' }
-      ] }
-    ];
+    /* v40.48 — 카테고리·타일 구성은 저장된 개인화 설정(homeLayout)을 따른다.
+       기본값(코드) → 저장본(서버·이 기기) 순서로 합쳐 지금 그릴 목록을 만든다. */
+    var cats = homeCatsResolved(st, badges);
+    var visibleCats = cats.filter(function(c){ return !c.hidden; });
 
     var statusHTML = '<section class="hm2-stat">'
       + '<button type="button" class="hm2-stat-h" data-act="home-agenda" data-scope="all" aria-label="오늘의 업무 현황 · 전체일정 열기">'
@@ -1695,22 +1875,21 @@
     /* v40.45 — 오늘 팀 일정이 있으면 공지 아래 한 줄로(폰 한 화면 유지). */
     var teamLineHTML = (typeof pcMobileTeamLineHTML === 'function') ? pcMobileTeamLineHTML() : '';
 
-    var catsHTML = cats.map(function(c){
-      var ordered = homeTilesOrdered(c.title, c.items);
-      /* v39.90 — 그룹마다 은은한 색(g-*) — 제목 앞 점과 아이콘 바탕에만 쓴다. */
-      return '<section class="hm2-cat' + (c.g ? ' g-' + c.g : '') + '" data-cat="' + esc(c.title) + '">'
-        + '<div class="hm2-cat-h"><i class="hm2-cdot" aria-hidden="true"></i>'
-        +   '<b>' + esc(c.title) + '</b></div>'
-        + '<div class="hm2-tiles c' + c.cols + '">'
-        +   ordered.map(function(t){ return homeTile2HTML(t, !hasSite && t.site); }).join('')
-        + '</div></section>';
+    var catsHTML = visibleCats.map(function(c){
+      return homeCatSectionHTML(c, hasSite);
     }).join('');
 
     /* v40.44 — 넓은 화면에서는 시안대로 PC 대시보드(4지표 · 진행중인 현장 · 주간 일정 · 바로가기 · 공지/알림/손익)를
        같은 데이터(st)로 그린다. 폰에서는 이 블록을 만들지 않고 기존 한 화면 홈을 그대로 쓴다. */
     var pcHtml = (typeof pcDashHTML === 'function' && typeof pcIsPC === 'function' && pcIsPC())
       ? pcDashHTML(st) : '';
-    var html = pcHtml + '<div class="hm2">' + statusHTML + noticeHTML + teamLineHTML + catsHTML + '</div>';
+    /* 카테고리를 한 덩어리(.hm2-cats)로 묶어 끌어서 순서를 바꾼다(v40.48). */
+    if (!visibleCats.length){
+      catsHTML = '<div class="hm2-allhidden"><b>모든 카테고리가 숨겨져 있어요</b>'
+        + '<button type="button" class="btn sm" data-act="hc-manage">카테고리 관리</button></div>';
+    }
+    var html = pcHtml + '<div class="hm2">' + statusHTML + noticeHTML + teamLineHTML
+      + '<div class="hm2-cats" data-hcats="1">' + catsHTML + '</div></div>';
     paintView(view, html);
     syncHomePushTile();
     /* v39.69 — 공지 한 줄을 8초마다 다음 소식으로 넘긴다(소식 2개 이상일 때만). */

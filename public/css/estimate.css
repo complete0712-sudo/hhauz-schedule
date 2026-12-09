@@ -100,21 +100,23 @@ body.est-view .content{padding-bottom:10px}
 .est-tx{font-size:12px;color:var(--faint);text-align:center;transition:transform .15s ease}
 .est-trade.open .est-tx{transform:rotate(180deg)}
 .est-tb{background:var(--bg)}
-.est-hrow{display:grid;grid-template-columns:24px minmax(130px,1fr) 44px 70px 96px 88px 104px 130px 48px;
-  gap:6px;padding:6px 12px;border-top:1px solid var(--line);font-size:10px;font-weight:750;color:var(--faint)}
-.est-hrow span:nth-child(5),.est-hrow span:nth-child(6),.est-hrow span:nth-child(7),.est-hrow span:nth-child(9){text-align:right}
+/* v40.48 — 시안 #39470 표: [체크] 품목명/규격 · 단위 · 수량 · 단가(판) · 금액 · ⋮ */
+.est-hrow,.est-row{display:grid;grid-template-columns:26px minmax(0,1fr) 42px 96px 104px 116px 26px;
+  gap:8px;align-items:center}
+.est-hrow{padding:6px 12px;border-top:1px solid var(--line);font-size:10px;font-weight:750;color:var(--faint)}
+.est-hrow .r{text-align:right}
+.est-hrow .est-ckall{justify-self:start}
 
-.est-row{display:grid;grid-template-columns:24px minmax(130px,1fr) 44px 70px 96px 88px 104px 130px 48px;font-size:12px;
-  gap:6px;align-items:center;padding:7px 12px;border-top:1px solid var(--line);background:var(--card)}
+.est-row{font-size:12px;padding:7px 12px;border-top:1px solid var(--line);background:var(--card)}
 .est-row.off{background:transparent}
 .est-row.off:hover{background:var(--bg-2)}
 .est-ck{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line-strong);background:var(--card);
   color:#fff;font-size:12px;font-weight:800;line-height:1;cursor:pointer;padding:0;font-family:inherit}
 .est-ck.on{background:var(--sage);border-color:var(--sage)}
 .est-n{min-width:0}
-.est-n b{display:block;font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:var(--ls);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.est-n em{display:block;margin-top:1px;font-style:normal;font-size:10.5px;font-weight:600;color:var(--faint);
+.est-n b{display:block;font-size:12.5px;font-weight:750;color:var(--ink);letter-spacing:var(--ls);line-height:1.25;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}
+.est-n em{display:block;margin-top:1px;font-style:normal;font-size:10.5px;font-weight:600;color:var(--faint);line-height:1.25;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .est-row.off .est-n b{font-weight:600;color:var(--sub)}
 .est-u{font-size:11px;font-weight:650;color:var(--sub);text-align:center}
@@ -126,7 +128,17 @@ body.est-view .content{padding-bottom:10px}
   padding:0 7px;font-family:inherit;font-size:12px;font-weight:650;color:var(--ink);text-align:right;min-width:0}
 .est-fs input:focus{outline:none;border-color:var(--sage)}
 .est-fs input::-webkit-outer-spin-button,.est-fs input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.est-a{font-size:12px;font-weight:800;color:var(--ink);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 표 꼬리 — 선택 N개 / 전체 N개 | 소계(선택) N원 */
+.est-tfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;
+  border-top:1px solid var(--line);background:var(--bg-2);font-size:10.5px;font-weight:700;color:var(--faint);
+  white-space:nowrap;overflow:hidden}
+.est-tfoot span{display:inline-flex;align-items:baseline;gap:3px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.est-tfoot b{font-size:11px;font-weight:850;color:var(--ink);font-variant-numeric:tabular-nums}
+.est-tfoot span:last-child b{font-size:12px;color:var(--sage)}
+.est-ckall{border-style:dashed}
+.est-ckall.on{border-style:solid}
+.est-a{font-size:12px;font-weight:850;color:var(--ink);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-variant-numeric:tabular-nums}
 .est-a.est-dim{color:var(--faint);font-weight:650}
 .est-memo{width:100%;height:30px;border:1px solid transparent;border-radius:7px;background:transparent;padding:0 6px;
   font-family:inherit;font-size:11.5px;font-weight:600;color:var(--sub);min-width:0}
@@ -300,20 +312,10 @@ body.est-view .content{padding-bottom:10px}
   .es-b b{font-size:13.5px}
   .es-b:nth-child(6) b{font-size:14px}
   .est-tabs button{height:32px;font-size:12px}
-  .est-hrow{display:none}
-  .est-row{grid-template-columns:24px minmax(0,1fr) 34px 82px;
-    grid-template-areas:"ck n u a" "ck fs fs fs" "memo memo memo mg";
-    gap:4px 6px;padding:8px 10px;row-gap:5px}
-  .est-ck{grid-area:ck;align-self:start;margin-top:2px}
-  .est-n{grid-area:n}
-  .est-u{grid-area:u}
-  .est-a{grid-area:a}
-  .est-fs{grid-area:fs;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
-  .est-fs-off{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
-  .est-row.off .est-memo-off,.est-row.off .est-a{display:none}
-  .est-fs label i{display:block}
-  .est-memo{grid-area:memo;margin-top:2px}
-  .est-mg{grid-area:mg;align-self:end}
+  /* 폰: 같은 표를 좁은 열로(가로 스크롤 0) — 줄 높이는 내용에 맞춘다. */
+  .est-hrow,.est-row{grid-template-columns:20px minmax(0,1fr) 26px 62px 58px 68px 18px;gap:4px}
+  .est-row{padding:8px 10px}
+  .est-ck{margin-top:0}
   .est-n b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .est-th{grid-template-columns:minmax(0,1fr) 46px 78px 16px;height:44px;padding:0 10px;gap:5px}
   .est-tn{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -465,7 +467,7 @@ body.est-view .content{padding-bottom:10px}
 .est-p::-webkit-outer-spin-button,.est-p::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .est-p-off{display:flex;align-items:center;justify-content:flex-end;font-size:11.5px;font-weight:700;color:var(--sub);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
-.est-step{display:grid;grid-template-columns:22px minmax(0,1fr) 22px;align-items:center;height:28px;
+.est-step{display:grid;grid-template-columns:20px minmax(0,1fr) 20px;align-items:center;height:28px;
   border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
 .est-step button{height:100%;border:0;background:var(--bg-2);color:var(--sub);display:grid;place-items:center;cursor:pointer;padding:0;font-family:inherit}
 .est-step button:hover{background:var(--sage-soft);color:var(--sage)}
@@ -552,10 +554,11 @@ body.est-view .content{padding-bottom:10px}
   .est-tn{font-size:12.5px}
   .est-tc{font-size:9.5px}
   .est-ta{font-size:11.5px}
-  .est-hrow{display:grid;grid-template-columns:24px minmax(0,1fr) 22px 55px 64px 58px 20px;gap:4px;padding:5px 10px;font-size:9px}
-  .est-row{grid-template-columns:24px minmax(0,1fr) 22px 55px 64px 58px 20px;grid-template-areas:none;
-    gap:4px;padding:5px 10px;font-size:11px}
+  .est-hrow{grid-template-columns:20px minmax(0,1fr) 26px 62px 58px 68px 18px;gap:4px;padding:5px 10px;font-size:9px}
+  .est-row{grid-template-columns:20px minmax(0,1fr) 26px 62px 58px 68px 18px;grid-template-areas:none;
+    gap:4px;padding:6px 10px;font-size:11px}
   .est-row > *{grid-area:auto}
+  .est-tfoot{padding:6px 10px;font-size:10px}
   .est-ck{width:20px;height:20px;border-radius:5px}
   .est-ck .ei{width:12px;height:12px}
   .est-n b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
@@ -563,9 +566,11 @@ body.est-view .content{padding-bottom:10px}
   .est-u{font-size:10px}
   .est-p{font-size:11px;height:26px;padding:0 2px}
   .est-p-off{font-size:10.5px;padding-right:2px}
-  .est-step{grid-template-columns:18px minmax(0,1fr) 18px;height:26px}
+  /* v40.48 — 수량 칸이 좁아 값이 비어 보이던 문제: 가운데 칸 최소 폭을 주고 글자를 키웠다. */
+  .est-step{grid-template-columns:20px minmax(38px,1fr) 20px;height:28px}
   .est-step .ei{width:10px;height:10px}
-  .est-step input{font-size:11px}
+  .est-step input{font-size:12px;font-weight:800;min-width:34px;padding:0 2px}
+  .est-step input:placeholder-shown{background:transparent}
   .est-a{height:26px;font-size:10.5px;padding:0 5px}
   .est-a u{display:none}
   .est-more{width:20px;height:26px}
@@ -706,20 +711,14 @@ body.est-view .content{padding-bottom:10px}
 .bb-acts.two{grid-template-columns:1fr 1fr}
 
 @media (max-width:899px){
-  /* 폰: 품목명은 첫 줄 전체, 수량·단가·금액은 둘째 줄 (칸이 깨지지 않게) */
-  .est-hrow{display:none}
-  .est-row{grid-template-columns:20px minmax(0,1fr) 22px;grid-template-areas:"ck n more" "ck r2 r2";
-    row-gap:4px;gap:4px 8px;padding:7px 10px}
-  .est-row > *{grid-area:auto}
-  .est-row .est-ck{grid-area:ck;align-self:start;margin-top:1px}
-  .est-row .est-n{grid-area:n}
-  .est-row .est-more{grid-area:more;align-self:start}
-  .est-r2{grid-area:r2;display:flex;align-items:center;gap:6px;min-width:0}
-  .est-r2 .est-u{flex:0 0 24px;text-align:left;font-size:10.5px}
-  .est-r2 .est-p{flex:1 1 auto;width:auto;min-width:0;height:28px;text-align:right}
-  .est-r2 .est-step{flex:0 0 82px}
-  .est-r2 .est-a{flex:0 0 auto;min-width:80px;justify-content:flex-end}
-  .est-r2 .est-qtyoff{flex:0 0 52px;text-align:center}
+  /* v40.48 — 품목 줄은 위의 7열 표 규칙을 그대로 쓴다(이 블록은 변경·추가 줄에만 적용).
+     변경·추가 줄(.chg-row)은 품목명·단위·수량·단가·금액을 두 줄로 나눠 쓴다. */
+  .chg-row .est-r2{grid-area:r2;display:flex;align-items:center;gap:6px;min-width:0}
+  .chg-row .est-r2 .est-u{flex:0 0 24px;text-align:left;font-size:10.5px}
+  .chg-row .est-r2 .est-p{flex:1 1 auto;width:auto;min-width:0;height:28px;text-align:right}
+  .chg-row .est-r2 .est-step{flex:0 0 82px}
+  .chg-row .est-r2 .est-a{flex:0 0 auto;min-width:80px;justify-content:flex-end}
+  .chg-row .est-r2 .est-qtyoff{flex:0 0 52px;text-align:center}
 
   .chg-subtabs{gap:5px}
   .chg-sub{height:38px;font-size:11px;gap:4px}
@@ -923,3 +922,30 @@ body.est-view .content{padding-bottom:10px}
   /* 추가견적 하단 바가 앱 하단 탭바에 가리지 않게 페이지 끝 여백 */
   .cg{padding-bottom:86px}
 }
+
+/* ===== v40.48 — 시안 #39470 표 다듬기 (품목명이 가장 넓게, 금액은 굵은 숫자만) ===== */
+.est-row .est-a{background:transparent;padding:0 2px;font-weight:850;color:var(--ink)}
+.est-row .est-a.est-dim{color:var(--faint);font-weight:700}
+@media (max-width:899px){
+  .est-hrow,.est-row{grid-template-columns:18px minmax(0,1fr) 24px 58px 50px 62px 16px;gap:3px 4px}
+  .est-hrow{padding:5px 8px}
+  .est-row{padding:7px 8px}
+  .est-row .est-n b{font-size:11.5px}
+  .est-row .est-n em{font-size:9.5px}
+  .est-row .est-u{font-size:10px}
+  .est-row .est-p{font-size:10.5px;height:26px;padding:0}
+  .est-row .est-a{font-size:10.5px}
+  .est-row .est-step{grid-template-columns:16px minmax(0,1fr) 16px;height:26px}
+  .est-row .est-step .ei{width:9px;height:9px}
+  .est-row .est-step input{font-size:11px;min-width:0;padding:0}
+  .est-row .est-more{width:16px;height:26px}
+  .est-row .est-more .ei{width:12px;height:12px}
+  .est-tfoot{padding:6px 8px}
+}
+@media (max-width:899px){
+  /* 품목명은 두 줄까지(시안) — 앞선 nowrap 규칙보다 우선 */
+  .est-row .est-n b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;line-height:1.25;word-break:keep-all}
+}
+.est-tfoot span{display:inline-flex;align-items:baseline;gap:0}
+.est-tfoot b{padding:0 1px}
