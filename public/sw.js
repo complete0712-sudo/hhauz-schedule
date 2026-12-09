@@ -350,8 +350,13 @@
  *   · `창호`(window) 분류는 비-재현하늘창 3종(KCC·LX하우시스·영림)만 있어 지시대로 다 지웠다.
  *   · 창호는 이제 0종(빈 목록) — 재현하늘창은 `문짝·도어`(문틀) 쪽 5종에 그대로 둔다.
  *   카탈로그 주소 판 올림(?v=40.50-14869). 화면 캐시 올림. */
-try { importScripts('/js/brand.js?v=40.18'); } catch (e) {}
-const CACHE = 'ohu-schedule-v40.50';
+/* v40.51 — 점검 정리본(app-pc 회사 이름 BRAND 값화 · brand.js 판 통일)을 최신 자재 DB 위에 올림.
+ *   · `app-pc.js` 의 `'오하우'` 직접 쓰기 3곳 → `BRAND.name`(개발 원칙 1). 화면에 보이는 글자는 그대로.
+ *   · sw 안 brand.js 판(40.18)이 화면 판과 어긋나 `npm test` 가 실패하던 것을 맞췄다(→ 40.51).
+ *   · 마감재 DB 는 v40.50 그대로 14,869종(재현하늘창 몰딩 0 · 창호 0) — 카탈로그는 건드리지 않았다.
+ *   카탈로그 주소(?v=40.51-14869) · 화면 캐시 올림. 화면 변화 없음. */
+try { importScripts('/js/brand.js?v=40.51'); } catch (e) {}
+const CACHE = 'ohu-schedule-v40.51';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

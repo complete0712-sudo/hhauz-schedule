@@ -205,7 +205,7 @@ function pcNavHTML(){
   try { name = String(((state.sites || [])[0] || {}).managerName || '').trim(); } catch(e){}
   var role = '관리자';
   return '<div class="pcn-brand">'
-      + '<div class="pcn-logo"><b data-brand="mark">O:HAU</b><span data-brand="name">오하우</span></div>'
+      + '<div class="pcn-logo"><b data-brand="mark">O:HAU</b><span data-brand="name">' + BRAND.name + '</span></div>'
       + '<p>인테리어 프로젝트 관리</p>'
     + '</div>'
     + '<nav class="pcn-menu" aria-label="주 메뉴">' + items + '</nav>'
@@ -244,7 +244,7 @@ function pcTitleOf(){
     if (sub === 'payment') return '입금일정';
     return '공정표';
   }
-  return '오하우';
+  return BRAND.name;
 }
 function pcHeadHTML(){
   return '<div class="pch-title"><b id="pcHeadTitle">' + esc(pcTitleOf()) + '</b>'
@@ -721,7 +721,7 @@ function pcHelpOpen(){
     ov.className = 'pcho';
     ov.innerHTML = '<div class="pcho-bg" data-act="pc-help-close"></div>'
       + '<div class="pcho-card" role="dialog" aria-modal="true" aria-label="도움말">'
-      +   '<div class="pcho-h"><b>오하우 PC 화면 안내</b><button type="button" data-act="pc-help-close" aria-label="닫기">×</button></div>'
+      +   '<div class="pcho-h"><b>' + BRAND.name + ' PC 화면 안내</b><button type="button" data-act="pc-help-close" aria-label="닫기">×</button></div>'
       +   '<div class="pcho-b">'
       +     '<section><h3>메뉴</h3><p>왼쪽 사이드바에서 <b>현장관리 · 고객관리 · 마감재 리스트 · 계약·정산 · 발송·공유 · 사내관리 · 통계·리포트</b>를 엽니다. 묶인 메뉴는 이름을 누르면 펼쳐집니다.</p></section>'
       +     '<section><h3>통합 검색</h3><p>상단 검색창 또는 <kbd>Ctrl</kbd> + <kbd>K</kbd>. 현장명·고객명·자재명을 한 번에 찾습니다.</p></section>'

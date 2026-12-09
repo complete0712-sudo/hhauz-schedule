@@ -41,7 +41,7 @@
 - 관리자/시공자 화면 구분은 **경로**로 합니다(`/admin` → 로그인 창, `/partner` → 시공자 화면). 그래서 세 HTML이 같은 js를 씁니다.
 - `public/admin.html`·`public/partner.html` 은 `python3 scripts/make-admin.py` 로 `index.html` 에서 다시 만듭니다(제목·OG 메타만 다름). **직접 고치지 마세요.**
   v39.87: 스크립트가 문구가 아니라 태그 자리를 찾아 바꾸므로 `index.html` 문구가 바뀌어도 깨지지 않습니다. `python3 scripts/make-admin.py --check` 로 어긋남만 점검할 수 있고, `npm test` 가 같은 점검을 합니다.
-- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v40.18` · `?v=40.18`). **둘이 다르면 `npm test` 가 실패합니다.**
+- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v40.51` · `?v=40.51`). **둘이 다르면 `npm test` 가 실패합니다.**
 
 ## 개발 원칙 — 내부용에서 판매용까지
 
@@ -1531,3 +1531,28 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
   390×844 실측 `tools/v4041-check.mjs` **34/34**(걸레받이 26종·브랜드 3로고 · 방문하드웨어 382종/히든도어용 42종 ·
   가구 필름 1,121종 · 몰딩 334+데코몰딩 122=456종 · 계림 19장/티앤피 448장/두영 75장 사진 로드 · 깨진 사진 0 · 콘솔 오류 0).
   스크린샷은 `shots/v40.41-local` · `shots/v40.41-live`.
+
+## v40.51 — 점검 정리본(판 표기 통일 · PC 회사 이름 `BRAND` 값)을 최신 자재 DB 위에
+
+- **무엇을** — 대표님이 보내신 `v40.49` 점검 정리본의 코드 개선만 지금 코드(`v40.50`) 위에 올렸다.
+  · `public/js/app-pc.js` 의 회사 이름 직접 쓰기 3곳(`PC 브랜드 로고 이름`·`pcTitleOf()` 기본값·`PC 화면 안내` 제목) → `BRAND.name`.
+  · `public/sw.js` 안 `importScripts('/js/brand.js?v=…')` 판을 화면 판과 통일(`40.18` → `40.51`).
+  · 판 표기를 `40.51` 하나로: `index.html`/`admin.html`/`partner.html` 의 `?v=`(23곳), OG 카드·아이콘 주소, `manifest.json` 아이콘,
+    `scripts/make-admin.py` `CARD_V`, `sw.js` `CACHE` = `ohu-schedule-v40.51`.
+- **왜** — 판 형식(`40.48b`)과 sw 안 brand.js 판(`40.18`)이 어긋나 `npm test` 가 실패했고, 회사 이름 직접 쓰기는 개발 원칙 1 위반이다.
+  화면에 보이는 글자는 그대로다(값이 `brand.json` 의 `오하우`라서).
+- **자재 DB 는 그대로** — `public/data/materials-catalog.json` **14,869종**(몰딩 재현하늘창 0 · 창호 0). ZIP 안의 옛 코드(`?v=40.41-15084`)로 되돌리지 않았고,
+  `MAT_JSON_URL` = `?v=40.51-14869`(판 번호만 올림, 내용 동일).
+- **확인** — `node --check`(public/js·sw·api·lib·tests) 전부 통과, `python3 scripts/make-admin.py --check` ok(5파일), `node --test` 166/177.
+  실패 11건은 이번 변경과 무관한 기존 실패 — 카탈로그 건수를 `9,645`로 박아 둔 테스트 3건, v40.44 쿨 뉴트럴 팔레트 이후 옛 웜 색을 찾는 테스트 5건,
+  가독성 블록(`tools/readable-css.mjs`) 3건.
+
+## v40.50 — 창호에서 재현하늘창 제외 전체 삭제 (14,872 → 14,869종)
+
+- `창호`(window) 분류에 남아 있던 비-재현하늘창 3종(KCC·LX하우시스·영림)만 있어 지시대로 모두 지웠다 → 창호 0종(빈 목록).
+  재현하늘창은 `문짝·도어`(문틀) 쪽 5종에 그대로 둔다. `MAT_JSON_URL` = `?v=40.50-14869`.
+
+## v40.49 — 몰딩에서 재현하늘창 제품 212종 제거 (15,084 → 14,872종)
+
+- `몰딩` 분류에 섞여 있던 재현하늘창 브랜드 항목만 지웠다. 몰딩 브랜드는 영림 133 · 예림 65 · 락소(LAXO) 46 만 남는다.
+  다른 분류(`문짝·도어` 등)의 재현하늘창 5종은 그대로. `MAT_JSON_URL` = `?v=40.49-14872`.
