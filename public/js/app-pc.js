@@ -357,6 +357,38 @@ function pcDashSitesHTML(st){
     + '<div class="pcd-thead"><span>현장명</span><span>공정률</span><span>진행상태</span><span>공사기간</span></div>'
     + '<div class="pcd-tbody">' + body + '</div></section>';
 }
+/* v40.45 — 팀 캘린더 일정을 대시보드 주간 일정에 합쳐 보여 준다.
+   기존 teamEvents(state.teamEvents)를 그대로 쓰고, 라벨 색은 teamEventColor()/TEAM_LABEL_DEFS 를 따른다. */
+function pcTeamEventsOn(day){
+  var out = [];
+  var list = (typeof teamEventsList === 'function') ? teamEventsList() : (state.teamEvents || []);
+  for (var i = 0; i < list.length; i++){
+    var ev = list[i] || {};
+    var r = (typeof teamRange === 'function') ? teamRange(ev) : { a: String(ev.start || '').slice(0, 10), b: String(ev.end || '').slice(0, 10) };
+    if (!r.a) continue;
+    if (day < r.a || day > (r.b || r.a)) continue;
+    var st = String(ev.start || '');
+    var time = (ev.allDay === false && st.length > 10) ? st.slice(11, 16) : '종일';
+    out.push({ ev: ev, time: time, color: (typeof teamEventColor === 'function') ? teamEventColor(ev) : (ev.color || '#3978C8') });
+  }
+  out.sort(function(a, b){
+    return (typeof teamEventCompare === 'function') ? teamEventCompare(a.ev, b.ev) : 0;
+  });
+  return out;
+}
+function pcTeamEventChip(ev){
+  var lb = String(ev.label || '기타');
+  return '<em class="pcd-tmchip" style="--tc:' + esc(teamLabelColorOf ? teamLabelColorOf(lb) : (ev.color || '#3978C8')) + '">' + esc(lb) + '</em>';
+}
+function pcTeamDayCount(){
+  var today = todayStr();
+  var base = toDate(today);
+  var dow = base.getDay();
+  var monday = new Date(base.getFullYear(), base.getMonth(), base.getDate() + (dow === 0 ? -6 : 1 - dow) + (Number(state.pcWeek) || 0) * 7);
+  var n = 0;
+  for (var i = 0; i < 7; i++) n += pcTeamEventsOn(fmtDate(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i))).length;
+  return n;
+}
 function pcWeekHTML(){
   var base = toDate(todayStr());
   var off = Number(state.pcWeek) || 0;
@@ -379,21 +411,31 @@ function pcWeekHTML(){
       }
     });
     items.sort(function(x, y){ return (x.st === 'late' ? 0 : 1) - (y.st === 'late' ? 0 : 1); });
-    var list = items.slice(0, 3).map(function(it){
+    var tev = pcTeamEventsOn(day);
+    var tlist = tev.slice(0, 3).map(function(t){
+      return '<button type="button" class="pcd-ev pcd-tmev" data-act="pc-tab" data-tab="team" style="--tc:' + esc(t.color) + '">'
+        + '<b>' + (t.time !== '종일' ? '<i class="pcd-tvtime">' + esc(t.time) + '</i>' : '') + esc(t.ev.title || '팀 일정') + '</b>'
+        + '<small>' + pcTeamEventChip(t.ev) + '</small></button>';
+    }).join('');
+    var list = tlist + items.slice(0, 3).map(function(it){
       return '<button type="button" class="pcd-ev st-' + it.st + '" data-act="pc-open-site" data-id="' + esc(it.site.id) + '">'
         + '<b>' + esc(it.site.name || '') + '</b><small>' + esc(it.task.name || '공정') + '</small></button>';
     }).join('');
-    if (items.length > 3) list += '<span class="pcd-evmore">+' + (items.length - 3) + '</span>';
+    var extra = items.length - Math.min(3, items.length) + Math.max(0, tev.length - 3);
+    if (extra > 0) list += '<span class="pcd-evmore">+' + extra + '</span>';
     return '<div class="pcd-day' + (day === today ? ' today' : '') + (idx >= 5 ? ' weekend' : '') + '">'
       + '<div class="pcd-dh"><b>' + pcWeekdayKo(dd.getDay()) + '</b><em>' + fmtShort(day) + '</em></div>'
       + '<div class="pcd-db">' + (list || '<span class="pcd-dempty"></span>') + '</div></div>';
   }).join('');
   return '<section class="pcd-card pcd-week">'
     + '<div class="pcd-ch"><b>' + PC_ICO.cal + ' 주간 일정</b><em>(' + fmtShort(days[0]) + ' ~ ' + fmtShort(days[6]) + ')</em>'
+    +   '<button type="button" class="pcd-more pcd-tmlink" data-act="pc-tab" data-tab="team">팀 캘린더 ' + PC_ICO.chevR + '</button>'
     +   '<div class="pcd-wknav"><button type="button" data-act="pc-week" data-dir="-1" aria-label="이전 주">' + PC_ICO.chevR + '</button>'
     +   '<button type="button" class="on" data-act="pc-week" data-dir="0">이번 주</button>'
     +   '<button type="button" data-act="pc-week" data-dir="1" aria-label="다음 주">' + PC_ICO.chevR + '</button></div></div>'
-    + '<div class="pcd-weekg">' + cols + '</div></section>';
+    + '<div class="pcd-weekg">' + cols + '</div>'
+    + (pcTeamDayCount() ? '' : '<div class="pcd-tmempty">이번 주 팀 일정 없음</div>')
+    + '</section>';
 }
 function pcShortcutsHTML(st){
   var items = [
@@ -925,4 +967,22 @@ function pcAfterRender(){
   pcSyncShell();
   pcBind();
   document.body.classList.toggle('pc-fin-table', state.tab === 'finish' && pcFinTableOn());
+}
+
+/* v40.45 — 모바일 홈 `오늘의 팀 일정` 한 줄(있을 때만). 폰 한 화면을 크게 밀지 않도록 1줄로 접는다. */
+function pcMobileTeamLineHTML(){
+  var list = (typeof teamEventsList === 'function') ? teamEventsList() : [];
+  if (!list.length) return '';
+  var today = todayStr();
+  var rows = pcTeamEventsOn(today);
+  if (!rows.length) return '';
+  var txt = rows.slice(0, 3).map(function(t){
+    return (t.time !== '종일' ? t.time + ' ' : '') + String(t.ev.title || '');
+  }).join(' · ') + (rows.length > 3 ? ' 외 ' + (rows.length - 3) : '');
+  var c0 = rows[0].color;
+  return '<button type="button" class="hm2-notice pc-tmline" data-act="tab" data-tab="team" style="--tc:' + esc(c0) + '">'
+    + '<span class="hm2-nic" aria-hidden="true">' + PC_ICO.cal + '</span>'
+    + '<b class="hm2-nk">팀 일정</b><i class="hm2-nsep" aria-hidden="true"></i>'
+    + '<span class="hm2-nt">' + esc(txt) + '</span>'
+    + '<span class="hm2-chev" aria-hidden="true">›</span></button>';
 }

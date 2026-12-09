@@ -1691,6 +1691,9 @@
       + '<span class="hm2-nt' + (notice.tone ? ' ' + notice.tone : '') + '">' + esc(notice.text) + '</span>'
       + '<span class="hm2-chev" aria-hidden="true">›</span></button>';
 
+    /* v40.45 — 오늘 팀 일정이 있으면 공지 아래 한 줄로(폰 한 화면 유지). */
+    var teamLineHTML = (typeof pcMobileTeamLineHTML === 'function') ? pcMobileTeamLineHTML() : '';
+
     var catsHTML = cats.map(function(c){
       var ordered = homeTilesOrdered(c.title, c.items);
       /* v39.90 — 그룹마다 은은한 색(g-*) — 제목 앞 점과 아이콘 바탕에만 쓴다. */
@@ -1706,7 +1709,7 @@
        같은 데이터(st)로 그린다. 폰에서는 이 블록을 만들지 않고 기존 한 화면 홈을 그대로 쓴다. */
     var pcHtml = (typeof pcDashHTML === 'function' && typeof pcIsPC === 'function' && pcIsPC())
       ? pcDashHTML(st) : '';
-    var html = pcHtml + '<div class="hm2">' + statusHTML + noticeHTML + catsHTML + '</div>';
+    var html = pcHtml + '<div class="hm2">' + statusHTML + noticeHTML + teamLineHTML + catsHTML + '</div>';
     paintView(view, html);
     syncHomePushTile();
     /* v39.69 — 공지 한 줄을 8초마다 다음 소식으로 넘긴다(소식 2개 이상일 때만). */

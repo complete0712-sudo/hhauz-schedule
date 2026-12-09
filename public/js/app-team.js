@@ -12,19 +12,19 @@
 var TEAM_LABEL_DEFS = [
   { name: '공사시작일', color: '#0D9488' },
   { name: '공사종료일', color: '#E11D48' },
-  { name: '연차/휴무', color: '#33302C' },
+  { name: '연차/휴무', color: '#0284C7' },
   { name: '회의', color: '#7C3AED' },
-  { name: '실측/미팅', color: '#3E3A35' },
+  { name: '실측/미팅', color: '#2563EB' },
   { name: '외근/본사', color: '#65A30D' },
   { name: '인증/행사', color: '#D97706' },
   { name: '현장/AS', color: '#0E9F6E' },
   { name: '병가', color: '#DC2626' },
   { name: '경조사', color: '#DB2777' },
-  { name: '기타', color: '#393631' }
+  { name: '기타', color: '#6B7280' }
 ];
 
 var TEAM_REQ_META = {
-  leave: { label: '연차신청서', short: '연차', icon: 'leave', color: '#33302C', sub: '연차 · 반차 · 공가' },
+  leave: { label: '연차신청서', short: '연차', icon: 'leave', color: '#0284C7', sub: '연차 · 반차 · 공가' },
   sick: { label: '병가', short: '병가', icon: 'sick', color: '#DC2626', sub: '병가 신청과 처리 상태' },
   family: { label: '경조사', short: '경조사', icon: 'family', color: '#DB2777', sub: '경조사 신청과 처리 상태' }
 };
@@ -153,6 +153,44 @@ function teamPeriodText(ev){
   return teamFmtDay(r.a) + ' ' + at + ' – ' + teamFmtDay(r.b) + ' ' + bt;
 }
 
+/* v40.46 — 같은 날 일정은 항상 시간순으로. 종일 → 시작 시각 → 종료 시각 → 제목.
+   달력 칸·선택한 날 상세·리스트·PC 대시보드가 모두 이 함수 하나를 거친다. */
+function teamClockOf(ev, which){
+  var v = String((ev && ev[which]) || '');
+  if (v.length > 10 && v.charAt(10) === 'T') return v.slice(11, 16);
+  if (v.length > 10 && v.charAt(10) === ' ') return v.slice(11, 16);
+  return '';
+}
+function teamEventCompare(a, b){
+  a = a || {}; b = b || {};
+  var aAll = a.allDay !== false, bAll = b.allDay !== false;
+  if (aAll !== bAll) return aAll ? -1 : 1;
+  var at = teamClockOf(a, 'start'), bt = teamClockOf(b, 'start');
+  if (at !== bt){
+    if (!at) return -1;
+    if (!bt) return 1;
+    return at < bt ? -1 : 1;
+  }
+  var ae = teamClockOf(a, 'end'), be = teamClockOf(b, 'end');
+  if (ae !== be){
+    if (!ae) return -1;
+    if (!be) return 1;
+    return ae < be ? -1 : 1;
+  }
+  return String(a.title || '').localeCompare(String(b.title || ''), 'ko');
+}
+function teamSortEvents(list){
+  return (list || []).slice().sort(teamEventCompare);
+}
+function teamDayEvents(date){
+  var out = [];
+  var list = teamEventsList();
+  for (var i = 0; i < list.length; i++){
+    var ev = list[i] || {}, r = teamRange(ev);
+    if (r.a && r.a <= date && date <= r.b) out.push(ev);
+  }
+  return teamSortEvents(out);
+}
 function teamFilterPass(ev){
   if (state.teamMemberFilter !== 'all'){
     var mem = ev.members || [];
@@ -175,7 +213,7 @@ function teamMonthItems(anchor){
   }
   out.sort(function(x, y){
     if (x.a !== y.a) return x.a < y.a ? -1 : 1;
-    return String(x.ev.title).localeCompare(String(y.ev.title));
+    return teamEventCompare(x.ev, y.ev);
   });
   return out;
 }
@@ -358,6 +396,11 @@ function teamMonthHTML(anchor){
         if (x.sCol !== z.sCol) return x.sCol - z.sCol;
         /* 팀 일정이 위, 현장 일정은 아래 줄로 — 현장 일정이 팀 일정을 가리지 않게. */
         if (!!x.ev._site !== !!z.ev._site) return x.ev._site ? 1 : -1;
+        if (!x.ev._site){
+          /* 같은 날 팀 일정은 시간순이 먼저, 시간이 같으면 긴 일정. */
+          var c = teamEventCompare(x.ev, z.ev);
+          if (c) return c;
+        }
         return z.span - x.span;
       });
     }
@@ -640,7 +683,7 @@ function teamDaySheetHTML(s){
     if (!r.a) continue;
     if (r.a <= s.date && s.date <= r.b) items.push(ev);
   }
-  var rows = items.length ? items.map(function(ev){ return teamRowHTML(ev); }).join('')
+  var rows = items.length ? teamSortEvents(items).map(function(ev){ return teamRowHTML(ev); }).join('')
     : '<p class="tm-empty sm">이 날은 일정이 없어요.</p>';
   return '<div class="sheet tm-sheet">'
     + '<div class="grab"></div>'
