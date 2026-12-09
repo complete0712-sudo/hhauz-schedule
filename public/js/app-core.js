@@ -954,14 +954,17 @@
       { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
       { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
       { k: 'decomolding', label: '데코몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'deco_molding' }] },
-      { k: 'artwall', label: '아트월', g: '마감재', mk: 'palette', f: [{ cat: 'film' }, { cat: 'tile' }, { cat: 'wallpaper', subs: ['프리미엄 실크', '실크벽지'] }] },
-      { k: 'flooring', label: '거실 바닥재', g: '마감재', mk: 'palette', f: [{ cat: 'flooring' }] },
-      { k: 'curtainbox', label: '커튼박스', g: '마감재', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
-      { k: 'ceiling', label: '천장 특화 마감', g: '마감재', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
+      /* v40.40 — 거실도 `마감재` 종류를 없앤다(대표 지시).
+         · 아트월·천장 특화 마감은 `필름` 종류로(벽·천장 필름과 같은 자리), 마루는 `마루` 종류로.
+         · 커튼박스는 `몰딩/걸레받이` 로. */
+      { k: 'curtainbox', label: '커튼박스', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
       { k: 'wallpaper', label: '거실 벽지', g: '도배', mk: 'palette', f: [{ cat: 'wallpaper' }] },
       /* v40.35 — 현관과 같은 종류·자재 선택 구조(필름 · 타일 · 유리·거울 · 문짝·문틀). */
       { k: 'wallfilm', label: '벽필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'filmceil', label: '천장필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
+      { k: 'artwall', label: '아트월', g: '필름', mk: 'palette', f: [{ cat: 'film' }, { cat: 'tile' }, { cat: 'wallpaper', subs: ['프리미엄 실크', '실크벽지'] }] },
+      { k: 'ceiling', label: '천장 특화 마감', g: '필름', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
+      { k: 'flooring', label: '마루', g: '마루', mk: 'palette', f: [{ cat: 'flooring' }] },
       { k: 'indirect', label: '간접조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting', sub: '간접조명(T5·라인)', exact: true }] },
       /* v40.38 — 조명 종류 아래 스위치 · 콘센트를 따로(현관과 같은 규칙). */
       { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'switch' }] },
@@ -989,10 +992,11 @@
       { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
       { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
       { k: 'decomolding', label: '데코몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'deco_molding' }] },
-      { k: 'flooring', label: '마루', g: '마감재', mk: 'palette', f: [{ cat: 'flooring' }] },
       { k: 'wallpaper', label: '도배', g: '도배', mk: 'palette', f: [{ cat: 'wallpaper' }] },
       { k: 'wallfilm', label: '벽필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'filmceil', label: '천장필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
+      /* v40.40 — 주방 `마감재` 종류를 없애고 마루를 `필름` 뒤 `마루` 종류로 센다(대표 지시). */
+      { k: 'flooring', label: '마루', g: '마루', mk: 'palette', f: [{ cat: 'flooring' }] },
       { k: 'walltile', label: '주방 벽 타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
       { k: 'floortile', label: '바닥타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
       /* v40.35 — 현관과 같은 종류 체계에 맞춰 주방에도 `조명` 종류를 둔다. */
@@ -1027,12 +1031,16 @@
       { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
       { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
       { k: 'decomolding', label: '데코몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'deco_molding' }] },
-      { k: 'flooring', label: '방별 바닥재', g: '마감재', mk: 'palette', f: [{ cat: 'flooring' }] },
-      { k: 'curtainbox', label: '커튼박스', g: '마감재', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
+      /* v40.40 — 대표 지시: 방·거실·주방의 `마감재` 종류를 없앤다(안이 중복이었다).
+         · 마루(바닥재)는 `필름` 바로 뒤 `마루` 종류로 따로 센다.
+         · 그 안에 있던 커튼박스는 `몰딩/걸레받이` 로 옮긴다(빈 종류를 만들지 않는다).
+         · 욕실 `마감재`(욕실 천장재·이너솔·문·문틀 필름·방문하드웨어)는 그대로 둔다. */
+      { k: 'curtainbox', label: '커튼박스', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
       { k: 'wallpaper', label: '방별 벽지', g: '도배', mk: 'palette', f: [{ cat: 'wallpaper' }] },
       /* v40.35 — 현관과 같은 종류·자재 선택 구조(필름 · 타일 · 유리·거울 · 문짝·문틀). */
       { k: 'wallfilm', label: '벽필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'filmceil', label: '천장필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
+      { k: 'flooring', label: '마루', g: '마루', mk: 'palette', f: [{ cat: 'flooring' }] },
       /* v40.38 — 조명 항목은 조명 자재만(스위치·콘센트는 바로 아래 각자 항목). */
       { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
       { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'switch' }] },
@@ -1056,12 +1064,14 @@
       { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
       { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
       { k: 'decomolding', label: '데코몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'deco_molding' }] },
-      { k: 'flooring', label: '안방 바닥재', g: '마감재', mk: 'palette', f: [{ cat: 'flooring' }] },
-      { k: 'curtainbox', label: '커튼박스', g: '마감재', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
+      /* v40.40 — 안방도 `마감재` 종류를 없앤다(대표 지시). 마루는 `필름` 뒤 `마루` 종류로,
+         커튼박스는 `몰딩/걸레받이` 로 옮긴다. */
+      { k: 'curtainbox', label: '커튼박스', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'wallpaper' }, { cat: 'film' }] },
       { k: 'wallpaper', label: '안방 벽지', g: '도배', mk: 'palette', f: [{ cat: 'wallpaper' }] },
       /* v40.35 — 현관과 같은 종류·자재 선택 구조(필름 · 타일 · 유리·거울 · 문짝·문틀). */
       { k: 'wallfilm', label: '벽필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'filmceil', label: '천장필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
+      { k: 'flooring', label: '마루', g: '마루', mk: 'palette', f: [{ cat: 'flooring' }] },
       /* v40.38 — 조명 항목은 조명 자재만(스위치·콘센트는 바로 아래 각자 항목). */
       { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
       { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'switch' }] },
@@ -1358,6 +1368,8 @@
     '데코몰딩': [{ cat: 'deco_molding' }],
     '도배': [{ cat: 'wallpaper' }],
     '필름': [{ cat: 'film' }],
+    /* v40.40 — `필름` 옆 `마루` 종류. 이름 없이 종류만 골라 더한 항목도 마루 자재를 건다. */
+    '마루': [{ cat: 'flooring' }],
     '조명': FIN_AUTO_LIGHT,
     '타일': [{ cat: 'tile' }],
     '유리·거울': [{ cat: 'glass_mirror' }, { cat: 'bath', sub: '욕실장·거울', exact: true, kw: '거울|미러' }],
@@ -2039,7 +2051,9 @@
   /* ---------- 제안/마감 데이터 (site.proposal) ---------- */
   function emptyProposal(){
     return { updatedAt: '', images: {}, slots: {}, layout: {}, grout: [],
-      extras: { materials: [], products: [], appliances: [] }, manual: {}, check: '', common: null, itemOff: {} };
+      extras: { materials: [], products: [], appliances: [] }, manual: {}, check: '', common: null, itemOff: {},
+      /* v40.40 — 제안서 최상단 상호명. 비어 있으면 기본 브랜드(오하우)를 쓴다. */
+      firmName: '' };
   }
   function proposalOf(site){
     var out = emptyProposal();
@@ -2117,6 +2131,8 @@
       });
     }
     if (typeof p.check === 'string') out.check = p.check;
+    /* v40.40 — 제안서 최상단 상호명(현장마다 따로). 서버도 30자로 자른다. */
+    if (typeof p.firmName === 'string') out.firmName = p.firmName.replace(/\s+/g, ' ').trim().slice(0, 30);
     /* v38.18 — 공통 항목 마스터(적용 공간·공통 값·개별 표시·변경 이력)도 그대로 옮긴다.
        저장 때 통째로 다시 실어 보내야 하므로 사본을 만든다(원본 현장 데이터는 건드리지 않는다). */
     if (p.common && typeof p.common === 'object'){
@@ -4039,7 +4055,14 @@
       return;
     }
     var pages = propDocPages(site);
-    var html = '<div class="pp-tools">'
+    /* v40.40 — 제안서 맨 위 상호명. 저장된 값이 없으면 빈 칸(기본 오하우)으로 보인다. */
+    var firm = propFirmName(proposalOf(site));
+    var html = '<div class="pp-firm">'
+      + '<label class="pp-firm-lb" for="ppFirmName">상호명</label>'
+      + '<input id="ppFirmName" class="pp-firm-in" data-prop="firm" type="text" maxlength="30" inputmode="text" autocomplete="off" spellcheck="false"'
+      +   ' placeholder="' + esc(BRAND.name) + '" value="' + esc(firm) + '" aria-label="제안서 최상단 상호명">'
+      + '</div>'
+      + '<div class="pp-tools">'
       + '<button type="button" class="btn sm primary" data-act="prop-print">PDF · 인쇄</button>'
       + '<button type="button" class="btn sm" data-act="finish-open">마감재 고치기</button>'
       + '<span class="grow"></span>'
@@ -4049,7 +4072,7 @@
       +   '<button type="button" data-act="prop-zoom" data-z="in">+</button>'
       + '</span>'
       + '</div>'
-      + '<p class="pp-note">' + pages.length + '장 · A4 가로. 자재 칸을 누르면 그 자리에서 자재를 바꿀 수 있고, 왼쪽 사진 칸을 누르면 렌더링 이미지를 넣을 수 있어요. PDF · 인쇄는 이 배치 그대로 나옵니다.</p>'
+      + '<p class="pp-note">' + pages.length + '장 · A4 가로. 위 상호명은 제안서 맨 위·인쇄에 그대로 나옵니다. 자재 칸을 누르면 그 자리에서 자재를 바꾸고, 왼쪽 사진 칸을 누르면 렌더링 이미지를 넣을 수 있어요. PDF · 인쇄는 이 배치 그대로 나옵니다.</p>'
       + '<div class="pp-wrap" id="ppWrap"><div class="pp-stack" id="ppStack">'
       + pages.map(function(pg){ return propPageHTML(pg, site); }).join('')
       + '</div></div>';
@@ -4059,8 +4082,44 @@
   function propPageNoHTML(pg){
     return '<footer class="pp-foot"><span>| ' + esc(pg.foot || 'INTERIOR PROPOSAL') + '</span><b>' + pad2(pg.no) + ' / ' + pad2(pg.total) + '</b></footer>';
   }
-  function propLogoHTML(){
-    return '<div class="pp-logo"><b>' + esc(BRAND.mark) + '</b><i>' + esc(BRAND.name) + '</i></div>';
+  /* v40.40 — 제안서 최상단 상호명.
+     · 저장은 site.proposal.firmName (현장마다 따로 · 서버 cleanProposal 이 30자로 자름).
+     · 비어 있으면 지금까지처럼 기본 브랜드 표기, 넣으면 그 상호명 한 줄만 단정하게 보인다. */
+  function propFirmName(p){
+    var v = (p && typeof p.firmName === 'string') ? p.firmName.replace(/\s+/g, ' ').trim() : '';
+    return v.slice(0, 30);
+  }
+  function propLogoInner(firm, isCover){
+    var tag = isCover ? '<span class="pp-tag">' + esc(BRAND.slogan) + '<br>' + esc(BRAND.tagline) + '</span>' : '';
+    if (firm) return '<b>' + esc(firm) + '</b>' + tag;
+    return '<b>' + esc(BRAND.mark) + '</b><i>' + esc(BRAND.name) + '</i>' + tag;
+  }
+  function propLogoHTML(p){
+    var firm = propFirmName(p);
+    return '<div class="pp-logo' + (firm ? ' is-firm' : '') + '">' + propLogoInner(firm, false) + '</div>';
+  }
+  /* 입력하는 동안 화면(PDF 미리보기가 그대로 복사하는 DOM)만 다시 칠한다 — 화면 전체를 다시 그리지 않는다. */
+  function propFirmPaint(name){
+    var stack = document.getElementById('ppStack');
+    if (!stack) return;
+    var firm = propFirmName({ firmName: name });
+    var nodes = stack.querySelectorAll('.pp-logo');
+    for (var i = 0; i < nodes.length; i++){
+      var el = nodes[i];
+      var isCover = !!(el.closest && el.closest('.pp-cover'));
+      if (firm) el.classList.add('is-firm'); else el.classList.remove('is-firm');
+      el.innerHTML = propLogoInner(firm, isCover);
+    }
+  }
+  function propSetFirm(name){
+    var site = currentSite();
+    if (!site || !state.canEdit) return '';
+    var p = proposalOf(site);
+    p.firmName = propFirmName({ firmName: name });
+    site.proposal = p;
+    propFirmPaint(p.firmName);
+    queueProposalSave(p, 900);
+    return p.firmName;
   }
   /* v40.34 — 제안서 카드에도 `종류 분류`를 보여 준다(대표 지시).
      카탈로그의 대분류 라벨을 그대로 쓰되, 좁은 칸에서는 짧게 적는다. */
@@ -4183,19 +4242,20 @@
         + '<div class="pp-right">' + palHTML + prodHTML + '</div></div>';
     }
     return '<section class="pp-page pp-space" data-layout="' + (wide ? 'wide' : 'stack') + '" data-space="' + esc(sp.key) + '">'
-      + '<header class="pp-head"><div><h1 class="pp-h1">' + esc(sp.ko) + '</h1><span class="pp-en">' + esc(sp.en) + '</span></div>' + propLogoHTML() + '</header>'
+      + '<header class="pp-head"><div><h1 class="pp-h1">' + esc(sp.ko) + '</h1><span class="pp-en">' + esc(sp.en) + '</span></div>' + propLogoHTML(p) + '</header>'
       + body
       + propPageNoHTML({ no: pg.no, total: pg.total, foot: sp.foot })
       + '</section>';
   }
-  function propCoverHTML(pg, site){
+  function propCoverHTML(pg, site, p){
     var today = new Date();
     var dateText = today.getFullYear() + '.' + pad2(today.getMonth() + 1) + '.' + pad2(today.getDate());
     var who = [site.managerName, site.managerTitle].filter(Boolean).join(' ');
+    var firm = propFirmName(p);
     return '<section class="pp-page pp-cover">'
       + '<div class="pp-rule"></div>'
       + '<div class="pp-cover-mid">'
-      +   '<div class="pp-logo"><b>' + esc(BRAND.mark) + '</b><i>' + esc(BRAND.name) + '</i><span class="pp-tag">' + esc(BRAND.slogan) + '<br>' + esc(BRAND.tagline) + '</span></div>'
+      +   '<div class="pp-logo' + (firm ? ' is-firm' : '') + '">' + propLogoInner(firm, true) + '</div>'
       +   '<div class="pp-cover-title"><h1>인테리어 제안서</h1><span>고객용</span></div>'
       +   '<div class="pp-cover-meta">'
       +     '<b>' + esc(site.name) + '</b>'
@@ -4206,7 +4266,7 @@
       + propPageNoHTML({ no: pg.no, total: pg.total, foot: 'INTERIOR PROPOSAL' })
       + '</section>';
   }
-  function propListPageHTML(pg, site){
+  function propListPageHTML(pg, site, p){
     var items = pg.items || [];
     var cards = [];
     var i;
@@ -4237,7 +4297,7 @@
     }
     var title = pg.title + ' ' + pad2(pg.part + 1);
     return '<section class="pp-page pp-list" data-list="' + esc(pg.kind) + '">'
-      + '<header class="pp-head"><div><h1 class="pp-h1">' + esc(title) + '</h1><span class="pp-en">' + esc(pg.en) + '</span></div>' + propLogoHTML() + '</header>'
+      + '<header class="pp-head"><div><h1 class="pp-h1">' + esc(title) + '</h1><span class="pp-en">' + esc(pg.en) + '</span></div>' + propLogoHTML(p) + '</header>'
       + '<div class="pp-listbox"><div class="pp-listgrid">' + cards.join('') + '</div>'
       +   '<button type="button" class="pp-addbtn" data-act="mat-extra" data-list="' + esc(pg.kind) + '">+ ' + esc(pg.title.replace(' 리스트', '')) + ' 추가</button>'
       + '</div>'
@@ -4275,7 +4335,7 @@
         + '</div>');
     }
     return '<section class="pp-page pp-groutpage">'
-      + '<header class="pp-head"><div><h1 class="pp-h1">줄눈 · 케라폭시</h1><span class="pp-en">GROUT / KERAPOXY</span></div>' + propLogoHTML() + '</header>'
+      + '<header class="pp-head"><div><h1 class="pp-h1">줄눈 · 케라폭시</h1><span class="pp-en">GROUT / KERAPOXY</span></div>' + propLogoHTML(p) + '</header>'
       + '<div class="pp-grout"><div class="pp-grhead"><span>적용 위치</span><span>선정 색상</span><span>적용 기준</span></div>'
       +   list.join('')
       +   '<button type="button" class="pp-addbtn" data-act="grout-add">+ 줄눈 항목</button>'
@@ -4286,16 +4346,16 @@
   function propCheckPageHTML(pg, site, p){
     return '<section class="pp-page pp-checkpage">'
       + '<header class="pp-head">'
-      +   '<div><span class="pp-en" style="margin-top:0">SELECTION / CHECK</span></div>' + propLogoHTML() + '</header>'
+      +   '<div><span class="pp-en" style="margin-top:0">SELECTION / CHECK</span></div>' + propLogoHTML(p) + '</header>'
       + '<div class="pp-check"><textarea data-prop="check" maxlength="2000" placeholder="확정된 내용과 확인할 내용을 적어 주세요. (예: 주방 상판 샘플 확정 / 욕실 타일 2차 방문 시 결정)">' + esc(p.check || '') + '</textarea></div>'
       + propPageNoHTML({ no: pg.no, total: pg.total, foot: 'INTERIOR PROPOSAL' })
       + '</section>';
   }
   function propPageHTML(pg, site){
     var p = proposalOf(site);
-    if (pg.type === 'cover') return propCoverHTML(pg, site);
+    if (pg.type === 'cover') return propCoverHTML(pg, site, p);
     if (pg.type === 'space') return propSpacePageHTML(pg, site, p);
-    if (pg.type === 'list') return propListPageHTML(pg, site);
+    if (pg.type === 'list') return propListPageHTML(pg, site, p);
     if (pg.type === 'grout') return propGroutPageHTML(pg, site, p);
     return propCheckPageHTML(pg, site, p);
   }

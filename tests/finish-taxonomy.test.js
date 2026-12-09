@@ -381,9 +381,9 @@ test('편집 바에 `전체적용` 이 있고 가운데 확인 뒤 같은 품목
   assert.ok(finish.includes('data-act="fxp-applyall"'), '전체적용 버튼이 없다');
   assert.ok(finish.includes('>전체적용</button>'), '전체적용 글자가 없다');
   assert.ok(finish.includes('function fxpApplyAllPicked('), '전체적용 동작이 없다');
-  /* 자재가 골라진 항목이 없으면 비활성 */
-  const applyLine = finish.split('\n').find((ln) => ln.includes('fxp-applyall') && ln.includes('hasVal'));
-  assert.ok(applyLine && applyLine.includes("' disabled'"), '자재가 없을 때 비활성이 아니다');
+  /* 자재가 골라진 항목이 없으면 비활성(v40.40: 수기 항목도 값이 있으면 살아난다) */
+  const applyLine = finish.split('\n').find((ln) => ln.includes('fxp-applyall') && ln.includes('canAll'));
+  assert.ok(applyLine && applyLine.includes("' disabled'"), '값이 없을 때 비활성이 아니다');
   /* 확인은 가운데 모달 · 저장은 한 번 */
   const fn = grab(finish, 'fxpApplyAllPicked');
   assert.match(fn, /hhConfirm\(/);

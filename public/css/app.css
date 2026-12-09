@@ -3501,6 +3501,14 @@
 
   /* ================= 고객 제안서 — A4 가로 13장 ================= */
   .pp-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  /* v40.40 — 제안서 맨 위 상호명 입력 줄. 기본값은 빈 칸(오하우)이고, 넣은 이름이 제안서 머리에 그대로 나온다. */
+  .pp-firm{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:7px 9px;background:#fff;
+    border:1px solid var(--line);border-radius:12px;box-sizing:border-box}
+  .pp-firm-lb{flex:0 0 auto;font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:var(--sub)}
+  .pp-firm-in{flex:1 1 auto;min-width:0;height:34px;padding:0 10px;border:1px solid var(--line-strong);border-radius:9px;
+    background:#fff;color:var(--ink);font-family:inherit;font-size:13px;font-weight:750;letter-spacing:-.02em}
+  .pp-firm-in::placeholder{color:#A8A29A;font-weight:600;letter-spacing:0}
+  .pp-firm-in:focus{outline:none;border-color:#252422;box-shadow:0 0 0 2px rgba(37,36,34,.08)}
   .pp-tools .grow{flex:1 1 auto;min-width:60px}
   .pp-zoom{display:inline-flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:2px}
   .pp-zoom button{height:28px;min-width:30px;padding:0 8px;border:0;border-radius:8px;background:none;
@@ -3522,6 +3530,8 @@
   .pp-logo b{font-size:4.4mm;font-weight:850;letter-spacing:.13em;line-height:1}
   .pp-logo i{font-style:normal;font-size:2.1mm;font-weight:750;letter-spacing:.26em;color:#3C3933}
   .pp-logo .pp-tag{margin-top:2.2mm;font-size:2.1mm;font-weight:700;letter-spacing:.04em;color:#403C36;line-height:1.45;text-align:left}
+  /* v40.40 — 직접 넣은 상호명은 한글이라 자간을 풀어야 깔끔하다. */
+  .pp-logo.is-firm b{letter-spacing:0;white-space:nowrap}
   .pp-body{flex:1 1 auto;min-height:0;display:flex;gap:8mm;padding-top:6mm}
   .pp-visual{flex:0 0 96mm;display:flex;flex-direction:column;min-height:0}
   .pp-page[data-layout="wide"] .pp-visual{flex:1 1 auto}
@@ -3575,6 +3585,7 @@
   .pp-cover .pp-logo{align-items:flex-start}
   .pp-cover .pp-logo b{font-size:7mm;letter-spacing:.16em}
   .pp-cover .pp-logo i{font-size:2.6mm;letter-spacing:.34em}
+  .pp-cover .pp-logo.is-firm b{font-size:6.4mm;letter-spacing:0}
   .pp-cover-title{display:flex;align-items:baseline;gap:4mm}
   .pp-cover-title h1{font-size:14mm;font-weight:850;letter-spacing:-.055em;line-height:1;margin:0;color:#33302B}
   .pp-cover-title span{font-size:2.8mm;font-weight:700;letter-spacing:.24em;color:#3C3933;border-left:.22mm solid #DAD7D2;padding-left:4mm}
@@ -3623,7 +3634,7 @@
     body.print-proposal .sidebar,body.print-proposal .topbar,body.print-proposal .chips-wrap,
     body.print-proposal .notice,body.print-proposal .syncbar,body.print-proposal .tabbar,
     body.print-proposal .all-sheet,body.print-proposal .winbar,body.print-proposal .pp-tools,
-    body.print-proposal .pp-note,body.print-finish .sidebar,body.print-finish .topbar,
+    body.print-proposal .pp-note,body.print-proposal .pp-firm,body.print-finish .sidebar,body.print-finish .topbar,
     body.print-finish .chips-wrap,body.print-finish .notice,body.print-finish .syncbar,
     body.print-finish .tabbar,body.print-finish .all-sheet,body.print-finish .winbar,
     body.print-finish .fin-live,body.print-finish .fin-tools,body.print-finish .fin-sum{display:none!important}
@@ -9051,6 +9062,8 @@ html body .mat4.mp .mp-searchbar input{padding-left:50px!important;padding-right
 .msec-h .msec-prop{white-space:nowrap}
 @media (max-width:600px){
   .pp-tools{gap:5px;flex-wrap:nowrap}
+  .pp-firm{gap:7px;padding:6px 8px;margin-bottom:6px}
+  .pp-firm-in{height:38px}
   .pp-tools .btn.sm{height:32px;padding:0 10px;font-size:11.5px;white-space:nowrap}
   .pp-tools .grow{min-width:0}
   .pp-zoom{flex:0 0 auto}
@@ -9089,7 +9102,7 @@ html body .mat4.mp .mp-searchbar input{padding-left:50px!important;padding-right
 .tm-cf-btn:active{opacity:.86}
 
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
-/* 글자 크기 1361곳 키움 · 흐린 글자색 167곳 진하게. 원래 선언 순서 그대로 다시 적음. */
+/* 글자 크기 1363곳 키움 · 흐린 글자색 168곳 진하게. 원래 선언 순서 그대로 다시 적음. */
 @media (max-width:600px){
 body{font-size:15px}
 .brandline .mark{font-size:12px}
@@ -9870,6 +9883,8 @@ body:not(.client-mode):not(.partner-mode) .tb-tools .pill{font-size:13.5px}
 .gr-row .gr-f > span{font-size:12.5px}
 .gr-row .gr-f input{font-size:14px}
 .gr-row .gr-del{font-size:13.5px}
+.pp-firm-lb{font-size:13.5px}
+.pp-firm-in{font-size:15px}
 .pp-zoom button{font-size:13.5px}
 .pp-note{font-size:13.5px}
 .pp-h1{font-size:8mm}
@@ -9890,6 +9905,7 @@ body:not(.client-mode):not(.partner-mode) .tb-tools .pill{font-size:13.5px}
 .pp-foot{font-size:2.25mm}
 .pp-cover .pp-logo b{font-size:7mm}
 .pp-cover .pp-logo i{font-size:2.6mm}
+.pp-cover .pp-logo.is-firm b{font-size:6.4mm}
 .pp-cover-title h1{font-size:14mm}
 .pp-cover-title span{font-size:2.8mm}
 .pp-cover-meta{font-size:3.2mm}
@@ -11895,6 +11911,9 @@ body:not(.client-mode):not(.partner-mode) .site-chip.on{color:#FCFCFD}
 .gr-row .gr-f input{color:var(--ink)}
 .gr-row .gr-mat{color:var(--ink)}
 .gr-row .gr-del{color:var(--danger)}
+.pp-firm-lb{color:var(--sub)}
+.pp-firm-in{color:var(--ink)}
+.pp-firm-in::placeholder{color:#706C66}
 .pp-zoom button{color:var(--sub)}
 .pp-zoom button.on{color:#FCFCFD}
 .pp-note{color:var(--faint)}

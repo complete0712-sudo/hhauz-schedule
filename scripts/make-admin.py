@@ -39,7 +39,7 @@ BRAND["app"] = f"{BRAND['name']} {BRAND['appName']}"
 BASE_URL = BRAND["baseUrl"].rstrip("/")
 # v40.31 — 카카오톡·메신저는 og:image 주소가 같으면 예전 그림을 계속 보여 준다.
 # 카드 주소 뒤에 판 번호를 붙여, 그림을 다시 그릴 때 미리보기가 바로 바뀌게 한다.
-CARD_V = "40.39"
+CARD_V = "40.40"
 APP = f"{BRAND['name']} {BRAND['appName']}"          # 오하우 현장공정표
 ADMIN_NAME = f"{BRAND['name']} {BRAND['adminName']}"  # 오하우 업무지원
 
@@ -181,6 +181,10 @@ def manifest_json():
     data["name"] = BRAND["title"]
     data["short_name"] = BRAND["title"]
     data["description"] = f"{BRAND['name']} 실시간 현장별 공사 공정표 및 마감사진 관리"
+    # v40.40 — 아이콘 주소에 판 번호를 붙여, 홈 화면 설치·업데이트 때 새 아이콘을 받게 한다.
+    for icon in data.get("icons", []):
+        if isinstance(icon, dict) and isinstance(icon.get("src"), str):
+            icon["src"] = icon["src"].split("?")[0] + f"?v={CARD_V}"
     return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
 

@@ -318,8 +318,12 @@
  *   · 자재 고르기 브랜드 줄은 브랜드가 하나뿐이어도 보인다(방문하드웨어 = 가와준).
  *   · 욕실 파티션: 젠다이 위 유리 → `하프유리파티션`, 바닥~천장 일자형 `유리파티션` 추가(4종).
  *   화면 캐시 올림. */
+/* v40.40 — 고객제안서 최상단 상호명 직접 입력.
+ *   · 제안서 화면 맨 위 `상호명` 칸에 적은 이름이 표지·모든 장 머리에 그대로 나온다(인쇄·PDF 포함).
+ *   · 현장마다 따로 저장(site.proposal.firmName)되고, 비우면 기본 `O:HU / 오하우` 로 돌아간다.
+ *   화면 캐시 올림. */
 try { importScripts('/js/brand.js?v=40.18'); } catch (e) {}
-const CACHE = 'ohu-schedule-v40.39';
+const CACHE = 'ohu-schedule-v40.40';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

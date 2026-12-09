@@ -4877,6 +4877,10 @@
         matSyncClear(t);
       } else if (t.getAttribute && t.getAttribute('data-budget')){
         queueBudgetSave(t.getAttribute('data-budget'), t.value);
+      } else if (t.getAttribute && t.getAttribute('data-prop') === 'firm'){
+        /* v40.40 — 제안서 맨 위 상호명. 칠 때마다 저장하면 느리니 잠시 모아 저장하고,
+           화면 속 제안서 로고는 그 자리에서 바로 바꾼다. */
+        propSetFirm(t.value);
       } else if (t.getAttribute && t.getAttribute('data-prop') === 'check'){
         var st0 = currentSite();
         if (st0){

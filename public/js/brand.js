@@ -2,7 +2,7 @@
 var BRAND = {
   "name": "오하우",
   "mark": "O:HU",
-  "title": "O:HU 오하우",
+  "title": "오하우",
   "slogan": "오! 우리 집, 더 예쁘게.",
   "tagline": "인테리어부터 홈스타일링까지, 우리 집의 모든 것",
   "category": "인테리어 · 홈스타일링",

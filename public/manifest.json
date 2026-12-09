@@ -1,6 +1,6 @@
 {
-  "name": "O:HU 오하우",
-  "short_name": "O:HU 오하우",
+  "name": "오하우",
+  "short_name": "오하우",
   "description": "오하우 실시간 현장별 공사 공정표 및 마감사진 관리",
   "start_url": "/",
   "scope": "/",
@@ -10,13 +10,13 @@
   "theme_color": "#F7F4EE",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/icon-192.png?v=40.40",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/icon-512.png?v=40.40",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

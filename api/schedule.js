@@ -1542,7 +1542,9 @@ const PROP_LIMITS = {
   manualLabel: 30,
   /* v38.11 — 구역 슬롯 구성(공간 12 × 24줄) */
   slotRows: 24,
-  check: 2000
+  check: 2000,
+  /* v40.40 — 제안서 최상단 상호명(현장별) */
+  firmName: 30
 };
 const PROP_STATUS = ['fixed', 'todo'];
 
@@ -1919,6 +1921,8 @@ function cleanProposal(raw) {
     extras,
     manual,
     itemOff,
+    /* v40.40 — 제안서 최상단 상호명. 비어 있으면 화면이 기본 브랜드(오하우)를 쓴다. */
+    firmName: cleanPropText(src.firmName, PROP_LIMITS.firmName),
     check: String(src.check == null ? '' : src.check).slice(0, PROP_LIMITS.check)
   };
   const common = cleanCommon(src.common);

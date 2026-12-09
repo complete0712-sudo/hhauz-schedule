@@ -1593,13 +1593,15 @@
   function fxpEditBarHTML(p){
     var picked = fxpPickedRows(p);
     var hasVal = picked.some(function(x){ return !!x.v && !x.manual; });
+    /* v40.40 — 수기 항목도 전체적용할 수 있으니, 값(브랜드·품명)이 있는 항목이면 버튼을 살린다. */
+    var canAll = picked.some(function(x){ return !!fxApplyValue(x); });
     return '<div class="fxp-ebar">'
       + '<b>' + picked.length + '개 선택</b>'
       + '<button type="button" data-act="fxp-detail"' + ((picked.length && hasVal) ? '' : ' disabled') + '>상세정보</button>'
       /* v40.36 — 고른 자재만 비우는 `자재 선택 취소`(대표 지시 #37603). 항목·이름은 그대로 남는다. */
       + '<button type="button" class="pick" data-act="fxp-unpick"' + (hasVal ? '' : ' disabled') + '>자재 선택 취소</button>'
       /* v40.36 — 체크한 항목의 자재를 다른 공간의 같은 품목에 한 번에 넣는 `전체적용`(대표 지시). */
-      + '<button type="button" class="all" data-act="fxp-applyall"' + (hasVal ? '' : ' disabled') + '>전체적용</button>'
+      + '<button type="button" class="all" data-act="fxp-applyall"' + (canAll ? '' : ' disabled') + '>전체적용</button>'
       + '<button type="button" class="del" data-act="fxp-clear"' + (picked.length ? '' : ' disabled') + '>삭제</button>'
       + '<button type="button" class="ghost" data-act="fxp-cancel">취소</button></div>';
   }
@@ -1716,13 +1718,26 @@
   }
   function fxSameItemName(a, b){
     if (!a || !b) return false;
+    /* v40.40 — 같은 항목 자리(키)면 이름이 `제품 1` 같은 빈 자리여도 같은 품목으로 본다.
+       (예전에는 `제품 N` 을 먼저 걸러 다른 공간의 같은 자리에도 적용되지 않았다) */
+    if (a.itemKey && a.itemKey === b.itemKey) return true;
     /* `제품 1` 같은 빈 자리 이름은 품목이 아니다 — 이름만 같다고 다른 공간에 복사하지 않는다. */
     if (/^제품\s*\d+$/.test(String(a.label || '')) || /^제품\s*\d+$/.test(String(b.label || ''))) return false;
-    if (a.itemKey && a.itemKey === b.itemKey) return true;
     var na = fxItemNoun(a.label);
     return !!na && na === fxItemNoun(b.label);
   }
-  /* 같은 품목이 있는 다른 공간의 칸 — 그 칸의 연결 분류가 이 자재를 받을 수 있어야 한다. */
+  /* 같은 품목이 있는 다른 공간의 칸 — 그 칸의 연결 분류가 이 자재를 받을 수 있어야 한다.
+     v40.40 — 조건이 좁은 칸(예: 욕실 `벽타일` 처럼 세부분류로 좁힌 칸)에서 같은 품목인데도
+     건너뛰지 않게, 큰 분류(대분류)만 맞으면 함께 적용한다. 다른 분류(타일↔벽지)는 그대로 막는다. */
+  function fxFilterAccept(mat, fs){
+    if (!fs || !fs.length || !mat) return true;
+    if (typeof matLinkMatch !== 'function') return true;
+    if (fs.some(function(f){ return matLinkMatch(mat, f); })) return true;
+    var mc = (typeof matCatKey === 'function') ? matCatKey(mat.category || '') : String(mat.category || '');
+    return fs.some(function(f){
+      return f && (f.cat === 'all' || (typeof matCatKey === 'function' && matCatKey(f.cat) === mc));
+    });
+  }
   function fxApplyTargets(p, src, mat){
     var out = [];
     fxRows(p).forEach(function(x){
@@ -1730,19 +1745,32 @@
       if (!fxSameItemName(src, x)) return;
       if (x.v && String(x.v.materialId || '') === String(src.v && src.v.materialId || '')) return;
       var ff = finFiltersOf(x.space, x.itemKey);
-      var fs = (ff && ff.f) || [];
-      if (fs.length && mat && typeof matLinkMatch === 'function'
-        && !fs.some(function(f){ return matLinkMatch(mat, f); })) return;
+      if (!fxFilterAccept(mat, (ff && ff.f) || [])) return;
       out.push(x);
     });
+    return out;
+  }
+  /* v40.40 — 전체적용에 실을 값. 수기 항목(직접 입력)도 카탈로그 자재와 같은 모양으로 옮길 수 있다. */
+  function fxApplyValue(x){
+    var v = x.v;
+    if (!v) return null;
+    if (!x.manual) return Object.assign({}, v, { memo: '', status: 'fixed' });
+    var out = {
+      materialId: '', category: '', categoryLabel: v.label || '',
+      brand: v.brand || '', name: v.name || '', model: v.model || '', spec: v.spec || '',
+      image: v.image || '', color: v.color || '', memo: '', status: 'fixed'
+    };
+    /* 브랜드·품명·모델·규격이 하나도 없으면 옮길 내용이 없다. */
+    if (!out.brand && !out.name && !out.model && !out.spec) return null;
     return out;
   }
   function fxpApplyAllPicked(){
     var site = currentSite();
     if (!site || !state.canEdit) return;
     var p = proposalOf(site);
-    var rows = fxpPickedRows(p).filter(function(x){ return !!x.v && !x.manual; });
-    if (!rows.length){ toast('자재가 골라진 항목을 체크해 주세요'); return; }
+    /* v40.40 — 수기 항목(직접 입력)도 전체적용 대상이다(예전에는 자재를 고른 칸만 됐다). */
+    var rows = fxpPickedRows(p).filter(function(x){ return !!fxApplyValue(x); });
+    if (!rows.length){ toast('자재나 수기 내용이 있는 항목을 체크해 주세요'); return; }
     var plan = [], seen = {};
     rows.forEach(function(src){
       var mat = src.v.materialId ? matById(String(src.v.materialId)) : null;
@@ -1769,9 +1797,8 @@
     if (replace) msg += '\n이미 고른 ' + replace + '개 항목은 이 자재로 바뀝니다.';
     hhConfirm(msg, function(){
       plan.forEach(function(x){
-        var v = Object.assign({}, x.src.v);
-        v.memo = '';
-        v.status = 'fixed';
+        var v = fxApplyValue(x.src);
+        if (!v) return;
         p.slots[x.t.spaceKey + '.' + x.t.itemKey] = v;
       });
       state.fxpPicked = {};
