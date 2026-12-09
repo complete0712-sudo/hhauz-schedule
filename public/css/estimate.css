@@ -296,6 +296,7 @@ body.est-view .content{padding-bottom:10px}
   .est-a{grid-area:a}
   .est-fs{grid-area:fs;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
   .est-fs-off{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
+  .est-row.off .est-memo-off,.est-row.off .est-a{display:none}
   .est-fs label i{display:block}
   .est-memo{grid-area:memo;margin-top:2px}
   .est-mg{grid-area:mg;align-self:end}

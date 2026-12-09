@@ -4,7 +4,8 @@
    · 공사 순서로 재배열한 품목, 인건비는 각 공종 맨 아래
    · 마루/장판(장판 1.8~5.0T · 헤링본 추가)
    · 계약관리 · 손익관리와 연동하지 않는다(자동 덮어쓰기 · 지출 반영 없음) — 독립 데이터 `estimates`
-   화면: 목록 → 작성(품목 · 집계 · 변경·추가 · 고객용) → 인쇄/PDF */
+   화면: 목록 → 작성(품목 · 집계 · 변경·추가 · 고객용) → 인쇄/PDF
+   (v40.46b) 견적서를 열면 고른 첫 품목이 바로 보이게 스크롤하고, 저장 표시 폭을 고정했다. */
 'use strict';
 
 var EST_DB_URL = '/data/estimate-db.json?v=40.46';
@@ -639,8 +640,10 @@ function estOpenEditor(id){
   setTimeout(function(){
     var body = document.getElementById('estBody');
     var first = body ? body.querySelector('.est-row.on') : null;
-    if (body && first) body.scrollTop = Math.max(0, first.offsetTop - 70);
-  }, 90);
+    if (!body || !first) return;
+    var br = first.getBoundingClientRect(), bb = body.getBoundingClientRect();
+    body.scrollTop = Math.max(0, body.scrollTop + (br.top - bb.top) - 6);
+  }, 120);
 }
 
 function estNew(){
