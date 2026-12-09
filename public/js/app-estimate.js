@@ -8,7 +8,7 @@
    (v40.46b) 견적서를 열면 고른 첫 품목이 바로 보이게 스크롤하고, 저장 표시 폭을 고정했다. */
 'use strict';
 
-var EST_DB_URL = '/data/estimate-db.json?v=40.46';
+var EST_DB_URL = '/data/estimate-db.json?v=40.47';
 var EST_UNITS = ['평', '㎡', 'm', '식', '개', '세트', '회', '품', '롤', 'BOX', '짝', '개소', 'H', '회로', '구', '1T', '자'];
 var EST_CHANGE_KIND = ['추가', '변경', '삭제'];
 var EST_CHANGE_STATUS = ['요청', '승인', '완료', '반려'];
@@ -38,6 +38,18 @@ function estShortWon(n){
 }
 function estNum(v){ var n = Number(v); return isFinite(n) ? n : 0; }
 function estPct(v){ return (isFinite(v) ? v : 0).toFixed(1) + '%'; }
+/* 이익률 구간 — 기본 단가의 목표는 15~25%. 15% 미만 주의, 0% 미만 경고, 25% 초과는 여유. */
+function estMarginState(m){
+  m = isFinite(m) ? m : 0;
+  if (m < 0) return 'warn';
+  if (m < 15) return 'low';
+  if (m <= 25) return 'ok';
+  return 'high';
+}
+function estMarginLabel(m){
+  var st = estMarginState(m);
+  return st === 'warn' ? '경고' : st === 'low' ? '주의' : st === 'ok' ? '적정' : '여유';
+}
 function estDayAdd(days){
   var d = new Date(); d.setDate(d.getDate() + days);
   return estDateStr(d);
@@ -87,11 +99,14 @@ function estLineCost(line){ return Math.round(estNum(line.qty) * estNum(line.cos
 function estCalc(est){
   est = est || EST.draft || {};
   var lines = Array.isArray(est.items) ? est.items : [];
-  var by = {}, out = { supply: 0, cost: 0, vat: 0, total: 0, profit: 0, margin: 0, count: 0, flagged: 0, comp: { mat: 0, labor: 0, out: 0, trans: 0, exp: 0 } };
+  var by = {}, out = { supply: 0, cost: 0, vat: 0, total: 0, profit: 0, margin: 0, count: 0, flagged: 0, low: 0, negative: 0, comp: { mat: 0, labor: 0, out: 0, trans: 0, exp: 0 } };
   lines.forEach(function(line){
     var s = estLineSupply(line), c = estLineCost(line);
     out.supply += s; out.cost += c; out.count++;
     if (estNum(line.cost) > estNum(line.sale)) out.flagged++;
+    var lm = estNum(line.sale) > 0 ? (estNum(line.sale) - estNum(line.cost)) / estNum(line.sale) * 100 : 0;
+    if (lm < 0) out.negative++;
+    else if (lm < 15) out.low++;
     var t = by[line.trade] || (by[line.trade] = { key: line.trade, name: estTradeName(line.trade), supply: 0, cost: 0, count: 0 });
     t.supply += s; t.cost += c; t.count++;
     /* 원가 구성 — 품목의 재료/노무/외주/운반/경비를 원가 수정 비율만큼 따라간다. */
@@ -191,8 +206,8 @@ function estInfoFields(e){
 
 function estSummaryHTML(e){
   var c = estCalc(e);
-  function box(k, label, value, extra){
-    return '<div class="es-b" data-est-k="' + k + '"><i>' + label + '</i><b>' + value + '</b>' + (extra || '') + '</div>';
+  function box(k, label, value, extra, cls){
+    return '<div class="es-b' + (cls ? ' ' + cls : '') + '" data-est-k="' + k + '"><i>' + label + '</i><b>' + value + '</b>' + (extra || '') + '</div>';
   }
   return '<div class="est-sum-in">'
     + box('supply', '공급가액', estWon(c.supply) + '<u>원</u>')
@@ -200,7 +215,7 @@ function estSummaryHTML(e){
     + box('total', '총액', estWon(c.total) + '<u>원</u>')
     + box('cost', '직접원가', estWon(c.cost) + '<u>원</u>')
     + box('profit', '예상이익', estWon(c.profit) + '<u>원</u>')
-    + box('margin', '이익률', estPct(c.margin), '<em class="' + (c.margin < 10 ? 'warn' : '') + '"></em>')
+    + box('margin', '이익률', estPct(c.margin), '<em class="es-band ' + estMarginState(c.margin) + '">' + estMarginLabel(c.margin) + '</em>', estMarginState(c.margin))
     + '</div>';
 }
 
@@ -223,7 +238,7 @@ function estRowHTML(line){
     + '</div>'
     + '<span class="est-a" data-est-amt="' + esc(line.id) + '">' + estWon(amt) + '</span>'
     + '<input class="est-memo" data-est-item="' + esc(line.id) + '" data-est-f="note" value="' + esc(line.note || '') + '" placeholder="비고">'
-    + '<span class="est-mg' + (mg < 0 ? ' warn' : '') + '" data-est-mg="' + esc(line.id) + '">' + estPct(mg) + '</span>'
+    + '<span class="est-mg ' + estMarginState(mg) + '" data-est-mg="' + esc(line.id) + '" title="이익률 ' + estMarginLabel(mg) + '">' + estPct(mg) + '</span>'
     + '</div>';
 }
 function estPickRowHTML(item, line){
@@ -241,7 +256,7 @@ function estPickRowHTML(item, line){
         + '</div>'
         + '<span class="est-a" data-est-amt="' + esc(line.id) + '">' + estWon(estLineSupply(line)) + '</span>'
         + '<input class="est-memo" data-est-item="' + esc(line.id) + '" data-est-f="note" value="' + esc(line.note || '') + '" placeholder="비고">'
-        + '<span class="est-mg' + (estNum(line.cost) > estNum(line.sale) ? ' warn' : '') + '" data-est-mg="' + esc(line.id) + '">' + estPct(estNum(line.sale) ? (estNum(line.sale) - estNum(line.cost)) / estNum(line.sale) * 100 : 0) + '</span>'
+        + '<span class="est-mg ' + estMarginState(estNum(line.sale) ? (estNum(line.sale) - estNum(line.cost)) / estNum(line.sale) * 100 : 0) + '" data-est-mg="' + esc(line.id) + '">' + estPct(estNum(line.sale) ? (estNum(line.sale) - estNum(line.cost)) / estNum(line.sale) * 100 : 0) + '</span>'
       : '<div class="est-fs est-fs-off"><span class="est-unit-price">' + estWon(item.sale) + '원 / ' + esc(item.unit) + '</span><span class="est-costhint">원가 ' + estWon(item.cost) + (estNum(item.cost) > estNum(item.sale) ? ' · 확인' : '') + '</span></div>'
         + '<span class="est-a est-dim">—</span>'
         + '<span class="est-memo est-dim est-memo-off">선택</span>'
@@ -342,7 +357,7 @@ function estSummaryHTMLTab(){
       + '<td class="r">' + estWon(t.supply) + '</td><td class="r">' + estWon(vat) + '</td>'
       + '<td class="r">' + estWon(t.supply + vat) + '</td><td class="r">' + estWon(t.cost) + '</td>'
       + '<td class="r' + (profit < 0 ? ' neg' : '') + '">' + estWon(profit) + '</td>'
-      + '<td class="r' + (mg < 0 ? ' neg' : '') + '">' + estPct(mg) + '</td></tr>';
+      + '<td class="r ' + estMarginState(mg) + '">' + estPct(mg) + '</td></tr>';
   }).join('');
   var comp = c.comp;
   var compSum = comp.mat + comp.labor + comp.out + comp.trans + comp.exp;
@@ -370,7 +385,11 @@ function estSummaryHTMLTab(){
     + '<tbody>' + rows + '</tbody>'
     + '<tfoot><tr><th colspan="2">합계</th><th class="r">' + estWon(c.supply) + '</th><th class="r">' + estWon(c.vat) + '</th><th class="r">' + estWon(c.total) + '</th><th class="r">' + estWon(c.cost) + '</th><th class="r' + (c.profit < 0 ? ' neg' : '') + '">' + estWon(c.profit) + '</th><th class="r">' + estPct(c.margin) + '</th></tr></tfoot></table></div>'
     + '<div class="est-compbox"><b>직접원가 구성</b>' + compRows + '<p>품목 원가를 재료·노무·외주·운반·경비로 나눈 값입니다(원가를 고치면 같은 비율로 따라갑니다).</p></div>'
-    + (c.flagged ? '<div class="est-warnbox">원가가 판매단가보다 높은 품목 <b>' + c.flagged + '건</b> — 단가를 확인해 주세요.</div>' : '')
+    + (c.flagged || c.low ? '<div class="est-warnbox' + (c.flagged ? '' : ' low') + '">'
+        + (c.flagged ? '원가가 판매단가보다 높은 품목 <b>' + c.flagged + '건</b>' : '')
+        + (c.flagged && c.low ? ' · ' : '')
+        + (c.low ? '이익률 15% 미만 품목 <b>' + c.low + '건</b>' : '')
+        + ' — 단가를 확인해 주세요(기본 목표 15~25%).</div>' : '')
     + '</div>';
 }
 
@@ -750,7 +769,8 @@ function estRefreshNumbers(){
     if (mg){
       var v = estNum(l.sale) ? (estNum(l.sale) - estNum(l.cost)) / estNum(l.sale) * 100 : 0;
       mg.textContent = estPct(v);
-      mg.classList.toggle('warn', v < 0);
+      mg.classList.remove('warn', 'low', 'ok', 'high');
+      mg.classList.add(estMarginState(v));
     }
   });
   /* 변경 줄 VAT */

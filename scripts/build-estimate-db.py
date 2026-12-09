@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""견적서 양식.xlsm → public/data/estimate-db.json (v40.46)
+"""견적서 양식.xlsm → public/data/estimate-db.json (v40.47)
 
 대표님이 주신 `견적서 양식.xlsm`(14시트)의 실제 값을 앱이 바로 쓸 수 있는 JSON 으로 뽑는다.
 
@@ -9,10 +9,12 @@
   · 물량기준DB: 공종별 할증·소요계수 (품목 줄의 참고 문구)
   · 견적조건_산출근거 : 고객용 견적서의 조건·제외 범위
 
-규칙 (대표님 지시 #38906)
+규칙 (대표님 지시 #38906, #39218)
   1) 각 공종 대분류의 품목을 실제 공사 순서대로 재배열한다 (선행 → 후행).
   2) 인건비 품목(기술자·품 단위 인력)은 항상 그 공종의 맨 아래로 내린다.
   3) `마루` → `마루/장판` 으로 바꾸고 장판(1.8T·2.2T·3.2T·4.5T·5.0T)과 헤링본을 더한다.
+  4) v40.47 — 주거(아파트·빌라·주택) 리모델링 기준 누락 공정·품목을 보강하고,
+     모든 품목의 기본 판매단가/원가를 이익률 15~25%(원가 = 판매단가의 75~85%)로 정렬한다.
 
 사용:  python3 scripts/build-estimate-db.py "/path/견적서 양식.xlsm"
 """
@@ -172,6 +174,141 @@ ORDER = {
 
 LABOR_RE = re.compile(r'기술자|인력|도배기술|마감전기')
 
+# ---------------------------------------------------------------- v40.47 단가 정비
+# 대표님 지시: "이익률은 늘 15~25% 가능해야" — 원가/판매단가 역전(111건)을 포함해
+# 기본 단가의 이익률이 15~25%를 벗어난 품목을 원가 기준 20% 선으로 정렬한다.
+TARGET_COST_RATIO = 0.80  # 원가 = 판매단가 × 0.80 → 이익률 20%
+
+# 손대지 않고 값 자체를 고정하는 품목 (원본 시트 오기·중복 품목과의 단가 불일치)
+#   id: (판매단가, 원가)
+V4047_FIX = {
+    'e285': (30000, 24000),      # 청소건(스틸) — 원가 400,000 오기
+    'e286': (40000, 32000),      # 청소건(주름) — 원가 548,000 오기
+    'e257': (55000, 44000),      # 욕실 ACC 세트 — 원가 105,000 오기
+    'e281': (50000, 40000),      # ACC 세트(중국산/브랜드) — 원가 174,000 오기
+    'e315': (80000, 64000),      # 문·문틀 필름(m) — 판매단가 273,000 오기 (㎡/m 혼동)
+    'e316': (80000, 64000),      # 문틀 필름(㎡) — 판매단가 319,000 오기
+    'e397': (680000, 544000),    # 싱크대 하부장(여닫이) — e395와 같은 단가로
+    'e399': (467000, 374000),    # 싱크대 상부장(여닫이) — e398과 같은 단가로
+    'e403': (867000, 694000),    # 붙박이장 — e402와 같은 단가로
+    'e429': (867000, 694000),    # 냉장고장 — e400과 같은 단가로
+    'e405': (667000, 534000),    # 현관 수납장 — e404와 같은 단가로
+    'e406': (800000, 640000),    # 홈바·수납장 — e407과 같은 선으로
+    'e430': (900000, 720000),    # 신발장(하프장) — 원가 720,000 기준
+    'e432': (446000, 357000),    # 인조대리석 상판 — e446과 같은 단가로
+    'e436': (550000, 440000),    # 신발장 키큰장 — 판매단가 214,000 오기
+    'e430': (600000, 480000),    # 신발장(하프장) — 시세 45~60만/m
+    'e001': (60000, 48000),      # 설계 — 평당 3~10만 시세, 원가 110,000/평은 과다
+    'e002': (75000, 60000),      # 상세도면 — 위와 같은 기준
+    'e478': (17500, 14000),      # 입주청소 — e459와 같은 단가로
+}
+
+# 판매단가를 유지하고 원가를 판매단가의 80%로 내리는 품목.
+# 원본 시트의 원가가 최소 인력·일괄 배분으로 과다 계상된 소액 품목(철거·부자재·감리 등).
+V4047_COST_ANCHOR = {
+    'e006', 'e023', 'e024', 'e025', 'e027', 'e029', 'e030', 'e031', 'e032',
+    'e035', 'e041', 'e045', 'e047', 'e048', 'e049', 'e051', 'e052', 'e053',
+    'e054', 'e118', 'e212', 'e214', 'e308', 'e360', 'e361', 'e362', 'e377',
+    'e455', 'e468', 'e477', 'e479',
+}
+
+
+def nice_price(n):
+    """견적서에 쓰기 좋은 단가로 반올림 (10만↑ 1,000원, 2만↑ 500원, 그 아래 100원)."""
+    n = int(round(n))
+    if n >= 100000:
+        return int(round(n / 1000.0)) * 1000
+    if n >= 20000:
+        return int(round(n / 500.0)) * 500
+    return int(round(n / 100.0)) * 100
+
+
+def set_cost(it, cost):
+    """원가를 바꾸면 재료·노무·외주·운반·경비도 같은 비율로 따라가게 한다(합계 = 원가)."""
+    cost = int(round(cost))
+    it['cost'] = cost
+    base = it['mat'] + it['labor'] + it['out'] + it['trans'] + it['exp']
+    if base <= 0:
+        it['mat'] = int(round(cost * 0.55 / 100)) * 100
+        it['labor'] = int(round(cost * 0.20 / 100)) * 100
+        it['out'] = int(round(cost * 0.15 / 100)) * 100
+        it['trans'] = int(round(cost * 0.05 / 100)) * 100
+        it['exp'] = cost - (it['mat'] + it['labor'] + it['out'] + it['trans'])
+        if it['exp'] < 0:
+            it['mat'] += it['exp']
+            it['exp'] = 0
+        return
+    k = float(cost) / base
+    mat = int(round(it['mat'] * k / 100)) * 100
+    lab = int(round(it['labor'] * k / 100)) * 100
+    out = int(round(it['out'] * k / 100)) * 100
+    trn = int(round(it['trans'] * k / 100)) * 100
+    exp = cost - (mat + lab + out + trn)
+    if exp < 0:
+        mat += exp
+        exp = 0
+    it['mat'], it['labor'], it['out'], it['trans'], it['exp'] = mat, lab, out, trn, exp
+
+
+def revise_v4047(items):
+    """v40.47 — 이익률 15~25% 정렬 (역전 0건)."""
+    for it in items:
+        fix = V4047_FIX.get(it['id'])
+        if fix:
+            it['sale'], cost = fix
+            set_cost(it, cost)
+        sale, cost = it['sale'], it['cost']
+        if sale <= 0:
+            continue
+        m = (sale - cost) * 100.0 / sale
+        if 15.0 <= m <= 25.0:
+            continue
+        if m > 25.0:
+            # 판매단가는 그대로 두고 원가를 판매단가의 80%로 올린다 (원가 누락·과소 품목).
+            set_cost(it, sale * TARGET_COST_RATIO)
+        elif it['id'] in V4047_COST_ANCHOR:
+            # 소액·부자재·인력 최소단위 — 시세 판매단가를 유지하고 원가를 재산정한다.
+            set_cost(it, sale * TARGET_COST_RATIO)
+        else:
+            # 원가는 실제 지출이므로 유지하고 판매단가를 원가의 1.25배로 올린다.
+            it['sale'] = nice_price(cost / TARGET_COST_RATIO)
+        # 반올림으로 15~25%를 벗어나면 한 칸 조정한다.
+        s, c = it['sale'], it['cost']
+        guard = 0
+        while s > 0 and not (15.0 <= (s - c) * 100.0 / s <= 25.0) and guard < 6:
+            step = 1000 if s >= 100000 else (500 if s >= 20000 else 100)
+            s += step if (s - c) * 100.0 / s < 15.0 else -step
+            guard += 1
+        it['sale'] = s
+    # 원가 구성(재료·노무·외주·운반·경비) 합계를 원가와 일치시킨다.
+    for it in items:
+        set_cost(it, it['cost'])
+
+
+def revise_ref(rows):
+    """단가DB 참고 줄도 같은 이익률(15~25%) 기준으로 맞춘다."""
+    for r in rows:
+        sale, cost = r['sale'], r['cost']
+        if sale <= 0:
+            continue
+        m = (sale - cost) * 100.0 / sale
+        if 15.0 <= m <= 25.0:
+            continue
+        if m > 25.0:
+            set_cost(r, sale * TARGET_COST_RATIO)
+        else:
+            r['sale'] = nice_price(cost / TARGET_COST_RATIO)
+            set_cost(r, cost)
+        s, c = r['sale'], r['cost']
+        guard = 0
+        while s > 0 and not (15.0 <= (s - c) * 100.0 / s <= 25.0) and guard < 6:
+            step = 1000 if s >= 100000 else (500 if s >= 20000 else 100)
+            s += step if (s - c) * 100.0 / s < 15.0 else -step
+            guard += 1
+        r['sale'] = s
+    for r in rows:
+        set_cost(r, r['cost'])
+
 
 def clean(v):
     if v is None:
@@ -264,7 +401,7 @@ def main():
     # ---------------- 마루/장판 추가 (대표님 지시 #38906)
     # 판매단가는 원/평(VAT 별도). 2.2T 는 기존 양식의 40,000/평을 그대로 기준으로 잡았다.
     def add(trade, mid, name, unit, sale, cost, note='', mat_ratio=0.62, labor_ratio=0.20,
-            out_ratio=0.12, trn_ratio=0.03):
+            out_ratio=0.12, trn_ratio=0.03, rank=None, spec='', added='v40.46'):
         nonlocal seq
         seq += 1
         mat = round(cost * mat_ratio / 100) * 100
@@ -274,11 +411,11 @@ def main():
         exp = cost - (mat + lab + out + trn)
         items.append({
             'id': 'e%03d' % seq, 'trade': trade, 'mid': mid, 'name': name,
-            'brand': '', 'spec': '', 'unit': unit, 'sale': sale, 'cost': cost,
+            'brand': '', 'spec': spec, 'unit': unit, 'sale': sale, 'cost': cost,
             'mat': mat, 'labor': lab, 'out': out, 'trans': trn, 'exp': exp,
             'kind': 'labor' if unit == '품' else 'work',
-            'note': note, 'added': 'v40.46',
-            'order': (10000 if unit == '품' else rank_for(trade, name), seq),
+            'note': note, 'added': added,
+            'order': (10000 if unit == '품' else (rank if rank is not None else rank_for(trade, name)), seq),
         })
 
     FLOOR_NOTE = '실무 기준단가 · 자재+시공 포함(VAT 별도)'
@@ -293,6 +430,53 @@ def main():
     add('마루', '헤링본', '헤링본 원목마루 (구정)', '평', 285000, 262000, FLOOR_NOTE)
     add('마루', '장판 인력', '장판기술자', '품', 220000, 222000, '장판 시공 인력 1품')
     add('마루', '장판 인력', '장판보조기술자', '품', 160000, 163000, '장판 시공 보조 1품')
+
+    # ---------------- v40.47 주거공사 기준 누락 공정·품목 보강 (#39218)
+    # 참고: 박목수의 열린 견적서(24평 아파트 상세견적 — 폐기물·인건비·식대 별도 계상,
+    #       도기/타일/수전/가구/전기/조명/도배/철거 코드 분류), 오늘의집 리모델링 가이드·
+    #       비용 가이드(철거·설비·목공·전기·바닥·도배·필름 9단계, 기업이윤 10~20%),
+    #       집닥 견적계산기(지역·자재등급·손실률·기업이윤 단계 적용), 폐기물 차량 단가표
+    #       (1톤 25~55만 / 2.5톤 40~125만 / 5톤 집게차 150~250만), 입주청소 평당 1.0~1.5만.
+    # 모든 품목 기본 이익률 20% (원가 = 판매단가×0.8), 인건비는 해당 공종 맨 아래.
+    RES = '주거공사 기준 · 자재+시공 포함(VAT 별도)'
+    MAT = dict(mat_ratio=0.60, labor_ratio=0.18, out_ratio=0.14, trn_ratio=0.04)
+    LAB = dict(mat_ratio=0.30, labor_ratio=0.45, out_ratio=0.15, trn_ratio=0.05)
+    add('가설', '현장사전준비', '행위허가·구조변경 신고 대행', '식', 380000, 304000, RES, rank=12, added='v40.47', **MAT)
+    add('가설', '엘리베이터 보양', '공사 안내문·엘리베이터 게시', '식', 60000, 48000, RES, rank=22, added='v40.47', **MAT)
+    add('가설', '창호·가구 보양', '방진막·비닐 먼지막이', '식', 140000, 112000, RES, rank=47, added='v40.47', **MAT)
+    add('철거', '철거', '비내력벽 철거 (행위허가 연계)', '㎡', 85000, 68000, RES, rank=31, added='v40.47', **LAB)
+    add('철거', '철거', '우물천장·간접등박스 철거', '평', 26000, 21000, RES, rank=46, added='v40.47', **LAB)
+    add('철거', '타일 철거', '기존 타일 올철거 (바탕 미장 포함)', '㎡', 48000, 38000, RES, rank=51, added='v40.47', **LAB)
+    add('철거', '철거', '폐기물 반출 (2.5톤 트럭)', '2.5T', 850000, 680000, RES, rank=82, added='v40.47', **MAT)
+    add('철거', '철거', '폐기물 반출 (5톤 집게차)', '5T', 1900000, 1520000, RES, rank=84, added='v40.47', **MAT)
+    add('설비', '급수 배관 신설·이설', '발코니·세탁실 급수·배수 이설', '개소', 450000, 360000, RES, rank=21, added='v40.47', **MAT)
+    add('설비', '배수 배관 신설·이설', '도시가스 배관 이설', '개소', 330000, 264000, RES, rank=27, added='v40.47', **MAT)
+    add('설비', '난방·온수 배관', '온수분배기 교체 (4~8구)', '식', 550000, 440000, RES, rank=31, added='v40.47', **MAT)
+    add('전기', '분전반 회로 정리', '분전반 교체 (12~24회로)', '식', 700000, 560000, RES, rank=14, added='v40.47', **MAT)
+    add('전기', '차단기', '누전차단기 교체 (2P 30A)', '개', 45000, 36000, RES, rank=16, added='v40.47', **MAT)
+    add('전기', '통신 배선', '통신·TV 콘센트 신설 (르그랑/나노)', '개', 45000, 36000, RES, rank=30, added='v40.47', **MAT)
+    add('전기', '간접조명 LED 설치', 'T5 간접조명 (커튼박스·우물천장)', 'm', 32000, 26000, RES, rank=39, added='v40.47', **MAT)
+    add('전기', '간접조명 LED 설치', '하부장 LED 조명 (센서형)', 'm', 45000, 36000, RES, rank=41, added='v40.47', **MAT)
+    add('전기', '조명기구 설치', '실링팬 설치 (목재 보강 포함)', '개', 550000, 440000, RES, rank=47, added='v40.47', **MAT)
+    add('창호', '창호 사춤·코킹', '창호 사춤·외부 실리콘 코킹', 'm', 12000, 9600, RES, rank=22, added='v40.47', **LAB)
+    add('창호', '창호 단열', '발코니 확장 단열 (열반사+아이소핑크)', '㎡', 65000, 52000, RES, rank=25, added='v40.47', **MAT)
+    add('창호', '창호 단열', '결로방지 바이오세라믹 (발코니 벽체)', '㎡', 42000, 34000, RES, rank=26, added='v40.47', **MAT)
+    add('창호', '방범창', '방범창 설치 (스텐)', '개', 180000, 144000, RES, rank=42, added='v40.47', **MAT)
+    add('목공', '벽체마감', '템바보드·우드슬랫 마감', '㎡', 120000, 96000, RES, rank=32, added='v40.47', **MAT)
+    add('목공', '문틀·문짝 교체', 'ABS 도어 (욕실·방문)', '개', 280000, 224000, RES, rank=41, added='v40.47', **MAT)
+    add('목공', '목공 제작·설치', '방문손잡이 (도무스·DND)', '개', 45000, 36000, RES, rank=46, added='v40.47', **MAT)
+    add('타일', '줄눈 시공', '타일 줄눈 케라폭시 (욕실·현관)', '㎡', 55000, 44000, RES, rank=41, added='v40.47', **MAT)
+    add('욕실', '도기세팅', '비데 일체형 양변기', '개', 650000, 520000, RES, rank=22, added='v40.47', **MAT)
+    add('중문', '3연동 중문', '원슬라이딩 중문 (초슬림)', '세트', 950000, 760000, RES, rank=22, added='v40.47', **MAT)
+    add('필름', '가구 필름', '싱크대 상하부장 필름 랩핑', 'm', 120000, 96000, RES, rank=27, added='v40.47', **MAT)
+    add('도배', '도배', '도배 바탕 퍼티·곰팡이 처리', '㎡', 12000, 9600, RES, rank=26, added='v40.47', **LAB)
+    add('마루', '바닥재 시공', '바닥 단열·소음 완충재', '평', 6000, 4800, RES, rank=17, added='v40.47', **MAT)
+    add('가구', '붙박이장', '드레스룸 시스템 행거', '개소', 480000, 384000, RES, rank=26, added='v40.47', **MAT)
+    add('청소', '청소', '피톤치드·새집증후군 시공', '평', 25000, 20000, RES, rank=30, added='v40.47', **MAT)
+    add('청소', '청소', '줄눈·실리콘 후속 클리닝', '식', 120000, 96000, RES, rank=32, added='v40.47', **LAB)
+
+    # ---------------- v40.47 단가 정비 (이익률 15~25%)
+    revise_v4047(items)
 
     items.sort(key=lambda it: (TRADE_ORDER[it['trade']], it['order'][0], it['order'][1]))
     for it in items:
@@ -320,6 +504,8 @@ def main():
             'exp': num(ws.cell(r, 9).value),
             'src': clean(ws.cell(r, 15).value),
         })
+
+    revise_ref(price_ref)
 
     # ---------------- 물량기준DB
     qty = []
@@ -351,7 +537,7 @@ def main():
 
     kst = timezone(timedelta(hours=9))
     db = OrderedDict([
-        ('version', 'v40.46'),
+        ('version', 'v40.47'),
         ('source', '견적서 양식.xlsm'),
         ('builtAt', datetime.now(kst).strftime('%Y-%m-%d %H:%M')),
         ('company', {
