@@ -9875,9 +9875,181 @@ body.order-dragging .hm2-cedit{pointer-events:none}
   /* v40.57 — 공정 팝업의 눌린 탭만 검정으로 남아 있어 웜 브라운으로 맞춘다(다른 활성 탭과 같은 값) */
   .tsh-tab.on{background:#725842;border-color:#725842;color:#FFFCF6}
   .tsh-tab.on svg circle[fill]{fill:#FFFCF6}
+  /* v40.57 — 손익관리: `공정별 예상 원가` 표를 빼고, 계약매출·목표마진 바로 아래에서 지출을 바로 쓴다 */
+  #finWrite .exps-adds{margin-bottom:9px}
+  #finWrite .fin-writehint{margin:2px 0 0}
+  @media (min-width:900px){
+    #finWrite .expadds.top.exps-adds{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  #finWrite .expform{margin-top:2px}
+  /* v40.57 — 공정표 기간 이동 `‹ 오늘 ›` */
+  .ptx-nav{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:9px;background:var(--bg-2);border:1px solid var(--line)}
+  .ptx-nb{height:24px;min-width:24px;padding:0 6px;border:0;border-radius:7px;background:transparent;color:var(--sub);
+    font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+  .ptx-nb svg{width:12px;height:12px;display:block;margin:0 auto}
+  .ptx-nb.prev svg{transform:rotate(180deg)}
+  .ptx-nb.today{padding:0 9px}
+  .ptx-nb.today.on{background:#725842;color:#FFFDF9}
+  .ptx-nb:active{background:var(--line)}
+  @media (max-width:420px){
+    .ptx-nb{min-width:22px;height:22px;padding:0 4px}
+    .ptx-nb.today{padding:0 7px;font-size:12px}  /* v40.58 — 가독성 12px */
+  }
+  /* v40.57 — 공정표 달력을 현장 전체 기간으로: 오른쪽 달력만 가로 스크롤, 왼쪽 목록은 고정 */
+  .ptx-tlscroll{height:100%;min-height:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .ptx-tlin{position:relative;display:flex;flex-direction:column;height:100%;
+    width:calc(var(--n) * var(--colw,34px));min-width:100%}
+  .ptx-tlin .ptx-tb{flex:1 1 auto}
+  .ptx-x .ptx-list{position:sticky;left:0;z-index:3}
+  .ptx-tlscroll::-webkit-scrollbar{height:8px}
+  .ptx-tlscroll::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px}
+  .ptx-tlscroll::-webkit-scrollbar-track{background:transparent}
+  /* 좁은 화면: 목록이 위, 달력이 아래 — 달력만 옆으로 넘긴다 */
+  @media (max-width:1179px){
+    .ptx-tlin{width:calc(var(--n) * var(--colw,28px))}
+  }
+  /* v40.57 — 달력에 하루라도 더 보이게: PC 목록 칸을 조금 줄이고(470→420) 날짜 칸 32px */
+  @media (min-width:1180px){
+    .ptx-x{grid-template-columns:minmax(0,420px) minmax(0,1fr)}
+  }
+  /* v40.57 — PC 지출 쓰기 버튼은 칩처럼(카드 폭을 꽉 채우지 않게) */
+  @media (min-width:900px){
+    #finWrite .expadds.top.exps-adds{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+    #finWrite .expadds.top.exps-adds .btn{flex:0 0 auto;min-width:150px;width:auto}
+  }
+  /* v40.57 — 모바일 현장관리(현장 선택/정보) 한 화면: 라벨·입력칸·여백을 줄여 390×844 안에 담는다 */
+  @media (max-width:600px){
+    html body .site-sheet{max-height:93dvh;padding:8px 12px 10px!important}
+    html body .site-sheet h2{font-size:15px;margin:0 0 5px}
+    html body .site-sheet #siteForm{gap:4px}
+    html body .site-sheet .sg-sec{padding:5px 7px;margin-bottom:4px;border-radius:9px}
+    html body .site-sheet .sg-step{font-size:10.5px;margin-bottom:3px}
+    html body .site-sheet .sg-step b{width:14px;height:14px;font-size:9.5px}
+    html body .site-sheet .field>span{font-size:10px;margin-bottom:2px}
+    html body .site-sheet .field input,
+    html body .site-sheet .field select{height:36px!important;min-height:36px!important;font-size:13.5px!important;
+      padding:0 9px!important;border-radius:8px!important}
+    html body .site-sheet .addrbtn{height:36px;font-size:11.5px;padding:0 9px}
+    html body .site-sheet .two,html body .site-sheet .three{gap:5px}
+    html body .site-sheet .site-hero-row{padding:5px 7px;margin-bottom:5px;gap:8px}
+    html body .site-sheet .site-hero-row img{width:36px;height:36px}
+    html body .site-sheet .site-hero-row b{font-size:11.5px}
+    html body .site-sheet .site-hero-row span{font-size:9.5px;line-height:1.25}
+    html body .site-sheet .site-hero-row .btn{height:30px;font-size:11px;padding:0 9px}
+    html body .site-sheet .sheet-actions{margin-top:4px}
+    html body .site-sheet .sheet-actions .btn{height:40px;font-size:13px}
+    /* `동·호수 확인 해제` — 체크상자와 글자가 한 줄에 */
+    html body .site-sheet #clearPinRow{display:flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;margin-top:2px!important}
+    html body .site-sheet #clearPinRow>span{width:auto!important;display:inline!important;font-size:10px!important}
+  }
+  /* v40.57 — 현장 시트는 폰에서 화면을 다 쓴다(.overlay > .sheet 규칙을 이기도록 지정) */
+  @media (max-width:600px){
+    .overlay > .sheet.site-sheet, .sheetwrap > .sheet.site-sheet{max-height:none!important}
+    html body .site-sheet .sheet-info .btn{height:32px;font-size:11.5px}
+    html body .site-sheet .sheet-del .linkbtn{font-size:10.5px;padding:2px 6px}
+    html body .site-sheet .grab{margin-bottom:4px}
+    html body .site-sheet #siteQuickSwitch{margin-bottom:4px}
+  }
+  /* v40.57 — 현장 시트가 화면 위로 밀려 올라가 제목이 잘리던 것: 오버레이를 화면 전체로 두고 위에서부터 */
+  @media (max-width:600px){
+    html body #overlay{align-items:flex-start;height:100dvh;padding:0}
+    html body #overlay > .sheet.site-sheet{max-height:100dvh!important;border-radius:0 0 18px 18px;margin:0}
+  }
+  /* ============================================================================
+     v40.57 — 현장일정(달력) 시안(#40115): 현장별 파스텔 칩 · 요약 바 · 오늘 배지
+     ============================================================================ */
+  /* 현장 색 — 시안의 파랑·보라·초록·주황·분홍·회색 */
+  .sc0{--sc:#3B76B8;--sc-bg:#EAF1FB}
+  .sc1{--sc:#8B6BC4;--sc-bg:#F2EDFB}
+  .sc2{--sc:#5F8756;--sc-bg:#E9F2E6}
+  .sc3{--sc:#C9853E;--sc-bg:#FBF0E2}
+  .sc4{--sc:#C4608A;--sc-bg:#FBEAF1}
+  .sc5{--sc:#7B7064;--sc-bg:#EFECE6}
+  .cal-chip{display:flex!important;flex-direction:column;align-items:flex-start;gap:1px;width:100%;min-width:0;
+    padding:3px 4px!important;border-radius:6px!important;background:var(--sc-bg,#F4F1EB)!important;border:0!important;
+    overflow:hidden;line-height:1.15!important}
+  .cal-chip .cal-cs{display:flex;align-items:center;gap:3px;max-width:100%;min-width:0;
+    font-style:normal;font-size:9px;font-weight:800;letter-spacing:-.03em;color:var(--sc,#7B7064);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cal-chip .cal-cs u{width:5px;height:5px;border-radius:50%;background:var(--sc,#7B7064);flex:0 0 5px;text-decoration:none}
+  .cal-chip b{display:block!important;width:100%;min-width:0;font-size:10px!important;font-weight:800!important;
+    color:#2B231D!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+    -webkit-line-clamp:unset!important;line-height:1.2}
+  .cal-chip.done b{color:#5F544A!important}
+  /* 여러 날 막대도 현장 파스텔로 이어지게 */
+  .cal-bar{background:var(--sc-bg,#EFECE6)!important;color:#2B231D!important}
+  .cal-bar .cal-bl-site,.cal-bar .cal-bl-tk{color:#2B231D}
+  .cal-bar .cal-bl::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;
+    background:var(--sc,#7B7064);margin-right:4px;vertical-align:middle}
+  /* 오늘 칸 — 브라운 테두리 + 우상단 `오늘` 알약 */
+  .cal-d{position:relative;overflow:hidden}
+  .cal-d.today{box-shadow:inset 0 0 0 1.5px #7B5D45;border-radius:9px}
+  .cal-d.today::after{content:'오늘';position:absolute;right:4px;top:4px;padding:1px 6px;border-radius:99px;
+    background:#7B5D45;color:#FFFDF9;font-size:9px;font-weight:800;letter-spacing:-.03em;z-index:3}
+  /* 요약 바 */
+  .ag-sum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:0 0 10px;
+    border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  .ag-sum-k{display:flex;align-items:center;gap:6px;padding-right:10px;border-right:1px solid var(--line);min-width:0}
+  .ag-sum-k i{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--bg-2)}
+  .ag-sum-k i svg{width:15px;height:15px;color:var(--bronze-ink,#7B5D45)}
+  .ag-sum-k span{font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .ag-sum-k b{font-size:15px;font-weight:850;color:var(--ink);font-variant-numeric:tabular-nums}
+  .ag-sum-k b em{font-style:normal;font-size:11px;font-weight:750;color:var(--sub);margin-left:1px}
+  .ag-sum-b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .ag-sb{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:9px;
+    font-size:11.5px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+  .ag-sb svg{width:13px;height:13px}
+  .ag-sb b{font-size:13px;font-weight:850;font-variant-numeric:tabular-nums}
+  .ag-sb.done{background:#E9F2E6;color:#5F8756}
+  .ag-sb.doing{background:#E8F0FA;color:#3B76B8}
+  .ag-sb.plan{background:#EFECE6;color:#7B7064}
+  .ag-sb.late{background:#FBECE9;color:#C05446}
+  @media (max-width:600px){
+    .ag-sum{gap:6px;padding:8px 9px;border-radius:12px}
+    .ag-sum-k{gap:5px;padding-right:7px}
+    .ag-sum-k i{width:24px;height:24px;border-radius:7px}
+    .ag-sum-k i svg{width:12px;height:12px}
+    .ag-sum-k span{font-size:10px}
+    .ag-sum-k b{font-size:13px}
+    .ag-sum-b{gap:4px;margin-left:0;width:100%}
+    .ag-sb{height:26px;padding:0 7px;font-size:10.5px;border-radius:7px;flex:1 1 0;justify-content:center}
+    .ag-sb svg{width:11px;height:11px}
+    .ag-sb b{font-size:12px}
+  }
+  .cal-chip{box-shadow:none!important}
+  .ag-sitechip::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;
+    background:var(--sc,#B9AE9E);margin-right:6px;vertical-align:1px}
+  .ag-sitechip.on::before{background:currentColor}
+  .sfbtn{height:26px;padding:0 10px;font-size:11px}
+  .sfbtn.on{background:#7B5D45;border-color:#7B5D45;color:#FFFDF9}
+  .sfbtn.on b{color:#F1E3D2}
+  /* 폰(7칸×55px)에서는 현장명 줄이 들어가지 않는다 — 점 + 공정명 한 줄로 깔끔하게 */
+  @media (max-width:600px){
+    .cal-chip{flex-direction:row!important;align-items:center;gap:4px!important;padding:3px 4px!important}
+    .cal-chip .cal-cs{display:none!important}
+    .cal-chip::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--sc,#7B7064);flex:0 0 5px}
+    .cal-chip b{font-size:10.5px!important}
+  }
+  /* v40.57 — 달력 칸(폰 55px)에서 칩이 칸을 넘던 것: 칸 폭에 맞춰 말줄임 */
+  .cal-chips{grid-template-columns:minmax(0,1fr)!important}
+  .cal-chip{max-width:100%!important;min-width:0!important}
+  /* 폰에서는 상태 필터 줄을 접는다 — 위 요약 배지가 같은 수를 보여 준다 */
+  @media (max-width:600px){
+    .agenda .ag-filters{display:none}
+  }
+  /* v40.57 — 하루짜리 일정 막대(cal-span)가 칸 밖으로 넘치던 것: 칸 안에서 말줄임 */
+  .cal-span{overflow:hidden!important}
+  .cal-span .cal-bl{overflow:hidden;min-width:0;max-width:100%}
+  .cal-span .cal-bl-nm{display:flex;gap:3px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
+  .cal-span .cal-bl-site,.cal-span .cal-bl-tk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  @media (max-width:600px){
+    .cal-span .cal-bl-site,.cal-span .cal-bl-sep{display:none!important}
+    .cal-span .cal-bl-tk{font-size:10px}
+    .cal-span .cal-bl-per{display:none!important}
+  }
 
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
-/* 글자 크기 1421곳 키움 · 흐린 글자색 229곳 진하게. 원래 선언 순서 그대로 다시 적음. */
+/* 글자 크기 1447곳 키움 · 흐린 글자색 233곳 진하게. 원래 선언 순서 그대로 다시 적음. */
 @media (max-width:600px){
 body{font-size:15px}
 .brandline .mark{font-size:12px}
@@ -11830,6 +12002,37 @@ html body .spk-sub2{font-size:14px}
 .ptx-bl.in b{font-size:11px}
 @media (max-width:1179px){.ptx-bl.in b{font-size:10.5px}}
 .ft-pct-box .ft-pct-in.no-box{font-size:15px}
+.ptx-nb{font-size:12px}
+@media (max-width:420px){.ptx-nb.today{font-size:12px}}
+@media (max-width:600px){html body .site-sheet h2{font-size:15px}}
+@media (max-width:600px){html body .site-sheet .sg-step{font-size:12.5px}}
+@media (max-width:600px){html body .site-sheet .sg-step b{font-size:12px}}
+@media (max-width:600px){html body .site-sheet .field>span{font-size:12.5px}}
+@media (max-width:600px){html body .site-sheet .field input,
+    html body .site-sheet .field select{font-size:15px!important}}
+@media (max-width:600px){html body .site-sheet .addrbtn{font-size:13.5px}}
+@media (max-width:600px){html body .site-sheet .site-hero-row b{font-size:13.5px}}
+@media (max-width:600px){html body .site-sheet .site-hero-row span{font-size:12px}}
+@media (max-width:600px){html body .site-sheet .site-hero-row .btn{font-size:13.5px}}
+@media (max-width:600px){html body .site-sheet .sheet-actions .btn{font-size:15px}}
+@media (max-width:600px){html body .site-sheet #clearPinRow>span{font-size:12.5px!important}}
+@media (max-width:600px){html body .site-sheet .sheet-info .btn{font-size:13.5px}}
+@media (max-width:600px){html body .site-sheet .sheet-del .linkbtn{font-size:12.5px}}
+.cal-chip .cal-cs{font-size:10.5px}
+.cal-chip b{font-size:11px!important}
+.cal-d.today::after{font-size:10.5px}
+.ag-sum-k span{font-size:13.5px}
+.ag-sum-k b{font-size:15px}
+.ag-sum-k b em{font-size:13.5px}
+.ag-sb{font-size:13.5px}
+.ag-sb b{font-size:15px}
+@media (max-width:600px){.ag-sum-k span{font-size:12.5px}}
+@media (max-width:600px){.ag-sum-k b{font-size:15px}}
+@media (max-width:600px){.ag-sb{font-size:12.5px}}
+@media (max-width:600px){.ag-sb b{font-size:14px}}
+.sfbtn{font-size:13.5px}
+@media (max-width:600px){.cal-chip b{font-size:11.5px!important}}
+@media (max-width:600px){.cal-span .cal-bl-tk{font-size:11px}}
 }
 :root{--sub:#766C60;--faint:#756E65}
 @media (prefers-color-scheme: dark){:root{--sub:#B3A598;--faint:#8B7E71}}
@@ -14255,4 +14458,22 @@ html body #view .btn.primary,
 .ptx-bl.in.b-plan svg{color:#3B3128}
 .ft-pct-box .ft-pct-in.no-box{color:#211A14}
 .tsh-tab.on{color:#FFFCF6}
+.ptx-nb{color:var(--sub)}
+.ptx-nb.today.on{color:#FFFDF9}
+.cal-chip .cal-cs{color:var(--sc,#7B7064)}
+.cal-chip b{color:#2B231D!important}
+.cal-chip.done b{color:#5F544A!important}
+.cal-bar{color:#2B231D!important}
+.cal-bar .cal-bl-site,.cal-bar .cal-bl-tk{color:#2B231D}
+.cal-d.today::after{color:#FFFDF9}
+.ag-sum-k i svg{color:var(--bronze-ink,#7B5D45)}
+.ag-sum-k span{color:var(--sub)}
+.ag-sum-k b{color:var(--ink)}
+.ag-sum-k b em{color:var(--sub)}
+.ag-sb.done{color:#54774C}
+.ag-sb.doing{color:#3971B1}
+.ag-sb.plan{color:#766C60}
+.ag-sb.late{color:#B14D41}
+.sfbtn.on{color:#FFFDF9}
+.sfbtn.on b{color:#F1E3D2}
 /* ==== /가독성 자동 생성 끝 ==== */

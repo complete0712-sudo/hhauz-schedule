@@ -205,7 +205,7 @@ function pcNavHTML(){
   try { name = String(((state.sites || [])[0] || {}).managerName || '').trim(); } catch(e){}
   var role = '관리자';
   return '<div class="pcn-brand">'
-      + '<div class="pcn-logo"><b data-brand="mark">O:HAU</b><span data-brand="name">' + BRAND.name + '</span></div>'
+      + '<div class="pcn-logo"><b data-brand="mark">' + esc(BRAND.mark) + '</b><span data-brand="name">' + esc(BRAND.name) + '</span></div>'
       + '<p>인테리어 프로젝트 관리</p>'
     + '</div>'
     + '<nav class="pcn-menu" aria-label="주 메뉴">' + items + '</nav>'

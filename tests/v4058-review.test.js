@@ -196,3 +196,9 @@ test('⑥ 화면: 이 기기 사용자를 기억하고, 저장할 때 그 직원
   const core = readFileSync(new URL('../public/js/app-core.js', import.meta.url), 'utf8');
   assert.match(core, /state\.homeLayouts = body\.homeLayouts \|\| \{\}/);
 });
+
+test('PC 사이드바 로고 글자는 brand.json(mark) 값을 쓴다', () => {
+  const pc = readFileSync(new URL('../public/js/app-pc.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(pc, /data-brand="mark">O:HAU</);
+  assert.match(pc, /data-brand="mark">' \+ esc\(BRAND\.mark\)/);
+});

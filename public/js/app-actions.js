@@ -1547,8 +1547,25 @@
         +   ' · 가계약금·착수금·중도금·잔금 합계 <b>' + moneyText(fin.payTotal) + '원</b>은 공정표 탭의 <b>정산 · 계약서</b> 카드에서 입력합니다.</p>'
         + '</section>';
 
-      /* v38.9 — 공정별 예상 원가 vs 실제 지출 */
-      html += budgetHTML(site, fin);
+      /* v40.57 — 대표 지시(#40014): `공정별 예상 원가` 표는 화면에서 뺀다. 저장값(fin.budgetByTask)과
+         budgetHTML() 은 그대로 두어 예전 데이터·복구가 깨지지 않게 한다.
+         대신 계약매출·목표마진 바로 아래에서 지출을 바로 쓰고 바로 확인하게 한다. */
+      var editingExp = null;
+      if (state.finEdit && state.finEdit !== 'new'){
+        for (var qi = 0; qi < fin.expenses.length; qi++){
+          if (fin.expenses[qi].id === state.finEdit){ editingExp = fin.expenses[qi]; break; }
+        }
+      }
+      html += '<section class="fincard" id="finWrite">'
+        + '<div class="fin-head"><b>지출 쓰기</b><span class="ac-note">증빙을 고르면 입력칸이 바로 열립니다</span></div>'
+        + '<div class="expadds top exps-adds">'
+        +   '<button type="button" class="btn primary sm" data-act="exp-add" data-proof="tax">+ ' + esc(PROOF_LABEL.tax) + '</button>'
+        +   '<button type="button" class="btn sm" data-act="exp-add" data-proof="withholding">+ ' + esc(PROOF_LABEL.withholding) + '</button>'
+        +   '<button type="button" class="btn sm" data-act="exp-add" data-proof="simple">+ ' + esc(PROOF_LABEL.simple) + '</button>'
+        +   '<button type="button" class="btn sm" data-act="exp-add" data-proof="card">+ ' + esc(PROOF_LABEL.card) + '</button>'
+        + '</div>'
+        + (state.finEdit ? expenseFormHTML(site, editingExp) : '<p class="fin-note fin-writehint">증빙 종류를 고르면 날짜 · 공종 · 금액 · 메모 · 영수증을 그 자리에서 적을 수 있어요.</p>')
+        + '</section>';
 
       html += '<section class="fincard">'
         + '<div class="fin-head"><b>지출 요약</b><span class="ac-note">' + fin.expenses.length + '건 · 일반 ' + fin.genCount + ' · AS ' + fin.asCount + '</span></div>'
@@ -1574,13 +1591,13 @@
         +   '<button type="button" class="linkbtn" data-act="fin-csv" style="margin-left:auto">CSV 내려받기</button></div>'
         /* v39.76 — 손익정산에서는 지출을 직접 추가·편집하지 않는다. 작성·수정은 하단 바 `지출관리` 팝업에서.
            데이터는 같은 것을 쓰므로 이 화면의 합계·순이익·마진율·CSV에는 그대로 반영된다. */
-        + '<div class="finreadonly"><span>지출 작성·수정은 하단 <b>지출관리</b>에서 합니다.</span>'
-        +   '<button type="button" class="btn ghost sm" data-act="exp-sheet-open">지출관리 열기</button></div>';
+        + '<div class="finreadonly"><span>지출은 위 <b>지출 쓰기</b>에서 바로 적고, 줄을 눌러 <b>수정·삭제</b>할 수 있어요.</span>'
+        +   '<button type="button" class="btn ghost sm" data-act="exp-sheet-open">지출관리 크게 열기</button></div>';
 
       if (!fin.genExpenses.length){
-        html += '<p class="fin-empty">아직 기록한 일반 지출이 없어요. 하단 <b>지출관리</b>에서 첫 장을 남겨 보세요.</p>';
+        html += '<p class="fin-empty">아직 기록한 일반 지출이 없어요. 위 <b>지출 쓰기</b>에서 첫 장을 남겨 보세요.</p>';
       } else {
-        for (var r = 0; r < fin.genExpenses.length; r++) html += expenseRowHTML(fin.genExpenses[r], true);
+        for (var r = 0; r < fin.genExpenses.length; r++) html += expenseRowHTML(fin.genExpenses[r]);
       }
 
       html += '<div class="fin-tbl">'

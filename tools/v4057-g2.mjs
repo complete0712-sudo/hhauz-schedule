@@ -1,0 +1,36 @@
+// v40.57 — 공정표 렌더 오류 확인
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import { startApp } from '../tests/helpers/app-server.mjs';
+import { createFakeRedis } from '../tests/helpers/fake-redis.mjs';
+const CHROME = '/workspace/tools/chrome/chrome-linux64/chrome';
+const DBG = 9811;
+const OUT = '/workspace/shots/v40.57-dbg';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const base = JSON.parse(fs.readFileSync('/workspace/backups/hhauz-schedule/2026-12-09.json', 'utf8'));
+const redis = await createFakeRedis();
+redis.set('hhauz:state', 'V1:1:json|g=y57|rv=790');
+redis.set('hhauz:state:gy57:c0', JSON.stringify(base));
+const app = await startApp({ redis, env: { EDIT_PIN: '7015' } });
+const env = Object.assign({}, process.env, { LD_LIBRARY_PATH: (process.env.LD_LIBRARY_PATH || '') + ':/workspace/tools/chrome/deps/usr/lib/x86_64-linux-gnu:/workspace/tools/libs2/usr/lib/x86_64-linux-gnu:/workspace/tools/chrome/deps/lib/x86_64-linux-gnu' });
+const ch = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--window-size=1500,1000', '--user-data-dir=/workspace/tmp/v4057g' + Date.now(), '--remote-debugging-port=' + DBG, 'about:blank'], { env, stdio: 'ignore' });
+let t; for (let i = 0; i < 150; i++) { try { const r = await fetch('http://127.0.0.1:' + DBG + '/json/list'); if (r.ok) { t = await r.json(); break; } } catch (e) {} await sleep(200); }
+const ws = new WebSocket(t.find((x) => x.type === 'page').webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+let id = 0;
+const cdp = (m, p) => new Promise((res, rej) => { const mid = ++id; const on = (e) => { let j; try { j = JSON.parse(e.data); } catch (_) { return; } if (j.id === mid) { ws.removeEventListener('message', on); j.error ? rej(new Error(m + ': ' + JSON.stringify(j.error))) : res(j.result); } }; ws.addEventListener('message', on); ws.send(JSON.stringify({ id: mid, method: m, params: p || {} })); });
+await cdp('Page.enable'); await cdp('Runtime.enable');
+let errs = [];
+ws.addEventListener('message', (e) => { let j; try { j = JSON.parse(e.data); } catch (_) { return; } if (j.method === 'Runtime.exceptionThrown') { const d = j.params.exceptionDetails; errs.push(String((d.exception && d.exception.description) || d.text).slice(0, 400)); } });
+const ev = async (x) => { try { const r = await cdp('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); return r.exceptionDetails ? 'ERR ' + String((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text).slice(0, 300) : r.result.value; } catch (e) { return 'NAV ' + e.message; } };
+const shot = async (n) => { const c = await cdp('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(OUT + '/' + n + '.png', Buffer.from(c.data, 'base64')); };
+await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+await cdp('Page.navigate', { url: app.url + '/admin' }); await sleep(3400);
+await ev("(function(){var i=document.querySelector('input[type=password], #spPin');if(i){i.value='7015';i.dispatchEvent(new Event('input',{bubbles:true}))}var b=document.querySelector('[data-act=sp-pin-ok], #spGo, button[type=submit]');if(b)b.click();return 1})()");
+await sleep(2400);
+console.log('switch', await ev("(function(){try{state.tab='schedule';state.subTab='tasks';state.currentId=state.sites[0].id;render();return 'ok'}catch(e){return 'THROW '+e.message+' | '+e.stack.split('\\n')[1]}})()"));
+await sleep(1500);
+console.log('errs', JSON.stringify(errs.slice(0, 3)));
+console.log('dom', await ev("(function(){var x=document.querySelector('.ptx-x');return JSON.stringify({has:!!x,n:x?x.getAttribute('data-today-idx'):null,days:x?x.style.getPropertyValue('--n'):null,colw:x?x.style.getPropertyValue('--colw'):null,scrollW:x?x.querySelector('.ptx-tlscroll').scrollWidth:null,clientW:x?x.querySelector('.ptx-tlscroll').clientWidth:null})})()"));
+await shot('gantt-pc-full');
+await cdp('Browser.close').catch(() => {}); ch.kill(); await app.close().catch(() => {}); process.exit(0);

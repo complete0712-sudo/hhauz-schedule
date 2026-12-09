@@ -3197,8 +3197,25 @@
       /* v40.19 — 공정표 한 화면의 기간표 전환: 주간표(2주) ↔ 월간표(이번 달) */
       case 'ptx-mode':
         state.ptxMode = el.getAttribute('data-mode') === 'month' ? 'month' : 'week';
+        state.ptxShift = 0;
         render();
         break;
+      /* v40.57 — 달력 이동: ‹ 이전 · 오늘 · 다음 › — 창을 다시 그리지 않고 달력만 옆으로 넘긴다. */
+      case 'ptx-shift': {
+        var pdir = Number(el.getAttribute('data-dir')) || 0;
+        var psc = document.querySelector('.ptx-tlscroll');
+        var px = document.querySelector('.ptx-x');
+        if (!psc || !px) break;
+        var pcw = parseFloat(getComputedStyle(px).getPropertyValue('--colw')) || 34;
+        if (pdir === 0){
+          var pt = Number(px.getAttribute('data-today-idx'));
+          if (!(pt >= 0)) break;
+          psc.scrollTo({ left: Math.max(0, pt * pcw - psc.clientWidth / 3), behavior: 'smooth' });
+        } else {
+          psc.scrollBy({ left: pdir * pcw * 14, behavior: 'smooth' });
+        }
+        break;
+      }
       case 'ed-dur':
         edSetDuration(el, el.getAttribute('data-days'));
         break;
