@@ -14276,3 +14276,20 @@ body.order-dragging .hm2-cedit{pointer-events:none}
     .cal-chip::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--sc,#7B7064);flex:0 0 5px}
     .cal-chip b{font-size:10.5px!important}
   }
+  /* v40.57 — 달력 칸(폰 55px)에서 칩이 칸을 넘던 것: 칸 폭에 맞춰 말줄임 */
+  .cal-chips{grid-template-columns:minmax(0,1fr)!important}
+  .cal-chip{max-width:100%!important;min-width:0!important}
+  /* 폰에서는 상태 필터 줄을 접는다 — 위 요약 배지가 같은 수를 보여 준다 */
+  @media (max-width:600px){
+    .agenda .ag-filters{display:none}
+  }
+  /* v40.57 — 하루짜리 일정 막대(cal-span)가 칸 밖으로 넘치던 것: 칸 안에서 말줄임 */
+  .cal-span{overflow:hidden!important}
+  .cal-span .cal-bl{overflow:hidden;min-width:0;max-width:100%}
+  .cal-span .cal-bl-nm{display:flex;gap:3px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
+  .cal-span .cal-bl-site,.cal-span .cal-bl-tk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  @media (max-width:600px){
+    .cal-span .cal-bl-site,.cal-span .cal-bl-sep{display:none!important}
+    .cal-span .cal-bl-tk{font-size:10px}
+    .cal-span .cal-bl-per{display:none!important}
+  }
