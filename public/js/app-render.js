@@ -1095,6 +1095,20 @@
     });
     if (getComputedStyle(sheet).position === 'static') sheet.style.position = 'relative';
     sheet.appendChild(b);
+    /* v40.52 — PC에서도 창을 `← 뒤로` 로 닫을 수 있게 왼쪽 위에 한 칸 더 둔다.
+       (대시보드처럼 창 머리(뒤로)가 없는 화면에서 창을 열면 닫을 길이 ✕·Esc 뿐이었다) */
+    var back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'pc-modal-back';
+    back.setAttribute('aria-label', '뒤로');
+    back.setAttribute('title', '뒤로 (Esc)');
+    back.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-7 6.5 7 6.5"/></svg><span>뒤로</span>';
+    back.addEventListener('click', function(ev){
+      ev.preventDefault();
+      ev.stopPropagation();
+      try { modalRequestClose(root); } catch(e){}
+    });
+    sheet.appendChild(back);
   }
 
   /* v40.43 — PC: 창 바깥(어두운 바탕)을 누르면 그 창이 닫힌다.
@@ -1274,19 +1288,37 @@
     }
     return null;
   }
+  /* v40.52 — 바닥에 붙지 않는 가운데 팝업(거래처 정보 · AS 안내 · 하자 상세 · 삭제 확인)도
+     아래로 당겨 닫을 수 있게 같은 제스처를 붙인다. 이 팝업들은 `.as-notify-ov` 껍데기 안에 있다. */
+  function portalRootOf(node){
+    var el = node;
+    while (el && el !== document.body){
+      if (el.nodeType === 1 && el.classList && el.classList.contains('as-notify-ov')) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
   function modalSwipeStart(e){
     modalSwipe = null;
     if (!e.touches || e.touches.length !== 1) return;
     var tgt = e.target;
     if (!tgt || !tgt.closest) return;
     if (tgt.closest(SWIPE_SKIP)) return;
-    var root = modalRootOf(tgt), sheet = null, isTsh = false;
+    var root = modalRootOf(tgt), sheet = null, isTsh = false, isPortal = false;
     if (root && !root.hidden) sheet = modalSheetOf(root);
     if (!sheet){
       root = tshRootOf(tgt);
-      if (!root) return;
-      sheet = root.querySelector('.tsh-sheet');
-      isTsh = true;
+      if (root){
+        sheet = root.querySelector('.tsh-sheet');
+        isTsh = true;
+      }
+    }
+    if (!sheet){
+      root = portalRootOf(tgt);
+      if (root){
+        sheet = root.querySelector('.as-notify-modal, .ci-modal, .h-sheet') || root;
+        isPortal = true;
+      }
     }
     if (!root || !sheet) return;
     var t = e.touches[0];
@@ -1295,7 +1327,7 @@
     /* 본문에서 시작했는데 이미 스크롤이 내려가 있으면 이 제스처는 스크롤이다.
        (끄는 도중 맨 위에 닿아도 닫지 않는다 — 손을 떼고 다시 당겨야 닫힌다) */
     if (!header && (scrolled > 0 || justHitTop(sheet, tgt))) return;
-    modalSwipe = { root: root, sheet: sheet, target: tgt, y: t.clientY, x: t.clientX, dy: 0, active: false, header: header, tsh: isTsh };
+    modalSwipe = { root: root, sheet: sheet, target: tgt, y: t.clientY, x: t.clientX, dy: 0, active: false, header: header, tsh: isTsh, portal: isPortal };
   }
   function modalSwipeMove(e){
     var s = modalSwipe;
@@ -1331,7 +1363,27 @@
         if (s.tsh){
           var bg = root.querySelector('.tsh-bg');
           if (bg) { try { bg.click(); } catch(e){} }
-          else modalReset(root);
+          /* 닫기 버튼이 상태를 비웠는데도 팝업이 남아 있으면(그리기 보류 등) 여기서 확실히 걷어 낸다. */
+          setTimeout(function(){
+            if (document.body.contains(root) && root.getClientRects().length){
+              modalReset(root);
+              try { if (typeof closeEditor === 'function') closeEditor(); } catch(e){}
+            } else {
+              modalReset(root);
+            }
+          }, 80);
+          return;
+        }
+        if (s.portal){
+          /* 가운데 팝업은 껍데기(.as-notify-ov)를 눌러 닫는 흐름을 그대로 탄다. */
+          try { root.click(); } catch(e){}
+          setTimeout(function(){
+            if (document.body.contains(root)){
+              var x = root.querySelector('.as-notify-x, #ciXBtn');
+              if (x) { try { x.click(); } catch(e){} }
+            }
+            modalReset(root);
+          }, 60);
           return;
         }
         modalRequestClose(root, false);

@@ -66,7 +66,7 @@ function pcSiteStatus(s, c){
   if (c.done >= c.total) return { key: 'done', label: '완료' };
   if (c.late > 0) return { key: 'late', label: '지연' };
   if (todayStr() < String(s.start || '').slice(0, 10)) return { key: 'plan', label: '예정' };
-  return { key: 'doing', label: '공사중' };
+  return { key: 'doing', label: '진행중' };
 }
 function pcSitePeriod(s, tasks){
   var a = String(s.start || '').slice(0, 10), b = String(s.end || '').slice(0, 10);
@@ -318,16 +318,69 @@ function pcNavRefresh(){
   pcSyncHead();
 }
 
-/* ================= 대시보드 ================= */
+/* ================= 대시보드 (v40.52 — 시안 #39701 웜 아이보리·브라운) =================
+   구성: ① 오늘의 업무 바(브라운 라운드 블록 + 4지표)
+        ② 3열 카드 — 전체 현장 진행률(도넛) · 월별 공사 매출(막대+선) · 주요 지표(이번달)
+        ③ 2열 — 진행중인 현장 표 · 주간 일정
+        ④ 바로가기 한 줄(아이콘 타일 9개 + 메뉴 편집)
+   숫자는 모두 실제 데이터(state.sites · 공정 · estimates · 계약 · 지출)에서 계산한다. */
+var PC_WEEK_KO = ['일', '월', '화', '수', '목', '금', '토'];
+function pcYmOf(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+function pcMonthName(ym){ return String(Number(String(ym).slice(5, 7))) + '월'; }
+function pcLastMonths(n){
+  var base = toDate(todayStr()) || new Date();
+  var out = [];
+  for (var i = n - 1; i >= 0; i--){
+    var d = new Date(base.getFullYear(), base.getMonth() - i, 1);
+    out.push({ ym: pcYmOf(d), label: (d.getMonth() + 1) + '월', revenue: 0, spend: 0, profit: 0 });
+  }
+  return out;
+}
+/* 현장 매출을 어느 달로 볼지 — 계약일(직접 넣은 값) → 첫 입금 예정일 → 착공일 순. */
+function pcSiteDealMonth(s){
+  var f = (s && s.finance) || {};
+  var cd = String(f.contractDate || '').slice(0, 10);
+  if (cd) return cd.slice(0, 7);
+  try {
+    var rows = payRows(sitePayments(s)) || [];
+    var best = '';
+    for (var i = 0; i < rows.length; i++){
+      var it = (rows[i] && rows[i].item) || {};
+      var d = String(it.date || it.dueDate || '').slice(0, 10);
+      if (!d || !(Number(it.amount) > 0)) continue;
+      if (!best || d < best) best = d;
+    }
+    if (best) return best.slice(0, 7);
+  } catch(e){}
+  var st = String((s && s.start) || '').slice(0, 10);
+  return st ? st.slice(0, 7) : '';
+}
+/* 최근 6개월 매출·지출 — 매출은 계약월 기준(현장 1곳 = 한 달), 지출은 지출일 기준. */
+function pcMonthSeries(){
+  var months = pcLastMonths(6);
+  var byYm = {};
+  months.forEach(function(m){ byYm[m.ym] = m; });
+  (state.sites || []).forEach(function(s){
+    var f = null;
+    try { f = financeOf(s); } catch(e){ return; }
+    var dm = pcSiteDealMonth(s);
+    if (byYm[dm]) byYm[dm].revenue += Number(f.revenue) || 0;
+    (f.expenses || []).forEach(function(e){
+      var ed = String(e.date || '').slice(0, 7);
+      if (byYm[ed]) byYm[ed].spend += Number(e.supplyAmount) || 0;
+    });
+  });
+  months.forEach(function(m){ m.profit = m.revenue - m.spend; });
+  return months;
+}
 function pcDashMetricsHTML(st){
-  var d = toDate(todayStr());
   return '<section class="pcd-hero">'
     + '<div class="pcd-hero-t"><b>오늘의 업무</b><span>' + esc(pcTodayLabel()) + '</span></div>'
     + '<div class="pcd-metrics">'
-    +   pcDashMetric('inbox', '확인 필요', st.checks, 'check', st.checkLate ? '지연 ' + st.checkLate + ' · 미배정 ' + st.checkMiss + (st.checkPay ? ' · 미수금 ' + st.checkPay : '') : '지금 챙길 일이 없어요')
-    +   pcDashMetric('worker', '진행 현장', st.activeSites, 'active', '공사 중인 현장')
-    +   pcDashMetric('tool', 'AS 접수', st.asOpen, 'as', '처리 대기 중인 AS')
-    +   pcDashMetric('checkcircle', '완료(이번달)', st.monthDone, 'done', '이번 달에 끝난 현장')
+    +   pcDashMetric('inbox', '확인 필요', st.checks, 'check', st.checkLate ? '지연 ' + st.checkLate + ' · 미배정 ' + st.checkMiss : '지금 챙길 일이 없어요')
+    +   pcDashMetric('worker', '진행 현장', st.activeSites, 'active', '공사 진행 중')
+    +   pcDashMetric('tool', 'AS 접수', st.asOpen, 'as', '처리 대기 중')
+    +   pcDashMetric('checkcircle', '완료(이번달)', st.monthDone, 'done', '이번 달 완공')
     + '</div></section>';
 }
 function pcDashMetric(icon, label, n, kind, sub){
@@ -336,6 +389,168 @@ function pcDashMetric(icon, label, n, kind, sub){
     + '<i class="pcd-mi" aria-hidden="true">' + (UI_ICON[icon] || '') + '</i>'
     + '<span class="pcd-mt"><em>' + esc(label) + '</em><b>' + (n || 0) + '</b><i>건</i><small>' + esc(sub) + '</small></span></button>';
 }
+
+/* ---------- ① 전체 현장 진행률 (도넛) ---------- */
+function pcRingData(st){
+  var rows = (st.activeRows || []).slice();
+  var doing = 0, late = 0, sum = 0;
+  rows.forEach(function(r){
+    var c = r.counts || {};
+    var pct = c.total ? (c.done / c.total) * 100 : 0;
+    sum += pct;
+    var ss = pcSiteStatus(r.site || {}, c);
+    if (ss.key === 'late') late++; else doing++;
+  });
+  var done = st.monthDone || 0;
+  var total = doing + late + done;
+  return { doing: doing, late: late, done: done, total: total, avg: rows.length ? Math.round(sum / rows.length) : 0 };
+}
+function pcRingHTML(st){
+  var d = pcRingData(st);
+  var R = 54, W = 20, C = 2 * Math.PI * R;
+  var segs = [
+    { n: d.doing, color: '#8A6D53' },
+    { n: d.late, color: '#C95B4B' },
+    { n: d.done, color: '#DFD0BC' }
+  ];
+  var total = d.total || 1;
+  var off = 0;
+  var arcs = segs.map(function(s){
+    var len = (s.n / total) * C;
+    var el = s.n > 0
+      ? '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="' + s.color + '" stroke-width="' + W + '"'
+        + ' stroke-dasharray="' + Math.max(0, len - 1.5).toFixed(2) + ' ' + (C - Math.max(0, len - 1.5)).toFixed(2) + '"'
+        + ' stroke-dashoffset="' + (-off).toFixed(2) + '" stroke-linecap="butt"/>'
+      : '';
+    off += len;
+    return el;
+  }).join('');
+  if (!d.total) arcs = '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="#EFE8DE" stroke-width="' + W + '"/>';
+  var legend = [
+    { label: '진행 중', n: d.doing, color: '#8A6D53' },
+    { label: '지연', n: d.late, color: '#C95B4B' },
+    { label: '완료(이번달)', n: d.done, color: '#DFD0BC' }
+  ].map(function(x){
+    return '<li><i style="background:' + x.color + '"></i><span>' + esc(x.label) + '</span><b>' + x.n + '건</b></li>';
+  }).join('');
+  return '<section class="pcd-card pcd-ring">'
+    + '<div class="pcd-ch"><b>' + PC_ICO.chart + ' 전체 현장 진행률</b></div>'
+    + '<div class="pcd-ring-body">'
+    +   '<div class="pcd-ring-svg"><svg viewBox="0 0 140 140" role="img" aria-label="평균 공정률 ' + d.avg + '%">'
+    +     '<g transform="rotate(-90 70 70)">' + arcs + '</g></svg>'
+    +     '<span class="pcd-ring-c"><b>' + d.avg + '%</b><em>평균 공정률</em></span></div>'
+    +   '<ul class="pcd-ring-lg">' + legend + '</ul>'
+    + '</div></section>';
+}
+
+/* ---------- ② 월별 공사 매출 (막대 + 선) ---------- */
+function pcRevenueHTML(){
+  var months = pcMonthSeries();
+  var cur = months[months.length - 1] || { revenue: 0, label: '이번달' };
+  var prev = months[months.length - 2] || { revenue: 0 };
+  var diff = (cur.revenue || 0) - (prev.revenue || 0);
+  var pct = prev.revenue > 0 ? (diff / prev.revenue) * 100 : (cur.revenue > 0 ? 100 : 0);
+  var up = diff >= 0;
+  var max = 0;
+  months.forEach(function(m){ if (m.revenue > max) max = m.revenue; });
+  if (max <= 0) max = 1;
+  /* 도표 좌표 — viewBox 0 0 520 216, 막대 영역 y 24~168, x 26~500 */
+  var x0 = 26, x1 = 500, yTop = 26, yBot = 168;
+  var slot = (x1 - x0) / months.length;
+  var barW = Math.min(46, slot * 0.46);
+  var pts = [];
+  var bars = months.map(function(m, i){
+    var h = (m.revenue / max) * (yBot - yTop);
+    if (m.revenue > 0 && h < 4) h = 4;
+    var cx = x0 + slot * i + slot / 2;
+    var y = yBot - h;
+    var last = i === months.length - 1;
+    pts.push({ x: cx, y: y });
+    return '<rect x="' + (cx - barW / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '"'
+      + ' rx="' + Math.min(7, barW / 2).toFixed(1) + '" fill="' + (last ? 'url(#pcdBarOn)' : 'url(#pcdBarOff)') + '"/>'
+      + '<text class="pcd-cx' + (last ? ' on' : '') + '" x="' + cx.toFixed(1) + '" y="' + (yBot + 28) + '" text-anchor="middle">' + esc(m.label) + '</text>';
+  }).join('');
+  var line = pts.map(function(p, i){ return (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join(' ');
+  var dots = pts.map(function(p){
+    return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4.2" fill="#FFFFFF" stroke="#7A5C43" stroke-width="2.4"/>';
+  }).join('');
+  var val = '월 매출 ' + pcMoney(cur.revenue) + '원';
+  return '<section class="pcd-card pcd-rev">'
+    + '<div class="pcd-ch"><b>' + PC_ICO.chart + ' 월별 공사 매출</b>'
+    +   '<span class="pcd-rev-sum"><em>' + esc(val) + '</em>'
+    +     (prev.revenue > 0
+        ? '<i class="pcd-rev-badge' + (up ? ' up' : ' down') + '">전월 대비 ' + (up ? '▲' : '▼') + Math.abs(pct).toFixed(1) + '%</i>'
+        : '<i class="pcd-rev-badge flat">이번 달부터 집계</i>') + '</span></div>'
+    + '<div class="pcd-chart">'
+    +   '<svg viewBox="0 0 520 216" role="img" aria-label="최근 6개월 공사 매출 ' + esc(months.map(function(m){ return m.label + ' ' + pcMoney(m.revenue); }).join(', ')) + '">'
+    +     '<defs>'
+    +       '<linearGradient id="pcdBarOff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEE2D3"/><stop offset="1" stop-color="#F7EFE5"/></linearGradient>'
+    +       '<linearGradient id="pcdBarOn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9C7C5E"/><stop offset="1" stop-color="#7A5C43"/></linearGradient>'
+    +     '</defs>'
+    +     '<line x1="' + x0 + '" y1="' + yBot + '" x2="' + x1 + '" y2="' + yBot + '" stroke="#EDE4D8" stroke-width="1"/>'
+    +     bars
+    +     '<path d="' + line + '" fill="none" stroke="#7A5C43" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+    +     dots
+    +   '</svg>'
+    + '</div></section>';
+}
+
+/* ---------- ③ 주요 지표 (이번달) ---------- */
+function pcKeyMetrics(st){
+  var ym = todayStr().slice(0, 7);
+  var first = ym + '-01';
+  var d0 = toDate(first);
+  var last = d0 ? fmtDate(new Date(d0.getFullYear(), d0.getMonth() + 1, 0)) : first;
+  var out = {
+    est: { n: 0, amount: 0 }, contract: { n: 0, amount: 0 },
+    work: { n: 0, amount: 0 }, settle: { n: 0, amount: 0 }
+  };
+  /* 견적 — 이번 달에 쓴 견적서와 그 합계(부가세 포함). */
+  (state.estimates || []).forEach(function(e){
+    var qd = String(e.quoteDate || e.createdAt || '').slice(0, 10);
+    if (qd.slice(0, 7) !== ym) return;
+    out.est.n++;
+    try { out.est.amount += Number(estCalc(e).total) || 0; } catch(err){}
+  });
+  (state.sites || []).forEach(function(s){
+    var f = null;
+    try { f = financeOf(s); } catch(e){ return; }
+    var a = String(s.start || '').slice(0, 10), b = String(s.end || '').slice(0, 10);
+    /* 계약 — 이번 달에 계약한 현장 */
+    if (pcSiteDealMonth(s) === ym){
+      out.contract.n++;
+      out.contract.amount += Number(f.baseRevenue) || 0;
+    }
+    /* 공사 — 이번 달에 공사가 걸쳐 있는 현장 */
+    if ((!a || a <= last) && (!b || b >= first)){
+      out.work.n++;
+      out.work.amount += Number(f.revenue) || 0;
+    }
+    /* 정산 — 이번 달에 넣은 지출(정산) 건과 금액 */
+    (f.expenses || []).forEach(function(e){
+      if (String(e.date || '').slice(0, 7) !== ym) return;
+      out.settle.n++;
+      out.settle.amount += Number(e.supplyAmount) || 0;
+    });
+  });
+  var rows = [
+    { ic: 'fileplus', label: '견적', n: out.est.n, amount: out.est.amount },
+    { ic: 'contract', label: '계약', n: out.contract.n, amount: out.contract.amount },
+    { ic: 'worker', label: '공사', n: out.work.n, amount: out.work.amount },
+    { ic: 'wallet', label: '정산', n: out.settle.n, amount: out.settle.amount }
+  ];
+  return '<section class="pcd-card pcd-kpi">'
+    + '<div class="pcd-ch"><b>' + PC_ICO.rows + ' 주요 지표 <em>이번달</em></b></div>'
+    + '<ul class="pcd-kpi-list">' + rows.map(function(r){
+        return '<li data-act="home-stat" data-kind="' + (r.label === '견적' ? 'est' : r.label === '계약' ? 'contract' : r.label === '공사' ? 'active' : 'as') + '">'
+          + '<i class="pcd-kic">' + (UI_ICON[r.ic] || '') + '</i>'
+          + '<b class="pcd-klb">' + r.label + '</b>'
+          + '<span class="pcd-kn">' + r.n + '건</span>'
+          + '<span class="pcd-ka">' + pcMoney(r.amount) + '원</span></li>';
+      }).join('') + '</ul></section>';
+}
+
+/* ---------- ④ 진행중인 현장 ---------- */
 function pcDashSitesHTML(st){
   var rows = (st.activeRows || []).slice();
   rows.sort(function(a, b){
@@ -343,21 +558,26 @@ function pcDashSitesHTML(st){
     if (ae && be && ae !== be) return ae < be ? -1 : 1;
     return String((a.site && a.site.name) || '').localeCompare(String((b.site && b.site.name) || ''));
   });
-  var body = rows.slice(0, 6).map(function(r){
+  var body = rows.slice(0, 4).map(function(r){
     var s = r.site || {}, c = r.counts || {};
+    var s2 = s;
+    if (s2 && s2.id && !s2.end){ s2 = Object.assign({}, s, { end: s.end || '' }); }
     var pct = c.total ? Math.round((c.done / c.total) * 100) : 0;
     var ss = pcSiteStatus(s, c);
+    var sub = [s.pyeong, String(s.address || '').trim() ? '' : ''].filter(Boolean).join(' · ');
+    var memo = String(s.pyeong || '').trim();
+    var pyeong = String(s.pyeong || '').trim();
     return '<button type="button" class="pcd-srow" data-act="pc-open-site" data-id="' + esc(s.id) + '">'
-      + '<b class="pcd-sn">' + esc(s.name || '현장') + '</b>'
-      + '<span class="pcd-sp"><i class="pcd-sb"><em style="width:' + pct + '%;"></em></i><small>' + pct + '%</small></span>'
+      + '<span class="pcd-sn"><i class="pcd-sdot st-' + ss.key + '"></i>'
+      +   '<span><b>' + esc(s.name || '현장') + '</b><small>' + esc(pyeong || '현장') + '</small></span></span>'
+      + '<span class="pcd-sp"><i class="pcd-sb"><em style="width:' + pct + '%;background:' + (ss.key === 'late' ? '#C95B4B' : '#8A6D53') + '"></em></i><small>' + pct + '%</small></span>'
       + '<span class="pcd-sst st-' + ss.key + '">' + esc(ss.label) + '</span>'
       + '<span class="pcd-sd">' + esc(pcSitePeriod(s, r.tasks)) + '</span></button>';
   }).join('');
   if (!body) body = '<p class="pcd-none">진행 중인 현장이 없어요.</p>';
   return '<section class="pcd-card pcd-sites">'
-    + '<div class="pcd-ch"><b>' + PC_ICO.site + ' 진행중인 현장</b><em>(' + rows.length + '건)</em>'
-    +   '<button type="button" class="pcd-more" data-act="pc-tab" data-tab="sites">전체보기 ' + PC_ICO.chevR + '</button></div>'
-    + '<div class="pcd-thead"><span>현장명</span><span>공정률</span><span>진행상태</span><span>공사기간</span></div>'
+    + '<div class="pcd-ch"><b>' + PC_ICO.site + ' 진행중인 현장 <em>(' + rows.length + '건)</em></b>'
+    +   '<button type="button" class="pcd-more" data-act="pc-tab" data-tab="sites">전체 보기 ' + PC_ICO.chevR + '</button></div>'
     + '<div class="pcd-tbody">' + body + '</div></section>';
 }
 /* v40.45 — 팀 캘린더 일정을 대시보드 주간 일정에 합쳐 보여 준다.
@@ -381,7 +601,7 @@ function pcTeamEventsOn(day){
 }
 function pcTeamEventChip(ev){
   var lb = String(ev.label || '기타');
-  return '<em class="pcd-tmchip" style="--tc:' + esc(teamLabelColorOf ? teamLabelColorOf(lb) : (ev.color || '#3978C8')) + '">' + esc(lb) + '</em>';
+  return '<em class="pcd-tmchip" style="--tc:' + esc(teamLabelColorOf ? teamLabelColorOf(lb) : (ev.color || '#8A6D53')) + '">' + esc(lb) + '</em>';
 }
 function pcTeamDayCount(){
   var today = todayStr();
@@ -415,148 +635,79 @@ function pcWeekHTML(){
     });
     items.sort(function(x, y){ return (x.st === 'late' ? 0 : 1) - (y.st === 'late' ? 0 : 1); });
     var tev = pcTeamEventsOn(day);
-    var tlist = tev.slice(0, 3).map(function(t){
+    var tlist = tev.slice(0, 2).map(function(t){
       return '<button type="button" class="pcd-ev pcd-tmev" data-act="pc-tab" data-tab="team" style="--tc:' + esc(t.color) + '">'
         + '<b>' + (t.time !== '종일' ? '<i class="pcd-tvtime">' + esc(t.time) + '</i>' : '') + esc(t.ev.title || '팀 일정') + '</b>'
         + '<small>' + pcTeamEventChip(t.ev) + '</small></button>';
     }).join('');
-    var list = tlist + items.slice(0, 3).map(function(it){
+    var list = tlist + items.slice(0, 2).map(function(it){
       return '<button type="button" class="pcd-ev st-' + it.st + '" data-act="pc-open-site" data-id="' + esc(it.site.id) + '">'
         + '<b>' + esc(it.site.name || '') + '</b><small>' + esc(it.task.name || '공정') + '</small></button>';
     }).join('');
-    var extra = items.length - Math.min(3, items.length) + Math.max(0, tev.length - 3);
-    if (extra > 0) list += '<span class="pcd-evmore">+' + extra + '</span>';
+    var extra = Math.max(0, items.length - 2) + Math.max(0, tev.length - 2);
+    if (extra > 0) list += '<span class="pcd-evmore">+' + extra + '건 더보기</span>';
     return '<div class="pcd-day' + (day === today ? ' today' : '') + (idx >= 5 ? ' weekend' : '') + '">'
-      + '<div class="pcd-dh"><b>' + pcWeekdayKo(dd.getDay()) + '</b><em>' + fmtShort(day) + '</em></div>'
+      + '<div class="pcd-dh"><b>' + PC_WEEK_KO[dd.getDay()] + '</b><em>' + (Number(day.slice(5, 7))) + '.' + Number(day.slice(8, 10)) + '</em></div>'
       + '<div class="pcd-db">' + (list || '<span class="pcd-dempty"></span>') + '</div></div>';
   }).join('');
   return '<section class="pcd-card pcd-week">'
     + '<div class="pcd-ch"><b>' + PC_ICO.cal + ' 주간 일정</b><em>(' + fmtShort(days[0]) + ' ~ ' + fmtShort(days[6]) + ')</em>'
     +   '<button type="button" class="pcd-more pcd-tmlink" data-act="pc-tab" data-tab="team">팀 캘린더 ' + PC_ICO.chevR + '</button>'
     +   '<div class="pcd-wknav"><button type="button" data-act="pc-week" data-dir="-1" aria-label="이전 주">' + PC_ICO.chevR + '</button>'
-    +   '<button type="button" class="on" data-act="pc-week" data-dir="0">이번 주</button>'
+    +   '<button type="button" class="on" data-act="pc-week" data-dir="0">이번주</button>'
     +   '<button type="button" data-act="pc-week" data-dir="1" aria-label="다음 주">' + PC_ICO.chevR + '</button></div></div>'
     + '<div class="pcd-weekg">' + cols + '</div>'
-    + (pcTeamDayCount() ? '' : '<div class="pcd-tmempty">이번 주 팀 일정 없음</div>')
     + '</section>';
 }
-/* v40.48 — PC 대시보드의 `주요 업무`도 홈과 같은 카테고리 구성을 그대로 쓴다.
-   (이름 · 아이콘 · 순서 · 숨김 · 타일 이동이 PC와 폰에서 함께 적용된다.) */
+
+/* ---------- ⑤ 바로가기 (아이콘 타일 한 줄) ---------- */
+var PC_SHORT_DEFS = [
+  { find: '공정표' }, { find: '현장일정' }, { find: '현장별정보' }, { find: 'AS접수', badge: 'as' },
+  { find: '고객정보 입력', show: '고객정보' }, { find: '마감재 리스트' },
+  { find: '견적서' }, { find: '계약 관리', show: '계약관리' }, { find: '손익 관리', show: '손익관리' }
+];
+function pcShortTile(t, def, st){
+  var label = def.show || t.label;
+  var n = def.badge === 'as' ? (st.asOpen || 0) : (t.badge || 0);
+  var attrs = ' data-act="' + t.act + '" data-tile="' + esc(t.label) + '"'
+    + (t.sub ? ' data-sub="' + t.sub + '"' : '')
+    + (t.tab ? ' data-tab="' + t.tab + '"' : '')
+    + (t.scope ? ' data-scope="' + t.scope + '"' : '')
+    + (t.focus ? ' data-focus="' + t.focus + '"' : '')
+    + (t.grp ? ' data-grp="' + t.grp + '"' : '')
+    + (t.req ? ' data-req="' + t.req + '"' : '')
+    + (t.pickSite ? ' data-pick-site="1"' : '')
+    + (t.asForm ? ' data-as-form="1"' : '');
+  return '<button type="button" class="pcd-short"' + attrs + '>'
+    + '<i class="pcd-sic" aria-hidden="true">' + (UI_ICON[t.icon] || '') + '</i>'
+    + '<b>' + esc(label) + '</b>'
+    + (n > 0 ? '<span class="pcd-sbadge">' + (n > 99 ? '99+' : n) + '</span>' : '')
+    + '</button>';
+}
 function pcShortcutsHTML(st){
+  st = st || homeStatusData();
   var cats = (typeof homeCatsResolved === 'function') ? homeCatsResolved(st) : [];
-  var vis = cats.filter(function(c){ return !c.hidden; });
-  var groups = vis.map(function(c){
-    return (typeof homeCatSectionHTML === 'function')
-      ? homeCatSectionHTML(c, true, 'pcd-hcc')
-      : '';
+  var pool = {};
+  cats.forEach(function(c){
+    if (c.hidden) return;
+    (c.items || []).forEach(function(t){ if (!pool[t.label]) pool[t.label] = t; });
+  });
+  var tiles = PC_SHORT_DEFS.map(function(def){
+    var t = pool[def.find];
+    return t ? pcShortTile(t, def, st) : '';
   }).join('');
-  if (!groups){
-    groups = '<div class="pcd-hcempty"><b>모든 카테고리가 숨겨져 있어요</b>'
-      + '<button type="button" class="btn sm" data-act="hc-manage">카테고리 관리</button></div>';
-  }
   return '<section class="pcd-card pcd-shorts">'
-    + '<div class="pcd-ch"><b>' + PC_ICO.grid + ' 주요 업무</b><em>카테고리별</em>'
-    +   '<button type="button" class="pcd-more" data-act="hc-manage">카테고리 관리 ' + PC_ICO.chevR + '</button></div>'
-    + '<div class="hm2-cats pcd-cats" data-hcats="1">' + groups + '</div></section>';
-}
-function pcNoticeRows(st){
-  var rows = [];
-  var today = todayStr();
-  (st.checkRows || []).slice(0, 2).forEach(function(c){
-    var s = c.site || {};
-    var what = c.kind === 'pay' ? ('미수금 ' + pcMoney(c.amount) + '원 · ' + s.name)
-      : ((c.task && c.task.name) || '공정') + ' · ' + (s.name || '현장');
-    rows.push({ tone: c.kind === 'pay' ? 'warn' : 'hot', tag: c.badge || '확인 필요', t: what, d: c.date || today });
-  });
-  (st.asRows || []).slice(0, 1).forEach(function(r){
-    rows.push({ tone: 'info', tag: 'AS', t: ((r.as && (r.as.content || r.as.trade)) || 'AS 접수') + ' · ' + ((r.site && r.site.name) || ''), d: String((r.as && r.as.createdAt) || '').slice(0, 10) || today });
-  });
-  (st.todayStarts || []).slice(0, 1).forEach(function(r){
-    rows.push({ tone: 'info', tag: '오늘', t: ((r.site && r.site.name) || '현장') + ' · ' + ((r.task && r.task.name) || '공정') + ' 시작', d: today });
-  });
-  if (st.latestSite) rows.push({ tone: '', tag: '변경', t: (st.latestSite.name || '현장') + ' 정보가 최근에 바뀌었어요', d: homeLocalDay(st.latestSite.updatedAt) || today });
-  if (!rows.length) rows.push({ tone: '', tag: '안내', t: '새로 알릴 소식이 없어요', d: today });
-  return rows.slice(0, 4);
-}
-function pcNoticesHTML(st){
-  var rows = pcNoticeRows(st);
-  return '<section class="pcd-card pcd-notices"><div class="pcd-ch"><b>' + PC_ICO.bell + ' 공지사항</b>'
-    + '<button type="button" class="pcd-more" data-act="home-notice">전체보기 ' + PC_ICO.chevR + '</button></div>'
-    + '<div class="pcd-list">' + rows.map(function(r){
-        return '<button type="button" class="pcd-lrow" data-act="home-notice">'
-          + '<em class="pcd-tag ' + esc(r.tone) + '">' + esc(r.tag) + '</em>'
-          + '<span class="pcd-lt">' + esc(r.t) + '</span><small>' + esc(fmtShort(r.d)) + '</small></button>';
-      }).join('') + '</div></section>';
-}
-function pcAlertsHTML(st){
-  var rows = [];
-  (st.asRows || []).slice(0, 2).forEach(function(r){
-    var when = String((r.as && r.as.createdAt) || '');
-    rows.push({ ic: 'tool', t: 'AS 접수가 등록되었습니다.', s: (r.site && r.site.name) || '', d: when });
-  });
-  (st.checkRows || []).slice(0, 2).forEach(function(c){
-    var s = c.site || {};
-    if (c.kind === 'pay') rows.push({ ic: 'wallet', t: '입금 예정일이 지난 건이 있습니다.', s: (s.name || '') + ' · ' + pcMoney(c.amount) + '원', d: c.date });
-    else rows.push({ ic: 'alert', t: (c.badgeCls === 'late' ? '마감이 지난 공정이 있습니다.' : '담당자가 비어 있는 공정이 있습니다.'), s: (s.name || '') + ' · ' + ((c.task && c.task.name) || ''), d: c.date });
-  });
-  if (!rows.length) rows.push({ ic: 'check', t: '새 알림이 없습니다.', s: '모두 확인했어요', d: '' });
-  var stamp = function(v){
-    if (!v) return '';
-    var day = String(v).slice(0, 10);
-    if (day === todayStr()) return '오늘';
-    if (day === addDays(todayStr(), -1)) return '어제';
-    return fmtShort(day);
-  };
-  return '<section class="pcd-card pcd-alerts"><div class="pcd-ch"><b>' + PC_ICO.bell + ' 알림</b><em>(' + rows.length + ')</em>'
-    + '<button type="button" class="pcd-more pcd-caret" data-act="pc-push" aria-label="알림 더보기">' + PC_ICO.caret + '</button></div>'
-    + '<div class="pcd-list">' + rows.slice(0, 4).map(function(r){
-        return '<button type="button" class="pcd-lrow pcd-arow" data-act="pc-push">'
-          + '<i class="pcd-aic">' + (UI_ICON[r.ic] || PC_ICO.bell) + '</i>'
-          + '<span class="pcd-lt">' + esc(r.t) + (r.s ? '<small>' + esc(r.s) + '</small>' : '') + '</span>'
-          + '<small>' + esc(stamp(r.d)) + '</small></button>';
-      }).join('') + '</div></section>';
-}
-function pcMonthFinance(){
-  var ym = todayStr().slice(0, 7);
-  var first = ym + '-01';
-  var d0 = toDate(first);
-  var last = d0 ? fmtDate(new Date(d0.getFullYear(), d0.getMonth() + 1, 0)) : first;
-  var out = { contracts: 0, revenue: 0, spend: 0, profit: 0, ym: ym };
-  (state.sites || []).forEach(function(s){
-    var f = null;
-    try { f = financeOf(s); } catch(e){ return; }
-    var a = String(s.start || '').slice(0, 10), b = String(s.end || '').slice(0, 10);
-    var inMonth = (!a || a <= last) && (!b || b >= first);
-    if (inMonth && (Number(f.baseRevenue) > 0 || Number(f.changeCount) > 0)){
-      out.contracts++;
-      out.revenue += Number(f.revenue) || 0;
-    }
-    (f.expenses || []).forEach(function(e){
-      var ed = String(e.date || '').slice(0, 10);
-      if (ed && ed.slice(0, 7) === ym) out.spend += Number(e.supplyAmount) || 0;
-    });
-  });
-  out.profit = out.revenue - out.spend;
-  return out;
-}
-function pcFinanceHTML(){
-  var f = pcMonthFinance();
-  var mm = String(Number(f.ym.slice(5, 7))) + '월';
-  return '<section class="pcd-card pcd-fin"><div class="pcd-ch"><b>' + PC_ICO.chart + ' 이번달 손익 현황</b><em>(' + mm + ')</em></div>'
-    + '<div class="pcd-fgrid">'
-    +   '<div class="pcd-fbox"><small>계약건수</small><b>' + f.contracts + '<i>건</i></b></div>'
-    +   '<div class="pcd-fbox" title="' + esc(pcMoney(f.revenue) + '원') + '"><small>매출</small><b>' + pcMoneyShort(f.revenue) + '</b></div>'
-    +   '<div class="pcd-fbox" title="' + esc(pcMoney(f.spend) + '원') + '"><small>지출</small><b>' + pcMoneyShort(f.spend) + '</b></div>'
-    +   '<div class="pcd-fbox profit' + (f.profit < 0 ? ' neg' : '') + '" title="' + esc(pcMoney(f.profit) + '원') + '"><small>손익 <i class="pcd-farrow">↗</i></small><b>' + pcMoneyShort(f.profit) + '</b></div>'
-    + '</div></section>';
+    + '<div class="pcd-ch"><b>바로가기</b>'
+    +   '<button type="button" class="pcd-more pcd-menu-edit" data-act="hc-manage">' + PC_ICO.gear + ' 메뉴 편집</button></div>'
+    + '<div class="pcd-shgrid">' + tiles + '</div></section>';
 }
 function pcDashHTML(st){
   st = st || homeStatusData();
   return '<div class="pcdash">'
     + pcDashMetricsHTML(st)
-    + '<div class="pcd-grid">' + pcDashSitesHTML(st) + pcWeekHTML() + '</div>'
+    + '<div class="pcd-row3">' + pcRingHTML(st) + pcRevenueHTML() + pcKeyMetrics(st) + '</div>'
+    + '<div class="pcd-row2">' + pcDashSitesHTML(st) + pcWeekHTML() + '</div>'
     + pcShortcutsHTML(st)
-    + '<div class="pcd-bottom">' + pcNoticesHTML(st) + pcAlertsHTML(st) + pcFinanceHTML() + '</div>'
     + '</div>';
 }
 

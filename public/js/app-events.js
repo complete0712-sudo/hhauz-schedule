@@ -4333,7 +4333,12 @@
     state.editingTask = null;
     state.newTaskId = null;
     state.confirmDeleteTask = null;
-    if (!flushPendingRefresh()) render();       /* 보류분을 반영했으면 다시 그리지 않는다 */
+    var flushed = false;
+    try { flushed = flushPendingRefresh(); } catch(e){ flushed = false; }
+    /* v40.52 — 보류분을 반영했더라도 공정 팝업이 화면에 남아 있으면 반드시 다시 그린다.
+       flush 가 `서버에 바뀐 것 없음` 으로 끝나면 render() 가 불리지 않아,
+       아래로 당겨 닫은 팝업이 화면 밖(translateY 105%)에 유령으로 남아 화면을 막던 문제. */
+    if (!flushed || document.querySelector('.tsh:not([hidden])')) render();
   }
 
   function handleSubmit(e){
