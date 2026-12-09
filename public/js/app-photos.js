@@ -1702,7 +1702,11 @@
         + '</div></section>';
     }).join('');
 
-    var html = '<div class="hm2">' + statusHTML + noticeHTML + catsHTML + '</div>';
+    /* v40.44 — 넓은 화면에서는 시안대로 PC 대시보드(4지표 · 진행중인 현장 · 주간 일정 · 바로가기 · 공지/알림/손익)를
+       같은 데이터(st)로 그린다. 폰에서는 이 블록을 만들지 않고 기존 한 화면 홈을 그대로 쓴다. */
+    var pcHtml = (typeof pcDashHTML === 'function' && typeof pcIsPC === 'function' && pcIsPC())
+      ? pcDashHTML(st) : '';
+    var html = pcHtml + '<div class="hm2">' + statusHTML + noticeHTML + catsHTML + '</div>';
     paintView(view, html);
     syncHomePushTile();
     /* v39.69 — 공지 한 줄을 8초마다 다음 소식으로 넘긴다(소식 2개 이상일 때만). */
@@ -1775,6 +1779,17 @@
     if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'home'){
       renderHomeView(view);
       return;
+    }
+
+    /* v40.44 — PC 전용 목록 화면: 현장목록 · 고객관리 · 발송·공유 */
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'sites' && typeof pcSitesView === 'function'){
+      pcSitesView(view); return;
+    }
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'clients' && typeof pcClientsView === 'function'){
+      pcClientsView(view); return;
+    }
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'send' && typeof pcSendView === 'function'){
+      pcSendView(view); return;
     }
 
     /* 회사 관리 — 사업 전체 손익 (관리자 전용, v38.2) */

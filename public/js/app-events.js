@@ -2019,6 +2019,17 @@
         state.libShown = (state.libShown || MAT_PAGE) + MAT_PAGE * 2;
         mat4List('lib');
         break;
+      /* v40.44 — PC 페이지 이동 */
+      case 'mat-page': {
+        var pgKind = el.getAttribute('data-kind') === 'lib' ? 'lib' : 'mat';
+        var pgNo = Math.max(0, Number(el.getAttribute('data-page')) || 0);
+        if (pgKind === 'lib') state.libShown = (pgNo + 1) * MAT_PAGE;
+        else state.matShown = (pgNo + 1) * MAT_PAGE;
+        mat4List(pgKind);
+        var pgRoot = mat4Scroll(pgKind);
+        if (pgRoot) pgRoot.scrollTop = 0;
+        break;
+      }
       case 'lib-sub':
         state.libSub = el.getAttribute('data-sub') || '';
         state.libShown = MAT_PAGE;
@@ -2837,7 +2848,8 @@
         var wantTab = el.getAttribute('data-tab');
         var nextTab = (wantTab === 'finance' || wantTab === 'agenda' || wantTab === 'home' || wantTab === 'company'
           || wantTab === 'contacts' || wantTab === 'unpaid' || wantTab === 'materials' || wantTab === 'finish'
-          || wantTab === 'proposal' || wantTab === 'team') ? wantTab : 'schedule';
+          || wantTab === 'proposal' || wantTab === 'team' || wantTab === 'sites' || wantTab === 'clients'
+          || wantTab === 'send') ? wantTab : 'schedule';
         if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) nextTab = 'schedule';
         var backToTasks = nextTab === 'schedule' && normSubTab(state.subTab) !== 'tasks';
         var wantFocus = el.getAttribute('data-focus') || '';
@@ -5795,7 +5807,22 @@
         return mat4Card(m, kind, sel === m.id);
       }).join('') + '</div>';
     }
-    if (rows.length > shown.length){
+    /* v40.44 — PC는 `더 보기` 대신 페이지 번호로 넘긴다(한 페이지 48종). 폰은 기존 더 보기 그대로. */
+    if (rows.length > MAT_PAGE && typeof mat4IsWide === 'function' && mat4IsWide()){
+      var totalP = Math.ceil(rows.length / MAT_PAGE);
+      var curP = Math.min(totalP - 1, Math.floor((limit - 1) / MAT_PAGE));
+      var from = Math.max(0, Math.min(curP - 2, totalP - 5));
+      var pages = '';
+      for (var pi = from; pi < Math.min(totalP, from + 5); pi++){
+        pages += '<button type="button" class="m4-pg' + (pi === curP ? ' on' : '') + '" data-act="mat-page" data-kind="' + kind + '" data-page="' + pi + '"'
+          + (pi === curP ? ' aria-current="page"' : '') + '>' + (pi + 1) + '</button>';
+      }
+      html += '<div class="m4-pager">'
+        + '<button type="button" class="m4-pg prev" data-act="mat-page" data-kind="' + kind + '" data-page="' + Math.max(0, curP - 1) + '"' + (curP === 0 ? ' disabled' : '') + ' aria-label="이전 페이지">‹</button>'
+        + pages
+        + '<button type="button" class="m4-pg next" data-act="mat-page" data-kind="' + kind + '" data-page="' + Math.min(totalP - 1, curP + 1) + '"' + (curP >= totalP - 1 ? ' disabled' : '') + ' aria-label="다음 페이지">›</button>'
+        + '<p>' + rows.length.toLocaleString('ko-KR') + '종 · ' + (curP + 1) + ' / ' + totalP + ' 페이지</p></div>';
+    } else if (rows.length > shown.length){
       html += '<div class="m4-more"><button type="button" data-act="' + (kind === 'lib' ? 'lib-more' : 'mat-more') + '">더 보기 · 남은 ' + (rows.length - shown.length).toLocaleString('ko-KR') + '종</button>'
         + '<p>' + rows.length.toLocaleString('ko-KR') + '종 중 ' + shown.length + '종 표시</p></div>';
     } else if (rows.length > MAT_PAGE){
@@ -6655,6 +6682,7 @@
       + '<div class="ph' + (src ? '' : ' noimg') + '"' + (hex ? ' style="background:' + esc(hex) + '"' : '') + '>'
       +   '<span class="fb"><i>' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + matNoImgLabel(src, hex) + '</span></span>'
       +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
+      +   '<span class="m4-pccat">' + esc(m.categoryLabel || '제품') + '</span>'
       +   badge
       +   matPopBadge(m)
       +   matStarHTML(m)
@@ -6668,12 +6696,26 @@
       +     (m.spec ? '<span class="m4-spec" title="' + esc(m.spec) + '">' + esc(m.spec) + '</span>'
                 : (m.subType ? '<span class="m4-spec">' + esc(m.subType) + '</span>' : ''))
       +   '</div>'
+      +   /* v40.44 — PC 카드: 시안처럼 코드 · 색상 · 규격 · 두께를 라운드 스펙 행으로 */
+          '<div class="m4-pcspec">'
+      +     '<span><i>코드</i><b>' + esc(m.model || '—') + '</b></span>'
+      +     '<span><i>색상</i><b>' + (hex ? '<em class="m4-pcdot" style="background:' + esc(hex) + '"></em>' : '') + esc(m.colorName || '—') + '</b></span>'
+      +     '<span><i>규격</i><b>' + esc(m.spec || '—') + '</b></span>'
+      +     (typeof matThickTag === 'function' && matThickTag(m) ? '<span><i>두께</i><b>' + esc(matThickTag(m)) + '</b></span>' : '')
+      +   '</div>'
       +   '<div class="m4-cchips">' + mat4CardChip(m) + '</div>'
       + '</div>'
       + '<div class="m4-quick">'
       +   (inPicker ? (m.proposalOk
-            ? '<button type="button" class="primary" data-act="mat-pick" data-id="' + esc(m.id) + '">넣기</button>'
+            ? '<button type="button" class="primary" data-act="mat-pick" data-id="' + esc(m.id) + '"><span class="m4-qshort">넣기</span><span class="m4-qlong">자재 넣기</span></button>'
             : '<button type="button" class="primary" disabled title="' + (m.inspectionStatus === '검수완료' ? '전구·부속은 제안서에 넣지 않습니다' : '검수 완료 자재만 제안서에 넣을 수 있어요') + '">' + (m.inspectionStatus === '검수완료' ? '부속' : '검수 전') + '</button>') : '')
+      + '</div>'
+      /* v40.44 — PC 카드 전용 동작 줄(자재 넣기 / 상세 보기) */
+      + '<div class="m4-pcact">'
+      +   (inPicker ? (m.proposalOk
+            ? '<button type="button" class="primary" data-act="mat-pick" data-id="' + esc(m.id) + '">자재 넣기</button>'
+            : '<button type="button" class="primary" disabled>' + (m.inspectionStatus === '검수완료' ? '부속' : '검수 전') + '</button>')
+          : '<button type="button" data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="' + kind + '">상세 보기</button>')
       + '</div>'
       + '</article>';
   }
@@ -6715,6 +6757,8 @@
       rows += '<dt>' + esc(k) + '</dt><dd' + (v ? '' : ' class="muted"') + '>' + (v ? esc(v) : '미기재') + '</dd>';
     };
     addRow('시리즈', m.series);
+    if (m.thickness) addRow('두께', m.thickness);
+    if (m.fireRating || m.flameRetardant) addRow('방염 여부', m.fireRating || m.flameRetardant);
     if (m.origin) addRow('수입/국산', m.origin + (m.country ? ' · ' + m.country : ''));
     addRow('색상', [m.colorName, m.color].filter(Boolean).join(' '));
     addRow('분류', [m.categoryLabel, m.subType].filter(Boolean).join(' · '));
@@ -6724,8 +6768,14 @@
     if (m.inspectionStatus) addRow('검수 상태', m.inspectionStatus + (m.inspectionBasis ? ' · ' + m.inspectionBasis : ''));
     if (m.reviewNote) addRow('검수 메모', m.reviewNote);
     var spaces = Array.isArray(m.spaces) ? m.spaces : [];
+    var gal = (Array.isArray(m.images) && m.images.length > 1) ? m.images
+      : (Array.isArray(m.gallery) && m.gallery.length > 1 ? m.gallery : []);
     var html = '<div class="m4-detail">'
       + mat4HeroHTML(m, kind, 'd-ph')
+      + (gal.length ? '<div class="m4-gallery">' + gal.slice(0, 8).map(function(g, gi){
+          var gu = (typeof g === 'string') ? g : (g && (g.url || g.src)) || '';
+          return gu ? '<button type="button" class="' + (gi === 0 ? ' on' : '') + '" data-act="mat-gal" data-src="' + esc(gu) + '"><img src="' + esc(gu) + '" alt="" referrerpolicy="no-referrer"></button>' : '';
+        }).join('') + '</div>' : '')
       + (p.brand ? '<div class="d-brand">' + esc(p.brand) + '</div>' : '')
       + '<h2 class="d-name">' + esc(p.name) + '</h2>'
       + '<div class="d-line">'

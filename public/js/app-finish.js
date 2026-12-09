@@ -1839,6 +1839,11 @@
       render();
     });
   }
+  /* v40.44 — PC 표형은 필터·검색으로 다시 그릴 때 표만 바꾼다(스크롤 유지). render()가 부르는 함수. */
+  function fxPcTableWrap(p, sp, kind, all, shown, actHTML){
+    if (typeof pcFinTableHTML !== 'function') return '';
+    return pcFinTableHTML(p, sp, kind, all, shown, actHTML || '');
+  }
   function fxpViewHTML(site, p, rows, c){
     var sp = fxpSpace(p);
     var total = c || fxStats(rows || fxRows(p));
@@ -1870,6 +1875,15 @@
     var cards = shown.map(function(x){ return fxpCardHTML(x, p); }).join('')
       + '<button type="button" class="fxp-card fxp-add" data-act="fin-add-slot" data-space="' + esc(sp.key) + '">'
       +   '<span class="fxp-add-ic" aria-hidden="true">' + fxS('plus') + '</span><b>항목 추가</b></button>';
+    /* v40.44 — PC에서는 시안(#38859)대로 3단계를 표(테이블)형으로도 본다. 카드형 ↔ 표형 토글. */
+    var pcTbl = (typeof pcFinTableOn === 'function') && pcFinTableOn();
+    var editBtn = '<button type="button" class="fxp-ebtn' + (edit ? ' on' : '') + '" data-act="fxp-edit"'
+      + ' aria-pressed="' + (edit ? 'true' : 'false') + '">' + (edit ? '완료' : '편집') + '</button>';
+    var viewToggle = (typeof pcFinViewToggleHTML === 'function') ? pcFinViewToggleHTML() : '';
+    var chipsRow = pcTbl
+      ? ''
+      : '<div class="fxp-fchips">' + fchip('', '전체', g ? g.n : 0) + fchip('fixed', '선택', g ? g.done : 0) + fchip('empty', '미선택', g ? (g.n - g.done) : 0)
+        + editBtn + viewToggle + '</div>';
     return '<section class="fxp">' + top
       + '<div class="fxp-sh"><i class="fxp-no">1</i><b>공간 선택</b></div>' +fxpSpaceChipsHTML(p)
       + '<div class="fxp-sh"><i class="fxp-no">2</i><b>종류 선택</b>'
@@ -1881,12 +1895,11 @@
       + '<div class="fxp-sh fxp-sh3"><i class="fxp-no">3</i><b>자재 선택</b>'
       +   (kind ? '<em>' + esc(kind) + ' · ' + (g ? g.n : 0) + '개 항목</em>' : '')
       + '</div>'
-      + '<div class="fxp-fchips">' + fchip('', '전체', g ? g.n : 0) + fchip('fixed', '선택', g ? g.done : 0) + fchip('empty', '미선택', g ? (g.n - g.done) : 0)
-      +   '<button type="button" class="fxp-ebtn' + (edit ? ' on' : '') + '" data-act="fxp-edit"'
-      +     ' aria-pressed="' + (edit ? 'true' : 'false') + '">' + (edit ? '완료' : '편집') + '</button></div>'
+      + chipsRow
       + (edit ? fxpEditBarHTML(p) : '')
       + (shown.length ? '' : '<p class="fxp-none">조건에 맞는 항목이 없어요.</p>')
-      + '<div class="fxp-grid">' + cards + '</div>'
+      + '<div class="fxp-grid"' + (pcTbl ? ' hidden' : '') + '>' + cards + '</div>'
+      + (pcTbl ? fxPcTableWrap(p, sp, kind, all, shown, editBtn) : '')
       + '</section>';
   }
   /* ② 종류 추가 — 지금 고른 공간(종류)에 새 항목 묶음을 더한다(저장은 `항목 관리`와 같은 곳). */

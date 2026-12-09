@@ -1,0 +1,928 @@
+/* 오하우 — v40.44 PC 버전 전면 개편 (좌측 사이드바 · 공통 헤더 · PC 대시보드 · PC 목록 화면)
+   넓은 화면(@media min-width:900px)에서만 보인다. 폰 화면(390×844)·동작·저장 구조는 그대로 둔다.
+   · 좌측 다크 네이비 사이드바: 대시보드 / 현장관리 / 고객관리 / 마감재 리스트 / 계약·정산 / 발송·공유 / 사내관리 / 통계·리포트
+   · 상단 공통 헤더: 현재 메뉴명 + 통합 검색(현장·고객·자재) + 알림 + 도움말 + 전체화면
+   · PC 대시보드: 오늘의 업무 지표 · 진행중인 현장 · 주간 일정 · 바로가기 · 공지/알림/이번달 손익
+   · PC 전용 목록 화면: 현장목록 · 고객관리 · 발송·공유
+   기존 data-act 동작(tab·subtab·edit-site·home-agenda …)을 그대로 불러 쓴다. */
+'use strict';
+
+/* ================= 아이콘 (1.6px 단색 라인) ================= */
+var PC_ICO = {
+  dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>',
+  site: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V6.2L12 3l7 3.2V21"/><path d="M9.5 9.5h1M13.5 9.5h1M9.5 13h1M13.5 13h1"/><path d="M10 21v-3.4h4V21"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.7"/><path d="M4.8 20.4a7.4 7.4 0 0 1 14.4 0"/></svg>',
+  layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>',
+  contract: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="M21.85 2.15 10.91 13.09"/></svg>',
+  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17V9M13 17V5M18 17v-3"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>',
+  help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.8 2.2c-.9.5-1.4 1-1.4 2"/><path d="M12 17h.01"/></svg>',
+  expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5"/></svg>',
+  caret: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg>',
+  chevR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 7 6.5-7 6.5"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.4 12.3 2.5 2.5 4.9-5"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.4"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.4"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.4"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.4"/></svg>',
+  rows: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+  dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'
+};
+
+/* ================= 공통 ================= */
+function pcIsPC(){
+  try {
+    if (PARTNER_MODE || CLIENT_MODE) return false;
+    if (!state.canEdit) return false;
+    if (document.documentElement.getAttribute('data-view') === 'mobile') return false;
+    return window.matchMedia ? window.matchMedia('(min-width:900px)').matches : window.innerWidth >= 900;
+  } catch(e){ return false; }
+}
+function pcMoney(n){
+  n = Math.round(Number(n) || 0);
+  return n === 0 ? '0' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function pcMoneyShort(n){
+  n = Number(n) || 0;
+  var neg = n < 0; n = Math.abs(n);
+  var s;
+  if (n >= 100000000) s = String(Math.round(n / 10000000) / 10).replace(/\.0$/, '') + '억';
+  else if (n >= 10000) s = pcMoney(Math.round(n / 10000)) + '만';
+  else s = pcMoney(n);
+  return (neg ? '-' : '') + s;
+}
+function pcWeekdayKo(i){ return ['일', '월', '화', '수', '목', '금', '토'][i]; }
+function pcTodayLabel(){
+  var d = toDate(todayStr());
+  return d ? (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + pcWeekdayKo(d.getDay()) + ')' : '';
+}
+function pcSiteStatus(s, c){
+  if (!c || !c.total) return { key: 'plan', label: '예정' };
+  if (c.done >= c.total) return { key: 'done', label: '완료' };
+  if (c.late > 0) return { key: 'late', label: '지연' };
+  if (todayStr() < String(s.start || '').slice(0, 10)) return { key: 'plan', label: '예정' };
+  return { key: 'doing', label: '공사중' };
+}
+function pcSitePeriod(s, tasks){
+  var a = String(s.start || '').slice(0, 10), b = String(s.end || '').slice(0, 10);
+  if (!a || !b){
+    var lo = '', hi = '';
+    (tasks || []).forEach(function(t){
+      var st = String(t.start || '').slice(0, 10), en = String(t.end || '').slice(0, 10) || st;
+      if (st && (!lo || st < lo)) lo = st;
+      if (en && (!hi || en > hi)) hi = en;
+    });
+    a = a || lo; b = b || hi;
+  }
+  if (!a && !b) return '—';
+  return fmtShort(a) + ' ~ ' + fmtShort(b);
+}
+function pcSiteClient(s){ return String(s.clientName || '').trim(); }
+function pcOpenSite(id){
+  if (!id) return;
+  selectSite(id);
+  state.tab = 'schedule';
+  state.subTab = 'tasks';
+  render();
+  window.scrollTo({ top: 0 });
+}
+
+/* ================= 좌측 사이드바 ================= */
+var PC_NAV = [
+  { key: 'home', label: '대시보드', icon: 'dash', act: 'pc-tab', tab: 'home' },
+  { key: 'sites', label: '현장관리', icon: 'site', children: [
+    { label: '현장목록', act: 'pc-tab', tab: 'sites' },
+    { label: '공정표', act: 'subtab', sub: 'tasks', pick: 1 },
+    { label: '현장일정', act: 'home-agenda', scope: 'site', pick: 1 },
+    { label: '현장별정보', act: 'edit-site', pick: 1 }
+  ] },
+  { key: 'clients', label: '고객관리', icon: 'user', act: 'pc-tab', tab: 'clients' },
+  { key: 'finish', label: '마감재 리스트', icon: 'layers', act: 'tab', tab: 'finish', pick: 1 },
+  { key: 'deal', label: '계약 · 정산', icon: 'contract', children: [
+    { label: '계약관리', act: 'subtab', sub: 'contract', pick: 1 },
+    { label: '손익관리', act: 'tab', tab: 'finance', pick: 1 },
+    { label: '거래처 관리 · 현황', act: 'tab', tab: 'contacts' }
+  ] },
+  { key: 'send', label: '발송 · 공유', icon: 'send', act: 'pc-tab', tab: 'send' },
+  { key: 'team', label: '사내관리', icon: 'users', children: [
+    { label: '팀 캘린더', act: 'tab', tab: 'team' },
+    { label: '연차신청서', act: 'team-req-open', req: 'leave' },
+    { label: '병가 · 경조사', act: 'team-req-open', req: 'sick' },
+    { label: '직원등록', act: 'team-members-open' }
+  ] },
+  { key: 'stats', label: '통계 · 리포트', icon: 'chart', children: [
+    { label: '사업 전체 손익', act: 'tab', tab: 'company' },
+    { label: '손익정산', act: 'tab', tab: 'finance' },
+    { label: '전체일정', act: 'tab', tab: 'agenda' }
+  ] }
+];
+
+function pcNavOpenMap(){
+  try {
+    var raw = localStorage.getItem('hhauz:pc-nav-open');
+    var o = raw ? JSON.parse(raw) : null;
+    return (o && typeof o === 'object') ? o : {};
+  } catch(e){ return {}; }
+}
+function pcNavOpenSet(key, on){
+  var o = pcNavOpenMap();
+  o[key] = !!on;
+  try { localStorage.setItem('hhauz:pc-nav-open', JSON.stringify(o)); } catch(e){}
+}
+function pcActiveNav(){
+  var t = state.tab;
+  if (t === 'home') return { key: 'home', child: '' };
+  if (t === 'sites') return { key: 'sites', child: '현장목록' };
+  if (t === 'clients') return { key: 'clients', child: '' };
+  if (t === 'send') return { key: 'send', child: '' };
+  if (t === 'finish') return { key: 'finish', child: '' };
+  if (t === 'contacts') return { key: 'deal', child: '거래처 관리 · 현황' };
+  if (t === 'unpaid') return { key: 'deal', child: '거래처 관리 · 현황' };
+  if (t === 'finance') return { key: 'deal', child: '손익관리' };
+  if (t === 'company') return { key: 'stats', child: '사업 전체 손익' };
+  if (t === 'team') return { key: 'team', child: '팀 캘린더' };
+  if (t === 'agenda') return { key: 'stats', child: '전체일정' };
+  if (t === 'proposal') return { key: 'clients', child: '' };
+  if (t === 'materials') return { key: 'finish', child: '' };
+  if (t === 'schedule'){
+    var sub = normSubTab(state.subTab);
+    if (sub === 'contract') return { key: 'deal', child: '계약관리' };
+    if (sub === 'as') return { key: 'sites', child: '' };
+    return { key: 'sites', child: '공정표' };
+  }
+  return { key: '', child: '' };
+}
+function pcNavItemAttrs(n){
+  var a = ' data-act="' + n.act + '"';
+  if (n.tab) a += ' data-tab="' + esc(n.tab) + '"';
+  if (n.sub) a += ' data-sub="' + esc(n.sub) + '"';
+  if (n.scope) a += ' data-scope="' + esc(n.scope) + '"';
+  if (n.req) a += ' data-req="' + esc(n.req) + '"';
+  if (n.pick) a += ' data-pick-site="1"';
+  return a;
+}
+function pcNavHTML(){
+  var now = pcActiveNav();
+  var open = pcNavOpenMap();
+  var badges = { as: 0, check: 0 };
+  try {
+    if (state.loaded && typeof homeStatusData === 'function'){
+      var st = homeStatusData();
+      badges.as = st.asOpen || 0;
+      badges.check = st.checks || 0;
+    }
+  } catch(e){}
+  var items = PC_NAV.map(function(n){
+    var on = now.key === n.key;
+    var isOpen = (n.children ? (open[n.key] === true || (on && open[n.key] !== false)) : false);
+    var row = '<button type="button" class="pcn-item' + (on && !n.children ? ' on' : '') + ' pcn-' + n.key + '"'
+      + (n.children ? ' data-act="pc-nav-group" data-key="' + n.key + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '"'
+                     : pcNavItemAttrs(n))
+      + '>' + '<i class="pcn-ic" aria-hidden="true">' + (PC_ICO[n.icon] || '') + '</i>'
+      + '<span class="pcn-lb">' + esc(n.label) + '</span>'
+      + (n.key === 'sites' && badges.check > 0 ? '<em class="pcn-bd">' + badges.check + '</em>' : '')
+      + (n.children ? '<i class="pcn-car' + (isOpen ? ' on' : '') + '" aria-hidden="true">' + PC_ICO.caret + '</i>' : '')
+      + '</button>';
+    if (!n.children) return row;
+    var kids = '<div class="pcn-kids' + (isOpen ? ' on' : '') + '">' + n.children.map(function(k){
+      var kOn = on && now.child === k.label;
+      return '<button type="button" class="pcn-kid' + (kOn ? ' on' : '') + '"' + pcNavItemAttrs(k) + '>'
+        + '<i class="pcn-dot" aria-hidden="true"></i><span>' + esc(k.label) + '</span>'
+        + (k.label === '계약관리' && badges.check > 0 ? '<em class="pcn-bd">' + badges.check + '</em>' : '')
+        + '</button>';
+    }).join('') + '</div>';
+    return row + kids;
+  }).join('');
+
+  var name = '';
+  try { name = String(((state.sites || [])[0] || {}).managerName || '').trim(); } catch(e){}
+  var role = '관리자';
+  return '<div class="pcn-brand">'
+      + '<div class="pcn-logo"><b data-brand="mark">O:HAU</b><span data-brand="name">오하우</span></div>'
+      + '<p>인테리어 프로젝트 관리</p>'
+    + '</div>'
+    + '<nav class="pcn-menu" aria-label="주 메뉴">' + items + '</nav>'
+    + '<div class="pcn-foot">'
+      + '<button type="button" class="pcn-item pcn-bell" data-act="pc-push">' + '<i class="pcn-ic">' + PC_ICO.bell + '</i>'
+      +   '<span class="pcn-lb">알림</span>' + (badges.check + badges.as > 0 ? '<em class="pcn-bd hot">' + (badges.check + badges.as) + '</em>' : '') + '</button>'
+      + '<button type="button" class="pcn-item" data-act="pc-settings">' + '<i class="pcn-ic">' + PC_ICO.gear + '</i><span class="pcn-lb">설정</span></button>'
+      + '<div class="pcn-who"><i class="pcn-ava" aria-hidden="true">' + PC_ICO.user + '</i>'
+      +   '<span><b>' + esc(name || '대표') + ' 님</b><em>' + esc(role) + '</em></span></div>'
+    + '</div>';
+}
+
+/* ================= 상단 공통 헤더 ================= */
+function pcTitleOf(){
+  var t = state.tab;
+  if (t === 'home') return '대시보드';
+  if (t === 'sites') return '현장 목록';
+  if (t === 'clients') return '고객관리';
+  if (t === 'send') return '발송 · 공유';
+  if (t === 'finish') return '마감재 리스트';
+  if (t === 'proposal') return '고객 제안서';
+  if (t === 'contacts') return '거래처 관리 · 현황';
+  if (t === 'unpaid') return '미수금';
+  if (t === 'finance') return '손익관리';
+  if (t === 'company') return '사업 전체 손익';
+  if (t === 'agenda') return (state.calSite && state.calSite !== 'all') ? '현장일정' : '전체일정';
+  if (t === 'team') return '사내관리';
+  if (t === 'materials') return '자재 라이브러리';
+  if (t === 'schedule'){
+    var sub = normSubTab(state.subTab);
+    if (sub === 'tasks') return '공정표';
+    if (sub === 'as') return 'AS 접수';
+    if (sub === 'contract') return '계약서';
+    if (sub === 'changes') return '추가견적';
+    if (sub === 'payment') return '입금일정';
+    return '공정표';
+  }
+  return '오하우';
+}
+function pcHeadHTML(){
+  return '<div class="pch-title"><b id="pcHeadTitle">' + esc(pcTitleOf()) + '</b>'
+      + '<span id="pcHeadSub">' + esc(pcHeadSub()) + '</span></div>'
+    + '<label class="pch-search" data-act="pc-search-open">'
+      + '<i aria-hidden="true">' + PC_ICO.search + '</i>'
+      + '<input id="pcQuickQ" type="text" readonly tabindex="-1" placeholder="현장명, 고객명, 자재명 검색" aria-label="통합 검색">'
+      + '<kbd>Ctrl K</kbd></label>'
+    + '<div class="pch-acts">'
+      + '<button type="button" class="pch-btn pch-bell" data-act="pc-push" aria-label="알림"><i>' + PC_ICO.bell + '</i><span class="pch-dot" id="pchDot" hidden></span></button>'
+      + '<button type="button" class="pch-btn" data-act="pc-help" aria-label="도움말"><i>' + PC_ICO.help + '</i></button>'
+      + '<button type="button" class="pch-btn" data-act="pc-full" aria-label="전체 화면"><i>' + PC_ICO.expand + '</i></button>'
+    + '</div>';
+}
+function pcHeadSub(){
+  if (state.tab === 'home') return pcTodayLabel();
+  if (state.tab === 'sites' || state.tab === 'clients' || state.tab === 'send') return '현장 ' + ((state.sites || []).length) + '곳';
+  var s = currentSite();
+  return s ? (s.name || '') : '';
+}
+function pcSyncHead(){
+  var t = document.getElementById('pcHeadTitle');
+  if (t) t.textContent = pcTitleOf();
+  var sub = document.getElementById('pcHeadSub');
+  if (sub) sub.textContent = pcHeadSub();
+  var dot = document.getElementById('pchDot');
+  if (dot){
+    var n = 0;
+    try { if (state.loaded && typeof homeStatusData === 'function'){ var st = homeStatusData(); n = (st.checks || 0) + (st.asOpen || 0); } } catch(e){}
+    dot.hidden = !(n > 0);
+  }
+  var bell = document.querySelector('.pcn-bell .pcn-bd');
+  if (bell) bell.hidden = false;
+}
+
+/* ================= 셸 만들기 ================= */
+function pcEnsureShell(){
+  if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+  var side = document.querySelector('.sidebar');
+  if (side && !side.querySelector('.pcnav')){
+    var nav = document.createElement('div');
+    nav.className = 'pcnav';
+    nav.id = 'pcNav';
+    side.insertBefore(nav, side.firstChild);
+  }
+  var main = document.querySelector('.main');
+  if (main && !main.querySelector('.pchead')){
+    var head = document.createElement('div');
+    head.className = 'pchead';
+    head.id = 'pcHead';
+    main.insertBefore(head, main.firstChild);
+  }
+}
+function pcSyncShell(){
+  if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+  if (!pcIsPC()){ document.body.classList.remove('pc-admin'); return; }
+  pcEnsureShell();
+  var nav = document.getElementById('pcNav');
+  var html = '';
+  try { html = pcNavHTML(); } catch(e){ html = ''; }
+  if (nav && nav.innerHTML !== html) nav.innerHTML = html;
+  var head = document.getElementById('pcHead');
+  var hh = pcHeadHTML();
+  if (head && head.innerHTML !== hh) head.innerHTML = hh;
+  pcSyncHead();
+  document.body.classList.toggle('pc-admin', pcIsPC());
+}
+function pcNavRefresh(){
+  var nav = document.getElementById('pcNav');
+  if (nav) nav.innerHTML = pcNavHTML();
+  pcSyncHead();
+}
+
+/* ================= 대시보드 ================= */
+function pcDashMetricsHTML(st){
+  var d = toDate(todayStr());
+  return '<section class="pcd-hero">'
+    + '<div class="pcd-hero-t"><b>오늘의 업무</b><span>' + esc(pcTodayLabel()) + '</span></div>'
+    + '<div class="pcd-metrics">'
+    +   pcDashMetric('inbox', '확인 필요', st.checks, 'check', st.checkLate ? '지연 ' + st.checkLate + ' · 미배정 ' + st.checkMiss + (st.checkPay ? ' · 미수금 ' + st.checkPay : '') : '지금 챙길 일이 없어요')
+    +   pcDashMetric('worker', '진행 현장', st.activeSites, 'active', '공사 중인 현장')
+    +   pcDashMetric('tool', 'AS 접수', st.asOpen, 'as', '처리 대기 중인 AS')
+    +   pcDashMetric('checkcircle', '완료(이번달)', st.monthDone, 'done', '이번 달에 끝난 현장')
+    + '</div></section>';
+}
+function pcDashMetric(icon, label, n, kind, sub){
+  return '<button type="button" class="pcd-metric' + (n > 0 && kind === 'check' ? ' hot' : '') + '" data-act="home-stat" data-kind="' + esc(kind) + '"'
+    + ' aria-label="' + esc(label) + ' ' + (n || 0) + '건 · 자세히 보기">'
+    + '<i class="pcd-mi" aria-hidden="true">' + (UI_ICON[icon] || '') + '</i>'
+    + '<span class="pcd-mt"><em>' + esc(label) + '</em><b>' + (n || 0) + '</b><i>건</i><small>' + esc(sub) + '</small></span></button>';
+}
+function pcDashSitesHTML(st){
+  var rows = (st.activeRows || []).slice();
+  rows.sort(function(a, b){
+    var ae = String((a.site && a.site.end) || ''), be = String((b.site && b.site.end) || '');
+    if (ae && be && ae !== be) return ae < be ? -1 : 1;
+    return String((a.site && a.site.name) || '').localeCompare(String((b.site && b.site.name) || ''));
+  });
+  var body = rows.slice(0, 6).map(function(r){
+    var s = r.site || {}, c = r.counts || {};
+    var pct = c.total ? Math.round((c.done / c.total) * 100) : 0;
+    var ss = pcSiteStatus(s, c);
+    return '<button type="button" class="pcd-srow" data-act="pc-open-site" data-id="' + esc(s.id) + '">'
+      + '<b class="pcd-sn">' + esc(s.name || '현장') + '</b>'
+      + '<span class="pcd-sp"><i class="pcd-sb"><em style="width:' + pct + '%;"></em></i><small>' + pct + '%</small></span>'
+      + '<span class="pcd-sst st-' + ss.key + '">' + esc(ss.label) + '</span>'
+      + '<span class="pcd-sd">' + esc(pcSitePeriod(s, r.tasks)) + '</span></button>';
+  }).join('');
+  if (!body) body = '<p class="pcd-none">진행 중인 현장이 없어요.</p>';
+  return '<section class="pcd-card pcd-sites">'
+    + '<div class="pcd-ch"><b>' + PC_ICO.site + ' 진행중인 현장</b><em>(' + rows.length + '건)</em>'
+    +   '<button type="button" class="pcd-more" data-act="pc-tab" data-tab="sites">전체보기 ' + PC_ICO.chevR + '</button></div>'
+    + '<div class="pcd-thead"><span>현장명</span><span>공정률</span><span>진행상태</span><span>공사기간</span></div>'
+    + '<div class="pcd-tbody">' + body + '</div></section>';
+}
+function pcWeekHTML(){
+  var base = toDate(todayStr());
+  var off = Number(state.pcWeek) || 0;
+  var dow = base.getDay();
+  var monday = new Date(base.getFullYear(), base.getMonth(), base.getDate() + (dow === 0 ? -6 : 1 - dow) + off * 7);
+  var days = [];
+  for (var i = 0; i < 7; i++) days.push(fmtDate(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i)));
+  var today = todayStr();
+  var cols = days.map(function(day, idx){
+    var dd = toDate(day);
+    var items = [];
+    (state.sites || []).forEach(function(s){
+      var tasks = loadTasks(s.id);
+      for (var t = 0; t < tasks.length; t++){
+        var tk = tasks[t] || {};
+        var a = String(tk.start || '').slice(0, 10), b = String(tk.end || '').slice(0, 10) || a;
+        if (!a || day < a || day > b) continue;
+        var stt = tk.done ? 'done' : (b < today ? 'late' : (day === today ? 'now' : 'plan'));
+        items.push({ site: s, task: tk, st: stt });
+      }
+    });
+    items.sort(function(x, y){ return (x.st === 'late' ? 0 : 1) - (y.st === 'late' ? 0 : 1); });
+    var list = items.slice(0, 3).map(function(it){
+      return '<button type="button" class="pcd-ev st-' + it.st + '" data-act="pc-open-site" data-id="' + esc(it.site.id) + '">'
+        + '<b>' + esc(it.site.name || '') + '</b><small>' + esc(it.task.name || '공정') + '</small></button>';
+    }).join('');
+    if (items.length > 3) list += '<span class="pcd-evmore">+' + (items.length - 3) + '</span>';
+    return '<div class="pcd-day' + (day === today ? ' today' : '') + (idx >= 5 ? ' weekend' : '') + '">'
+      + '<div class="pcd-dh"><b>' + pcWeekdayKo(dd.getDay()) + '</b><em>' + fmtShort(day) + '</em></div>'
+      + '<div class="pcd-db">' + (list || '<span class="pcd-dempty"></span>') + '</div></div>';
+  }).join('');
+  return '<section class="pcd-card pcd-week">'
+    + '<div class="pcd-ch"><b>' + PC_ICO.cal + ' 주간 일정</b><em>(' + fmtShort(days[0]) + ' ~ ' + fmtShort(days[6]) + ')</em>'
+    +   '<div class="pcd-wknav"><button type="button" data-act="pc-week" data-dir="-1" aria-label="이전 주">' + PC_ICO.chevR + '</button>'
+    +   '<button type="button" class="on" data-act="pc-week" data-dir="0">이번 주</button>'
+    +   '<button type="button" data-act="pc-week" data-dir="1" aria-label="다음 주">' + PC_ICO.chevR + '</button></div></div>'
+    + '<div class="pcd-weekg">' + cols + '</div></section>';
+}
+function pcShortcutsHTML(st){
+  var items = [
+    { label: '공정표', icon: 'schedule', act: 'subtab', sub: 'tasks', pick: 1 },
+    { label: '현장일정', icon: 'calendar', act: 'home-agenda', scope: 'site', pick: 1 },
+    { label: '현장별정보', icon: 'image', act: 'edit-site', pick: 1 },
+    { label: 'AS접수', icon: 'tool', act: 'subtab', sub: 'as', asForm: 1, pick: 1, badge: st.asOpen },
+    { label: '고객정보 입력', icon: 'users', act: 'client-info', pick: 1 },
+    { label: '마감재 리스트', icon: 'finish', act: 'tab', tab: 'finish', pick: 1 },
+    { label: '고객 제안서', icon: 'proposal', act: 'tab', tab: 'proposal', pick: 1 },
+    { label: '계약 관리', icon: 'contract', act: 'subtab', sub: 'contract', pick: 1 },
+    { label: '손익 관리', icon: 'chart', act: 'tab', tab: 'finance', pick: 1 },
+    { label: '거래처 관리', icon: 'users', act: 'tab', tab: 'contacts' }
+  ];
+  return '<section class="pcd-card pcd-shorts"><div class="pcd-ch"><b>' + PC_ICO.grid + ' 주요 업무 바로가기</b></div>'
+    + '<div class="pcd-shgrid">' + items.map(function(it){
+        return '<button type="button" class="pcd-short" data-act="' + it.act + '"'
+          + (it.sub ? ' data-sub="' + it.sub + '"' : '') + (it.tab ? ' data-tab="' + it.tab + '"' : '')
+          + (it.scope ? ' data-scope="' + it.scope + '"' : '') + (it.pick ? ' data-pick-site="1"' : '')
+          + (it.asForm ? ' data-as-form="1"' : '') + '>'
+          + '<i aria-hidden="true">' + (UI_ICON[it.icon] || '') + '</i><b>' + esc(it.label) + '</b>'
+          + (it.badge > 0 ? '<em class="pcd-sbadge">' + (it.badge > 99 ? '99+' : it.badge) + '</em>' : '') + '</button>';
+      }).join('') + '</div></section>';
+}
+function pcNoticeRows(st){
+  var rows = [];
+  var today = todayStr();
+  (st.checkRows || []).slice(0, 2).forEach(function(c){
+    var s = c.site || {};
+    var what = c.kind === 'pay' ? ('미수금 ' + pcMoney(c.amount) + '원 · ' + s.name)
+      : ((c.task && c.task.name) || '공정') + ' · ' + (s.name || '현장');
+    rows.push({ tone: c.kind === 'pay' ? 'warn' : 'hot', tag: c.badge || '확인 필요', t: what, d: c.date || today });
+  });
+  (st.asRows || []).slice(0, 1).forEach(function(r){
+    rows.push({ tone: 'info', tag: 'AS', t: ((r.as && (r.as.content || r.as.trade)) || 'AS 접수') + ' · ' + ((r.site && r.site.name) || ''), d: String((r.as && r.as.createdAt) || '').slice(0, 10) || today });
+  });
+  (st.todayStarts || []).slice(0, 1).forEach(function(r){
+    rows.push({ tone: 'info', tag: '오늘', t: ((r.site && r.site.name) || '현장') + ' · ' + ((r.task && r.task.name) || '공정') + ' 시작', d: today });
+  });
+  if (st.latestSite) rows.push({ tone: '', tag: '변경', t: (st.latestSite.name || '현장') + ' 정보가 최근에 바뀌었어요', d: homeLocalDay(st.latestSite.updatedAt) || today });
+  if (!rows.length) rows.push({ tone: '', tag: '안내', t: '새로 알릴 소식이 없어요', d: today });
+  return rows.slice(0, 4);
+}
+function pcNoticesHTML(st){
+  var rows = pcNoticeRows(st);
+  return '<section class="pcd-card pcd-notices"><div class="pcd-ch"><b>' + PC_ICO.bell + ' 공지사항</b>'
+    + '<button type="button" class="pcd-more" data-act="home-notice">전체보기 ' + PC_ICO.chevR + '</button></div>'
+    + '<div class="pcd-list">' + rows.map(function(r){
+        return '<button type="button" class="pcd-lrow" data-act="home-notice">'
+          + '<em class="pcd-tag ' + esc(r.tone) + '">' + esc(r.tag) + '</em>'
+          + '<span class="pcd-lt">' + esc(r.t) + '</span><small>' + esc(fmtShort(r.d)) + '</small></button>';
+      }).join('') + '</div></section>';
+}
+function pcAlertsHTML(st){
+  var rows = [];
+  (st.asRows || []).slice(0, 2).forEach(function(r){
+    var when = String((r.as && r.as.createdAt) || '');
+    rows.push({ ic: 'tool', t: 'AS 접수가 등록되었습니다.', s: (r.site && r.site.name) || '', d: when });
+  });
+  (st.checkRows || []).slice(0, 2).forEach(function(c){
+    var s = c.site || {};
+    if (c.kind === 'pay') rows.push({ ic: 'wallet', t: '입금 예정일이 지난 건이 있습니다.', s: (s.name || '') + ' · ' + pcMoney(c.amount) + '원', d: c.date });
+    else rows.push({ ic: 'alert', t: (c.badgeCls === 'late' ? '마감이 지난 공정이 있습니다.' : '담당자가 비어 있는 공정이 있습니다.'), s: (s.name || '') + ' · ' + ((c.task && c.task.name) || ''), d: c.date });
+  });
+  if (!rows.length) rows.push({ ic: 'check', t: '새 알림이 없습니다.', s: '모두 확인했어요', d: '' });
+  var stamp = function(v){
+    if (!v) return '';
+    var day = String(v).slice(0, 10);
+    if (day === todayStr()) return '오늘';
+    if (day === addDays(todayStr(), -1)) return '어제';
+    return fmtShort(day);
+  };
+  return '<section class="pcd-card pcd-alerts"><div class="pcd-ch"><b>' + PC_ICO.bell + ' 알림</b><em>(' + rows.length + ')</em>'
+    + '<button type="button" class="pcd-more pcd-caret" data-act="pc-push" aria-label="알림 더보기">' + PC_ICO.caret + '</button></div>'
+    + '<div class="pcd-list">' + rows.slice(0, 4).map(function(r){
+        return '<button type="button" class="pcd-lrow pcd-arow" data-act="pc-push">'
+          + '<i class="pcd-aic">' + (UI_ICON[r.ic] || PC_ICO.bell) + '</i>'
+          + '<span class="pcd-lt">' + esc(r.t) + (r.s ? '<small>' + esc(r.s) + '</small>' : '') + '</span>'
+          + '<small>' + esc(stamp(r.d)) + '</small></button>';
+      }).join('') + '</div></section>';
+}
+function pcMonthFinance(){
+  var ym = todayStr().slice(0, 7);
+  var first = ym + '-01';
+  var d0 = toDate(first);
+  var last = d0 ? fmtDate(new Date(d0.getFullYear(), d0.getMonth() + 1, 0)) : first;
+  var out = { contracts: 0, revenue: 0, spend: 0, profit: 0, ym: ym };
+  (state.sites || []).forEach(function(s){
+    var f = null;
+    try { f = financeOf(s); } catch(e){ return; }
+    var a = String(s.start || '').slice(0, 10), b = String(s.end || '').slice(0, 10);
+    var inMonth = (!a || a <= last) && (!b || b >= first);
+    if (inMonth && (Number(f.baseRevenue) > 0 || Number(f.changeCount) > 0)){
+      out.contracts++;
+      out.revenue += Number(f.revenue) || 0;
+    }
+    (f.expenses || []).forEach(function(e){
+      var ed = String(e.date || '').slice(0, 10);
+      if (ed && ed.slice(0, 7) === ym) out.spend += Number(e.supplyAmount) || 0;
+    });
+  });
+  out.profit = out.revenue - out.spend;
+  return out;
+}
+function pcFinanceHTML(){
+  var f = pcMonthFinance();
+  var mm = String(Number(f.ym.slice(5, 7))) + '월';
+  return '<section class="pcd-card pcd-fin"><div class="pcd-ch"><b>' + PC_ICO.chart + ' 이번달 손익 현황</b><em>(' + mm + ')</em></div>'
+    + '<div class="pcd-fgrid">'
+    +   '<div class="pcd-fbox"><small>계약건수</small><b>' + f.contracts + '<i>건</i></b></div>'
+    +   '<div class="pcd-fbox" title="' + esc(pcMoney(f.revenue) + '원') + '"><small>매출</small><b>' + pcMoneyShort(f.revenue) + '</b></div>'
+    +   '<div class="pcd-fbox" title="' + esc(pcMoney(f.spend) + '원') + '"><small>지출</small><b>' + pcMoneyShort(f.spend) + '</b></div>'
+    +   '<div class="pcd-fbox profit' + (f.profit < 0 ? ' neg' : '') + '" title="' + esc(pcMoney(f.profit) + '원') + '"><small>손익 <i class="pcd-farrow">↗</i></small><b>' + pcMoneyShort(f.profit) + '</b></div>'
+    + '</div></section>';
+}
+function pcDashHTML(st){
+  st = st || homeStatusData();
+  return '<div class="pcdash">'
+    + pcDashMetricsHTML(st)
+    + '<div class="pcd-grid">' + pcDashSitesHTML(st) + pcWeekHTML() + '</div>'
+    + pcShortcutsHTML(st)
+    + '<div class="pcd-bottom">' + pcNoticesHTML(st) + pcAlertsHTML(st) + pcFinanceHTML() + '</div>'
+    + '</div>';
+}
+
+/* ================= PC 전용 목록 화면 ================= */
+function pcProgressOf(s){
+  var tasks = loadTasks(s.id);
+  var c = taskCountsOf(tasks);
+  return { pct: c.total ? Math.round((c.done / c.total) * 100) : 0, c: c, tasks: tasks };
+}
+function pcSitesView(view){
+  var rows = (state.sites || []).slice().sort(function(a, b){
+    var ae = String(a.end || ''), be = String(b.end || '');
+    return ae === be ? 0 : (ae < be ? 1 : -1);
+  });
+  var body = rows.map(function(s){
+    var pr = pcProgressOf(s);
+    var ss = pcSiteStatus(s, pr.c);
+    return '<button type="button" class="pcv-row" data-act="pc-open-site" data-id="' + esc(s.id) + '">'
+      + '<span class="pcv-site"><b>' + esc(s.name || '현장') + '</b><small>' + esc([s.pyeong, s.unit || s.viewPin].filter(Boolean).join(' · ')) + '</small></span>'
+      + '<span class="pcv-client"><b>' + esc(pcSiteClient(s) || '고객 미등록') + '</b><small>' + esc(s.clientPhone || '') + '</small></span>'
+      + '<span class="pcv-prog"><i><em style="width:' + pr.pct + '%"></em></i><small>' + pr.pct + '% · ' + pr.c.done + '/' + pr.c.total + '</small></span>'
+      + '<span class="pcv-st st-' + ss.key + '">' + esc(ss.label) + '</span>'
+      + '<span class="pcv-date">' + esc(pcSitePeriod(s, pr.tasks)) + '</span>'
+      + '<span class="pcv-go">' + PC_ICO.chevR + '</span></button>';
+  }).join('');
+  if (!body) body = '<div class="pcv-empty">등록된 현장이 없어요. <button type="button" class="btn primary sm" data-act="new-site">+ 새 현장</button></div>';
+  paintView(view, '<div class="pcview">'
+    + '<div class="pcv-head"><div><h2>현장 목록</h2><p>현장별 공정률·고객·공사기간을 한눈에 봅니다.</p></div>'
+    +   '<button type="button" class="btn primary" data-act="new-site">+ 새 현장 등록</button></div>'
+    + '<section class="pcd-card pcv-card"><div class="pcv-thead"><span>현장</span><span>고객</span><span>공정률</span><span>상태</span><span>공사기간</span><span></span></div>'
+    +   '<div class="pcv-body">' + body + '</div></section></div>');
+}
+function pcClientsView(view){
+  var rows = (state.sites || []).slice();
+  var withC = rows.filter(function(s){ return pcSiteClient(s) || s.clientPhone; });
+  var body = rows.map(function(s){
+    var pr = pcProgressOf(s);
+    return '<div class="pcv-row pcc-row">'
+      + '<span class="pcv-site"><b>' + esc(s.name || '현장') + '</b><small>' + esc([s.pyeong, s.unit || s.viewPin].filter(Boolean).join(' · ')) + '</small></span>'
+      + '<span class="pcv-client"><b>' + esc(pcSiteClient(s) || '—') + '</b><small>' + esc(s.clientPhone || '') + '</small></span>'
+      + '<span class="pcc-meta">' + esc(s.clientFamily || '거주 형태 미등록') + '</span>'
+      + '<span class="pcc-meta">' + esc(s.clientMoveIn ? fmtShort(s.clientMoveIn) + ' 입주 예정' : '입주일 미등록') + '</span>'
+      + '<span class="pcv-go2">'
+      +   (s.clientPhone ? '<a class="pcv-mini" href="tel:' + esc(String(s.clientPhone).replace(/[^0-9]/g, '')) + '">전화</a>' : '')
+      +   '<button type="button" class="pcv-mini" data-act="pc-client" data-id="' + esc(s.id) + '">고객정보</button>'
+      + '</span></div>';
+  }).join('');
+  if (!body) body = '<div class="pcv-empty">등록된 현장이 없어요.</div>';
+  paintView(view, '<div class="pcview">'
+    + '<div class="pcv-head"><div><h2>고객관리</h2><p>현장별 고객 성함·연락처·입주 예정일을 확인하고 바로 수정합니다.</p></div>'
+    +   '<em class="pcv-count">고객 정보 ' + withC.length + ' / 현장 ' + rows.length + '</em></div>'
+    + '<section class="pcd-card pcv-card"><div class="pcv-thead pcc-thead"><span>현장</span><span>고객</span><span>가족 · 거주</span><span>입주 예정</span><span></span></div>'
+    +   '<div class="pcv-body">' + body + '</div></section></div>');
+}
+function pcSendView(view){
+  var rows = (state.sites || []).slice();
+  var body = rows.map(function(s){
+    var pr = pcProgressOf(s);
+    return '<div class="pcv-row pcs-row">'
+      + '<span class="pcv-site"><b>' + esc(s.name || '현장') + '</b><small>' + esc([s.pyeong, s.unit || s.viewPin].filter(Boolean).join(' · ')) + '</small></span>'
+      + '<span class="pcv-client"><b>' + esc(pcSiteClient(s) || '고객 미등록') + '</b><small>' + esc(s.clientPhone || '') + '</small></span>'
+      + '<span class="pcv-prog"><i><em style="width:' + pr.pct + '%"></em></i><small>' + pr.pct + '%</small></span>'
+      + '<span class="pcv-go2">'
+      +   '<button type="button" class="pcv-mini" data-act="pc-send" data-kind="client" data-id="' + esc(s.id) + '">고객발송</button>'
+      +   '<button type="button" class="pcv-mini" data-act="pc-send" data-kind="partner" data-id="' + esc(s.id) + '">시공자발송</button>'
+      +   '<button type="button" class="pcv-mini" data-act="pc-send" data-kind="mail" data-id="' + esc(s.id) + '">이메일</button>'
+      + '</span></div>';
+  }).join('');
+  if (!body) body = '<div class="pcv-empty">등록된 현장이 없어요.</div>';
+  paintView(view, '<div class="pcview">'
+    + '<div class="pcv-head"><div><h2>발송 · 공유</h2><p>현장을 골라 고객 링크·시공자 링크를 보내고, 이메일로 공유합니다.</p></div></div>'
+    + '<section class="pcd-card pcv-card"><div class="pcv-thead pcs-thead"><span>현장</span><span>고객</span><span>공정률</span><span>보내기</span></div>'
+    +   '<div class="pcv-body">' + body + '</div></section></div>');
+}
+
+/* ================= 통합 검색 ================= */
+function pcSearchEl(){
+  var ov = document.getElementById('pcSearchOverlay');
+  if (ov) return ov;
+  ov = document.createElement('div');
+  ov.id = 'pcSearchOverlay';
+  ov.className = 'pcso';
+  ov.hidden = true;
+  ov.innerHTML = '<div class="pcso-bg" data-act="pc-search-close"></div>'
+    + '<div class="pcso-card" role="dialog" aria-modal="true" aria-label="통합 검색">'
+    +   '<div class="pcso-in"><i>' + PC_ICO.search + '</i>'
+    +     '<input id="pcSearchInput" type="search" placeholder="현장명, 고객명, 자재명으로 찾기" autocomplete="off" aria-label="통합 검색">'
+    +     '<button type="button" data-act="pc-search-close" aria-label="닫기">Esc</button></div>'
+    +   '<div class="pcso-body" id="pcSearchBody"></div>'
+    +   '<div class="pcso-foot"><span>현장 · 고객 · 자재를 한 번에 찾습니다</span><em>↑↓ 이동 · Enter 열기</em></div>'
+    + '</div>';
+  document.body.appendChild(ov);
+  return ov;
+}
+function pcSearchOpen(){
+  var ov = pcSearchEl();
+  ov.hidden = false;
+  document.body.classList.add('pcso-open');
+  var inp = document.getElementById('pcSearchInput');
+  if (inp){ inp.value = ''; setTimeout(function(){ try { inp.focus(); } catch(e){} }, 30); }
+  pcSearchRender('');
+}
+function pcSearchClose(){
+  var ov = document.getElementById('pcSearchOverlay');
+  if (ov) ov.hidden = true;
+  document.body.classList.remove('pcso-open');
+}
+function pcSearchRows(q){
+  q = String(q || '').trim().toLowerCase();
+  var out = [];
+  var sites = (state.sites || []);
+  var byName = function(s){ return [s.name, s.address, s.pyeong, s.unit, s.viewPin, s.clientName, s.clientPhone].filter(Boolean).join(' ').toLowerCase(); };
+  sites.forEach(function(s){
+    if (!q || byName(s).indexOf(q) >= 0) out.push({ kind: 'site', id: s.id, t: s.name || '현장', s: [s.pyeong, s.clientName].filter(Boolean).join(' · ') || '현장 열기' });
+  });
+  sites.forEach(function(s){
+    if (q && byName(s).indexOf(q) < 0) return;
+    if (!pcSiteClient(s) && !s.clientPhone) return;
+    out.push({ kind: 'client', id: s.id, t: (pcSiteClient(s) || '고객') + ' · ' + (s.name || ''), s: s.clientPhone || '고객 정보' });
+  });
+  if (q && typeof matAll === 'function'){
+    var mats = [];
+    try { mats = matAll() || []; } catch(e){ mats = []; }
+    for (var i = 0; i < mats.length && out.filter(function(x){ return x.kind === 'mat'; }).length < 6; i++){
+      var m = mats[i] || {};
+      var hay = [m.brand, m.model, m.name, m.colorName, m.categoryLabel].filter(Boolean).join(' ').toLowerCase();
+      if (hay.indexOf(q) < 0) continue;
+      out.push({ kind: 'mat', id: m.id, q: q, t: m.model || m.name || '자재', s: [m.brand, m.colorName].filter(Boolean).join(' · ') });
+    }
+  }
+  return out.slice(0, 18);
+}
+function pcSearchRender(q){
+  var box = document.getElementById('pcSearchBody');
+  if (!box) return;
+  var rows = pcSearchRows(q);
+  if (!rows.length){
+    box.innerHTML = '<div class="pcso-none">‘' + esc(q) + '’에 맞는 결과가 없어요.</div>';
+    return;
+  }
+  var groups = [['site', '현장'], ['client', '고객'], ['mat', '자재']];
+  var html = '';
+  groups.forEach(function(g){
+    var list = rows.filter(function(r){ return r.kind === g[0]; });
+    if (!list.length) return;
+    html += '<div class="pcso-grp">' + g[1] + '</div>' + list.map(function(r){
+      return '<button type="button" class="pcso-row" data-act="pc-search-go" data-kind="' + r.kind + '" data-id="' + esc(r.id) + '" data-q="' + esc(r.q || '') + '">'
+        + '<i>' + (r.kind === 'site' ? PC_ICO.site : (r.kind === 'client' ? PC_ICO.user : PC_ICO.layers)) + '</i>'
+        + '<span><b>' + esc(r.t) + '</b><small>' + esc(r.s) + '</small></span>'
+        + '<em>' + PC_ICO.chevR + '</em></button>';
+    }).join('');
+  });
+  box.innerHTML = html;
+}
+
+/* ================= 도움말 · 전체화면 ================= */
+function pcHelpOpen(){
+  var ov = document.getElementById('pcHelpOverlay');
+  if (!ov){
+    ov = document.createElement('div');
+    ov.id = 'pcHelpOverlay';
+    ov.className = 'pcho';
+    ov.innerHTML = '<div class="pcho-bg" data-act="pc-help-close"></div>'
+      + '<div class="pcho-card" role="dialog" aria-modal="true" aria-label="도움말">'
+      +   '<div class="pcho-h"><b>오하우 PC 화면 안내</b><button type="button" data-act="pc-help-close" aria-label="닫기">×</button></div>'
+      +   '<div class="pcho-b">'
+      +     '<section><h3>메뉴</h3><p>왼쪽 사이드바에서 <b>현장관리 · 고객관리 · 마감재 리스트 · 계약·정산 · 발송·공유 · 사내관리 · 통계·리포트</b>를 엽니다. 묶인 메뉴는 이름을 누르면 펼쳐집니다.</p></section>'
+      +     '<section><h3>통합 검색</h3><p>상단 검색창 또는 <kbd>Ctrl</kbd> + <kbd>K</kbd>. 현장명·고객명·자재명을 한 번에 찾습니다.</p></section>'
+      +     '<section><h3>바로가기</h3><p>대시보드의 <b>진행중인 현장</b>과 <b>주간 일정</b>에서 현장을 누르면 공정표로 이동합니다. 지표 4칸은 각각 상세 목록을 엽니다.</p></section>'
+      +     '<section><h3>창 닫기</h3><p>바깥을 누르거나 <kbd>Esc</kbd>로 닫습니다. 입력 중인 내용은 저장 전까지 남아 있습니다.</p></section>'
+      +     '<section><h3>현장 등록</h3><p><b>현장 목록</b> 화면의 <b>+ 새 현장 등록</b>을 누릅니다. 폰과 같은 4단계 입력입니다.</p></section>'
+      +   '</div>'
+      + '</div>';
+    document.body.appendChild(ov);
+  }
+  ov.hidden = false;
+  document.body.classList.add('pcho-open');
+}
+function pcHelpClose(){
+  var ov = document.getElementById('pcHelpOverlay');
+  if (ov) ov.hidden = true;
+  document.body.classList.remove('pcho-open');
+}
+function pcFullToggle(){
+  try {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  } catch(e){}
+}
+
+/* ================= 동작 ================= */
+var pcBound = false;
+function pcBind(){
+  if (pcBound) return;
+  pcBound = true;
+  document.addEventListener('click', function(e){
+    var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act') || '';
+    if (act.indexOf('pc-') !== 0 && act.indexOf('pcso') !== 0 && act !== 'mat-gal') return;
+    if (act === 'pc-nav-group'){
+      var key = el.getAttribute('data-key') || '';
+      var now = el.getAttribute('aria-expanded') === 'true';
+      pcNavOpenSet(key, !now);
+      pcNavRefresh();
+      return;
+    }
+    if (act === 'pc-tab'){
+      var tab = el.getAttribute('data-tab') || 'home';
+      if (state.tab !== tab){
+        state.tab = tab;
+        state.finEdit = null;
+        render();
+        window.scrollTo({ top: 0 });
+      }
+      return;
+    }
+    if (act === 'pc-open-site'){ pcOpenSite(el.getAttribute('data-id') || ''); return; }
+    if (act === 'pc-client'){
+      var cid = el.getAttribute('data-id') || '';
+      var csite = siteById(cid) || currentSite();
+      if (csite) selectSite(csite.id);
+      if (typeof openClientInfoModal === 'function') openClientInfoModal(currentSite());
+      return;
+    }
+    if (act === 'pc-send'){
+      var sid = el.getAttribute('data-id') || '';
+      var kind = el.getAttribute('data-kind') || 'client';
+      if (sid) selectSite(sid);
+      if (kind === 'client') shareSite();
+      else if (kind === 'partner') openPartnerShare();
+      else if (typeof openMailSheet === 'function') openMailSheet();
+      return;
+    }
+    if (act === 'pc-week'){
+      var dir = Number(el.getAttribute('data-dir')) || 0;
+      state.pcWeek = dir === 0 ? 0 : (Number(state.pcWeek) || 0) + dir;
+      render();
+      return;
+    }
+    if (act === 'pc-push'){ if (typeof openPushSheet === 'function') openPushSheet(); return; }
+    if (act === 'pc-settings'){ if (typeof openSettings === 'function') openSettings(); return; }
+    if (act === 'pc-search-open'){ pcSearchOpen(); return; }
+    if (act === 'pc-search-close'){ pcSearchClose(); return; }
+    if (act === 'pc-search-go'){
+      var gkind = el.getAttribute('data-kind') || '';
+      var gid = el.getAttribute('data-id') || '';
+      var gq = el.getAttribute('data-q') || '';
+      pcSearchClose();
+      if (gkind === 'site'){ pcOpenSite(gid); }
+      else if (gkind === 'client'){
+        var cs = siteById(gid);
+        if (cs) selectSite(cs.id);
+        if (typeof openClientInfoModal === 'function') openClientInfoModal(currentSite());
+      } else if (gkind === 'mat'){
+        state.tab = 'materials';
+        state.libQuery = gq;
+        render();
+      }
+      return;
+    }
+    if (act === 'pc-help'){ pcHelpOpen(); return; }
+    if (act === 'pc-help-close'){ pcHelpClose(); return; }
+    if (act === 'pc-full'){ pcFullToggle(); return; }
+    if (act === 'mat-gal'){
+      var src = el.getAttribute('data-src') || '';
+      var hero = document.querySelector('.m4-panel .m4-detail .d-ph img, .m4-detail .d-ph img');
+      if (src && hero) hero.src = src;
+      var btns = el.parentNode ? el.parentNode.querySelectorAll('button') : [];
+      for (var bi = 0; bi < btns.length; bi++) btns[bi].classList.toggle('on', btns[bi] === el);
+      return;
+    }
+    if (act === 'pc-fin-table'){
+      state.finTable = !el.classList.contains('on');
+      render();
+      return;
+    }
+  });
+  document.addEventListener('input', function(e){
+    if (e.target && e.target.id === 'pcSearchInput'){ pcSearchRender(e.target.value); return; }
+    if (e.target && (e.target.id === 'pcBrandSel' || e.target.id === 'pcColorSel')){
+      if (e.target.id === 'pcBrandSel') state.finBrand = e.target.value || '';
+      else state.finColor = e.target.value || '';
+      if (typeof fxPaintList === 'function') { render(); }
+      return;
+    }
+    if (e.target && e.target.id === 'pcFinQ'){
+      state.finQ = e.target.value || '';
+      if (typeof fxPaintList === 'function') fxPaintList();
+      return;
+    }
+  });
+  document.addEventListener('change', function(e){
+    if (e.target && e.target.id === 'pcBrandSel'){ state.finBrand = e.target.value || ''; render(); return; }
+    if (e.target && e.target.id === 'pcColorSel'){ state.finColor = e.target.value || ''; render(); return; }
+  });
+  document.addEventListener('keydown', function(e){
+    var mod = e.ctrlKey || e.metaKey;
+    if (mod && (e.key === 'k' || e.key === 'K')){ e.preventDefault(); pcSearchOpen(); return; }
+    if (e.key !== 'Escape') return;
+    var ov = document.getElementById('pcSearchOverlay');
+    if (ov && !ov.hidden){ pcSearchClose(); return; }
+    var ho = document.getElementById('pcHelpOverlay');
+    if (ho && !ho.hidden){ pcHelpClose(); }
+  });
+  var lastWide = null;
+  var onResize = function(){
+    var wide = pcIsPC();
+    if (lastWide !== null && wide !== lastWide) render();
+    lastWide = wide;
+  };
+  window.addEventListener('resize', onResize);
+  lastWide = pcIsPC();
+}
+
+/* ================= 마감재 PC 표(dataview) ================= */
+function pcFinViewToggleHTML(){
+  if (typeof pcIsPC !== 'function' || !pcIsPC()) return '';
+  return '<div class="pcft-view" role="group" aria-label="보기 방식">'
+    + '<button type="button" class="' + (pcFinTableOn() ? '' : 'on') + '" data-act="pc-fin-table" aria-label="카드형 보기" title="카드형">' + PC_ICO.grid + '</button>'
+    + '<button type="button" class="' + (pcFinTableOn() ? 'on' : '') + '" data-act="pc-fin-table" aria-label="표형 보기" title="표형">' + PC_ICO.rows + '</button>'
+    + '</div>';
+}
+function pcFinTableOn(){
+  return pcIsPC() && state.finTable !== false;
+}
+function pcFinBrands(all){
+  var map = {};
+  all.forEach(function(x){ var b = x.v && String(x.v.brand || '').trim(); if (b) map[b] = 1; });
+  return Object.keys(map).sort();
+}
+function pcFinColors(all){
+  var map = {};
+  all.forEach(function(x){ var c = x.v && String(x.v.colorName || x.v.color || '').trim(); if (c) map[c] = 1; });
+  return Object.keys(map).sort();
+}
+function pcFinValueText(v){
+  if (!v) return '';
+  return String(v.model || v.name || '').trim() || String(v.categoryLabel || '').trim();
+}
+function pcFinTableHTML(p, sp, kind, all, shown, actHTML){
+  var edit = state.fxpEdit === true;
+  var brand = state.finBrand || '', color = state.finColor || '';
+  var rows = shown.filter(function(x){
+    var v = x.v || {};
+    if (brand && String(v.brand || '') !== brand) return false;
+    if (color && String(v.colorName || v.color || '') !== color) return false;
+    return true;
+  });
+  var brands = pcFinBrands(all), colors = pcFinColors(all);
+  var bar = '<div class="pcft-tools">'
+    + '<label class="pcft-q"><i>' + PC_ICO.search + '</i><input id="pcFinQ" type="search" value="' + esc(state.finQ || '') + '" placeholder="자재명, 브랜드 검색" aria-label="자재 검색"></label>'
+    + '<select id="pcBrandSel" class="pcft-sel" aria-label="브랜드">' + '<option value="">브랜드 전체</option>'
+      + brands.map(function(b){ return '<option value="' + esc(b) + '"' + (brand === b ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '</select>'
+    + '<select id="pcColorSel" class="pcft-sel" aria-label="색상">' + '<option value="">색상 전체</option>'
+      + colors.map(function(c){ return '<option value="' + esc(c) + '"' + (color === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>'
+    + (typeof pcFinViewToggleHTML === 'function' ? pcFinViewToggleHTML() : '')
+    + (actHTML || '')
+    + '</div>';
+  var body = rows.map(function(x){
+    var v = x.v || {}, st = fxStatusOf(x);
+    var pkey = x.spaceKey + '.' + x.itemKey;
+    var picked = !!(edit && state.fxpPicked && state.fxpPicked[pkey]);
+    var thumb = v ? matSwatchHTML(v, 'pcft-th') : '<span class="pcft-th is-ph">' + fxS('pic') + '</span>';
+    var sw = (v && /^#[0-9a-fA-F]{3,8}$/.test(String(v.color || ''))) ? '<i class="pcft-dot" style="background:' + esc(v.color) + '"></i>' : '<i class="pcft-dot is-ph"></i>';
+    var colorTxt = v ? (fxColorText(v) || '—') : '—';
+    var spec = v ? (String(v.spec || v.model || '').trim() || '—') : '—';
+    var memo = [x.spaceKo, x.group].filter(Boolean).join(' ');
+    var open = state.slotMenu === pkey;
+    var menu = open ? '<div class="pcft-menu">'
+      + '<button type="button" data-act="slot-rename" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '">이름 바꾸기</button>'
+      + (v ? '<button type="button" data-act="fin-multi" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '">다른 항목에도 넣기</button>' : '')
+      + '<button type="button" class="del" data-act="slot-del" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '">이 항목 숨기기</button></div>' : '';
+    var chk = '<button type="button" class="pcft-chk' + (picked ? ' on' : '') + '"'
+      + ' data-act="fxp-pick" data-space="' + esc(x.spaceKey) + '" data-id="' + esc(x.itemKey) + '" aria-pressed="' + (picked ? 'true' : 'false') + '"'
+      + ' aria-label="' + esc(x.label) + ' 선택">' + (picked ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>' : '') + '</button>';
+    return '<div class="pcft-row' + (picked ? ' on' : '') + (v ? '' : ' is-empty') + '">'
+      + '<span class="pcft-c">' + chk + '</span>'
+      + '<span class="pcft-img">' + thumb + '</span>'
+      + '<span class="pcft-item"><b>' + esc(x.label) + '</b></span>'
+      + '<span class="pcft-brand">' + (v && v.brand ? '<em class="pcft-badge">' + esc(v.brand) + '</em>' : '<em class="pcft-badge none">—</em>') + '</span>'
+      + '<span class="pcft-model">' + esc(pcFinValueText(v) || '—') + '</span>'
+      + '<span class="pcft-color">' + sw + '<small>' + esc(colorTxt) + '</small></span>'
+      + '<span class="pcft-spec">' + esc(spec) + '</span>'
+      + '<span class="pcft-memo">' + esc(memo) + '</span>'
+      + '<span class="pcft-st">' + (st === 'fixed'
+          ? '<em class="pcft-pill on">' + fxS('check') + '선택됨</em>'
+          : (st === 'todo' ? '<em class="pcft-pill todo">' + fxS('circle') + '미정</em>' : '<em class="pcft-pill">' + fxS('circle') + '미선택</em>')) + '</span>'
+      + '<span class="pcft-act">'
+      +   '<button type="button" class="pcft-ed" data-act="mat-open" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '" aria-label="' + esc(x.label) + ' 수정">' + PC_ICO.edit + '</button>'
+      +   '<button type="button" class="pcft-more' + (open ? ' on' : '') + '" data-act="slot-menu" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '" aria-label="더보기">' + PC_ICO.dots + '</button>'
+      +   menu + '</span></div>';
+  }).join('');
+  if (!body) body = '<div class="pcft-none">조건에 맞는 자재가 없습니다.</div>';
+  return '<div class="pcft">' + bar
+    + '<div class="pcft-wrap"><div class="pcft-head"><span></span><span>이미지</span><span>항목명</span><span>브랜드</span><span>제품명</span><span>색상</span><span>규격</span><span>비고</span><span>상태</span><span></span></div>'
+    + body + '</div>'
+    + '<div class="pcft-foot"><button type="button" class="pcft-add" data-act="fin-add-slot" data-space="' + esc(sp.key) + '">' + PC_ICO.plus + ' 자재 추가</button>'
+    +   '<em>선택 ' + rows.filter(function(x){ return fxStatusOf(x) === 'fixed'; }).length + '건 / 총 ' + rows.length + '건</em></div>'
+    + '</div>';
+}
+
+/* 화면에 PC 셸을 붙이고 상태를 맞춘다 — render() 끝에서 부른다. */
+function pcAfterRender(){
+  if (PARTNER_MODE || CLIENT_MODE || !state.canEdit) return;
+  pcEnsureShell();
+  pcSyncShell();
+  pcBind();
+  document.body.classList.toggle('pc-fin-table', state.tab === 'finish' && pcFinTableOn());
+}

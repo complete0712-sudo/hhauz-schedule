@@ -21,7 +21,8 @@
     renderTabs();
     /* 전체일정 탭은 달력이 화면을 넓게 쓰도록 현장 칩 줄을 접는다(필터는 화면 안에 있음). */
     var chipsWrap = document.getElementById('chipsWrap');
-    if (chipsWrap && (state.tab === 'agenda' || state.tab === 'team') && state.canEdit && !PARTNER_MODE && !CLIENT_MODE) chipsWrap.hidden = true;
+    if (chipsWrap && (state.tab === 'agenda' || state.tab === 'team' || state.tab === 'sites' || state.tab === 'clients' || state.tab === 'send') && state.canEdit && !PARTNER_MODE && !CLIENT_MODE) chipsWrap.hidden = true;
+    else if (chipsWrap) chipsWrap.hidden = false;
     renderView();
     /* v39.76 — 지출관리 팝업이 열려 있으면 저장 뒤 새 값으로 다시 그린다(입력 중이면 건너뛴다). */
     if (typeof renderExpenseSheet === 'function') renderExpenseSheet();
@@ -30,6 +31,8 @@
     /* v38.18 — 열려 있는 공통 항목 창은 저장 뒤에도 최신 값으로 다시 그린다. */
     if (state.ci.open) renderCommonSheet();
     if (state.commonScope) renderCommonScope();
+    /* v40.44 — PC 셸(좌측 사이드바·공통 헤더)을 화면 상태에 맞춘다. 폰에서는 아무것도 하지 않는다. */
+    if (typeof pcAfterRender === 'function') pcAfterRender();
     renderSync();
     syncPartnerPanel();
     syncPhotoPanel();
