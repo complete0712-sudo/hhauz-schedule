@@ -805,7 +805,7 @@
       +   '<div class="ptx-sum-meta">'
       +     '<span class="ptx-sm-n"><b>' + g.total + '</b>개 공정</span>'
       +     '<i class="ptx-sm-d" aria-hidden="true"></i>'
-      +     '<span class="ptx-sm-p">' + PT_IC.cal + '공사기간 ' + period + '</span>'
+      +     '<span class="ptx-sm-p">공사기간 ' + period + '</span>'
       +   '</div>'
       +   '<div class="pt-sum-bar" role="img" aria-label="공정 진행률 ' + pct + '%"><span style="width:' + pct + '%"></span></div>'
       +   '<div class="ptx-sum-row">'
