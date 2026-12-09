@@ -9295,11 +9295,11 @@ html body .mat4.mp .mp-searchbar input{padding-left:50px!important;padding-right
 @media (min-width:900px){
   body.fin-page .fxp{padding:0 6px 16px}
   .fxp-strip{flex-wrap:wrap;overflow:visible;row-gap:10px;padding:4px 0 6px}
-  .fxp-spb,.fxp-kb{flex:1 1 96px;min-width:96px;max-width:150px}
-  .fxp-sp,.fxp-k{width:100%;height:86px}
-  .fxp-sp b,.fxp-k b{font-size:13px}
-  .fxp-sp em,.fxp-k em{font-size:12.5px}
-  .fxp-spadd{flex:1 1 96px;min-width:96px;max-width:150px;height:86px}
+  .fxp-spb,.fxp-kb{flex:1 1 84px;min-width:84px;max-width:148px}
+  .fxp-sp,.fxp-k{width:100%;height:84px}
+  .fxp-sp b,.fxp-k b{font-size:12.5px}
+  .fxp-sp em,.fxp-k em{font-size:12px}
+  .fxp-spadd{flex:1 1 84px;min-width:84px;max-width:148px;height:84px}
   .fxp-sp:hover,.fxp-k:hover{background:#FBF6EC}
 }
 
@@ -11395,8 +11395,8 @@ html body .spk-sub2{font-size:14px}
 @media (min-width:900px){body.fin-page .fx-tab{font-size:14px}}
 @media (min-width:900px){body.fin-page .fx-title{font-size:14.5px}}
 @media (min-width:900px){body.fin-page .fx-grp-n{font-size:15px}}
-@media (min-width:900px){.fxp-sp b,.fxp-k b{font-size:13px}}
-@media (min-width:900px){.fxp-sp em,.fxp-k em{font-size:12.5px}}
+@media (min-width:900px){.fxp-sp b,.fxp-k b{font-size:12.5px}}
+@media (min-width:900px){.fxp-sp em,.fxp-k em{font-size:12px}}
 @media (min-width:900px){.m4-ttl b{font-size:16px}}
 @media (min-width:900px){.m4-ttl span{font-size:14px}}
 @media (min-width:900px){.m4-search input{font-size:15px}}
