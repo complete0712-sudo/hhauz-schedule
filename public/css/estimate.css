@@ -919,3 +919,7 @@ body.est-view .content{padding-bottom:10px}
   .cg-hero-r .hr.total span{display:block;font-size:9.5px;line-height:1.2}
   .cg-hero-r .hr.total b{display:block;text-align:right;font-size:13.5px;line-height:1.25}
 }
+@media (max-width:899px){
+  /* 추가견적 하단 바가 앱 하단 탭바에 가리지 않게 페이지 끝 여백 */
+  .cg{padding-bottom:86px}
+}
