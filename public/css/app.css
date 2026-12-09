@@ -8618,7 +8618,9 @@ body.ptx-one #view > .ptx-x{flex:1 1 auto;min-height:0;min-width:0}
 /* --- 4) 일정 — 달력은 왼쪽, 오늘 일정은 오른쪽(세로 스크롤 없이 한 화면) --- */
 @media (min-width:1180px){
   .agenda{grid-template-columns:minmax(0,1fr) 350px;gap:6px 14px;align-items:start;
-    grid-template-areas:"head day" "filters day" "chips day" "cal day"}
+    grid-template-areas:"head day" "sum day" "filters day" "chips day" "cal day"}
+  /* v40.58 — 요약 카드가 이름 없는 칸(grid-area:auto)이라 마지막 줄로 밀려 화면 아래(912px)에 숨어 있던 것 */
+  .ag-sum{grid-area:sum;margin:0}
   .ag-head{grid-area:head}
   .ag-filters{grid-area:filters}
   .ag-filters .sfbtn{height:32px}
@@ -9236,7 +9238,10 @@ html body .mat4.mp .mp-searchbar input{padding-left:50px!important;padding-right
 /* ---------- 6) 일정(현장일정 · 전체일정) — 달력·오늘 목록 가독성 ---------- */
 @media (min-width:900px){
   html:not([data-view="mobile"]) .agenda{grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;
-    grid-template-areas:"head" "filters" "chips" "cal" "day"}
+    grid-template-areas:"head" "sum" "filters" "chips" "cal" "day"}
+  /* v40.58 — PC `현장일정` 요약 카드(전체 현장·전체 일정·완료/진행중/예정/지연)가
+     grid-area 가 없어 자동 배치로 6번째 줄(화면 아래 912px)에 밀려 보이지 않던 것. 제 줄에 앉힌다. */
+  html:not([data-view="mobile"]) .ag-sum{grid-area:sum;margin:0}
   html:not([data-view="mobile"]) .ag-head{grid-area:head}
   html:not([data-view="mobile"]) .ag-filters{grid-area:filters}
   html:not([data-view="mobile"]) .ag-sitechips{grid-area:chips}
@@ -14292,4 +14297,24 @@ body.order-dragging .hm2-cedit{pointer-events:none}
     .cal-span .cal-bl-site,.cal-span .cal-bl-sep{display:none!important}
     .cal-span .cal-bl-tk{font-size:10px}
     .cal-span .cal-bl-per{display:none!important}
+  }
+
+  /* ============================================================================
+     v40.58 — 현장일정 마감: 폰 오늘 칸 배지 겹침 · 하루 일정 글자 잘림
+       · 오늘 칸: 날짜 숫자는 좌상단, `오늘` 알약은 우상단 — 폰 칸(46px)에서 둘이
+         겹치지 않게 배지를 조금 줄이고(9→8px, 좌우 여백 6→4px) 숫자도 12px 로 맞춘다.
+       · 하루짜리 막대: `설비·방수`, `새 공정` 처럼 칸 폭(45px)보다 긴 공정명이
+         오른쪽에서 잘리던 것 → 한 줄 말줄임 대신 시안(#40115)처럼 공정명을 두 줄까지
+         줄바꿈해 글자가 잘리지 않게 한다(한 줄짜리 공정명은 그대로 한 줄).
+     ============================================================================ */
+  @media (max-width:600px){
+    .cal-d.today::after{font-size:8px!important;padding:0 4px!important;height:13px!important;
+      line-height:13px!important;right:3px!important;top:3px!important}
+    .cal-d.today .dn{font-size:12px!important}
+    .cal-span.cal-bar.s1{padding:1px 2px 1px 4px!important;min-height:0!important}
+    .cal-span.cal-bar.s1 .cal-bl{align-items:flex-start}
+    .cal-span.cal-bar.s1 .cal-bl-nm{display:block!important;flex:1 1 auto!important;min-width:0!important;
+      white-space:normal!important;overflow:visible!important}
+    .cal-span.cal-bar.s1 .cal-bl-tk{display:block!important;white-space:normal!important;overflow:visible!important;
+      text-overflow:clip!important;font-size:9.5px!important;line-height:1.16!important;word-break:normal}
   }
