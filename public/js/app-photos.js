@@ -68,6 +68,18 @@
       + '</div></div>';
   }
 
+  /* v40.58 — 폰 달력의 하루 일정 막대는 공정명을 두 줄까지 보여 준다(글자 잘림 해소).
+     `설비·방수` 처럼 `·` 로 이은 이름이 `설비·방` / `수` 로 아무 데서나 끊기지 않도록
+     `·` 앞뒤를 한 덩어리(inline-block)로 묶어 `설비·` / `방수` 로 끊기게 한다.
+     `·` 가 없는 이름은 예전처럼 글자 단위로 줄바꿈한다(긴 한 단어도 두 줄에 담기게). */
+  function calBarNameHTML(nm){
+    var s = String(nm || '');
+    if (s.indexOf('·') < 0) return esc(s);
+    var parts = s.split('·');
+    return parts.map(function(p, i){
+      return '<i class="cal-nmseg">' + esc(p) + (i < parts.length - 1 ? '·' : '') + '</i>';
+    }).join('');
+  }
   /* 단일 현장 보기 — 달력 제목에 이미 현장명이 있으니 칸 라벨에서는 현장명을 뺀다. */
   function calOneSite(){ return !!(state.calSite && state.calSite !== 'all'); }
 
@@ -253,7 +265,7 @@
         var per = sg.contL ? '(계속)'
           : (sg.item.a !== sg.item.b ? '(' + fmtShort(sg.item.a) + ' – ' + fmtShort(sg.item.b) + ')' : '');
         var segCells = '<span class="cal-bl">'
-          + '<b class="cal-bl-nm">' + (siteShort ? '<span class="cal-bl-site">' + esc(siteShort) + '</span><i class="cal-bl-sep">:</i>' : '') + '<span class="cal-bl-tk">' + esc(tk.name || '') + '</span></b>'
+          + '<b class="cal-bl-nm">' + (siteShort ? '<span class="cal-bl-site">' + esc(siteShort) + '</span><i class="cal-bl-sep">:</i>' : '') + '<span class="cal-bl-tk">' + calBarNameHTML(tk.name) + '</span></b>'
           + (per ? '<small class="cal-bl-per">' + esc(per) + '</small>' : '')
           + '</span>'
           + (sg.contR ? '<i class="cal-bl-ar" aria-hidden="true">→</i>' : '');

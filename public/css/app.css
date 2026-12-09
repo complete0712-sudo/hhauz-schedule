@@ -14318,3 +14318,5 @@ body.order-dragging .hm2-cedit{pointer-events:none}
     .cal-span.cal-bar.s1 .cal-bl-tk{display:block!important;white-space:normal!important;overflow:visible!important;
       text-overflow:clip!important;font-size:9.5px!important;line-height:1.16!important;word-break:normal}
   }
+  /* v40.58 — 하루 일정 막대의 `설비·방수` 같은 이름이 `·` 자리에서 끊기게 묶는 덩어리 */
+  .cal-nmseg{font-style:normal;display:inline-block;white-space:nowrap}
