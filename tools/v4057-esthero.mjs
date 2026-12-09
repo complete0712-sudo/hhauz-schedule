@@ -1,0 +1,37 @@
+// v40.57 — 휴대폰 견적서 머리 카드 줄바꿈 확인(로컬)
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import { startApp } from '../tests/helpers/app-server.mjs';
+import { createFakeRedis } from '../tests/helpers/fake-redis.mjs';
+const CHROME = '/workspace/tools/chrome/chrome-linux64/chrome';
+const DBG = 9801;
+const OUT = '/workspace/shots/v40.57-local-est';
+fs.mkdirSync(OUT, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const base = JSON.parse(fs.readFileSync('/workspace/backups/hhauz-schedule/2026-12-09.json', 'utf8'));
+const redis = await createFakeRedis();
+redis.set('hhauz:state', 'V1:1:json|g=x57|rv=790');
+redis.set('hhauz:state:gx57:c0', JSON.stringify(base));
+const app = await startApp({ redis, env: { EDIT_PIN: '7015' } });
+const env = Object.assign({}, process.env, { LD_LIBRARY_PATH: (process.env.LD_LIBRARY_PATH || '') + ':/workspace/tools/chrome/deps/usr/lib/x86_64-linux-gnu:/workspace/tools/libs2/usr/lib/x86_64-linux-gnu:/workspace/tools/chrome/deps/lib/x86_64-linux-gnu' });
+const ch = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--window-size=500,1000', '--user-data-dir=/workspace/tmp/v4057le' + Date.now(), '--remote-debugging-port=' + DBG, 'about:blank'], { env, stdio: 'ignore' });
+let t; for (let i = 0; i < 150; i++) { try { const r = await fetch('http://127.0.0.1:' + DBG + '/json/list'); if (r.ok) { t = await r.json(); break; } } catch (e) {} await sleep(200); }
+const ws = new WebSocket(t.find((x) => x.type === 'page').webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+let id = 0;
+const cdp = (m, p) => new Promise((res, rej) => { const mid = ++id; const on = (e) => { let j; try { j = JSON.parse(e.data); } catch (_) { return; } if (j.id === mid) { ws.removeEventListener('message', on); j.error ? rej(new Error(m + ': ' + JSON.stringify(j.error))) : res(j.result); } }; ws.addEventListener('message', on); ws.send(JSON.stringify({ id: mid, method: m, params: p || {} })); });
+await cdp('Page.enable'); await cdp('Runtime.enable');
+const ev = async (x) => { try { const r = await cdp('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); return r.exceptionDetails ? 'ERR ' + String(r.exceptionDetails.text) : r.result.value; } catch (e) { return 'NAV ' + e.message; } };
+const shot = async (n) => { const c = await cdp('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(OUT + '/' + n + '.png', Buffer.from(c.data, 'base64')); };
+await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+await cdp('Page.navigate', { url: app.url + '/admin' }); await sleep(3400);
+await ev("(function(){var i=document.querySelector('input[type=password], #spPin');if(i){i.value='7015';i.dispatchEvent(new Event('input',{bubbles:true}))}var b=document.querySelector('[data-act=sp-pin-ok], #spGo, button[type=submit]');if(b)b.click();return 1})()");
+await sleep(2400);
+await ev("(function(){state.tab='estimate';EST.view='list';render();return 1})()"); await sleep(1600);
+await ev("(function(){if(document.querySelector('[data-act=est-open]'))document.querySelector('[data-act=est-open]').click();else estNew();return 1})()"); await sleep(2000);
+await ev("(function(){var ps=[].slice.call(document.querySelectorAll('.est-row.off [data-act=est-toggle-pick]')).slice(0,2);if(ps[0])ps[0].click();return 1})()"); await sleep(1200);
+await ev("(function(){EST.tab='items';renderView();window.scrollTo(0,0);return 1})()"); await sleep(900);
+console.log(await ev("(function(){var r=document.querySelector('.est-hero-r');var rows=[].slice.call(r.querySelectorAll('.hr'));return JSON.stringify({w:Math.round(r.getBoundingClientRect().width),rows:rows.map(function(h){return {t:h.innerText.replace(/\\n/g,'/'),h:Math.round(h.getBoundingClientRect().height)}})})})()"));
+await shot('est-hero-390');
+await cdp('Browser.close').catch(() => {}); ch.kill(); await app.close().catch(() => {}); process.exit(0);

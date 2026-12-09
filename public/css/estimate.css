@@ -991,3 +991,14 @@ body.est-view .content{padding-bottom:10px}
   .est-bbar{padding-bottom:26px}
   body.est-view .content{padding-bottom:72px}
 }
+
+/* v40.57 — 휴대폰 견적서 머리 카드: `총 견적금액` 글자가 `금적금/액` 으로 끊기고
+   금액이 다음 줄로 밀리던 것. 오른쪽 칸 여백·간격을 조금 줄이고 라벨은 한 줄로 둔다. */
+@media (max-width:899px){
+  .est-hero-r{padding:9px 8px}
+  .est-hero-r .hr{gap:4px}
+  .est-hero-r .hr span{white-space:nowrap;word-break:keep-all}
+  .est-hero-r .hr.total{gap:4px;padding:5px 6px}
+  .est-hero-r .hr.total b{font-size:13px;white-space:nowrap}
+  .est-hero-r .hr.total b u{font-size:8.5px}
+}
