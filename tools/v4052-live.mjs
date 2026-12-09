@@ -7,7 +7,7 @@ const CHROME = '/workspace/tools/chrome/chrome-linux64/chrome';
 const DBG = 9611;
 const BASE = 'https://hhauz-schedule.vercel.app';
 const PIN = '701512';
-const OUT = '/workspace/shots/v40.53-live';
+const OUT = '/workspace/shots/v40.54-live';
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const env = Object.assign({}, process.env, {
@@ -58,7 +58,7 @@ await sleep(3500);
 
 // 판·로그인
 const ver = await ev("document.querySelector('script[src*=app-core]')?.getAttribute('src') || ''");
-ok('라이브 판 40.53', /v=40\.53/.test(String(ver)), ver);
+ok('라이브 판 40.54', /v=40\.54/.test(String(ver)), ver);
 const ready = await ev("(function(){try{return JSON.stringify({sites:(state.sites||[]).length,pc:document.body.classList.contains('pc-admin'),dash:!!document.querySelector('.pcd-row3')})}catch(e){return String(e)}})()");
 ok('PC 대시보드(3열 카드) 표시', /"dash":true/.test(String(ready)), ready);
 await shot('01-pc-dashboard');

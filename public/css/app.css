@@ -14041,3 +14041,9 @@ body.order-dragging .hm2-cedit{pointer-events:none}
   .ptx-add:active{background:#6B4F3A}
   .ptx-tint i.t{background:#F5EFE6; opacity:1}
   .ptx-tint i.td{background:rgba(192,84,70,.55)}
+
+  /* v40.55 — 견적·목록 화면의 기본 버튼까지 확실히 브라운으로 (가장 마지막 한 줄) */
+  html body #view .btn.primary,
+  html body #view .btn.primary:hover,
+  html body .est-lhead .btn.primary,
+  html body .est-lhead .btn.primary:hover{background:#7B5D45!important; border-color:#7B5D45!important; color:#FFFDF9!important}
