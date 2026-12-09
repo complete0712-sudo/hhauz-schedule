@@ -1823,8 +1823,9 @@
         state.mpEmptyNote = '';
         state.mpExist = null;
         state.matShown = MAT_PAGE;
+        /* v40.60 — 대표 지시(#40463): 브랜드를 누르면 팝업(시트)을 띄우지 않고
+           바로 아래 시리즈·색상 줄과 카드만 갱신한다. 같은 브랜드를 다시 누르면 해제. */
         mat4Paint('mat', { toTop: true });
-        if (!wasOn) mpOpenFacet('sub');
         break;
       }
       case 'mp-facet':
@@ -2053,12 +2054,14 @@
         state.libShown = MAT_PAGE;
         mat4Paint('lib', { toTop: true });
         break;
-      case 'lib-brand':
-        state.libBrand = el.getAttribute('data-brand') || '';
+      case 'lib-brand': {
+        var lbv = el.getAttribute('data-brand') || '';
+        state.libBrand = (state.libBrand === lbv) ? '' : lbv;
         state.libSeries = '';
         state.libShown = MAT_PAGE;
         mat4Paint('lib', { toTop: true });
         break;
+      }
       case 'lib-series':
         state.libSeries = el.getAttribute('data-series') || '';
         state.libShown = MAT_PAGE;
@@ -8532,6 +8535,9 @@
       d.series = '';
     } else if (tab === 'series'){
       d.series = mpToggle(d.series, v);
+    } else if (tab === 'color'){
+      /* v40.60 — 색상은 단일 선택(#40477) */
+      d.color = (mpArr(d.color).indexOf(String(v)) >= 0) ? '' : String(v);
     } else if (d[tab] !== undefined){
       d[tab] = mpToggle(d[tab], v);
     }
@@ -8725,7 +8731,9 @@
     } else if (f === 'finish'){
       state.matFinish = mpToggle(state.matFinish, v);
     } else if (f === 'color'){
-      state.matColor = mpToggle(state.matColor, v);
+      /* v40.60 — 대표 지시(#40477): 색상은 하나만. 다른 색을 누르면 그 색으로 바뀌고,
+         이미 고른 색을 다시 누르면 해제한다. */
+      state.matColor = (mpArr(state.matColor).indexOf(String(v)) >= 0) ? '' : String(v);
     } else if (f === 'size'){
       state.matSize = mpToggle(state.matSize, v);
     } else if (f === 'thick'){
