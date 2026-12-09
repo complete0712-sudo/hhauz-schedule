@@ -516,7 +516,7 @@
      → 40.51-14869: 점검 정리본 반영 — 카탈로그는 14,869종 그대로, 판 번호만 올림.
      → 40.58-14836: 예림 `렉스판` 8종을 몰딩 → 욕실 천장재로 옮기고 · 동아글라스 33종 삭제(14,869 → 14,836).
      → 40.59-14836: 카탈로그는 그대로, 배포 직후 폰 캐시를 갈아 끼우려고 판 번호만 올림. */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.59-14836';
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.62-13798';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
@@ -815,7 +815,8 @@
     wallpaper: { cat: 'wallpaper' },
     flooring: { cat: 'flooring', subs: ['강마루', '원목마루', '패턴마루', '리니어 비스포크 마루', '벽장재'], subLabel: '마루' },
     film: { cat: 'film' },
-    furn1: { cats: ['furniture_door', 'furniture_film'] }, furn2: { cats: ['furniture_door', 'furniture_film'] },
+    /* v40.62 — 대표 지시(#40488·#40499): 가구와 가구 필름을 완전히 분리한다. furn1·furn2 는 가구 필름 슬롯. */
+    furn1: { cat: 'furniture_film' }, furn2: { cat: 'furniture_film' },
     tile: { cat: 'tile' },
     /* v40.36 — 욕실 타일은 벽타일 · 바닥타일 · 포인트타일 셋으로 나눈다(대표 지시 #37603).
        슬롯 키(tile1·tile2)는 예전 현장의 고른 값이 그대로 살아나도록 그대로 쓴다. */
@@ -860,7 +861,8 @@
   function slotDefaultFilter(spaceKey, itemKey){
     /* 거실·안방·작은방의 `가구 필름` 슬롯은 가구 표면재로, 현관·욕실의 `필름`은 시공용 인테리어필름으로. */
     if (itemKey === 'film' && (spaceKey === 'living' || spaceKey === 'master' || spaceKey === 'small')){
-      return { cats: ['furniture_door', 'furniture_film'] };
+      /* v40.62 — `가구 필름` 슬롯은 가구 필름만(#40499). */
+      return { cat: 'furniture_film' };
     }
     return SLOT_FILTER[itemKey] || { cat: 'all' };
   }
@@ -930,9 +932,9 @@
          · 도어락은 `도어락/인터폰`(내부 키 hardware) 종류로 옮긴다.
          · 기둥몰딩·장식류는 `데코몰딩` 종류로 따로 표기한다.
          예전 현장의 슬롯 키(shoe · cabinet · film · tile · light · door · lock)는 그대로 이어 쓴다. */
-      { k: 'shoe', label: '키큰신발장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'cabinet', label: '하프신발장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'pantry', label: '팬트리장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
+      { k: 'shoe', label: '키큰신발장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
+      { k: 'cabinet', label: '하프신발장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
+      { k: 'pantry', label: '팬트리장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
       { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
       { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
       { k: 'decomolding', label: '데코몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'deco_molding' }] },
@@ -958,9 +960,9 @@
       { k: 'lock', label: '도어락', g: '도어락/인터폰', mk: 'product', f: [{ cat: 'hardware', sub: '도어락', exact: true }, { cat: 'hardware', sub: '인터폰', exact: true }] }
     ],
     living: [
-      { k: 'tvwall', label: 'TV장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'storage', label: '거실 수납장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'film', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
+      { k: 'tvwall', label: 'TV장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
+      { k: 'storage', label: '거실 수납장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
+      { k: 'film', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
       { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
       { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
       { k: 'decomolding', label: '데코몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'deco_molding' }] },
@@ -993,12 +995,12 @@
       { k: 'p6', label: '제품 6', g: '제품', mk: 'product', f: [] }
     ],
     kitchen: [
-      { k: 'lower', label: '싱크대 하부장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'upper', label: '싱크대 상부장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'tall', label: '키큰장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
+      { k: 'lower', label: '싱크대 하부장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
+      { k: 'upper', label: '싱크대 상부장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
+      { k: 'tall', label: '키큰장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
       { k: 'kdoor', label: '주방 도어', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
-      { k: 'furn1', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'furn2', label: '가구 필름 / 마루', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
+      { k: 'furn1', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
+      { k: 'furn2', label: '가구 필름 / 마루', g: '가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
       { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
       { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
       { k: 'decomolding', label: '데코몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'deco_molding' }] },
@@ -1032,12 +1034,12 @@
       { k: 'p6', label: '제품 6', g: '제품', mk: 'product', f: [] }
     ],
     room: [
-      { k: 'builtin', label: '붙박이장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'desk', label: '책상', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'shelf', label: '책장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'cabinet', label: '수납장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'sysfurn', label: '시스템 가구', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'film', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
+      { k: 'builtin', label: '붙박이장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
+      { k: 'desk', label: '책상', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
+      { k: 'shelf', label: '책장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
+      { k: 'cabinet', label: '수납장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
+      { k: 'sysfurn', label: '시스템 가구', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
+      { k: 'film', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
       { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
       { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
       { k: 'decomolding', label: '데코몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'deco_molding' }] },
@@ -1066,11 +1068,11 @@
       { k: 'p6', label: '제품 6', g: '제품', mk: 'product', f: [] }
     ],
     master: [
-      { k: 'builtin', label: '붙박이장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'dress', label: '드레스룸', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'vanity', label: '화장대', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'cabinet', label: '안방 수납장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
-      { k: 'film', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
+      { k: 'builtin', label: '붙박이장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
+      { k: 'dress', label: '드레스룸', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
+      { k: 'vanity', label: '화장대', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
+      { k: 'cabinet', label: '안방 수납장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
+      { k: 'film', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_film' }] },
       { k: 'molding', label: '몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'molding' }] },
       { k: 'baseboard', label: '걸레받이', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'baseboard' }] },
       { k: 'decomolding', label: '데코몰딩', g: '몰딩/걸레받이', mk: 'palette', f: [{ cat: 'deco_molding' }] },
@@ -1144,7 +1146,7 @@
     balcony: [
       { k: 'tile', label: '바닥 타일', g: '마감재', mk: 'palette', f: [{ cat: 'tile' }] },
       { k: 'finish', label: '발코니 특화 마감', g: '마감재', mk: 'palette', f: [{ cat: 'film' }, { cat: 'tile' }] },
-      { k: 'cabinet', label: '보조 수납장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
+      { k: 'cabinet', label: '보조 수납장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }] },
       { k: 'dryer', label: '빨래건조대', g: '수납·설비', mk: 'palette', f: [{ cat: 'electronics', sub: '청소·세탁', kw: '건조대' }] },
       { k: 'drain', label: '배수 및 설비', g: '수납·설비', mk: 'palette', f: [{ cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '트랩|폽업|배수|오수' }, { cat: 'bath', sub: '세면기', exact: true, kw: '트랩|폽업|배수' }, { cat: 'sink', sub: '싱크볼', exact: true, kw: '트랩|폽업|배수' }] },
       /* v40.38 — 발코니도 조명 종류 아래 스위치 · 콘센트를 따로(현관과 같은 규칙). */
@@ -1236,7 +1238,7 @@
      v40.27 — 대표 지시로 화면에서는 감춘다(slotsOf 에서 걸러 낸다). 값은 지우지 않고 저장소에 그대로 두어
      예전 현장 데이터를 손대지 않는다. 이 표는 그 값을 이름·분류까지 해석해야 하는 곳을 위한 것이다. */
   var FIN_LEGACY_ITEMS = {
-    entry: { furn1: { k: 'furn1', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] } }
+    entry: { furn1: { k: 'furn1', label: '가구 필름', g: '가구', mk: 'palette', f: [{ cat: 'furniture_film' }] } }
   };
   /* v40.27 — 현관의 옛 `가구 필름`(furn1)은 화면에 내보내지 않는다.
      저장된 레이아웃에 남아 있거나, 관리자 항목 목록(Redis)에 옛 값이 남아 있어도 마찬가지다.
@@ -1307,7 +1309,8 @@
     }],
     /* v40.36 — 욕실 `이너솔`(이노솔·바리솔·미러솔)은 SMC 천장재와 따로 건다. */
     [/이너솔|이노솔|바리솔|미러솔|innossol|barrisol|mirrorsol/, [{ cat: 'all', subs: ['이너솔', '이노솔'] }, { cat: 'all', kw: INOSOL_KW }]],
-    [/가구필름|가구도어|가구문/, [{ cat: 'furniture_door' }, { cat: 'furniture_film' }]],
+    [/가구필름/, [{ cat: 'furniture_film' }]],
+    [/가구도어|가구문/, [{ cat: 'furniture_door' }]],
     [/문틀|도어프레임/, [{ cat: 'door', sub: '문틀', exact: true }]],
     /* v40.36 — 욕실 타일 3분할(대표 지시 #37603): 공간이 욕실이면 이름에 따라 벽·바닥·포인트로 건다.
        다른 공간의 `바닥타일`·`벽타일`은 지금처럼 타일 전체를 건다. */
@@ -1369,11 +1372,12 @@
     [/건조대|빨래/, [{ cat: 'electronics', sub: '청소·세탁', kw: '건조대' }]],
     [/커튼박스/, [{ cat: 'wallpaper' }, { cat: 'film' }]],
     [/아트월|포인트월/, [{ cat: 'film' }, { cat: 'tile' }]],
-    [/신발장|붙박이|팬트리|수납장|싱크대|주방가구|아일랜드|상부장|하부장|키큰장|드레스룸|화장대|책상|책장|tv장|가구|수납|장식장|서랍장|장롱/, [{ cat: 'furniture_door' }, { cat: 'furniture_film' }]]
+    [/신발장|붙박이|팬트리|수납장|싱크대|주방가구|아일랜드|상부장|하부장|키큰장|드레스룸|화장대|책상|책장|tv장|가구|수납|장식장|서랍장|장롱/, [{ cat: 'furniture_door' }]]
   ];
   /* 종류(그룹) → 적용 조건 — 이름만으로 모를 때 쓰는 2차 폴백. */
   var FIN_AUTO_GROUPS = {
-    '가구': [{ cat: 'furniture_door' }, { cat: 'furniture_film' }],
+    '가구': [{ cat: 'furniture_door' }],
+    '가구 필름': [{ cat: 'furniture_film' }],
     '몰딩/걸레받이': [{ cat: 'molding' }, { cat: 'deco_molding' }, { cat: 'baseboard' }],
     '데코몰딩': [{ cat: 'deco_molding' }],
     '도배': [{ cat: 'wallpaper' }],
