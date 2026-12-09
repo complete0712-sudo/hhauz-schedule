@@ -392,7 +392,7 @@ try { importScripts('/js/brand.js?v=40.57'); } catch (e) {}
    · 자재 고르기 화면 간소화(#40220: 브랜드→시리즈/종류/색상→목록)
    · 견적서 작성·저장 시각 표시(#40263) · 물량 자동 산출 사용/정지(#40268)
    · 34평=전용 27평 기준·기본 수량 가이드·조명 SMPS 자동 연동·욕실 타일 6종(#40373) · e027 1,500원(#40284). */
-const CACHE = 'ohu-schedule-v40.63';
+const CACHE = 'ohu-schedule-v40.64';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

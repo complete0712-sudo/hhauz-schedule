@@ -2004,7 +2004,10 @@ function qaSyncSmps(e){
 function qaGuideAdd(){
   var e = EST.draft;
   if (!e) return 0;
-  var ids = Object.keys(QA34).concat(Object.keys(QA_TILE_GUIDE));
+  /* v40.64 — 몰딩·걸레받이는 `본` 품목(e188·e189)만 담는다. m 품목(e164·e180)까지 담으면
+     같은 자재가 두 번 들어가 28본이 아니라 28본+68m 가 된다. */
+  var SKIP = { e164: 1, e180: 1 };
+  var ids = Object.keys(QA34).filter(function(k){ return !SKIP[k]; }).concat(Object.keys(QA_TILE_GUIDE));
   var add = 0;
   ids.forEach(function(id){
     if ((e.items || []).some(function(l){ return l.id === id; })) return;
