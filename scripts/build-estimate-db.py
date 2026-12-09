@@ -19,6 +19,7 @@
 사용:  python3 scripts/build-estimate-db.py "/path/견적서 양식.xlsm"
 """
 import json
+import os
 import re
 import sys
 from collections import OrderedDict
@@ -194,13 +195,37 @@ V4047_FIX = {
     'e429': (867000, 694000),    # 냉장고장 — e400과 같은 단가로
     'e405': (667000, 534000),    # 현관 수납장 — e404와 같은 단가로
     'e406': (800000, 640000),    # 홈바·수납장 — e407과 같은 선으로
-    'e430': (900000, 720000),    # 신발장(하프장) — 원가 720,000 기준
     'e432': (446000, 357000),    # 인조대리석 상판 — e446과 같은 단가로
     'e436': (550000, 440000),    # 신발장 키큰장 — 판매단가 214,000 오기
     'e430': (600000, 480000),    # 신발장(하프장) — 시세 45~60만/m
     'e001': (60000, 48000),      # 설계 — 평당 3~10만 시세, 원가 110,000/평은 과다
     'e002': (75000, 60000),      # 상세도면 — 위와 같은 기준
     'e478': (17500, 14000),      # 입주청소 — e459와 같은 단가로
+}
+
+# v40.52 — 같은 작업이 단위만 다르게 들어가 단가가 어긋난 품목 정리(대표님 승인).
+#   기준: 앱 안의 같은 작업 단가를 단위만 환산(1평 = 3.3㎡). 원가 = 판매단가 × 0.8.
+V4052_FIX = {
+    'e344': (9400, 7520),        # 기존 마루 철거 ㎡ 29,000 — e022 평 31,000 ÷ 3.3
+    'e341': (34000, 27200),      # 강마루·원목마루 시공 ㎡ 59,000 — 강마루 기본 평 112,000 ÷ 3.3
+    'e342': (34000, 27200),      # 강마루 자재 및 시공 ㎡ 63,000 — 위와 같음
+    'e348': (40000, 32000),      # 강마루 자재 및 시공(브랜드 지정) ㎡ 90,000 — 중급 평 132,000 ÷ 3.3
+    'e347': (20000, 16000),      # 마루 걸레받이 설치 m 63,000 — e180 PVC·MDF 걸레받이 m 20,000
+    'e343': (20000, 16000),      # 걸레받이·마루 부자재 m 63,000 — 위와 같음
+    'e224': (20000, 16000),      # 타일 걸레받이 m 140,000 — 위와 같음
+    'e322': (6500, 5200),        # 걸레받이 필름 m 85,000 — e335 평 18,800 을 둘레(m)로 환산
+    'e165': (31000, 24800),      # 문선·천장몰딩 설치 m 107,000 — e164 문선·몰딩 m 31,000
+    'e223': (48000, 38400),      # 타일 철거 ㎡ 173,000 — e498 타일 올철거(미장 포함) ㎡ 48,000
+    'e461': (10000, 8000),       # 중간 공정 청소 평 151,000 — e460 공정 중 청소 평 10,000
+}
+# 단위만 고치는 품목 (금액 그대로)
+V4052_UNIT = {
+    'e363': '식',                # 부분마루보수 706,000 — 평당이 아니라 1건
+}
+# 이름이 같아 헷갈리던 품목 구분
+V4052_NAME = {
+    'e348': '강마루 자재 및 시공 (중급·브랜드 지정)',
+    'e137': '미세방충망 제작·설치 (프레임·철거 포함)',
 }
 
 # 판매단가를 유지하고 원가를 판매단가의 80%로 내리는 품목.
@@ -250,6 +275,63 @@ def set_cost(it, cost):
     it['mat'], it['labor'], it['out'], it['trans'], it['exp'] = mat, lab, out, trn, exp
 
 
+# v40.53 — 견적 단가DB 정리(대표님 지시): 중복·과분할 품목 삭제, 이름·규격 정리, 시세 맞춤 단가.
+#   남길 품목과 바꿀 값은 scripts/estimate-curation-v4053.json 한 곳에 있다.
+#   {id: [이름, 규격, 단위, 판매단가]} — null 은 원본 그대로. 목록에 없는 품목은 뺀다.
+#   판매단가를 바꾼 품목은 원가 = 판매단가 × 0.8(이익률 20%).
+CURATION_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'estimate-curation-v4053.json')
+UNIT_FIX = {'H': '㎡', 'M': 'm', '1T': '대', '2.5T': '대', '5T': '대'}
+SPEC_JUNK = ('브랜드·규격·패턴', '도어·바디 재질', '자재 두께·틀 간격', '배관 재질·구경', '필름 브랜드·색상',
+             '도료 종류', '철거 대상·면적', '제품 브랜드·모델', '벽지 브랜드·품번', '표준 인테리어', '표준 단가',
+             '필수 항목', '원문 실행금액', '시공 면적·벽체 높이', '브랜드·품번·면적', '브랜드·프레임 폭')
+BRAND_JUNK = '표준사양 / 브랜드 모델 별도 지정'
+
+
+def clean_spec(it):
+    sp = str(it.get('spec') or '').split('|')[0].strip()
+    if sp in ('㎡', 'm', 'M', '개', '식', '회', '세트', 'H', '평', '개소', 'kg', it['name']):
+        sp = ''
+    if any(j in sp for j in SPEC_JUNK):
+        sp = ''
+    # 이름을 되풀이하는 규격(예: '세면대 (보급형)' · '세면대 제품')은 지운다.
+    nm = re.sub(r'\s', '', it['name'])
+    core = re.sub(r'\s|제품|기존|공사|비용|설치|시공', '', sp)
+    if sp and (not core or core in nm or re.sub(r'\s', '', sp) in nm):
+        sp = ''
+    if it.get('kind') == 'labor':
+        sp = '1일 기준'
+    return sp
+
+
+def curate_v4053(items):
+    """v40.53 — 남길 품목만 두고 이름·규격·단위·단가를 정리한다."""
+    if not os.path.exists(CURATION_FILE):
+        return items
+    with open(CURATION_FILE, encoding='utf-8') as f:
+        cur = json.load(f)
+    out = []
+    for it in items:
+        c = cur.get(it['id'])
+        if c is None:
+            continue
+        name, spec, unit, sale = c
+        if name:
+            it['name'] = name
+        it['unit'] = unit or UNIT_FIX.get(it['unit'], it['unit'])
+        it['spec'] = spec if spec is not None else clean_spec(it)
+        if not it['spec'] and it.get('kind') == 'labor':
+            it['spec'] = '1일 기준'
+        if it.get('brand') == BRAND_JUNK:
+            it['brand'] = ''
+        if not it['spec']:
+            it['mid'] = ''
+        if sale is not None and sale != it['sale']:
+            it['sale'] = int(sale)
+            set_cost(it, round(sale * TARGET_COST_RATIO))
+        out.append(it)
+    return out
+
+
 def revise_v4047(items):
     """v40.47 — 이익률 15~25% 정렬 (역전 0건)."""
     for it in items:
@@ -280,6 +362,16 @@ def revise_v4047(items):
             s += step if (s - c) * 100.0 / s < 15.0 else -step
             guard += 1
         it['sale'] = s
+    # v40.52 — 단위 환산 어긋남 정리
+    for it in items:
+        fix = V4052_FIX.get(it['id'])
+        if fix:
+            it['sale'], cost = fix
+            set_cost(it, cost)
+        if it['id'] in V4052_UNIT:
+            it['unit'] = V4052_UNIT[it['id']]
+        if it['id'] in V4052_NAME:
+            it['name'] = V4052_NAME[it['id']]
     # 원가 구성(재료·노무·외주·운반·경비) 합계를 원가와 일치시킨다.
     for it in items:
         set_cost(it, it['cost'])
@@ -477,6 +569,7 @@ def main():
 
     # ---------------- v40.47 단가 정비 (이익률 15~25%)
     revise_v4047(items)
+    items = curate_v4053(items)
 
     items.sort(key=lambda it: (TRADE_ORDER[it['trade']], it['order'][0], it['order'][1]))
     for it in items:
@@ -537,7 +630,7 @@ def main():
 
     kst = timezone(timedelta(hours=9))
     db = OrderedDict([
-        ('version', 'v40.47'),
+        ('version', 'v40.53'),
         ('source', '견적서 양식.xlsm'),
         ('builtAt', datetime.now(kst).strftime('%Y-%m-%d %H:%M')),
         ('company', {

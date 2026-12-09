@@ -8,7 +8,7 @@
    (v40.46b) 견적서를 열면 고른 첫 품목이 바로 보이게 스크롤하고, 저장 표시 폭을 고정했다. */
 'use strict';
 
-var EST_DB_URL = '/data/estimate-db.json?v=40.47';
+var EST_DB_URL = '/data/estimate-db.json?v=40.53';
 var EST_UNITS = ['평', '㎡', 'm', '식', '개', '세트', '회', '품', '롤', 'BOX', '짝', '개소', 'H', '회로', '구', '1T', '자'];
 var EST_CHANGE_KIND = ['추가', '변경', '삭제'];
 var EST_CHANGE_STATUS = ['요청', '승인', '완료', '반려'];

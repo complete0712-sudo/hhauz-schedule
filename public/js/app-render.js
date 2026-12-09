@@ -1079,6 +1079,24 @@
     return !root.querySelector('.addr-close, .pv-close, .hd-x, .spk-x, .cx-x, .nclose, .all-close, .lb-close, .dv-close, .tm-sh-x, [data-act="settings-close"], [data-act="cancel-del-site"], [data-act="sig-cancel"], [data-act="doc-close"], [data-act="all-close"]');
   }
   function ensurePcClose(root){
+    var sheet0 = modalSheetOf(root) || root.querySelector('.sheet');
+    if (!sheet0) return;
+    /* v40.53 — `← 뒤로` 는 닫기 단추가 이미 있는 창에도 붙인다(창마다 닫는 길을 하나로 통일). */
+    if (!sheet0.querySelector('.pc-modal-back') && !sheet0.querySelector('.wback')){
+      var bk = document.createElement('button');
+      bk.type = 'button';
+      bk.className = 'pc-modal-back';
+      bk.setAttribute('aria-label', '뒤로');
+      bk.setAttribute('title', '뒤로 (Esc)');
+      bk.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-7 6.5 7 6.5"/></svg><span>뒤로</span>';
+      bk.addEventListener('click', function(ev){
+        ev.preventDefault();
+        ev.stopPropagation();
+        try { modalRequestClose(root); } catch(e){}
+      });
+      if (getComputedStyle(sheet0).position === 'static') sheet0.style.position = 'relative';
+      sheet0.appendChild(bk);
+    }
     if (!pcNeedClose(root)) return;
     var sheet = modalSheetOf(root) || root.querySelector('.sheet');
     if (!sheet) return;
@@ -1095,20 +1113,6 @@
     });
     if (getComputedStyle(sheet).position === 'static') sheet.style.position = 'relative';
     sheet.appendChild(b);
-    /* v40.52 — PC에서도 창을 `← 뒤로` 로 닫을 수 있게 왼쪽 위에 한 칸 더 둔다.
-       (대시보드처럼 창 머리(뒤로)가 없는 화면에서 창을 열면 닫을 길이 ✕·Esc 뿐이었다) */
-    var back = document.createElement('button');
-    back.type = 'button';
-    back.className = 'pc-modal-back';
-    back.setAttribute('aria-label', '뒤로');
-    back.setAttribute('title', '뒤로 (Esc)');
-    back.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-7 6.5 7 6.5"/></svg><span>뒤로</span>';
-    back.addEventListener('click', function(ev){
-      ev.preventDefault();
-      ev.stopPropagation();
-      try { modalRequestClose(root); } catch(e){}
-    });
-    sheet.appendChild(back);
   }
 
   /* v40.43 — PC: 창 바깥(어두운 바탕)을 누르면 그 창이 닫힌다.
