@@ -23,7 +23,8 @@ test('휴대폰 블록에는 12px 미만 글자가 없다(달력 칸 제외)', (
   const re = /([^{}]+)\{font-size:([\d.]+)px/g; let m; const bad = [];
   while ((m = re.exec(mobile))) {
     const sel = m[1];
-    if (/\.cal-|\.dn\b|\.tm-cal|\.cal\b/.test(sel)) continue;
+    /* v40.60 — 전체일정 달력 칸(c60-*)도 좁은 칸이라 cal-* 와 같이 본다. */
+    if (/\.cal-|\.c60-|\.dn\b|\.tm-cal|\.cal\b/.test(sel)) continue;
     if (parseFloat(m[2]) < 12) bad.push(sel.trim() + ' ' + m[2]);
   }
   assert.deepEqual(bad.slice(0, 5), []);

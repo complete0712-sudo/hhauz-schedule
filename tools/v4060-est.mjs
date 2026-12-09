@@ -1,0 +1,51 @@
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+const require = createRequire('/workspace/tmp/hhauz-mock/node_modules/');
+const WebSocket = require('ws');
+const CHROME = '/workspace/tools/chrome/chrome-headless-shell-linux64/chrome-headless-shell';
+const DBG = 9896;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const env = Object.assign({}, process.env, { LD_LIBRARY_PATH: (process.env.LD_LIBRARY_PATH || '') + ':/workspace/tools/chrome/deps/usr/lib/x86_64-linux-gnu:/workspace/tools/libs2/usr/lib/x86_64-linux-gnu:/workspace/tools/chrome/deps/lib/x86_64-linux-gnu' });
+const srv = spawn('/workspace/.node/node-v20.18.1-linux-x64/bin/node', ['/workspace/repo-hhauz/tools/v4060-mock.mjs'], { env, stdio: 'ignore' });
+await sleep(800);
+const ch = spawn(CHROME, ['--no-sandbox', '--disable-gpu', '--window-size=390,900', '--user-data-dir=/workspace/tmp/v4060est' + Date.now(), '--remote-debugging-port=' + DBG, 'about:blank'], { env, stdio: 'ignore' });
+let t;
+for (let i = 0; i < 120; i++) { try { const r = await fetch('http://127.0.0.1:' + DBG + '/json/list'); if (r.ok) { t = await r.json(); break; } } catch (e) {} await sleep(250); }
+const ws = new WebSocket(t.find((x) => x.type === 'page').webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+let id = 0;
+const cdp = (m, p) => new Promise((res, rej) => { const mid = ++id; const on = (e) => { let j; try { j = JSON.parse(e.data.toString()); } catch (_) { return; } if (j.id === mid) { ws.removeEventListener('message', on); j.error ? rej(new Error(m + ': ' + JSON.stringify(j.error))) : res(j.result); } }; ws.addEventListener('message', on); ws.send(JSON.stringify({ id: mid, method: m, params: p || {} })); });
+await cdp('Page.enable'); await cdp('Runtime.enable');
+const ev = async (x) => { const r = await cdp('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); return r.exceptionDetails ? 'ERR ' + JSON.stringify(r.exceptionDetails).slice(0, 500) : r.result.value; };
+const shot = async (n) => { const c = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true }); fs.writeFileSync('/workspace/shots/v40.60-est/' + n + '.png', Buffer.from(c.data, 'base64')); console.log('shot', n); };
+fs.mkdirSync('/workspace/shots/v40.60-est', { recursive: true });
+await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+await cdp('Page.navigate', { url: 'http://127.0.0.1:8899/admin' }); await sleep(1500);
+await ev("(async function(){try{var rs=await navigator.serviceWorker.getRegistrations();for(var i=0;i<rs.length;i++)await rs[i].unregister();var ks=await caches.keys();for(var j=0;j<ks.length;j++)await caches.delete(ks[j]);}catch(e){}return 1})()");
+await cdp('Page.navigate', { url: 'http://127.0.0.1:8899/admin' }); await sleep(3000);
+await ev("(function(){var i=document.querySelector('input[type=password], #spPin');if(i){i.value='7015';i.dispatchEvent(new Event('input',{bubbles:true}))}var b=document.querySelector('[data-act=sp-pin-ok], #spGo, button[type=submit]');if(b)b.click();return 1})()");
+await sleep(2500);
+await ev("(function(){state.tab='estimate';render();return 1})()");
+await sleep(3500);
+console.log('db', await ev("EST.db ? EST.db.items.length : 'no db'"));
+console.log('new', await ev("(function(){estNew();EST.draft.pyeong='34평';EST.draft.siteName='34평 테스트';renderView();var b=qaBase(EST.draft);return JSON.stringify({area:b.area,epy:Math.round(b.epy*10)/10,py:b.py})})()"));
+await sleep(800);
+console.log('guide', await ev("(function(){var n=qaGuideAdd();var o={};EST.draft.items.forEach(function(l){o[l.id]=l.qty+' '+l.unit});return n+' | '+JSON.stringify(o)})()"));
+await sleep(1000);
+// 에어컨 품목 담기 (숫자 잘림 확인)
+await ev("(function(){estToggleItem('e128');estToggleItem('e133');return 1})()");
+await sleep(800);
+await shot('est-34-guide');
+console.log('ac', await ev("(function(){return EST.draft.items.filter(function(l){return l.trade==='에어컨'}).map(function(l){return l.name+' '+l.qty+'x'+l.sale}).join(' | ')})()"));
+// SMPS 연동
+console.log('smps before', await ev("(function(){var l=EST.draft.items.filter(function(x){return x.id==='e107'})[0];return l?l.qty:'none'})()"));
+await ev("(function(){estToggleItem('e120');return 1})()");
+await sleep(500);
+console.log('after e120', await ev("(function(){var l=EST.draft.items.filter(function(x){return x.id==='e120'})[0];var s=EST.draft.items.filter(function(x){return x.id==='e107'})[0];return 'line='+(l?l.qty:0)+' smps='+(s?s.qty:'none')})()"));
+await ev("(function(){var l=EST.draft.items.filter(function(x){return x.id==='e120'})[0];if(l){l.qty=7;}estToggleItem('e121');var m=EST.draft.items.filter(function(x){return x.id==='e121'})[0];if(m)m.qty=6;qaSyncSmps();return 1})()");
+console.log('after e121', await ev("(function(){var s=EST.draft.items.filter(function(x){return x.id==='e107'})[0];return 'smps='+(s?s.qty:'none')})()"));
+await shot('est-34-items');
+// 품목 행 숫자 폭 확인
+console.log('cols', await ev("(function(){var r=document.querySelector('.est-row:not(.off)');if(!r)return 'no row';var cs=getComputedStyle(r);return cs.gridTemplateColumns})()"));
+await cdp('Browser.close').catch(() => {}); ch.kill(); srv.kill(); process.exit(0);

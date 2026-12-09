@@ -39,9 +39,12 @@ test('달력 막대 짧은 현장 이름: 첫 단어, 겹치면 다음 단어로
 });
 
 test('달력 막대는 칸마다 이름을 반복하지 않고 한 번만 쓴다 · 선택한 날 목록에 시간 칸이 없다', () => {
+  /* v40.60 — 막대 하나가 그 공정 이름을 한 번만 쓴다(주 단위로 잘려도 이름은 막대 안 한 곳). */
   const month = fnSource(photos, 'calMonthHTML');
-  assert.ok(month.includes('cal-bl-nm') && !month.includes('is-cont'), '막대 이름은 cal-bl 한 번');
-  assert.ok(month.includes("'(계속)'"), '이어지는 막대는 (계속)');
+  assert.ok(month.includes('c60-nm') && month.includes('calBarNameHTML'), '막대 이름은 c60-nm 한 번');
+  assert.ok(!month.includes('is-cont'), '이어지는 칸마다 이름을 반복하지 않는다');
+  assert.ok(month.includes('c60-more') && month.includes('hiddenByDate'), '넘치는 일정은 +N 으로 접는다');
+  assert.ok(month.includes('cont-l') && month.includes('cont-r'), '주 경계에서 막대를 자른다');
   const row = fnSource(photos, 'dayRowHTML');
   assert.ok(!/time|시간/.test(row), '목록 줄에 시간 칸이 생겼다');
   assert.ok(row.includes('telHref'), '담당자 전화 걸기는 그대로');
