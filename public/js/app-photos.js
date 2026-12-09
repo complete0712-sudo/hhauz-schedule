@@ -36,6 +36,38 @@
     return { n: n, sites: Object.keys(ids).length };
   }
 
+  /* v40.57 — 시안(#40115) 상단 요약: 이 달의 일정을 상태별로 센다. */
+  function calAgendaCounts(anchor){
+    var from = fmtDate(new Date(anchor.getFullYear(), anchor.getMonth(), 1));
+    var to = fmtDate(new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0));
+    var out = { total: 0, done: 0, now: 0, ready: 0, late: 0 };
+    var sites = calSites();
+    for (var i = 0; i < sites.length; i++){
+      var list = loadTasks(sites[i].id);
+      for (var j = 0; j < list.length; j++){
+        var t = list[j] || {};
+        var a = t.start || t.end, b = t.end || t.start;
+        if (!a || !b || a > to || b < from) continue;
+        out.total++;
+        var k = taskStatus(t).key;
+        out[k] = (out[k] || 0) + 1;
+      }
+    }
+    return out;
+  }
+  function calAgendaSumHTML(anchor){
+    var c = calAgendaCounts(anchor);
+    var badge = function(key, label, n){
+      return '<span class="ag-sb ' + key + '">' + (PT_IC[key] || '') + '<span>' + label + '</span><b>' + n + '</b></span>';
+    };
+    return '<div class="ag-sum">'
+      + '<div class="ag-sum-k"><i>' + PT_IC.pin + '</i><span>전체 현장</span><b>' + (state.sites || []).length + '<em>곳</em></b></div>'
+      + '<div class="ag-sum-k"><i>' + PT_IC.cal + '</i><span>전체 일정</span><b>' + c.total + '<em>건</em></b></div>'
+      + '<div class="ag-sum-b">'
+      +   badge('done', '완료', c.done) + badge('doing', '진행중', c.now) + badge('plan', '예정', c.ready) + badge('late', '지연', c.late)
+      + '</div></div>';
+  }
+
   /* 단일 현장 보기 — 달력 제목에 이미 현장명이 있으니 칸 라벨에서는 현장명을 뺀다. */
   function calOneSite(){ return !!(state.calSite && state.calSite !== 'all'); }
 
@@ -54,7 +86,11 @@
     var t = r.task;
     var tip = r.site.name + ' · ' + (t.name || '') + (calPeriod(t) ? ' · ' + calPeriod(t) : '');
     var cls = 'cal-chip ' + calColorClass(r.site) + (r.stt.key === 'done' ? ' done' : '');
-    return '<span class="' + cls + '" title="' + esc(tip) + '"><b>' + esc(t.name) + '</b></span>';
+    /* v40.57 — 시안(#40115)처럼 `● 현장명` 한 줄 + `공정명` 한 줄. 현장 하나만 볼 때는 현장명을 뺀다. */
+    var siteNm = calOneSite() ? '' : String(r.site.name || '').replace(/\s+/g, ' ').trim();
+    return '<span class="' + cls + '" title="' + esc(tip) + '">'
+      + (siteNm ? '<i class="cal-cs"><u aria-hidden="true"></u>' + esc(siteNm) + '</i>' : '')
+      + '<b>' + esc(t.name) + '</b></span>';
   }
 
   function calDayHTML(dateStr){
@@ -207,7 +243,7 @@
         var stt = sg.item.stt;
         var siteShort = calOneSite() ? '' : (shortNm[sg.item.site.id] || sg.item.site.name || '');
         var tip = sg.item.site.name + ' · ' + (tk.name || '') + (calPeriod(tk) ? ' · ' + calPeriod(tk) : '');
-        var bCls = 'cal-span cal-bar'
+        var bCls = 'cal-span cal-bar ' + calColorClass(sg.item.site)
           + (sg.span === 1 ? ' s1' : (sg.span === 2 ? ' s2' : ''))
           + (sg.contL ? ' cont-l' : '')
           + (sg.contR ? ' cont-r' : '')
@@ -383,7 +419,7 @@
       + ' data-act="agenda-site-chip" data-site="all" aria-pressed="' + (state.calSite === 'all' ? 'true' : 'false') + '">전체 현장<span class="n">' + state.sites.length + '</span></button>'
       + state.sites.map(function(s){
           var n = (loadTasks(s.id) || []).length;
-          return '<button type="button" class="ag-sitechip' + (state.calSite === s.id ? ' on' : '') + '"'
+          return '<button type="button" class="ag-sitechip ' + calColorClass(s) + (state.calSite === s.id ? ' on' : '') + '"'
             + ' data-act="agenda-site-chip" data-site="' + esc(s.id) + '" aria-pressed="' + (state.calSite === s.id ? 'true' : 'false') + '"'
             + ' title="' + esc(s.name) + '">' + esc(s.name) + '<span class="n">' + n + '</span></button>';
         }).join('');
@@ -420,6 +456,7 @@
           ? (oneSite ? esc(oneSite.name) + ' · ' : '') + '현장 ' + calSites().length + '곳 · ' + (anchor.getMonth() + 1) + '월 공정 ' + month.n + '개 · ' + scopeText
           : '아직 등록된 현장이 없어요')
       + '</p></div></div>'
+      + (state.sites.length ? calAgendaSumHTML(anchor) : '')
       + '<div class="ag-filters">' + filters + '</div>'
       + (state.sites.length ? '<div class="ag-sitechips" role="group" aria-label="현장 선택">' + siteChips + '</div>' : '')
       + '<div class="ag-print-head"><b>' + (oneSite ? esc(oneSite.name) : '전체 현장') + '</b><span>' + esc(title) + ' · 공정 달력</span></div>'
@@ -931,6 +968,12 @@
       +   chip('all', '전체', g.total) + chip('late', '지연', n.late || 0) + chip('doing', '진행중', g.doing) + chip('plan', '예정', g.plan) + chip('done', '완료', g.done)
       + '</div>'
       + '<div class="ptx-bar-r">'
+      /* v40.57 — 보이는 기간을 옮기는 `‹ 이전 · 오늘 · 다음 ›` (주간표 2주 · 월간표 1달) */
+      +   '<div class="ptx-nav" role="group" aria-label="기간 이동">'
+      +     '<button type="button" class="ptx-nb prev" data-act="ptx-shift" data-dir="-1" aria-label="이전 기간">' + PT_IC.chev + '</button>'
+      +     '<button type="button" class="ptx-nb today" data-act="ptx-shift" data-dir="0">오늘</button>'
+      +     '<button type="button" class="ptx-nb next" data-act="ptx-shift" data-dir="1" aria-label="다음 기간">' + PT_IC.chev + '</button>'
+      +   '</div>'
       +   '<div class="ptx-seg" role="group" aria-label="공정표 기간">'
       +     '<button type="button" class="ptx-sg' + (mode === 'week' ? ' on' : '') + '" data-act="ptx-mode" data-mode="week" aria-pressed="' + (mode === 'week' ? 'true' : 'false') + '">주간표</button>'
       +     '<button type="button" class="ptx-sg' + (mode === 'month' ? ' on' : '') + '" data-act="ptx-mode" data-mode="month" aria-pressed="' + (mode === 'month' ? 'true' : 'false') + '">월간표</button>'
@@ -946,29 +989,44 @@
      · 폰: 목록 표를 위에, 주간/월간 타임라인을 아래에 세로로 붙인다(가로 깨짐 없음)
      · 기간표 창은 오늘을 기준으로: 주간표=이번 주 월요일부터 14일, 월간표=이번 달 1일부터 말일
      ============================================================ */
-  function ptxWindow(mode){
+  /* v40.57 — 대표 지시(#40042): 창을 주 단위로 자르지 않고, **이 현장 공정의 처음 시작일부터
+     마지막 종료일까지** 날짜 열을 만든다. 그래서 `01 철거` 부터 `12 입주청소` 까지 모두
+     제 날짜 칸에 색 막대로 그려진다(범위 밖 `< … >` 칩 없음). 길면 달력만 가로로 스크롤한다. */
+  function ptxRange(tasks){
+    var min = '', max = '';
+    (tasks || []).forEach(function(t){
+      var a = t.start || t.end, b = t.end || t.start;
+      if (!a) return;
+      if (!min || a < min) min = a;
+      if (!max || b > max) max = b;
+    });
     var today = todayStr();
-    var days = [], start;
-    if (mode === 'month'){
-      var d0 = toDate(today) || new Date();
-      var first = new Date(d0.getFullYear(), d0.getMonth(), 1);
-      var cnt = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate();
-      start = fmtDate(first);
-      for (var i = 0; i < cnt; i++) days.push(fmtDate(new Date(first.getFullYear(), first.getMonth(), first.getDate() + i)));
-    } else {
-      var t0 = toDate(today) || new Date();
-      var back = t0.getDay() === 0 ? 6 : t0.getDay() - 1;
-      start = addDays(today, -back);
-      for (var j = 0; j < 14; j++) days.push(addDays(start, j));
-    }
-    return { start: start, days: days, today: today };
+    if (!min){ min = today; max = addDays(today, 13); }
+    var first = toDate(min), last = toDate(max);
+    /* 주 머리(월~일)에 맞춰 앞뒤를 조금 늘리고, 최소 14일은 채운다. */
+    var back = first.getDay() === 0 ? 6 : first.getDay() - 1;
+    var start = addDays(min, -back);
+    var tail = last.getDay() === 0 ? 0 : 7 - last.getDay();
+    var end = addDays(max, tail);
+    var n = daysBetween(toDate(start), toDate(end)) + 1;
+    if (n < 14) end = addDays(start, 13);
+    return { start: start, end: end };
+  }
+  function ptxWindow(mode, tasks){
+    var today = todayStr();
+    var r = ptxRange(tasks);
+    var days = [];
+    var n = daysBetween(toDate(r.start), toDate(r.end)) + 1;
+    for (var i = 0; i < n; i++) days.push(addDays(r.start, i));
+    return { start: r.start, end: r.end, days: days, today: today, mode: mode };
   }
   function ptxWeeks(win){
     var out = [], cur = null;
     win.days.forEach(function(ds, i){
       var d = toDate(ds);
       if (!cur || i === 0 || d.getDay() === 1){
-        cur = { s: ds, e: ds, m: d.getMonth() + 1, n: out.length + 1, len: 1 };
+        /* v40.57 — 주 번호는 그 주가 시작하는 날짜로 센다(월을 넘겨도 `12월 1주` 가 어긋나지 않게). */
+        cur = { s: ds, e: ds, m: d.getMonth() + 1, n: Math.ceil(d.getDate() / 7), len: 1 };
         out.push(cur);
       } else { cur.e = ds; cur.len++; }
     });
@@ -1006,13 +1064,12 @@
   }
   /* v40.24 — 막대 한 칸(하루)이 화면에서 몇 px인지 어림한다. 공정명을 막대 안에 넣을지
      바로 옆에 붙일지 고르는 데만 쓴다(빗나가면 그린 뒤 ptxFitBarLabels가 바로잡는다). */
-  function ptxDayPx(n){
+  function ptxDayPx(n, mode){
+    /* v40.57 — 달력은 이제 가로로 늘어나므로(칸 너비 고정) 하루가 몇 px 인지 그대로 쓴다. */
     var w = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 900;
-    var view;
-    if (w >= 900) view = Math.min(1120, w - 300) - 80;
-    else view = w - 32;
-    var tl = (w >= 1180) ? view - 472 : view;
-    return Math.max(160, tl) / Math.max(1, n);
+    var narrow = w < 900;
+    if (mode === "month" || state.ptxMode === "month") return narrow ? 15 : 18;
+    return narrow ? 28 : 32;
   }
   /* v40.24 — 막대 안에 넣은 공정명이 칸에 다 안 들어가면 막대 옆으로 옮긴다.
      v40.57 — 시안대로 막대 **안**에만 상태를 적으므로(옆으로 튀어나오던 글자 없앰) 이 보정은 더 쓰지 않는다.
@@ -1125,18 +1182,16 @@
     var i1 = daysBetween(toDate(win.start), toDate(e));
     var pi = ptPillInfo(t);
     var span = ptxMD(s) + (s === e ? '' : '~' + ptxMD(e));
-    if (i1 < 0 || i0 > n - 1){
-      var before = i1 < 0;
-      return '<span class="ptx-away" style="' + (before ? 'left:4px' : 'right:4px') + '" title="' + esc(nm + ' · ' + span) + '">'
-        + (before ? '‹ ' : '') + esc(nm) + ' · ' + esc(span) + (before ? '' : ' ›') + '</span>';
-    }
+    /* v40.57 — 창 밖(지난주·다음주) 공정은 달력에 칩을 띄우지 않는다. 왼쪽 목록에 이름·상태·기간이 다 있고,
+       날짜 칸을 뚫고 나오던 회색 칩이 헤더·칸과 겹쳐 지저분했다(대표 지시 #40029). `‹ 이전 / 다음 ›` 으로 본다. */
+    if (i1 < 0 || i0 > n - 1) return '';
     var a = Math.max(0, i0), b = Math.min(n - 1, i1);
     var left = a / n * 100, width = (b - a + 1) / n * 100;
     /* v40.57 — 시안대로 막대 안에 상태를 적는다(밖으로 튀어나오던 공정명·`새 공정` 글자를 없앴다).
        완료 = ✓ · 진행중 = `진행 95%` · 지연 = `▲ 지연` · 예정 = 공정명(들어갈 때만).
        좁아서 다 안 들어가면 짧은 표기로 줄이고, 그것도 안 되면 글자를 두지 않는다(막대 색·상태 칸으로 읽힌다). */
     var fontPx = (typeof window !== 'undefined' && window.innerWidth && window.innerWidth <= 1179) ? 10.5 : 11.5;
-    var barPx = (b - a + 1) * ptxDayPx(n);
+    var barPx = (b - a + 1) * ptxDayPx(n, win.mode);
     var fits = function(txt, pad){
       var w = 0;
       for (var k = 0; k < txt.length; k++) w += (txt.charCodeAt(k) > 127 ? fontPx : fontPx * 0.56);
@@ -1192,19 +1247,27 @@
   }
   function ptxGridHTML(site, rows, tasks){
     var mode = ptxMode();
-    var win = ptxWindow(mode);
+    var win = ptxWindow(mode, tasks);
     var head = '<div class="ptx-lh"><span class="c-no">No</span><span class="c-nm">공정명</span><span class="c-st">상태</span><span class="c-dt">기간</span><span class="c-pc">공정률</span><span class="c-mo"></span></div>';
     var list = rows.map(function(r){ return ptxRowHTML(site, r.t, r.i); }).join('');
-    return '<div class="ptx-x' + (mode === 'month' ? ' is-month' : '') + '" style="--n:' + win.days.length + '">'
+    /* v40.57 — 날짜 칸 너비: 주간표 34px(폰 28px) · 월간표 18px(폰 15px). 모자라면 달력만 가로 스크롤. */
+    var narrow = (typeof window !== 'undefined' && window.innerWidth && window.innerWidth < 900);
+    var colw = mode === 'month' ? (narrow ? 15 : 18) : (narrow ? 28 : 32);
+    var ti = win.days.indexOf(win.today);
+    return '<div class="ptx-x' + (mode === 'month' ? ' is-month' : '') + '" style="--n:' + win.days.length + ';--colw:' + colw + 'px" data-today-idx="' + ti + '">'
       + '<div class="ptx-list" role="list" aria-label="공정 ' + rows.length + '개">' + head + list + '</div>'
       + '<div class="ptx-tl">'
-      +   ptxTintHTML(win)
-      +   ptxHeadHTML(win)
-      +   '<div class="ptx-tb">' + rows.map(function(r){
-            return '<div class="ptx-tr ' + ptPillInfo(r.t).bcls + '" data-act="edit" data-id="' + esc(r.t.id) + '" title="' + esc((r.t.name || '') + ' · 눌러서 수정') + '">'
-              + '<span class="ptx-rl" aria-hidden="true">' + pad2(r.i + 1) + '</span>'
-              + ptxBarHTML(win, r.t) + '</div>';
-          }).join('') + '</div>'
+      +  '<div class="ptx-tlscroll">'
+      +   '<div class="ptx-tlin">'
+      +     ptxTintHTML(win)
+      +     ptxHeadHTML(win)
+      +     '<div class="ptx-tb">' + rows.map(function(r){
+              return '<div class="ptx-tr ' + ptPillInfo(r.t).bcls + '" data-act="edit" data-id="' + esc(r.t.id) + '" title="' + esc((r.t.name || '') + ' · 눌러서 수정') + '">'
+                + '<span class="ptx-rl" aria-hidden="true">' + pad2(r.i + 1) + '</span>'
+                + ptxBarHTML(win, r.t) + '</div>';
+            }).join('') + '</div>'
+      +   '</div>'
+      +  '</div>'
       + '</div>'
       + '</div>';
   }

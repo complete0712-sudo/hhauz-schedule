@@ -1,0 +1,54 @@
+// v40.57 — 모바일 현장관리(현장 정보 창) 한 화면 확인
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import { startApp } from '../tests/helpers/app-server.mjs';
+import { createFakeRedis } from '../tests/helpers/fake-redis.mjs';
+const CHROME = '/workspace/tools/chrome/chrome-linux64/chrome';
+const DBG = 9831;
+const OUT = '/workspace/shots/v40.57-site';
+fs.mkdirSync(OUT, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const base = JSON.parse(fs.readFileSync('/workspace/backups/hhauz-schedule/2026-12-09.json', 'utf8'));
+const redis = await createFakeRedis();
+redis.set('hhauz:state', 'V1:1:json|g=w57|rv=790');
+redis.set('hhauz:state:gw57:c0', JSON.stringify(base));
+const app = await startApp({ redis, env: { EDIT_PIN: '7015' } });
+const env = Object.assign({}, process.env, { LD_LIBRARY_PATH: (process.env.LD_LIBRARY_PATH || '') + ':/workspace/tools/chrome/deps/usr/lib/x86_64-linux-gnu:/workspace/tools/libs2/usr/lib/x86_64-linux-gnu:/workspace/tools/chrome/deps/lib/x86_64-linux-gnu' });
+const ch = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--window-size=500,1000', '--user-data-dir=/workspace/tmp/v4057site' + Date.now(), '--remote-debugging-port=' + DBG, 'about:blank'], { env, stdio: 'ignore' });
+let t; for (let i = 0; i < 150; i++) { try { const r = await fetch('http://127.0.0.1:' + DBG + '/json/list'); if (r.ok) { t = await r.json(); break; } } catch (e) {} await sleep(200); }
+const ws = new WebSocket(t.find((x) => x.type === 'page').webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+let id = 0;
+const cdp = (m, p) => new Promise((res, rej) => { const mid = ++id; const on = (e) => { let j; try { j = JSON.parse(e.data); } catch (_) { return; } if (j.id === mid) { ws.removeEventListener('message', on); j.error ? rej(new Error(m + ': ' + JSON.stringify(j.error))) : res(j.result); } }; ws.addEventListener('message', on); ws.send(JSON.stringify({ id: mid, method: m, params: p || {} })); });
+await cdp('Page.enable'); await cdp('Runtime.enable');
+const ev = async (x) => { try { const r = await cdp('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); return r.exceptionDetails ? 'ERR ' + String((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text).slice(0, 200) : r.result.value; } catch (e) { return 'NAV ' + e.message; } };
+const shot = async (n) => { const c = await cdp('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(OUT + '/' + n + '.png', Buffer.from(c.data, 'base64')); };
+await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+await cdp('Page.navigate', { url: app.url + '/admin' }); await sleep(3400);
+await ev("(function(){var i=document.querySelector('input[type=password], #spPin');if(i){i.value='7015';i.dispatchEvent(new Event('input',{bubbles:true}))}var b=document.querySelector('[data-act=sp-pin-ok], #spGo, button[type=submit]');if(b)b.click();return 1})()");
+await sleep(2500);
+await ev("(function(){state.tab='home';render();return 1})()"); await sleep(800);
+await ev("(function(){var b=document.querySelector('[data-nav=site], [data-act=edit-site]');if(b)b.click();return !!b})()");
+await sleep(1500);
+console.log(await ev(`(function(){
+  var out={}; var f=document.getElementById('siteForm');
+  var inp=f.querySelectorAll('input:not([type=hidden]),select,textarea');
+  out.inputs=[].slice.call(inp).slice(0,4).map(function(i){var r=i.getBoundingClientRect();return {n:i.name,h:Math.round(r.height),fs:getComputedStyle(i).fontSize}});
+  out.secs=[].slice.call(document.querySelectorAll('#siteForm .sg-sec')).map(function(sec){var r=sec.getBoundingClientRect();return {step:sec.getAttribute('data-step'),h:Math.round(r.height),pad:getComputedStyle(sec).padding}});
+  out.hero=Math.round(document.getElementById('siteHeroRow').getBoundingClientRect().height);
+  out.actions=Math.round(document.querySelector('.site-sheet .sheet-actions').getBoundingClientRect().height);
+  out.title=Math.round(document.querySelector('.site-sheet h2').getBoundingClientRect().height);
+  out.formScroll=f.scrollHeight;
+  return JSON.stringify(out);
+})()`));
+console.log(await ev(`(function(){
+  var ov=[].slice.call(document.querySelectorAll('.overlay,.sheetwrap,.siteinfo,#siteOverlay')).filter(function(e){return !e.hidden && e.getBoundingClientRect().height>100});
+  var info=ov.map(function(e){var r=e.getBoundingClientRect(); return {cls:e.className,id:e.id,h:Math.round(r.height),scrollH:e.scrollHeight,top:Math.round(r.top),bottom:Math.round(r.bottom)}});
+  var sheet=document.querySelector('.overlay:not([hidden]) .sheet, #siteOverlay:not([hidden]) .sheet, .siteinfo');
+  var sh2=document.querySelector('.site-sheet');
+  var cinfo = sh2?{cls:sh2.className, maxh:getComputedStyle(sh2).maxHeight, h:Math.round(sh2.getBoundingClientRect().height), top:Math.round(sh2.getBoundingClientRect().top), sh:sh2.scrollHeight, ch:sh2.clientHeight, st:sh2.scrollTop, parent:sh2.parentNode.className, ovPad:getComputedStyle(sh2.parentNode).padding}:null;
+  return JSON.stringify({cinfo:cinfo, open:info, sheet: sheet?{h:Math.round(sheet.getBoundingClientRect().height), sh:sheet.scrollHeight, ch:sheet.clientHeight, ov:getComputedStyle(sheet).overflowY}:null, vh:innerHeight}, null, 1);
+})()`));
+await shot('site-mobile');
+await cdp('Browser.close').catch(() => {}); ch.kill(); await app.close().catch(() => {}); process.exit(0);

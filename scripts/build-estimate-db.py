@@ -342,6 +342,9 @@ def revise_v4047(items):
         sale, cost = it['sale'], it['cost']
         if sale <= 0:
             continue
+        # v40.57 — 설계는 이윤 80%(대표 지시 #40064). 15~25% 정렬 대상에서 빼고 아래에서 한 번에 맞춘다.
+        if it.get('trade') == '설계':
+            continue
         m = (sale - cost) * 100.0 / sale
         if 15.0 <= m <= 25.0:
             continue
@@ -372,6 +375,10 @@ def revise_v4047(items):
             it['unit'] = V4052_UNIT[it['id']]
         if it['id'] in V4052_NAME:
             it['name'] = V4052_NAME[it['id']]
+    # v40.57 — 설계는 이윤 80%: 원가 = 판매단가 × 0.2 (대표 지시 #40064).
+    for it in items:
+        if it.get('trade') == '설계' and it['sale'] > 0:
+            set_cost(it, int(round(it['sale'] * 0.2)))
     # 원가 구성(재료·노무·외주·운반·경비) 합계를 원가와 일치시킨다.
     for it in items:
         set_cost(it, it['cost'])
