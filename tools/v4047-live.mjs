@@ -1,5 +1,10 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+/* v40.49 — 관리자 비밀번호는 코드에 적지 않는다(공개 저장소). 실행할 때 HHAUZ_PIN 환경변수로 넣는다. */
+const HH_PIN = process.env.HHAUZ_PIN || '';
+if (!HH_PIN) { console.error('HHAUZ_PIN 환경변수가 필요합니다'); process.exit(1); }
+/* 실제 사이트(운영 데이터)를 건드리는 스크립트 — HHAUZ_LIVE=1 일 때만 돈다. */
+if (process.env.HHAUZ_LIVE !== '1') { console.error('실제 사이트용입니다. HHAUZ_LIVE=1 을 함께 주어야 실행됩니다.'); process.exit(1); }
 const CHROME = '/workspace/tools/chrome/chrome-linux64/chrome';
 const DBG = 9585, BASE = 'https://hhauz-schedule.vercel.app';
 const OUT = '/workspace/shots/v40.47-live';
@@ -21,7 +26,7 @@ const log = (x) => console.log(typeof x === 'string' ? x : JSON.stringify(x));
 await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 await cdp('Page.navigate', { url: BASE + '/admin' });
 await sleep(5000);
-log('login: ' + await ev("(function(){var i=document.querySelector('#spPin');if(!i) return 'already'; i.value='701512'; i.dispatchEvent(new Event('input',{bubbles:true})); var b=document.querySelector('#spSubmit'); if(b) b.click(); return 'submitted'})()"));
+log('login: ' + await ev("(function(){var i=document.querySelector('#spPin');if(!i) return 'already'; i.value="+JSON.stringify(HH_PIN)+"; i.dispatchEvent(new Event('input',{bubbles:true})); var b=document.querySelector('#spSubmit'); if(b) b.click(); return 'submitted'})()"));
 await sleep(4500);
 await ev("(function(){window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(e.message)});return 1})()");
 log('state: ' + await ev("(function(){return JSON.stringify({canEdit:state.canEdit, sites:(state.sites||[]).length, estimates:(state.estimates||[]).length, ver:(document.querySelector('script[src*=app-estimate]')||{}).src})})()"));

@@ -2346,6 +2346,11 @@ function mergeDoc(base, mine, latest) {
     teamLabels: mergeList((base || {}).teamLabels, (mine || {}).teamLabels, (latest || {}).teamLabels),
     teamRequests: mergeList((base || {}).teamRequests, (mine || {}).teamRequests, (latest || {}).teamRequests),
     estimates: mergeList((base || {}).estimates, (mine || {}).estimates, (latest || {}).estimates),
+    /* v40.49 — 홈 카테고리 설정. 이번 저장이 바꾼 게 아니면 다른 기기가 먼저 저장한 값(latest)을 지킨다.
+       (v40.48 에는 이 줄이 없어, 저장이 겹치면 홈 설정이 통째로 사라졌다.) */
+    homeLayout: (mine && jsonEq((base || {}).homeLayout || null, (mine || {}).homeLayout || null))
+      ? cleanHomeLayout((latest || {}).homeLayout)
+      : cleanHomeLayout((mine || {}).homeLayout),
     sites
   };
 }

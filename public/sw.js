@@ -342,8 +342,10 @@
  *   · 계림바스 19 · 티앤피세라믹 140 · 두영조명 18 · 욕실 조적파티션 1 이미지 교체(조적파티션은 무료 스톡).
  *   · 신규 브랜드 로고 6종(도무스메탈·동아글라스·브라운스톤·파나리아·폰도발레·재현하늘창) — 82종.
  *   화면 캐시 올림. */
+/* v40.49 — v40.48 검토 수정: 서버가 저장을 합칠 때 홈 카테고리 설정을 빠뜨리던 문제 · 견적서를 열기만 해도
+ *   수량 0 을 바꿔 저장하던 문제 · 홈 설정 저장 응답 겹침 · 휴대폰 글자 12px · 앱 설치 색. 화면 캐시 올림. */
 try { importScripts('/js/brand.js?v=40.18'); } catch (e) {}
-const CACHE = 'ohu-schedule-v40.48b';
+const CACHE = 'ohu-schedule-v40.49';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

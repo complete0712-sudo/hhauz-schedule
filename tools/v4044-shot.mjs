@@ -1,11 +1,14 @@
 // v40.44 — 로컬 실측·스크린샷 도구 (CDP).  실행: node tools/v4044-shot.mjs [url] [outdir]
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+/* v40.49 — 관리자 비밀번호는 코드에 적지 않는다(공개 저장소). 실행할 때 HHAUZ_PIN 환경변수로 넣는다. */
+const HH_PIN = process.env.HHAUZ_PIN || '';
+if (!HH_PIN) { console.error('HHAUZ_PIN 환경변수가 필요합니다'); process.exit(1); }
 
 const CHROME = '/workspace/tools/chrome/chrome-linux64/chrome';
 const DBG = 9527;
 const BASE = process.argv[2] || 'http://127.0.0.1:8899';
-const PIN = '701512';
+const PIN = HH_PIN;
 const OUT = process.argv[3] || '/workspace/shots/v40.44-local';
 fs.mkdirSync(OUT, { recursive: true });
 const env = Object.assign({}, process.env, {

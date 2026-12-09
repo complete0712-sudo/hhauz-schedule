@@ -1,5 +1,8 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+/* v40.49 — 관리자 비밀번호는 코드에 적지 않는다(공개 저장소). 실행할 때 HHAUZ_PIN 환경변수로 넣는다. */
+const HH_PIN = process.env.HHAUZ_PIN || '';
+if (!HH_PIN) { console.error('HHAUZ_PIN 환경변수가 필요합니다'); process.exit(1); }
 const CHROME = '/workspace/tools/chrome/chrome-linux64/chrome';
 const DBG = 9555;
 const BASE = process.argv[2] || 'http://127.0.0.1:8899';
@@ -21,7 +24,7 @@ const ev = async (x) => { const r = await cdp('Runtime.evaluate', { expression: 
 const shot = async (n) => { const c = await cdp('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(OUT + '/' + n + '.png', Buffer.from(c.data, 'base64')); console.log('shot', n); };
 await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 await cdp('Page.navigate', { url: BASE + '/admin' }); await sleep(5000);
-await ev("(function(){var i=document.querySelector('input[type=password], #spPin');if(i){i.value='701512';i.dispatchEvent(new Event('input',{bubbles:true}))}var b=document.querySelector('[data-act=sp-pin-ok], #spGo, button[type=submit]');if(b)b.click();return 1})()");
+await ev("(function(){var i=document.querySelector('input[type=password], #spPin');if(i){i.value="+JSON.stringify(HH_PIN)+";i.dispatchEvent(new Event('input',{bubbles:true}))}var b=document.querySelector('[data-act=sp-pin-ok], #spGo, button[type=submit]');if(b)b.click();return 1})()");
 await sleep(2500);
 const inject = `(function(){
   var d=todayStr();

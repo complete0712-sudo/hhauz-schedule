@@ -1,6 +1,9 @@
 /* v40.48 — 홈 카테고리/타일 드래그(롱프레스) 검증 */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+/* v40.49 — 관리자 비밀번호는 코드에 적지 않는다(공개 저장소). 실행할 때 HHAUZ_PIN 환경변수로 넣는다. */
+const HH_PIN = process.env.HHAUZ_PIN || '';
+if (!HH_PIN) { console.error('HHAUZ_PIN 환경변수가 필요합니다'); process.exit(1); }
 const CHROME='/workspace/tools/chrome/chrome-linux64/chrome';
 const DBG=9599, BASE='http://127.0.0.1:8808';
 const OUT='/workspace/shots/v40.48-dev';
@@ -22,7 +25,7 @@ async function longDrag(x0,y0,x1,y1,steps=8){
 }
 await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
 await cdp('Page.navigate',{url:BASE+'/admin'}); await sleep(6500);
-await ev("(function(){var i=document.querySelector('#spPin');if(i){i.value='701512';i.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#spSubmit').click();}return 1})()");
+await ev("(function(){var i=document.querySelector('#spPin');if(i){i.value="+JSON.stringify(HH_PIN)+";i.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#spSubmit').click();}return 1})()");
 await sleep(4500);
 await ev("(function(){window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(e.message)});return 1})()");
 const order=()=>ev("(function(){return [].map.call(document.querySelectorAll('.hm2-cats .hm2-cat'),function(c){return c.getAttribute('data-cat-id')}).join(',')})()");

@@ -90,12 +90,13 @@ test('카탈로그: 제안서에 쓸 수 있는 자재만 남는다(미검수·�
       noPhoto++;
       continue;
     }
-    if (!m.image_url) {
+    /* v40.49 — 사진은 image_url 또는 image 칸에 있다(앱은 image || image_url 로 읽는다). 도어락 6종은 image 칸. */
+    if (!m.image_url && !m.image) {
       assert.ok(SWATCH(m), '사진이 없는 자재는 공식 색상값(색상 칩)이 있어야 합니다: ' + m.id);
       swatch++;
       continue;
     }
-    assert.ok(!/KATY PATY/i.test(String(m.image_url)), '브랜드 워터마크가 있는 카티파티 컷이 남아 있습니다: ' + m.id);
+    assert.ok(!/KATY PATY/i.test(String(m.image_url || m.image)), '브랜드 워터마크가 있는 카티파티 컷이 남아 있습니다: ' + m.id);
   }
   assert.equal(noPhoto, 8, '사진 없이 두는 카티파티 항목이 8종이 아닙니다');
   assert.equal(swatch, 0, '줄눈 색상 104종은 앱 안 색상 칩 이미지를 가져야 합니다');

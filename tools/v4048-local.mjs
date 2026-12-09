@@ -7,6 +7,10 @@ import https from 'node:https';
 
 const ROOT = '/workspace/repo-hhauz/public';
 const LIVE = 'hhauz-schedule.vercel.app';
+/* v40.49 — 이 서버는 저장(POST)까지 실제 사이트(운영 데이터)로 넘긴다. HHAUZ_LIVE=1 일 때만 돈다.
+   시험은 tests/helpers/app-server.mjs 처럼 가짜 저장소로 하는 것이 원칙이다. */
+if (process.env.HHAUZ_LIVE !== '1') { console.error('실제 사이트로 저장이 넘어가는 서버입니다. HHAUZ_LIVE=1 을 함께 주어야 실행됩니다.'); process.exit(1); }
+
 const PORT = Number(process.env.PORT || 8808);
 let store = null;
 let estStore = null;

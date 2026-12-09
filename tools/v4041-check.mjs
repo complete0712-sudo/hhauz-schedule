@@ -9,10 +9,15 @@
 //   라이브(읽기 전용): node tools/v4041-check.mjs --live https://hhauz-schedule.vercel.app
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+/* v40.49 — 관리자 비밀번호는 코드에 적지 않는다(공개 저장소). 실행할 때 HHAUZ_PIN 환경변수로 넣는다. */
+const HH_PIN = process.env.HHAUZ_PIN || '';
+if (!HH_PIN && process.argv.includes('--live')) { console.error('HHAUZ_PIN 환경변수가 필요합니다'); process.exit(1); }
+/* 실제 사이트(운영 데이터)를 건드리는 스크립트 — HHAUZ_LIVE=1 일 때만 돈다. */
+if (process.argv.includes('--live') && process.env.HHAUZ_LIVE !== '1') { console.error('실제 사이트용입니다. HHAUZ_LIVE=1 을 함께 주어야 실행됩니다.'); process.exit(1); }
 
 const LIVE = process.argv.indexOf('--live') >= 0;
 const LIVE_URL = (process.argv[process.argv.indexOf('--live') + 1] || 'https://hhauz-schedule.vercel.app').replace(/\/$/, '');
-const PIN = LIVE ? '701512' : '7015';
+const PIN = LIVE ? HH_PIN : '7015';
 const CHROME = '/workspace/tools/chrome/chrome-linux64/chrome';
 const DBG = LIVE ? 9595 : 9594;
 const OUT = LIVE ? '/workspace/shots/v40.41-live' : '/workspace/shots/v40.41-local';

@@ -1702,6 +1702,7 @@
     } catch(e){}
   }
   function homeLayoutWrite(layout){
+    homeSaveSeq++;
     state.homeLayout = layout || null;
     state.homeDirty = true;
     homeLayoutCacheWrite(state.homeLayout);
@@ -1709,6 +1710,9 @@
   }
   /* 서버 저장 — 연달아 바꿔도 마지막 것만 올린다(350ms). 실패하면 토스트에서 바로 다시 시도. */
   var homeSaveTimer = null, homeSaving = false, homeSaveAgain = false;
+  /* v40.49 — 고칠 때마다 1씩 오르는 판 번호. 저장 응답이 늦게 와도, 그사이 또 고쳤으면(번호가 달라졌으면)
+     응답 속 옛 값으로 화면·기기 캐시를 덮지 않는다(이름을 빨리 고치면 마지막 글자가 사라지던 문제). */
+  var homeSaveSeq = 0;
   function homeLayoutSaveSoon(){
     if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
     clearTimeout(homeSaveTimer);
@@ -1720,11 +1724,14 @@
     if (homeSaving){ homeSaveAgain = true; return; }
     homeSaving = true;
     homeSaveAgain = false;
+    var sentSeq = homeSaveSeq;
     apiPost(withToken({ action: 'save-home-layout', homeLayout: state.homeLayout || null }))
       .then(function(body){
         homeSaving = false;
+        var fresh = sentSeq === homeSaveSeq;      /* 보낸 뒤 더 고친 것이 없다 */
+        if (!fresh) homeSaveAgain = true;
         state.homeDirty = homeSaveAgain;
-        if (body && body.homeLayout !== undefined && !homeSaveAgain){
+        if (body && body.homeLayout !== undefined && fresh && !homeSaveAgain){
           state.homeLayout = body.homeLayout || null;
           homeLayoutCacheWrite(state.homeLayout);
         }
@@ -1744,6 +1751,7 @@
     render();
   }
   function homeLayoutReset(){
+    homeSaveSeq++;
     state.homeLayout = null;
     state.homeDirty = true;
     try { localStorage.removeItem(HOME_LAYOUT_KEY); } catch(e){}
