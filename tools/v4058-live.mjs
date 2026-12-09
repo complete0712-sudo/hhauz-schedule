@@ -31,7 +31,7 @@ async function boot(w, h, mobile) {
   await sleep(3400);
 }
 const DATA = `(async function(){
-  var d = await (await fetch('/data/materials-catalog.json?v=40.58-14836', {cache:'no-store'})).json();
+  var d = await (await fetch('/data/materials-catalog.json?v=40.59-14836', {cache:'no-store'})).json();
   var moldRex = d.filter(function(x){ return x.category==='molding' && /렉스/.test((x.name||'')+(x.series||'')); });
   var ceil = d.filter(function(x){ return x.category==='bath' && x.sub_type==='욕실 천장재'; });
   var donga = d.filter(function(x){ return JSON.stringify(x).indexOf('동아글라스')>=0 || x.brand==='동아글라스'; });
