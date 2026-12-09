@@ -57,7 +57,7 @@
     undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 9.4h9.6a5.2 5.2 0 0 1 0 10.4H7.4"/><path d="m7.4 5.4-3.8 4 3.8 4"/></svg>',
     /* v39.78 — 자재 분류 아이콘(1.5px 라인): 마루 · 필름 · 가구표면 · 손잡이 · 줄눈 (v40.14 도료 아이콘 삭제) */
     plank: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.2" width="17.6" height="4.6" rx="1.1"/><rect x="3.2" y="10.4" width="17.6" height="4.6" rx="1.1"/><rect x="3.2" y="16.6" width="17.6" height="3.2" rx="1.1"/></svg>',
-    film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="6.6" width="12.4" height="13.8" rx="1.7"/><path d="M7.4 6.6V3.6h13.2v13.8h-2.4"/><path d="m6.6 16.4 6-6.4"/></svg>',
+    film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="6.2" width="11.8" height="14.2" rx="1.6"/><path d="M7.2 6.2V3.4h13.4v14.2h-3.4"/><path d="M3.4 17.4c1.4 1.8 3.6 1.8 5 0"/></svg>',
     panel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="2.1"/><path d="m7.4 16.6 6.2-9.2M11.4 17.4l5.2-7.6"/></svg>',
     handle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 8.2h12.2"/><circle cx="4.4" cy="8.2" r="1.7"/><path d="M16.6 8.2v6.6a3.6 3.6 0 0 1-3.6 3.6H9.4"/><circle cx="8.6" cy="18.4" r="1.5"/></svg>',
     grout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="3.4" width="7.2" height="7.2" rx="1.1"/><rect x="13.4" y="3.4" width="7.2" height="7.2" rx="1.1"/><rect x="3.4" y="13.4" width="7.2" height="7.2" rx="1.1"/><rect x="13.4" y="13.4" width="7.2" height="7.2" rx="1.1"/></svg>',
@@ -732,6 +732,8 @@
   }
   /* 세부 카테고리 아이콘 — 이름의 낱말로 고른다(가구·상판·타일·벽마감·문·조명·설비·가전). */
   var FX_CAT_RULES = [
+    /* v40.43 — `필름`(시트지)은 `도배` 롤러와 다른 아이콘으로. 이름에 `필름`이 있으면 먼저 잡는다. */
+    [/필름/, 'film'],
     /* v40.35 — 도어락·인터폰 · 몰딩·데코몰딩은 다른 낱말(장·도어)보다 먼저 잡는다. */
     [/도어락|인터폰/, 'door'],
     [/몰딩|걸레받이|데코/, 'plank'],

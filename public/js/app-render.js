@@ -1089,6 +1089,33 @@
     sheet.appendChild(b);
   }
 
+  /* v40.43 — PC: 창 바깥(어두운 바탕)을 누르면 그 창이 닫힌다.
+     · 넓은 화면(mouse)에서만. 폰은 지금처럼 당겨 닫기·뒤로가기 그대로.
+     · 창 카드(.sheet 등)가 아니라 오버레이 자체를 누른 경우만 — 안쪽 클릭은 건드리지 않는다.
+     · 닫기는 그 창의 닫기 단추를 그대로 눌러 상태 정리·히스토리(뒤로가기 한 칸)를 함께 맞춘다.
+     · 백업(ZIP)처럼 진행 중에는 닫으면 안 되는 창은 단추가 잠겨 있으므로 그대로 둔다. */
+  function pcBackdropClose(e){
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!window.matchMedia || !window.matchMedia('(min-width:900px)').matches) return;
+    if (document.documentElement.getAttribute('data-view') === 'mobile') return;
+    var t = e.target;
+    if (!t || t.nodeType !== 1 || !t.matches) return;
+    if (!t.matches('.overlay, .pv-overlay, .sheetwrap')) return;
+    if (t.hidden || modalIndex(t) < 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var act = MODAL_CLOSER[t.id];
+    var btn = act ? t.querySelector('[data-act="' + act + '"]') : null;
+    if (!btn){
+      btn = t.querySelector('.addr-close, .pv-close, .lb-close, .dv-close, [data-act="close-modal"]');
+    }
+    if (btn && !btn.disabled){ try { btn.click(); } catch(err){} return; }
+    if (btn && btn.disabled) return;   /* 진행 중 — 끝나야 닫힌다 */
+    /* 닫기 단추가 없는 창은 오버레이만 잠깐 숨긴다(히스토리는 관찰자가 맞춘다). */
+    t.hidden = true;
+  }
+  document.addEventListener('click', pcBackdropClose, true);
+
   function modalObserve(records){
     for (var i = 0; i < records.length; i++){
       var el = records[i].target;
