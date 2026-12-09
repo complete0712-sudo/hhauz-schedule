@@ -509,7 +509,7 @@
      /data 는 1년 immutable 캐시라 판 번호로 무효화한다(40.21-6963b → 40.23-6832a → 40.25-6741a → 40.26-9302a
      → 40.27-9302a: 티앤피세라믹 458종 이미지를 라이브 CSP에 막히는 http:// 원본 대신 /data/tnp-tile 로 바꿈
      → 40.28-9645a: 영림 인테리어필름 343종 병합(9,302 → 9,645종). */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.36-12784';
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.38-13068';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
@@ -648,7 +648,7 @@
     room: ['wallpaper', 'flooring', 'molding', 'deco_molding', 'baseboard', 'door', 'lighting', 'switch', 'outlet', 'film', 'glass_mirror'],
     kitchen: ['furniture_door', 'furniture_film', 'molding', 'deco_molding', 'baseboard', 'countertop', 'sink', 'hood', 'smallappliance', 'tile', 'lighting', 'outlet', 'switch', 'film', 'door', 'glass_mirror'],
     bath: ['tile', 'bath', 'lighting', 'switch', 'outlet', 'electronics'],
-    balcony: ['tile', 'flooring', 'window', 'lighting']
+    balcony: ['tile', 'flooring', 'window', 'lighting', 'switch', 'outlet']
   };
   function spaceCatFamily(key){
     if (key === 'master' || key === 'small' || key === 'middle') return 'room';
@@ -681,7 +681,8 @@
         ['wall', '도배'], ['film', '벽필름'], ['filmsill', '디딤석필름'], ['filmceil', '천장필름'],
         ['light', '현관 조명'], ['tile', '바닥타일'], ['tilewall', '벽타일'], ['tilesill', '디딤석'],
         ['glass', '유리·거울']],
-      products: [['door', '중문'], ['lock', '도어락']] },
+      /* v40.38 — 조명 종류의 `스위치` · `콘센트` 도 기본 가이드에 함께 둔다(새 현장 기본값). */
+      products: [['door', '중문'], ['lock', '도어락'], ['switch', '스위치'], ['outlet', '콘센트']] },
     { key: 'lbath', ko: '거실욕실', en: 'LIVING BATHROOM', foot: 'LIVING BATHROOM INTERIOR PROPOSAL', layout: 'stack',
       palette: [['tile1', '벽타일'], ['tile2', '바닥타일'], ['pointtile', '포인트타일'], ['film', '문·문틀 필름']],
       products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
@@ -693,19 +694,23 @@
       products: [['switch', '스위치'], ['outlet', '콘센트'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
     { key: 'living', ko: '거실', en: 'LIVING ROOM', foot: 'LIVING ROOM INTERIOR PROPOSAL', layout: 'wide',
       palette: [['wallpaper', '도배'], ['flooring', '마루'], ['film', '가구 필름']],
-      products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
+      /* v40.38 — 조명 종류의 `스위치` · `콘센트` 도 기본 가이드에 함께 둔다(새 현장 기본값). */
+      products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6'], ['switch', '스위치'], ['outlet', '콘센트']] },
     { key: 'kitchen', ko: '주방', en: 'KITCHEN', foot: 'KITCHEN INTERIOR PROPOSAL', layout: 'stack',
       palette: [['wallpaper', '도배'], ['flooring', '마루'], ['walltile', '주방 벽 타일'], ['ct1', '인조대리석'], ['ct2', '칸스톤'], ['ct3', '세라믹'], ['furn1', '가구 필름'], ['furn2', '가구 필름 / 마루']],
-      products: [['sink', '싱크볼'], ['faucet', '주방수전'], ['hood', '후드'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
+      /* v40.38 — 조명 종류의 `스위치` · `콘센트` 도 기본 가이드에 함께 둔다(새 현장 기본값). */
+      products: [['sink', '싱크볼'], ['faucet', '주방수전'], ['hood', '후드'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6'], ['switch', '스위치'], ['outlet', '콘센트']] },
     { key: 'master', ko: '안방', en: 'MASTER BEDROOM', foot: 'MASTER BEDROOM INTERIOR PROPOSAL', layout: 'wide',
       palette: [['wallpaper', '도배'], ['flooring', '마루'], ['film', '가구 필름'], ['curtainbox', '커튼박스'], ['wallpad', '조명']],
       products: [['switch', '스위치'], ['outlet', '콘센트'], ['p4', '제품 4'], ['p5', '제품 5'], ['p6', '제품 6']] },
     { key: 'lbalcony', ko: '거실발코니', en: 'LIVING BALCONY', foot: 'LIVING BALCONY PROPOSAL', layout: 'stack',
       palette: [['tile', '바닥 타일'], ['dryer', '빨래건조대'], ['wallpad', '조명']],
-      products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3']] },
+      /* v40.38 — 조명 종류의 `스위치` · `콘센트` 도 기본 가이드에 함께 둔다(새 현장 기본값). */
+      products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3'], ['switch', '스위치'], ['outlet', '콘센트']] },
     { key: 'kbalcony', ko: '주방발코니', en: 'KITCHEN BALCONY', foot: 'KITCHEN BALCONY PROPOSAL', layout: 'stack',
       palette: [['tile', '바닥 타일'], ['dryer', '빨래건조대'], ['wallpad', '조명']],
-      products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3']] }
+      /* v40.38 — 조명 종류의 `스위치` · `콘센트` 도 기본 가이드에 함께 둔다(새 현장 기본값). */
+      products: [['p1', '제품 1'], ['p2', '제품 2'], ['p3', '제품 3'], ['switch', '스위치'], ['outlet', '콘센트']] }
   ];
 
   /* 예전 현장(small·bath·balcony)과 새로 추가하는 공간의 기본 구성. */
@@ -824,9 +829,10 @@
     turning: { cat: 'door' },
     doorframe: { cat: 'door', sub: '문틀', exact: true }, doorleaf: { cat: 'door', sub: '문짝·도어', exact: true },
     door: { cat: 'door', sub: '중문', exact: true }, lock: { cat: 'hardware', sub: '도어락', exact: true },
-    /* v40.33 — 조명 자리는 조명·스위치·콘센트를 함께 보여 준다(대표 지시). */
-    wallpad: { cats: ['lighting', 'switch', 'outlet'] },
-    light: { cats: ['lighting', 'switch', 'outlet'] },
+    /* v40.38 — 조명 자리는 조명 자재만. 스위치·콘센트는 각자 항목(`switch` · `outlet`)이 맡는다
+       (v40.33 의 조명·스위치·콘센트 묶음은 대표 지시로 걷어 냄 — 여기는 기본 목록에 없는 옛 슬롯의 대비책). */
+    wallpad: { cat: 'lighting' },
+    light: { cat: 'lighting' },
     sink: { cat: 'sink', sub: '싱크볼', exact: true }, faucet: { cat: 'sink', sub: '주방 수전' },
     hood: { cat: 'hood' },
     toilet: { cat: 'bath', sub: '양변기' }, basin: { cat: 'bath', sub: '세면기' },
@@ -896,7 +902,12 @@
       { k: 'film', label: '벽필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'filmsill', label: '디딤석필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'filmceil', label: '천장필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
-      { k: 'light', label: '현관 조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }, { cat: 'switch' }, { cat: 'outlet' }] },
+      /* v40.38 — 대표 지시: 2번 종류에 `조명` 이 있는 공간은 3번 자재 선택에 `스위치` · `콘센트` 를
+         각각 따로 둔다. 조명 항목은 조명 자재만 걸고(v40.33 의 조명·스위치·콘센트 묶음은 걷어 냄),
+         스위치·콘센트는 제 분류만 건다. 슬롯 키는 방(room)·안방과 같은 `switch` · `outlet` 을 쓴다. */
+      { k: 'light', label: '현관 조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
+      { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'switch' }] },
+      { k: 'outlet', label: '콘센트', g: '조명', mk: 'product', f: [{ cat: 'outlet' }] },
       { k: 'tile', label: '바닥타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
       { k: 'tilewall', label: '벽타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
       { k: 'tilesill', label: '디딤석', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
@@ -924,6 +935,9 @@
       { k: 'wallfilm', label: '벽필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'filmceil', label: '천장필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'indirect', label: '간접조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting', sub: '간접조명(T5·라인)', exact: true }] },
+      /* v40.38 — 조명 종류 아래 스위치 · 콘센트를 따로(현관과 같은 규칙). */
+      { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'switch' }] },
+      { k: 'outlet', label: '콘센트', g: '조명', mk: 'product', f: [{ cat: 'outlet' }] },
       { k: 'floortile', label: '바닥타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
       { k: 'glass', label: '유리·거울', g: '유리·거울', mk: 'palette', f: [{ cat: 'glass_mirror' }] },
       { k: 'doorframe', label: '문틀', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문틀', exact: true }] },
@@ -954,7 +968,10 @@
       { k: 'walltile', label: '주방 벽 타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
       { k: 'floortile', label: '바닥타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
       /* v40.35 — 현관과 같은 종류 체계에 맞춰 주방에도 `조명` 종류를 둔다. */
-      { k: 'light', label: '주방 조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }, { cat: 'switch' }, { cat: 'outlet' }] },
+      /* v40.38 — 조명 종류 아래 스위치 · 콘센트를 따로(현관과 같은 규칙). */
+      { k: 'light', label: '주방 조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
+      { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'switch' }] },
+      { k: 'outlet', label: '콘센트', g: '조명', mk: 'product', f: [{ cat: 'outlet' }] },
       { k: 'ct1', label: '인조대리석', g: '상판', mk: 'palette', f: [{ cat: 'countertop', sub: '인조대리석', exact: true }] },
       { k: 'ct2', label: '칸스톤', g: '상판', mk: 'palette', f: [{ cat: 'countertop', sub: '칸스톤', exact: true }] },
       { k: 'ct3', label: '세라믹', g: '상판', mk: 'palette', f: [{ cat: 'countertop', sub: '세라믹', exact: true }] },
@@ -988,7 +1005,8 @@
       /* v40.35 — 현관과 같은 종류·자재 선택 구조(필름 · 타일 · 유리·거울 · 문짝·문틀). */
       { k: 'wallfilm', label: '벽필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'filmceil', label: '천장필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
-      { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }, { cat: 'switch' }, { cat: 'outlet' }] },
+      /* v40.38 — 조명 항목은 조명 자재만(스위치·콘센트는 바로 아래 각자 항목). */
+      { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
       { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'switch' }] },
       { k: 'outlet', label: '콘센트', g: '조명', mk: 'product', f: [{ cat: 'outlet' }] },
       { k: 'floortile', label: '바닥타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
@@ -1016,7 +1034,8 @@
       /* v40.35 — 현관과 같은 종류·자재 선택 구조(필름 · 타일 · 유리·거울 · 문짝·문틀). */
       { k: 'wallfilm', label: '벽필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
       { k: 'filmceil', label: '천장필름', g: '필름', mk: 'palette', f: [{ cat: 'film' }] },
-      { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }, { cat: 'switch' }, { cat: 'outlet' }] },
+      /* v40.38 — 조명 항목은 조명 자재만(스위치·콘센트는 바로 아래 각자 항목). */
+      { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
       { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'switch' }] },
       { k: 'outlet', label: '콘센트', g: '조명', mk: 'product', f: [{ cat: 'outlet' }] },
       { k: 'floortile', label: '바닥타일', g: '타일', mk: 'palette', f: [{ cat: 'tile' }] },
@@ -1076,7 +1095,10 @@
       { k: 'cabinet', label: '보조 수납장', g: '가구', mk: 'palette', f: [{ cat: 'furniture_door' }, { cat: 'furniture_film' }] },
       { k: 'dryer', label: '빨래건조대', g: '수납·설비', mk: 'palette', f: [{ cat: 'electronics', sub: '청소·세탁', kw: '건조대' }] },
       { k: 'drain', label: '배수 및 설비', g: '수납·설비', mk: 'palette', f: [{ cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '트랩|폽업|배수|오수' }, { cat: 'bath', sub: '세면기', exact: true, kw: '트랩|폽업|배수' }, { cat: 'sink', sub: '싱크볼', exact: true, kw: '트랩|폽업|배수' }] },
-      { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }, { cat: 'switch' }, { cat: 'outlet' }] },
+      /* v40.38 — 발코니도 조명 종류 아래 스위치 · 콘센트를 따로(현관과 같은 규칙). */
+      { k: 'wallpad', label: '조명', g: '조명', mk: 'palette', f: [{ cat: 'lighting' }] },
+      { k: 'switch', label: '스위치', g: '조명', mk: 'product', f: [{ cat: 'switch' }] },
+      { k: 'outlet', label: '콘센트', g: '조명', mk: 'product', f: [{ cat: 'outlet' }] },
       { k: 'p1', label: '제품 1', g: '제품', mk: 'product', f: [] },
       { k: 'p2', label: '제품 2', g: '제품', mk: 'product', f: [] },
       { k: 'p3', label: '제품 3', g: '제품', mk: 'product', f: [] }
@@ -1207,11 +1229,12 @@
   /* ================= v40.33 — 항목 이름·종류로 `적용 조건`(자재 분류) 자동 추론 =================
      대표 지시: 항목을 추가하면 그 이름과 연관 있는 적용 조건이 저절로 생겨 3 자재 선택에 걸린다.
        · 먼저 이름을 본다 — 구체적인 낱말이 이긴다(`기둥몰딩` → 몰딩, `걸레받이` → 걸레받이, `도어락` → 도어락).
-       · 이름만으로 모르면 그 항목이 놓인 종류(그룹)를 쓴다(`조명` → 조명·스위치·콘센트, `도배` → 벽지).
-       · 조명은 조명·스위치·콘센트를 함께 보여 준다(v40.33 대표 지시). 다만 `간접조명`처럼
+       · 이름만으로 모르면 그 항목이 놓인 종류(그룹)를 쓴다(`조명` → 조명, `도배` → 벽지).
+       · v40.38 — 조명은 조명 자재만 건다(스위치·콘센트는 각자 항목·이름이 맡는다). `간접조명`처럼
          세부 품목이 분명한 이름은 그 세부(간접조명 T5·라인)만 건다.
        · 돌려주는 모양은 finNormFilter 가 읽는 필터 배열({cat, sub, subs, exact, kw})이다. */
-  var FIN_AUTO_LIGHT = [{ cat: 'lighting' }, { cat: 'switch' }, { cat: 'outlet' }];
+  /* v40.38 — `조명` 이름·종류는 조명 자재만 건다. 스위치·콘센트는 각자 항목·이름으로 건다. */
+  var FIN_AUTO_LIGHT = [{ cat: 'lighting' }];
   /* 이름 → 적용 조건. 위에서부터 먼저 맞는 것을 쓴다(좀 더 구체적인 낱말을 위에 둔다). */
   var FIN_AUTO_NAMES = [
     [/걸레받이|굽도리|마루굽틀/, [{ cat: 'baseboard' }]],
@@ -1281,9 +1304,10 @@
     [/다운라이트|매입등|매입조명|스포트/, [{ cat: 'lighting', sub: '다운라이트(매입등)', exact: true }]],
     [/펜던트|직부등|직부|벽등|브라켓/, [{ cat: 'lighting', sub: '직부·펜던트·벽등', exact: true }]],
     [/센서등|레일등|레일조명|무드등/, [{ cat: 'lighting', sub: '센서등·레일·기타', exact: true }]],
-    [/조명|등기구|전등|램프|led|월패드|wallpad/, FIN_AUTO_LIGHT],
+    /* v40.38 — `조명 스위치` 처럼 두 낱말이 겹치는 이름은 스위치·콘센트를 먼저 본다(조명보다 구체적). */
     [/스위치/, [{ cat: 'switch' }]],
     [/콘센트|아울렛|통합수구/, [{ cat: 'outlet' }]],
+    [/조명|등기구|전등|램프|led|월패드|wallpad/, FIN_AUTO_LIGHT],
     [/창호|샷시|새시|유리창|미서기|시스템창/, [{ cat: 'window' }]],
     [/줄눈|케라폭시|에폭시/, [{ cat: 'grout' }]],
     [/에어컨/, [{ cat: 'appliance', sub: '시스템에어컨', exact: true }]],
@@ -1592,14 +1616,16 @@
        · verifyStatus — 공식 출처·모델·규격·이미지·출처 응답을 확인한 정도
        · inspectionStatus — 고객 제안서에 써도 된다고 승인된 상태(검수완료/검수대기/검수보류)
        · proposalOk — 제안서 슬롯에 넣을 수 있는지. 카탈로그의 proposal_ok 를 그대로 쓰고,
-         값이 없으면 inspectionStatus 로 계산한다. */
+         값이 없으면 inspectionStatus 로 계산한다. 명시적 false(전구·유리 패널 같은 부속 13종)는
+         검수완료여도 제안서에 넣지 않는다. */
     m.inspectionStatus = String(raw.inspection_status || raw.inspectionStatus || '검수대기');
     m.inspectionBasis = String(raw.inspection_basis || raw.inspectionBasis || '');
     m.verifyScore = parseInt(raw.verify_score, 10) || 0;
     m.sourceHttp = String(raw.source_http || '');
     m.sellStatus = String(raw.sell_status || '');
-    m.proposalOk = (raw.proposal_ok === true || raw.proposal_ok === 'true')
-      ? true : (m.inspectionStatus === '검수완료');
+    m.proposalOk = (raw.proposal_ok === false || raw.proposal_ok === 'false')
+      ? false
+      : ((raw.proposal_ok === true || raw.proposal_ok === 'true') ? true : (m.inspectionStatus === '검수완료'));
     /* 직접 추가한 자재는 사장님이 직접 넣은 것이므로 검수 완료로 본다. */
     if (custom){ m.proposalOk = true; m.inspectionStatus = '검수완료'; if (!m.inspectionBasis) m.inspectionBasis = '직접 추가'; }
     m.flags = Array.isArray(raw.asset_flags) ? raw.asset_flags : [];

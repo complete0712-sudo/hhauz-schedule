@@ -5700,7 +5700,7 @@
       + (kind === 'mat'
           ? (m.proposalOk
           ? '<button type="button" class="btn sm primary" style="flex:0 0 auto;height:32px;padding:0 10px;font-size:11px" data-act="mat-pick" data-id="' + esc(m.id) + '">넣기</button>'
-          : '<button type="button" class="btn sm" style="flex:0 0 auto;height:32px;padding:0 10px;font-size:11px" disabled title="검수 완료 자재만 제안서에 넣을 수 있어요">검수 전</button>')
+          : '<button type="button" class="btn sm" style="flex:0 0 auto;height:32px;padding:0 10px;font-size:11px" disabled title="' + (m.inspectionStatus === '검수완료' ? '전구·부속은 제안서에 넣지 않습니다' : '검수 완료 자재만 제안서에 넣을 수 있어요') + '">' + (m.inspectionStatus === '검수완료' ? '부속' : '검수 전') + '</button>')
           : '')
       + '</div>';
   }
@@ -6585,7 +6585,7 @@
     if (m.disabled) badge = '<span class="m4-badge">비활성</span>';
     else if (m.dupStatus === '중복후보') badge = '<span class="m4-badge warn">중복 후보</span>';
     var inPicker = kind === 'mat';
-    if (inPicker && !m.proposalOk) badge = '<span class="m4-badge warn">미검수</span>';
+    if (inPicker && !m.proposalOk) badge = '<span class="m4-badge warn">' + (m.inspectionStatus === '검수완료' ? '부속' : '미검수') + '</span>';
     return '<article class="m4-card' + (ratio === 'r43' ? ' r43' : '') + (sel ? ' on' : '') + '"'
       + ' data-act="mat-detail" data-id="' + esc(m.id) + '" data-kind="' + kind + '" role="button" tabindex="0"'
       + ' aria-label="' + esc(title || m.model || '제품') + '">'
@@ -6610,7 +6610,7 @@
       + '<div class="m4-quick">'
       +   (inPicker ? (m.proposalOk
             ? '<button type="button" class="primary" data-act="mat-pick" data-id="' + esc(m.id) + '">넣기</button>'
-            : '<button type="button" class="primary" disabled title="검수 완료 자재만 제안서에 넣을 수 있어요">검수 전</button>') : '')
+            : '<button type="button" class="primary" disabled title="' + (m.inspectionStatus === '검수완료' ? '전구·부속은 제안서에 넣지 않습니다' : '검수 완료 자재만 제안서에 넣을 수 있어요') + '">' + (m.inspectionStatus === '검수완료' ? '부속' : '검수 전') + '</button>') : '')
       + '</div>'
       + '</article>';
   }
@@ -6637,7 +6637,7 @@
     chips += mat4VerifyChip(m);
     /* v39.90 — 검증과 별도로 제안서 노출 승인 상태를 보여 준다. */
     if (m.inspectionStatus) chips += '<span class="m4-chip ' + (m.inspectionStatus === '검수완료' ? 'ok' : (m.inspectionStatus === '검수보류' ? 'fix' : 'todo')) + '">'
-      + (m.inspectionStatus === '검수완료' ? '검수 완료 · 제안서 사용' : '미검수 · 제안서 사용 불가') + '</span>';
+      + (m.inspectionStatus === '검수완료' ? (m.proposalOk ? '검수 완료 · 제안서 사용' : '검수 완료 · 부속(제안서 제외)') : '미검수 · 제안서 사용 불가') + '</span>';
     if (m.override && m.reviewStatus === '확인완료' && m.inspectionStatus !== '검수완료') chips += '<span class="m4-chip ok">검수 완료</span>';
     if (m.subMat) chips += '<span class="m4-chip sub">부자재</span>';
     if (m.override) chips += '<span class="m4-chip own">수정됨</span>';
@@ -7625,7 +7625,7 @@
       +   '<span class="fb"><i>' + esc((m.categoryLabel || '제품').slice(0, 1)) + '</i><span>' + matNoImgLabel(src, hex) + '</span></span>'
       +   (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '')
       +   matPopBadge(m, 'on-ph')
-      +   (cur ? '<span class="mp-tag sel">지정됨</span>' : (noPick ? '<span class="mp-tag no">미검수</span>' : ''))
+      +   (cur ? '<span class="mp-tag sel">지정됨</span>' : (noPick ? '<span class="mp-tag no">' + (m.inspectionStatus === '검수완료' ? '부속' : '미검수') + '</span>' : ''))
       +   '<button type="button" class="mp-fav' + (fav ? ' on' : '') + '" data-act="mat-fav" data-id="' + esc(m.id) + '" aria-label="찜" aria-pressed="' + (fav ? 'true' : 'false') + '">' + heartSvg(fav) + '</button>'
       + '</div>'
       + '<div class="mp-b">'

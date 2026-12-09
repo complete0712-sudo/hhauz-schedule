@@ -1,8 +1,8 @@
 {
  "version": "1.0",
  "generated": "2026-12-09",
- "note": "브랜드별 공식 로고 파일. 모든 파일은 각 제조사 공식 홈페이지(또는 위키미디어 공용의 공식 로고 파일)에서 받아 여백을 다듬어 저장했다. light=true 는 흰색/밝은색 로고라 어두운 배경 위에 올려야 보이는 경우다. (v40.36: 누오보·루바인·하나바스·디앤메종·코콤·직방·Soma(삼성SDS)·시리우스·팔맥·게이트맨·솔리티·쌍곰·한샘 13종 추가)",
- "count": 73,
+ "note": "브랜드별 공식 로고 파일. 모든 파일은 각 제조사 공식 홈페이지(또는 위키미디어 공용의 공식 로고 파일)에서 받아 여백을 다듬어 저장했다. light=true 는 흰색/밝은색 로고라 어두운 배경 위에 올려야 보이는 경우다. (v40.36: 누오보·루바인·하나바스·디앤메종·코콤·직방·Soma(삼성SDS)·시리우스·팔맥·게이트맨·솔리티·쌍곰·한샘 13종 추가) (v40.38: 조명 베르몬드·루이스폴센·두영조명 3종 추가 — data/v4037-lighting-logos.json 통합)",
+ "count": 76,
  "logos": [
   {
    "brand": "3M",
@@ -1011,6 +1011,52 @@
    "source_url": "https://res.remodeling.hanssem.com/web/seo/og_bi.jpeg",
    "note": "한샘 공식 BI 이미지",
    "source_page": "https://res.remodeling.hanssem.com/web/seo/og_bi.jpeg"
+  },
+  {
+   "brand": "베르몬드",
+   "slug": "vermond",
+   "file": "/data/brand-logos/vermond.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "베르몬드(VERMOND)",
+    "VERMOND",
+    "베르몬드"
+   ],
+   "source_url": "https://contents.sixshop.com/uploadedFiles/132983/default/image_1599470606180.png",
+   "source_page": "https://www.vermond.co.kr",
+   "note": "베르몬드 공식몰이 파비콘·애플터치아이콘으로 쓰는 공식 VM 모노그램(다크 타일 위 화이트, 타일 포함). 512px 원본을 144px로 축소."
+  },
+  {
+   "brand": "루이스폴센",
+   "slug": "louispoulsen",
+   "file": "/data/brand-logos/louispoulsen.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "루이스폴센(Louis Poulsen)",
+    "Louis Poulsen",
+    "루이스폴센"
+   ],
+   "source_url": "https://www.louispoulsen.com/ko-kr",
+   "source_page": "https://www.louispoulsen.com/ko-kr",
+   "note": "루이스폴센 공식 사이트 헤더의 인라인 SVG 워드마크를 1400px로 렌더링해 여백을 다듬어 저장."
+  },
+  {
+   "brand": "두영조명",
+   "slug": "dooyoung",
+   "file": "/data/brand-logos/dooyoung.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "두영조명(DOOYOUNG)",
+    "DOOYOUNG",
+    "DOYOUNG LIGHTING",
+    "두영조명"
+   ],
+   "source_url": "http://www.dy-l.co.kr/images/logo.png",
+   "source_page": "http://www.dy-l.co.kr",
+   "note": "두영조명 공식 사이트 로고(194×42)를 332×72로 확대 저장."
   }
  ]
 }

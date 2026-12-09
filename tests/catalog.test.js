@@ -60,6 +60,16 @@ test('직접 추가한 자재(custom)는 예전처럼 빈 값으로 둔다', () 
   assert.equal(m.sBrand, '');
 });
 
+test('명시적 proposal_ok:false(전구·부속)는 검수완료여도 제안서에서 뺀다', () => {
+  /* v40.38 — 베르몬드 전구·유리 패널 같은 부속 13종은 검수완료지만 제안서에 넣지 않는다. */
+  const acc = ctx.normMat({ id: 'x', category: 'lighting', brand: '베르몬드', name: 'LED G9 전구', inspection_status: '검수완료', proposal_ok: false });
+  assert.equal(acc.proposalOk, false);
+  const fix = ctx.normMat({ id: 'y', category: 'lighting', brand: '베르몬드', name: 'WAVE', inspection_status: '검수완료', proposal_ok: true });
+  assert.equal(fix.proposalOk, true);
+  const noFlag = ctx.normMat({ id: 'z', category: 'tile', brand: 'A', name: 'B', inspection_status: '검수완료' });
+  assert.equal(noFlag.proposalOk, true, '값이 없으면 검수완료로 계산한다');
+});
+
 test('저장소의 카탈로그는 이미 줄여 둔 상태다', () => {
   execFileSync(process.execPath, [new URL('../scripts/slim-catalog.mjs', import.meta.url).pathname, '--check']);
 });

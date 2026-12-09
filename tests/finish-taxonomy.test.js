@@ -59,6 +59,7 @@ vm.runInContext([
   block(core, 'SUB_TYPE_ORDER'),
   src0(core, 'var DECO_MOLDING_RE = .*;'),
   block(core, 'SLOT_FILTER'),
+  arrayBlock(core, 'PROP_SPACES'),
   block(core, 'SPACE_CATS'),
   block(core, 'BATH_TILE_SUBS'),
   src0(core, "var INOSOL_KW = .*;"),
@@ -89,7 +90,7 @@ vm.runInContext([
   + 'this.FIN_AUTO_GROUPS=FIN_AUTO_GROUPS;this.normMat=normMat;this.finAutoFilters=finAutoFilters;'
   + 'this.matCatKey=matCatKey;this.matBrandHidden=matBrandHidden;'
   + 'this.INOSOL_KW=INOSOL_KW;this.HANDLE_SUBS=HANDLE_SUBS;this.finNormFilter=finNormFilter;'
-  + 'this.matHandleSub=matHandleSub;this.matLinkMatch=matLinkMatch;'
+  + 'this.matHandleSub=matHandleSub;this.matLinkMatch=matLinkMatch;this.PROP_SPACES=PROP_SPACES;'
 ].join('\n'), ctx);
 
 function src0(src, re) {
@@ -415,5 +416,62 @@ test('이너솔 데이터 패치 3종(이노솔·바리솔·미러솔)이 `이�
   for (const it of patch.items){
     assert.ok(hit(ino.f, it), it.name + ' 가 이너솔 칸에 안 걸린다');
     assert.ok(!hit(ceil.f, it), it.name + ' 가 욕실 천장재(SMC)에 섞인다');
+  }
+});
+
+/* ================= v40.38 — 조명 종류 아래 `스위치` · `콘센트` =================
+   대표 지시: 2번 종류에 `조명` 이 있는 공간은 3번 자재 선택에 스위치 · 콘센트를 각각 따로 두고,
+   조명 항목은 조명 자재만 건다. 새 현장 기본 가이드(PROP_SPACES)도 같은 구성을 쓴다. */
+test('조명 종류가 있는 모든 공간의 3 자재 선택에 스위치 · 콘센트가 따로 있고 제 분류만 건다', () => {
+  const withLight = ['entry', 'living', 'kitchen', 'master', 'room', 'balcony'];
+  for (const kind of withLight) {
+    const rows = itemsOf(kind, '조명');
+    assert.ok(rows.length >= 3, kind + ' 조명 종류에 항목이 3개 미만이다');
+    const sw = rows.find((it) => it.label === '스위치');
+    const out = rows.find((it) => it.label === '콘센트');
+    assert.ok(sw, kind + ' 조명 종류에 `스위치` 항목이 없다');
+    assert.ok(out, kind + ' 조명 종류에 `콘센트` 항목이 없다');
+    assert.equal(sw.k, 'switch', kind + ' 스위치 슬롯 키');
+    assert.equal(out.k, 'outlet', kind + ' 콘센트 슬롯 키');
+    same(sw.f, [{ cat: 'switch' }], kind + ' 스위치 조건');
+    same(out.f, [{ cat: 'outlet' }], kind + ' 콘센트 조건');
+    /* 조명 항목 자체에는 조명 자재만 — 스위치·콘센트가 섞이지 않는다 */
+    for (const it of rows) {
+      if (it === sw || it === out) continue;
+      assert.ok((it.f || []).length >= 1, kind + '.' + it.k + ' 조명 항목에 조건이 비었다');
+      assert.ok(it.f.every((f) => f.cat === 'lighting'), kind + '.' + it.k + ' 에 조명 아닌 분류가 섞였다');
+    }
+  }
+});
+
+test('조명 종류가 없는 공간(욕실)에는 스위치 · 콘센트를 만들지 않는다', () => {
+  assert.ok(!ctx.FIN_ITEMS.bath.some((it) => it.g === '조명'), '욕실에 조명 종류가 생겼다');
+});
+
+test('스위치 · 콘센트 이름은 제 분류로, 조명은 조명만 자동 적용 조건이 걸린다', () => {
+  same(ctx.finAutoFilters('스위치', '조명', 'entry'), [{ cat: 'switch' }]);
+  same(ctx.finAutoFilters('콘센트', '조명', 'living'), [{ cat: 'outlet' }]);
+  same(ctx.finAutoFilters('조명', '조명', 'balcony'), [{ cat: 'lighting' }]);
+  same(ctx.finAutoFilters('월패드', '조명', 'master'), [{ cat: 'lighting' }]);
+  /* 두 낱말이 겹치면 더 구체적인 스위치·콘센트가 이긴다 */
+  same(ctx.finAutoFilters('조명 스위치', '조명', 'kitchen'), [{ cat: 'switch' }]);
+  same(ctx.finAutoFilters('조명콘센트', '조명', 'kitchen'), [{ cat: 'outlet' }]);
+  same(ctx.SLOT_FILTER.switch, { cat: 'switch' });
+  same(ctx.SLOT_FILTER.outlet, { cat: 'outlet' });
+  same(ctx.SLOT_FILTER.light, { cat: 'lighting' });
+  same(ctx.SLOT_FILTER.wallpad, { cat: 'lighting' });
+});
+
+test('새 현장 기본 가이드(PROP_SPACES)에도 조명 종류 아래 스위치 · 콘센트가 있다', () => {
+  const sp = (k) => ctx.PROP_SPACES.find((s) => s.key === k);
+  for (const k of ['entry', 'living', 'kitchen', 'lbalcony', 'kbalcony']) {
+    const rows = (sp(k).palette || []).concat(sp(k).products || []);
+    assert.ok(rows.some((x) => x[0] === 'switch'), k + ' 기본 구성에 스위치가 없다');
+    assert.ok(rows.some((x) => x[0] === 'outlet'), k + ' 기본 구성에 콘센트가 없다');
+  }
+  for (const k of ['entrance', 'middle', 'master']) {
+    const rows = (sp(k).palette || []).concat(sp(k).products || []);
+    assert.ok(rows.some((x) => x[0] === 'switch'), k + ' 기본 구성에 스위치가 없다');
+    assert.ok(rows.some((x) => x[0] === 'outlet'), k + ' 기본 구성에 콘센트가 없다');
   }
 });

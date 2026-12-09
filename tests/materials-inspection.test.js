@@ -23,13 +23,20 @@ function extractFunction(src, name) {
   throw new Error('괄호가 맞지 않습니다: ' + name);
 }
 
+/* v40.38 — 베르몬드 조명 부속(전구·전선·유리 패널·GX53 뒷판) 13종은 검수는 마쳤지만 등기구가 아니라
+   제안서에는 쓰지 않는다(proposal_ok=false). 카탈로그에는 남겨 조명 목록에서는 보이게 둔다. */
+const LIGHT_ACCESSORY = new Set(['vermond-code', 'vermond-wvgl', 'vermond-wvgl-re', 'vermond-gx53plate',
+  'vermond-lenzg9', 'vermond-gu10', 'vermond-gx53', 'vermond-g9-01', 'vermond-ledmirrorch-75-77',
+  'vermond-ledmirrorch', 'vermond-ledmirror', 'vermond-g9-a-type', 'vermond-g9-c-type']);
+
 test('카탈로그: 9,645종 · ID 중복 없음 · 검수 값은 세 가지뿐', () => {
   /* v40.25 — 예림 도어·바디재 116종 + 한솔홈데코 1종 삭제(대표 지시)
      v40.26 — 신규 브랜드 2,561종 병합(6,741 → 9,302)
      v40.28 — 영림 인테리어필름 343종 병합(9,302 → 9,645)
      v40.35 — 2026-12-09 수집 7파일 3,084종 병합 + 이미지 패치(9,651 → 12,735)
-     v40.36 — 파티션 3 · SMC 천장 5 · 이너솔 3 · 힘펠 37 · 도어유리 1 병합(12,735 → 12,784) */
-  assert.equal(catalog.length, 12784);
+     v40.36 — 파티션 3 · SMC 천장 5 · 이너솔 3 · 힘펠 37 · 도어유리 1 병합(12,735 → 12,784)
+     v40.38 — 조명 베르몬드 33 · 루이스폴센 176 · 두영조명 75 병합(12,784 → 13,068) */
+  assert.equal(catalog.length, 13068);
   const ids = new Set();
   const allowed = new Set(['검수완료', '검수대기', '검수보류']);
   for (const m of catalog) {
@@ -43,11 +50,11 @@ test('카탈로그: 9,645종 · ID 중복 없음 · 검수 값은 세 가지뿐'
 test('카탈로그: proposal_ok 는 검수완료와 정확히 일치한다', () => {
   let ok = 0;
   for (const m of catalog) {
-    const want = m.inspection_status === '검수완료';
+    const want = m.inspection_status === '검수완료' && !LIGHT_ACCESSORY.has(m.id);
     assert.equal(m.proposal_ok === true, want, '검수 상태와 proposal_ok 가 어긋납니다: ' + m.id);
     if (want) ok++;
   }
-  assert.equal(ok, 12784, '검수완료 건수가 바뀌었습니다');
+  assert.equal(ok, 13055, '검수완료 건수가 바뀌었습니다');
   const hold = catalog.filter((m) => m.inspection_status === '검수보류').length;
   const wait = catalog.filter((m) => m.inspection_status === '검수대기').length;
   assert.equal(hold, 0, '미검수 자재는 카탈로그에 남기지 않습니다');
@@ -68,6 +75,12 @@ test('카탈로그: 제안서에 쓸 수 있는 자재만 남는다(미검수·�
     && m.img_quality === '공식 색상표(디지털 색)';
   let swatch = 0;
   for (const m of catalog) {
+    if (LIGHT_ACCESSORY.has(m.id)) {
+      /* 조명 부속 13종 — 검수완료 · 제안서 제외(사진은 있다). */
+      assert.equal(m.proposal_ok, false, '조명 부속이 제안서 자재로 남아 있습니다: ' + m.id);
+      assert.ok(m.image_url, '조명 부속에 사진이 없습니다: ' + m.id);
+      continue;
+    }
     assert.equal(m.proposal_ok, true, '미검수 자재가 남아 있습니다: ' + m.id);
     assert.equal(m.inspection_status, '검수완료', '검수완료가 아닌 자재가 남아 있습니다: ' + m.id);
     if (NO_PHOTO.has(m.id)) {
