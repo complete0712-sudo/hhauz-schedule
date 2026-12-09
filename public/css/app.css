@@ -10272,6 +10272,8 @@ body.order-dragging .hm2-cedit{pointer-events:none}
   .c60 .ag-sitechips{max-width:100%;min-width:0}
   .c60-cal,.c60-daylist{min-width:0;max-width:100%}
 
+  .c60-nm .c60-sep{font-style:normal;text-decoration:none;opacity:.55;margin:0 1px 0 2px}
+
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
 /* 글자 크기 1475곳 키움 · 흐린 글자색 232곳 진하게. 원래 선언 순서 그대로 다시 적음. */
 @media (max-width:600px){

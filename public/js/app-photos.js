@@ -323,7 +323,7 @@
           + ' data-act="cal-day" data-date="' + (bg.contL ? weekDates[bg.sCol] : bg.item.a) + '"'
           + ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '">'
           + '<i class="c60-dot" aria-hidden="true"></i>'
-          + '<b class="c60-nm">' + (showSite ? '<em>' + esc(siteShort) + '</em>' : '') + calBarNameHTML(tk.name) + '</b>'
+          + '<b class="c60-nm">' + (showSite ? '<em>' + esc(siteShort) + '</em><u class="c60-sep" aria-hidden="true">·</u>' : '') + calBarNameHTML(tk.name) + '</b>'
           + cal60Mark(stt, bg.item.pct)
           + '</button>';
       }
