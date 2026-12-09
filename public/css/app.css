@@ -7793,7 +7793,7 @@ html body .ptc-fbtn.sort.on{background:#725842;border-color:#725842}
 
 /* ===== v40.08 — 로딩창(대표님 그림): 흰 바탕 · 남색 `오하우` + `O:HU` · 보라 원형 · `불러오는 중입니다...` / `잠시만 기다려주세요.`
    예전 캐릭터 인트로 · 영문 로고 · 문구는 감춘다(관리자 비밀번호 칸은 그대로). */
-html body #hhauzSplash{background:#FAF7F2}
+html body #hhauzSplash{background:#F6F2EB}
 #hhauzSplash .sp-stage,#hhauzSplash .sp-logo,#hhauzSplash .sp-sub,#hhauzSplash .sp-tag{display:none}
 .sp-brand2{display:flex;flex-direction:column;align-items:center;animation:spUp .45s cubic-bezier(.22,1,.36,1) both}
 .sp-ko{font-size:54px;font-weight:900;letter-spacing:-.02em;line-height:1.05;color:#29231D}
@@ -8020,8 +8020,8 @@ body.modal-open,body:has(.tsh){overscroll-behavior:none}
 /* ===== v40.18 — 앱 전체 색: 웜 아이보리(#FAF7F2) · 화이트 카드 · 딥차콜(#211A14) · 모카골드(#8A6E54) =====
    대표님 시안(2026-12-08 둘째 그림): 따뜻한 아이보리 바탕 위 흰 카드, 얇은 차콜 라인 아이콘,
    진행률·토글·＋·고른 탭만 모카골드. 구조·메뉴·기능·하단 탭 6칸은 그대로. */
-html body{background:#FAF7F2}
-html body.home-view,html body.home-view .app,html body.home-view .main,html body.home-view .content{background:#FAF7F2}
+html body{background:#F6F2EB}
+html body.home-view,html body.home-view .app,html body.home-view .main,html body.home-view .content{background:#F6F2EB}
 html body .topbar{background:rgba(250,247,241,.92);border-bottom:1px solid #F2ECE2}
 html body .chips-wrap{background:#FAF7F2}
 /* 홈 지표 카드 — 흰 카드 · 연한 웜그레이 테두리 · 숫자는 딥차콜 */
