@@ -37,8 +37,10 @@ test('카탈로그: 9,645종 · ID 중복 없음 · 검수 값은 세 가지뿐'
      v40.36 — 파티션 3 · SMC 천장 5 · 이너솔 3 · 힘펠 37 · 도어유리 1 병합(12,735 → 12,784)
      v40.38 — 조명 베르몬드 33 · 루이스폴센 176 · 두영조명 75 병합(12,784 → 13,068)
      v40.39 — 욕실 파티션 목록 정리 + 바닥~천장 일자형 `유리파티션` 1종 추가(13,068 → 13,069)
-     v40.41 — 부족 분류 6종 2,015종 병합(13,069 → 15,084) */
-  assert.equal(catalog.length, 15084);
+     v40.41 — 부족 분류 6종 2,015종 병합(13,069 → 15,084)
+     v40.49 — 몰딩에서 재현하늘창 212종 제거(15,084 → 14,872)
+     v40.50 — 창호에서 재현하늘창 제외 3종 제거(14,872 → 14,869) */
+  assert.equal(catalog.length, 14869);
   const ids = new Set();
   const allowed = new Set(['검수완료', '검수대기', '검수보류']);
   for (const m of catalog) {
@@ -56,7 +58,7 @@ test('카탈로그: proposal_ok 는 검수완료와 정확히 일치한다', () 
     assert.equal(m.proposal_ok === true, want, '검수 상태와 proposal_ok 가 어긋납니다: ' + m.id);
     if (want) ok++;
   }
-  assert.equal(ok, 15071, '검수완료 건수가 바뀌었습니다');
+  assert.equal(ok, 14856, '검수완료 건수가 바뀌었습니다');  /* v40.49·50 재현하늘창 215종 제거(15,071 → 14,856) */
   const hold = catalog.filter((m) => m.inspection_status === '검수보류').length;
   const wait = catalog.filter((m) => m.inspection_status === '검수대기').length;
   assert.equal(hold, 0, '미검수 자재는 카탈로그에 남기지 않습니다');
