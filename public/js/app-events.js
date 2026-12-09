@@ -5451,6 +5451,8 @@
         if (f.nkw && (new RegExp(f.nkw, 'i')).test(hy)) return false;
       } catch(e){}
     }
+    /* v40.39 — 포인트타일처럼 규격(가장 긴 변)까지 보는 조건. 큰 판·규격 미상은 뺀다. */
+    if (f.maxMm && !matMaxSideOk(m, f.maxMm)) return false;
     return true;
   }
   function matLinkFilter(list, fs, q, brand, sortMode, series){
@@ -5475,7 +5477,7 @@
     if (state.matLink.length > 1 && sp0){
       state.matLink.sort(function(a, b){ return matCatSpaceRank(sp0, a.cat) - matCatSpaceRank(sp0, b.cat); });
     }
-    state.matCat = 'all'; state.matSub = ''; state.matSubs = null; state.matSubExact = false;
+    state.matCat = 'all'; state.matSub = ''; state.matSubs = null; state.matSubExact = false; state.matMaxMm = 0;
     if (state.matLink.length === 1){
       var f = state.matLink[0];
       state.matCat = f.cat || 'all';
@@ -5486,6 +5488,7 @@
         state.matSub = f.sub || '';
         state.matSubs = Array.isArray(f.subs) ? f.subs.slice() : null;
         state.matSubExact = !!f.exact;
+        state.matMaxMm = f.maxMm || 0;
       }
     } else {
       state.matScope = state.matLink.length ? 'link' : 'all';
@@ -5536,7 +5539,7 @@
       state.matFinish || '', state.matColor || '', state.matSize || '', state.matThick || '', state.matSplit || '',
       s.lib ? (state.libFilter || '') : ((state.matPick && state.matPick.mode) || ''),
       state.matShowAll ? 1 : 0,   /* v39.90 — `전체 보기` 를 켜고 끄면 목록을 다시 거른다 */
-      (state.matSubs || []).join('|'), state.matSubExact ? 1 : 0,
+      (state.matSubs || []).join('|'), state.matSubExact ? 1 : 0, state.matMaxMm || 0,
       state.matScope || '', (state.matLink || []).length,
       matAll().length, (state.matDataVer || 0), (state.matOverrides ? Object.keys(state.matOverrides).length : 0),
       matFav().join(','), matRecent().join(',')].join('~');
@@ -5772,6 +5775,7 @@
     state.matSub = '';
     state.matSubs = null;
     state.matSubExact = false;
+    state.matMaxMm = 0;   /* v40.39 — 포인트타일 규격 상한은 항목을 열 때마다 초기화한다 */
     state.matHome = 'all';
     state.matLink = null;
     state.matScope = 'cat';
@@ -7238,6 +7242,8 @@
           && dsubs.indexOf(m.subType) < 0) continue;
       }
       if (!opt.noBrand && s.brand && mpArr(s.brand).length && mpArr(s.brand).indexOf(m.brand) < 0) continue;
+      /* v40.39 — 포인트타일은 규격(가장 긴 변 400mm)까지 본다 — 큰 판·규격 미상은 뺀다. */
+      if (!mpLib() && !opt.noSub && state.matMaxMm && !matMaxSideOk(m, state.matMaxMm)) continue;
       if (!opt.noSeries && s.series && mpArr(s.series).length && mpArr(s.series).indexOf(m.series || '') < 0) continue;
       if (opt.noFacet !== true && !matFacetMatch(m, typeof opt.noFacet === 'string' ? opt.noFacet : '', opt.s || null)) continue;
       if (qt){
@@ -7727,11 +7733,13 @@
     var cnt = {}, first = {}, order = [];
     for (var i = 0; i < pool.length; i++){
       var b = String(pool[i].brand || '').trim();
-      if (!b) continue;
+      /* v40.39 — 브랜드가 하나뿐이어도 보여 준다(예: 방문하드웨어 = カ와준).
+         브랜드 없는 `공통` 자재만 있는 칸에는 브랜드 줄을 두지 않는다. */
+      if (!b || b === '공통') continue;
       if (!has(cnt, b)){ cnt[b] = 0; first[b] = pool[i]; order.push(b); }
       cnt[b]++;
     }
-    if (order.length < 2) return '';
+    if (!order.length) return '';
     order.sort(function(a, c){ return cnt[c] - cnt[a] || a.localeCompare(c, 'ko'); });
     var sel = mpArr(mpState().brand);
     var top = order.slice(0, 14);
@@ -7835,7 +7843,13 @@
     var drops = root.querySelector('.mp-fdrops');
     if (drops) drops.outerHTML = mpFdropsHTML();
     var bds = root.querySelector('.mp-brands');
-    if (bds) bds.outerHTML = mpBrandStripHTML();
+    var bdHtml = mpBrandStripHTML();
+    if (bds && bdHtml) bds.outerHTML = bdHtml;
+    else if (bds && !bdHtml && bds.parentNode) bds.parentNode.removeChild(bds);
+    else if (!bds && bdHtml){
+      var bdTgt = root.querySelector('.mp-fsum') || root.querySelector('.mp-bar');
+      if (bdTgt) bdTgt.insertAdjacentHTML('beforebegin', bdHtml);
+    }
     var acts = root.querySelector('.mp-acts');
     if (acts) acts.innerHTML = mpActsHTML();
     var ttl = root.querySelector('.mp-ttl span');

@@ -509,7 +509,7 @@
      /data 는 1년 immutable 캐시라 판 번호로 무효화한다(40.21-6963b → 40.23-6832a → 40.25-6741a → 40.26-9302a
      → 40.27-9302a: 티앤피세라믹 458종 이미지를 라이브 CSP에 막히는 http:// 원본 대신 /data/tnp-tile 로 바꿈
      → 40.28-9645a: 영림 인테리어필름 343종 병합(9,302 → 9,645종). */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.38-13068';
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.39-13069';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
@@ -647,7 +647,7 @@
     living: ['wallpaper', 'flooring', 'molding', 'deco_molding', 'baseboard', 'door', 'lighting', 'outlet', 'switch', 'film', 'glass_mirror'],
     room: ['wallpaper', 'flooring', 'molding', 'deco_molding', 'baseboard', 'door', 'lighting', 'switch', 'outlet', 'film', 'glass_mirror'],
     kitchen: ['furniture_door', 'furniture_film', 'molding', 'deco_molding', 'baseboard', 'countertop', 'sink', 'hood', 'smallappliance', 'tile', 'lighting', 'outlet', 'switch', 'film', 'door', 'glass_mirror'],
-    bath: ['tile', 'bath', 'lighting', 'switch', 'outlet', 'electronics'],
+    bath: ['tile', 'bath', 'lighting', 'switch', 'outlet', 'electronics', 'film', 'handle'],
     balcony: ['tile', 'flooring', 'window', 'lighting', 'switch', 'outlet']
   };
   function spaceCatFamily(key){
@@ -684,7 +684,7 @@
       /* v40.38 — 조명 종류의 `스위치` · `콘센트` 도 기본 가이드에 함께 둔다(새 현장 기본값). */
       products: [['door', '중문'], ['lock', '도어락'], ['switch', '스위치'], ['outlet', '콘센트']] },
     { key: 'lbath', ko: '거실욕실', en: 'LIVING BATHROOM', foot: 'LIVING BATHROOM INTERIOR PROPOSAL', layout: 'stack',
-      palette: [['tile1', '벽타일'], ['tile2', '바닥타일'], ['pointtile', '포인트타일'], ['film', '문·문틀 필름']],
+      palette: [['tile1', '벽타일'], ['tile2', '바닥타일'], ['pointtile', '포인트타일'], ['film', '문·문틀 필름'], ['handle', '방문하드웨어']],
       products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
     { key: 'entrance', ko: '입구방', en: 'ENTRY ROOM', foot: 'ENTRY ROOM INTERIOR PROPOSAL', layout: 'wide',
       palette: [['wallpaper', '도배'], ['flooring', '마루'], ['film', '가구 필름'], ['curtainbox', '커튼박스'], ['wallpad', '조명']],
@@ -716,11 +716,11 @@
   /* 예전 현장(small·bath·balcony)과 새로 추가하는 공간의 기본 구성. */
   var LEGACY_SPACES = {
     bath: { key: 'bath', ko: '욕실', en: 'BATHROOM', foot: 'BATHROOM INTERIOR PROPOSAL', layout: 'stack',
-      palette: [['tile1', '벽타일'], ['tile2', '바닥타일'], ['pointtile', '포인트타일'], ['film', '문·문틀 필름']],
+      palette: [['tile1', '벽타일'], ['tile2', '바닥타일'], ['pointtile', '포인트타일'], ['film', '문·문틀 필름'], ['handle', '방문하드웨어']],
       products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
     /* v39.71 — 기본 9공간에서 빠진 예전 구역. 저장된 슬롯 값이 있으면 목록에 그대로 살아난다. */
     mbath: { key: 'mbath', ko: '안방욕실', en: 'MASTER BATHROOM', foot: 'MASTER BATHROOM INTERIOR PROPOSAL', layout: 'stack',
-      palette: [['tile1', '벽타일'], ['tile2', '바닥타일'], ['pointtile', '포인트타일'], ['film', '문·문틀 필름']],
+      palette: [['tile1', '벽타일'], ['tile2', '바닥타일'], ['pointtile', '포인트타일'], ['film', '문·문틀 필름'], ['handle', '방문하드웨어']],
       products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
     mbalcony: { key: 'mbalcony', ko: '안방발코니', en: 'MASTER BALCONY', foot: 'MASTER BALCONY PROPOSAL', layout: 'stack',
       palette: [['tile', '바닥 타일'], ['dryer', '빨래건조대'], ['wallpad', '조명']],
@@ -811,7 +811,7 @@
        슬롯 키(tile1·tile2)는 예전 현장의 고른 값이 그대로 살아나도록 그대로 쓴다. */
     tile1: { cat: 'tile', subs: ['300×600 벽타일', '600×1200 대형 포세린', '기타 타일'], subLabel: '벽타일' },
     tile2: { cat: 'tile', subs: ['300×300 바닥타일', '600×600 포세린'], subLabel: '바닥타일' },
-    pointtile: { cat: 'tile', subs: ['모자이크', '수입·모자이크·특수타일'], subLabel: '포인트타일' },
+    pointtile: { cat: 'tile', subs: ['모자이크', '수입·모자이크·특수타일'], maxMm: 400, subLabel: '포인트타일' },
     /* v40.36 — 욕실 파티션은 조적파티션 · 강화유리부스 · 유리파티션(카탈로그 sub_type `파티션`)만. */
     partition: { cat: 'all', sub: '파티션', exact: true },
     walltile: { cat: 'tile' },
@@ -874,6 +874,34 @@
     floor: ['600×600 포세린', '300×300 바닥타일'],
     point: ['모자이크', '수입·모자이크·특수타일']
   };
+  /* v40.39 — 대표 지시: `포인트타일` 칸에는 포인트타일만.
+     카탈로그의 `수입·모자이크·특수타일` 347종에는 1,600×3,200 대형 포세린·1,200×2,700 슬래브·
+     규격이 없는 수입 포세린 시리즈가 섞여 있어, 세부분류만 걸면 벽·바닥타일이 함께 떴다.
+     그래서 규격의 가장 긴 변이 400mm를 넘는 판과 규격을 모르는 제품은 빼고,
+     작은 모자이크·펜타일·패치워크 타일만 포인트타일로 건다. */
+  var BATH_TILE_POINT_MAX_MM = 400;
+  /* 규격 글자(`12T · 760 × 3,680mm`, `1200×2700mm`, `50x200mm`)에서 가장 긴 변(mm). 없으면 0. */
+  function matMaxSideMm(m){
+    if (!m) return 0;
+    /* `3,680mm` 처럼 천 단위 쉼표를 쓰는 규격이 있어 먼저 떼어 낸다(소수점은 남긴다). */
+    var s = String(m.spec || '') + ' ' + String(m.name || '');
+    s = s.replace(/(\d),(\d{3})(?![\d])/g, '$1$2').replace(/(\d),(\d{3})(?![\d])/g, '$1$2');
+    var re = /(\d{1,4}(?:\.\d)?)\s*[x×*]\s*(\d{1,4}(?:\.\d)?)/g;
+    var best = 0, x;
+    while ((x = re.exec(s))){
+      var a = parseFloat(String(x[1]).replace(',', '.')), b = parseFloat(String(x[2]).replace(',', '.'));
+      if (!(a > 1) || !(b > 1)) continue;
+      if (a > best) best = a;
+      if (b > best) best = b;
+    }
+    return best;
+  }
+  /* 필터가 정한 최대 변(포인트타일 400mm) 안에 드는지. maxMm 이 없으면 모두 통과. */
+  function matMaxSideOk(m, maxMm){
+    if (!maxMm) return true;
+    var mm = matMaxSideMm(m);
+    return mm > 0 && mm <= maxMm;
+  }
   /* v40.36 — `이너솔`(욕실 천장 천 소재: 이노솔 · 바리솔 · 미러솔)을 글자로 잡는 조건.
      데이터 패치가 sub_type·brand·이름 어느 쪽에 적혀도 걸리게 한다. */
   var INOSOL_KW = '이너솔|이노솔|바리솔|미러솔|innossol|barrisol|mirrorsol';
@@ -1054,7 +1082,8 @@
          슬롯 키는 그대로라 예전 현장에서 고른 타일 값도 이어진다. */
       { k: 'tile1', label: '벽타일', g: '타일', mk: 'palette', f: [{ cat: 'tile', subs: BATH_TILE_SUBS.wall, subLabel: '벽타일' }] },
       { k: 'tile2', label: '바닥타일', g: '타일', mk: 'palette', f: [{ cat: 'tile', subs: BATH_TILE_SUBS.floor, subLabel: '바닥타일' }] },
-      { k: 'pointtile', label: '포인트타일', g: '타일', mk: 'palette', f: [{ cat: 'tile', subs: BATH_TILE_SUBS.point, subLabel: '포인트타일' }] },
+      /* v40.39 — 대표 지시: 포인트타일 칸은 포인트타일만(400mm 넘는 큰 판·규격 미상 제외). */
+      { k: 'pointtile', label: '포인트타일', g: '타일', mk: 'palette', f: [{ cat: 'tile', subs: BATH_TILE_SUBS.point, maxMm: BATH_TILE_POINT_MAX_MM, subLabel: '포인트타일' }] },
       { k: 'toilet', label: '양변기', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '양변기', exact: true }] },
       /* v40.36 — 세면대는 카탈로그 세부분류가 `세면기` 든 `세면대` 든 모두 건다(누오보 수집분 대비). */
       { k: 'basin', label: '세면대', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면기', exact: true }, { cat: 'bath', sub: '세면대', exact: true }] },
@@ -1087,7 +1116,10 @@
          데이터 패치(data/v4036-inosol.json)의 이노솔 · 바리솔 · 미러솔 3종은 카탈로그 분류 bath ·
          sub_type `이노솔` 로 들어온다. sub_type 이 다르게 들어와도 이름·브랜드 글자로 걸린다. */
       { k: 'inosol', label: '이너솔', g: '마감재', mk: 'palette', f: [{ cat: 'all', subs: ['이너솔', '이노솔'] }, { cat: 'all', kw: INOSOL_KW }] },
-      { k: 'film', label: '문·문틀 필름', g: '마감재', mk: 'palette', f: [{ cat: 'film' }] }
+      { k: 'film', label: '문·문틀 필름', g: '마감재', mk: 'palette', f: [{ cat: 'film' }] },
+      /* v40.39 — 대표 지시: 욕실 `마감재` 안의 자재 선택에 `방문하드웨어`를 `문·문틀 필름` 다음에 둔다.
+         카탈로그 `handle` 46종(가와준)을 그대로 건다. */
+      { k: 'handle', label: '방문하드웨어', g: '마감재', mk: 'palette', f: [{ cat: 'handle' }] }
     ],
     balcony: [
       { k: 'tile', label: '바닥 타일', g: '마감재', mk: 'palette', f: [{ cat: 'tile' }] },
@@ -1123,6 +1155,8 @@
     if (Array.isArray(f.subs) && f.subs.length) out.subs = f.subs.map(String).slice(0, 8);
     else if (f.sub) out.sub = String(f.sub);
     if (f.exact) out.exact = true;
+    /* v40.39 — 포인트타일처럼 규격(가장 긴 변)까지 보는 조건. */
+    if (f.maxMm) out.maxMm = Number(f.maxMm) || 0;
     if (f.kw) out.kw = String(f.kw);
     if (f.nkw) out.nkw = String(f.nkw);
     /* v40.36 — 예전에 저장된 `손잡이` 조회(관리자 항목 조건 · 예전 현장)는
@@ -1261,7 +1295,7 @@
       var bath = /^(bath|lbath|mbath)$/.test(sp) || /욕실/.test(sp);
       if (!bath) return [{ cat: 'tile' }];
       if (/벽타일|벽/.test(nm)) return [{ cat: 'tile', subs: BATH_TILE_SUBS.wall, subLabel: '벽타일' }];
-      if (/포인트|모자이크/.test(nm)) return [{ cat: 'tile', subs: BATH_TILE_SUBS.point, subLabel: '포인트타일' }];
+      if (/포인트|모자이크/.test(nm)) return [{ cat: 'tile', subs: BATH_TILE_SUBS.point, maxMm: BATH_TILE_POINT_MAX_MM, subLabel: '포인트타일' }];
       return [{ cat: 'tile', subs: BATH_TILE_SUBS.floor, subLabel: '바닥타일' }];
     }],
     /* v40.36 — 욕실의 파티션(조적파티션·강화유리부스·유리파티션)은 카탈로그 sub_type `파티션` 만.

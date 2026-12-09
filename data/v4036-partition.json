@@ -1,9 +1,9 @@
 {
  "generated": "2026-12-09T00:59:18.683Z",
- "note": "욕실 3번 자재선택 파티션 전용 3종 (조적파티션·강화유리부스·유리파티션)",
+ "note": "욕실 3번 자재선택 파티션 전용 4종 (조적파티션·강화유리부스·하프유리파티션·유리파티션)",
  "category": "bath",
  "sub_type": "파티션",
- "count": 3,
+ "count": 4,
  "items": [
   {
    "id": "bath-partition-masonry",
@@ -58,10 +58,10 @@
    "category": "bath",
    "sub_type": "파티션",
    "brand": "공통",
-   "name": "유리파티션",
-   "model": "유리파티션",
+   "name": "하프유리파티션",
+   "model": "하프유리파티션",
    "spec": "8mm 무프레임 강화유리 · 반조적 상부 또는 바닥 고정 · 물튐 방지",
-   "note": "조적벽이나 젠다이 위에 무프레임 강화유리를 세워 샤워 구역을 나누는 파티션. 프레임 없이 실리콘·클램프로 고정한다.",
+   "note": "조적벽이나 젠다이(반조적) 위에 무프레임 강화유리를 세워 샤워 구역을 나누는 하프 파티션. 프레임 없이 실리콘·클램프로 고정한다.",
    "spaces": [
     "욕실"
    ],
@@ -76,6 +76,32 @@
     "bytes": 127810,
     "size": "(763, 798)"
    }
+  },
+  {
+   "id": "bath-partition-glass-full",
+   "category": "bath",
+   "sub_type": "파티션",
+   "brand": "공통",
+   "name": "유리파티션",
+   "model": "유리파티션",
+   "spec": "8~10mm 무프레임 강화유리 · 바닥~천장 일자형 · 물튐 방지",
+   "note": "바닥에서 천장까지 한 장의 무프레임 강화유리로 세우는 일자형 샤워 파티션. 젠다이 없이 바닥·벽·천장에 C채널로 고정하고 유리 도어는 힌지로 연다.",
+   "spaces": [
+    "욕실"
+   ],
+   "image_url": "/data/bath-partition/glass-full.jpg",
+   "image_source_url": "https://www.pexels.com/photo/modern-shower-room-interior-with-glass-walls-against-washstand-7018245/",
+   "source_url": "https://www.pexels.com/photo/modern-shower-room-interior-with-glass-walls-against-washstand-7018245/",
+   "source_class": "스톡 사진",
+   "source_class_detail": "Pexels (Max Vakhtbovych)",
+   "proposal_ok": true,
+   "verify": {
+    "exists": true,
+    "bytes": 93128,
+    "size": "(700, 934)"
+   }
   }
- ]
+ ],
+ "updated": "2026-12-09 v40.39",
+ "change": "유리파티션(젠다이 위 하프) → 하프유리파티션 이름 정리 · 바닥~천장 일자형 유리파티션 1종 추가"
 }

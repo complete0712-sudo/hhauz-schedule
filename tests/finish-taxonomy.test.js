@@ -62,6 +62,7 @@ vm.runInContext([
   arrayBlock(core, 'PROP_SPACES'),
   block(core, 'SPACE_CATS'),
   block(core, 'BATH_TILE_SUBS'),
+  src0(core, 'var BATH_TILE_POINT_MAX_MM = .*;'),
   src0(core, "var INOSOL_KW = .*;"),
   src0(core, "var HANDLE_SUBS = .*;"),
   src0(core, "var HANDLE_SUB_RE = .*;"),
@@ -84,6 +85,8 @@ vm.runInContext([
   grab(core, 'normMat'),
   grab(core, 'finNormFilter'),
   grab(core, 'finAutoFilters'),
+  grab(core, 'matMaxSideMm'),
+  grab(core, 'matMaxSideOk'),
   grab(events, 'matLinkMatch'),
   ';this.MAT_CATS=MAT_CATS;this.SUB_TYPE_ORDER=SUB_TYPE_ORDER;this.SLOT_FILTER=SLOT_FILTER;'
   + 'this.SPACE_CATS=SPACE_CATS;this.FIN_ITEMS=FIN_ITEMS;this.FIN_KINDS=FIN_KINDS;'
@@ -91,6 +94,7 @@ vm.runInContext([
   + 'this.matCatKey=matCatKey;this.matBrandHidden=matBrandHidden;'
   + 'this.INOSOL_KW=INOSOL_KW;this.HANDLE_SUBS=HANDLE_SUBS;this.finNormFilter=finNormFilter;'
   + 'this.matHandleSub=matHandleSub;this.matLinkMatch=matLinkMatch;this.PROP_SPACES=PROP_SPACES;'
+  + 'this.matMaxSideMm=matMaxSideMm;this.matMaxSideOk=matMaxSideOk;this.BATH_TILE_POINT_MAX_MM=BATH_TILE_POINT_MAX_MM;'
 ].join('\n'), ctx);
 
 function src0(src, re) {
@@ -248,7 +252,7 @@ test('욕실 종류 맨 앞이 `타일` — 3 자재 선택은 벽타일 · 바�
 
 test('욕실 `마감재` 에 타일 항목이 중복으로 남지 않는다', () => {
   const rows = itemsOf('bath', '마감재');
-  same(rows.map((it) => it.label), ['욕실 천장재', '이너솔', '문·문틀 필름']);
+  same(rows.map((it) => it.label), ['욕실 천장재', '이너솔', '문·문틀 필름', '방문하드웨어']);
   for (const it of rows){
     for (const f of it.f || []) assert.notEqual(f.cat, 'tile', it.label + ' 에 타일 조건이 남아 있다');
   }
@@ -336,10 +340,10 @@ test('문짝·문틀 이 있는 모든 공간의 3번 자재 선택에 `방문�
     const labels = rows.map((it) => it.label);
     assert.ok(labels.indexOf('방문하드웨어') > labels.indexOf('문짝'), kind + ' 순서');
   }
-  /* 욕실·발코니에는 문짝·문틀 종류가 없으니 방문하드웨어도 없다 */
-  for (const kind of ['bath', 'balcony']) {
-    assert.ok(!(ctx.FIN_ITEMS[kind] || []).some((it) => it.label === '방문하드웨어'), kind + ' 에 방문하드웨어가 붙었다');
-  }
+  /* 발코니에는 문짝·문틀 종류가 없으니 방문하드웨어도 없다.
+     v40.39 — 욕실은 대표 지시로 `마감재` 안에 방문하드웨어를 둔다(문짝·문틀 종류는 여전히 없다). */
+  assert.ok(!(ctx.FIN_ITEMS.balcony || []).some((it) => it.label === '방문하드웨어'), 'balcony 에 방문하드웨어가 붙었다');
+  assert.ok(!(ctx.FIN_ITEMS.bath || []).some((it) => it.g === '문짝·문틀'), 'bath 에 문짝·문틀 종류가 생겼다');
 });
 
 test('이름으로 만든 방문하드웨어 항목도 handle 분류로 걸린다', () => {
@@ -475,3 +479,60 @@ test('새 현장 기본 가이드(PROP_SPACES)에도 조명 종류 아래 스위
     assert.ok(rows.some((x) => x[0] === 'outlet'), k + ' 기본 구성에 콘센트가 없다');
   }
 });
+
+/* ================= v40.39 — 대표 지시 ================= */
+
+test('포인트타일 항목은 모자이크 계열 중 400mm 이하만 건다', () => {
+  const rows = itemsOf('bath', '타일');
+  const point = rows.find((it) => it.label === '포인트타일');
+  assert.ok(point, '포인트타일 항목이 없다');
+  same(point.f[0].subs, ['모자이크', '수입·모자이크·특수타일']);
+  assert.equal(point.f[0].maxMm, 400, '포인트타일 규격 상한이 없다');
+  same(ctx.SLOT_FILTER.pointtile, { cat: 'tile', subs: ['모자이크', '수입·모자이크·특수타일'], maxMm: 400, subLabel: '포인트타일' });
+  /* 이름으로 만드는 자동 조건도 같은 상한을 건다 */
+  const auto = ctx.finAutoFilters('포인트타일', '타일', 'lbath');
+  assert.equal(auto[0].maxMm, 400);
+});
+
+test('포인트타일 필터 — 큰 판·규격 미상은 빼고 작은 모자이크·펜타일만 남는다', () => {
+  const f = ctx.SLOT_FILTER.pointtile;
+  const hit = (m) => ctx.matLinkMatch(Object.assign({ category: 'tile' }, m), f);
+  /* 실제 카탈로그에서 온 예 */
+  assert.equal(hit({ subType: '모자이크', name: '모자이크님버스', spec: '12T · 760 × 3,680mm' }), false, '스타론 대형 시트가 걸린다');
+  assert.equal(hit({ subType: '수입·모자이크·특수타일', name: 'LIMESTONE WHITE', spec: '1600×3200mm' }), false, '1,600×3,200 대형 포세린이 걸린다');
+  assert.equal(hit({ subType: '수입·모자이크·특수타일', name: 'POLY STONE', spec: '' }), false, '규격 미상 수입 시리즈가 걸린다');
+  assert.equal(hit({ subType: '수입·모자이크·특수타일', name: '카파 민트 KAPPA MINT', spec: '50x200mm' }), true, '펜타일이 빠진다');
+  assert.equal(hit({ subType: '수입·모자이크·특수타일', name: '마르게리타 콘 MARGHERITA CONES', spec: '205x205mm' }), true, '패치워크 타일이 빠진다');
+  assert.equal(hit({ subType: '모자이크', name: '레트로 에스큐4', spec: '306x306mm' }), true, '306 모자이크 시트가 빠진다');
+  /* 벽·바닥타일 슬롯은 그대로 — 이 필터에 걸리지 않는다 */
+  assert.equal(hit({ subType: '600×1200 대형 포세린', name: '대형', spec: '600x1200mm' }), false);
+  assert.equal(hit({ subType: '300×300 바닥타일', name: '바닥', spec: '300x300mm' }), false);
+  /* 규격 계산: 쉼표·소수·mm 표기를 모두 읽는다 */
+  assert.equal(ctx.matMaxSideMm({ spec: '12T · 760 × 3,680mm' }), 3680);
+  assert.equal(ctx.matMaxSideMm({ spec: '50x200mm' }), 200);
+  assert.equal(ctx.matMaxSideMm({ spec: '12.5x37.5mm / (1Sheet = 300x300mm)' }), 300);
+  assert.equal(ctx.matMaxSideMm({ spec: '' }), 0);
+});
+
+test('욕실 `마감재` 의 자재 선택에 `방문하드웨어` 가 문·문틀 필름 다음에 있다', () => {
+  const rows = itemsOf('bath', '마감재');
+  const h = rows.find((it) => it.k === 'handle');
+  assert.ok(h, '욕실 마감재에 방문하드웨어가 없다');
+  assert.equal(h.label, '방문하드웨어');
+  same(h.f, [{ cat: 'handle' }]);
+  assert.equal(rows[rows.length - 1].k, 'handle', '방문하드웨어가 마감재 맨 뒤가 아니다');
+  same(ctx.SLOT_FILTER.handle, { cat: 'handle' });
+  /* 새 현장 기본 가이드(거실욕실·예전 욕실)에도 방문하드웨어가 있다 */
+  const lb = ctx.PROP_SPACES.find((s) => s.key === 'lbath');
+  assert.ok(lb.palette.some((x) => x[0] === 'handle'), '거실욕실 기본 구성에 방문하드웨어가 없다');
+  assert.ok(ctx.SPACE_CATS.bath.indexOf('handle') >= 0, 'SPACE_CATS.bath 에 handle 이 없다');
+});
+
+test('자재 고르기 브랜드 줄은 브랜드가 하나뿐이어도 보여 준다', () => {
+  const fn = grab(events, 'mpBrandStripHTML');
+  assert.ok(!/order\.length\s*<\s*2/.test(fn), '브랜드 1개면 숨기는 조건이 남아 있다');
+  assert.match(fn, /if \(!order\.length\) return '';/);
+  assert.match(fn, /b === '공통'/, '브랜드 없는 공통만 있는 칸은 걸러야 한다');
+});
+
+
