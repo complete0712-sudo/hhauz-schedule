@@ -3734,9 +3734,19 @@
       case 'chg-add':
         if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) break;
         state.changeEdit = 'new';
+        state.chgPrefill = state.chgMemo ? { detail: state.chgMemo } : null;
         state.confirmDelChange = null;
         render();
         break;
+      /* v40.47 — 추가견적 화면(양식) 동작. 저장·서명은 기존 로직 그대로 쓴다. */
+      case 'chg-sub': chgSetSub(el.getAttribute('data-sub')); break;
+      case 'chg-filter': chgSetFilter(el.getAttribute('data-f')); break;
+      case 'chg-inc': chgToggleInc(id); break;
+      case 'chg-open': chgToggleOpen(id); break;
+      case 'chg-qty': chgStepQty(id, el.getAttribute('data-step')); break;
+      case 'chg-copy': chgCopy(id); break;
+      case 'chg-save-draft': chgSaveDraft(); break;
+      case 'chg-confirm': chgConfirm(); break;
       case 'chg-edit':
         if (!state.canEdit || PARTNER_MODE || CLIENT_MODE || !id) break;
         state.changeEdit = id;
@@ -5179,6 +5189,7 @@
         if (t.name === 'amount') formatMoneyField(t);
         return;
       }
+      if (t.id === 'chgMemo'){ state.chgMemo = t.value; return; }
       var cf = t.closest ? t.closest('form[data-form="contract"]') : null;
       if (cf && t.name === 'contractTotal') formatMoneyField(t);
     });

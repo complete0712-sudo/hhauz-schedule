@@ -4555,7 +4555,8 @@
   }
 
   function changeFormHTML(site, ch){
-    var c = ch || {};
+    var c = ch || (state.changeEdit === 'new' && state.chgPrefill ? state.chgPrefill : {});
+    if (ch) state.chgPrefill = null;
     var vat = c.vatIncluded !== false;
     return '<form class="chg-form expform" data-form="change" data-site-id="' + esc(site.id) + '" data-id="' + esc(c.id || '') + '" novalidate>'
       + '<div class="etitle">' + (ch ? '추가공사 수정' : '추가공사·변경 등록') + '<span class="tag">관리자 전용</span></div>'
@@ -4574,65 +4575,295 @@
       + '</form>';
   }
 
+    /* ================= 추가견적 (계약관리 > 추가공사·변경) =================
+     v40.47 — 기존 추가공사 데이터(site.changes)와 서명·계약금액 연동은 그대로 두고
+     화면 양식만 추가견적 시안(#39288)으로 바꾼다: 3서브탭 · 필터칩 · 수량 스텝퍼 ·
+     하단 2열 합계 · 임시저장/추가견적 확정. 견적서(estimates)와는 연동하지 않는다. */
+  function chgKindOf(c){
+    var a = Number(c.amount) || 0;
+    if (a < 0) return '삭제';
+    var t = String(c.title || '') + ' ' + String(c.detail || '');
+    if (/변경|교체|변경분/.test(t)) return '변경';
+    return '추가';
+  }
+  function chgIncluded(c){
+    return !(state.chgInc && state.chgInc[c.id] === false);
+  }
+  function chgQtyOf(c){
+    var q = state.chgQty && state.chgQty[c.id];
+    return (q > 0) ? q : 1;
+  }
+  function chgRowAmount(c){
+    return (Number(c.amount) || 0) * chgQtyOf(c);
+  }
+  function chgBaseOf(site){
+    if (typeof financeOf === 'function'){
+      var f = financeOf(site);
+      if (f && Number(f.baseRevenue) > 0) return Number(f.baseRevenue);
+    }
+    var fin = (site && site.finance) || {};
+    return Number(fin.contractTotal) || 0;
+  }
+  function chgNums(site){
+    var list = changesOf(site);
+    var base = chgBaseOf(site);
+    var add = 0, appr = 0, pend = 0, addSupply = 0, cnt = 0;
+    for (var i = 0; i < list.length; i++){
+      var c = list[i];
+      if (!chgIncluded(c)) continue;
+      cnt++;
+      var a = chgRowAmount(c);
+      var incl = c.vatIncluded !== false ? a : Math.round(a * 1.1);
+      var sup = c.vatIncluded !== false ? Math.round(a / 1.1) : a;
+      add += incl; addSupply += sup;
+      if (c.approved) appr += incl; else pend += incl;
+    }
+    var finalTotal = base + add;
+    var supply = Math.round(base / 1.1) + addSupply;
+    return { base: base, add: add, approved: appr, pending: pend, count: cnt,
+      final: finalTotal, supply: supply, vat: finalTotal - supply };
+  }
+
+  function chgRowHTML(site, c, idx){
+    var kind = chgKindOf(c);
+    var amt = chgRowAmount(c);
+    var q = chgQtyOf(c);
+    var open = state.chgOpen === c.id;
+    var confirming = state.confirmDelChange === c.id;
+    var badge = kind === '삭제' ? 'del' : kind === '변경' ? 'mod' : 'add';
+    var html = '<div class="cg-row' + (c.approved ? ' ok' : '') + (chgIncluded(c) ? '' : ' off') + (open ? ' menu' : '') + '" data-id="' + esc(c.id) + '">'
+      + '<button type="button" class="cg-ck' + (chgIncluded(c) ? ' on' : '') + '" data-act="chg-inc" data-id="' + esc(c.id) + '" aria-pressed="' + chgIncluded(c) + '" aria-label="합계 포함">' + (chgIncluded(c) ? '✓' : '') + '</button>'
+      + '<div class="cg-n"><b>' + esc(c.title) + '</b>' + (c.detail ? '<em>' + esc(c.detail) + '</em>' : '<em>' + esc(fmtFull(c.date)) + ' 등록 · ' + (c.vatIncluded !== false ? '부가세 포함' : '부가세 별도') + '</em>') + '</div>'
+      + '<span class="cg-badge ' + badge + '">' + kind + '</span>'
+      + '<div class="cg-r2"><span class="cg-u">식</span>'
+      + (c.approved
+        ? '<span class="cg-lock">서명 완료</span>'
+        : '<div class="cg-step">'
+          + '<button type="button" data-act="chg-qty" data-id="' + esc(c.id) + '" data-step="-1" aria-label="수량 줄이기">−</button>'
+          + '<span>' + (q % 1 ? q.toFixed(1) : q) + '</span>'
+          + '<button type="button" data-act="chg-qty" data-id="' + esc(c.id) + '" data-step="1" aria-label="수량 늘리기">＋</button>'
+          + '</div>')
+      + '<span class="cg-p">' + moneyText(c.amount) + '</span>'
+      + '<span class="cg-a' + (amt < 0 ? ' neg' : '') + '">' + (amt < 0 ? '-' : '') + moneyText(Math.abs(amt)) + '<u>원</u></span></div>'
+      + '<button type="button" class="cg-more' + (open ? ' on' : '') + '" data-act="chg-open" data-id="' + esc(c.id) + '" aria-label="상세">⋮</button>'
+      + '</div>';
+    if (open){
+      html += '<div class="cg-det">'
+        + '<div class="cg-dmeta"><span>등록 ' + esc(fmtFull(c.date)) + '</span><span>' + (c.vatIncluded !== false ? '부가세 포함' : '부가세 별도') + '</span>'
+        + (c.approved ? '<span>' + esc(c.approvedBy || '고객') + ' 서명 · ' + esc(fmtStamp(c.approvedAt)) + '</span>' : '<span>고객 확인 대기</span>')
+        + (c.approved && state.canEdit ? '<span>' + (c.paid ? '입금 확인 · ' + esc(fmtStamp(c.paidAt)) : '입금 확인 전') + '</span>' : '')
+        + '</div>'
+        + changeSigHTML(c)
+        + '<div class="cg-dacts">'
+        + (c.approved
+          ? '<span class="hint" style="margin:0;padding:5px 9px">서명 확정 · 수정 불가</span>'
+            + (c.paid
+              ? '<button type="button" class="btn ghost sm" data-act="chg-paid" data-id="' + esc(c.id) + '" data-paid="0">입금 확인 취소</button>'
+              : '<button type="button" class="btn primary sm" data-act="chg-paid" data-id="' + esc(c.id) + '" data-paid="1">입금 확인</button>')
+          : (confirming
+            ? '<button type="button" class="btn danger sm" data-act="chg-del-confirm" data-id="' + esc(c.id) + '">삭제</button>'
+              + '<button type="button" class="btn ghost sm" data-act="chg-del-cancel">취소</button>'
+            : '<button type="button" class="btn primary sm" data-act="sign-open" data-id="' + esc(c.id) + '">확인 및 서명</button>'
+              + '<button type="button" class="btn sm" data-act="chg-edit" data-id="' + esc(c.id) + '">수정</button>'
+              + '<button type="button" class="btn ghost sm" data-act="chg-del-ask" data-id="' + esc(c.id) + '">삭제</button>'))
+        + '</div></div>';
+    }
+    return html;
+  }
+
+  function chgHistoryHTML(site){
+    var list = changesOf(site).slice().sort(function(a, b){
+      var da = String(a.date || ''), db = String(b.date || '');
+      if (da === db) return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+      return db.localeCompare(da);
+    });
+    if (!list.length) return '<p class="as-empty">아직 추가견적 이력이 없어요.</p>';
+    var rows = list.map(function(c){
+      var k = chgKindOf(c);
+      var amt = Number(c.amount) || 0;
+      return '<div class="cg-hrow">'
+        + '<span class="cg-hd">' + esc(fmtFull(c.date)) + '</span>'
+        + '<span class="cg-badge ' + (k === '삭제' ? 'del' : k === '변경' ? 'mod' : 'add') + '">' + k + '</span>'
+        + '<div class="cg-hn"><b>' + esc(c.title) + '</b><em>' + (c.detail ? esc(c.detail) : (c.vatIncluded !== false ? '부가세 포함' : '부가세 별도')) + '</em></div>'
+        + '<span class="cg-ha' + (amt < 0 ? ' neg' : '') + '">' + (amt > 0 ? '+' : '') + moneyText(amt) + '원</span>'
+        + '<span class="cg-hst ' + (c.approved ? 'ok' : 'wait') + '">' + (c.approved ? '합의' : '대기') + '</span>'
+        + '</div>';
+    }).join('');
+    var n = chgNums(site);
+    return '<div class="cg-hist">' + rows
+      + '<div class="cg-htot"><span>합의 <b>' + moneyText(n.approved) + '원</b> · 대기 <b>' + moneyText(n.pending) + '원</b></span>'
+      + '<b>변경 후 ' + moneyText(n.final) + '원</b></div></div>';
+  }
+
+  function chgCompareHTML(site){
+    var list = changesOf(site);
+    var n = chgNums(site);
+    var rows = list.map(function(c){
+      var amt = chgRowAmount(c);
+      return '<tr><td>' + esc(c.title) + '</td><td class="r">' + (amt > 0 ? '+' : '') + moneyText(amt) + '</td>'
+        + '<td class="r ' + (c.approved ? 'pos' : '') + '">' + (c.approved ? '합의' : '대기') + '</td></tr>';
+    }).join('');
+    return '<div class="cg-cmp">'
+      + '<div class="est-tablewrap"><table class="est-table"><thead><tr><th>추가·변경 항목</th><th class="r">금액(부가세 포함)</th><th class="r">상태</th></tr></thead>'
+      + '<tbody>' + (rows || '<tr><td colspan="3" class="cg-none">아직 추가견적이 없습니다</td></tr>') + '</tbody>'
+      + '<tfoot><tr><th>합계</th><th class="r">' + (n.add > 0 ? '+' : '') + moneyText(n.add) + '</th><th class="r"></th></tr></tfoot></table></div>'
+      + '<div class="cg-cmp3">'
+      + '<div><i>기존 계약금액</i><b>' + moneyText(n.base) + '원</b></div>'
+      + '<div><i>추가·변경금액(합의 ' + moneyText(n.approved) + ' · 대기 ' + moneyText(n.pending) + ')</i><b class="pos">' + (n.add > 0 ? '+' : '') + moneyText(n.add) + '원</b></div>'
+      + '<div class="on"><i>변경 후 총 계약금액</i><b>' + moneyText(n.final) + '원</b></div>'
+      + '</div></div>';
+  }
+
   function changesAdminHTML(site){
     var list = changesOf(site);
-    var total = changeTotalOf(site);
-    /* v40.06 — 공정표와 같은 요약 카드(합의율) + 카드 목록. 버튼·동작은 예전 그대로. */
-    var apN = changeApprovedCount(site), paidN = 0;
-    for (var pi = 0; pi < list.length; pi++) if (list[pi].approved && list[pi].paid) paidN++;
-    var html = '<section class="changes uc-page" id="sec-changes">'
-      + '<div class="chg-head"><b>추가공사·변경</b><span class="tag">관리자 전용</span></div>'
-      + ucSumHTML({ pct: list.length ? apN / list.length * 100 : 0, cap: '합의율',
-          title: '합의 금액 <b>' + moneyText(total) + '</b>원',
-          items: [{ cls: 'done', label: '합의', num: apN + '/' + list.length }, { cls: 'plan', label: '대기', num: list.length - apN }, { cls: 'doing', label: '입금', num: paidN }] });
+    var n = chgNums(site);
+    if (!state.chgSub) state.chgSub = 'edit';
+    if (state.chgFilter === undefined) state.chgFilter = '';
+    var sub = state.chgSub;
+    var kindCounts = { '': list.length, '추가': 0, '변경': 0, '삭제': 0 };
+    for (var i = 0; i < list.length; i++) kindCounts[chgKindOf(list[i])]++;
+    var html = '<section class="changes uc-page cg" id="sec-changes">';
 
-    if (state.changeEdit === 'new'){
-      html += changeFormHTML(site, null);
-    } else if (!state.changeEdit){
-      html += '<div class="uc-addrow"><button type="button" class="ptc-fbtn add" data-act="chg-add"><span aria-hidden="true">＋</span>추가공사 등록</button>'
-        + '<span class="as-tip">등록한 항목은 고객 화면에 보이고, 고객이 서명하면 잠깁니다.</span></div>';
+    /* 상단 요약 — 기존 계약금액 / 추가·변경 / 변경 후 총액 */
+    html += '<div class="cg-hero">'
+      + '<div class="cg-hero-l"><div class="cg-hero-top"><b>' + esc(site.name || '현장') + '</b><span class="cg-pill">추가견적</span></div>'
+      + '<div class="cg-hero-meta">' + (site.pyeong ? esc(site.pyeong) + ' · ' : '') + '계약관리 > 추가견적'
+      + (state.canEdit ? ' · 관리자 작성' : ' · 고객 서명') + '</div>'
+      + '<div class="cg-hero-meta">' + (list.length ? '등록 ' + esc(fmtFull(list[list.length - 1].date)) : '아직 등록된 항목 없음') + '</div></div>'
+      + '<div class="cg-hero-r">'
+      + '<div class="hr"><span>기존 계약금액</span><b>' + moneyText(n.base) + '<u>원</u></b></div>'
+      + '<div class="hr"><span>추가·변경금액</span><b class="' + (n.add < 0 ? 'neg' : 'pos') + '">' + (n.add > 0 ? '+' : '') + moneyText(n.add) + '<u>원</u></b></div>'
+      + '<div class="hr total"><span>변경 후 총 계약금액</span><b>' + moneyText(n.final) + '<u>원</u></b></div>'
+      + '<div class="hr-sub"><span>합의 ' + moneyText(n.approved) + ' · 대기 ' + moneyText(n.pending) + '</span>'
+      + '<em class="es-band ' + (n.pending ? 'low' : 'ok') + '">' + (n.pending ? '서명 대기' : '합의 완료') + '</em></div></div></div>';
+
+    /* 내부 3서브탭 */
+    html += '<div class="cg-subtabs">'
+      + [['edit', '추가·변경견적'], ['history', '변경이력'], ['compare', '최종금액 비교']].map(function(t){
+        return '<button type="button" class="cg-sub' + (sub === t[0] ? ' on' : '') + '" data-act="chg-sub" data-sub="' + t[0] + '">' + t[1] + '</button>';
+      }).join('') + '</div>';
+
+    if (sub === 'history') return html + chgHistoryHTML(site) + '</section>';
+    if (sub === 'compare') return html + chgCompareHTML(site) + '</section>';
+
+    /* 필터 칩 */
+    html += '<div class="cg-chips">'
+      + [['', '전체'], ['추가', '추가'], ['변경', '변경'], ['삭제', '삭제']].map(function(k){
+        return '<button type="button" class="cg-chip' + ((state.chgFilter || '') === k[0] ? ' on' : '') + '" data-act="chg-filter" data-f="' + k[0] + '">'
+          + k[1] + '<em>' + (kindCounts[k[0]] || 0) + '</em></button>';
+      }).join('') + '</div>';
+
+    /* 등록·수정 폼 (기존 폼 그대로) */
+    if (state.canEdit && state.changeEdit === 'new') html += changeFormHTML(site, null);
+    else if (state.canEdit && state.changeEdit && list.some(function(c){ return c.id === state.changeEdit; })){
+      html += changeFormHTML(site, list.filter(function(c){ return c.id === state.changeEdit; })[0]);
     }
 
-    if (!list.length){
-      html += '<p class="as-empty">아직 추가공사·변경 내역이 없어요.</p>';
-    } else {
-      html += '<div class="chg-list">';
-      for (var i = 0; i < list.length; i++){
-        var c = list[i];
-        if (state.changeEdit === c.id){ html += changeFormHTML(site, c); continue; }
-        var confirming = state.confirmDelChange === c.id;
-        /* v40.06 — 카드: 번호 · 아이콘 · 항목명/등록일·부가세 · 상태 알약(대기/합의) · 입금 알약 · 금액, 아래에 상세·서명·버튼 */
-        html += '<div class="chg uc-card pt-card' + (c.approved ? ' approved' : '') + '">'
-          + '<span class="ptc-no">' + pad2(i + 1) + '</span>'
-          + '<span class="ptc-ic">' + UI_ICON.fileplus + '</span>'
-          + '<span class="ptc-main"><b class="ptc-nm chg-title">' + esc(c.title) + '</b>'
-          +   '<span class="ptc-dt">' + PT_IC.cal + '<span>등록 ' + esc(fmtFull(c.date)) + ' · ' + (c.vatIncluded !== false ? '부가세 포함' : '부가세 별도') + '</span></span></span>'
-          + '<span class="ptc-meta">'
-          +   (c.approved ? '<span class="ptc-st done">' + PT_IC.done + '합의 완료</span>' : '<span class="ptc-st plan">' + PT_IC.plan + '고객 확인 대기</span>')
-          +   (c.approved ? (c.paid ? '<span class="ptc-st doing">' + PT_IC.doing + '입금 확인</span>' : '<span class="ptc-st late">' + PT_IC.late + '입금 전</span>') : '')
-          +   '<b class="uc-amt chg-amt">' + moneyText(c.amount) + '원</b>'
-          + '</span>'
-          + '<div class="uc-ext">'
-          + (c.detail ? '<div class="chg-detail">' + esc(c.detail) + '</div>' : '')
-          + changeMetaHTML(c, true)
-          + changeSigHTML(c)
-          + '<div class="chg-acts">'
-          +   (c.approved
-              ? '<span class="hint" style="margin:0;padding:5px 9px">서명 확정 · 수정 불가</span>'
-                + (c.paid
-                  ? '<button type="button" class="btn ghost sm" data-act="chg-paid" data-id="' + esc(c.id) + '" data-paid="0">입금 확인 취소</button>'
-                  : '<button type="button" class="btn primary sm" data-act="chg-paid" data-id="' + esc(c.id) + '" data-paid="1">입금 확인</button>')
-              : (confirming
-                ? '<button type="button" class="btn danger sm" data-act="chg-del-confirm" data-id="' + esc(c.id) + '">삭제</button>'
-                  + '<button type="button" class="btn ghost sm" data-act="chg-del-cancel">취소</button>'
-                : '<button type="button" class="btn primary sm" data-act="sign-open" data-id="' + esc(c.id) + '">확인 및 서명</button>'
-                  + '<button type="button" class="btn sm" data-act="chg-edit" data-id="' + esc(c.id) + '">수정</button>'
-                  + '<button type="button" class="btn ghost sm" data-act="chg-del-ask" data-id="' + esc(c.id) + '">삭제</button>'))
-          + '</div></div></div>';
-      }
-      html += '</div>';
+    /* 표 */
+    var shown = list.filter(function(c){ return !state.chgFilter || chgKindOf(c) === state.chgFilter; });
+    html += '<div class="cg-table">'
+      + '<div class="cg-hrow2"><span></span><span>품목 / 상세내용</span><span>구분</span><span>단위</span><span>수량</span><span>단가</span><span>금액</span><span></span></div>'
+      + shown.map(function(c, idx){ return chgRowHTML(site, c, idx); }).join('')
+      + (shown.length ? '' : '<p class="cg-none">' + (state.chgFilter ? esc(state.chgFilter) + ' 항목이 없습니다' : '추가·변경할 항목을 등록해 보세요') + '</p>')
+      + '</div>';
+
+    /* 액션 */
+    if (state.canEdit){
+      var copySrc = state.chgOpen || (list.length ? list[list.length - 1].id : '');
+      html += '<div class="cg-acts">'
+        + '<button type="button" class="cg-a-add" data-act="chg-add">＋ 품목 추가</button>'
+        + '<button type="button" class="cg-a-copy" data-act="chg-copy" data-id="' + esc(copySrc) + '">복사 추가</button>'
+        + '<button type="button" class="cg-a-sign" data-act="chg-confirm">고객 서명 · 확정</button>'
+        + '</div>';
+      html += '<label class="cg-memo"><span>변경 사유 / 메모</span>'
+        + '<input class="no-box" id="chgMemo" value="' + esc(state.chgMemo || '') + '" placeholder="적으면 새 항목의 상세내용에 들어갑니다."></label>';
+    }
+
+    /* 하단 2열 합계 */
+    html += '<div class="cg-sum2">'
+      + '<div class="cs2"><div class="r"><span>기존 계약금액</span><b>' + moneyText(n.base) + '원</b></div>'
+      + '<div class="r"><span>추가·변경금액</span><b class="' + (n.add < 0 ? 'neg' : 'pos') + '">' + (n.add > 0 ? '+' : '') + moneyText(n.add) + '원</b></div>'
+      + '<div class="r total"><span>변경 후 총 계약금액</span><b>' + moneyText(n.final) + '원</b></div></div>'
+      + '<div class="cs2"><div class="r"><span>공급가액</span><b>' + moneyText(n.supply) + '원</b></div>'
+      + '<div class="r"><span>부가세(10%)</span><b>' + moneyText(n.vat) + '원</b></div>'
+      + '<div class="r total"><span>총액</span><b>' + moneyText(n.supply + n.vat) + '원</b></div></div></div>';
+
+    /* 하단 액션 바 */
+    if (state.canEdit){
+      html += '<div class="cg-bar">'
+        + '<button type="button" class="cg-bar-save" data-act="chg-save-draft">임시저장</button>'
+        + '<button type="button" class="cg-bar-ok" data-act="chg-confirm">추가견적 확정</button>'
+        + '</div>';
     }
     return html + '</section>';
+  }
+
+  /* --- 추가견적 화면 동작 (기존 저장·서명 로직 재사용) --- */
+  function chgSetSub(sub){ state.chgSub = sub || 'edit'; state.chgOpen = ''; render(); }
+  function chgSetFilter(f){ state.chgFilter = f || ''; render(); }
+  function chgToggleInc(id){
+    state.chgInc = state.chgInc || {};
+    state.chgInc[id] = (state.chgInc[id] === false) ? true : false;
+    render();
+  }
+  function chgToggleOpen(id){ state.chgOpen = (state.chgOpen === id) ? '' : id; render(); }
+  function chgStepQty(id, d){
+    var site = currentSite();
+    var c = site ? changesOf(site).filter(function(x){ return x.id === id; })[0] : null;
+    if (!c || c.approved) return;
+    state.chgQty = state.chgQty || {};
+    var q = chgQtyOf(c) + (Number(d) || 0);
+    state.chgQty[id] = Math.max(1, Math.round(q * 10) / 10);
+    render();
+  }
+  function chgCopy(id){
+    var site = currentSite();
+    var c = site ? changesOf(site).filter(function(x){ return x.id === id; })[0] : null;
+    if (!c) return;
+    state.chgPrefill = { title: c.title + ' (복사)', detail: c.detail || '', amount: Number(c.amount) || 0, vatIncluded: c.vatIncluded !== false, date: todayStr() };
+    state.changeEdit = 'new';
+    state.chgOpen = '';
+    render();
+  }
+  async function chgFlush(){
+    var site = currentSite();
+    if (!site || !state.canEdit) return false;
+    var list = changesOf(site);
+    var dirty = 0;
+    for (var i = 0; i < list.length; i++){
+      var c = list[i];
+      var q = state.chgQty && state.chgQty[c.id];
+      if (c.approved || !q || q === 1) continue;
+      var body = await mutate({
+        action: 'save-change', siteId: site.id,
+        change: { id: c.id, title: c.title, detail: c.detail || '', amount: Math.round((Number(c.amount) || 0) * q), vatIncluded: c.vatIncluded !== false, date: c.date }
+      }, '추가견적 수량을 저장했어요');
+      if (body){ delete state.chgQty[c.id]; dirty++; }
+    }
+    if (dirty) render();
+    return true;
+  }
+  async function chgSaveDraft(){
+    await chgFlush();
+    toast('저장했습니다');
+  }
+  async function chgConfirm(){
+    var site = currentSite();
+    if (!site) return;
+    await chgFlush();
+    var list = changesOf(site);
+    var next = null;
+    for (var i = 0; i < list.length; i++){
+      if (!list[i].approved && chgIncluded(list[i])){ next = list[i]; break; }
+    }
+    if (!next){ toast('서명할 추가견적이 없습니다 · 모두 합의 완료'); return; }
+    if (!state.canEdit){
+      openSign(next.id);
+      return;
+    }
+    var pending = list.filter(function(c){ return !c.approved && chgIncluded(c); });
+    openSign(next.id);
+    toast('추가견적 확정 · ' + pending.length + '건은 고객 서명으로 확정됩니다');
   }
 
   function changesCardHTML(site){

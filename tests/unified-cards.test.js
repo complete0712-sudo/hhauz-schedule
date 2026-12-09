@@ -53,9 +53,15 @@ test('세 화면이 공정표 카드(.pt-card · .ptc-*)와 요약 카드를 쓰
   const asList = fnSource(render, 'asAdminHTML');
   assert.match(asList, /ucSumHTML\(/);
   for (const v of ["'all'", "'open'", "'done'", "'hold'"]) assert.ok(asList.includes("asChip(" + v), v);
+  /* v40.47 — 추가견적 화면은 시안(#39288) 양식(요약·3서브탭·필터칩·수량 스텝퍼)으로 바뀌었고,
+     저장·서명·입금 확인 같은 예전 동작 이름은 그대로 쓴다. */
   const chg = fnSource(render, 'changesAdminHTML');
-  assert.match(chg, /chg uc-card pt-card/);
-  for (const act of ['chg-add', 'sign-open', 'chg-edit', 'chg-del-ask', 'chg-del-confirm', 'chg-paid']) assert.ok(chg.includes(act), act);
+  assert.match(chg, /cg-hero/);
+  assert.match(chg, /cg-subtabs/);
+  assert.match(chg, /cg-chips/);
+  for (const act of ['chg-add', 'chg-confirm', 'chg-save-draft', 'chg-copy']) assert.ok(chg.includes(act), act);
+  const chgRow = fnSource(render, 'chgRowHTML');
+  for (const act of ['sign-open', 'chg-edit', 'chg-del-ask', 'chg-del-confirm', 'chg-paid']) assert.ok(chgRow.includes(act), act);
   const row = fnSource(settle, 'payRowHTML');
   assert.match(row, /payrow uc-card pt-card/);
   for (const k of ['.paid', '.amount', '.date', '.memo', 'pay-kakao', 'pay-sms', 'pay-extra-del']) assert.ok(row.includes(k), k);
