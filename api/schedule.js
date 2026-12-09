@@ -2104,8 +2104,22 @@ function cleanEstLine(raw) {
     cost: cleanEstMoney(raw.cost),
     mat: cleanEstMoney(raw.mat), labor: cleanEstMoney(raw.labor), out: cleanEstMoney(raw.out),
     trans: cleanEstMoney(raw.trans), exp: cleanEstMoney(raw.exp),
-    note: cleanText(raw.note, 120)
+    note: cleanText(raw.note, 120),
+    /* v40.54 — 물량 자동 산출로 채운 수량이면 1 */
+    qa: raw.qa === 1 || raw.qa === true ? 1 : 0
   };
+}
+/* v40.54 — 물량 산출 기준(전용면적㎡·방·욕실·천장고m). 비운 값은 저장하지 않는다(화면이 평형으로 추정). */
+function cleanEstQa(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  const lim = { area: [10, 1000], rooms: [0, 20], baths: [0, 10], ceil: [1.8, 6] };
+  for (const k of Object.keys(lim)) {
+    const n = Number(raw[k]);
+    if (raw[k] === '' || raw[k] === null || raw[k] === undefined || !Number.isFinite(n)) continue;
+    out[k] = Math.round(Math.max(lim[k][0], Math.min(lim[k][1], n)) * 10) / 10;
+  }
+  return out;
 }
 function cleanEstChange(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -2159,6 +2173,7 @@ function cleanEstimate(raw) {
     },
     manager: { name: cleanText(mg.name, 30), phone: cleanText(mg.phone, 30) },
     items, changes,
+    qa: cleanEstQa(raw.qa),
     createdAt: isoText(raw.createdAt),
     updatedAt: isoText(raw.updatedAt)
   };

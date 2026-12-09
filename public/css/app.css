@@ -5297,13 +5297,14 @@
      ============================================================ */
   @media (prefers-color-scheme: light){
     :root{
-      --bg:#FBFBFA; --bg-2:#F7F3EE; --card:#FFFFFF;  /* v40.15 — 그림처럼 거의 흰 바탕(예전 #FAF7F2 연보라) */
-      --ink:#211A14; --sub:#40362E; --faint:#988E82;
-      --line:#E6DFD3; --line-strong:#EDE6DB;
-      --bronze:#29231D; --bronze-soft:#EBE4DA; --bronze-ink:#29231D;
-      --sage:#29231D; --sage-soft:#F1EADF;
+      /* v40.54 — 시안(#39701 · #39762)의 웜 아이보리·브라운으로 잠근다 */
+      --bg:#F6F2EB; --bg-2:#F2ECE2; --card:#FFFFFF;
+      --ink:#2B231D; --sub:#7B7064; --faint:#A2988C;
+      --line:#E6DFD3; --line-strong:#EFE8DE;
+      --bronze:#7B5D45; --bronze-soft:#EFE8DE; --bronze-ink:#2B231D;
+      --sage:#8A6D53; --sage-soft:#F3EDE4;
       --shadow:0 1px 2px rgba(33,26,20,.03), 0 12px 26px -20px rgba(33,26,20,.30);
-      --w-r:18px; --w-r-sm:14px; --w-beige:#EBE4DA; --w-beige-2:#F3ECE1;
+      --w-r:18px; --w-r-sm:14px; --w-beige:#EFE8DE; --w-beige-2:#F6F2EB;
     }
     body{background:var(--bg); color:var(--ink)}
     .app{background:var(--bg)}
