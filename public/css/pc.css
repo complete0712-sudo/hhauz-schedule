@@ -415,6 +415,8 @@
   html:not([data-view="mobile"]) .m4-nav{background:#FBFCFD; border-right:1px solid var(--pc-line); padding:12px 10px 30px}
   html:not([data-view="mobile"]) .m4-scroll{padding:14px 16px 26px; background:var(--pc-bg)}
   html:not([data-view="mobile"]) .m4-panel{border-left:1px solid var(--pc-line); background:#fff}
+  /* 좁은 PC에서는 개수 글자를 접어 탭·정렬·보기 아이콘이 한 줄에 들어가게 한다 */
+  @media (max-width:1599px){ html:not([data-view="mobile"]) .m4-tools .m4-count{display:none} }
   /* 자재 카드 — 시안처럼 사진 위 분류 칩 · 라운드 스펙 행 · 자재 넣기 */
   html:not([data-view="mobile"]) .m4-grid{grid-template-columns:repeat(auto-fill,minmax(182px,1fr)); gap:12px}
   html:not([data-view="mobile"]) .m4-card{border:1px solid #E6E9ED; border-radius:12px; background:#fff; overflow:hidden;
