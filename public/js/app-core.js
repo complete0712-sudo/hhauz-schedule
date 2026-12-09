@@ -1059,9 +1059,11 @@
       { k: 'fan', label: '환풍기', g: '환기·설비', mk: 'product', f: [{ cat: 'bath', sub: '환풍기', exact: true }, { cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '환풍기|휴젠뜨|환기|힘펠' }, { cat: 'bath', kw: '힘펠|환풍기' }, { cat: 'electronics', kw: '환풍|욕실팬' }] },
       { k: 'drain', label: '배수 및 설비', g: '환기·설비', mk: 'palette', f: [{ cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '트랩|폽업|배수|오수' }, { cat: 'bath', sub: '세면기', exact: true, kw: '트랩|폽업|배수' }, { cat: 'sink', sub: '싱크볼', exact: true, kw: '트랩|폽업|배수' }] },
       /* v40.36 — 욕실 천장재는 SMC 천장판 수집분(data/v4036-smc-ceiling.json: 분류 bath · 세부분류
-         `욕실 천장재`)과 벽지·필름으로 들어오는 천장재를 모두 건다.
-         바로 아래 `이너솔`(이노솔·바리솔·미러솔)은 따로 고르도록 이 칸에서는 빼 둔다(nkw). */
-      { k: 'ceil', label: '욕실 천장재', g: '마감재', mk: 'palette', f: [{ cat: 'bath', sub: '욕실 천장재', exact: true }, { cat: 'bath', kw: 'SMC|천장', nkw: INOSOL_KW }, { cat: 'wallpaper', subs: ['방염·기능성벽지', '일반·기타 벽지'], nkw: INOSOL_KW }, { cat: 'wallpaper', kw: 'SMC|천장', nkw: INOSOL_KW }, { cat: 'film', nkw: INOSOL_KW }] },
+         `욕실 천장재`)과 글자에 SMC 가 있는 천장재만 건다.
+         v40.36b — 라이브 실측에서 이 칸에 벽지 2,500여 종이 함께 떠 SMC 5종이 뒤로 묻혔다.
+         벽지·필름·도기 전체를 거는 넓은 조건을 걷어 내고 SMC 천장재만 남긴다(대표 지시
+         `욕실 천장재에 욕실 smc천장들 가져오기`). 바로 아래 `이너솔`은 따로 고르도록 빼 둔다(nkw). */
+      { k: 'ceil', label: '욕실 천장재', g: '마감재', mk: 'palette', f: [{ cat: 'bath', sub: '욕실 천장재', exact: true }, { cat: 'all', kw: 'SMC', nkw: INOSOL_KW }] },
       /* v40.36 — 대표 통화 지시: 욕실 천장재(SMC)와 별도로 `이너솔` 전용 칸을 둔다.
          데이터 패치(data/v4036-inosol.json)의 이노솔 · 바리솔 · 미러솔 3종은 카탈로그 분류 bath ·
          sub_type `이노솔` 로 들어온다. sub_type 이 다르게 들어와도 이름·브랜드 글자로 걸린다. */

@@ -141,6 +141,7 @@ ok('바닥타일 = 600×600 · 300×300 만', pools.floor.n > 0 && Object.keys(p
 ok('포인트타일 = 모자이크 계열만', pools.point.n > 0 && Object.keys(pools.point.subs).every((s) => ['모자이크', '수입·모자이크·특수타일'].indexOf(s) >= 0), pools.point);
 ok('환풍기 슬롯에 자재 있음', pools.fan.n > 0, pools.fan);
 ok('욕실 천장재 슬롯에 자재 있음', pools.ceil.n > 0, pools.ceil);
+ok('욕실 천장재 = SMC 5종만(벽지·필름 안 섞임)', pools.ceil.n === 5 && Object.keys(pools.ceil.subs).join() === '욕실 천장재', pools.ceil);
 ok('세면대 슬롯에 자재 있음', pools.basin.n > 0, pools.basin);
 console.log('파티션(수집 전)', JSON.stringify(pools.part));
 
