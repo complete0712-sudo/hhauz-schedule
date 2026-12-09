@@ -2187,6 +2187,8 @@ function normalizeDoc(raw) {
     teamRequests: cleanTeamList(raw.teamRequests, LIMITS.teamRequests, cleanTeamRequest),
     /* v40.46 — 견적서(관리자 응답에만 실린다). */
     estimates: cleanEstimateList(raw.estimates),
+    /* v40.48 — 홈 카테고리 개인화 설정(관리자 응답에만 실린다). */
+    homeLayout: cleanHomeLayout(raw.homeLayout),
     sites
   };
 }
