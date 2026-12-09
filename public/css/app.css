@@ -8128,6 +8128,12 @@ html body .spk-empty{color:#6B6459}
 .fxp-sh{display:flex;align-items:center;gap:7px;margin:14px 0 8px;min-width:0}
 .fxp-sh>b{font-size:13.5px;font-weight:850;letter-spacing:-.03em;color:var(--ink);white-space:nowrap}
 .fxp-sh>em{font-style:normal;font-size:12px;font-weight:750;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v40.36 — 2 종류 선택 오른쪽 끝 `초기화`(현재 공간의 종류·자재 선택을 기본으로) */
+.fxp-reset{margin-left:auto;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;
+  border:1px solid var(--line-strong);border-radius:999px;background:transparent;color:var(--sub);
+  font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;flex:0 0 auto}
+.fxp-reset .fxi{width:13px;height:13px;opacity:.85}
+.fxp-reset:active{background:var(--bg-2)}
 .fxp-no{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
   background:var(--ink);color:var(--bg);font-size:12px;font-weight:850;font-style:normal;flex:0 0 20px}
 
@@ -8185,7 +8191,7 @@ html body .spk-empty{color:#6B6459}
   padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;
   color:var(--ink);font-size:12px;font-weight:850;letter-spacing:-.02em;white-space:nowrap;flex:0 0 auto}
 .fxp-ebtn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.fxp-ebar{display:flex;align-items:center;gap:6px;margin:0 0 9px;padding:7px 8px;
+.fxp-ebar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 9px;padding:7px 8px;
   border:1px solid var(--line);border-radius:12px;background:var(--bg-2)}
 .fxp-ebar>b{margin-right:auto;padding-left:4px;font-size:12px;font-weight:850;color:var(--ink);
   font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -8193,8 +8199,23 @@ html body .spk-empty{color:#6B6459}
   border-radius:9px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);
   font-size:12px;font-weight:800;white-space:nowrap;flex:0 0 auto}
 .fxp-ebar button.del{color:#B4342A;border-color:#E4C6C0}
+/* v40.36 — `자재 선택 취소`(고른 자재만 비움) — 삭제(빨강)와 구별되는 차분한 테두리 */
+.fxp-ebar button.pick{color:var(--ink);border-color:var(--line-strong);background:var(--bg)}
+/* v40.36 — `전체적용`(다른 공간 같은 품목에 한 번에) — 편집 바의 중심 동작 */
+.fxp-ebar button.all{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .fxp-ebar button.ghost{background:transparent;border-color:transparent;color:var(--sub);padding:0 8px}
 .fxp-ebar button:disabled{opacity:.4}
+/* v40.36 — 390px 에서 버튼 다섯 개가 넘치지 않게 두 줄: 위 `N개 선택`·`취소`, 아래 네 버튼 같은 폭 */
+@media (max-width:520px){
+  .fxp-ebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:center;padding:8px}
+  .fxp-ebar>b{grid-column:1 / span 3;grid-row:1;margin:0;padding-left:2px;align-self:center}
+  .fxp-ebar>button.ghost{grid-column:4;grid-row:1;justify-self:stretch;padding:0 4px}
+  .fxp-ebar>button[data-act="fxp-detail"]{grid-column:1;grid-row:2}
+  .fxp-ebar>button[data-act="fxp-unpick"]{grid-column:2;grid-row:2}
+  .fxp-ebar>button[data-act="fxp-applyall"]{grid-column:3;grid-row:2}
+  .fxp-ebar>button[data-act="fxp-clear"]{grid-column:4;grid-row:2}
+  .fxp-ebar button[data-act]{min-width:0;padding:0 3px;font-size:12px;letter-spacing:-.03em}
+}
 @media (prefers-color-scheme:dark){
   .fxp-ebar button.del{color:#F0A79E;border-color:#5A3A35}
 }
@@ -10736,6 +10757,7 @@ html body .spk-sub2{font-size:14px}
 .fxp-all>em{font-size:13px}
 .fxp-sh>b{font-size:13.5px}
 .fxp-sh>em{font-size:12px}
+.fxp-reset{font-size:12px}
 .fxp-no{font-size:12px}
 .fxp-sp b{font-size:12px}
 .fxp-k b{font-size:12px}
@@ -10749,6 +10771,7 @@ html body .spk-sub2{font-size:14px}
 .fxp-ebtn{font-size:12px}
 .fxp-ebar>b{font-size:12px}
 .fxp-ebar button{font-size:12px}
+@media (max-width:520px){.fxp-ebar button[data-act]{font-size:12px}}
 .fxp-ct>b{font-size:13px}
 .fxp-r{font-size:12px}
 .fxp-r>i{font-size:12px}
@@ -13096,6 +13119,7 @@ html body .spk-empty{color:#6B6459}
 .fxp-all>em{color:var(--ink)}
 .fxp-sh>b{color:var(--ink)}
 .fxp-sh>em{color:var(--faint)}
+.fxp-reset{color:var(--sub)}
 .fxp-no{color:var(--bg)}
 .fxp-sp,.fxp-k{color:var(--sub)}
 .fxp-sp .fxp-ic,.fxp-k .fxp-ic{color:inherit}
@@ -13113,6 +13137,8 @@ html body .spk-empty{color:#6B6459}
 .fxp-ebar>b{color:var(--ink)}
 .fxp-ebar button{color:var(--ink)}
 .fxp-ebar button.del{color:#B4342A}
+.fxp-ebar button.pick{color:var(--ink)}
+.fxp-ebar button.all{color:var(--bg)}
 .fxp-ebar button.ghost{color:var(--sub)}
 @media (prefers-color-scheme:dark){.fxp-ebar button.del{color:#F0A79E}}
 .fxp-bd.chk{color:var(--faint)}

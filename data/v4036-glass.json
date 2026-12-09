@@ -1,0 +1,136 @@
+{
+ "generated": "2026-12-09T01:01:23.428Z",
+ "scope": "glass_mirror | 유리·거울 유리 종류 보강",
+ "before_count": 9,
+ "added": [
+  {
+   "id": "gm-door-glass",
+   "name": "도어유리 (도어용 강화유리)",
+   "spec": "8~10T 강화유리 · 도어(중문·여닫이)용 타공·모서리 가공 · 접합(복층) 옵션",
+   "image_url": "/data/glass/door-glass.jpg",
+   "source_url": "https://www.tbglass.co.kr/products/glass-material.html?lang=ko",
+   "verify": {
+    "exists": true
+   }
+  }
+ ],
+ "added_count": 1,
+ "items": [
+  {
+   "id": "gm-door-glass",
+   "category": "glass_mirror",
+   "sub_type": "유리·거울",
+   "brand": "공통",
+   "name": "도어유리 (도어용 강화유리)",
+   "model": "",
+   "spec": "8~10T 강화유리 · 도어(중문·여닫이)용 타공·모서리 가공 · 접합(복층) 옵션",
+   "note": "도어에 쓰는 강화유리. 강화 후에는 절단·타공이 불가하므로 크기·구멍 위치·모서리 가공을 강화 전에 확정한다. 파손 시 비산을 줄이려면 접합(복층) 구성을 함께 검토한다.",
+   "option_note": "두께 8T·10T / 색상 투명·브론즈·그레이 / 접합(복층) 여부 / 테두리(프레임) 유무 — 종류가 아니라 옵션",
+   "image_url": "/data/glass/door-glass.jpg",
+   "image_source_url": "https://m.blog.naver.com/workcnc/222701340616",
+   "source_url": "https://www.tbglass.co.kr/products/glass-material.html?lang=ko",
+   "source2_url": "https://samhaengglass.co.kr/tempered-glass/",
+   "source_class": "공식 제조사 자료 + 시공 사례",
+   "source_class_detail": "태범글라스텍 · 삼행유리공업 · 워크씨엔",
+   "proposal_ok": true,
+   "verify": {
+    "exists": true
+   }
+  }
+ ],
+ "existing_patch": [
+  {
+   "id": "gm-silver-mirror",
+   "name": "은경",
+   "sub_type": "유리·거울",
+   "action": "keep"
+  },
+  {
+   "id": "gm-bronze-mirror",
+   "name": "브론즈경",
+   "sub_type": "유리·거울",
+   "action": "keep"
+  },
+  {
+   "id": "gm-black-mirror",
+   "name": "흑경",
+   "sub_type": "유리·거울",
+   "action": "keep"
+  },
+  {
+   "id": "gm-tempered-glass",
+   "name": "강화유리",
+   "sub_type": "유리·거울",
+   "action": "option-record",
+   "option_note": "두께 3T~10T(샤워부스 8T·10T) / 색상 투명·브론즈·다크그레이·그린 / 무늬(모루·아쿠아·미스트) / 접합(복층·PVB) / 테두리(프레임) — 모두 강화유리 \"종류\"가 아닌 가공·구성 옵션으로 관리"
+  },
+  {
+   "id": "gm-moru",
+   "name": "모루유리 (세로결 무늬유리)",
+   "sub_type": "유리·거울",
+   "action": "keep"
+  },
+  {
+   "id": "gm-aqua",
+   "name": "아쿠아유리 (물결 무늬유리)",
+   "sub_type": "유리·거울",
+   "action": "keep"
+  },
+  {
+   "id": "gm-wired",
+   "name": "망입유리 (철망 삽입 안전유리)",
+   "sub_type": "유리·거울",
+   "action": "keep"
+  },
+  {
+   "id": "gm-mist",
+   "name": "미스트유리 (안개 무늬유리)",
+   "sub_type": "유리·거울",
+   "action": "keep"
+  },
+  {
+   "id": "gm-fabric",
+   "name": "패브릭유리 (직물무늬 강화유리)",
+   "sub_type": "유리·거울",
+   "action": "keep"
+  }
+ ],
+ "verified_sources": [
+  {
+   "type": "강화유리",
+   "basis": "태범글라스텍 — 강화유리는 소재가 아니라 열처리 가공 구분, 백유리는 저철분 소재, 접합은 추가 구성",
+   "url": "https://www.tbglass.co.kr/products/glass-material.html?lang=ko"
+  },
+  {
+   "type": "강화유리 규격·색상",
+   "basis": "삼행유리공업 — 3T~10T, 투명·브론즈·다크그레이, 모루·아쿠아·미스트 무늬, 중문유리 적용",
+   "url": "https://samhaengglass.co.kr/tempered-glass/"
+  }
+ ],
+ "considered_not_added": [
+  {
+   "name": "백유리(저철분유리)",
+   "reason": "소재 구분으로는 실재하나(태범글라스텍) 이번 패치에서 공식 단독 제품컷을 확보하지 못해 제품 항목으로 만들지 않음 — 강화유리 옵션(투명도·색감)으로 흡수"
+  },
+  {
+   "name": "접합유리(복층·PVB)",
+   "reason": "가공·구성 옵션이므로 유리 종류로 만들지 않고 도어유리·강화유리 옵션으로 기록"
+  },
+  {
+   "name": "사틴유리(프로스트)",
+   "reason": "시공·유통은 확인되나 공식 제품컷 미확보"
+  },
+  {
+   "name": "컬러유리(청·그린·그레이·브론즈)",
+   "reason": "색상 옵션으로 처리(종류로 늘리지 않음)"
+  },
+  {
+   "name": "로이유리·저반사(AR)유리",
+   "reason": "창호용 기능유리로 욕실·내장 유리 칸 대상 아님"
+  },
+  {
+   "name": "테두리(프레임)",
+   "reason": "제품이 아니라 시공 방식(프레임/무프레임) 옵션"
+  }
+ ]
+}

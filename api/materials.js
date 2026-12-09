@@ -49,7 +49,7 @@ const CATEGORIES = {
   deco_molding: '데코몰딩',
   baseboard: '걸레받이',
   glass_mirror: '유리·거울',
-  handle: '손잡이',
+  handle: '방문하드웨어',
   hardware: '도어락/인터폰',
   window: '창호',
   bath: '욕실 도기·수전',

@@ -1,0 +1,81 @@
+{
+ "generated": "2026-12-09T00:59:18.683Z",
+ "note": "욕실 3번 자재선택 파티션 전용 3종 (조적파티션·강화유리부스·유리파티션)",
+ "category": "bath",
+ "sub_type": "파티션",
+ "count": 3,
+ "items": [
+  {
+   "id": "bath-partition-masonry",
+   "category": "bath",
+   "sub_type": "파티션",
+   "brand": "공통",
+   "name": "조적파티션",
+   "model": "조적파티션",
+   "spec": "반조적(조적벽) + 상부 유리 마감 · 욕실 실측 후 조적 높이 결정",
+   "note": "욕실 샤워부와 도기 구역을 나누는 반조적 벽. 상부에 무프레임 유리를 얹어 개방감을 살리는 시공이 일반적이다. 실제 시공 사진(워크씨엔 파티션·샤워부스).",
+   "spaces": [
+    "욕실"
+   ],
+   "image_url": "/data/bath-partition/juck-partition.jpg",
+   "image_source_url": "https://m.blog.naver.com/workcnc/222701340616",
+   "source_url": "https://m.blog.naver.com/workcnc/222701340616",
+   "source_class": "시공 전문업체",
+   "source_class_detail": "워크씨엔 파티션·샤워부스",
+   "proposal_ok": true,
+   "verify": {
+    "exists": true,
+    "bytes": 191880,
+    "size": "(807, 1400)"
+   }
+  },
+  {
+   "id": "bath-partition-glass-booth",
+   "category": "bath",
+   "sub_type": "파티션",
+   "brand": "공통",
+   "name": "강화유리부스",
+   "model": "강화유리부스",
+   "spec": "8~10mm 강화유리 · 코너형(ㄱ자) · 스테인리스 프레임 · 여닫이 도어",
+   "note": "샤워 공간을 사방 유리로 세우는 강화유리 부스. 상부·모서리 프레임과 하부 실리콘으로 고정하고, 도어는 힌지 또는 무힌지로 시공한다.",
+   "spaces": [
+    "욕실"
+   ],
+   "image_url": "/data/bath-partition/glass-booth.jpg",
+   "image_source_url": "https://www.jibsa365.com/kz/shower-24",
+   "source_url": "https://www.jibsa365.com/kz/shower-24",
+   "source_class": "시공 전문업체",
+   "source_class_detail": "집사365 (욕실 샤워부스 시공 사례)",
+   "proposal_ok": true,
+   "verify": {
+    "exists": true,
+    "bytes": 209870,
+    "size": "(1050, 1400)"
+   }
+  },
+  {
+   "id": "bath-partition-glass",
+   "category": "bath",
+   "sub_type": "파티션",
+   "brand": "공통",
+   "name": "유리파티션",
+   "model": "유리파티션",
+   "spec": "8mm 무프레임 강화유리 · 반조적 상부 또는 바닥 고정 · 물튐 방지",
+   "note": "조적벽이나 젠다이 위에 무프레임 강화유리를 세워 샤워 구역을 나누는 파티션. 프레임 없이 실리콘·클램프로 고정한다.",
+   "spaces": [
+    "욕실"
+   ],
+   "image_url": "/data/bath-partition/glass-partition.jpg",
+   "image_source_url": "https://m.blog.naver.com/workcnc/222701340616",
+   "source_url": "https://m.blog.naver.com/workcnc/222701340616",
+   "source_class": "시공 전문업체",
+   "source_class_detail": "워크씨엔 파티션·샤워부스",
+   "proposal_ok": true,
+   "verify": {
+    "exists": true,
+    "bytes": 127810,
+    "size": "(763, 798)"
+   }
+  }
+ ]
+}

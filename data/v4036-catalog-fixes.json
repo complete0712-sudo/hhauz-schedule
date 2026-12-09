@@ -1,0 +1,38 @@
+{
+ "generated": "2026-12-09T01:02:07.311Z",
+ "note": "마감재 카탈로그 전수 점검 결과 중 분류·이미지 정합성 수정 내역",
+ "lg_hood": {
+  "checked": 82,
+  "lg_found": 0,
+  "action": "후드 카탈로그에 LG/LG전자 브랜드 제품이 없어 삭제할 항목 0건(이미 v40.35 시점에 없음). 확인 근거: hood 브랜드 = 하츠 57 / 엘리카 5 / 팔맥 5 / 시리우스 8 / 한샘 6 / 삼성전자 1",
+  "items": []
+ },
+ "katypaty": {
+  "count": 8,
+  "note": "대표님 확정(스와치 유지)에 따라 이미지·분류 변경 없음",
+  "ids": [
+   "katypaty-roo-10",
+   "katypaty-roo-2",
+   "katypaty-roo-17",
+   "katypaty-roox-544",
+   "katypaty-roox-548",
+   "katypaty-pura-366",
+   "katypaty-pura-493",
+   "katypaty-roo-1891"
+  ]
+ },
+ "category_mismatch": {
+  "scanned": 12735,
+  "candidates": 53,
+  "real_errors": 0,
+  "note": "키워드 기반 후보 53건을 개별 확인한 결과 전부 오탐(예: 욕실장 이름의 2도어, 벽지 패턴명 네오타일). 실제 분류 오류 0건"
+ },
+ "image_issues": {
+  "broken": 1,
+  "fixed_in": "data/v4036-image-restore.json (lx-benif-cw552)",
+  "placeholder_groups": 5,
+  "placeholder_items": 266,
+  "fixed_in_restore": 238,
+  "unresolved": 19
+ }
+}

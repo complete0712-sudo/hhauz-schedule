@@ -9,6 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { existsSync } from 'node:fs';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const core = read('public/js/app-core.js');
@@ -59,6 +60,11 @@ vm.runInContext([
   src0(core, 'var DECO_MOLDING_RE = .*;'),
   block(core, 'SLOT_FILTER'),
   block(core, 'SPACE_CATS'),
+  block(core, 'BATH_TILE_SUBS'),
+  src0(core, "var INOSOL_KW = .*;"),
+  src0(core, "var HANDLE_SUBS = .*;"),
+  src0(core, "var HANDLE_SUB_RE = .*;"),
+  grab(core, 'matHandleSub'),
   block(core, 'FIN_ITEMS'),
   block(core, 'FIN_SPACE_KIND'),
   block(core, 'FIN_TEMPLATE_KIND'),
@@ -66,6 +72,8 @@ vm.runInContext([
   arrayBlock(core, 'FIN_AUTO_LIGHT'),
   arrayBlock(core, 'FIN_AUTO_NAMES'),
   block(core, 'FIN_AUTO_GROUPS'),
+  block(core, 'MAT_HIDE_BRANDS'),
+  grab(core, 'matBrandHidden'),
   grab(core, 'matCatKey'),
   grab(core, 'matGroupCats'),
   grab(core, 'matCatGroupKey'),
@@ -75,10 +83,13 @@ vm.runInContext([
   grab(core, 'normMat'),
   grab(core, 'finNormFilter'),
   grab(core, 'finAutoFilters'),
+  grab(events, 'matLinkMatch'),
   ';this.MAT_CATS=MAT_CATS;this.SUB_TYPE_ORDER=SUB_TYPE_ORDER;this.SLOT_FILTER=SLOT_FILTER;'
   + 'this.SPACE_CATS=SPACE_CATS;this.FIN_ITEMS=FIN_ITEMS;this.FIN_KINDS=FIN_KINDS;'
   + 'this.FIN_AUTO_GROUPS=FIN_AUTO_GROUPS;this.normMat=normMat;this.finAutoFilters=finAutoFilters;'
-  + 'this.matCatKey=matCatKey;'
+  + 'this.matCatKey=matCatKey;this.matBrandHidden=matBrandHidden;'
+  + 'this.INOSOL_KW=INOSOL_KW;this.HANDLE_SUBS=HANDLE_SUBS;this.finNormFilter=finNormFilter;'
+  + 'this.matHandleSub=matHandleSub;this.matLinkMatch=matLinkMatch;'
 ].join('\n'), ctx);
 
 function src0(src, re) {
@@ -181,6 +192,8 @@ test('모든 항목의 자재 분류 키가 화면·API 분류표에 있다', ()
   for (const kind of ctx.FIN_KINDS) {
     for (const it of ctx.FIN_ITEMS[kind] || []) {
       for (const f of it.f || []) {
+        /* v40.36 — `all` 은 분류에 걸지 않는다는 표시다(욕실 파티션: sub_type `파티션` 만 보고 건다). */
+        if (f.cat === 'all') continue;
         assert.ok(known.has(f.cat), kind + '.' + it.k + ' → 모르는 분류 ' + f.cat);
       }
     }
@@ -208,4 +221,199 @@ test('자재 고르기 레일이 긴 이름(도어락/인터폰)을 두 줄로 �
   const m = css.match(/\.mat4\.mp \.mp-rcat em\{[^}]*\}/);
   assert.ok(m, '레일 이름표 CSS 가 없다');
   assert.match(m[0], /white-space:normal/);
+});
+
+/* ================= v40.36 — 대표 지시 #37603 ================= */
+
+test('욕실 종류 맨 앞이 `타일` — 3 자재 선택은 벽타일 · 바닥타일 · 포인트타일', () => {
+  const bath = ctx.FIN_ITEMS.bath;
+  assert.equal(bath[0].g, '타일', '욕실 종류 첫머리가 타일이 아니다');
+  const rows = itemsOf('bath', '타일');
+  same(rows.map((it) => it.label), ['벽타일', '바닥타일', '포인트타일']);
+  for (const it of rows) {
+    assert.equal(it.f.length, 1, it.label + ' 조건은 한 벌');
+    assert.equal(it.f[0].cat, 'tile', it.label + ' 은 타일 분류로 건다');
+    assert.ok(Array.isArray(it.f[0].subs) && it.f[0].subs.length, it.label + ' 에 타일 세부분류가 없다');
+  }
+  /* 고른 세부분류는 카탈로그·화면의 타일 세부 이름(SUB_TYPE_ORDER.tile)에 실제로 있어야 한다 */
+  const known = new Set(ctx.SUB_TYPE_ORDER.tile);
+  for (const it of rows) for (const s of it.f[0].subs) assert.ok(known.has(s), it.label + ' → 모르는 세부분류 ' + s);
+  /* 서로 겹치지 않는다 — 같은 타일이 두 항목에 동시에 걸리지 않게 */
+  const seen = new Set();
+  for (const it of rows) for (const s of it.f[0].subs){ assert.ok(!seen.has(s), s + ' 가 두 항목에 겹친다'); seen.add(s); }
+  /* 예전 슬롯 키(tile1·tile2)를 그대로 써서 저장된 타일 값이 살아난다 */
+  same(rows.map((it) => it.k), ['tile1', 'tile2', 'pointtile']);
+});
+
+test('욕실 `마감재` 에 타일 항목이 중복으로 남지 않는다', () => {
+  const rows = itemsOf('bath', '마감재');
+  same(rows.map((it) => it.label), ['욕실 천장재', '이너솔', '문·문틀 필름']);
+  for (const it of rows){
+    for (const f of it.f || []) assert.notEqual(f.cat, 'tile', it.label + ' 에 타일 조건이 남아 있다');
+  }
+  /* 타일 조건을 거는 욕실 항목은 `타일` 종류의 셋뿐 */
+  const tileItems = ctx.FIN_ITEMS.bath.filter((it) => (it.f || []).some((f) => f.cat === 'tile'));
+  same(tileItems.map((it) => it.label), ['벽타일', '바닥타일', '포인트타일']);
+});
+
+test('욕실 `파티션` 은 자기 종류 · 실제 파티션 자재(sub_type `파티션`)만 건다', () => {
+  const p = ctx.FIN_ITEMS.bath.find((it) => it.k === 'partition');
+  assert.ok(p, '파티션 항목이 없다');
+  assert.equal(p.g, '파티션');
+  same(p.f, [{ cat: 'all', sub: '파티션', exact: true }]);
+  same(ctx.SLOT_FILTER.partition, { cat: 'all', sub: '파티션', exact: true });
+  same(ctx.FIN_AUTO_GROUPS['파티션'], [{ cat: 'all', sub: '파티션', exact: true }]);
+  /* 공간 화면에서 파티션 항목을 더해도 욕실이면 파티션 자재로 걸린다 */
+  same(ctx.finAutoFilters('파티션', '파티션', 'lbath'), [{ cat: 'all', sub: '파티션', exact: true }]);
+  same(ctx.finAutoFilters('유리파티션', '파티션', 'bath'), [{ cat: 'all', sub: '파티션', exact: true }]);
+  /* 현관·거실의 파티션은 예전처럼 중문·문짝에서 찾는다 */
+  same(ctx.finAutoFilters('파티션', '문짝·문틀', 'entry'),
+    [{ cat: 'door', sub: '문짝·도어', exact: true, kw: '중문|아치|파티션' }]);
+});
+
+test('후드에서는 LG 브랜드를 세우지 않는다(다른 분류의 LG 는 그대로)', () => {
+  const hidden = (category, brand) => ctx.matBrandHidden({ category, brand });
+  assert.equal(hidden('hood', 'LG'), true);
+  assert.equal(hidden('hood', 'LG전자'), true);
+  assert.equal(hidden('hood', '엘지전자'), true);
+  assert.equal(hidden('hood', 'LG Electronics'), true);
+  assert.equal(hidden('hood', '하츠'), false);
+  assert.equal(hidden('hood', '엘리카(Elica)'), false);
+  assert.equal(hidden('appliance', 'LG전자'), false);
+  assert.equal(hidden('electronics', 'LG'), false);
+});
+
+test('고객제안서 탭 버튼 · 초기화 · 자재 선택 취소가 화면 코드에 있다', () => {
+  /* app-finish.js 는 마크업을 작은따옴표 문자열로 잇는다 — 속성 따옴표는 `\"` 로 적힌다. */
+  const has = (s) => assert.ok(finish.includes(s), s + ' 가 없다');
+  has('prop-open-finish');
+  has('aria-label="고객 제안서 열기"');
+  has('<em>고객제안서</em>');
+  has('fxp-reset');
+  has('fxp-unpick');
+  has('자재 선택 취소');
+  has('현재 공간의 종류·자재 선택을 초기화하시겠습니까');
+  /* 확인은 브라우저 confirm 이 아니라 가운데 모달(hhConfirm)로 */
+  assert.ok(!/\bconfirm\(/.test(finish), '브라우저 confirm 이 남아 있다');
+});
+
+/* ================= v40.36b — 방문하드웨어 · 전체적용 · 이너솔 ================= */
+
+test('`손잡이` 분류 이름표가 화면·자재 레일·API 어디서나 `방문하드웨어` 다', () => {
+  const labels = Object.fromEntries(ctx.MAT_CATS.map((c) => [c[0], c[1]]));
+  assert.equal(labels.handle, '방문하드웨어');
+  assert.match(events, /handle: '방문하드웨어'/);
+  assert.match(apiFin, /handle: '방문하드웨어'/);
+  assert.match(apiMat, /handle: '방문하드웨어'/);
+  assert.ok(!/handle: '손잡이'/.test(core), '분류 이름표에 손잡이가 남아 있다');
+  assert.ok(!/handle: '손잡이'/.test(events), '자재 레일 이름표에 손잡이가 남아 있다');
+  /* 제안서 종류 라벨도 방문하드웨어 */
+  assert.match(core, /handle: '방문하드웨어', hardware:/);
+});
+
+test('방문하드웨어 세부분류는 일반손잡이 · 스탭도어용 · 히든도어용 셋', () => {
+  same(ctx.SUB_TYPE_ORDER.handle, ['일반손잡이', '스탭도어용', '히든도어용']);
+  /* 카탈로그는 sub_type `손잡이` 그대로여도 읽을 때 이름으로 갈라진다 */
+  const sub = (o) => ctx.normMat(o, false).subType;
+  assert.equal(sub({ category: 'handle', sub_type: '손잡이', name: '가와준 QFC 레버핸들' }), '일반손잡이');
+  assert.equal(sub({ category: 'handle', sub_type: '손잡이', name: '영림 히든도어용 스프링 손잡이' }), '히든도어용');
+  assert.equal(sub({ category: 'handle', sub_type: '손잡이', name: '현대 스탭도어용 일자손잡이' }), '스탭도어용');
+  assert.equal(sub({ category: 'handle', sub_type: '일반손잡이', name: '아무개' }), '일반손잡이');
+  /* 예전에 저장된 `손잡이` 조건은 셋 모두로 읽힌다 */
+  same(ctx.finNormFilter({ cat: 'handle', sub: '손잡이', exact: true }), { cat: 'handle', subs: ['일반손잡이', '스탭도어용', '히든도어용'] });
+  same(ctx.SLOT_FILTER.handle, { cat: 'handle' });
+});
+
+test('문짝·문틀 이 있는 모든 공간의 3번 자재 선택에 `방문하드웨어` 가 있다', () => {
+  for (const kind of ['entry', 'living', 'kitchen', 'room', 'master']) {
+    const rows = itemsOf(kind, '문짝·문틀');
+    const hw = rows.find((it) => it.label === '방문하드웨어');
+    assert.ok(hw, kind + ' 의 문짝·문틀 종류에 방문하드웨어가 없다');
+    same(hw.f, [{ cat: 'handle' }], kind + ' 방문하드웨어 조건');
+    assert.equal(hw.mk, 'palette');
+    /* 문틀·문짝 다음에 온다 */
+    const labels = rows.map((it) => it.label);
+    assert.ok(labels.indexOf('방문하드웨어') > labels.indexOf('문짝'), kind + ' 순서');
+  }
+  /* 욕실·발코니에는 문짝·문틀 종류가 없으니 방문하드웨어도 없다 */
+  for (const kind of ['bath', 'balcony']) {
+    assert.ok(!(ctx.FIN_ITEMS[kind] || []).some((it) => it.label === '방문하드웨어'), kind + ' 에 방문하드웨어가 붙었다');
+  }
+});
+
+test('이름으로 만든 방문하드웨어 항목도 handle 분류로 걸린다', () => {
+  same(ctx.finAutoFilters('방문하드웨어', '문짝·문틀', 'living'), [{ cat: 'handle' }]);
+  same(ctx.finAutoFilters('히든도어용 손잡이', '문짝·문틀', 'living'), [{ cat: 'handle', sub: '히든도어용', exact: true }]);
+  same(ctx.finAutoFilters('스탭도어용 손잡이', '문짝·문틀', 'living'), [{ cat: 'handle', sub: '스탭도어용', exact: true }]);
+  /* 문 이름(`스탭도어`)만 적으면 문짝 그대로 — 방문하드웨어는 손잡이/핸들/문고리일 때만 */
+  same(ctx.FIN_AUTO_GROUPS['방문하드웨어'], [{ cat: 'handle' }]);
+  /* 예전 그룹 이름도 그대로 받는다 */
+  same(ctx.FIN_AUTO_GROUPS['손잡이·부속'], [{ cat: 'handle' }, { cat: 'hardware' }]);
+});
+
+test('욕실 `이너솔` 은 따로 서고 SMC 천장재와 섞이지 않는다', () => {
+  const ino = ctx.FIN_ITEMS.bath.find((it) => it.label === '이너솔');
+  assert.ok(ino, '이너솔 항목이 없다');
+  assert.equal(ino.k, 'inosol');
+  assert.equal(ino.g, '마감재');
+  /* 분류가 bath·film·wallpaper 어디로 들어와도 이름·브랜드 글자로 걸린다 */
+  assert.ok(ino.f.some((f) => f.cat === 'all' && /이노솔/.test(f.kw || '')), '글자 조건이 없다');
+  assert.ok(ino.f.some((f) => f.cat === 'all' && Array.isArray(f.subs) && f.subs.includes('이노솔')), 'sub_type 이노솔 조건이 없다');
+  /* SMC 천장재는 이너솔 3종을 빼 둔다 — 넓게 거는 조건(세부분류로 좁히지 않은 것)마다 뺀다 */
+  const ceil = ctx.FIN_ITEMS.bath.find((it) => it.k === 'ceil');
+  for (const f of ceil.f){
+    if (f.sub) continue;
+    assert.match(f.nkw || '', /이노솔/, ceil.label + ' 의 넓은 조건에 이너솔 제외가 없다');
+  }
+  /* SMC 천장 수집분(bath · 욕실 천장재)도 이 칸에 걸린다 */
+  assert.ok(ceil.f.some((f) => f.cat === 'bath' && f.sub === '욕실 천장재'), 'SMC 천장 수집분 조건이 없다');
+  /* 이름으로 더한 항목도 같은 조건 */
+  const auto = ctx.finAutoFilters('이너솔', '마감재', 'lbath');
+  assert.ok(auto.some((f) => /이노솔/.test(f.kw || '')), '자동 조건');
+});
+
+test('편집 바에 `전체적용` 이 있고 가운데 확인 뒤 같은 품목에 넣는다', () => {
+  assert.ok(finish.includes('data-act="fxp-applyall"'), '전체적용 버튼이 없다');
+  assert.ok(finish.includes('>전체적용</button>'), '전체적용 글자가 없다');
+  assert.ok(finish.includes('function fxpApplyAllPicked('), '전체적용 동작이 없다');
+  /* 자재가 골라진 항목이 없으면 비활성 */
+  const applyLine = finish.split('\n').find((ln) => ln.includes('fxp-applyall') && ln.includes('hasVal'));
+  assert.ok(applyLine && applyLine.includes("' disabled'"), '자재가 없을 때 비활성이 아니다');
+  /* 확인은 가운데 모달 · 저장은 한 번 */
+  const fn = grab(finish, 'fxpApplyAllPicked');
+  assert.match(fn, /hhConfirm\(/);
+  assert.match(fn, /saveProposal\(/);
+  /* 같은 품목 판단: 같은 항목 키 · 같은 품목 이름(도배=벽지) */
+  assert.match(finish, /FX_NOUN_SYN = \{ '도배': '벽지', '마루': '바닥재' \}/);
+  assert.match(finish, /function fxSameItemName\(/);
+  /* 390px 두 줄 배치 */
+  const css = read('public/css/app.css');
+  assert.match(css, /@media \(max-width:520px\)\{\s*\.fxp-ebar\{display:grid/);
+});
+
+/* 데이터 수집 작업의 실제 패치(SMC 천장 5종)가 `욕실 천장재` 에 걸리고 `이너솔` 칸에는 안 섞이는지 */
+const SMC_PATCH = new URL('../data/v4036-smc-ceiling.json', import.meta.url);
+test('SMC 천장 패치 5종이 `욕실 천장재` 에 걸리고 `이너솔` 칸에는 안 섞인다', { skip: !existsSync(SMC_PATCH) }, () => {
+  const patch = JSON.parse(readFileSync(SMC_PATCH, 'utf8'));
+  const ino = ctx.FIN_ITEMS.bath.find((it) => it.k === 'inosol');
+  const ceil = ctx.FIN_ITEMS.bath.find((it) => it.k === 'ceil');
+  const hit = (fs, raw) => fs.some((f) => ctx.matLinkMatch(ctx.normMat(raw, false), f));
+  for (const it of patch.items){
+    assert.ok(hit(ceil.f, it), it.name + ' 가 욕실 천장재에 안 걸린다');
+    assert.ok(!hit(ino.f, it), it.name + ' 가 이너솔 칸에 섞인다');
+  }
+});
+
+/* 데이터 수집 작업의 실제 패치(data/v4036-inosol.json) 3종이 그대로 걸리는지 */
+const INOSOL_PATCH = new URL('../data/v4036-inosol.json', import.meta.url);
+test('이너솔 데이터 패치 3종(이노솔·바리솔·미러솔)이 `이너솔` 칸에 걸리고 SMC 칸에는 안 섞인다', { skip: !existsSync(INOSOL_PATCH) }, () => {
+  const patch = JSON.parse(readFileSync(INOSOL_PATCH, 'utf8'));
+  const ino = ctx.FIN_ITEMS.bath.find((it) => it.k === 'inosol');
+  const ceil = ctx.FIN_ITEMS.bath.find((it) => it.k === 'ceil');
+  const hit = (fs, raw) => fs.some((f) => ctx.matLinkMatch(ctx.normMat(raw, false), f));
+  assert.equal(patch.items.length, 3);
+  for (const it of patch.items){
+    assert.ok(hit(ino.f, it), it.name + ' 가 이너솔 칸에 안 걸린다');
+    assert.ok(!hit(ceil.f, it), it.name + ' 가 욕실 천장재(SMC)에 섞인다');
+  }
 });

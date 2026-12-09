@@ -1,0 +1,82 @@
+{
+ "generated": "2026-12-09T00:59:18.683Z",
+ "note": "욕실 천장재 이노솔 전용 카테고리 3종 — 대표님 지정: 솔=이노솔, 다리 솔=바리솔, 밀어 솔=미러솔",
+ "brand": "이노솔",
+ "category": "bath",
+ "sub_type": "이노솔",
+ "count": 3,
+ "items": [
+  {
+   "id": "stretch-ceiling-innosol",
+   "category": "bath",
+   "sub_type": "이노솔",
+   "brand": "이노솔",
+   "name": "이노솔",
+   "model": "이노솔",
+   "spec": "PVC 시트(스트레치) 천장 · 무광 백색 · 목공 후 레일 고정",
+   "note": "바리솔 계열 국내 PVC 스트레치 천장 시스템. SMC보다 천장고를 확보할 수 있고 점검구·실리콘 선이 없다. 시공 사례: 파주 욕실 이노솔 백색무광.",
+   "spaces": [
+    "욕실"
+   ],
+   "image_url": "/data/stretch-ceiling/innosol.jpg",
+   "image_source_url": "https://17doci.com/project/paju-innosol/",
+   "source_url": "https://17doci.com/project/paju-innosol/",
+   "source_class": "시공 전문업체",
+   "source_class_detail": "17도씨(17doci)",
+   "proposal_ok": true,
+   "verify": {
+    "exists": true,
+    "bytes": 50293,
+    "size": "(768, 768)"
+   }
+  },
+  {
+   "id": "stretch-ceiling-barrisol",
+   "category": "bath",
+   "sub_type": "이노솔",
+   "brand": "바리솔(Barrisol)",
+   "name": "바리솔",
+   "model": "BARRISOL",
+   "spec": "Barrisol 광막·무광 시트 · 조명 확산 · 프린트 인쇄 가능",
+   "note": "프랑스 Barrisol 스트레치 천장. 광막(조명용)·유광·무광·프린트 시트로 시공한다. 사진은 광막 바리솔 욕실 천장 시공 사례.",
+   "spaces": [
+    "욕실"
+   ],
+   "image_url": "/data/stretch-ceiling/barrisol.jpg",
+   "image_source_url": "https://ceilingstar.kr/",
+   "source_url": "https://ceilingstar.kr/",
+   "source_class": "시공 전문업체",
+   "source_class_detail": "실링스타(ceilingstar.kr)",
+   "proposal_ok": true,
+   "verify": {
+    "exists": true,
+    "bytes": 153020,
+    "size": "(1260, 945)"
+   }
+  },
+  {
+   "id": "stretch-ceiling-mirror",
+   "category": "bath",
+   "sub_type": "이노솔",
+   "brand": "미러솔",
+   "name": "미러솔",
+   "model": "미러솔",
+   "spec": "미러(거울) 시트 · 반사 마감 · 스트레치 천장",
+   "note": "거울면 시트를 천장에 당겨 붙이는 미러 스트레치 천장. 천장고가 낮은 욕실에서 반사로 개방감을 준다.",
+   "spaces": [
+    "욕실"
+   ],
+   "image_url": "/data/stretch-ceiling/mirror.jpg",
+   "image_source_url": "https://ceilingstar.kr/",
+   "source_url": "https://ceilingstar.kr/",
+   "source_class": "시공 전문업체",
+   "source_class_detail": "실링스타(ceilingstar.kr)",
+   "proposal_ok": true,
+   "verify": {
+    "exists": true,
+    "bytes": 58757,
+    "size": "(709, 945)"
+   }
+  }
+ ]
+}

@@ -1,0 +1,219 @@
+{
+ "generated": "2026-12-09T01:01:51.600Z",
+ "files_dir": "public/data/brand-logos/",
+ "added_count": 13,
+ "added": [
+  {
+   "brand": "누오보",
+   "slug": "nuovo",
+   "file": "/data/brand-logos/nuovo.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "누오보(NUOVO)",
+    "NUOVO"
+   ],
+   "source_url": "https://e-nuovo.co.kr/",
+   "note": "누오보 공식몰 헤더 로고"
+  },
+  {
+   "brand": "루바인",
+   "slug": "luvain",
+   "file": "/data/brand-logos/luvain.png",
+   "kind": "png",
+   "light": true,
+   "aliases": [
+    "루바인(LUVAIN)",
+    "Lubain",
+    "LUVAIN"
+   ],
+   "source_url": "https://www.yongtile.com/goods/goods_list.php?cateCd=002",
+   "note": "용타일 루바인 브랜드 배너의 공식 로고 레터링(흰색 → 어두운 칩)"
+  },
+  {
+   "brand": "하나바스",
+   "slug": "hanabath",
+   "file": "/data/brand-logos/hanabath.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "하나바스(HANABATH)",
+    "HANABATH"
+   ],
+   "source_url": "https://hanabath.co.kr/",
+   "note": "하나바스 공식 홈페이지 헤더 워드마크"
+  },
+  {
+   "brand": "디앤메종",
+   "slug": "dmaison",
+   "file": "/data/brand-logos/dmaison.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "디앤메종(D&MAISON)",
+    "D&MAISON"
+   ],
+   "source_url": "https://www.dmaison.co.kr/",
+   "note": "디앤메종 공식 홈페이지 헤더 로고"
+  },
+  {
+   "brand": "코콤",
+   "slug": "kocom",
+   "file": "/data/brand-logos/kocom.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "코콤(KOCOM)",
+    "KOCOM"
+   ],
+   "source_url": "https://kocom.co.kr/data/ci/KOCOM_CI_LOGO.zip",
+   "note": "코콤 공식 CI 패키지(KOCOM_CI_LOGO.zip) 로고"
+  },
+  {
+   "brand": "직방",
+   "slug": "zigbang",
+   "file": "/data/brand-logos/zigbang.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "ZIGBANG"
+   ],
+   "source_url": "https://www.zigbang.com/",
+   "note": "직방 공식 홈페이지 헤더 로고"
+  },
+  {
+   "brand": "삼성SDS(직방)",
+   "slug": "soma",
+   "file": "/data/brand-logos/soma.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "삼성SDS",
+    "Soma by zigbang",
+    "직방(Soma)"
+   ],
+   "source_url": "https://smarthome.zigbang.com/",
+   "note": "삼성SDS·직방 스마트홈 도어락 제품 브랜드 \"Soma by zigbang\" 공식 로고"
+  },
+  {
+   "brand": "시리우스",
+   "slug": "sirius",
+   "file": "/data/brand-logos/sirius.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "시리우스(Sirius)",
+    "SIRIUS"
+   ],
+   "source_url": "https://sirius-korea.co.kr/assets/brand/logo/sirius-logo.png",
+   "note": "시리우스 공식 사이트 로고 파일"
+  },
+  {
+   "brand": "팔맥",
+   "slug": "falmec",
+   "file": "/data/brand-logos/falmec.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "팔맥(Falmec)",
+    "Falmec",
+    "FALMEC"
+   ],
+   "source_url": "https://www.falmec.com/en-ww/",
+   "note": "Falmec 공식 사이트 인라인 SVG 로고"
+  },
+  {
+   "brand": "게이트맨",
+   "slug": "gateman",
+   "file": "/data/brand-logos/gateman.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "Gateman",
+    "GATEMAN"
+   ],
+   "source_url": "https://gw-assets.assaabloy.com/is/image/assaabloy/gateman-logo-2",
+   "note": "게이트맨(ASSA ABLOY) 공식 로고 이미지"
+  },
+  {
+   "brand": "솔리티",
+   "slug": "solity",
+   "file": "/data/brand-logos/solity.svg",
+   "kind": "svg",
+   "light": false,
+   "aliases": [
+    "Solity",
+    "SOLITY"
+   ],
+   "source_url": "https://www.solitykorea.com/inc/img/nav/barndLogoBK_solity.svg",
+   "note": "솔리티 공식 사이트 로고 SVG"
+  },
+  {
+   "brand": "쌍곰",
+   "slug": "ssangkom",
+   "file": "/data/brand-logos/ssangkom.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "쌍곰(SSANGKOM)",
+    "SSANGKOM"
+   ],
+   "source_url": "https://ssangkom.co.kr/",
+   "note": "쌍곰 공식 홈페이지 헤더 로고(블루 배경)"
+  },
+  {
+   "brand": "한샘",
+   "slug": "hanssem",
+   "file": "/data/brand-logos/hanssem.png",
+   "kind": "png",
+   "light": false,
+   "aliases": [
+    "HANSSEM"
+   ],
+   "source_url": "https://res.remodeling.hanssem.com/web/seo/og_bi.jpeg",
+   "note": "한샘 공식 BI 이미지"
+  }
+ ],
+ "alias_fixed": {
+  "라우체": [
+   "라우체(LAUCHE)"
+  ],
+  "르그랑": [
+   "르그랑(Legrand)"
+  ],
+  "폰타나": [
+   "폰타나(FONTANA)"
+  ],
+  "에떼르노": [
+   "에떼르노(ETERNO)"
+  ],
+  "엘리카": [
+   "엘리카(Elica)"
+  ],
+  "아메리칸스탠다드": [
+   "아메리칸스탠다드(American Standard)"
+  ],
+  "계림요업": [
+   "계림(계림바스)"
+  ],
+  "동화자연마루": [
+   "동화자연마루(동화)"
+  ],
+  "비츠온": [
+   "비츠온(VITZRO)"
+  ],
+  "롯데케미칼": [
+   "롯데케미칼(주)"
+  ],
+  "제일일렉트릭": [
+   "제일일렉트릭(주)"
+  ]
+ },
+ "total_logos": 73,
+ "still_missing": [
+  "비고(VIGO) — 공식 브랜드 사이트 확인 불가",
+  "비반트(VIVANT) — 공식 사이트 접속 불가(인라인 워드마크 유지)",
+  "공통 — 브랜드 아님"
+ ],
+ "verified": "파일 74개 실존·이미지 판독 확인(PNG/SVG), SVG viewBox 확인"
+}

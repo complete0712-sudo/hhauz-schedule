@@ -7428,7 +7428,7 @@
     wallpaper: '벽지', flooring: '마루', tile: '타일', film: '필름',
     furniture_door: '가구도어', furniture_film: '가구필름', door: '문짝',
     molding: '몰딩', deco_molding: '데코몰딩', baseboard: '걸레받이', glass_mirror: '유리거울',
-    handle: '손잡이', hardware: '도어락/인터폰', window: '창호', bath: '욕실',
+    handle: '방문하드웨어', hardware: '도어락/인터폰', window: '창호', bath: '욕실',
     countertop: '상판', sink: '싱크', hood: '후드', kitchen_acc: '주방용품',
     smallappliance: '조리기기', switch: '스위치', outlet: '콘센트',
     lighting: '조명', appliance: '가전', electronics: '전자기기', grout: '줄눈'

@@ -292,15 +292,18 @@
     ['list', '자재 목록', 'list'],
     ['status', '선택 현황', 'checkCircle']
   ];
+  /* v40.36 — 탭 줄 맨 뒤에 `고객제안서` 버튼(대표 지시 #37603). 탭이 아니라 그 현장의 제안서 화면을 여는 버튼이다. */
   function fxTabsHTML(){
     var cur = fxView();
-    return '<nav class="fx-tabs" role="tablist" aria-label="마감재 보기">'
+    return '<nav class="fx-tabs" role="group" aria-label="마감재 보기">'
       + FX_TABS.map(function(d){
           var on = cur === d[0];
-          return '<button type="button" role="tab" class="fx-tab' + (on ? ' on' : '') + '"'
-            + ' data-act="fxv-tab" data-view="' + d[0] + '" aria-selected="' + (on ? 'true' : 'false') + '">'
+          return '<button type="button" class="fx-tab' + (on ? ' on' : '') + '"'
+            + ' data-act="fxv-tab" data-view="' + d[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
             + '<i class="fxi" aria-hidden="true">' + (FX_ICO[d[2]] || '') + '</i><em>' + d[1] + '</em></button>';
         }).join('')
+      + '<button type="button" class="fx-tab fx-tab-doc" data-act="prop-open-finish" aria-label="고객 제안서 열기">'
+      +   '<i class="fxi" aria-hidden="true">' + (FX_ICO.doc || '') + '</i><em>고객제안서</em></button>'
       + '</nav>';
   }
   function fxTilesHTML(p, rows){
@@ -1283,6 +1286,12 @@
         fxpOpenPickedDetail();
       } else if (act === 'fxp-clear'){
         fxpClearPicked();
+      } else if (act === 'fxp-unpick'){
+        fxpUnpickPicked();
+      } else if (act === 'fxp-applyall'){
+        fxpApplyAllPicked();
+      } else if (act === 'fxp-reset'){
+        fxpResetSpace();
       } else if (act === 'fxp-cancel'){
         fxpEditReset();
         render();
@@ -1583,10 +1592,14 @@
   }
   function fxpEditBarHTML(p){
     var picked = fxpPickedRows(p);
-    var hasVal = picked.some(function(x){ return !!x.v; });
+    var hasVal = picked.some(function(x){ return !!x.v && !x.manual; });
     return '<div class="fxp-ebar">'
       + '<b>' + picked.length + '개 선택</b>'
       + '<button type="button" data-act="fxp-detail"' + ((picked.length && hasVal) ? '' : ' disabled') + '>상세정보</button>'
+      /* v40.36 — 고른 자재만 비우는 `자재 선택 취소`(대표 지시 #37603). 항목·이름은 그대로 남는다. */
+      + '<button type="button" class="pick" data-act="fxp-unpick"' + (hasVal ? '' : ' disabled') + '>자재 선택 취소</button>'
+      /* v40.36 — 체크한 항목의 자재를 다른 공간의 같은 품목에 한 번에 넣는 `전체적용`(대표 지시). */
+      + '<button type="button" class="all" data-act="fxp-applyall"' + (hasVal ? '' : ' disabled') + '>전체적용</button>'
       + '<button type="button" class="del" data-act="fxp-clear"' + (picked.length ? '' : ' disabled') + '>삭제</button>'
       + '<button type="button" class="ghost" data-act="fxp-cancel">취소</button></div>';
   }
@@ -1670,6 +1683,130 @@
       render();
     });
   }
+  /* 편집 모드 — 자재 선택 취소(v40.36 · 대표 지시 #37603): 체크한 항목 중 자재가 골라진 것만
+     선택 값을 비운다. 항목·이름은 그대로 두고 직접 더한 항목도 숨기지 않는다(그건 `삭제`).
+     늘 화면 가운데 예/아니오 확인을 받는다(브라우저 confirm 은 쓰지 않는다). */
+  function fxpUnpickPicked(){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var p = proposalOf(site);
+    var rows = fxpPickedRows(p).filter(function(x){ return !!x.v && !x.manual; });
+    if (!rows.length){ toast('자재가 골라진 항목을 체크해 주세요'); return; }
+    hhConfirm('체크한 ' + rows.length + '개 항목의 자재 선택을 취소할까요?\n항목과 이름은 그대로 남고, 골라 둔 자재만 비웁니다.', function(){
+      rows.forEach(function(x){
+        var key = x.spaceKey + '.' + x.itemKey;
+        if (p.slots && p.slots[key]) delete p.slots[key];
+      });
+      state.fxpPicked = {};
+      saveProposal(p, '자재 선택을 취소했어요');
+      render();
+    });
+  }
+  /* 전체적용(v40.36 · 대표 지시) — 체크한 항목의 자재를 이 현장의 다른 공간 중 같은 품목
+     (같은 항목 키 · 같은 품목 이름)에 한 번에 넣는다. `방문하드웨어`·`문짝`·`문틀`·`걸레받이`·
+     `도배`처럼 공간마다 있는 품목이 대상이다. 어느 공간 몇 개 항목인지 먼저 보여 주고
+     늘 화면 가운데 예/아니오 확인을 받는다(브라우저 confirm 은 쓰지 않는다). */
+  var FX_NOUN_SPACE = /^(거실|안방|방별|주방|현관|중간방|입구방|작은방|공통)\s+/;
+  /* 공간마다 다르게 부르는 같은 품목 — 도배 = 벽지, 마루 = 바닥재 */
+  var FX_NOUN_SYN = { '도배': '벽지', '마루': '바닥재' };
+  function fxItemNoun(label){
+    var s = String(label || '').split('/')[0].replace(/\s+/g, ' ').trim();
+    s = s.replace(FX_NOUN_SPACE, '');
+    return FX_NOUN_SYN[s] || s;
+  }
+  function fxSameItemName(a, b){
+    if (!a || !b) return false;
+    /* `제품 1` 같은 빈 자리 이름은 품목이 아니다 — 이름만 같다고 다른 공간에 복사하지 않는다. */
+    if (/^제품\s*\d+$/.test(String(a.label || '')) || /^제품\s*\d+$/.test(String(b.label || ''))) return false;
+    if (a.itemKey && a.itemKey === b.itemKey) return true;
+    var na = fxItemNoun(a.label);
+    return !!na && na === fxItemNoun(b.label);
+  }
+  /* 같은 품목이 있는 다른 공간의 칸 — 그 칸의 연결 분류가 이 자재를 받을 수 있어야 한다. */
+  function fxApplyTargets(p, src, mat){
+    var out = [];
+    fxRows(p).forEach(function(x){
+      if (x.manual || x.spaceKey === src.spaceKey) return;
+      if (!fxSameItemName(src, x)) return;
+      if (x.v && String(x.v.materialId || '') === String(src.v && src.v.materialId || '')) return;
+      var ff = finFiltersOf(x.space, x.itemKey);
+      var fs = (ff && ff.f) || [];
+      if (fs.length && mat && typeof matLinkMatch === 'function'
+        && !fs.some(function(f){ return matLinkMatch(mat, f); })) return;
+      out.push(x);
+    });
+    return out;
+  }
+  function fxpApplyAllPicked(){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var p = proposalOf(site);
+    var rows = fxpPickedRows(p).filter(function(x){ return !!x.v && !x.manual; });
+    if (!rows.length){ toast('자재가 골라진 항목을 체크해 주세요'); return; }
+    var plan = [], seen = {};
+    rows.forEach(function(src){
+      var mat = src.v.materialId ? matById(String(src.v.materialId)) : null;
+      fxApplyTargets(p, src, mat).forEach(function(t){
+        var key = t.spaceKey + '.' + t.itemKey;
+        if (seen[key]) return;
+        seen[key] = 1;
+        plan.push({ src: src, t: t });
+      });
+    });
+    if (!plan.length){ toast('다른 공간에 같은 품목이 없어요'); return; }
+    var order = [], count = {};
+    plan.forEach(function(x){
+      var ko = x.t.spaceKo || x.t.spaceKey;
+      if (!has(count, ko)){ count[ko] = 0; order.push(ko); }
+      count[ko]++;
+    });
+    var msg = (rows.length === 1
+      ? '\u2018' + rows[0].label + '\u2019 자재를 '
+      : '체크한 ' + rows.length + '개 항목의 자재를 ')
+      + '다른 공간 ' + plan.length + '개 항목에 전체 적용할까요?';
+    msg += '\n' + order.map(function(ko){ return ko + ' ' + count[ko] + '개'; }).join(' · ');
+    var replace = plan.filter(function(x){ return !!(x.t.v && x.t.v.materialId); }).length;
+    if (replace) msg += '\n이미 고른 ' + replace + '개 항목은 이 자재로 바뀝니다.';
+    hhConfirm(msg, function(){
+      plan.forEach(function(x){
+        var v = Object.assign({}, x.src.v);
+        v.memo = '';
+        v.status = 'fixed';
+        p.slots[x.t.spaceKey + '.' + x.t.itemKey] = v;
+      });
+      state.fxpPicked = {};
+      saveProposal(p, '같은 품목 ' + plan.length + '개 항목에 적용했어요');
+      render();
+    });
+  }
+  /* 초기화(v40.36 · 대표 지시 #37603) — 지금 공간의 2 종류 선택 · 3 자재 선택을 기본으로 되돌린다.
+     고른 자재(p.slots)를 비우고, 현장에서 직접 더한 종류·숨긴 종류를 기본 구성으로 돌린다.
+     직접 입력한 수기 항목(p.manual)은 사람이 적은 값이라 건드리지 않고, 확인 문구에 그렇게 적는다. */
+  function fxpResetSpace(){
+    var site = currentSite();
+    if (!site || !state.canEdit) return;
+    var p = proposalOf(site);
+    var sp = fxpSpace(p);
+    if (!sp) return;
+    var nSlot = 0;
+    Object.keys(p.slots || {}).forEach(function(k){ if (k.indexOf(sp.key + '.') === 0) nSlot++; });
+    var kept = manualOf(p, sp.key).length;
+    var msg = '현재 공간의 종류·자재 선택을 초기화하시겠습니까?\n'
+      + sp.ko + ' · 고른 자재 ' + nSlot + '개와 종류 구성을 기본으로 되돌립니다.'
+      + (kept ? '\n직접 입력한 항목 ' + kept + '개는 그대로 남습니다.' : '');
+    hhConfirm(msg, function(){
+      Object.keys(p.slots || {}).forEach(function(k){ if (k.indexOf(sp.key + '.') === 0) delete p.slots[k]; });
+      /* 현장에서 바꾼 종류 구성(이름·직접 더한 종류)과 숨긴 항목을 기본으로 되돌린다. */
+      if (p.layout && p.layout[sp.key]) delete p.layout[sp.key];
+      if (p.itemOff && p.itemOff[sp.key]) delete p.itemOff[sp.key];
+      state.finCat = '';
+      state.finStatus = '';
+      state.slotMenu = null;
+      fxpEditReset();
+      saveProposal(p, sp.ko + ' 선택을 초기화했어요');
+      render();
+    });
+  }
   function fxpViewHTML(site, p, rows, c){
     var sp = fxpSpace(p);
     var total = c || fxStats(rows || fxRows(p));
@@ -1703,7 +1840,9 @@
       +   '<span class="fxp-add-ic" aria-hidden="true">' + fxS('plus') + '</span><b>항목 추가</b></button>';
     return '<section class="fxp">' + top
       + '<div class="fxp-sh"><i class="fxp-no">1</i><b>공간 선택</b></div>' +fxpSpaceChipsHTML(p)
-      + '<div class="fxp-sh"><i class="fxp-no">2</i><b>종류 선택</b></div>'
+      + '<div class="fxp-sh"><i class="fxp-no">2</i><b>종류 선택</b>'
+      /* v40.36 — 이 공간의 종류·자재 선택을 한 번에 초기화(대표 지시 #37603). */
+      +   '<button type="button" class="fxp-reset" data-act="fxp-reset" aria-label="' + esc(sp.ko) + ' 종류·자재 선택 초기화">' + fxS('undo') + '초기화</button></div>'
       +   (groups.length ? fxpKindChipsHTML(p, sp, groups)
             : '<p class="fxp-none">이 공간에는 아직 종류가 없어요. <b>+ 추가</b>로 만들어 주세요.</p>')
       + fxpProgHTML(p, sp)

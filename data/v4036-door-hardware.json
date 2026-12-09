@@ -1,0 +1,405 @@
+{
+ "generated": "2026-12-09T01:01:23.428Z",
+ "category_rename": {
+  "from": "handle",
+  "from_label": "손잡이",
+  "to_label": "방문하드웨어",
+  "note": "카탈로그 category 키(handle)는 유지하고 화면 라벨만 방문하드웨어로 바꾸는 것을 권장(코드 수정은 UI 작업에서)"
+ },
+ "sub_types": [
+  "일반손잡이",
+  "스탭도어용",
+  "히든도어용"
+ ],
+ "existing_handle_count": 46,
+ "reclass_count": 46,
+ "reclass_summary": {
+  "일반손잡이": 46
+ },
+ "reclass": [
+  {
+   "id": "kawajun-qfcngy",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 QFC 레버핸들 QFC-NGY (Satin Nickel + QF K-Wood Gray)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/QFC-NGY.jpg"
+  },
+  {
+   "id": "kawajun-wnca",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 WNC 레버핸들 WNC-A (Satin Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/WNC-A.jpg"
+  },
+  {
+   "id": "kawajun-y7cc",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 Y7C 레버핸들 Y7C-C (Chrome)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/Y7C-C.webp"
+  },
+  {
+   "id": "kawajun-y8cc",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 Y8C 레버핸들 Y8C-C (Chrome)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/Y8C-C.jpg"
+  },
+  {
+   "id": "kawajun-yata6u",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 YAT 레버핸들 YAT-A6U (Satin Black + Satin Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/YAT-A6U.jpg"
+  },
+  {
+   "id": "kawajun-ybca6u",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 YBC 레버핸들 YBC-A6U (Satin Black + Satin Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/YBC-A6U.jpg"
+  },
+  {
+   "id": "kawajun-yjca6u",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 YJC 레버핸들 YJC-A6U (Satin Black + Satin Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/YJC-A6U.jpg"
+  },
+  {
+   "id": "kawajun-a1tn",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 A1T 레버핸들 A1T-N (Satin Nickel)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/A1T-N.jpg"
+  },
+  {
+   "id": "kawajun-c1c4q",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 C1C 레버핸들 C1C-4Q (Dark Umber)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/C1C-4Q.jpg"
+  },
+  {
+   "id": "kawajun-f6tgq1u",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 F6T 레버핸들 F6T-GQ1U (Pearl Black &amp; Blasted Dark Bronze)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/LH_F6T-GQ4Q.jpg"
+  },
+  {
+   "id": "kawajun-ggtnmq",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 GGT 레버핸들 GGT-NMQ (Satin Nickel &amp; Shot Nickel)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/GGT-NMQ.jpg"
+  },
+  {
+   "id": "kawajun-ghtmq",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 GHT 레버핸들 GHT-MQ (Shot Nickel)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/GHT-MQ.jpg"
+  },
+  {
+   "id": "kawajun-h3ck",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 H3C 레버핸들 H3C-K (Blasted Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/LH_H3C-K.jpg"
+  },
+  {
+   "id": "kawajun-hgck",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 HGC 레버핸들 HGC-K (Blasted Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/HGC-K.jpg"
+  },
+  {
+   "id": "kawajun-hwcgq",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 HWC 레버핸들 HWC-GQ (Pearl Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/LH_H4C-GQ.jpg"
+  },
+  {
+   "id": "kawajun-jjtgqtl2",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 JJT 레버핸들 JJT-GQTL2 (Pearl Black + FL-8 Ceramic)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/JJT-GQTL2.jpg"
+  },
+  {
+   "id": "kawajun-jkc4qj4",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 JKC 레버핸들 JKC-4QJ4 (Dark Umber + J-Wood Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/JKC-4QJ4.jpg"
+  },
+  {
+   "id": "kawajun-jlc4qj2",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 JLC 레버핸들 JLC-4QJ2 (Dark Umber + J-Wood Scotch)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/JLC-4QJ2.jpg"
+  },
+  {
+   "id": "kawajun-jmtgqtl2",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 JMT 레버핸들 JMT-GQTL2 (Pearl Black + FL-8 Ceramic)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/JMT-GQTL2.jpg"
+  },
+  {
+   "id": "kawajun-jttn4",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 JTT 레버핸들 JTT-N4 (Satin Nickel &amp; K-Wood Light Brown)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/JTT-N4.jpg"
+  },
+  {
+   "id": "kawajun-jzcn",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 JZC 레버핸들 JZC-N (Satin Nickel)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/JZC-N.jpg"
+  },
+  {
+   "id": "kawajun-k5cg",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 K5C 레버핸들 K5C-G (Gold Plated)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/K5C-G.jpg"
+  },
+  {
+   "id": "kawajun-k6cg",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 K6C 레버핸들 K6C-G (Gold Plated)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/K6C-G.jpg"
+  },
+  {
+   "id": "kawajun-lytgq",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 LYT 레버핸들 LYT-GQ (Pearl Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/LYT-GQ.jpg"
+  },
+  {
+   "id": "kawajun-m3c4q3",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 M3C 레버핸들 M3C-4Q3 (Dark Umber + Dark Brown Wood)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/M3C-4Q3.jpg"
+  },
+  {
+   "id": "kawajun-m5cc7",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 M5C 레버핸들 M5C-C7 (Chrome + Black Leather)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/M5C-C7.jpg"
+  },
+  {
+   "id": "kawajun-m9cn",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 M9C 레버핸들 M9C-N (Satin Nickel)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/M9C-N.jpg"
+  },
+  {
+   "id": "kawajun-rvtnz",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 RVT 레버핸들 RVT-NZ (Satin Nickel &amp; Dark Brown)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/LH_RVT-NZ.jpg"
+  },
+  {
+   "id": "kawajun-t1cgq",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 T1C 레버핸들 T1C-GQ (Pearl Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/LH_C7C-GQ.jpg"
+  },
+  {
+   "id": "kawajun-t2cgq",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 T2C 레버핸들 T2C-GQ (Pearl Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/LH_C5C-GQ.jpg"
+  },
+  {
+   "id": "kawajun-t3tgq",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 T3T 레버핸들 T3T-GQ (Pearl Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/T3T-GQ.jpg"
+  },
+  {
+   "id": "kawajun-t5cc",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 T5C 레버핸들 T5C-C (Chrome)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/T5C-C.jpg"
+  },
+  {
+   "id": "kawajun-t6cn",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 T6C 레버핸들 T6C-N (Satin Nickel)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/T6C-N.jpg"
+  },
+  {
+   "id": "kawajun-tbta8",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 TBT 레버핸들 TBT-A8 (Satin Black + Dark Brown Leather)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/TBT-A8.jpg"
+  },
+  {
+   "id": "kawajun-tccglq1",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 TCC 레버핸들 TCC-GLQ1 (Gold + Triune Champagne Gold)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/TCC-GLQ1.jpg"
+  },
+  {
+   "id": "kawajun-tgcgq",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 TGC 레버핸들 TGC-GQ (Pearl Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/TGC-GQ.jpg"
+  },
+  {
+   "id": "kawajun-tsck",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 TSC 레버핸들 TSC-K (Blasted Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/TSC-K.jpg"
+  },
+  {
+   "id": "kawajun-tttk",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 TTT 레버핸들 TTT-K (Blasted Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/TTT-K.jpg"
+  },
+  {
+   "id": "kawajun-tvtk",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 TVT 레버핸들 TVT-K (Blasted Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/TVT-K.jpg"
+  },
+  {
+   "id": "kawajun-twck",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 TWC 레버핸들 TWC-K (Blasted Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/TWC-K.jpg"
+  },
+  {
+   "id": "kawajun-tytk",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 TYT 레버핸들 TYT-K (Blasted Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/TYT-K.jpg"
+  },
+  {
+   "id": "kawajun-watgk",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 WAT 레버핸들 WAT-GK (Gold + Blasted Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/WAT-GK.jpg"
+  },
+  {
+   "id": "kawajun-wbcgqk",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 WBC 레버핸들 WBC-GQK (Pearl Black + Blasted Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/WBC-GQK.jpg"
+  },
+  {
+   "id": "kawajun-y5t4q8q",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 Y5T 레버핸들 Y5T-4Q8Q (Dark Umber &amp; Mirror Black)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/Y5T-4Q8Q.jpg"
+  },
+  {
+   "id": "kawajun-y6td4q",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 Y6T 레버핸들 Y6T-D4Q (Mirror Nickel &amp; Dark Umber)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/Y6T-D4Q.jpg"
+  },
+  {
+   "id": "kawajun-ygc4q3u",
+   "brand": "가와준(KAWAJUN)",
+   "name": "가와준 YGC 레버핸들 YGC-4Q3U (Dark Umber &amp; Satin Bronze)",
+   "sub_type_before": "손잡이",
+   "sub_type": "일반손잡이",
+   "image_url": "https://kawajun-imgix-master.s3.ap-northeast-1.amazonaws.com/hw/product/YGC-4Q3U.jpg"
+  }
+ ],
+ "new_items": [],
+ "not_collected": [
+  {
+   "brand": "도무스(DOMUS)",
+   "reason": "공식 도메인(domus.co.kr)이 도메인 판매 페이지로 확인되어 공식 제품 자료·이미지를 확보하지 못함 — 임의 수집하지 않음"
+  },
+  {
+   "brand": "DND",
+   "reason": "dnd.co.kr은 (주)디엔디리미티드 기업 사이트로 방문 손잡이 제품·이미지 목록이 공개되어 있지 않음 — 임의 수집하지 않음"
+  },
+  {
+   "brand": "기타(영림·예림 등)",
+   "reason": "문짝 카탈로그에 손잡이 단독 제품컷이 없어 이번 패치에서는 기존 가와준 46건 재분류까지만 수행"
+  }
+ ],
+ "accessory_note": "경첩·도어스토퍼·도어클로저 등 부속류는 대표님 지시대로 수집하지 않았다."
+}

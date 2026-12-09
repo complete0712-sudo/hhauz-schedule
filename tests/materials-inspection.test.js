@@ -27,8 +27,9 @@ test('카탈로그: 9,645종 · ID 중복 없음 · 검수 값은 세 가지뿐'
   /* v40.25 — 예림 도어·바디재 116종 + 한솔홈데코 1종 삭제(대표 지시)
      v40.26 — 신규 브랜드 2,561종 병합(6,741 → 9,302)
      v40.28 — 영림 인테리어필름 343종 병합(9,302 → 9,645)
-     v40.35 — 2026-12-09 수집 7파일 3,084종 병합 + 이미지 패치(9,651 → 12,735) */
-  assert.equal(catalog.length, 12735);
+     v40.35 — 2026-12-09 수집 7파일 3,084종 병합 + 이미지 패치(9,651 → 12,735)
+     v40.36 — 파티션 3 · SMC 천장 5 · 이너솔 3 · 힘펠 37 · 도어유리 1 병합(12,735 → 12,784) */
+  assert.equal(catalog.length, 12784);
   const ids = new Set();
   const allowed = new Set(['검수완료', '검수대기', '검수보류']);
   for (const m of catalog) {
@@ -46,7 +47,7 @@ test('카탈로그: proposal_ok 는 검수완료와 정확히 일치한다', () 
     assert.equal(m.proposal_ok === true, want, '검수 상태와 proposal_ok 가 어긋납니다: ' + m.id);
     if (want) ok++;
   }
-  assert.equal(ok, 12735, '검수완료 건수가 바뀌었습니다');
+  assert.equal(ok, 12784, '검수완료 건수가 바뀌었습니다');
   const hold = catalog.filter((m) => m.inspection_status === '검수보류').length;
   const wait = catalog.filter((m) => m.inspection_status === '검수대기').length;
   assert.equal(hold, 0, '미검수 자재는 카탈로그에 남기지 않습니다');

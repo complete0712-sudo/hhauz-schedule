@@ -1,0 +1,4826 @@
+{
+ "generated": "2026-12-09T00:49:58.958Z",
+ "scope": "마감재 리스트(public/data/materials-catalog.json 12,735종) 이미지 전수 점검 후 복구",
+ "summary": {
+  "total": 12735,
+  "no_image": 8,
+  "no_image_note": "카티파티(KATY PATY) 8종 — 대표님 지시로 스와치 유지, 복구 제외",
+  "broken": 1,
+  "broken_note": "LX하비프 1건(이미지 대신 HTML 응답) — 교체 완료",
+  "placeholder_groups": 5,
+  "placeholder_items": 266,
+  "restored": 238,
+  "unresolved": 19
+ },
+ "patched": [
+  {
+   "id": "bae93abfec",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 세면 수전 TF-L4012M",
+   "model": "TF-L4012M",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/1361eb38cc165.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_basin_tf-l4012M",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b0fcf017dc",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 세면 수전 TF-L4016",
+   "model": "TF-L4016",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/052661f2bc705.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_basin_tf-l4016",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b2ce554784",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 세면 수전 TF-L4012",
+   "model": "TF-L4012",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/e4fd0b2d33819.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_basin_tf-l4012",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b259af40fb",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 세면 수전 TF-L4011",
+   "model": "TF-L4011",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/fd4ee53a74730.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_basin_tf-l4011",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b20e486e11",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 세면 수전 TF-L4016M",
+   "model": "TF-L4016M",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/ab8e5ac43ad28.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_basin_tf-l4016m",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b5beac247e",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 세면 수전 TF-L4010H",
+   "model": "TF-L4010H",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/43e772e932fbb.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_basin_tf-l4010h",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b213e0bd64",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 세면 수전 TF-L4407U",
+   "model": "TF-L4407U",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/a5d44f87476a0.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_basin_tf-l4407u",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b2651872f8",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 세면 수전 TF-L4017H",
+   "model": "TF-L4017H",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/943bf8e84bcda.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_basin_tf-l4017h",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b20235796b",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 세면 수전 TF-L4407",
+   "model": "TF-L4407",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/62b914808c198.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_basin_tf-l4407",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b0cf5e1412",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 세면 수전 TF-L4617H",
+   "model": "TF-L4617H",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/f6615e1401fee.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_basin_tf-l4617h",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bf2d04c1ca",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 세면 수전 TF-L4017",
+   "model": "TF-L4017",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/ccf466a6d570e.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_basin_tf-l4017",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bc1fd41ceb",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 세면 수전 TF-L4617",
+   "model": "TF-L4617",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/11d9bc1eaaab3.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_basin_tf-l4617",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b231750716",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 샤워 겸용 수전 TF-L4114",
+   "model": "TF-L4114",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/1e523a7a0b4c0.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_wshower_tf-l4114",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bef499334b",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 벽매립 수전 TF-L5310",
+   "model": "TF-L5310",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/9bc554d1b3598.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_concealed_tf-l5310",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b56e0ee2bf",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 세면 수전 TF-L4710",
+   "model": "TF-L4710",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/6f0378fe01b54.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_basin_tf-l4710",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b64a487c93",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "데크 샤워 주선 TF-B4010",
+   "model": "TF-B4010",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/d135bbab2ab8c.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_deck_tf-b4010",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bfd51ed271",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "데크 샤워 수전 TF-B4710",
+   "model": "TF-B4710",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/c7d43261886b6.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_deck_tf-b4710",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b9a5da7f6c",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 매립 수전 TF-L5317",
+   "model": "TF-L5317",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/40d40cd52d88d.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_concealed_tf-l5317",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bef7221590",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "샤워 욕조 수전 TF-B5112",
+   "model": "TF-B5112",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/1f1b25498f238.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_wallmount_tf-b5112",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bffef1da3f",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "샤워 욕조 수전 TF-B5111",
+   "model": "TF-B5111",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/230166ba584d2.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_wallmount_tf-b5111",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bb19b60252",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "샤워 전용 수전 TF-B5012",
+   "model": "TF-B5012",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/000c903afed0a.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_only_tf-b5012",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b7ee62d6f6",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "데크 샤워 수전 TF-B4110",
+   "model": "TF-B4110",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/0d7af6233378e.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_deck_tf-b4110",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bf33953807",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "샤워 욕조 수전 TF-B5110",
+   "model": "TF-B5110",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/18d1361db8469.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_wallmount_tf-b5110",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bba29a4372",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "샤워 전용 수전 TF-B5010",
+   "model": "TF-B5010",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/ce3bff70ec472.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_only_tf-b5010",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b1203213ca",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "레인 샤워 수전 TF-B5210",
+   "model": "TF-B5210",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/90f80bc945a0b.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_rainshower_tf-b5210",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b1ace1e541",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5701",
+   "model": "TF-B5701",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/88679bfaa4e6c.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5701",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b3927a209c",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "레인 샤워 수전 TF-B5217",
+   "model": "TF-B5217",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/8713cc9040dea.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_rainshower_tf-b5217",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b7b786a107",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "샤워 욕조 수전 TF-B5116",
+   "model": "TF-B5116",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/7c9c385dc1309.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_wallmount_tf-b5116",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bb9bcc15fc",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "레인 샤워 수전 TF-B5216",
+   "model": "TF-B5216",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/86698b17978c4.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_rainshower_tf-b5216",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b69df8ca0d",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5700",
+   "model": "TF-B5700",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/badf3f9a4a4a0.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5700",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b78e64254b",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "주방 수전",
+   "name": "싱크대 수전 TF-K4612",
+   "model": "TF-K4612",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/f140de696ce33.png",
+   "source_url": "https://fontanahome.co.kr/product_kitchen_sink_tf-k4612",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bf659f4c1d",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "주방 수전",
+   "name": "싱크대 수전 TF-K4612T",
+   "model": "TF-K4612T",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/4b5d3c18eaf9f.png",
+   "source_url": "https://fontanahome.co.kr/product_kitchen_sink_tf-k4612t",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b1f76e70af",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5717",
+   "model": "TF-B5717",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/9149a390bc880.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5717",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b1b8cb7d7b",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "샤워 욕조 수전 TF-B5117",
+   "model": "TF-B5117",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/f6d3de6876094.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_wallmount_tf-b5117",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bfa317a9f2",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5817",
+   "model": "TF-B5817",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/768cbccb63534.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5817",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b57130982d",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "주방 수전",
+   "name": "싱크대 수전 TF-K4612U",
+   "model": "TF-K4612U",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/4d5274422a0fd.png",
+   "source_url": "https://fontanahome.co.kr/product_kitchen_sink_tf-k4612u",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b1f7bcaf8c",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "전자 감응식 센서 수전 TF-L4905",
+   "model": "TF-L4905",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/bbe04c1077cf0.png",
+   "source_url": "https://fontanahome.co.kr/product_sensor_auto_tf-l4905",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b60fa199a3",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "주방 수전",
+   "name": "싱크대 수전 TF-K4617W",
+   "model": "TF-K4617W",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/c4e868d1ecc30.png",
+   "source_url": "https://fontanahome.co.kr/product_kitchen_sink_tf-k4617w",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bc03955223",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "주방 수전",
+   "name": "싱크대 수전 TF-K4612W",
+   "model": "TF-K4612W",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/9fa552a5b1c8c.png",
+   "source_url": "https://fontanahome.co.kr/product_kitchen_sink_tf-k4612w",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b6a414fc2b",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "주방 수전",
+   "name": "센서 주방 수전 TF-K4917",
+   "model": "TF-K4917",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/c681deea8bb90.png",
+   "source_url": "https://fontanahome.co.kr/product_kitchen_sensor_tf-k4917",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b1a3ac7b43",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "주방 수전",
+   "name": "싱크대 수전 TF-K4617",
+   "model": "TF-K4617",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/acde84db30a82.png",
+   "source_url": "https://fontanahome.co.kr/product_kitchen_sink_tf-k4617",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b87cbff81c",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "주방 수전",
+   "name": "싱크대 수전 TF-K4617U",
+   "model": "TF-K4617U",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/e6ee8fbef8306.png",
+   "source_url": "https://fontanahome.co.kr/product_kitchen_sink_tf-k4617u",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b022b7b27f",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "수건걸이",
+   "name": "옷걸이 TF-AC7100E",
+   "model": "TF-AC7100E",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/e55b0c56a2ac5.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_hanger_tf-ac7100e",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b40f7063d2",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "전자 감응식 센서 수전 TF-L4905H",
+   "model": "TF-L4905H",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/f477e1ebaddcb.png",
+   "source_url": "https://fontanahome.co.kr/product_sensor_auto_tf-l4905h",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b6c13a32a7",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "수건걸이 TF-AC7102A",
+   "model": "TF-AC7102A",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/c1a6b387d8fe2.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_towerbar_tf-ac7102a",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b5940d8d44",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "전자 감응식 센서 수전 TF-L5905",
+   "model": "TF-L5905",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/6d7667f3a00da.png",
+   "source_url": "https://fontanahome.co.kr/product_sensor_auto_tf-l5905",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b7a1b5a920",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "수건걸이 TF-AC7100A",
+   "model": "TF-AC7100A",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/f9fc8dc032e3a.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_towerbar_tf-ac7100a",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b54ac561f5",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "수건걸이 TF-AC7101A",
+   "model": "TF-AC7101A",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/958759d7df7b2.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_towerbar_tf-ac7101a",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b6f6a1fb20",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "수건걸이",
+   "name": "옷걸이 TF-AC7102E",
+   "model": "TF-AC7102E",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/eb1c930193d30.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_hanger_tf-ac7102e",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bd48aaf3be",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "수건걸이",
+   "name": "옷걸이 TF-AC7101E",
+   "model": "TF-AC7101E",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/b1c2f6d3f8ff0.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_hanger_tf-ac7101e",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b03fc9e95b",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "휴지걸이",
+   "name": "휴지걸이 TF-AC7101B",
+   "model": "TF-AC7101B",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/8431afa79089c.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_paperholder_tf-ac7101b",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bf8cbb3344",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "휴지걸이",
+   "name": "휴지걸이 TF-AC7102B",
+   "model": "TF-AC7102B",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/0c9fff058cfe9.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_paperholder_tf-ac7102b",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bc8508b82e",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "휴지걸이",
+   "name": "휴지걸이 TF-AC7100B",
+   "model": "TF-AC7100B",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/5983659ede26d.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_paperholder_tf-ac7100b",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bf28e96283",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "휴지걸이",
+   "name": "휴지걸이 TF-AC7200",
+   "model": "TF-AC7200",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/da05d625845b0.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_paperholder_tf-ac7200",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bf5732f94e",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "슬라이드바 TF-AC7306",
+   "model": "TF-AC7306",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/22ca380c6f671.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_slidebar_tf-ac7306",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b129338d73",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "휴지걸이",
+   "name": "휴지걸이 TF-AC7104B",
+   "model": "TF-AC7104B",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20250708/58efe8320a6bb.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_paperholder_tf-ac7104b",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "be4bb4af58",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "휴지걸이",
+   "name": "휴지걸이 TF-AC7201",
+   "model": "TF-AC7201",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/4a67b8bb8f966.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_paperholder_tf-ac7201",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b19d43c485",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "슬라이드바 TF-AC7307",
+   "model": "TF-AC7307",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/bb61a56f4223c.jpg",
+   "source_url": "https://fontanahome.co.kr/product_accessories_slidebar_tf-ac7307",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/jpeg; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b3f10f7a95",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "선반 TF-AC7900",
+   "model": "TF-AC7900",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/e811abdba1aa3.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_shelf_tf-ac7900",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b6dcd21f38",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "슬라이드바 TF-AC7305",
+   "model": "TF-AC7305",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/2a673d883698d.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_slidebar_tf-ac7305",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b6305c0be6",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "배관부속 TP-G8106",
+   "model": "TP-G8106",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241224/6fc6a221c1b95.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_pipeparts_tp-g8106",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b1cf0f4cbd",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "선반 TF-AC7500",
+   "model": "TF-AC7500",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/e5726e0b4bfad.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_shelf_tf-ac7500",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b16d3e92a3",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "배관부속 TP-G8005",
+   "model": "TP-G8005",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241224/26c446a358488.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_pipeparts_tp-g8005",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b4d022d0c1",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "선반 TF-AC7501",
+   "model": "TF-AC7501",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/8c9d5fcd4cdcd.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_shelf_tf-ac7501",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bdb9affde0",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "선반 TF-AC7901",
+   "model": "TF-AC7901",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241223/23c37dd2d4275.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_shelf_tf-ac7901",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "be62027d71",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "배관 부속 TP-G8105",
+   "model": "TP-G8105",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241224/4387f5dce27ff.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_pipeparts_tp-g8105",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b777bfced7",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "면도경 TF-AC7801",
+   "model": "TF-AC7801",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241224/3ca2bbe0a5ef5.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_parts_tf-ac7801",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b3ad8b42cf",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "면도경 TF-AC7800",
+   "model": "TF-AC7800",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241224/a7c8b15bb86dc.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_parts_tf-ac7800",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b96636b363",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "배관부속 TP-G8110",
+   "model": "TP-G8110",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241224/a6c3616b4ba7d.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_pipeparts_tp-g8110",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bd5a5120b7",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "배관부속 TP-G8202",
+   "model": "TP-G8202",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241224/7344700a6a055.jpg",
+   "source_url": "https://fontanahome.co.kr/product_accessories_pipeparts_tp-g8202",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/jpeg; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bf467697a9",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "청소솔 TF-AC7701",
+   "model": "TF-AC7701",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241224/cc8359c603836.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_parts_tf-ac7701",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b258363c49",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "배관부속 TP-G8109",
+   "model": "TP-G8109",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241224/87d5e59acc5cb.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_pipeparts_tp-g8109",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b63e99a15b",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5700B",
+   "model": "TF-B5700B",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/c58e9a78147fb.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5700b",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b4435e3352",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5700D",
+   "model": "TF-B5700D",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260424/458cd5f9f02f6.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5700d",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b0b6777cc7",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5700A",
+   "model": "TF-B5700A",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/a3b9fb4d2396e.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5700a",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b63733403e",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5701B",
+   "model": "TF-B5701B",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/c6287447784d2.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5701b",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b309b5d307",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5701A",
+   "model": "TF-B5701A",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/611e5e1df9ec8.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5701a",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b85c9459fc",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5700C",
+   "model": "TF-B5700C",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/ef9a890011a64.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5700c",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b14495dea1",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5701D",
+   "model": "TF-B5701D",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/613536b5821ba.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5701d",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b586876d23",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5717B",
+   "model": "TF-B5717B",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/d720fb47ac7e1.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5717b",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "be1883c73b",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-5791C",
+   "model": "TF-5791C",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/dd5e261533e73.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5701c",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b46989cb8e",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "FONATNA 벽매립 샤워 수전 TF-B5717A",
+   "model": "TF-B5717A",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/afc32b1f55b92.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5717a",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b4bcaec7eb",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5717C",
+   "model": "TF-B5717C",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/f3e8357fb4938.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5717c",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bbfb3029a6",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5717D",
+   "model": "TF-B5717D",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/c84a91f80accf.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5717d",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b19514dadf",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5817D",
+   "model": "TF-B5817D",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/a7b5a3ad3d832.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5817d",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b70f085a84",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5817C",
+   "model": "TF-B5817C",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/16ef8f2767efa.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5817c",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b7c58b4b67",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "비누대 TF-AC7109C",
+   "model": "TF-AC7109C",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/5ad8695348f95.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_soapstand_tf-ac7109c",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b1c7992270",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5817B",
+   "model": "TF-B5817B",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/66ce7a8eb551d.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5817b",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b2d424edbd",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5817A",
+   "model": "TF-B5817A",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20241222/abffa8a6b6e11.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5817a",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "be07577902",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "샤워 욕조 수전 TF-B5119",
+   "model": "TF-B5119",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/65a99c0e24c84.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_wallmount_tf-b5119",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b9fe2df928",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "휴지걸이",
+   "name": "휴지걸이 TF-AC7109B",
+   "model": "TF-AC7109B",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/0e1dcebd87b05.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_paperholder_tf-ac7109b",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b5019ab89e",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "샤워 욕조 수전 TF-B5120",
+   "model": "TF-B5120",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/2ca4343dd9af6.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_wallmount_tf-b5120",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b0609ccf05",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 세면 수전 TF-L4019",
+   "model": "TF-L4019",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/c7cbd16f372c3.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_basin_tf-l4019",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bda9c1af3e",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "수건걸이 TF-AC7109A",
+   "model": "TF-AC7109A",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/e60b63e552739.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_towerbar_tf-ac7109a",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "be338002dd",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "슬라이드바 TF-AC7309",
+   "model": "TF-AC7309",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/f8a77bab253d8.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_slidebar_tf-ac7309",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bac0d6f019",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "컵대 TF-AC7109D",
+   "model": "TF-AC7109D",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/ddf29844e8463.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_cupstand_tf-ac7109d",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b9fed5f276",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "슬라이드바 TF-AC7308",
+   "model": "TF-AC7308",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/6cad1749ddbd3.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_slidebar_tf-ac7308",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b075d1f806",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "필터 샤워기 TF-AC724083",
+   "model": "TF-AC724083",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/c3e94dcffc520.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_parts_ac724083",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bfccbbe8db",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "핸드 샤워_콰드로 시리즈용 724082",
+   "model": "724082",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260304/129f66a80c4e7.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_parts_724082",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b6f1464560",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "수건걸이",
+   "name": "옷걸이 TF-AC7109E",
+   "model": "TF-AC7109E",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/53c89efd4ed7d.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_hanger_tf-ac7109e",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "be25b0d262",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 세면 수전 TF-L4020",
+   "model": "TF-L4020",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/0d40d52a938c9.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_basin_tf-l4020",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bd63ec83aa",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "청소 수전 TF-AC7401",
+   "model": "TF-AC7401",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/83c8337ae1186.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_parts_tf-ac7401",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bda509af65",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "스틱 핸드 샤워 724068",
+   "model": "724068",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260309/90aca320064d6.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_parts_724068",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b7a0edd27f",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "원형 핸드 샤워 3way 724048",
+   "model": "724048",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260309/84b2412bc56cf.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_parts_724048",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b3831d9fc6",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "원형 레인 헤드(Ø200㎜) 724049",
+   "model": "724049",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260310/eda9f643ce2cc.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_parts_724049",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b68dc537bd",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "샤워 스파우트 헤드 724087",
+   "model": "724087",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/6bb03d0d0c3fc.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_parts_724087",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b1ef8aecd5",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "매립형 원형 레인 헤드 724085",
+   "model": "724085",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260306/ea1b6d3caf889.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_parts_724085",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b6211e246e",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "매립형 사각 레인 헤드 724084",
+   "model": "724084",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260306/f18cfbcd5a510.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_parts_724084",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b60764c120",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "PVC 샤워 호스 TF-AC723177",
+   "model": "TF-AC723177",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260310/8bdb373c19492.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_parts_ac723177",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bf767ecbea",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "매립 엘보우 겸용 행거 724064",
+   "model": "724064",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260310/598530e70fa66.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_parts_724064",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "be8f64e667",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "매립 샤워 엘보우 724065",
+   "model": "724065",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260310/1c149586a9003.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_parts_724065",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b9de48e4fc",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "사각 레인 헤드(200×200㎜) 724055",
+   "model": "724055",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260310/f26059701f3fa.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_parts_724055",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b6972049a5",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "샤워 스파우트 헤드 724086",
+   "model": "724086",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/3a8c9ba0c754e.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_parts_724086",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b0e1584351",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "샤워기·헤드",
+   "name": "행거 724004",
+   "model": "724004",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260310/7735cb6b6a5da.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_parts_724004",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b2ee5b3814",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "휴지걸이",
+   "name": "휴지걸이 TF-AC7110B",
+   "model": "TF-AC7110B",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/168a3e2e756de.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_paperholder_tf-ac7110b",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b57e700848",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 선반형 샤워 수전 TF-B5817E",
+   "model": "TF-B5817E",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260312/d6b1d4b3e176a.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5817E",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b48261f96c",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "사각 매립 샤워 TF-B5700E",
+   "model": "TF-B5700E",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260424/0ae4a72f900e4.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5700e",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b48888e198",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "비누대 TF-AC7110C",
+   "model": "TF-AC7110C",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/2df745cac8cd0.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_soapstand_tf-ac7110c",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b2a6facd97",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "수건걸이 TF-AC7110A",
+   "model": "TF-AC7110A",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/5af2bc409cdb0.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_towerbar_tf-ac7119a",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bb1158aacb",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "욕실 액세서리",
+   "name": "컵대 TF-AC7110D",
+   "model": "TF-AC7110D",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260311/5fc8ba98fe210.png",
+   "source_url": "https://fontanahome.co.kr/product_accessories_cupstand_tf-ac7110d",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "ba77543212",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "사각 매립 샤워 TF-B5701E",
+   "model": "TF-B5701E",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260715/d897964611c3f.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5701e",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b52172fa38",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5817F",
+   "model": "TF-B5817F",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260623/ce892dedd1de4.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5817F",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b521a66c8a",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5817I",
+   "model": "TF-B5817I",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260623/033b2b635b7d8.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5817I",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bc08d2964a",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5817G",
+   "model": "TF-B5817G",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260623/5ed81e1eb2c97.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5817G",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b38297dbcc",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "욕실 세면 수전 TF-L4021",
+   "model": "TF-L4021",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260731/918a93d33c726.png",
+   "source_url": "https://fontanahome.co.kr/product_bathroom_basin_tf-l4021",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "be436f290c",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "벽매립 샤워 수전 TF-B5817H",
+   "model": "TF-B5817H",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260623/d9076cb2599bf.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_concealed_tf-b5817H",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "b48187dda9",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "샤워 욕조 수전 TF-B5121",
+   "model": "TF-B5121",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260729/3ca9b90cdf1d4.png",
+   "source_url": "https://fontanahome.co.kr/product_shower_wallmount_tf-b5121",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "bd9c792b12",
+   "brand": "폰타나(FONTANA)",
+   "category": "bath",
+   "sub_type": "주방 수전",
+   "name": "컵세척 주방 수전 TF-K4630",
+   "model": "TF-K4630",
+   "image_url_before": "https://cdn.imweb.me/upload/S2024041652d53941d04d8/33675cca03fbe.png",
+   "image_url": "https://cdn.imweb.me/thumbnail/20260720/4d76e40a7543e.png",
+   "source_url": "https://fontanahome.co.kr/product_kitchen_sink_tf-k4630",
+   "image_source": "폰타나 공식 홈페이지 제품 갤러리(컬러/모델 표기 확인)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png; charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 배너 1장 → 품목별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C947",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-947 절수형 서양식 하이탱크 일체형 변기",
+   "model": "C-947",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-947_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=C947O",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C981F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-981F 절수형 서양식 하이탱크 일체형 변기",
+   "model": "C-981F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-981F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=X981C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C842",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-842 절수형 서양식 하이탱크 일체형 변기",
+   "model": "C-842",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-842_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=C842T",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C942",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-942 절수형 서양식 하이탱크 일체형 변기",
+   "model": "C-942",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-942_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=C942O",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C7401F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-7401F 절수형 서양식 탱크 밀결형 사이펀 변기(1등급)",
+   "model": "C-7401F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-7401F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=X7401C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C973F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-973F 절수형 서양식 하이탱크 일체형 변기",
+   "model": "C-973F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-973F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=X973C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C401SF",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-401S(F) 절수형 서양식 탱크 밀결형 사이펀 변기",
+   "model": "C-401S(F)",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-401S(F)_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=C401O",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C403F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-403F 절수형 서양식 탱크 밀결형 사이펀 변기",
+   "model": "C-403F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-403F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=X403C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C402",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-402 절수형 서양식 탱크 밀결형 사이펀 변기",
+   "model": "C-402",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-402_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=C402O",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C974F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-974F 절수형 서양식 하이탱크 일체형 변기",
+   "model": "C-974F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-974F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SJ974C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C150F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-150F 절수형 서양식 탱크 밀결형 사이펀 변기",
+   "model": "C-150F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-150F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=JR150C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C409F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-409F 절수형 서양식 탱크 밀결형 사이펀 변기",
+   "model": "C-409F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-409F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=JR409C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C1045F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-1045F 절수형 서양식 탱크 밀결형 사이펀 변기",
+   "model": "C-1045F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-1045F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=X1045C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C552F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-552F 절수형 서양식 탱크 밀결형 사이펀 변기",
+   "model": "C-552F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-552F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SJ552C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C509F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-509F 절수형 서양식 탱크 밀결형 사이펀 변기",
+   "model": "C-509F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-509F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SJ509C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C1053F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-1053F 절수형 서양식 탱크 밀결형 사이펀 변기",
+   "model": "C-1053F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-1053F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=JR1053C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C1044F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-1044F 절수형 서양식 탱크 밀결형 사이펀 변기",
+   "model": "C-1044F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-1044F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=X1044C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C404F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-404F 절수형 서양식 탱크 밀결형 사이펀 변기",
+   "model": "C-404F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-404F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SJ404C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C1055F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-1055F 절수형 서양식 탱크 밀결형 사이펀 변기",
+   "model": "C-1055F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-1055F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=JR1055C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C501F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-501(F) 절수형 서양식 사이펀 변기",
+   "model": "C-501(F)",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-501(F)_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=C501O",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C7501",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-7501 절수형 서양식 사이펀 변기(1등급)",
+   "model": "C-7501",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-7501_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=C7501O",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C502F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-502F 절수형 서양식 사이펀 변기",
+   "model": "C-502F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-502F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=JR502F",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C7583F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-7583F 절수형 서양식 사이펀 변기(1등급)",
+   "model": "C-7583F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-7583F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=X7583F",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C510",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-510 신체 장애인용 절수형 서양식 사이펀 변기",
+   "model": "C-510",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-510_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=C510O",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C503",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-503 절수형 서양식 사이펀 변기",
+   "model": "C-503",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-503_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=C503O",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C9F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-9F 절수형 동양식 씻겨 나오는 대변기",
+   "model": "C-9F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-9F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=JR009F",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C558F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-558F 절수형 서양식 사이펀 변기",
+   "model": "C-558F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-558F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=JR558F",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLAC100S",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLAC-100S 원홀 세면기용",
+   "model": "KLAC-100S",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLAC-100S_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KLAC100S",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C581F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-581F 절수형 서양식 사이펀 변기",
+   "model": "C-581F",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-581F_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=X581F",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-C557F",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "양변기",
+   "name": "C-557(F) 절수형 서양식 사이펀 변기",
+   "model": "C-557(F)",
+   "image_url_before": "https://www.kelim.net/assets/product/20260114/df343040-7c6f-4640-8f9d-2f141ed0b759.jpg",
+   "image_url": "https://www.kelim.net/assets/product/C-557(F)_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=C557O",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLBC200P",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLBC-200P 원홀 세면기용",
+   "model": "KLBC-200P",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLBC-200P_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KLBC200P",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLBC290C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLBC-290C 세면기용 콘솔형",
+   "model": "KLBC-290C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLBC-290C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KLBC290C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLAC190C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLAC-190C 세면기용 콘솔형",
+   "model": "KLAC-190C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLAC-190C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KLAC190C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLBC290P",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLBC-290P 세면기용 콘솔형",
+   "model": "KLBC-290P",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLBC-290P_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KLBC290P",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLBC200S",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLBC-200S 원홀 세면기용",
+   "model": "KLBC-200S",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLBC-200S_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KLBC200S",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KL1000C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KL-1000C 원홀 세면기용",
+   "model": "KL-1000C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KL-1000C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KL1000C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KL1100C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KL-1100C 원홀 세면기용",
+   "model": "KL-1100C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KL-1100C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KL1100C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KL900ST",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KL-900ST 원홀 세면기용",
+   "model": "KL-900ST",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KL-900ST_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KL900ST",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KL1200C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KL-1200C 원홀 세면기용",
+   "model": "KL-1200C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KL-1200C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KL1200C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLBC290S",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLBC-290S 세면기용 콘솔형",
+   "model": "KLBC-290S",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLBC-290S_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KLBC290S",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KL1400C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KL-1400C 세면기용 콘솔형",
+   "model": "KL-1400C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KL-1400C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KL1400C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KL1600ST",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KL-1600ST 세면기용 콘솔형",
+   "model": "KL-1600ST",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KL-1600ST_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KL1600ST",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KL1300D",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KL-1300D 원홀 세면기용(점자)",
+   "model": "KL-1300D",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KL-1300D_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KL1300D",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KL1600STP",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KL-1600STP 세면기용 콘솔형",
+   "model": "KL-1600STP",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KL-1600STP_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KL1600STP",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KL1500STP",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KL-1500STP 원홀 세면기용",
+   "model": "KL-1500STP",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KL-1500STP_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KL1500STP",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLX2000C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLX-2000C 원홀 세면기용",
+   "model": "KLX-2000C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLX-2000C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LX2000C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLR042C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLR-042C 투홀 세면기용(신소재)",
+   "model": "KLR-042C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLR-042C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LR042C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLP050C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLP-050C 원홀 세면기용(신소재)",
+   "model": "KLP-050C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLP-050C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LP050C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLR040C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLR-040C 원홀 세면기용(신소재)",
+   "model": "KLR-040C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLR-040C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LR040C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLP057C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLP-057C 샤워겸용 원홀 세면기용(신소재)",
+   "model": "KLP-057C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLP-057C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LP057C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLR047C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLR-047C 샤워겸용 원홀 세면기용(신소재)",
+   "model": "KLR-047C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLR-047C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LR047C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLX3000C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLX-3000C 원홀 세면기용",
+   "model": "KLX-3000C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLX-3000C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LX3000C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLJ065C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLJ-065C 샤워겸용 투홀 세면기용",
+   "model": "KLJ-065C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLJ-065C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LJ065C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLI070C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLI-070C 원홀 세면기용",
+   "model": "KLI-070C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLI-070C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LI070C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLJ060C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLJ-060C 원홀 세면기용",
+   "model": "KLJ-060C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLJ-060C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LJ060C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLI077C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLI-077C 샤워겸용 원홀 세면기용",
+   "model": "KLI-077C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLI-077C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LI077C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLJ067C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLJ-067C 샤워겸용 원홀 세면기용",
+   "model": "KLJ-067C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLJ-067C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LJ067C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLW200C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLW-200C 원홀 세면기용",
+   "model": "KLW-200C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLW-200C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LW200C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KL510C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KL-510C 투핸들 세면기용",
+   "model": "KL-510C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KL-510C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KL510C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLA150C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLA-150C 샤워겸용 투홀 세면기용",
+   "model": "KLA-150C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLA-150C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LA150C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLN510C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLN-510C 원홀 세면기용",
+   "model": "KLN-510C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLN-510C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LN510C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLI072C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLI-072C 투홀 세면기용",
+   "model": "KLI-072C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLI-072C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LI072C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KL700C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KL-700C 세면기용 콘솔형",
+   "model": "KL-700C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KL-700C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KL700C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLK1100B",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLK-1100B 원홀 세면기용",
+   "model": "KLK-1100B",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLK-1100B_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LK1100B",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLB1000C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLB-1000C 원홀 세면기용",
+   "model": "KLB-1000C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLB-1000C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LB1000C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLK1100S",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLK-1100S 원홀 세면기용",
+   "model": "KLK-1100S",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLK-1100S_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LK1100S",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBAC100C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBAC-100C 샤워욕조용",
+   "model": "KBAC-100C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBAC-100C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KBAC100C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLB1070C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLB-1070C 샤워겸용 원홀 세면기용",
+   "model": "KLB-1070C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLB-1070C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LB1070C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KLK1190B",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLK-1190B 세면기용 콘솔형",
+   "model": "KLK-1190B",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KLK-1190B_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=LK1190B",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBM1600C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBM-1600C 샤워욕조용",
+   "model": "KBM-1600C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBM-1600C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=BM1600C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBX2000C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBX-2000C 샤워욕조용",
+   "model": "KBX-2000C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBX-2000C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=BX2000C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBBC200S",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBBC-200S 샤워욕조용",
+   "model": "KBBC-200S",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBBC-200S_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KBBC200S",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBBC200P",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBBC-200P 샤워욕조용",
+   "model": "KBBC-200P",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBBC-200P_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KBBC200P",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBP050C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBP-050C 샤워욕조용(신소재)",
+   "model": "KBP-050C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBP-050C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=BP050C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBW200C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBW-200C 샤워욕조용",
+   "model": "KBW-200C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBW-200C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=BW200C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBR040C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBR-040C 샤워욕조용(신소재)",
+   "model": "KBR-040C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBR-040C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=BR040C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBN500C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBN-500C 샤워욕조용",
+   "model": "KBN-500C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBN-500C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=BN500C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBI070C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBI-070C 샤워욕조용",
+   "model": "KBI-070C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBI-070C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=BI070C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBS520C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBS-520C 욕조용",
+   "model": "KBS-520C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBS-520C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KBS520C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBB1000C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBB-1000C 샤워욕조용",
+   "model": "KBB-1000C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBB-1000C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=BB1000C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBT1700",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBT-1700 서머스타트",
+   "model": "KBT-1700",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBT-1700_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KBT1700",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBD800C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBD-800C 샤워욕조용",
+   "model": "KBD-800C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBD-800C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=BD800C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBT2000",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBT-2000 서머스타트",
+   "model": "KBT-2000",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBT-2000_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KBT2000",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBT1500",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBT-1500 서머스타트",
+   "model": "KBT-1500",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBT-1500_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KBT1500",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBS700C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBS-700C 샤워욕조용",
+   "model": "KBS-700C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBS-700C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=BS700C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBT4000",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBT-4000 서머스타트(자폐형)",
+   "model": "KBT-4000",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBT-4000_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KBT4000",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSBC200P",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSBC-200P 싱크용 착탈식",
+   "model": "KSBC-200P",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSBC-200P_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KSBC200P",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBT3000",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBT-3000 서머스타트",
+   "model": "KBT-3000",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBT-3000_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KBT3000",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBT4500",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBT-4500 서머스타트(자폐형)",
+   "model": "KBT-4500",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBT-4500_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KBT4500",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSS2500A",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSS-2500A 싱크용 착탈 터치식",
+   "model": "KSS-2500A",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSS-2500A_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SS2500A",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSS2700A",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSS-2700A 싱크용 착탈 터치식",
+   "model": "KSS-2700A",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSS-2700A_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SS2700A",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSBC200S",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSBC-200S 싱크용 착탈식",
+   "model": "KSBC-200S",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSBC-200S_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KSBC200S",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSS3000C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSS-3000C 싱크용 착탈식",
+   "model": "KSS-3000C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSS-3000C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SS3000C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KBT4700",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBT-4700 서머스타트(자폐형)",
+   "model": "KBT-4700",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KBT-4700_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KBT4700",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSS4000C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSS-4000C 싱크용 착탈식",
+   "model": "KSS-4000C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSS-4000C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SS4000C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSS4100S",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSS-4100S 싱크용 착탈식",
+   "model": "KSS-4100S",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSS-4100S_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SS4100S",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSS4200S",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSS-4200S 싱크용 착탈식",
+   "model": "KSS-4200S",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSS-4200S_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SS4200S",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSS4100C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSS-4100C 싱크용 착탈식",
+   "model": "KSS-4100C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSS-4100C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SS4100C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSS5000ST",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSS-5000ST 싱크용 착탈식",
+   "model": "KSS-5000ST",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSS-5000ST_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KSS5000ST",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSS4200C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSS-4200C 싱크용 착탈식",
+   "model": "KSS-4200C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSS-4200C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SS4200C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSS4000S",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSS-4000S 싱크용 착탈식",
+   "model": "KSS-4000S",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSS-4000S_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SS4000S",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSR040C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSR-040C 싱크용 착탈식",
+   "model": "KSR-040C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSR-040C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SR040C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSS700C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSS-700C 싱크용 착탈식",
+   "model": "KSS-700C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSS-700C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SS700C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSS5100ST",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSS-5100ST 싱크용 착탈식",
+   "model": "KSS-5100ST",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSS-5100ST_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=KSS5100ST",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSW200C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSW-200C 싱크용 착탈식",
+   "model": "KSW-200C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSW-200C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SW200C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSJ060C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSJ-060C 싱크용 착탈식",
+   "model": "KSJ-060C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSJ-060C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SJ060C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSD800C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSD-800C 싱크용 착탈식",
+   "model": "KSD-800C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSD-800C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SD800C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSS2000C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSS-2000C 싱크용 착탈식",
+   "model": "KSS-2000C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSS-2000C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SS2000C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "kl-KSS1000C",
+   "brand": "계림(계림바스)",
+   "category": "bath",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSS-1000C 싱크용 착탈식",
+   "model": "KSS-1000C",
+   "image_url_before": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "image_url": "https://www.kelim.net/assets/product/KSS-1000C_01.png",
+   "source_url": "https://www.kelim.net/product/view?modelcode=SS1000C",
+   "image_source": "계림 공식 홈페이지 모델별 제품 이미지(/assets/product/{모델}_01.png)",
+   "verify": {
+    "status": 206,
+    "content_type": "image/png;charset=utf-8",
+    "bytes": 4096,
+    "is_image": true
+   },
+   "note": "공통 대표컷 1장 → 모델별 공식 제품컷으로 교체"
+  },
+  {
+   "id": "lx-benif-cw552",
+   "brand": "LX하우시스(베니프)",
+   "category": "film",
+   "sub_type": "우드",
+   "name": "베니프 우드 시에로 버치",
+   "model": "CW552",
+   "image_url_before": "https://m2img.lxzin.com/upload/product/202108/20210825/52229973-1956-DD32-8D18-B353E629D43C_thumb_l.jpg/dims/resize/600x600",
+   "image_url": "https://m2img.lxzin.com/upload/product/202108/20210825/52229973-1956-DD32-8D18-B353E629D43C_thumb_l.jpg",
+   "source_url": "https://www.lxzin.com/zin/product/4985",
+   "image_source": "LX지인 공식 제품 페이지 원본 이미지(리사이즈 경로 제거)",
+   "verify": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 26547,
+    "is_image": true
+   },
+   "note": "URL에 붙은 /dims/resize/600x600 경로가 HTML을 반환해 깨져 보이던 항목 — 공식 원본 경로로 교체"
+  }
+ ],
+ "unresolved": [
+  {
+   "id": "kl-KLAC100CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLAC-100C/D 원홀 세면기용",
+   "model": "KLAC-100C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KLAC-100C/D_01.png:404",
+    "KLAC-100C/D_01.jpg:404",
+    "KLAC-100CD_01.png:404",
+    "KLAC-100CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KLBC200CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLBC-200C/D 원홀 세면기용",
+   "model": "KLBC-200C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KLBC-200C/D_01.png:404",
+    "KLBC-200C/D_01.jpg:404",
+    "KLBC-200CD_01.png:404",
+    "KLBC-200CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KLM1600CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLM-1600C/D 원홀 세면기용",
+   "model": "KLM-1600C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KLM-1600C/D_01.png:404",
+    "KLM-1600C/D_01.jpg:404",
+    "KLM-1600CD_01.png:404",
+    "KLM-1600CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KLU900CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLU-900C/D 원홀 세면기용",
+   "model": "KLU-900C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KLU-900C/D_01.png:404",
+    "KLU-900C/D_01.jpg:404",
+    "KLU-900CD_01.png:404",
+    "KLU-900CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KLU920CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLU-920C/D 투홀 세면기용",
+   "model": "KLU-920C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KLU-920C/D_01.png:404",
+    "KLU-920C/D_01.jpg:404",
+    "KLU-920CD_01.png:404",
+    "KLU-920CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KLU950CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLU-950C/D 샤워겸용 투홀 세면기용",
+   "model": "KLU-950C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KLU-950C/D_01.png:404",
+    "KLU-950C/D_01.jpg:404",
+    "KLU-950CD_01.png:404",
+    "KLU-950CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KLU970CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLU-970C/D 샤워겸용 원홀 세면기용",
+   "model": "KLU-970C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KLU-970C/D_01.png:404",
+    "KLU-970C/D_01.jpg:404",
+    "KLU-970CD_01.png:404",
+    "KLU-970CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KLK1100CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLK-1100C/D 원홀 세면기용",
+   "model": "KLK-1100C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KLK-1100C/D_01.png:404",
+    "KLK-1100C/D_01.jpg:404",
+    "KLK-1100CD_01.png:404",
+    "KLK-1100CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KLK1190CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KLK-1190C/D 세면기용 콘솔형",
+   "model": "KLK-1190C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KLK-1190C/D_01.png:404",
+    "KLK-1190C/D_01.jpg:404",
+    "KLK-1190CD_01.png:404",
+    "KLK-1190CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KBAC100SD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBAC-100S/D 샤워욕조용",
+   "model": "KBAC-100S/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KBAC-100S/D_01.png:404",
+    "KBAC-100S/D_01.jpg:404",
+    "KBAC-100SD_01.png:404",
+    "KBAC-100SD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KBBC200CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBBC-200C/D 샤워욕조용",
+   "model": "KBBC-200C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KBBC-200C/D_01.png:404",
+    "KBBC-200C/D_01.jpg:404",
+    "KBBC-200CD_01.png:404",
+    "KBBC-200CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KBU900CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBU-900C/D 샤워욕조용",
+   "model": "KBU-900C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KBU-900C/D_01.png:404",
+    "KBU-900C/D_01.jpg:404",
+    "KBU-900CD_01.png:404",
+    "KBU-900CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KBU950CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KBU-950C/D 샤워용",
+   "model": "KBU-950C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KBU-950C/D_01.png:404",
+    "KBU-950C/D_01.jpg:404",
+    "KBU-950CD_01.png:404",
+    "KBU-950CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KSU900CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSU-900C/D 싱크용 착탈식",
+   "model": "KSU-900C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KSU-900C/D_01.png:404",
+    "KSU-900C/D_01.jpg:404",
+    "KSU-900CD_01.png:404",
+    "KSU-900CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KSU910CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSU-910C/D 싱크용 착탈식",
+   "model": "KSU-910C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KSU-910C/D_01.png:404",
+    "KSU-910C/D_01.jpg:404",
+    "KSU-910CD_01.png:404",
+    "KSU-910CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KSU920CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSU-920C/D 싱크용 회전식",
+   "model": "KSU-920C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KSU-920C/D_01.png:404",
+    "KSU-920C/D_01.jpg:404",
+    "KSU-920CD_01.png:404",
+    "KSU-920CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KSU950CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSU-950C/D 싱크용 착탈식",
+   "model": "KSU-950C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KSU-950C/D_01.png:404",
+    "KSU-950C/D_01.jpg:404",
+    "KSU-950CD_01.png:404",
+    "KSU-950CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KSU970CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSU-970C/D 싱크용 회전식-220MM",
+   "model": "KSU-970C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KSU-970C/D_01.png:404",
+    "KSU-970C/D_01.jpg:404",
+    "KSU-970CD_01.png:404",
+    "KSU-970CD_01.jpg:404"
+   ]
+  },
+  {
+   "id": "kl-KSU990CD",
+   "brand": "계림(계림바스)",
+   "sub_type": "세면·샤워 수전",
+   "name": "KSU-990C/D 싱크용 회전식-150MM",
+   "model": "KSU-990C/D",
+   "current_image": "https://www.kelim.net/assets/product/20251021/aab9e6c8-5a4a-4ba6-af55-d4be56c3530b.png",
+   "reason": "공식 홈페이지에 해당 C/D 복합모델 단독 이미지 파일이 없음(/assets/product/{모델}_01.png 404). 모델 코드 자체가 사이트에 미등록",
+   "tried": [
+    "KSU-990C/D_01.png:404",
+    "KSU-990C/D_01.jpg:404",
+    "KSU-990CD_01.png:404",
+    "KSU-990CD_01.jpg:404"
+   ]
+  }
+ ]
+}

@@ -26,7 +26,7 @@ export const MAT_CAT_LABELS = {
   tile: '타일',
   film: '인테리어필름',
   furniture_door: '가구', furniture_film: '가구 필름',
-  door: '문짝·도어', molding: '몰딩', deco_molding: '데코몰딩', baseboard: '걸레받이', glass_mirror: '유리·거울', handle: '손잡이', hardware: '도어락/인터폰',
+  door: '문짝·도어', molding: '몰딩', deco_molding: '데코몰딩', baseboard: '걸레받이', glass_mirror: '유리·거울', handle: '방문하드웨어', hardware: '도어락/인터폰',
   window: '창호', bath: '욕실 도기·수전',
   countertop: '주방 상판', sink: '싱크볼·수전', hood: '후드',
   kitchen_acc: '주방 액세서리', smallappliance: '빌트인 조리기기',

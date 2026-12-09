@@ -509,7 +509,7 @@
      /data 는 1년 immutable 캐시라 판 번호로 무효화한다(40.21-6963b → 40.23-6832a → 40.25-6741a → 40.26-9302a
      → 40.27-9302a: 티앤피세라믹 458종 이미지를 라이브 CSP에 막히는 http:// 원본 대신 /data/tnp-tile 로 바꿈
      → 40.28-9645a: 영림 인테리어필름 343종 병합(9,302 → 9,645종). */
-  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.35-12735b';
+  var MAT_JSON_URL = '/data/materials-catalog.json?v=40.36-12784';
   var MAT_PAGE = 48;
   var MAT_CACHE_KEY = 'hhauz:materials-custom-cache';
   /* v38.11 — 대분류 순서는 인테리어 공정·마감 실무 순서. 자재 고르기·자재 라이브러리·폼 셀렉트가
@@ -530,7 +530,7 @@
     ['deco_molding', '데코몰딩'],
     ['baseboard', '걸레받이'],
     ['glass_mirror', '유리·거울'],
-    ['handle', '손잡이'],
+    ['handle', '방문하드웨어'],
     /* v40.35 — 대표 지시: `하드웨어` 표기를 화면에서 모두 `도어락/인터폰`으로 바꾼다.
        내부 키(hardware)와 저장값은 그대로라 예전 현장·카탈로그가 그대로 읽힌다. */
     ['hardware', '도어락/인터폰'],
@@ -576,6 +576,19 @@
     var nm = [raw.name, raw.series].join(' ');
     return DECO_MOLDING_RE.test(nm);
   }
+  /* v40.36 — `방문하드웨어`(옛 `손잡이`)는 화면에서 일반손잡이 · 스탭도어용 · 히든도어용 셋으로 나눈다.
+     카탈로그 파일은 그대로 두고(2026-12-09 기준 46종 모두 sub_type `손잡이`), 읽을 때(normMat)만
+     제품명·시리즈로 갈라 낸다. 예전에 저장된 `sub: '손잡이'` 조회는 셋 모두를 뜻하도록 읽는다. */
+  var HANDLE_SUBS = ['일반손잡이', '스탭도어용', '히든도어용'];
+  var HANDLE_SUB_RE = [[/히든|hidden/i, '히든도어용'], [/스탭도어|스텝도어|스태프도어|staff/i, '스탭도어용']];
+  function matHandleSub(m){
+    if (!m || typeof m !== 'object') return '일반손잡이';
+    var raw = String(m.subType || m.sub_type || '');
+    if (HANDLE_SUBS.indexOf(raw) >= 0) return raw;
+    var nm = [m.name, m.series, m.model, raw].join(' ');
+    for (var i = 0; i < HANDLE_SUB_RE.length; i++) if (HANDLE_SUB_RE[i][0].test(nm)) return HANDLE_SUB_RE[i][1];
+    return '일반손잡이';
+  }
   function matGroupCats(key){ var g = MAT_GROUPS[key]; return g ? g.cats.slice() : (key && key !== 'all' ? [key] : []); }
   function matCatGroupKey(key){ return MAT_CAT_GROUP[key] || (MAT_GROUPS[key] ? key : ''); }
   /* v38.11 — 세부분류(sub_type) 표준 이름과 실무 순서. 카탈로그의 sub_type 값과 글자까지 같다.
@@ -595,7 +608,9 @@
     deco_molding: ['데코몰딩'],
     baseboard: ['걸레받이'],
     glass_mirror: ['유리·거울'],
-    handle: ['손잡이'],
+    /* v40.36 — 대표 지시: `손잡이` 표기를 화면에서 모두 `방문하드웨어`로 바꾸고,
+       세부분류를 일반손잡이 · 스탭도어용 · 히든도어용 셋으로 세운다. */
+    handle: ['일반손잡이', '스탭도어용', '히든도어용'],
     /* v40.35 — 도어락/인터폰 수집분(2026-12-09)의 인터폰·월패드를 세부분류로 세운다.
        예전에는 목록에 없어 `기타 철물` 로 떨어졌다. */
     hardware: ['경첩', '서랍레일·서랍장치', '도어부속', '도어락', '인터폰', '월패드', '기타 철물'],
@@ -657,7 +672,7 @@
        (v39.70 — 맨 앞 `공통` 구역 제거. 안방욕실·안방발코니는 기본에서 빠지고, 예전에 저장된 값은
         LEGACY_SPACES 로 그대로 살아난다) */
     { key: 'common', ko: '공통', en: 'COMMON', foot: 'COMMON FINISH SCHEDULE', layout: 'stack',
-      palette: [['baseboard', '걸레받이'], ['molding', '몰딩'], ['doorframe', '문틀'], ['doorleaf', '문짝'], ['handle', '방문손잡이']],
+      palette: [['baseboard', '걸레받이'], ['molding', '몰딩'], ['doorframe', '문틀'], ['doorleaf', '문짝'], ['handle', '방문하드웨어']],
       products: [] },
     { key: 'entry', ko: '현관', en: 'ENTRANCE', foot: 'ENTRANCE INTERIOR PROPOSAL', layout: 'stack',
       /* v40.26 — 대표 지시: 가구 · 마감 · 도배 · 필름 · 조명 · 타일 · 유리·거울 · 문·보안 8종. */
@@ -668,7 +683,7 @@
         ['glass', '유리·거울']],
       products: [['door', '중문'], ['lock', '도어락']] },
     { key: 'lbath', ko: '거실욕실', en: 'LIVING BATHROOM', foot: 'LIVING BATHROOM INTERIOR PROPOSAL', layout: 'stack',
-      palette: [['tile1', '타일'], ['tile2', '타일 / 필름'], ['film', '문·문틀 필름']],
+      palette: [['tile1', '벽타일'], ['tile2', '바닥타일'], ['pointtile', '포인트타일'], ['film', '문·문틀 필름']],
       products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
     { key: 'entrance', ko: '입구방', en: 'ENTRY ROOM', foot: 'ENTRY ROOM INTERIOR PROPOSAL', layout: 'wide',
       palette: [['wallpaper', '도배'], ['flooring', '마루'], ['film', '가구 필름'], ['curtainbox', '커튼박스'], ['wallpad', '조명']],
@@ -696,11 +711,11 @@
   /* 예전 현장(small·bath·balcony)과 새로 추가하는 공간의 기본 구성. */
   var LEGACY_SPACES = {
     bath: { key: 'bath', ko: '욕실', en: 'BATHROOM', foot: 'BATHROOM INTERIOR PROPOSAL', layout: 'stack',
-      palette: [['tile1', '타일'], ['tile2', '타일 / 필름'], ['film', '문·문틀 필름']],
+      palette: [['tile1', '벽타일'], ['tile2', '바닥타일'], ['pointtile', '포인트타일'], ['film', '문·문틀 필름']],
       products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
     /* v39.71 — 기본 9공간에서 빠진 예전 구역. 저장된 슬롯 값이 있으면 목록에 그대로 살아난다. */
     mbath: { key: 'mbath', ko: '안방욕실', en: 'MASTER BATHROOM', foot: 'MASTER BATHROOM INTERIOR PROPOSAL', layout: 'stack',
-      palette: [['tile1', '타일'], ['tile2', '타일 / 필름'], ['film', '문·문틀 필름']],
+      palette: [['tile1', '벽타일'], ['tile2', '바닥타일'], ['pointtile', '포인트타일'], ['film', '문·문틀 필름']],
       products: [['toilet', '양변기'], ['basin', '세면대'], ['basinfaucet', '세면수전'], ['slidebar', '슬라이드바'], ['shower', '샤워수전'], ['cabinet', '욕실장']] },
     mbalcony: { key: 'mbalcony', ko: '안방발코니', en: 'MASTER BALCONY', foot: 'MASTER BALCONY PROPOSAL', layout: 'stack',
       palette: [['tile', '바닥 타일'], ['dryer', '빨래건조대'], ['wallpad', '조명']],
@@ -787,8 +802,13 @@
     film: { cat: 'film' },
     furn1: { cats: ['furniture_door', 'furniture_film'] }, furn2: { cats: ['furniture_door', 'furniture_film'] },
     tile: { cat: 'tile' },
-    tile1: { cat: 'tile' },
-    tile2: { cats: ['tile', 'film'] },
+    /* v40.36 — 욕실 타일은 벽타일 · 바닥타일 · 포인트타일 셋으로 나눈다(대표 지시 #37603).
+       슬롯 키(tile1·tile2)는 예전 현장의 고른 값이 그대로 살아나도록 그대로 쓴다. */
+    tile1: { cat: 'tile', subs: ['300×600 벽타일', '600×1200 대형 포세린', '기타 타일'], subLabel: '벽타일' },
+    tile2: { cat: 'tile', subs: ['300×300 바닥타일', '600×600 포세린'], subLabel: '바닥타일' },
+    pointtile: { cat: 'tile', subs: ['모자이크', '수입·모자이크·특수타일'], subLabel: '포인트타일' },
+    /* v40.36 — 욕실 파티션은 조적파티션 · 강화유리부스 · 유리파티션(카탈로그 sub_type `파티션`)만. */
+    partition: { cat: 'all', sub: '파티션', exact: true },
     walltile: { cat: 'tile' },
     baseboard: { cat: 'baseboard', sub: '걸레받이', exact: true },
     /* v40.35 — 몰딩은 `몰딩` / `데코몰딩` 두 분류로 나뉜다. */
@@ -818,7 +838,8 @@
     basinfaucet: { cat: 'bath', sub: '세면·샤워 수전' }, slidebar: { cat: 'bath', sub: '세면·샤워 수전', kw: '슬라이드|샤워' },
     shower: { cat: 'bath', sub: '세면·샤워 수전', kw: '샤워' }, cabinet: { cat: 'bath', sub: '욕실장·거울' },
     switch: { cat: 'switch' }, outlet: { cat: 'outlet' },
-    handle: { cat: 'handle', sub: '손잡이', exact: true }
+    /* v40.36 — `방문하드웨어`(옛 `손잡이`)는 일반손잡이 · 스탭도어용 · 히든도어용 셋을 모두 건다. */
+    handle: { cat: 'handle' }
   };
   function slotDefaultFilter(spaceKey, itemKey){
     /* 거실·안방·작은방의 `가구 필름` 슬롯은 가구 표면재로, 현관·욕실의 `필름`은 시공용 인테리어필름으로. */
@@ -839,6 +860,17 @@
        연결된 분류가 없다는 뜻이라 자재 고르기에서 `전체 자재`로 시작한다(임의로 다른 분류를 보여 주지 않는다).
      · 이 값은 기본값이고, 관리자가 `항목 관리`에서 바꾼 것만 Redis(hhauz:finish-items)에 얹힌다.
      · 현장별 이름·순서·삭제는 지금처럼 site.proposal.layout · itemOff 가 맡는다. */
+  /* v40.36 — 욕실 타일 3분할(대표 지시 #37603): 벽타일 · 바닥타일 · 포인트타일.
+     2026-12-09 카탈로그의 타일 세부분류(600×1200 대형 포세린 · 600×600 포세린 · 300×600 벽타일 ·
+     300×300 바닥타일 · 모자이크 · 수입·모자이크·특수타일 · 기타 타일)를 셋으로 나눠 건다. */
+  var BATH_TILE_SUBS = {
+    wall: ['600×1200 대형 포세린', '300×600 벽타일', '기타 타일'],
+    floor: ['600×600 포세린', '300×300 바닥타일'],
+    point: ['모자이크', '수입·모자이크·특수타일']
+  };
+  /* v40.36 — `이너솔`(욕실 천장 천 소재: 이노솔 · 바리솔 · 미러솔)을 글자로 잡는 조건.
+     데이터 패치가 sub_type·brand·이름 어느 쪽에 적혀도 걸리게 한다. */
+  var INOSOL_KW = '이너솔|이노솔|바리솔|미러솔|innossol|barrisol|mirrorsol';
   var FIN_ITEMS = {
     common: [
       { k: 'baseboard', label: '걸레받이', g: '마감재', mk: 'palette', f: [{ cat: 'baseboard' }] },
@@ -846,7 +878,7 @@
       { k: 'window', label: '창호', g: '문·창호', mk: 'palette', f: [{ cat: 'window', sub: '창호', exact: true }] },
       { k: 'doorframe', label: '문틀', g: '문·창호', mk: 'palette', f: [{ cat: 'door', sub: '문틀', exact: true }] },
       { k: 'doorleaf', label: '문짝', g: '문·창호', mk: 'palette', f: [{ cat: 'door', sub: '문짝·도어', exact: true }] },
-      { k: 'handle', label: '방문손잡이', g: '손잡이·부속', mk: 'palette', f: [{ cat: 'handle', sub: '손잡이', exact: true }] }
+      { k: 'handle', label: '방문하드웨어', g: '방문하드웨어', mk: 'palette', f: [{ cat: 'handle' }] }
     ],
     entry: [
       /* v40.35 — 대표 지시(#37171): 현관 종류에서 `문·보안` 을 빼고 `문짝·문틀` 을 넣는다.
@@ -871,6 +903,8 @@
       { k: 'glass', label: '유리·거울', g: '유리·거울', mk: 'palette', f: [{ cat: 'glass_mirror' }] },
       { k: 'doorframe', label: '문틀', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문틀', exact: true }] },
       { k: 'doorleaf', label: '문짝', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문짝·도어', exact: true }] },
+      /* v40.36 — 대표 지시: 2번 종류에 `문짝·문틀` 이 있는 공간은 3번 자재 선택에도 `방문하드웨어`를 둔다. */
+      { k: 'handle', label: '방문하드웨어', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'handle' }] },
       { k: 'door', label: '중문', g: '문짝·문틀', mk: 'product', f: [{ cat: 'door', sub: '중문', exact: true }, { cat: 'door', sub: '문짝·도어', exact: true, kw: '중문|아치|파티션' }] },
       { k: 'lock', label: '도어락', g: '도어락/인터폰', mk: 'product', f: [{ cat: 'hardware', sub: '도어락', exact: true }, { cat: 'hardware', sub: '인터폰', exact: true }] }
     ],
@@ -894,6 +928,8 @@
       { k: 'glass', label: '유리·거울', g: '유리·거울', mk: 'palette', f: [{ cat: 'glass_mirror' }] },
       { k: 'doorframe', label: '문틀', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문틀', exact: true }] },
       { k: 'doorleaf', label: '문짝', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문짝·도어', exact: true }] },
+      /* v40.36 — 대표 지시: 2번 종류에 `문짝·문틀` 이 있는 공간은 3번 자재 선택에도 `방문하드웨어`를 둔다. */
+      { k: 'handle', label: '방문하드웨어', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'handle' }] },
       { k: 'p1', label: '제품 1', g: '제품', mk: 'product', f: [] },
       { k: 'p2', label: '제품 2', g: '제품', mk: 'product', f: [] },
       { k: 'p3', label: '제품 3', g: '제품', mk: 'product', f: [] },
@@ -926,10 +962,12 @@
       { k: 'faucet', label: '주방수전', g: '설비·가전', mk: 'product', f: [{ cat: 'sink', sub: '주방 수전', exact: true }] },
       { k: 'hood', label: '후드', g: '설비·가전', mk: 'product', f: [{ cat: 'hood' }] },
       { k: 'induction', label: '인덕션', g: '설비·가전', mk: 'product', f: [{ cat: 'smallappliance', sub: '쿡탑·인덕션', exact: true }] },
-      { k: 'hw', label: '주방 하드웨어·액세서리', g: '액세서리', mk: 'palette', f: [{ cat: 'handle', sub: '손잡이', exact: true }] },
+      { k: 'hw', label: '주방 하드웨어·액세서리', g: '액세서리', mk: 'palette', f: [{ cat: 'handle' }] },
       { k: 'glass', label: '유리·거울', g: '유리·거울', mk: 'palette', f: [{ cat: 'glass_mirror' }] },
       { k: 'doorframe', label: '문틀', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문틀', exact: true }] },
       { k: 'doorleaf', label: '문짝', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문짝·도어', exact: true }] },
+      /* v40.36 — 대표 지시: 2번 종류에 `문짝·문틀` 이 있는 공간은 3번 자재 선택에도 `방문하드웨어`를 둔다. */
+      { k: 'handle', label: '방문하드웨어', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'handle' }] },
       { k: 'p4', label: '제품 4', g: '제품', mk: 'product', f: [] },
       { k: 'p5', label: '제품 5', g: '제품', mk: 'product', f: [] },
       { k: 'p6', label: '제품 6', g: '제품', mk: 'product', f: [] }
@@ -957,6 +995,8 @@
       { k: 'mirror', label: '거울', g: '유리·거울', mk: 'palette', f: [{ cat: 'glass_mirror' }, { cat: 'bath', sub: '욕실장·거울', exact: true, kw: '거울|미러' }] },
       { k: 'doorframe', label: '문틀', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문틀', exact: true }] },
       { k: 'doorleaf', label: '문짝', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문짝·도어', exact: true }] },
+      /* v40.36 — 대표 지시: 2번 종류에 `문짝·문틀` 이 있는 공간은 3번 자재 선택에도 `방문하드웨어`를 둔다. */
+      { k: 'handle', label: '방문하드웨어', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'handle' }] },
       { k: 'p4', label: '제품 4', g: '제품', mk: 'product', f: [] },
       { k: 'p5', label: '제품 5', g: '제품', mk: 'product', f: [] },
       { k: 'p6', label: '제품 6', g: '제품', mk: 'product', f: [] }
@@ -983,13 +1023,22 @@
       { k: 'mirror', label: '거울', g: '유리·거울', mk: 'palette', f: [{ cat: 'glass_mirror' }, { cat: 'bath', sub: '욕실장·거울', exact: true, kw: '거울|미러' }] },
       { k: 'doorframe', label: '문틀', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문틀', exact: true }] },
       { k: 'doorleaf', label: '문짝', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'door', sub: '문짝·도어', exact: true }] },
+      /* v40.36 — 대표 지시: 2번 종류에 `문짝·문틀` 이 있는 공간은 3번 자재 선택에도 `방문하드웨어`를 둔다. */
+      { k: 'handle', label: '방문하드웨어', g: '문짝·문틀', mk: 'palette', f: [{ cat: 'handle' }] },
       { k: 'p4', label: '제품 4', g: '제품', mk: 'product', f: [] },
       { k: 'p5', label: '제품 5', g: '제품', mk: 'product', f: [] },
       { k: 'p6', label: '제품 6', g: '제품', mk: 'product', f: [] }
     ],
     bath: [
+      /* v40.36 — 종류 선택 맨 앞이 `타일` 이고, 그 안에서 벽 · 바닥 · 포인트로 나눈다(대표 지시 #37603).
+         예전 `마감재` 안에 중복으로 있던 타일 항목(tile1·tile2)은 여기로 옮겨 마감재에서는 뺐다.
+         슬롯 키는 그대로라 예전 현장에서 고른 타일 값도 이어진다. */
+      { k: 'tile1', label: '벽타일', g: '타일', mk: 'palette', f: [{ cat: 'tile', subs: BATH_TILE_SUBS.wall, subLabel: '벽타일' }] },
+      { k: 'tile2', label: '바닥타일', g: '타일', mk: 'palette', f: [{ cat: 'tile', subs: BATH_TILE_SUBS.floor, subLabel: '바닥타일' }] },
+      { k: 'pointtile', label: '포인트타일', g: '타일', mk: 'palette', f: [{ cat: 'tile', subs: BATH_TILE_SUBS.point, subLabel: '포인트타일' }] },
       { k: 'toilet', label: '양변기', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '양변기', exact: true }] },
-      { k: 'basin', label: '세면대', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면기', exact: true }] },
+      /* v40.36 — 세면대는 카탈로그 세부분류가 `세면기` 든 `세면대` 든 모두 건다(누오보 수집분 대비). */
+      { k: 'basin', label: '세면대', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면기', exact: true }, { cat: 'bath', sub: '세면대', exact: true }] },
       { k: 'basinfaucet', label: '세면 수전', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면·샤워 수전', exact: true }] },
       { k: 'shower', label: '샤워기', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면·샤워 수전', exact: true, kw: '샤워' }, { cat: 'bath', sub: '샤워기·헤드', exact: true }] },
       { k: 'slidebar', label: '슬라이드바', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '세면·샤워 수전', exact: true, kw: '슬라이드|샤워' }] },
@@ -1000,13 +1049,23 @@
       { k: 'tproll', label: '휴지걸이', g: '도기·수전', mk: 'product', f: [{ cat: 'bath', sub: '휴지걸이', exact: true }, { cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '휴지' }] },
       { k: 'cabinet', label: '욕실장', g: '수납·거울', mk: 'product', f: [{ cat: 'bath', sub: '욕실장·거울', exact: true }] },
       { k: 'mirror', label: '거울', g: '수납·거울', mk: 'product', f: [{ cat: 'bath', sub: '욕실장·거울', exact: true, kw: '거울|미러' }] },
-      { k: 'partition', label: '파티션', g: '수납·거울', mk: 'product', f: [{ cat: 'hardware', sub: '중문', exact: true, kw: '파티션' }, { cat: 'door', sub: '문짝·도어', exact: true, kw: '파티션|중문|아치' }] },
       { k: 'acc', label: '욕실 액세서리', g: '수납·거울', mk: 'palette', f: [{ cat: 'bath', sub: '욕실 액세서리', exact: true, nkw: '환풍기|휴젠뜨|환기' }] },
-      { k: 'fan', label: '환풍기', g: '환기·설비', mk: 'product', f: [{ cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '환풍기|휴젠뜨|환기' }, { cat: 'electronics', sub: '공조·환기', kw: '환풍|욕실팬' }] },
+      /* v40.36 — 욕실 파티션은 자기 `파티션` 종류로 옮기고, 실제 파티션 자재 3종
+         (조적파티션 · 강화유리부스 · 유리파티션, sub_type `파티션`)만 건다(대표 지시 #37603).
+         카탈로그 대분류가 어디로 들어와도 걸리도록 분류는 `all`(분류에 걸지 않음)로 둔다. */
+      { k: 'partition', label: '파티션', g: '파티션', mk: 'product', f: [{ cat: 'all', sub: '파티션', exact: true }] },
+      /* v40.36 — 환풍기(힘펠 수집분 대비): 세부분류가 `환풍기` 든 `욕실 액세서리` 든, 브랜드·이름에
+         환풍기/힘펠이 있으면 모두 걸린다. */
+      { k: 'fan', label: '환풍기', g: '환기·설비', mk: 'product', f: [{ cat: 'bath', sub: '환풍기', exact: true }, { cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '환풍기|휴젠뜨|환기|힘펠' }, { cat: 'bath', kw: '힘펠|환풍기' }, { cat: 'electronics', kw: '환풍|욕실팬' }] },
       { k: 'drain', label: '배수 및 설비', g: '환기·설비', mk: 'palette', f: [{ cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '트랩|폽업|배수|오수' }, { cat: 'bath', sub: '세면기', exact: true, kw: '트랩|폽업|배수' }, { cat: 'sink', sub: '싱크볼', exact: true, kw: '트랩|폽업|배수' }] },
-      { k: 'ceil', label: '욕실 천장재', g: '마감재', mk: 'palette', f: [{ cat: 'wallpaper', subs: ['방염·기능성벽지', '일반·기타 벽지'] }, { cat: 'film' }] },
-      { k: 'tile1', label: '타일', g: '마감재', mk: 'palette', f: [{ cat: 'tile' }] },
-      { k: 'tile2', label: '타일 / 필름', g: '마감재', mk: 'palette', f: [{ cat: 'tile' }, { cat: 'film' }] },
+      /* v40.36 — 욕실 천장재는 SMC 천장판 수집분(data/v4036-smc-ceiling.json: 분류 bath · 세부분류
+         `욕실 천장재`)과 벽지·필름으로 들어오는 천장재를 모두 건다.
+         바로 아래 `이너솔`(이노솔·바리솔·미러솔)은 따로 고르도록 이 칸에서는 빼 둔다(nkw). */
+      { k: 'ceil', label: '욕실 천장재', g: '마감재', mk: 'palette', f: [{ cat: 'bath', sub: '욕실 천장재', exact: true }, { cat: 'bath', kw: 'SMC|천장', nkw: INOSOL_KW }, { cat: 'wallpaper', subs: ['방염·기능성벽지', '일반·기타 벽지'], nkw: INOSOL_KW }, { cat: 'wallpaper', kw: 'SMC|천장', nkw: INOSOL_KW }, { cat: 'film', nkw: INOSOL_KW }] },
+      /* v40.36 — 대표 통화 지시: 욕실 천장재(SMC)와 별도로 `이너솔` 전용 칸을 둔다.
+         데이터 패치(data/v4036-inosol.json)의 이노솔 · 바리솔 · 미러솔 3종은 카탈로그 분류 bath ·
+         sub_type `이노솔` 로 들어온다. sub_type 이 다르게 들어와도 이름·브랜드 글자로 걸린다. */
+      { k: 'inosol', label: '이너솔', g: '마감재', mk: 'palette', f: [{ cat: 'all', subs: ['이너솔', '이노솔'] }, { cat: 'all', kw: INOSOL_KW }] },
       { k: 'film', label: '문·문틀 필름', g: '마감재', mk: 'palette', f: [{ cat: 'film' }] }
     ],
     balcony: [
@@ -1042,6 +1101,13 @@
     if (f.exact) out.exact = true;
     if (f.kw) out.kw = String(f.kw);
     if (f.nkw) out.nkw = String(f.nkw);
+    /* v40.36 — 예전에 저장된 `손잡이` 조회(관리자 항목 조건 · 예전 현장)는
+       방문하드웨어 세부분류 셋 모두를 뜻한다(일반손잡이 · 스탭도어용 · 히든도어용). */
+    if (out.cat === 'handle' && out.sub === '손잡이'){
+      delete out.sub;
+      out.subs = HANDLE_SUBS.slice();
+      delete out.exact;
+    }
     return out;
   }
   function finKindOfSpace(sp){
@@ -1153,9 +1219,33 @@
     [/수건걸이|타월바|수건바|타월링/, [{ cat: 'bath', sub: '수건걸이', exact: true }, { cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '수건|타월' }]],
     [/휴지걸이/, [{ cat: 'bath', sub: '휴지걸이', exact: true }, { cat: 'bath', sub: '욕실 액세서리', exact: true, kw: '휴지' }]],
     [/도어락|도어록|디지털키|스마트락|키패드/, [{ cat: 'hardware', sub: '도어락', exact: true }]],
-    [/손잡이|핸들/, [{ cat: 'handle', sub: '손잡이', exact: true }]],
+    /* v40.36 — `방문하드웨어`(옛 손잡이): 이름에 히든/스탭(스텝)도어가 있으면 그 세부분류로,
+       그 밖에는 방문하드웨어 전체(일반손잡이 포함)를 건다. */
+    [/손잡이|핸들|방문하드웨어|문고리/, function(nm){
+      if (/히든|hidden/i.test(nm)) return [{ cat: 'handle', sub: '히든도어용', exact: true }];
+      if (/스탭도어|스텝도어|스태프도어|staff/i.test(nm)) return [{ cat: 'handle', sub: '스탭도어용', exact: true }];
+      return [{ cat: 'handle' }];
+    }],
+    /* v40.36 — 욕실 `이너솔`(이노솔·바리솔·미러솔)은 SMC 천장재와 따로 건다. */
+    [/이너솔|이노솔|바리솔|미러솔|innossol|barrisol|mirrorsol/, [{ cat: 'all', subs: ['이너솔', '이노솔'] }, { cat: 'all', kw: INOSOL_KW }]],
     [/가구필름|가구도어|가구문/, [{ cat: 'furniture_door' }, { cat: 'furniture_film' }]],
     [/문틀|도어프레임/, [{ cat: 'door', sub: '문틀', exact: true }]],
+    /* v40.36 — 욕실 타일 3분할(대표 지시 #37603): 공간이 욕실이면 이름에 따라 벽·바닥·포인트로 건다.
+       다른 공간의 `바닥타일`·`벽타일`은 지금처럼 타일 전체를 건다. */
+    [/벽타일|바닥타일|포인트타일/, function(nm, g, sp){
+      var bath = /^(bath|lbath|mbath)$/.test(sp) || /욕실/.test(sp);
+      if (!bath) return [{ cat: 'tile' }];
+      if (/벽타일|벽/.test(nm)) return [{ cat: 'tile', subs: BATH_TILE_SUBS.wall, subLabel: '벽타일' }];
+      if (/포인트|모자이크/.test(nm)) return [{ cat: 'tile', subs: BATH_TILE_SUBS.point, subLabel: '포인트타일' }];
+      return [{ cat: 'tile', subs: BATH_TILE_SUBS.floor, subLabel: '바닥타일' }];
+    }],
+    /* v40.36 — 욕실의 파티션(조적파티션·강화유리부스·유리파티션)은 카탈로그 sub_type `파티션` 만.
+       현관·거실의 `파티션`은 예전처럼 중문·문짝에서 찾는다. */
+    [/파티션|부스/, function(nm, g, sp){
+      var bath = /^(bath|lbath|mbath)$/.test(sp) || /욕실/.test(sp) || /파티션/.test(g);
+      if (bath) return [{ cat: 'all', sub: '파티션', exact: true }];
+      return [{ cat: 'door', sub: '문짝·도어', exact: true, kw: '중문|아치|파티션' }];
+    }],
     [/중문|아치|파티션|슬라이딩도어/, [{ cat: 'door', sub: '문짝·도어', exact: true, kw: '중문|아치|파티션' }]],
     [/도어|문짝|히든도어|스텝도어|미닫이|여닫이/, [{ cat: 'door', sub: '문짝·도어', exact: true }]],
     [/타일|포세린|폴리싱|모자이크|디딤석|메트로/, [{ cat: 'tile' }]],
@@ -1217,11 +1307,15 @@
     '문·창호': [{ cat: 'door' }, { cat: 'window' }],
     '도기·수전': [{ cat: 'bath' }],
     '수납·거울': [{ cat: 'bath' }],
+    /* v40.36 — 욕실 `파티션` 종류는 실제 파티션 자재(sub_type `파티션`)만 건다. */
+    '파티션': [{ cat: 'all', sub: '파티션', exact: true }],
     '환기·설비': [{ cat: 'bath' }, { cat: 'electronics', sub: '공조·환기' }],
     '마감재': [{ cat: 'wallpaper' }, { cat: 'film' }, { cat: 'tile' }, { cat: 'flooring' }],
     '상판': [{ cat: 'countertop' }],
     '설비·가전': [{ cat: 'sink' }, { cat: 'hood' }, { cat: 'smallappliance' }, { cat: 'appliance' }],
     '액세서리': [{ cat: 'handle' }, { cat: 'kitchen_acc' }],
+    /* v40.36 — 옛 그룹 이름(`손잡이·부속`)도 그대로 받는다(예전 현장·항목 관리 저장값). */
+    '방문하드웨어': [{ cat: 'handle' }],
     '손잡이·부속': [{ cat: 'handle' }, { cat: 'hardware' }]
   };
   function finAutoFilters(name, groupName, spaceKey){
@@ -1262,6 +1356,8 @@
     return { f: [], noLink: true, note: '', label: '', g: '' };
   }
   function finCatLabel(cat){
+    /* v40.36 — `all` 은 분류에 걸지 않는다는 표시(욕실 파티션처럼 sub_type 으로만 거는 항목). */
+    if (cat === 'all') return '전체 자재';
     for (var i = 0; i < MAT_CATS.length; i++) if (MAT_CATS[i][0] === cat) return MAT_CATS[i][1];
     return '기타';
   }
@@ -1514,6 +1610,8 @@
     if (m.category === 'furniture_film'){
       m.categoryLabel = /도어/.test(m.subType) ? '가구도어' : '가구필름';
     }
+    /* v40.36 — 방문하드웨어는 이름으로 일반손잡이 · 스탭도어용 · 히든도어용을 갈라 낸다. */
+    if (m.category === 'handle') m.subType = matHandleSub(m);
     /* 검색·정렬용 글자 — 1만 3천 종을 검색어마다 다시 만들지 않고 한 번만 만들어 둔다.
        2.1 정규화 키(search_brand·search_name·search_code)와 색상명·시리즈·규격까지 담고,
        띄어쓰기·하이픈을 뺀 사본(_hayz)도 둔다 — `PR00201` 로 `PR002-01` 을 찾는다. */
@@ -1765,6 +1863,18 @@
     }
     return state.matIdIndex.idx[id] || null;
   }
+  /* v40.36 — 후드에 LG 는 쓰지 않는다(대표 지시 #37603 `해당 후드에서 lg삭제`).
+     카탈로그에 LG 후드가 섞여 들어와도 자재 목록 · 브랜드 칩 · 조건 필터 · 추천 브랜드 · 검색 어디에도
+     세우지 않는다. 다른 분류의 LG 제품은 그대로 둔다. */
+  var MAT_HIDE_BRANDS = {
+    hood: /^(lg|lge|lg전자|lgelectronics|엘지|엘지전자)$/
+  };
+  function matBrandHidden(m){
+    if (!m) return false;
+    var re = MAT_HIDE_BRANDS[m.category];
+    if (!re) return false;
+    return re.test(String(m.brand || '').toLowerCase().replace(/\s+/g, ''));
+  }
   /* v38.17 — 기본 카탈로그 13,277종 위에 관리자 오버라이드(수정·검수상태·비활성)를 합친다.
      오버라이드는 Redis `hhauz:materials-overrides` (id → 바뀐 필드만). 원본 파일은 그대로 둔다. */
   function matApplyOverrides(){
@@ -1775,7 +1885,7 @@
     state.matBase = arr.map(function(x){
       var o = ovr[x.id];
       return normMat(o ? Object.assign({}, x, o, { _override: true }) : x, false);
-    }).filter(Boolean);
+    }).filter(Boolean).filter(function(m){ return !matBrandHidden(m); });
     state.matAllCache = null;
   }
   function loadMaterials(force){
@@ -1881,10 +1991,11 @@
     }
     /* v38.11 — 구역 구성이 바뀌었다. 예전 자리에 남은 선택을 잃지 않게 옮겨 보여 준다.
        · `공통`에 있던 도배·마루 → 거실 (이제 방마다 도배·마루를 고른다)
-       · 예전 방에 남아 있던 몰딩·문틀·문짝·손잡이 → 공통
-       값은 그대로 두고 자리만 옮긴다(다음 저장 때 새 자리로 함께 저장된다). */
+       · 예전 방에 남아 있던 몰딩·문틀·문짝 → 공통
+       v40.36 — `방문하드웨어`(옛 손잡이)는 이제 공간마다 고르는 3번 자재(문짝·문틀 종류)라
+       공통으로 옮기지 않는다. 예전에 공통으로 옮겨 간 값(common.handle)은 그대로 읽힌다. */
     var MOVE_TO = [['wallpaper', 'living'], ['flooring', 'living'], ['trim', 'common'], ['baseboard', 'common'],
-                   ['molding', 'common'], ['doorframe', 'common'], ['doorleaf', 'common'], ['handle', 'common']];
+                   ['molding', 'common'], ['doorframe', 'common'], ['doorleaf', 'common']];
     var MOVE_SPACES = ['common', 'living', 'master', 'small', 'bath', 'balcony', 'entry', 'kitchen', 'entrance', 'middle', 'kbalcony', 'mbalcony'];
     MOVE_SPACES.forEach(function(srcKey){
       var srcDef = spaceDefOf(srcKey);
@@ -3895,7 +4006,7 @@
     wallpaper: '벽지', flooring: '마루', tile: '타일', film: '필름',
     furniture_door: '가구도어', furniture_film: '가구필름', door: '문짝',
     molding: '몰딩', deco_molding: '데코몰딩', baseboard: '걸레받이', glass_mirror: '유리·거울',
-    handle: '손잡이', hardware: '도어락', window: '창호', bath: '욕실',
+    handle: '방문하드웨어', hardware: '도어락', window: '창호', bath: '욕실',
     countertop: '상판', sink: '싱크', hood: '후드', kitchen_acc: '주방용품',
     smallappliance: '조리기기', switch: '스위치', outlet: '콘센트',
     lighting: '조명', appliance: '가전', electronics: '전자기기', grout: '줄눈'

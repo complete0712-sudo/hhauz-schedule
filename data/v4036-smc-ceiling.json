@@ -1,0 +1,129 @@
+{
+ "generated": "2026-12-09T00:59:18.683Z",
+ "note": "욕실 천장재 SMC 천장 (브랜드 무관) — 이삼건축 제조·시공 자료",
+ "category": "bath",
+ "sub_type": "욕실 천장재",
+ "count": 5,
+ "items": [
+  {
+   "id": "smc-ceiling-flat",
+   "category": "bath",
+   "sub_type": "욕실 천장재",
+   "brand": "이삼건축",
+   "name": "평천장 SMC",
+   "model": "",
+   "spec": "1350×1850 중앙판 + 측부판 · 평판형 점검구",
+   "note": "SMC(Sheet Molding Compound) 욕실 천장재 — 습기·변색에 강하고 판 단위 점검이 가능하다. 이삼건축(INC23) 제조·시공 자료.",
+   "spaces": [
+    "욕실"
+   ],
+   "image_url": "/data/smc-ceiling/smc-pyeong-cheonjang.jpg",
+   "image_source_url": "https://www.inc23.com/욕실돔천장/",
+   "source_url": "https://www.inc23.com/욕실돔천장/",
+   "source_class": "제조·시공 전문업체",
+   "source_class_detail": "이삼건축(INC23)",
+   "proposal_ok": true,
+   "verify": {
+    "exists": true,
+    "bytes": 51995,
+    "size": "(1030, 579)"
+   }
+  },
+  {
+   "id": "smc-ceiling-dome",
+   "category": "bath",
+   "sub_type": "욕실 천장재",
+   "brand": "이삼건축",
+   "name": "돔천장 SMC",
+   "model": "",
+   "spec": "아치형 본체 + 평판 날개 · 고광택 SMC · 점검구 일체",
+   "note": "SMC(Sheet Molding Compound) 욕실 천장재 — 습기·변색에 강하고 판 단위 점검이 가능하다. 이삼건축(INC23) 제조·시공 자료.",
+   "spaces": [
+    "욕실"
+   ],
+   "image_url": "/data/smc-ceiling/smc-dome-arch.jpg",
+   "image_source_url": "https://www.inc23.com/욕실돔천장/",
+   "source_url": "https://www.inc23.com/욕실돔천장/",
+   "source_class": "제조·시공 전문업체",
+   "source_class_detail": "이삼건축(INC23)",
+   "proposal_ok": true,
+   "verify": {
+    "exists": true,
+    "bytes": 1392258,
+    "size": "(1600, 1573)"
+   }
+  },
+  {
+   "id": "smc-ceiling-arch-straight",
+   "category": "bath",
+   "sub_type": "욕실 천장재",
+   "brand": "이삼건축",
+   "name": "아치스트레이트 SMC",
+   "model": "",
+   "spec": "낮은 돔형 · 천장고가 낮은 욕실용",
+   "note": "SMC(Sheet Molding Compound) 욕실 천장재 — 습기·변색에 강하고 판 단위 점검이 가능하다. 이삼건축(INC23) 제조·시공 자료.",
+   "spaces": [
+    "욕실"
+   ],
+   "image_url": "/data/smc-ceiling/smc-arch-straight.jpg",
+   "image_source_url": "https://www.inc23.com/욕실돔천장/",
+   "source_url": "https://www.inc23.com/욕실돔천장/",
+   "source_class": "제조·시공 전문업체",
+   "source_class_detail": "이삼건축(INC23)",
+   "proposal_ok": true,
+   "verify": {
+    "exists": true,
+    "bytes": 121597,
+    "size": "(367, 318)"
+   }
+  },
+  {
+   "id": "smc-ceiling-flat-plate",
+   "category": "bath",
+   "sub_type": "욕실 천장재",
+   "brand": "이삼건축",
+   "name": "플래트 SMC",
+   "model": "",
+   "spec": "점검구가 평평한 평천장형 · 점검구 750×900",
+   "note": "SMC(Sheet Molding Compound) 욕실 천장재 — 습기·변색에 강하고 판 단위 점검이 가능하다. 이삼건축(INC23) 제조·시공 자료.",
+   "spaces": [
+    "욕실"
+   ],
+   "image_url": "/data/smc-ceiling/smc-flat-plate.jpg",
+   "image_source_url": "https://www.inc23.com/욕실돔천장/",
+   "source_url": "https://www.inc23.com/욕실돔천장/",
+   "source_class": "제조·시공 전문업체",
+   "source_class_detail": "이삼건축(INC23)",
+   "proposal_ok": true,
+   "verify": {
+    "exists": true,
+    "bytes": 109437,
+    "size": "(367, 318)"
+   }
+  },
+  {
+   "id": "smc-ceiling-mini",
+   "category": "bath",
+   "sub_type": "욕실 천장재",
+   "brand": "이삼건축",
+   "name": "미니 SMC",
+   "model": "",
+   "spec": "폭 1100mm 미만 욕실용 · 점검구 500×650",
+   "note": "SMC(Sheet Molding Compound) 욕실 천장재 — 습기·변색에 강하고 판 단위 점검이 가능하다. 이삼건축(INC23) 제조·시공 자료.",
+   "spaces": [
+    "욕실"
+   ],
+   "image_url": "/data/smc-ceiling/smc-mini.jpg",
+   "image_source_url": "https://www.inc23.com/욕실돔천장/",
+   "source_url": "https://www.inc23.com/욕실돔천장/",
+   "source_class": "제조·시공 전문업체",
+   "source_class_detail": "이삼건축(INC23)",
+   "proposal_ok": true,
+   "verify": {
+    "exists": true,
+    "bytes": 125882,
+    "size": "(670, 500)"
+   }
+  }
+ ]
+}
