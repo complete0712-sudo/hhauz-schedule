@@ -548,6 +548,24 @@ function cleanTeamMember(raw) {
     color: cleanTeamColor(raw.color)
   };
 }
+/* v40.65 — 직원 이름을 고치면 달력 일정의 참석자 · 사내 신청서의 신청자 이름도 함께 바꾼다.
+   참석자·신청자는 이름 문자열로 저장되어 있어, 그냥 두면 달력에는 옛 이름이 남아
+   칩에서 사라진 것처럼 보인다. */
+function renameTeamMemberRefs(doc, from, to) {
+  if (!from || !to || from === to) return;
+  for (const ev of Array.isArray(doc.teamEvents) ? doc.teamEvents : []) {
+    if (!Array.isArray(ev.members) || ev.members.indexOf(from) < 0) continue;
+    const next = [];
+    for (const nm of ev.members) {
+      const v = nm === from ? to : nm;
+      if (next.indexOf(v) < 0) next.push(v);
+    }
+    ev.members = next;
+  }
+  for (const r of Array.isArray(doc.teamRequests) ? doc.teamRequests : []) {
+    if (r.memberName === from) r.memberName = to;
+  }
+}
 function cleanTeamLabel(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const name = cleanText(raw.name, 20);
@@ -4318,8 +4336,18 @@ async function handle(req, res) {
     const clean = cleanTeamMember(body.member || {});
     if (!clean) return send(res, 400, { ok: false, error: '팀원 이름을 넣어 주세요.' });
     const list = doc.teamMembers;
-    const idx = list.findIndex((m) => m.id === clean.id || m.name === clean.name);
-    if (idx >= 0) list[idx] = Object.assign({}, list[idx], clean, { id: list[idx].id });
+    /* v40.65 — 수정은 id 로 먼저 찾는다. 이름으로 먼저 찾으면 다른 직원을 그 이름으로 고칠 때
+       그 직원이 덮어써질 수 있었다. 같은 이름은 두지 않는다(참석자·신청자가 이름으로 이어진다). */
+    let idx = clean.id ? list.findIndex((m) => m.id === clean.id) : -1;
+    if (idx < 0) idx = list.findIndex((m) => m.name === clean.name);
+    if (idx >= 0 && list.some((m, i) => i !== idx && m.name === clean.name)) {
+      return send(res, 400, { ok: false, error: '같은 이름의 직원이 이미 있습니다.' });
+    }
+    if (idx >= 0) {
+      const prev = list[idx];
+      list[idx] = Object.assign({}, prev, clean, { id: prev.id });
+      renameTeamMemberRefs(doc, prev.name, list[idx].name);
+    }
     else {
       if (list.length >= LIMITS.teamMembers) return send(res, 400, { ok: false, error: '팀원은 최대 ' + LIMITS.teamMembers + '명까지 저장할 수 있습니다.' });
       list.push(clean);

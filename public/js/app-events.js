@@ -1318,6 +1318,9 @@
       case 'team-event-new': teamOpenEvent('', el.getAttribute('data-date') || ''); break;
       case 'team-members-open': teamOpenMembers(); break;
       case 'team-member-add': teamAddMemberRow(); break;
+      case 'team-member-edit': teamMemberEditStart(el.getAttribute('data-id') || ''); break;
+      case 'team-member-edit-cancel': teamMemberEditCancel(); break;
+      case 'team-member-save': teamMemberSaveEdit(el.getAttribute('data-id') || ''); break;
       case 'team-member-del': teamDeleteMember(el.getAttribute('data-id') || ''); break;
       case 'team-sheet-close': closeTeamSheet(); break;
       case 'team-sheet-label':

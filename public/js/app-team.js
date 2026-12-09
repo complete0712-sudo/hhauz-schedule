@@ -696,14 +696,38 @@ function teamDaySheetHTML(s){
     + '</div>';
 }
 
+/* v40.65 — 이미 등록한 직원은 줄마다 `수정` 버튼으로 이름·직책(부서)·연락처를 고친다.
+   수정을 누르면 그 줄이 그 자리에서 입력칸으로 바뀌고, 저장하면 목록·달력 참석자·신청자 이름이
+   함께 새 이름으로 바뀐다(서버에서 이름 참조까지 정리). 취소하면 원래 줄로 돌아간다. */
+function teamMemberEditHTML(s, m){
+  return '<div class="tm-medit">'
+    + '<div class="tm-medit-top"><b>' + esc(m.name) + ' 정보 수정</b>'
+    +   '<button type="button" class="tm-sh-x tm-medit-x" data-act="team-member-edit-cancel" aria-label="닫기">' + TEAM_X + '</button></div>'
+    + '<label class="tm-fld"><span>이름</span>'
+    +   '<input data-field="eName" value="' + esc(s.draft.eName || m.name || '') + '" placeholder="이름" maxlength="20" aria-label="이름"></label>'
+    + '<label class="tm-fld"><span>직책 · 부서</span>'
+    +   '<input data-field="eRole" value="' + esc(s.draft.eRole || '') + '" placeholder="예: 현장실장 (선택)" maxlength="20" aria-label="직책"></label>'
+    + '<label class="tm-fld"><span>연락처</span>'
+    +   '<input data-field="ePhone" value="' + esc(s.draft.ePhone || '') + '" placeholder="010-0000-0000 (선택)" maxlength="30" inputmode="tel" aria-label="연락처"></label>'
+    + '<div class="tm-medit-acts">'
+    +   '<button type="button" class="tm-mini primary" data-act="team-member-save" data-id="' + esc(m.id || '') + '">저장</button>'
+    +   '<button type="button" class="tm-mini" data-act="team-member-edit-cancel">취소</button>'
+    + '</div>'
+    + '</div>';
+}
 function teamMembersSheetHTML(s){
   var list = teamMembersList();
+  var editId = s.editId || '';
   var rows = list.length ? list.map(function(m){
+    if (editId && m.id === editId) return teamMemberEditHTML(s, m);
     return '<div class="tm-mrow">' + teamAvatarHTML(m.name, m.color || '#7A7F89')
       + '<span class="tm-mrow-main"><b>' + esc(m.name) + '</b>'
       + (m.role || m.phone ? '<span>' + esc([m.role, m.phone].filter(Boolean).join(' · ')) + '</span>' : '')
       + '</span>'
-      + '<button type="button" class="tm-mrow-x" data-act="team-member-del" data-id="' + esc(m.id) + '">삭제</button>'
+      + '<span class="tm-mrow-btns">'
+      +   '<button type="button" class="tm-mrow-e" data-act="team-member-edit" data-id="' + esc(m.id) + '">수정</button>'
+      +   '<button type="button" class="tm-mrow-x" data-act="team-member-del" data-id="' + esc(m.id) + '">삭제</button>'
+      + '</span>'
       + '</div>';
   }).join('') : '<p class="tm-empty sm">아직 등록한 직원이 없어요.<br>이름을 넣으면 일정·신청서에서 고를 수 있어요.</p>';
   return '<div class="sheet tm-sheet">'
@@ -1182,6 +1206,58 @@ function teamAddMemberRow(){
   });
 }
 
+/* v40.65 — 직원 수정: 줄 안에서 바로 고치고 저장한다. */
+function teamMemberEditStart(id){
+  var s = state.teamSheet;
+  if (!s || s.type !== 'members') return;
+  teamSheetSync();
+  var list = teamMembersList(), m = null;
+  for (var i = 0; i < list.length; i++) if (list[i].id === id){ m = list[i]; break; }
+  if (!m) return;
+  s.editId = id;
+  s.draft.eName = m.name || '';
+  s.draft.eRole = m.role || '';
+  s.draft.ePhone = m.phone || '';
+  paintTeamSheet();
+}
+function teamMemberEditCancel(){
+  var s = state.teamSheet;
+  if (!s) return;
+  teamSheetSync();
+  s.editId = '';
+  s.draft.eName = ''; s.draft.eRole = ''; s.draft.ePhone = '';
+  paintTeamSheet();
+}
+function teamMemberSaveEdit(id){
+  var s = state.teamSheet;
+  if (!s || s.type !== 'members') return;
+  if (state.teamBusy) return;
+  teamSheetSync();
+  var list = teamMembersList(), m = null;
+  for (var i = 0; i < list.length; i++) if (list[i].id === (id || s.editId)){ m = list[i]; break; }
+  if (!m) return;
+  var name = String(s.draft.eName || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  if (!name){ toast('이름을 넣어 주세요'); return; }
+  for (var j = 0; j < list.length; j++){
+    if (list[j].id !== m.id && list[j].name === name){ toast('같은 이름의 직원이 이미 있어요'); return; }
+  }
+  var role = String(s.draft.eRole || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  var phone = String(s.draft.ePhone || '').trim().slice(0, 30);
+  state.teamBusy = true;
+  apiPost({ action: 'save-team-member', member: { id: m.id, name: name, role: role, phone: phone, color: m.color || '' } }).then(function(body){
+    applyServerState(body);
+    state.teamBusy = false;
+    var s2 = state.teamSheet;
+    if (s2){ s2.editId = ''; s2.draft.eName = ''; s2.draft.eRole = ''; s2.draft.ePhone = ''; paintTeamSheet(); }
+    render();
+    toast('직원 정보를 저장했어요');
+  }).catch(function(err){
+    state.teamBusy = false;
+    paintTeamSheet();
+    toast(err && err.message ? err.message : '저장하지 못했어요', null, 4600);
+  });
+}
+
 function teamDeleteMember(id){
   /* v40.34 — 바로 지우지 않고 가운데 확인 팝업(‘이름’을 삭제하시겠습니까? [아니오][예]) */
   var m = null;
@@ -1192,6 +1268,8 @@ function teamDeleteMember(id){
 function teamDeleteMemberNow(id){
   apiPost({ action: 'delete-team-member', id: id }).then(function(body){
     applyServerState(body);
+    var s = state.teamSheet;
+    if (s && s.editId === id){ s.editId = ''; s.draft.eName = ''; s.draft.eRole = ''; s.draft.ePhone = ''; }
     paintTeamSheet();
     render();
     toast('팀원을 삭제했어요');
