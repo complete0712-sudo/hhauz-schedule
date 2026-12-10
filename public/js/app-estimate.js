@@ -1523,6 +1523,14 @@ function estimateAct(act, el){
       EST.filter = !EST.filter; renderView(); break;
     case 'est-qa-edit':
       EST.qaOpen = !EST.qaOpen; renderView(); break;
+    /* v40.67 — 24평 · 34평 · 38평 · 42평 원클릭 반영: 평형·수량·단가를 그 자리에서 바꾸고 저장한다. */
+    case 'est-py': {
+      var pv = Math.round(Number(el.getAttribute('data-py')) || 0);
+      var pr = qaApplyPreset(pv);
+      if (!pr){ toast('평형을 찾지 못했어요'); break; }
+      toast(pr.py + '평 기본 ' + pr.count + '개 품목 반영 · 합계 ' + estWon(pr.total) + '원(VAT 포함)');
+      break;
+    }
     case 'est-qa-guide': {
       var gn = qaGuideAdd();
       toast(gn ? '34평 기본 가이드 ' + gn + '개 품목을 담았어요' : '기본 가이드 품목이 이미 다 담겨 있어요');
@@ -1786,51 +1794,150 @@ function qaR1(n){ return Math.round(n * 10) / 10; }
 function qaWon(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
 // v40.60 — 34평 기본 가이드 (#40373) 수량표·면적 기준·부속 연동
+// v40.67 — 기본값을 대표님이 2026-12-10 직접 작성한 34평 견적서(est_mxgtgxkb129 · 두산알프하임, 76개 품목)로
+//   그대로 바꿨다. 품목·수량·단가(sale/cost)를 이 표에서 그대로 쓰므로 `34평` 버튼을 누르면 그 견적서와
+//   76개 품목·수량·단가가 100% 같게 담긴다. (단가DB public/data/estimate-db.json 은 건드리지 않는다 —
+//   이 표가 34평 기본 단가이고, 표에 없는 다른 품목은 지금처럼 단가DB 값을 쓴다.)
 var QA_EPY_RATIO = 27 / 34;          /* 공급 34평 = 전용 27평 */
 var QA_GUIDE_PY = 34;                /* 아래 수치의 기준 평형 */
-/* 34평 기준 기본 수량. kind: 'fix' = 평형과 무관한 개수, 'lin' = 평형에 비례 */
-var QA34 = {
-  e047: { q: 13, kind: 'lin', why: '붙박이·신발장 13자' },
-  e034: { q: 3, kind: 'lin', why: '가벽 3㎡' },
-  e025: { q: 104, kind: 'lin', why: '천장 석고보드·틀 104㎡' },
-  e050: { q: 5, kind: 'lin', why: '곰팡이 제거 5평' },
-  e213: { q: 4, kind: 'lin', why: '발코니 바닥 4㎡' },
-  e211: { q: 2, kind: 'bath', why: '욕실 2곳' },
-  e114: { q: 3, kind: 'lin', why: '입배선 4SQ 3평' },
-  e505: { q: 6, kind: 'fix', why: '누전차단기 6개' },
-  e123: { q: 2, kind: 'fix', why: '실링팬 배선 2개소' },
-  e141: { q: 27, kind: 'lin', why: '발코니 단창 27㎡' },
-  e144: { q: 27, kind: 'lin', why: '실내 이중창 27㎡' },
-  e171: { q: 5, kind: 'fix', why: '문틀·문짝 5세트' },
-  e191: { q: 7, kind: 'fix', why: 'TV 반매립 7㎡' },
-  /* 몰딩·걸레받이 — 34평 기준 합계 28본(2.4m) */
-  e188: { q: 14, kind: 'lin', why: '천장 몰딩 14본' },
-  e189: { q: 14, kind: 'lin', why: '걸레받이 14본' },
-  e164: { q: 34, kind: 'lin', why: '몰딩 34m(14본)' },
-  e180: { q: 34, kind: 'lin', why: '걸레받이 34m(14본)' }
+/* k — 수량 규칙
+   lin  : 면적·길이·물량 비례(평·㎡·m·자·본·box·품·회·대) → round(34평 수량 × 평수/34)
+   fix  : 평형과 무관한 개소·세트·식(분전반·실링팬·중문·욕조·도어락 등) → 그대로
+   bath : 욕실 수 비례 (34평 기준 2곳) → round(수량/2 × 욕실 수)
+   door : 방+욕실 수 비례 (34평 기준 방3+욕실2=5) → round(수량/5 × (방+욕실)) */
+var QA_T34 = [
+  { id: 'e211', trade: '방수', mid: '욕실 방수', name: '욕실 방수 (바닥·벽 도막 2회)', unit: '식', q: 2, k: 'bath', s: 300000, c: 240000, why: '욕실 2곳 방수' },
+  { id: 'e114', trade: '전기', mid: '입배선', name: '전체 입배선 교체 (4.0SQ)', unit: '평', q: 3, k: 'lin', s: 73000, c: 60000, why: '입배선 4SQ 3평' },
+  { id: 'e505', trade: '전기', mid: '', name: '누전차단기 교체', unit: '개', q: 6, k: 'fix', s: 45000, c: 36000, why: '누전차단기 6개' },
+  { id: 'e123', trade: '전기', mid: '', name: '실링팬 단독배선', unit: '개소', q: 2, k: 'fix', s: 65000, c: 52000, why: '실링팬 2개소' },
+  { id: 'e141', trade: '창호', mid: '창호', name: '발코니 단창 (KCC)', unit: '㎡', q: 27, k: 'lin', s: 242000, c: 155000, why: '발코니 단창 27㎡' },
+  { id: 'e144', trade: '창호', mid: '창호', name: '실내 이중창 (KCC)', unit: '㎡', q: 27, k: 'lin', s: 152000, c: 210000, why: '실내 이중창 27㎡' },
+  { id: 'e188', trade: '목공', mid: '목공', name: '천장 몰딩', unit: '본', q: 27, k: 'lin', s: 20000, c: 16000, why: '천장 몰딩 27본' },
+  { id: 'e189', trade: '목공', mid: '목공', name: '걸레받이', unit: '본', q: 27, k: 'lin', s: 15000, c: 12000, why: '걸레받이 27본' },
+  { id: 'e530', trade: '타일', mid: '욕실 타일', name: '거실욕실 타일 600×600', unit: 'box', q: 20, k: 'bath', s: 44000, c: 35200, why: '거실욕실 20박스' },
+  { id: 'e533', trade: '타일', mid: '욕실 타일', name: '안방욕실 타일 600×600', unit: 'box', q: 17, k: 'bath', s: 44000, c: 35200, why: '안방욕실 17박스' },
+  { id: 'e001', trade: '설계', mid: '실시설계·도면', name: '설계·도면 (평면·입면·상세)', unit: '평', q: 34, k: 'lin', s: 60000, c: 12000, why: '설계·도면 34평' },
+  { id: 'e013', trade: '가설', mid: '현장사전준비', name: '입주민 동의서 대행', unit: '식', q: 1, k: 'fix', s: 150000, c: 120000, why: '입주민 동의서 1식' },
+  { id: 'e007', trade: '가설', mid: '엘리베이터 보양', name: '엘리베이터 보양', unit: '식', q: 1, k: 'fix', s: 250000, c: 200000, why: '엘리베이터 보양 1식' },
+  { id: 'e020', trade: '철거', mid: '', name: '주방가구 철거 (상·하부장·상판)', unit: '식', q: 1, k: 'fix', s: 150000, c: 120000, why: '주방가구 철거 1식' },
+  { id: 'e047', trade: '철거', mid: '철거', name: '붙박이장·신발장 철거', unit: '자', q: 13, k: 'lin', s: 11000, c: 8800, why: '붙박이·신발장 13자' },
+  { id: 'e026', trade: '철거', mid: '문틀·문짝 철거', name: '방문·문틀 철거', unit: '세트', q: 5, k: 'door', s: 56000, c: 45000, why: '방문·문틀 5세트' },
+  { id: 'e027', trade: '철거', mid: '몰딩 철거', name: '몰딩·걸레받이 철거', unit: 'm', q: 68, k: 'lin', s: 1500, c: 1200, why: '몰딩·걸레받이 철거 68m' },
+  { id: 'e022', trade: '철거', mid: '', name: '마루 철거', unit: '평', q: 34, k: 'lin', s: 31000, c: 25000, why: '마루 철거 34평' },
+  { id: 'e021', trade: '철거', mid: '', name: '욕실 도기·천장재 철거', unit: '식', q: 2, k: 'bath', s: 150000, c: 120000, why: '욕실 도기·천장 2식' },
+  { id: 'e037', trade: '철거', mid: '철거', name: '욕실 타일 철거', unit: '개소', q: 2, k: 'bath', s: 364000, c: 293000, why: '욕실 타일 철거 2개소' },
+  { id: 'e036', trade: '철거', mid: '', name: '전등·콘센트·스위치 철거', unit: '식', q: 1, k: 'fix', s: 150000, c: 120000, why: '전등·콘센트 철거 1식' },
+  { id: 'e051', trade: '철거', mid: '', name: '인터폰·도어락·액세서리 철거', unit: '식', q: 1, k: 'fix', s: 91000, c: 72800, why: '인터폰·도어락 철거 1식' },
+  { id: 'e019', trade: '철거', mid: '폐기물 상차·운반', name: '폐기물 반출 (1톤 트럭)', unit: '대', q: 2, k: 'lin', s: 455000, c: 364000, why: '폐기물 반출 2대' },
+  { id: 'e054', trade: '철거', mid: '', name: '폐기물 상하차·현장 정리', unit: '식', q: 1, k: 'fix', s: 137000, c: 109600, why: '상하차·현장 정리 1식' },
+  { id: 'e113', trade: '전기', mid: '입배선', name: '전체 입배선 교체 (2.5SQ)', unit: '평', q: 34, k: 'lin', s: 51000, c: 40000, why: '입배선 2.5SQ 34평' },
+  { id: 'e118', trade: '전기', mid: '조명 타공', name: '다운라이트 타공·설치', unit: '개', q: 33, k: 'lin', s: 15000, c: 12000, why: '다운라이트 33개' },
+  { id: 'e507', trade: '전기', mid: '간접조명 LED 설치', name: 'T5 간접조명', unit: 'm', q: 18, k: 'lin', s: 12000, c: 26000, why: 'T5 간접조명 18m' },
+  { id: 'e124', trade: '전기', mid: '전기 인력', name: '전기 기술자', unit: '품', q: 1, k: 'lin', s: 344000, c: 275000, why: '전기 기술자 1품' },
+  { id: 'e125', trade: '전기', mid: '전기 인력', name: '전기 보조 기술자', unit: '품', q: 1, k: 'lin', s: 288000, c: 230000, why: '전기 보조 1품' },
+  { id: 'e152', trade: '창호', mid: '', name: '기존 창호 철거·폐기', unit: '식', q: 1, k: 'fix', s: 546000, c: 411000, why: '기존 창호 철거 1식' },
+  { id: 'e151', trade: '창호', mid: '', name: '창호 사춤·미장', unit: '식', q: 1, k: 'fix', s: 182000, c: 145600, why: '창호 사춤·미장 1식' },
+  { id: 'e184', trade: '목공', mid: '', name: '문틀+문짝 (일반 기성)', unit: '세트', q: 5, k: 'door', s: 549000, c: 439000, why: '문틀+문짝 5세트' },
+  { id: 'e207', trade: '목공', mid: '목공', name: '목공 기술자', unit: '품', q: 2, k: 'lin', s: 458000, c: 366000, why: '목공 기술자 2품' },
+  { id: 'e208', trade: '목공', mid: '목공', name: '목공 준기술자', unit: '품', q: 1, k: 'lin', s: 345000, c: 276000, why: '목공 준기술자 1품' },
+  { id: 'e516', trade: '목공', mid: '', name: '방문 손잡이', unit: '개', q: 5, k: 'door', s: 45000, c: 36000, why: '방문 손잡이 5개' },
+  { id: 'e243', trade: '타일', mid: '타일', name: '타일 부자재 (접착제·줄눈)', unit: '㎡', q: 8, k: 'lin', s: 8000, c: 6400, why: '타일 부자재 8㎡' },
+  { id: 'e244', trade: '타일', mid: '타일', name: '타일 기술자', unit: '품', q: 6, k: 'lin', s: 435000, c: 348000, why: '타일 기술자 6품' },
+  { id: 'e245', trade: '타일', mid: '타일', name: '타일 준기술자', unit: '품', q: 2, k: 'lin', s: 366000, c: 293000, why: '타일 준기술자 2품' },
+  { id: 'e250', trade: '타일', mid: '', name: '일반 욕조 (측면 타일)', unit: '개소', q: 1, k: 'fix', s: 344000, c: 275000, why: '욕조 1개소' },
+  { id: 'e217', trade: '타일', mid: '주방 벽타일', name: '주방 벽타일 (자재 포함)', unit: '㎡', q: 5, k: 'lin', s: 80000, c: 64000, why: '주방 벽타일 5㎡' },
+  { id: 'e231', trade: '타일', mid: '현관 타일', name: '현관·발코니 바닥타일 시공', unit: '㎡', q: 8, k: 'lin', s: 50000, c: 40000, why: '현관·발코니 타일 8㎡' },
+  { id: 'e253', trade: '욕실', mid: '도기·수전 일괄 설치', name: '도기·수전 설치비', unit: '식', q: 2, k: 'bath', s: 233000, c: 186400, why: '도기·수전 설치 2식' },
+  { id: 'e268', trade: '욕실', mid: '', name: '세면대 (보급형)', unit: '개', q: 2, k: 'bath', s: 146000, c: 116800, why: '세면대 2개' },
+  { id: 'e270', trade: '욕실', mid: '', name: '양변기 (보급형)', unit: '개', q: 2, k: 'bath', s: 146000, c: 116800, why: '양변기 2개' },
+  { id: 'e272', trade: '욕실', mid: '', name: '세면 수전 (보급형)', unit: '개', q: 2, k: 'bath', s: 62500, c: 50000, why: '세면 수전 2개' },
+  { id: 'e274', trade: '욕실', mid: '', name: '샤워 수전 (보급형)', unit: '개', q: 2, k: 'bath', s: 100000, c: 80000, why: '샤워 수전 2개' },
+  { id: 'e276', trade: '욕실', mid: '', name: '욕실 상부장 (플랩·슬라이딩 1200 기성)', unit: '개', q: 2, k: 'bath', s: 250000, c: 200000, why: '욕실 상부장 2개' },
+  { id: 'e292', trade: '욕실', mid: '도기세팅', name: '욕실 천장재 SMC', unit: '세트', q: 2, k: 'bath', s: 250000, c: 200000, why: '욕실 천장재 2세트' },
+  { id: 'e290', trade: '욕실', mid: '도기세팅', name: '샤워 파티션 (강화유리)', unit: '세트', q: 1, k: 'fix', s: 280000, c: 224000, why: '샤워 파티션 1세트' },
+  { id: 'e281', trade: '욕실', mid: '', name: '욕실 액세서리 세트 (보급형)', unit: '세트', q: 2, k: 'bath', s: 50000, c: 40000, why: '욕실 액세서리 2세트' },
+  { id: 'e283', trade: '욕실', mid: '도기세팅', name: '환풍기 (힘펠 휴젠뜨)', unit: '개', q: 2, k: 'bath', s: 220000, c: 176000, why: '환풍기 2개' },
+  { id: 'e267', trade: '욕실', mid: '', name: '육가·트렌치 유가', unit: '개', q: 2, k: 'bath', s: 108000, c: 86000, why: '육가·트렌치 2개' },
+  { id: 'e286', trade: '욕실', mid: '', name: '청소건', unit: '개', q: 2, k: 'bath', s: 40000, c: 32000, why: '청소건 2개' },
+  { id: 'e519', trade: '중문', mid: '3연동 중문', name: '원슬라이딩 중문', unit: '세트', q: 1, k: 'fix', s: 800000, c: 640000, why: '원슬라이딩 중문 1세트' },
+  { id: 'e330', trade: '필름', mid: '', name: '현관문 필름 (방화문)', unit: '개소', q: 1, k: 'fix', s: 220000, c: 176000, why: '현관문 필름 1개소' },
+  { id: 'e312', trade: '도장', mid: '도장', name: '발코니 탄성코트 (추가 1곳)', unit: '개소', q: 2, k: 'lin', s: 162000, c: 130000, why: '발코니 탄성코트 추가 2곳' },
+  { id: 'e311', trade: '도장', mid: '도장', name: '발코니 탄성코트 (1곳)', unit: '개소', q: 1, k: 'fix', s: 410000, c: 348000, why: '발코니 탄성코트 1곳' },
+  { id: 'e368', trade: '도배', mid: '실크벽지', name: '실크벽지 도배 (신한·개나리·LX)', unit: '평', q: 34, k: 'lin', s: 80000, c: 64000, why: '실크벽지 34평' },
+  { id: 'e378', trade: '도배', mid: '도배', name: '도배 기술자', unit: '품', q: 7, k: 'lin', s: 321000, c: 257000, why: '도배 기술자 7품' },
+  { id: 'e351', trade: '마루', mid: '', name: '강마루 기본 (한솔·스타·노바)', unit: '평', q: 29, k: 'lin', s: 112000, c: 90000, why: '강마루 29평' },
+  { id: 'e432', trade: '가구', mid: '가구 상판', name: '상판 인조대리석 (LX하이막스·오로라)', unit: 'm', q: 3, k: 'lin', s: 200000, c: 160000, why: '상판 3m' },
+  { id: 'e395', trade: '가구', mid: '주방 하부장', name: '싱크대 하부장 (여닫이)', unit: 'm', q: 2, k: 'lin', s: 450000, c: 360000, why: '하부장 여닫이 2m' },
+  { id: 'e437', trade: '가구', mid: '', name: '싱크대 하부장 (서랍)', unit: 'm', q: 1, k: 'lin', s: 500000, c: 400000, why: '하부장 서랍 1m' },
+  { id: 'e398', trade: '가구', mid: '주방 상부장', name: '싱크대 상부장 (여닫이)', unit: 'm', q: 3, k: 'lin', s: 300000, c: 240000, why: '상부장 3m' },
+  { id: 'e400', trade: '가구', mid: '', name: '키큰장·냉장고장', unit: 'm', q: 1, k: 'lin', s: 650000, c: 520000, why: '키큰장·냉장고장 1m' },
+  { id: 'e402', trade: '가구', mid: '', name: '붙박이장·드레스룸장', unit: 'm', q: 3, k: 'lin', s: 650000, c: 520000, why: '붙박이장·드레스룸 3m' },
+  { id: 'elmxgu3bu97449', trade: '가구', mid: '직접 입력', name: '신발장', unit: 'm', q: 1.2, k: 'lin', s: 520000, c: 360000, why: '신발장 1.2m' },
+  { id: 'e454', trade: '실리콘', mid: '실리콘 코킹', name: '실리콘 마감 (전체)', unit: '평', q: 34, k: 'lin', s: 10000, c: 8000, why: '실리콘 34평' },
+  { id: 'e460', trade: '청소', mid: '공사 청소', name: '공정 중 분진 청소', unit: '평', q: 34, k: 'lin', s: 10000, c: 8000, why: '분진 청소 34평' },
+  { id: 'e464', trade: '준공', mid: '', name: '준공 점검·펀치리스트', unit: '식', q: 1, k: 'fix', s: 20000, c: 15000, why: '준공 점검 1식' },
+  { id: 'e463', trade: '운반', mid: '', name: '자재 양중', unit: '회', q: 2, k: 'lin', s: 225000, c: 180000, why: '자재 양중 2회' },
+  { id: 'e479', trade: '감리', mid: '', name: '현장 감리', unit: '평', q: 34, k: 'lin', s: 20000, c: 16000, why: '현장 감리 34평' },
+  { id: 'e481', trade: '감리', mid: '', name: '품질 점검 (방문 1회)', unit: '회', q: 1, k: 'fix', s: 226000, c: 181000, why: '품질 점검 1회' },
+  { id: 'e468', trade: '기타', mid: '', name: '현장 경비·소모품', unit: '평', q: 34, k: 'lin', s: 8000, c: 6400, why: '현장 경비 34평' },
+  { id: 'e471', trade: '기타', mid: '', name: '도어락 (일반)', unit: '개', q: 1, k: 'fix', s: 314000, c: 251000, why: '도어락 1개' },
+  { id: 'e476', trade: '기타', mid: '', name: '컨실러·보수재·리터치', unit: '평', q: 34, k: 'lin', s: 6200, c: 5000, why: '컨실러 34평' },
+];
+
+/* id 로 바로 찾는 표 */
+var QA34 = {};
+QA_T34.forEach(function(r){ QA34[r.id] = r; });
+/* 예전 34평 가이드에만 있던 품목 — 새 기본 76개에는 없지만, 낱개로 담을 때 자동 수량은 그대로 준다. */
+var QA_LEGACY = {
+  e034: { q: 3, k: 'lin', why: '가벽 3㎡' },
+  e025: { q: 104, k: 'lin', why: '천장 석고보드·틀 104㎡' },
+  e050: { q: 5, k: 'lin', why: '곰팡이 제거 5평' },
+  e213: { q: 4, k: 'lin', why: '발코니 바닥 4㎡' },
+  e171: { q: 5, k: 'fix', why: '문틀·문짝 5세트' },
+  e191: { q: 7, k: 'fix', why: 'TV 반매립 7㎡' },
+  e164: { q: 34, k: 'lin', why: '몰딩 34m(14본)' },
+  e180: { q: 34, k: 'lin', why: '걸레받이 34m(14본)' }
 };
-/* 타일 — 욕실 2곳 기본 담기(박스). 34평 기준 거실욕실 20박스 · 안방욕실 17박스 */
-var QA_TILE_GUIDE = {
-  e530: 20, e531: 20, e532: 20,
-  e533: 17, e534: 17, e535: 17
+/* 기본 76개에 없는 다른 타일(같은 면적·다른 디자인)을 골랐을 때의 박스 수 */
+var QA_TILE_GUIDE = { e531: 20, e532: 20, e534: 17, e535: 17 };
+/* 평형별 기본값 — 욕실은 네 평형 모두 2곳(대표님 34평 견적과 같은 구성), 방은 38평부터 4개.
+   이미 넣어 둔 방·욕실 수가 있으면 그 값을 지키고, 없을 때만 이 기본값을 넣는다. */
+var QA_PRESETS = {
+  24: { py: 24, rooms: 3, baths: 2 },
+  34: { py: 34, rooms: 3, baths: 2 },
+  38: { py: 38, rooms: 4, baths: 2 },
+  42: { py: 42, rooms: 4, baths: 2 }
 };
+function qaGuideMeta(id){ return QA34[id] || QA_LEGACY[id] || null; }
+/* 34평 기준 수량 q 를 targetPy 평에 맞춘다(34평이면 그대로). 1.2m 같은 소수 수량은 소수 한 자리로. */
+function qaScaleQty(q, targetPy){
+  var py = targetPy > 0 ? targetPy : QA_GUIDE_PY;
+  var raw = q * py / QA_GUIDE_PY;
+  if (!(raw > 0)) return 1;
+  if (Math.abs(q - Math.round(q)) > 1e-9) return Math.max(0.1, Math.round(raw * 10) / 10);
+  return Math.max(1, Math.round(raw));
+}
+/* 기본 표 한 줄의 수량 — 평수·방·욕실 수를 넣으면 k 규칙대로 계산한다. */
+function qaTmplQty(row, py, rooms, baths){
+  if (!row) return null;
+  if (row.k === 'fix') return row.q;
+  if (row.k === 'bath') return Math.max(1, Math.round(row.q / 2 * (baths || 2)));
+  if (row.k === 'door') return Math.max(1, Math.round(row.q / 5 * ((rooms || 3) + (baths || 2))));
+  return qaScaleQty(row.q, py);
+}
 function qaGuideQty(id, e){
-  var g = QA34[id];
+  var g = qaGuideMeta(id);
   if (!g) return null;
   var b = qaBase(e);
-  if (g.kind === 'fix') return g.q;
-  if (g.kind === 'bath') return Math.max(1, Math.round(b.baths || g.q));
-  if (g.kind === 'lin'){
-    var py = b.py || QA_GUIDE_PY;
-    return Math.max(1, Math.round(g.q * py / QA_GUIDE_PY * 10) / 10);
-  }
-  return g.q;
+  return qaTmplQty(g, b.py || QA_GUIDE_PY, b.rooms, b.baths);
 }
 function qaGuideWhy(id, e){
-  var g = QA34[id];
+  var g = qaGuideMeta(id);
   if (!g) return '';
   var b = qaBase(e);
-  if (g.kind === 'lin' && b.py && b.py !== QA_GUIDE_PY) return g.why + ' · ' + b.py + '평 비례';
+  if (g.k === 'lin' && b.py && b.py !== QA_GUIDE_PY) return g.why + ' · ' + b.py + '평 비례';
+  if (g.k === 'bath' && b.baths && b.baths !== 2) return g.why + ' · 욕실 ' + b.baths + '곳';
+  if (g.k === 'door' && b.rooms && (b.rooms + b.baths) !== 5) return g.why + ' · 방 ' + b.rooms + '·욕실 ' + b.baths;
   return g.why;
 }
 
@@ -1840,8 +1947,10 @@ function qaBase(e){
   var py = parseFloat(String(e.pyeong || '').replace(/[^0-9.]/g, '')) || 0;
   /* v40.60 — 대표 지시(#40373): 공급 34평 = 전용 27평. 다른 평형도 같은 비율로 계산한다. */
   var area = estNum(q.area) || (py ? Math.round(py * QA_EPY_RATIO * 3.3058) : 0);
-  var rooms = (q.rooms === undefined || q.rooms === '') ? (py && py < 20 ? 2 : 3) : estNum(q.rooms);
-  var baths = (q.baths === undefined || q.baths === '') ? (py && py < 25 ? 1 : 2) : estNum(q.baths);
+  /* v40.67 — 방·욕실 기본값: 방은 35평부터 4개(그 아래 3개, 15평 미만 1개), 욕실은 15평 미만만 1곳·
+     그 밖은 2곳. 대표님 34평 견적서가 방3·욕실2 구성이라 24평형도 욕실 2곳을 기본으로 본다. */
+  var rooms = (q.rooms === undefined || q.rooms === '') ? (py && py >= 35 ? 4 : (py && py < 15 ? 1 : 3)) : estNum(q.rooms);
+  var baths = (q.baths === undefined || q.baths === '') ? (py && py < 15 ? 1 : 2) : estNum(q.baths);
   var ceil = estNum(q.ceil) || 2.3;
   var perim = area * 1.15;
   var wall = perim * ceil * 0.85;
@@ -1881,7 +1990,7 @@ function qaRule(line, e){
   var wT = qaWaste('타일', 0.08), wM = qaWaste('마루', 0.07), wW = qaWaste('도배', 0.10), wF = 0.15, wB = 0.05;
   var r = null;
   /* v40.60 — 34평 기본 가이드(#40373)가 있는 품목은 그 수량을 먼저 쓴다. */
-  if (QA34[id]){
+  if (qaGuideMeta(id)){
     var gq = qaGuideQty(id, e);
     return { qty: gq, why: qaGuideWhy(id, e) };
   }
@@ -2058,32 +2167,68 @@ function qaSyncSmps(e, force){
   return out;
 }
 
-/* v40.60 — `34평 기본 가이드 담기`: 34평 기준 기본 품목을 한 번에 체크하고 수량을 채운다. */
+/* v40.67 — `24평 · 34평 · 38평 · 42평` 원클릭 반영.
+   · 견적서 평형(e.pyeong)과 산출 기준(전용면적)을 그 평형으로 맞추고(방·욕실은 이미 넣은 값이 있으면 그대로),
+   · 34평 기본 76개 품목(QA_T34)을 평수에 맞춘 수량과 대표님 견적서 단가로 채운다.
+   · 이미 담긴 줄은 수량·단가만 다시 맞춘다 — 24평 → 38평 → 42평으로 눌러도 줄이 겹쳐 늘지 않는다.
+   · 기본 76개에 없는 줄(대표님이 직접 더한 품목)은 건드리지 않는다.
+   · 라인조명·마그네틱이 있으면 조명 전원장치(SMPS)도 규칙대로 함께 맞춘다(qaSyncSmps). */
+function qaApplyPreset(py){
+  var e = EST.draft;
+  var P = QA_PRESETS[py];
+  if (!e || !P) return null;
+  /* 평형 글자는 뒷부분(`/전체인테리어`)을 살려 `24평/전체인테리어` 처럼 바꾼다. */
+  var old = String(e.pyeong || '');
+  var tail = old.indexOf('/') >= 0 ? old.slice(old.indexOf('/')) : '';
+  e.pyeong = P.py + '평' + tail;
+  e.qa = e.qa || {};
+  var wasOff = !!e.qa.off;
+  delete e.qa.off;                       /* 평형을 새로 반영하면 물량 자동 산출을 다시 켠다 */
+  e.qa.area = Math.round(P.py * QA_EPY_RATIO * 3.3058);
+  /* 방·욕실도 그 평형 기본값으로 되돌린다 — 24평(방3·욕실2) → 38평(방4·욕실2)처럼
+     버튼을 바꿔 눌렀을 때 늘 그 평형의 기본 구성이 나오게. 한 현장에서 방·욕실 수가 다르면
+     기준 수정에서 고친 뒤 `수량 다시 채우기`를 누르면 된다(그 값이 그대로 남는다). */
+  e.qa.rooms = P.rooms;
+  e.qa.baths = P.baths;
+  e.smpsOff = 0;                         /* 기본 반영은 SMPS 도 다시 담는다 */
+  if (!Array.isArray(e.items)) e.items = [];
+  var rooms = estNum(e.qa.rooms) || P.rooms, baths = estNum(e.qa.baths) || P.baths;
+  var add = 0, up = 0;
+  QA_T34.forEach(function(r){
+    var qty = qaTmplQty(r, P.py, rooms, baths);
+    var line = e.items.filter(function(l){ return l && l.id === r.id; })[0];
+    if (!line){
+      var it = estDbItem(r.id);
+      line = it ? estLineFromDb(it)
+        : { id: r.id, trade: r.trade, mid: r.mid, name: r.name, spec: '', brand: '', unit: r.unit, note: '' };
+      e.items.push(line);
+      add++;
+    } else if (estNum(line.qty) !== qty || estNum(line.sale) !== r.s || estNum(line.cost) !== r.c){
+      up++;
+    }
+    line.trade = r.trade;
+    if (!line.mid && r.mid) line.mid = r.mid;
+    line.qty = qty; line.sale = r.s; line.cost = r.c;
+    line.qa = 1; line.tmpl = 1;
+  });
+  qaSyncSmps(e, true);
+  /* 담긴 공종은 펼쳐서 바로 보이게 */
+  QA_T34.forEach(function(r){ EST.open[r.trade] = true; });
+  estQueueSave();
+  /* 수량 칸에 커서가 남아 있으면 화면이 통째로 다시 그려지지 않아 옛 수량·옛 평형 표시가 남는다.
+     버튼으로 평형을 바꾼 것이니 커서를 놓고 전체를 다시 그린다. */
+  estDropFocus();
+  renderView();
+  var c = estCalc(e);
+  return { py: P.py, count: QA_T34.length, added: add, updated: up, wasOff: wasOff, total: c.total, supply: c.supply };
+}
+/* 예전 `34평 기본 가이드 담기` — 이제 평형 버튼(qaApplyPreset)이 같은 일을 한다(견적서 평형을 따른다). */
 function qaGuideAdd(){
   var e = EST.draft;
   if (!e) return 0;
-  e.smpsOff = 0;               /* 기본 가이드는 SMPS 도 다시 담는다 */
-  /* v40.64 — 몰딩·걸레받이는 `본` 품목(e188·e189)만 담는다. m 품목(e164·e180)까지 담으면
-     같은 자재가 두 번 들어가 28본이 아니라 28본+68m 가 된다. */
-  var SKIP = { e164: 1, e180: 1 };
-  var ids = Object.keys(QA34).filter(function(k){ return !SKIP[k]; }).concat(Object.keys(QA_TILE_GUIDE));
-  var add = 0;
-  ids.forEach(function(id){
-    if ((e.items || []).some(function(l){ return l.id === id; })) return;
-    var it = estDbItem(id);
-    if (!it) return;
-    var line = estLineFromDb(it);
-    var r = qaRule(line, e);
-    if (r && r.qty) { line.qty = r.qty; line.qa = 1; }
-    if (QA_TILE_GUIDE[id] != null){ line.qty = QA_TILE_GUIDE[id]; line.qa = 1; }
-    e.items.push(line);
-    add++;
-  });
-  qaSyncSmps(e);
-  /* 기본 가이드는 공종을 펼쳐 눈에 보이게 */
-  ids.forEach(function(id){ var it = estDbItem(id); if (it) EST.open[it.trade] = true; });
-  if (add){ estQueueSave(); renderView(); }
-  return add;
+  var py = Math.round(parseFloat(String(e.pyeong || '').replace(/[^0-9.]/g, '')) || 0);
+  var r = qaApplyPreset(QA_PRESETS[py] ? py : QA_GUIDE_PY);
+  return r ? r.added : 0;
 }
 
 function qaLineNoteHTML(line){
@@ -2102,18 +2247,33 @@ function qaToggleHTML(){
     + '<button type="button" class="' + (on ? '' : 'on') + '" data-act="est-qa-toggle" data-on="0" aria-pressed="' + (on ? 'false' : 'true') + '">정지</button>'
     + '</span>';
 }
+/* v40.67 — 평형 원클릭 반영 줄 (24평 · 34평 · 38평 · 42평). 지금 평형은 칠해 두고,
+   누르면 그 평형 수량·단가로 바로 채운다(qaApplyPreset). 물량 자동 산출을 정지해도 이 줄은 그대로 보인다. */
+function qaPresetRowHTML(){
+  var e = EST.draft || {};
+  var cur = Math.round(parseFloat(String(e.pyeong || '').replace(/[^0-9.]/g, '')) || 0);
+  var list = [24, 34, 38, 42];
+  return '<div class="qa-pys"><b>평형 반영</b><div class="qa-pyrow" role="group" aria-label="평형 자동 반영">'
+    + list.map(function(p){
+        var on = cur === p;
+        return '<button type="button" class="qa-py' + (on ? ' on' : '') + '" data-act="est-py" data-py="' + p + '"'
+          + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + p + '평</button>';
+      }).join('')
+    + '</div></div>';
+}
 function qaBarHTML(){
   var e = EST.draft;
   if (!e) return '';
   var on = qaOn(e);
   var b = qaBase(e);
+  var pys = qaPresetRowHTML();
   if (!on){
-    return '<div class="qa-bar paused"><div class="qa-top"><b>물량 자동 산출</b>' + qaToggleHTML() + '</div>'
-      + '<p class="qa-note">자동 산출을 정지했어요. 품목 수량은 직접 입력한 값만 씁니다(발주 참고값도 표시하지 않아요).</p></div>';
+    return '<div class="qa-bar paused">' + pys + '<div class="qa-top"><b>물량 자동 산출</b>' + qaToggleHTML() + '</div>'
+      + '<p class="qa-note">자동 산출을 정지했어요. 품목 수량은 직접 입력한 값만 씁니다(발주 참고값도 표시하지 않아요). 평형 버튼은 그대로 쓸 수 있어요.</p></div>';
   }
   if (!b.py){
-    return '<div class="qa-bar off"><div class="qa-top"><b>물량 자동 산출</b>' + qaToggleHTML() + '</div>'
-      + '<p class="qa-note">견적서 기본정보에 평형(예: 34평)을 넣으면 품목 수량과 발주 수량이 자동으로 채워져요.</p></div>';
+    return '<div class="qa-bar off">' + pys + '<div class="qa-top"><b>물량 자동 산출</b>' + qaToggleHTML() + '</div>'
+      + '<p class="qa-note">위에서 평형(24 · 34 · 38 · 42평)을 누르면 34평 기본 76개 품목이 그 평수 수량으로 담겨요. 기본정보에 평형을 직접 넣어도 됩니다.</p></div>';
   }
   var auto = (e.items || []).filter(function(l){ return l.qa; }).length;
   var q = e.qa || {};
@@ -2124,13 +2284,13 @@ function qaBarHTML(){
     + '<label><i>천장고(m)</i><input type="number" inputmode="decimal" step="0.1" data-qa-f="ceil" value="' + esc(q.ceil || '') + '" placeholder="2.3"></label>'
     + '</div>' : '';
   return '<div class="qa-bar">'
+    + pys
     + '<div class="qa-top"><b>물량 자동 산출</b>' + qaToggleHTML()
-    +   '<button type="button" class="qa-fill" data-act="est-qa-fill">수량 다시 채우기</button>'
-    +   '<button type="button" class="qa-guide" data-act="est-qa-guide">34평 기본 가이드 담기</button></div>'
+    +   '<button type="button" class="qa-fill" data-act="est-qa-fill">수량 다시 채우기</button></div>'
     + '<div class="qa-chips"><span>' + b.py + '평 · 전용 약 ' + Math.round(b.area) + '㎡ · 방 ' + b.rooms + ' · 욕실 ' + b.baths + '</span>'
     + '<button type="button" class="qa-edit' + (EST.qaOpen ? ' on' : '') + '" data-act="est-qa-edit">' + (EST.qaOpen ? '닫기' : '기준 수정 ›') + '</button></div>'
     + form
-    + '<p class="qa-note">갈색 수량 = 자동 참고값' + (auto ? ' (' + auto + '줄)' : '') + ' · 직접 고치면 그 값이 우선 · 발주 수량은 할증 포함 추정치예요</p>'
+    + '<p class="qa-note">평형 버튼 = 34평 기본 76개 품목을 그 평수로 담기 · 갈색 수량 = 자동 참고값' + (auto ? ' (' + auto + '줄)' : '') + ' · 직접 고치면 그 값이 우선 · 발주 수량은 할증 포함 추정치예요</p>'
     + '</div>';
 }
 function qaMarkManual(line){
