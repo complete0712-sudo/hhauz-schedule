@@ -51,6 +51,10 @@ if exist "%COMFY_DIR%\custom_nodes\ComfyUI_IPAdapter_plus" (
   git clone --depth 1 https://github.com/cubiq/ComfyUI_IPAdapter_plus.git "!COMFY_DIR!\custom_nodes\ComfyUI_IPAdapter_plus"
 )
 
+echo  - O:HU 전용 노드 - 영역 마스크 : 복사
+if not exist "%COMFY_DIR%\custom_nodes\ohu_nodes" mkdir "%COMFY_DIR%\custom_nodes\ohu_nodes"
+copy /y "%~dp0ohu_nodes\__init__.py" "%COMFY_DIR%\custom_nodes\ohu_nodes\__init__.py" >nul
+
 echo.
 echo  노드 팩이 요구하는 파이썬 패키지를 ComfyUI 의 파이썬에 설치합니다 - 몇 분 걸립니다...
 if exist "%COMFY_DIR%\custom_nodes\comfyui_controlnet_aux\requirements.txt" (
@@ -90,6 +94,7 @@ set MISS=0
 for %%F in (
   "custom_nodes\comfyui_controlnet_aux\__init__.py"
   "custom_nodes\ComfyUI_IPAdapter_plus\__init__.py"
+  "custom_nodes\ohu_nodes\__init__.py"
   "models\checkpoints\juggernautXL_v9.safetensors"
   "models\controlnet\controlnet-union-sdxl-1.0-promax.safetensors"
   "custom_nodes\comfyui_controlnet_aux\ckpts\depth-anything\Depth-Anything-V2-Large\depth_anything_v2_vitl.pth"
@@ -111,7 +116,7 @@ if "%MISS%"=="1" (
   echo  이미 받은 파일은 건너뛰고 없는 것만 받습니다.
 ) else (
   echo.
-  echo  모두 준비되었습니다. [O] 9개. 이제 2_start_OHU_comfyui.bat 을 켜세요.
+  echo  모두 준비되었습니다. [O] 10개. 이제 2_start_OHU_comfyui.bat 을 켜세요.
 )
 echo.
 pause

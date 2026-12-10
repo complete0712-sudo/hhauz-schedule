@@ -122,20 +122,32 @@ function objectInfo(opts) {
       input: { required: { image: ['IMAGE', {}] }, optional: { ckpt_name: [list('depthAnything'), {}], resolution: ['INT', {}] } }
     },
     CannyEdgePreprocessor: { input: { required: { image: ['IMAGE', {}] } } },
-    /* v40.81 — OneFormer ADE20K 영역 인식(controlnet_aux) + 색→마스크 3종 */
+    /* v40.81 — OneFormer ADE20K 영역 인식(controlnet_aux) */
     'OneFormer-ADE20K-SemSegPreprocessor': {
       input: { required: { image: ['IMAGE', {}] }, optional: { ckpt_name: [list('oneFormer'), {}], resolution: ['INT', {}] } }
     },
-    ImageColorToMask: { input: { required: { image: ['IMAGE', {}], color: ['INT', {}] } } },
-    MaskComposite: {
+    /* v40.82 — O:HU 전용 영역 마스크 + 영역별 다시 그리기 */
+    OHURegionMask: {
       input: {
         required: {
-          destination: ['MASK', {}], source: ['MASK', {}], x: ['INT', {}], y: ['INT', {}],
-          operation: [['add', 'subtract', 'multiply'], {}]
-        }
+          segmentation: ['IMAGE', {}], region: [['floor', 'wall', 'ceiling', 'cabinet', 'door', 'counter', 'curtain'], {}],
+          tolerance: ['INT', {}], grow: ['INT', {}], feather: ['INT', {}]
+        },
+        optional: { reference: ['IMAGE', {}] }
       }
     },
-    GrowMask: { input: { required: { mask: ['MASK', {}], expand: ['INT', {}], tapered_corners: ['BOOLEAN', {}] } } },
+    DifferentialDiffusion: { input: { required: { model: ['MODEL', {}] } } },
+    InpaintModelConditioning: {
+      input: {
+        required: { positive: ['CONDITIONING', {}], negative: ['CONDITIONING', {}], vae: ['VAE', {}], pixels: ['IMAGE', {}], mask: ['MASK', {}], noise_mask: ['BOOLEAN', {}] }
+      }
+    },
+    ImageCompositeMasked: {
+      input: {
+        required: { destination: ['IMAGE', {}], source: ['IMAGE', {}], x: ['INT', {}], y: ['INT', {}], resize_source: ['BOOLEAN', {}] },
+        optional: { mask: ['MASK', {}] }
+      }
+    },
     IPAdapterUnifiedLoader: { input: { required: { model: ['MODEL', {}] } } },
     IPAdapterAdvanced: { input: { required: { model: ['MODEL', {}], ipadapter: ['IPADAPTER', {}], image: ['IMAGE', {}] } } },
     IPAdapterModelLoader: { input: { required: { ipadapter_file: [list('ipadapter'), {}] } } },

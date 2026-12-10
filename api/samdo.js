@@ -550,7 +550,7 @@ async function comfySubmit(job, providers, src) {
   return {
     ok: true, promptId: sub.promptId, built: built,
     uploadedSource: up.name, materialNames: pairs.map(function (p) { return p.name; }),
-    materials: built.info.materials, mode: built.mode,
+    materials: built.info.materials, inpainted: built.inpainted || [], mode: built.mode,
     size: built.size, output: built.output, preset: built.preset, pipeline: built.pipeline,
     describe: describeRun({ quality: job.quality, mode: built.mode, size: built.size, output: built.output, materials: built.info.materials })
   };
@@ -846,6 +846,8 @@ async function handleRun(req, res, id, cfg, providers) {
           mode: sub.mode || j.mode || DEFAULT_MODE,
           modeLabel: MODE_LABELS[sub.mode || j.mode || DEFAULT_MODE] || '',
           materials: sub.materials || [],
+          /* v40.82 — 자재대로 다시 그린 영역(인페인팅) */
+          inpainted: sub.inpainted || [],
           tile: true,
           upscale: true,
           sampler: (sub.preset && sub.preset.sampler) || '',

@@ -1681,10 +1681,13 @@ function sdmAreasHTML() {
   var job = SDM.job || {};
   var c = job.comfy || {};
   var line = sdmAreaLine(c.materials);
+  /* v40.82 — 자재대로 한 번 더 그린 자리(영역별 인페인팅) */
+  var redo = (Array.isArray(c.inpainted) ? c.inpainted : []).map(function (r) { return SD_REGION_LABEL[r] || r; }).join(' · ');
   if (!line && !c.modeLabel) return '';
   return '<div class="sdm-areas">'
     + (c.modeLabel ? '<em class="sdm-area-mode">' + esc(c.modeLabel) + '</em>' : '')
     + (line ? '<p><b>자재가 들어간 자리</b><span>' + esc(line) + '</span></p>' : '')
+    + (redo ? '<p><b>자재대로 다시 그린 자리</b><span>' + esc(redo) + '</span></p>' : '')
     + '</div>';
 }
 

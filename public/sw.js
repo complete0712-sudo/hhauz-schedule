@@ -418,7 +418,10 @@ try { importScripts('/js/brand.js?v=40.68'); } catch (e) {}
    더보기 시트를 그릴 때 항목의 화면 이름(it.tab)을 data-tab 으로 붙이지 않아,
    누르면 늘 공정표로 떨어졌다. 이제 data-tab="samdo" 가 그대로 실리고,
    같은 실수가 다시 들어오면 잡는 시험(tests/v4071-more-sheet-tab.test.js)을 함께 넣었다. 화면 캐시 올림. */
-const CACHE = 'ohu-schedule-v40.81';
+/* v40.81·v40.82 — 이미지 렌더링 v4(대표님 `ohu-render-workflow-v4`): 자재 자동 인식(OneFormer)
+   + 영역별 다시 그리기(인페인팅) + 전용 영역 마스크 노드(ohu_nodes) · PC 키트 v6(전용 노드 포함).
+   렌더링 결과에 `자재대로 다시 그린 자리` 줄. 화면 캐시 올림. */
+const CACHE = 'ohu-schedule-v40.82';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
