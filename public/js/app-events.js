@@ -2182,7 +2182,9 @@
         break;
       }
       case 'prop-img':
-        openProposalImageSheet(el.getAttribute('data-space') || '');
+        /* v40.76 — 제안서의 공간 사진 칸을 누르면 곧장 `< 이미지 렌더링 설정` 창이 뜬다.
+           사진 등록·교체는 그 창 안의 `사진 등록하기` 가 맡는다. */
+        pprOpen(el.getAttribute('data-space') || '');
         break;
       case 'site-cover-edit': {
         var scid = el.getAttribute('data-id') || '';
@@ -2216,51 +2218,6 @@
         setSpaceImage(clSpace, null);
         break;
       }
-      /* ---- v38.9 구역별 수기 항목 ---- */
-      case 'manual-open':
-        openManualForm(el.getAttribute('data-space') || '', el.getAttribute('data-id') || '');
-        break;
-      case 'manual-close':
-        closeManualForm();
-        break;
-      case 'manual-del':
-        if (state.manualEdit && state.manualEdit.id){
-          manualDelete(state.manualEdit.space, state.manualEdit.id);
-          closeManualForm();
-        }
-        break;
-      case 'manual-del-row':
-        manualDelete(el.getAttribute('data-space') || '', el.getAttribute('data-id') || '');
-        break;
-      case 'manual-from-catalog':
-        if (state.manualEdit){
-          openMatPicker({ mode: 'manual', space: state.manualEdit.space });
-        }
-        break;
-      case 'manual-unpick':
-        if (state.manualDraft){
-          state.manualDraft.brand = ''; state.manualDraft.name = '';
-          state.manualDraft.model = ''; state.manualDraft.spec = '';
-          state.manualDraft.color = ''; state.manualDraft.image = '';
-          renderManualForm();
-        }
-        break;
-      case 'prop-print':
-        openPrintPreview({ mode: 'proposal' });
-        break;
-      /* ---- v40.72 — 고객 제안서 새 화면(공간 카드 · 자재 변경 · 렌더링 · 비교) ---- */
-      case 'ppp-space': {
-        var ppk = el.getAttribute('data-space') || '';
-        if (!ppk) break;
-        state.ppSpace = ppk;
-        state.ppMatMore = false;
-        render();
-        break;
-      }
-      case 'ppp-more':
-        state.ppMatMore = !state.ppMatMore;
-        render();
-        break;
       /* v40.75 — 이미지 렌더링 설정(시안 #42109): 사진 · 작업 지시 · 화질 → 3D 렌더링 실행 */
       case 'ppr-open':
         pprOpen(el.getAttribute('data-space') || '');
@@ -2297,30 +2254,41 @@
         var rD = pprDraft(rk);
         var rOpts = { extra: pprFieldsOf(rD, {}), quality: rD.quality };
         pprClose();
-        pppCompareClose();
         sdmExecute(rk, rOpts);
         break;
       }
-      case 'ppp-run': {
-        /* 렌더링 실행 — v40.75 부터는 곧장 돌리지 않고 `이미지 렌더링 설정`을 먼저 연다. */
-        var prk = el.getAttribute('data-space') || '';
-        var prSite = currentSite();
-        if (!prSite || !prk) break;
-        if (typeof sdmAllow === 'function' && !sdmAllow()){ toast('관리자만 렌더링할 수 있습니다', null, 3600); break; }
-        pppCompareClose();
-        pprOpen(prk);
+
+      /* ---- v38.9 구역별 수기 항목 ---- */
+      case 'manual-open':
+        openManualForm(el.getAttribute('data-space') || '', el.getAttribute('data-id') || '');
         break;
-      }
-      case 'ppp-relearn':
-        /* 다시 인식 — 서버에서 마감재·현장을 다시 받아 `인식된 자재`를 지금 값으로 맞춘다. */
-        toast('자재를 다시 읽었습니다');
-        refreshNow(true);
+      case 'manual-close':
+        closeManualForm();
         break;
-      case 'ppp-compare':
-        pppCompareOpen(el.getAttribute('data-space') || pppSelKey(currentSite()));
+      case 'manual-del':
+        if (state.manualEdit && state.manualEdit.id){
+          manualDelete(state.manualEdit.space, state.manualEdit.id);
+          closeManualForm();
+        }
         break;
-      case 'ppp-cmp-close':
-        pppCompareClose();
+      case 'manual-del-row':
+        manualDelete(el.getAttribute('data-space') || '', el.getAttribute('data-id') || '');
+        break;
+      case 'manual-from-catalog':
+        if (state.manualEdit){
+          openMatPicker({ mode: 'manual', space: state.manualEdit.space });
+        }
+        break;
+      case 'manual-unpick':
+        if (state.manualDraft){
+          state.manualDraft.brand = ''; state.manualDraft.name = '';
+          state.manualDraft.model = ''; state.manualDraft.spec = '';
+          state.manualDraft.color = ''; state.manualDraft.image = '';
+          renderManualForm();
+        }
+        break;
+      case 'prop-print':
+        openPrintPreview({ mode: 'proposal' });
         break;
       /* ---- v38.47 마감재 화면(시안 개편): 현장 전환 · 메뉴 · 알약/타일/상태 필터 · 검색 ---- */
       case 'fx-site':

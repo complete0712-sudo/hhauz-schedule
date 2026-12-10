@@ -13,7 +13,7 @@ const SAMDO = read('public/js/app-samdo.js');
 const API = read('api/samdo.js');
 const CSS = read('public/css/app.css');
 
-const START = CORE.indexOf('var PPP_STEPS');
+const START = CORE.indexOf('var PPP_ICO');
 const END = CORE.indexOf('function propPageNoHTML(');
 assert.ok(START > 0 && END > START, '제안서 화면 블록을 찾지 못했습니다');
 const BLOCK = CORE.slice(START, END);
@@ -130,18 +130,16 @@ test('작업 지시가 엔진 프롬프트 필드로 넘어간다(lighting · co
   assert.match(read('api/samdo.js'), /lighting: 200, extra: 600/);
 });
 
-test('여는 곳: 원본 사진 · 렌더링 실행 · 메테리얼 적용 모두 설정 화면으로', () => {
+test('여는 곳: 제안서의 공간 사진 칸 · 마감재의 메테리얼 적용 모두 설정 화면으로', () => {
   for (const act of ["case 'ppr-open'", "case 'ppr-close'", "case 'ppr-photo'", "case 'ppr-run'", "case 'ppr-result'"]) {
     assert.ok(EVENTS.includes(act), act + ' 가 없습니다');
   }
-  /* 03 의 원본 사진 칸 */
-  assert.match(CORE, /class="ppp-photo" data-act="ppr-open" data-space="/);
-  /* 렌더링 실행 → 곧장 돌리지 않고 설정을 먼저 */
-  assert.match(EVENTS, /pppCompareClose\(\);\s*\n\s*pprOpen\(prk\);/);
+  /* v40.76 — 제안서의 공간 사진 칸(propVisualHTML)은 그대로 `prop-img`, 누르면 설정 창 */
+  assert.match(CORE, /class="pp-visual" data-act="prop-img" data-space="/);
+  assert.match(EVENTS, /case 'prop-img':[\s\S]{0,320}pprOpen\(el\.getAttribute\('data-space'\) \|\| ''\);/);
   /* 마감재의 메테리얼 적용도 같은 설정 화면 */
   assert.match(SAMDO, /if \(typeof pprOpen === 'function'\) pprOpen\(key\);/);
   /* 사진이 저장되면 설정 화면으로 돌아온다 */
-  assert.match(SAMDO, /function sdmExecute/);
   assert.match(CORE, /if \(saved\) pprAfterPhoto\(spaceKey, true\);/);
   assert.match(EVENTS, /if \(pickP && pickP\.then\) pickP\.then\(function\(ok\)\{ pprAfterPhoto\(imgSpace, ok\); \}\);/);
 });
