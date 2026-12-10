@@ -409,17 +409,17 @@ function sdComfyResultHTML() {
     + '</div>';
 }
 
-/* v40.83 — 고사양 실사 엔진(Qwen) 준비 상태. VRAM 에 맞는 설치 선택지를 함께 알려 준다. */
+/* v40.83 — 고화질 엔진(Qwen) 준비 상태. VRAM 에 맞는 설치 선택지를 함께 알려 준다. · 이름 v40.84 */
 function sdComfyQwenHTML(qw, gpu) {
   if (!qw || qw.unknown) return '';
   if (qw.ready) {
-    return '<p class="sd-comfy-good">고사양 실사 엔진(Qwen-Image-Edit 2511 · ' + (qw.variant === 'fp8' ? 'FP8' : 'GGUF') + ')도 준비되었습니다 — 엔진이 [자동]이면 이 엔진으로 그립니다.</p>';
+    return '<p class="sd-comfy-good">고화질 엔진(Qwen-Image-Edit 2511 · ' + (qw.variant === 'fp8' ? 'FP8' : 'GGUF') + ')도 준비되었습니다 — 엔진이 [자동]이면 이 엔진으로 그립니다.</p>';
   }
   var gb = gpu && gpu.vramTotalMb ? gpu.vramTotalMb / 1024 : 0;
   var pick = !gb ? '' : (gb >= 22 ? ' 이 PC 는 VRAM ' + Math.round(gb) + 'GB — <b>2번(FP8)</b> 을 고르세요.'
     : (gb >= 11 ? ' 이 PC 는 VRAM ' + Math.round(gb) + 'GB — <b>1번(GGUF)</b> 을 고르세요.'
-      : ' 이 PC 는 VRAM ' + Math.round(gb) + 'GB 라 고사양 엔진은 느리거나 메모리가 부족할 수 있습니다(12GB 이상 권장).'));
-  return '<div class="sd-note"><b>고사양 실사 엔진(Qwen) — 아직 설치 전</b>'
+      : ' 이 PC 는 VRAM ' + Math.round(gb) + 'GB 라 고화질 엔진은 느리거나 메모리가 부족할 수 있습니다(12GB 이상 권장).'));
+  return '<div class="sd-note"><b>고화질 엔진(Qwen) — 아직 설치 전</b>'
     + '<span>PC 에서 <b>3_install_qwen_engine.bat</b> 을 실행하면 설치됩니다(약 25~35GB).' + pick + '</span>'
     + ((qw.missing || []).length ? '<span>없는 것: ' + esc(qw.missing.slice(0, 4).join(' · ')) + '</span>' : '')
     + '</div>';
@@ -432,7 +432,7 @@ function sdComfyGuideHTML() {
     + '<ol>'
     +   '<li><b>내려받기</b> — <a href="' + SD_COMFY_KIT + '" download>OHU-comfyui-pc-kit.zip</a> 을 PC 에 받아 압축을 풉니다(파일명이 모두 영문이라 Windows 에서 깨지지 않습니다).</li>'
     +   '<li><b>1_install_models.bat</b> — ComfyUI 폴더에서 한 번 실행하면 ControlNet·IP-Adapter 노드와 OneFormer·Depth·Union 모델을 자동으로 내려받습니다. ComfyUI 는 최신판(0.3.30 이상)이어야 합니다.</li>'
-    +   '<li><b>3_install_qwen_engine.bat</b> (선택 · 고사양 실사) — VRAM 12~16GB 는 1번(GGUF), 24GB 이상은 2번(FP8). 설치 후 엔진이 [자동]이면 알아서 이 엔진을 씁니다.</li>'
+    +   '<li><b>3_install_qwen_engine.bat</b> (선택 · 고화질) — VRAM 12~16GB 는 1번(GGUF), 24GB 이상은 2번(FP8). 설치 후 엔진이 [자동]이면 알아서 이 엔진을 씁니다.</li>'
     +   '<li><b>2_start_OHU_comfyui.bat</b> — ComfyUI·문지기·터널을 함께 켜고 비밀 키가 붙은 주소(<b>/k/키</b>)를 콘솔에 크게 보여 줍니다. 그 주소를 그대로 위 칸에 넣고 [저장] → [연결 테스트].</li>'
     + '</ol>'
     + '<ul class="sd-comfy-files">'
@@ -467,11 +467,11 @@ function sdComfyCardHTML() {
     + '</section>';
 }
 
-/* v40.83 — 렌더링 엔진(자동 · 고사양 실사 Qwen · 기본 SDXL) + 공간 사진 자동 인식 안내 */
+/* v40.83 — 렌더링 엔진(자동 · 고화질 Qwen · 일반화질 SDXL) + 공간 사진 자동 인식 안내 · 이름 v40.84 */
 function sdComfyEngineHTML() {
   var c = (SAMDO.status || {}).comfyui || {};
   var cur = c.engine || 'auto';
-  var labels = c.engines || { auto: '자동(설치된 최고 엔진)', qwen: '고사양 실사(Qwen-Image-Edit)', sdxl: '기본(SDXL)' };
+  var labels = c.engines || { auto: '자동(설치된 최고 엔진)', qwen: '고화질 (Qwen)', sdxl: '일반화질 (SDXL)' };
   var opts = ['auto', 'qwen', 'sdxl'].map(function (k) {
     return '<option value="' + k + '"' + (cur === k ? ' selected' : '') + '>' + esc(labels[k] || k) + '</option>';
   }).join('');

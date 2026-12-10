@@ -879,7 +879,7 @@ async function handleRun(req, res, id, cfg, providers) {
           preset: sub.preset ? sub.preset.key : '',
           /* v40.81 — v3 그래프: Tile 디테일 패스를 쓰고, 어느 자재가 어느 영역에 들어갔는지 남긴다. */
           mode: sub.mode || j.mode || DEFAULT_MODE,
-          modeLabel: sub.engine === 'qwen' ? '고사양 실사' : (MODE_LABELS[sub.mode || j.mode || DEFAULT_MODE] || ''),
+          modeLabel: sub.engine === 'qwen' ? MODE_LABELS.photo : (MODE_LABELS[sub.mode || j.mode || DEFAULT_MODE] || ''),
           materials: sub.materials || [],
           /* v40.82 — 자재대로 다시 그린 영역(인페인팅) */
           inpainted: sub.inpainted || [],

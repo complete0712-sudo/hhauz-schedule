@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal enabledelayedexpansion
-title O:HU ComfyUI - 3. 고사양 실사 엔진 설치 - Qwen-Image-Edit 2511
+title O:HU ComfyUI - 3. 고화질 엔진 설치 - Qwen-Image-Edit 2511
 rem ------------------------------------------------------------------
 rem  선택 설치. 1_install_models.bat 을 먼저 한 번 실행한 PC 에서 씁니다.
 rem  주의: ( ) 블록 안의 echo 에는 괄호를 쓰지 마세요. 블록 안 변수는 !VAR! 로.
@@ -13,7 +13,7 @@ rem    3_install_qwen_engine.bat 1 "D:\AI\ComfyUI"
 rem ------------------------------------------------------------------
 echo.
 echo ============================================================
-echo   고사양 실사 엔진 설치 - Qwen-Image-Edit 2511
+echo   고화질 엔진 설치 - Qwen-Image-Edit 2511
 echo   스케치업 이미지를 실제 사진처럼 바꾸는 최신 편집 모델입니다.
 echo ============================================================
 echo.
@@ -109,8 +109,8 @@ echo.
 if "%MISS%"=="1" (
   echo  일부 파일이 없습니다. 인터넷을 확인하고 같은 번호로 다시 실행하면 받은 파일은 건너뜁니다.
 ) else (
-  echo  고사양 실사 엔진 준비 끝. 2_start_OHU_comfyui.bat 을 켜고 - 이미 켜져 있으면 ComfyUI 창을 닫았다가 다시 -
-  echo  앱의 [연결 테스트]에서 "고사양 실사 엔진 준비됨" 을 확인하세요. 엔진이 [자동]이면 이 엔진으로 그립니다.
+  echo  고화질 엔진 준비 끝. 2_start_OHU_comfyui.bat 을 켜고 - 이미 켜져 있으면 ComfyUI 창을 닫았다가 다시 -
+  echo  앱의 [연결 테스트]에서 "고화질 엔진도 준비되었습니다" 를 확인하세요. 엔진이 [자동]이면 이 엔진으로 그립니다.
 )
 echo.
 pause

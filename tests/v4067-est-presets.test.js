@@ -100,15 +100,15 @@ test('평형 버튼·반영 코드가 기본 표를 쓴다', () => {
   assert.match(fn('qaBarHTML'), /qaPresetRowHTML\(\)/, '품목 화면 맨 위에 평형 버튼 줄이 있어야 합니다');
 });
 
-test('판 번호 v40.83 — 화면·서비스워커·매니페스트가 같다', () => {
-  assert.match(sw, /const CACHE = 'ohu-schedule-v40\.83'/);
+test('판 번호 v40.84 — 화면·서비스워커·매니페스트가 같다', () => {
+  assert.match(sw, /const CACHE = 'ohu-schedule-v40\.84'/);
   for (const p of ['admin.html', 'index.html', 'partner.html']) {
     const vs = [...html(p).matchAll(/\/(?:js|css)\/[\w.-]+\?v=([\w.-]+)/g)].map((m) => m[1]);
     assert.ok(vs.length >= 10);
     assert.equal(new Set(vs).size, 1, p + ' 의 ?v= 판이 서로 다릅니다: ' + [...new Set(vs)].join(', '));
-    assert.equal(vs[0], '40.83', p + ' 판 번호가 40.83 가 아닙니다');
+    assert.equal(vs[0], '40.84', p + ' 판 번호가 40.84 가 아닙니다');
   }
   const mf = JSON.parse(html('manifest.json'));
   const icons = mf.icons.map((i) => i.src).join(' ');
-  assert.match(icons, /\?v=40\.83/, '매니페스트 아이콘 판');
+  assert.match(icons, /\?v=40\.84/, '매니페스트 아이콘 판');
 });

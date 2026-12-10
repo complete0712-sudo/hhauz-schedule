@@ -421,9 +421,11 @@ try { importScripts('/js/brand.js?v=40.68'); } catch (e) {}
 /* v40.81·v40.82 — 이미지 렌더링 v4(대표님 `ohu-render-workflow-v4`): 자재 자동 인식(OneFormer)
    + 영역별 다시 그리기(인페인팅) + 전용 영역 마스크 노드(ohu_nodes) · PC 키트 v6(전용 노드 포함).
    렌더링 결과에 `자재대로 다시 그린 자리` 줄. 화면 캐시 올림. */
-/* v40.83 — 고사양 실사 엔진(Qwen-Image-Edit 2511) · 공간 사진 자동 인식(시점·물체·도면 표시) ·
-   렌더링 엔진 선택(자동·고사양·기본) · PC 키트 3번 파일. 화면 캐시 올림. */
-const CACHE = 'ohu-schedule-v40.83';
+/* v40.83 — 고화질 엔진(Qwen-Image-Edit 2511) · 공간 사진 자동 인식(시점·물체·도면 표시) ·
+   렌더링 엔진 선택(자동·고화질·일반화질) · PC 키트 3번 파일. 화면 캐시 올림. */
+/* v40.84 — 대표님 #43124 "이름만 바꿔그냥 더 좋은걸 고화질 아닌걸 일반화질":
+   엔진 이름을 `고화질 (Qwen)` · `일반화질 (SDXL)` 로 통일(드롭다운·결과·설명서·PC 키트). 화면 캐시 올림. */
+const CACHE = 'ohu-schedule-v40.84';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

@@ -1,4 +1,4 @@
-// v40.83 — 고사양 실사 엔진(Qwen) + 공간 사진 자동 인식 실동작 검증 (가짜 Gemini · Qwen 이 깔린 가짜 ComfyUI · 진짜 브라우저)
+// v40.83 — 고화질 엔진(Qwen) + 공간 사진 자동 인식 실동작 검증 (v40.84 엔진 이름 통일 반영) (가짜 Gemini · Qwen 이 깔린 가짜 ComfyUI · 진짜 브라우저)
 //
 //   node --experimental-websocket tools/v4083-e2e.mjs   (CHROME= OUT= SRC= RENDER= 로 경로 변경 가능)
 //
@@ -132,11 +132,11 @@ try {
   const tested = await ev("JSON.stringify({ready:SAMDO.comfy.result.ready, gpu:SAMDO.comfy.result.gpu.name, vram:SAMDO.comfy.result.gpu.vramTotalMb, nodes:(SAMDO.comfy.result.nodes||[]).length, models:(SAMDO.comfy.result.models||[]).length})");
   console.log('  연결 테스트:', tested);
   const qready = await ev("JSON.stringify({qwen:(SAMDO.comfy.result.qwen||{}).ready, variant:(SAMDO.comfy.result.qwen||{}).variant, engineSel:(document.querySelector('[data-sdinput=\"comfy-engine\"]')||{}).value||'', text:(document.querySelector('.sd-comfy')||{}).innerText||''})");
-  console.log('  고사양 엔진:', qready.slice(0, 300));
+  console.log('  고화질 엔진:', qready.slice(0, 300));
   const qj = JSON.parse(qready);
   assert(qj.qwen === true && qj.variant === 'gguf', 'Qwen 준비 상태가 화면에 오지 않았습니다');
   assert(qj.engineSel === 'auto', '엔진 선택 칸이 없습니다');
-  assert(/고사양 실사 엔진\(Qwen-Image-Edit 2511 · GGUF\)도 준비되었습니다/.test(qj.text), '고사양 엔진 준비 문구가 없습니다');
+  assert(/고화질 엔진\(Qwen-Image-Edit 2511 · GGUF\)도 준비되었습니다/.test(qj.text), '고화질 엔진 준비 문구가 없습니다');
   await sleep(4200); /* 안내 토스트가 사라진 뒤에 찍는다 */
   await ev("window.scrollTo({top:0})");
   await sleep(500);
@@ -185,8 +185,8 @@ try {
   await shot('07-phone-render-result');
   SDM_RECORD = JSON.parse(await ev("JSON.stringify({engine:(SDM.job.comfy||{}).engine, scene:(SDM.job.comfy||{}).sceneLine, pipeline:(SDM.job.comfy||{}).pipeline, ui:(document.querySelector('.sdm-areas')||{}).innerText||''})"));
   console.log('  화면 기록:', JSON.stringify(SDM_RECORD));
-  assert(SDM_RECORD.engine === 'qwen', '고사양 엔진으로 돌지 않았습니다');
-  assert(/엔진\s*고사양 실사\(Qwen-Image-Edit\) · GGUF/.test(SDM_RECORD.ui), '화면에 엔진 줄이 없습니다');
+  assert(SDM_RECORD.engine === 'qwen', '고화질 엔진으로 돌지 않았습니다');
+  assert(/엔진\s*고화질 \(Qwen\) · GGUF/.test(SDM_RECORD.ui), '화면에 엔진 줄이 없습니다');
   assert(/사진 자동 인식\s*주방 · 위에서 비스듬히 본 시점/.test(SDM_RECORD.ui), '화면에 자동 인식 줄이 없습니다');
 
   const beforeIds = await ev("(function(){var p=proposalOf(currentSite()); return JSON.stringify({img:p.images.kitchen, render:p.render && p.render.kitchen ? p.render.kitchen.photoId : ''});})()");

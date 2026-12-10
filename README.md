@@ -41,7 +41,7 @@
 - 관리자/시공자 화면 구분은 **경로**로 합니다(`/admin` → 로그인 창, `/partner` → 시공자 화면). 그래서 세 HTML이 같은 js를 씁니다.
 - `public/admin.html`·`public/partner.html` 은 `python3 scripts/make-admin.py` 로 `index.html` 에서 다시 만듭니다(제목·OG 메타만 다름). **직접 고치지 마세요.**
   v39.87: 스크립트가 문구가 아니라 태그 자리를 찾아 바꾸므로 `index.html` 문구가 바뀌어도 깨지지 않습니다. `python3 scripts/make-admin.py --check` 로 어긋남만 점검할 수 있고, `npm test` 가 같은 점검을 합니다.
-- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v40.83` · `?v=40.83`). **둘이 다르면 `npm test` 가 실패합니다.**
+- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v40.84` · `?v=40.84`). **둘이 다르면 `npm test` 가 실패합니다.**
 
 ## 개발 원칙 — 내부용에서 판매용까지
 
@@ -1532,6 +1532,19 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
   가구 필름 1,121종 · 몰딩 334+데코몰딩 122=456종 · 계림 19장/티앤피 448장/두영 75장 사진 로드 · 깨진 사진 0 · 콘솔 오류 0).
   스크린샷은 `shots/v40.41-local` · `shots/v40.41-live`.
 
+
+## v40.84 — 렌더링 엔진 이름 통일: `고화질 (Qwen)` · `일반화질 (SDXL)`
+
+- **왜** — 대표님 #43124 `"이름만 바꿔그냥 더 좋은걸 고화질 아닌걸 일반화질"`. 기능은 v40.83 그대로 두고 화면·설명서에서 부르는 이름만 바꿨다.
+- **이름은 한 곳**(`ENGINE_LABELS` · `lib/samdo/comfyui.js`) — `auto` = `자동(설치된 최고 엔진)`(유지) · `qwen` = `고화질 (Qwen)` · `sdxl` = `일반화질 (SDXL)`.
+  렌더링 엔진 드롭다운 · 저장 알림 · 결과 창 `엔진` 줄 · 연결 테스트 준비 상태 · `pickEngine` 의 이유 문구가 모두 이 값을 쓴다(화면 코드에 이름을 다시 적지 않는다).
+- **결과 창의 방식 칸** — Qwen 은 모드가 하나(실사)라 `실사 우선` 으로 적는다(기존 `고사양 실사` 이름 제거).
+- **헷갈리지 않게** — 엔진 이름 `고화질` 과 결과 화질 프리셋 `고화질` 은 다른 것이다. 엔진은 어느 모델로 그리느냐, 결과 화질은 한 장을 얼마나 크게 그리느냐다.
+  설명서(PC 키트) 첫머리 표 아래에 이 한 줄을 넣었다.
+- **설명서** — 대표님이 `OHU-v40.83-all` 로 주신 보강본 `README_3steps.txt`(4단계 구성 · VRAM 표 · 화질별 동작 · 스케치업 내보내기 · 문제 해결)를 `tools/comfyui-kit/README_3steps.txt` 에 그대로 넣고 이름만 맞췄다.
+  `node tools/make-comfyui-kit.mjs` 로 `/workspace/downloads/OHU-comfyui-pc-kit.zip` 과 `public/dl/OHU-comfyui-pc-kit.zip` 을 다시 만들었다.
+- **PC 키트** — `3_install_qwen_engine.bat` 의 제목·안내 문구도 `고화질 엔진` 으로 맞췄다.
+- **판** — `?v=40.84` · `sw.js` `CACHE = ohu-schedule-v40.84` · `CARD_V` 40.84.
 
 ## v40.83 — 고사양 실사 엔진(Qwen-Image-Edit 2511) + 공간 사진 자동 인식
 

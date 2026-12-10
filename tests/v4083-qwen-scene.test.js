@@ -250,7 +250,7 @@ test('서버 흐름 — 자동 인식 + Qwen 이 깔린 PC 로 렌더링', async
     const c = run.body.job.comfy;
     assert.equal(c.engine, 'qwen');
     assert.equal(c.variant, 'gguf');
-    assert.equal(c.modeLabel, '고사양 실사');
+    assert.equal(c.modeLabel, '실사 우선', 'v40.84 — 엔진 이름이 고화질(Qwen)로 바뀌어 방식 칸은 실사 우선');
     assert.match(c.sceneLine, /^욕실 · 천장을 걷어 낸 위쪽 단면 시점/);
     assert.equal(run.body.job.scene.view, 'top_down_cutaway', '다음 실행에서 다시 쓰도록 작업에 남긴다');
 
@@ -289,7 +289,7 @@ test('서버 흐름 — 자동 인식 + Qwen 이 깔린 PC 로 렌더링', async
       const j2 = await call('POST', '/api/samdo/jobs', { token, body: { siteId, sourceFileId: up2.body.fileId, sourceName: '거실.png', taskType: 'material', quality: 'high', fields: { space: '거실' }, idempotencyKey: 'qwen-2' } });
       const r2 = await call('POST', '/api/samdo/jobs/' + j2.body.job.id + '/run', { token, body: {} });
       const txt = JSON.stringify(r2.body);
-      assert.match(txt, /Qwen 엔진이 아직 준비되지 않았습니다/);
+      assert.match(txt, /고화질\(Qwen\) 엔진이 아직 준비되지 않았습니다/, 'v40.84 — 엔진 이름은 고화질 (Qwen)');
     } finally { await plain.close(); }
   } finally {
     await comfy.close();
