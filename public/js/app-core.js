@@ -2067,7 +2067,9 @@
     return { updatedAt: '', images: {}, slots: {}, layout: {}, grout: [],
       extras: { materials: [], products: [], appliances: [] }, manual: {}, check: '', common: null, itemOff: {},
       /* v40.40 — 제안서 최상단 상호명. 비어 있으면 기본 브랜드(오하우)를 쓴다. */
-      firmName: '' };
+      firmName: '',
+      /* v40.70 — 공간별 메테리얼 적용 기록(자재 변경 감지·되돌리기) · 자동 실사화 토글 */
+      render: {}, renderAuto: false };
   }
   function proposalOf(site){
     var out = emptyProposal();
@@ -2161,6 +2163,12 @@
         if (offArr.length) out.itemOff[String(ik).slice(0, 40)] = offArr;
       }
     }
+    /* v40.70 — 공간별 메테리얼 적용 기록. 저장할 때 통째로 다시 실어 보내야 하므로 그대로 옮긴다.
+       (빠뜨리면 다음 저장에서 해시·원본 사진 기록이 지워져 `자재 변경됨` 판정과 되돌리기가 사라진다) */
+    if (p.render && typeof p.render === 'object'){
+      try { out.render = JSON.parse(JSON.stringify(p.render)); } catch (e) { out.render = {}; }
+    }
+    out.renderAuto = p.renderAuto === true;
     return out;
   }
   function propSlotOf(p, spaceKey, itemKey){
@@ -2774,6 +2782,9 @@
     if (!site || !state.canEdit) return;
     var payload = Object.assign({}, p, { updatedAt: nowIso() });
     site.proposal = payload;            /* 화면은 바로 반영하고, 서버 저장은 뒤따른다 */
+    /* v40.70 — 마감재가 바뀌면 그 공간의 `메테리얼 적용` 상태(자재 변경됨)가 바로 갱신되고,
+       `자재 변경 시 자동 실사화` 가 켜져 있으면 1.5초 뒤 한 번만 다시 만든다. */
+    if (typeof sdmAfterSave === 'function') { try { sdmAfterSave(site); } catch (e) {} }
     return mutate({ action: 'save-proposal', siteId: site.id, proposal: payload }, okMsg);
   }
   /* 글자를 칠 때처럼 화면을 다시 그리면 안 되는 저장 — 서버 응답만 조용히 반영한다. */
@@ -2782,6 +2793,7 @@
     if (!site || !state.canEdit) return Promise.resolve();
     var payload = Object.assign({}, p, { updatedAt: nowIso() });
     site.proposal = payload;
+    if (typeof sdmAfterSave === 'function') { try { sdmAfterSave(site); } catch (e) {} }
     return apiPost({ action: 'save-proposal', siteId: site.id, proposal: payload })
       .then(function(body){ if (body) applyServerState(body); })
       .catch(function(err){ toast((err && err.message) || '저장하지 못했어요'); });
@@ -4086,6 +4098,7 @@
       +   '<button type="button" data-act="prop-zoom" data-z="in">+</button>'
       + '</span>'
       + '</div>'
+      + (typeof sdmStripHTML === 'function' ? sdmStripHTML(site) : '')
       + '<p class="pp-note">' + pages.length + '장 · A4 가로. 위 상호명은 제안서 맨 위·인쇄에 그대로 나옵니다. 자재 칸을 누르면 그 자리에서 자재를 바꾸고, 왼쪽 사진 칸을 누르면 렌더링 이미지를 넣을 수 있어요. PDF · 인쇄는 이 배치 그대로 나옵니다.</p>'
       + '<div class="pp-wrap" id="ppWrap"><div class="pp-stack" id="ppStack">'
       + pages.map(function(pg){ return propPageHTML(pg, site); }).join('')

@@ -280,7 +280,7 @@ function sdHeadHTML() {
   var run = Number(st.running || 0);
   if (run) chips.push('<em class="sd-chip run">진행 ' + run + '건</em>');
   return '<header class="sd-head">'
-    + '<div class="sd-hl"><h2>SAMDO AI 렌더링</h2>'
+    + '<div class="sd-hl"><h2>이미지 렌더링</h2>'
     +   '<p>스케치업·현장 사진을 구조 그대로 실사 이미지로. 렌더링 · 검수 · 현장 이력까지 한 곳에서.</p></div>'
     + '<div class="sd-hr">' + chips.join('') + '</div>'
     + '</header>';
@@ -338,6 +338,15 @@ function sdStartHTML() {
   var keyWarn = !st.keyReady
     ? '<div class="sd-note warn"><b>이미지 생성 API 키가 아직 없습니다</b><span>서버에 OPENAI_API_KEY 또는 GEMINI_API_KEY 가 등록되면 바로 렌더링됩니다. 지금은 작업을 만들 수 없습니다.</span></div>'
     : '';
+  /* v40.70 — 버튼을 눌렀을 때 무엇이 막고 있는지 화면에 남긴다(잠깐 사라지는 toast 만 쓰지 않는다). */
+  var errBox = SAMDO.startError
+    ? '<div class="sd-note bad sd-start-err" role="alert"><b>' + esc(SAMDO.startError.title || '렌더링을 시작할 수 없습니다') + '</b>'
+      + '<span>' + esc(SAMDO.startError.text || '') + '</span>'
+      + (SAMDO.startError.act
+        ? '<button type="button" class="btn sm sd-start-fix" data-sdact="start-fix" data-fix="' + esc(SAMDO.startError.act) + '">' + esc(SAMDO.startError.actLabel || '고치기') + '</button>'
+        : '')
+      + '</div>'
+    : '';
 
   var sites = (state.sites || []).map(function (s) {
     return '<option value="' + esc(s.id) + '"' + (s.id === SAMDO.siteId ? ' selected' : '') + '>'
@@ -378,10 +387,11 @@ function sdStartHTML() {
     return '<option value="' + esc(e.version) + '"' + (String(SAMDO.engineVersion || st.engineVersion) === e.version ? ' selected' : '') + '>SAMDO v' + esc(e.version) + '</option>';
   }).join('');
 
-  var busy = SAMDO.uploading ? '원본 올리는 중…' : (SAMDO.starting ? '시작하는 중…' : '렌더링 시작');
+    var busy = SAMDO.uploading ? '원본 올리는 중…' : (SAMDO.starting ? '시작하는 중…' : '렌더링 시작');
 
   return '<div class="sd-start">'
     + keyWarn
+    + errBox
     + '<section class="sd-card">'
     +   '<div class="sd-ch"><b>1. 현장</b><span>작업 이력이 이 현장에 쌓입니다</span></div>'
     +   '<div class="sd-row">'
@@ -599,7 +609,7 @@ function sdSettingsHTML() {
   return '<div class="sd-settings">'
     + '<section class="sd-card">'
     +   '<div class="sd-ch"><b>모듈 상태</b><span>문제가 생기면 여기서 SAMDO 만 끌 수 있습니다</span></div>'
-    +   '<div class="sd-toggle"><label><input type="checkbox" data-sdinput="cfg-enabled"' + (cfg.enabled ? ' checked' : '') + '><span>SAMDO AI 렌더링 사용</span></label>'
+    +   '<div class="sd-toggle"><label><input type="checkbox" data-sdinput="cfg-enabled"' + (cfg.enabled ? ' checked' : '') + '><span>이미지 렌더링 사용</span></label>'
     +     '<label><input type="checkbox" data-sdinput="cfg-retry"' + (cfg.autoRetryOnStructuralFail ? ' checked' : '') + '><span>구조 검수 실패 시 1회 자동 재작업</span></label>'
     +     '<label><input type="checkbox" data-sdinput="cfg-share"' + (cfg.allowClientShare ? ' checked' : '') + '><span>고객 공유 링크에 결과 노출 (기본 꺼짐)</span></label>'
     +   '</div>'
@@ -693,8 +703,21 @@ function sdBind() {
   document.addEventListener('click', function (e) {
     var el = e.target && e.target.closest ? e.target.closest('[data-sdact]') : null;
     if (!el) return;
-    if (!sdOn()) return;
+    /* v40.70 — PC 사이드바 `이미지 렌더링 > 렌더링 시작`은 화면 밖에서도 눌린다.
+       예전에는 state.tab==='samdo' 일 때만 반응해서, 다른 화면에서 누르면 아무 일도 없었다(대표 지시 #41619). */
+    if (!(state.canEdit && !PARTNER_MODE && !CLIENT_MODE)) return;
     var act = el.getAttribute('data-sdact') || '';
+    if (!sdOn() && act !== 'sub') return;
+    if (act === 'start-fix') {
+      var fix = el.getAttribute('data-fix') || '';
+      if (fix === 'file') sdPickOpen();
+      else if (fix === 'settings') { SAMDO.sub = 'settings'; renderSamdoView(document.getElementById('view')); }
+      else {
+        var se = document.querySelector('[data-sdinput="site"]');
+        if (se) { try { se.focus(); se.scrollIntoView({ block: 'center' }); } catch (er) {} }
+      }
+      return;
+    }
     if (act === 'sub') {
       var sub = el.getAttribute('data-sub') || 'start';
       SAMDO.sub = sub;
@@ -726,11 +749,13 @@ function sdBind() {
     }
     if (act === 'src-clear') {
       SAMDO.source = null;
+      SAMDO.startError = null;
       var input = document.querySelector('[data-sdinput="file"]');
       if (input) input.value = '';
       renderSamdoView(document.getElementById('view'));
       return;
     }
+    if (act === 'pick-file') { sdPickOpen(); return; }
     if (act === 'start') { sdStart(); return; }
     if (act === 'cancel') { sdCancel(); return; }
     if (act === 'retry') { sdRetry(); return; }
@@ -759,7 +784,7 @@ function sdBind() {
     if (t.getAttribute('data-sdinput') === 'file') { sdPickFile(t); return; }
     if (!sdOn()) return;
     var kind = t.getAttribute('data-sdinput');
-    if (kind === 'site') { SAMDO.siteId = t.value; return; }
+    if (kind === 'site') { SAMDO.siteId = t.value; SAMDO.startError = null; return; }
     if (kind === 'engine') { SAMDO.engineVersion = t.value; return; }
     if (kind === 'flt-site') { SAMDO.filters.siteId = t.value; return; }
     if (kind === 'flt-from') { SAMDO.filters.from = t.value; return; }
@@ -852,6 +877,7 @@ async function sdPickFile(input) {
       origBytes: bytes
     };
     SAMDO.error = '';
+    SAMDO.startError = null;
   } catch (e) {
     toast('원본을 올리지 못했어요. 잠시 뒤 다시 시도해 주세요.');
   }
@@ -861,16 +887,41 @@ async function sdPickFile(input) {
 
 /* ---------- 시작 ---------- */
 
+/* v40.70 — 시작을 막는 이유를 한 곳에서 만든다. 버튼을 누르면 이 이유를 화면에 남기고,
+   고칠 수 있는 자리(원본 고르기 · 현장 고르기 · 엔진 설정)로 바로 데려간다. */
+function sdStartProblem() {
+  var st = SAMDO.status || {};
+  if (st.enabled === false) {
+    return { code: 'disabled', title: '이미지 렌더링이 꺼져 있습니다', text: '엔진 설정에서 모듈을 켜면 바로 렌더링할 수 있습니다. 꺼져 있는 동안에도 공정표·마감재·정산은 평소대로 동작합니다.', act: 'settings', actLabel: '엔진 설정 열기' };
+  }
+  if (!SAMDO.siteId) {
+    return { code: 'site', title: '현장을 먼저 골라 주세요', text: '작업 이력이 현장에 쌓입니다. 위 1번 칸에서 현장을 고르면 이어서 진행됩니다.', act: 'site', actLabel: '현장 고르기' };
+  }
+  if (!SAMDO.source) {
+    return { code: 'source', title: '원본 이미지가 없습니다', text: '공간 사진이나 스케치업 화면을 먼저 등록해 주세요. JPG · PNG · WEBP, 3MB 이하이면 됩니다.', act: 'file', actLabel: '원본 이미지 고르기' };
+  }
+  if (!st.keyReady) {
+    return { code: 'key', title: '이미지 생성 키가 아직 없습니다', text: '서버에 OPENAI_API_KEY(또는 GEMINI_API_KEY)를 넣으면 바로 렌더링됩니다. OpenAI 크레딧이 0이면 생성 단계에서 실패하며, 그 이유는 이 화면과 진행 화면에 남습니다.', act: 'settings', actLabel: '엔진 설정 열기' };
+  }
+  return null;
+}
+
+function sdPickOpen() {
+  var input = document.querySelector('[data-sdinput="file"]');
+  if (input) { try { input.click(); } catch (e) {} return true; }
+  return false;
+}
+
 async function sdStart() {
   if (SAMDO.starting) return;
-  if (!SAMDO.siteId) { toast('현장을 먼저 선택해 주세요'); return; }
-  if (!SAMDO.source) { toast('원본 이미지를 먼저 등록해 주세요'); return; }
-  var st = SAMDO.status || {};
-  if (st.enabled === false) { toast('SAMDO 모듈이 꺼져 있습니다'); return; }
-  if (!st.keyReady) {
-    toast('이미지 생성 API 키가 아직 등록되지 않았습니다');
+  var problem = sdStartProblem();
+  if (problem) {
+    SAMDO.startError = problem;
+    if (sdOn()) renderSamdoView(document.getElementById('view'));
+    if (problem.act === 'file') setTimeout(function () { sdPickOpen(); }, 60);
     return;
   }
+  SAMDO.startError = null;
   SAMDO.starting = true;
   renderSamdoView(document.getElementById('view'));
   try {
@@ -882,13 +933,19 @@ async function sdStart() {
       sourceName: SAMDO.source.name,
       taskType: SAMDO.taskType,
       fields: SAMDO.fields,
-      engineVersion: SAMDO.engineVersion || st.engineVersion,
+      engineVersion: SAMDO.engineVersion || st0().engineVersion,
       idempotencyKey: idem
     });
     if (!r || !r.ok) {
-      toast(sdErrText(r));
       SAMDO.starting = false;
-      renderSamdoView(document.getElementById('view'));
+      SAMDO.startError = {
+        code: r && r.code ? r.code : 'failed',
+        title: '렌더링 작업을 만들지 못했습니다',
+        text: sdErrText(r) + (r && r.code === 'SAMDO_KEY_MISSING' ? ' — 엔진 설정에서 키 상태를 확인해 주세요.' : ''),
+        act: (r && r.code === 'SAMDO_KEY_MISSING') ? 'settings' : '',
+        actLabel: (r && r.code === 'SAMDO_KEY_MISSING') ? '엔진 설정 열기' : ''
+      };
+      if (sdOn()) renderSamdoView(document.getElementById('view'));
       return;
     }
     SAMDO.jobId = r.job.id;
@@ -898,13 +955,16 @@ async function sdStart() {
     SAMDO.starting = false;
     SAMDO.fields = {};
     renderSamdoView(document.getElementById('view'));
+    window.scrollTo({ top: 0 });
     sdRunChain(r.job.id);
   } catch (e) {
     SAMDO.starting = false;
-    toast('작업을 만들지 못했어요. 연결을 확인해 주세요.');
+    SAMDO.startError = { code: 'network', title: '서버에 연결하지 못했습니다', text: '연결을 확인하고 다시 시도해 주세요. 작업은 만들어지지 않았습니다.', act: '', actLabel: '' };
     if (sdOn()) renderSamdoView(document.getElementById('view'));
   }
 }
+
+function st0() { return SAMDO.status || {}; }
 
 /*
  * 생성 → 검수 → (구조 실패 시 자동 재작업) 을 서버에 순서대로 요청한다.
@@ -1048,4 +1108,693 @@ async function sdActivate(version) {
   await sdLoadStatus(true);
   toast('엔진 v' + version + ' 사용으로 바꿨습니다');
   if (sdOn()) renderSamdoView(document.getElementById('view'));
+}
+
+/* ============================================================
+   v40.70 — 고객제안서 · 공간별 [메테리얼 적용하기]
+   대표 지시 #41496 · #41507
+     · 고객제안서·마감재 리스트의 공간마다 버튼 하나. 누르면 그 공간에 고른 마감재를
+       SAMDO 작업 지시(material)로 자동 조립해 원본 사진을 실사 이미지로 바꾼다.
+     · 원본 사진은 덮어쓰지 않는다 — 새 사진을 만들어 제안서 이미지 자리에 넣고,
+       되돌리면 처음 사진으로 돌아간다.
+     · 마감재를 바꾸면 그 공간의 버튼이 `자재 변경됨 · 재적용` 으로 바로 바뀐다.
+       `자재 변경 시 자동 실사화` 를 켜 두면 1.5초 뒤 한 번만 다시 만든다(비용 보호).
+   화면은 관리자 편집 모드에서만 보이고, 고객·시공자 링크에는 아무것도 그리지 않는다.
+   ============================================================ */
+
+var SDM = {
+  open: false, siteId: '', spaceKey: '', spaceKo: '', stage: '', error: '', errorCode: '',
+  jobId: '', job: null, list: [], hash: '', photoSrc: '', resultSrc: '', applied: false,
+  busy: false, poll: null, timer: 0, upCache: {}, noticeAt: 0, bound: false, auto: false
+};
+
+function sdmAllow() {
+  try { return !!(state.canEdit && !PARTNER_MODE && !CLIENT_MODE); } catch (e) { return false; }
+}
+function sdmSite() {
+  try { return currentSite(); } catch (e) { return null; }
+}
+function sdmSpaceOf(site, key) {
+  if (!site) return null;
+  var list = spacesOf(proposalOf(site));
+  for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+  return null;
+}
+function sdmLabelOf(lay, item) {
+  for (var i = 0; i < (lay || []).length; i++) if (lay[i] && lay[i].k === item) return String(lay[i].label || item);
+  return String(item || '');
+}
+function sdmIsProduct(lay, item) {
+  for (var i = 0; i < (lay || []).length; i++) if (lay[i] && lay[i].k === item) return lay[i].kind === 'product';
+  return false;
+}
+function sdmColorText(v) {
+  if (!v) return '';
+  var c = String(v.color || '').trim();
+  if (!c) return String(v.colorName || '');
+  if (/^#[0-9a-fA-F]{3,8}$/.test(c)) return String(v.colorName || '');
+  return c;
+}
+/* 마감재가 실제로 붙는 면 — 프롬프트의 `targets` 로 쓴다. */
+function sdmSurfaceOf(v, label) {
+  var t = [v && v.category, v && v.categoryLabel, label].filter(Boolean).join(' ');
+  if (/wallpaper|벽지|도배|실크|합지/.test(t)) return '벽과 천장';
+  if (/flooring|마루|강마루|원목|바닥/.test(t)) return '바닥';
+  if (/tile|타일|줄눈/.test(t)) return '벽·바닥 타일 면';
+  if (/furniture_door|가구도어|문짝|도어/.test(t)) return '가구 문짝과 서랍 앞면';
+  if (/film|필름|시트|래핑/.test(t)) return '필름을 입히는 면';
+  if (/molding|몰딩|걸레받이|데코/.test(t)) return '몰딩·걸레받이';
+  if (/counter|상판/.test(t)) return '상판';
+  if (/glass|유리|거울/.test(t)) return '유리·거울 면';
+  if (/window|창호/.test(t)) return '창호';
+  return '해당 마감면';
+}
+/* 그 공간에 지금 골라 둔 마감재(palette) 목록 — 제품(가전·조명)은 구조 보존 대상이라 뺀다. */
+function sdmMaterials(site, key) {
+  var out = [];
+  if (!site || !key) return out;
+  var p = proposalOf(site);
+  var lay = (p.layout && Array.isArray(p.layout[key])) ? p.layout[key] : [];
+  var order = {};
+  lay.forEach(function (x, i) { if (x && x.k) order[x.k] = i; });
+  var rows = [];
+  Object.keys(p.slots || {}).forEach(function (full) {
+    if (full.indexOf(key + '.') !== 0) return;
+    var v = p.slots[full];
+    if (!v || typeof v !== 'object') return;
+    if (v.status === 'todo') return;
+    if (!(v.brand || v.name || v.model || v.spec || v.materialId)) return;
+    var item = full.slice(key.length + 1);
+    if (sdmIsProduct(lay, item)) return;
+    rows.push({ item: item, label: sdmLabelOf(lay, item), v: v });
+  });
+  rows.sort(function (a, b) {
+    var ia = order[a.item] == null ? 999 : order[a.item];
+    var ib = order[b.item] == null ? 999 : order[b.item];
+    return ia - ib;
+  });
+  rows.forEach(function (r) {
+    var v = r.v;
+    out.push({
+      item: r.item, label: r.label,
+      category: String(v.categoryLabel || v.category || ''),
+      brand: String(v.brand || ''), name: String(v.name || ''),
+      model: String(v.model || ''), spec: String(v.spec || ''),
+      color: sdmColorText(v),
+      surface: sdmSurfaceOf(v, r.label)
+    });
+  });
+  var man = (p.manual && Array.isArray(p.manual[key])) ? p.manual[key] : [];
+  man.forEach(function (m) {
+    if (!m || m.status === 'todo') return;
+    if (!(m.brand || m.name || m.model || m.spec || m.label)) return;
+    out.push({
+      item: String(m.id || ''), label: String(m.label || '직접 입력'), category: '직접 입력',
+      brand: String(m.brand || ''), name: String(m.name || ''), model: String(m.model || ''),
+      spec: String(m.spec || ''), color: String(m.color || ''), surface: '해당 마감면'
+    });
+  });
+  return out;
+}
+function sdmMatHash(list) {
+  var s = (list || []).map(function (x) {
+    return [x.label, x.category, x.brand, x.name, x.model, x.color, x.spec].join('|');
+  }).join('\n');
+  var h = 5381;
+  for (var i = 0; i < s.length; i++) h = (((h * 33) ^ s.charCodeAt(i)) >>> 0);
+  return h.toString(36);
+}
+function sdmState(site, key) {
+  var list = sdmMaterials(site, key);
+  var p = site ? proposalOf(site) : null;
+  var rec = (p && p.render && p.render[key]) ? p.render[key] : null;
+  var hash = sdmMatHash(list);
+  return {
+    list: list, hash: hash, rec: rec,
+    applied: !!rec,
+    stale: !!(rec && rec.hash && rec.hash !== hash)
+  };
+}
+function sdmClip(s, max) {
+  var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  return t.slice(0, Math.max(1, max - 1)).replace(/[ ,·:;]+$/, '') + '…';
+}
+function sdmUniq(arr) {
+  var seen = {}, out = [];
+  (arr || []).forEach(function (v) {
+    var s = String(v || '').trim();
+    if (!s || seen[s]) return;
+    seen[s] = 1; out.push(s);
+  });
+  return out;
+}
+function sdmFields(site, sp, list) {
+  var mats = (list || []).map(function (x) {
+    var title = [x.brand, x.name || x.model].filter(Boolean).join(' ');
+    var detail = [x.name && x.model ? x.model : '', x.color, x.spec].filter(Boolean).join(', ');
+    return x.label + ': ' + (title || x.spec || x.model || x.label) + (detail ? ' (' + detail + ')' : '');
+  });
+  var surfaces = sdmUniq((list || []).map(function (x) { return x.surface; }));
+  var brands = sdmUniq((list || []).map(function (x) { return x.brand; }));
+  var colors = sdmUniq((list || []).map(function (x) { return x.color; }));
+  return {
+    space: String(sp && sp.ko || ''),
+    materials: sdmClip(mats.join(' · '), 400),
+    brand: sdmClip(brands.join(' / '), 80),
+    color: sdmClip(colors.join(' / '), 120),
+    targets: sdmClip((sp && sp.ko ? sp.ko + ' 공간에서 ' : '') + surfaces.join(' · ')
+      + ' — 이 면에만 고른 마감재를 입히고 경계·줄무늬·분할은 원본 그대로 둔다', 300),
+    keepOut: '가구 배치와 문짝·서랍 개수, 창호·문 위치, 콘센트·스위치·조명·수전 위치, 벽·천장·바닥 구조와 카메라 구도',
+    extra: sdmClip(mats.join(' / ') + '. 질감·광택·색을 실제 제품 사진처럼 표현하고, 고르지 않은 면은 원래 마감 그대로 둔다.', 600)
+  };
+}
+function sdmPhotoSrc(site, key) {
+  try {
+    var p = proposalOf(site);
+    var id = p.images ? p.images[key] : '';
+    return id ? matImageSrc(id) : '';
+  } catch (e) { return ''; }
+}
+
+/* ---------- 화면에 붙는 버튼 ---------- */
+
+function sdmCardBtnHTML(site, sp) {
+  if (!sdmAllow() || !site || !sp || sp.key === 'common') return '';
+  var st = sdmState(site, sp.key);
+  if (!st.list.length && !st.applied) {
+    return '<button type="button" class="fx-spc-mat is-empty" data-act="sd-mat" data-space="' + esc(sp.key) + '">메테리얼 적용하기</button>';
+  }
+  var cls = 'fx-spc-mat' + (st.stale ? ' is-stale' : (st.applied ? ' is-done' : ''));
+  var label = st.stale ? '자재 변경됨 · 재적용' : (st.applied ? '메테리얼 적용됨 · 다시' : '메테리얼 적용하기');
+  return '<button type="button" class="' + cls + '" data-act="sd-mat" data-space="' + esc(sp.key) + '">' + label + '</button>';
+}
+function sdmHeroBtnHTML(site, sp) {
+  if (!sdmAllow() || !site || !sp || sp.key === 'common') return '';
+  var st = sdmState(site, sp.key);
+  var cls = 'sdm-hero-btn' + (st.stale ? ' is-stale' : (st.rec ? ' is-done' : ''));
+  var label = st.stale ? '자재 변경됨 · 재적용' : (st.rec ? '메테리얼 적용됨 · 다시' : '메테리얼 적용');
+  return '<button type="button" class="' + cls + '" data-act="sd-mat" data-space="' + esc(sp.key) + '">' + label + '</button>';
+}
+function sdmStaleNoteHTML(site, sp) {
+  if (!sdmAllow() || !site || !sp) return '';
+  var st = sdmState(site, sp.key);
+  if (!st.stale) return '';
+  return '<span class="sdm-stale-note">마감재가 바뀌었습니다 — <b>재적용</b>하면 제안서 사진이 새 자재로 바뀝니다.</span>';
+}
+/* 고객 제안서 화면 위 — 공간마다 한 줄. */
+function sdmStripHTML(site) {
+  if (!sdmAllow() || !site) return '';
+  var p = proposalOf(site);
+  var spaces = spacesOf(p).filter(function (sp) { return sp.key !== 'common'; });
+  if (!spaces.length) return '';
+  var auto = !!p.renderAuto;
+  var btns = spaces.map(function (sp) {
+    var st = sdmState(site, sp.key);
+    var cls = 'sdm-sp' + (st.stale ? ' is-stale' : (st.applied ? ' is-done' : ''));
+    var state = st.stale ? '자재 변경됨' : (st.applied ? '적용됨' : (st.list.length ? st.list.length + '종' : '자재 없음'));
+    return '<button type="button" class="' + cls + '" data-act="sd-mat" data-space="' + esc(sp.key) + '">'
+      + '<b>' + esc(sp.ko) + '</b><em>' + esc(state) + '</em></button>';
+  }).join('');
+  return '<div class="sdm-strip">'
+    + '<div class="sdm-strip-h"><b>공간별 메테리얼 적용</b>'
+    +   '<button type="button" class="sdm-auto' + (auto ? ' on' : '') + '" data-act="sdmat-auto" aria-pressed="' + (auto ? 'true' : 'false') + '">'
+    +   '<span>자재 변경 시 자동 실사화</span><i aria-hidden="true"></i></button></div>'
+    + '<div class="sdm-strip-b">' + btns + '</div>'
+    + '<p class="sdm-strip-n">공간 사진에 그 공간의 마감재를 입혀 실사 이미지로 만듭니다. 원본 사진은 그대로 두고 새 이미지를 제안서에 넣습니다.</p>'
+    + '</div>';
+}
+
+/* ---------- 상태 바뀜 → 자동 실사화 ---------- */
+
+function sdmAfterSave(site) {
+  try {
+    if (!site || !sdmAllow()) return;
+    var p = proposalOf(site);
+    if (!p || !p.renderAuto) return;
+    var keys = [];
+    spacesOf(p).forEach(function (sp) {
+      var st = sdmState(site, sp.key);
+      if (st.rec && st.stale) keys.push(sp.key);
+    });
+    if (!keys.length) return;
+    clearTimeout(SDM.timer);
+    SDM.timer = setTimeout(function () { sdmAutoFire(keys); }, 1500);
+  } catch (e) {}
+}
+async function sdmAutoFire(keys) {
+  if (!sdmAllow() || SDM.busy) return;
+  if (!SAMDO.loaded) { try { await sdLoadStatus(true); } catch (e) {} }
+  var st = SAMDO.status || {};
+  if (st.enabled === false || !st.keyReady) {
+    var now = Date.now();
+    if (now - SDM.noticeAt > 600000) {
+      SDM.noticeAt = now;
+      toast('이미지 렌더링 키가 없어 자동 실사화를 건너뛰었습니다. 엔진 설정에서 키를 넣어 주세요.', {
+        label: '엔진 설정',
+        fn: function () { state.tab = 'samdo'; SAMDO.sub = 'settings'; render(); }
+      }, 5200);
+    }
+    return;
+  }
+  for (var i = 0; i < keys.length; i++) {
+    if (SDM.busy) break;
+    await sdmExecute(keys[i], { auto: true });
+  }
+}
+
+/* ---------- 창 ---------- */
+
+function sdmEnsure() {
+  if (typeof document === 'undefined') return null;
+  var ov = document.getElementById('sdMatOverlay');
+  if (ov) return ov;
+  ov = document.createElement('div');
+  ov.id = 'sdMatOverlay';
+  ov.className = 'sdm-ov';
+  ov.hidden = true;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t === ov) { sdmClose(); return; }
+    var el = t && t.closest ? t.closest('[data-sdmat]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-sdmat') || '';
+    if (act === 'close') sdmClose();
+    else if (act === 'run') sdmExecute(SDM.spaceKey, {});
+    else if (act === 'run-full') sdmExecute(SDM.spaceKey, { forceFull: true });
+    else if (act === 'apply') sdmApply(false);
+    else if (act === 'revert') sdmRevert();
+    else if (act === 'photo') { sdmClose(); if (typeof openProposalImageSheet === 'function') openProposalImageSheet(SDM.spaceKey); }
+    else if (act === 'settings') { sdmClose(); state.tab = 'samdo'; SAMDO.sub = 'settings'; render(); }
+    else if (act === 'cancel') sdmCancel();
+  });
+  if (!SDM.bound && typeof document !== 'undefined') {
+    SDM.bound = true;
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && SDM.open) sdmClose();
+    });
+  }
+  return ov;
+}
+function sdmOpen(key) {
+  if (!sdmAllow()) return;
+  var site = sdmSite();
+  var sp = sdmSpaceOf(site, key);
+  if (!site || !sp) return;
+  var st = sdmState(site, key);
+  SDM.open = true;
+  SDM.siteId = site.id;
+  SDM.spaceKey = key;
+  SDM.spaceKo = sp.ko;
+  SDM.stage = '';
+  SDM.error = '';
+  SDM.errorCode = '';
+  SDM.job = null;
+  SDM.jobId = '';
+  SDM.resultSrc = '';
+  SDM.applied = !!st.rec;
+  SDM.list = st.list;
+  SDM.hash = st.hash;
+  SDM.photoSrc = sdmPhotoSrc(site, key);
+  var last = st.rec;
+  if (last && last.jobId && last.resultFileId) {
+    SDM.jobId = last.jobId;
+    sdBlobUrl(last.jobId, last.resultFileId).then(function (u) {
+      if (u && SDM.open && SDM.spaceKey === key) { SDM.resultSrc = u; sdmPaint(); }
+    });
+  }
+  var ov = sdmEnsure();
+  if (ov) { ov.hidden = false; document.body.classList.add('modal-open'); }
+  sdmPaint();
+}
+function sdmClose() {
+  var ov = document.getElementById('sdMatOverlay');
+  if (ov) ov.hidden = true;
+  SDM.open = false;
+  sdmPollStop();
+  if (typeof isModalClosed === 'function' ? isModalClosed() : !document.querySelector('.overlay:not([hidden]), .pv-overlay:not([hidden]), .sheetwrap:not([hidden])')) {
+    document.body.classList.remove('modal-open');
+  }
+}
+function sdmPaintIfOpen() { if (SDM.open) sdmPaint(); }
+
+function sdmChipsHTML() {
+  if (!SDM.list.length) {
+    return '<div class="sdm-none"><b>선택된 마감재가 없습니다</b><span>마감재 리스트에서 이 공간의 벽지·바닥·타일·필름 등을 먼저 고르면 그 자재가 자동으로 반영됩니다. 자재 없이 사진만 실사화할 수도 있습니다.</span></div>';
+  }
+  return '<div class="sdm-chips">' + SDM.list.map(function (x) {
+    return '<span class="sdm-chip"><em>' + esc(x.label) + '</em><b>' + esc([x.brand, x.name || x.model].filter(Boolean).join(' ') || x.spec || '-') + '</b>'
+      + (x.color ? '<i>' + esc(x.color) + '</i>' : '') + '</span>';
+  }).join('') + '</div>';
+}
+function sdmStatusHTML() {
+  var st = SDM.stage;
+  var job = SDM.job || {};
+  var line = '';
+  if (st === 'preparing') line = '공간 사진과 마감재를 준비하는 중…';
+  else if (st === 'uploading') line = '원본 사진을 올리는 중…';
+  else if (st === 'queued') line = '작업을 만드는 중…';
+  else if (st === 'running') line = '실사 이미지를 만드는 중… ' + esc(sdStatusLabel(job.status || 'generating'));
+  else if (st === 'done') line = '완료 — 결과를 확인하고 제안서 이미지로 적용하세요.';
+  else if (st === 'failed') line = '';
+  else line = SDM.applied ? '이 공간은 이미 메테리얼이 적용되어 있습니다.' : '준비됨 — 렌더링을 시작하면 원본은 그대로 두고 새 이미지를 만듭니다.';
+  var err = '';
+  if (st === 'failed' && SDM.error) {
+    var help = '다시 시도하거나 엔진 설정에서 키·크레딧을 확인해 주세요.';
+    if (SDM.errorCode === 'SAMDO_KEY_MISSING' || /credit|quota|billing|insufficient|결제|크레딧/i.test(SDM.error)) {
+      help = 'OpenAI 크레딧이 부족하거나 키가 없습니다. 크레딧을 채운 뒤 다시 시도하면 바로 만들어집니다.';
+    } else if (SDM.errorCode === 'SAMDO_DAILY_LIMIT' || SDM.errorCode === 'SAMDO_COST_LIMIT') {
+      help = '오늘 작업 한도 또는 월 비용 한도에 닿았습니다. 엔진 설정에서 한도를 올릴 수 있습니다.';
+    }
+    err = '<div class="sdm-err"><b>렌더링하지 못했습니다' + (SDM.errorCode ? ' · ' + esc(SDM.errorCode) : '') + '</b><span>' + esc(SDM.error) + '</span><span>' + help + '</span></div>';
+  }
+  var stale = '';
+  if (st === '' && SDM.pendingStale) stale = '<div class="sdm-warn">마감재가 바뀌었습니다 — 다시 적용하면 제안서 사진이 새 자재로 바뀝니다.</div>';
+  var busy = (st === 'preparing' || st === 'uploading' || st === 'queued' || st === 'running');
+  return '<div class="sdm-state' + (st === 'failed' ? ' bad' : '') + (busy ? ' run' : '') + '">'
+    + (busy ? '<span class="spinner"></span>' : '')
+    + '<b>' + line + '</b>'
+    + (job.status === 'completed' && st === 'done' ? '<em class="sdm-ok">' + esc(sdStatusLabel(job.status)) + '</em>' : '')
+    + '</div>' + stale + err;
+}
+function sdmFootHTML() {
+  var st = SDM.stage;
+  var busy = (st === 'preparing' || st === 'uploading' || st === 'queued' || st === 'running');
+  var b = [];
+  if (busy) {
+    b.push('<button type="button" class="btn sm" data-sdmat="cancel">취소</button>');
+  } else if (st === 'done') {
+    b.push('<button type="button" class="btn primary" data-sdmat="apply">제안서 이미지로 적용</button>');
+    b.push('<button type="button" class="btn sm" data-sdmat="run">다시 렌더링</button>');
+  } else if (st === 'failed') {
+    b.push('<button type="button" class="btn primary" data-sdmat="run">다시 시도</button>');
+    b.push('<button type="button" class="btn sm" data-sdmat="settings">엔진 설정</button>');
+  } else {
+    if (!SDM.photoSrc) {
+      b.push('<button type="button" class="btn primary" data-sdmat="photo">공간 사진 넣기</button>');
+    } else if (!SDM.list.length) {
+      b.push('<button type="button" class="btn primary" data-sdmat="run-full">일반 공간 실사화로 진행</button>');
+      b.push('<button type="button" class="btn sm" data-sdmat="run">그래도 렌더링</button>');
+    } else {
+      b.push('<button type="button" class="btn primary" data-sdmat="run">메테리얼 렌더링 시작</button>');
+    }
+  }
+  if (SDM.applied && !busy) b.push('<button type="button" class="btn sm ghost" data-sdmat="revert">원본 사진으로 되돌리기</button>');
+  b.push('<button type="button" class="btn sm ghost" data-sdmat="close">닫기</button>');
+  return '<div class="sdm-f">' + b.join('') + '</div>';
+}
+function sdmPaint() {
+  var ov = sdmEnsure();
+  if (!ov) return;
+  var st = sdmState(sdmSite(), SDM.spaceKey);
+  SDM.pendingStale = !!(st.rec && st.stale);
+  if (st.rec && !SDM.applied) SDM.applied = true;
+  var photo = SDM.photoSrc
+    ? '<img src="' + esc(SDM.photoSrc) + '" alt="원본 공간 사진">'
+    : '<span class="sdm-ph-empty">공간 사진 없음</span>';
+  var result = SDM.resultSrc
+    ? '<img src="' + esc(SDM.resultSrc) + '" alt="메테리얼 적용 결과">'
+    : '<span class="sdm-ph-empty">' + (SDM.stage === 'done' ? '결과를 불러오는 중…' : '결과 없음') + '</span>';
+  ov.innerHTML = '<div class="sdm" role="dialog" aria-modal="true" aria-label="메테리얼 적용">'
+    + '<header class="sdm-h"><div><b>' + esc(SDM.spaceKo || '공간') + ' · 메테리얼 적용</b>'
+    +   '<span>' + (SDM.list.length ? '고른 마감재 ' + SDM.list.length + '종을 공간 사진에 입혀 봅니다' : '마감재 없이 공간 사진만 실사화합니다') + '</span></div>'
+    +   '<button type="button" class="sdm-x" data-sdmat="close">닫기</button></header>'
+    + '<div class="sdm-b">'
+    +   '<div class="sdm-compare">'
+    +     '<figure><div class="sdm-img">' + photo + '</div><figcaption>원본 공간 사진</figcaption></figure>'
+    +     '<figure><div class="sdm-img' + (SDM.resultSrc ? ' has' : '') + '">' + result + '</div><figcaption>메테리얼 적용 결과</figcaption></figure>'
+    +   '</div>'
+    +   sdmChipsHTML()
+    +   sdmStatusHTML()
+    +   '<p class="sdm-legal">AI가 만든 이미지이며 실제 시공 사진이 아닙니다. 구조·가구 위치는 원본을 기준으로 유지하도록 지시하지만 100% 보장하지 않습니다.</p>'
+    + '</div>'
+    + sdmFootHTML()
+    + '</div>';
+}
+
+/* ---------- 실행 ---------- */
+
+function sdmFail(code, title, message) {
+  var e = new Error(message || title || '렌더링하지 못했습니다.');
+  e.code = code || '';
+  e.title = title || '';
+  return e;
+}
+function sdmCancel() {
+  if (!SDM.jobId) { SDM.stage = ''; SDM.busy = false; sdmPollStop(); sdmPaint(); return; }
+  sdApi('POST', '/jobs/' + encodeURIComponent(SDM.jobId) + '/cancel', {}, 15000).then(function (r) {
+    SDM.busy = false;
+    sdmPollStop();
+    SDM.stage = '';
+    SDM.job = (r && r.job) ? r.job : SDM.job;
+    sdmPaint();
+    toast('렌더링을 취소했습니다');
+  });
+}
+async function sdmExecute(key, opts) {
+  opts = opts || {};
+  if (!sdmAllow()) return;
+  if (SDM.busy) { if (!opts.auto) toast('이미 다른 공간을 렌더링하고 있습니다'); return; }
+  var site = sdmSite();
+  var sp = sdmSpaceOf(site, key);
+  if (!site || !sp) return;
+  if (!opts.auto && !SAMDO.loaded) { try { await sdLoadStatus(true); } catch (e) {} }
+  var st = sdmState(site, key);
+  SDM.busy = true;
+  SDM.siteId = site.id;
+  SDM.spaceKey = key;
+  SDM.spaceKo = sp.ko;
+  SDM.list = st.list;
+  SDM.hash = st.hash;
+  SDM.auto = !!opts.auto;
+  SDM.job = null;
+  SDM.jobId = '';
+  SDM.resultSrc = '';
+  SDM.error = '';
+  SDM.errorCode = '';
+  if (!opts.auto && !SDM.open) { SDM.open = true; var ov = sdmEnsure(); if (ov) { ov.hidden = false; document.body.classList.add('modal-open'); } }
+  SDM.stage = 'preparing';
+  sdmPaintIfOpen();
+  try {
+    var src = sdmPhotoSrc(site, key);
+    if (!src) throw sdmFail('SDM_NO_PHOTO', '공간 사진 없음', '이 공간에 제안서 사진이 아직 없습니다. 공간 사진을 먼저 넣어 주세요.');
+    SDM.photoSrc = src;
+    sdmPaintIfOpen();
+    var got = await sdmFetchDataUrl(src);
+    var dataUrl = got.dataUrl;
+    if (!dataUrl) throw sdmFail('SDM_NO_IMAGE', '사진을 읽지 못했습니다', '공간 사진을 불러오지 못했습니다. 사진을 다시 넣어 주세요.');
+    if (got.bytes > 2.6 * 1024 * 1024) {
+      var shr = await sdShrink(dataUrl, 2400, 0.9);
+      if (shr && shr.dataUrl) dataUrl = shr.dataUrl;
+    }
+    SDM.stage = 'uploading';
+    sdmPaintIfOpen();
+    var up = SDM.upCache[src];
+    if (!up || !up.fileId) {
+      up = await sdApi('POST', '/upload', { data: dataUrl, name: sp.ko + '-원본.jpg' }, 60000);
+      if (!up || !up.ok) throw sdmFail((up && up.code) || 'SDM_UPLOAD', '원본을 올리지 못했습니다', sdErrText(up));
+      SDM.upCache[src] = up;
+    }
+    SDM.stage = 'queued';
+    sdmPaintIfOpen();
+    var list = opts.forceFull ? [] : SDM.list;
+    var taskType = list.length ? 'material' : 'full';
+    var fields = list.length ? sdmFields(site, sp, list) : {
+      space: sp.ko,
+      extra: (sp.ko || '이 공간') + ' 전체를 실제 촬영한 듯한 실사 사진으로. 구조와 가구 위치는 원본 그대로.'
+    };
+    var jr = await sdApi('POST', '/jobs', {
+      siteId: site.id,
+      sourceFileId: up.fileId,
+      sourceName: sp.ko + '-원본.jpg',
+      taskType: taskType,
+      fields: fields,
+      engineVersion: SAMDO.engineVersion || (SAMDO.status || {}).engineVersion,
+      idempotencyKey: 'sdm-' + key + '-' + SDM.hash + '-' + Date.now().toString(36)
+    }, 30000);
+    if (!jr || !jr.ok) throw sdmFail((jr && jr.code) || 'SDM_JOB', '작업을 만들지 못했습니다', sdErrText(jr));
+    SDM.jobId = jr.job.id;
+    SDM.job = jr.job;
+    SDM.stage = 'running';
+    sdmPaintIfOpen();
+    sdmPollStart();
+    var run = await sdApi('POST', '/jobs/' + encodeURIComponent(SDM.jobId) + '/run', {}, 75000);
+    if (run && run.job) sdmSetJob(run.job);
+    if (run && run.ok) {
+      var rev = await sdApi('POST', '/jobs/' + encodeURIComponent(SDM.jobId) + '/review', {}, 50000);
+      if (rev && rev.job) sdmSetJob(rev.job);
+    }
+    await sdmRefresh();
+  } catch (e) {
+    SDM.busy = false;
+    sdmPollStop();
+    SDM.stage = 'failed';
+    SDM.error = String((e && (e.message || e.title)) || '렌더링하지 못했습니다.');
+    SDM.errorCode = String((e && e.code) || '');
+    sdmPaintIfOpen();
+    if (opts.auto) toast(sp.ko + ' 자동 실사화를 하지 못했습니다: ' + SDM.error, null, 5200);
+    return;
+  }
+  SDM.busy = false;
+  sdmPollStop();
+  var job = SDM.job || {};
+  if (job.status === 'completed' && job.resultFileId) {
+    SDM.stage = 'done';
+    try { SDM.resultSrc = await sdBlobUrl(job.id, job.resultFileId); } catch (e) {}
+    if (opts.auto) await sdmApply(true);
+    else sdmPaintIfOpen();
+  } else {
+    SDM.stage = 'failed';
+    SDM.error = job.errorMessage || ('렌더링이 ' + sdStatusLabel(job.status || 'failed') + ' 상태로 끝났습니다.');
+    SDM.errorCode = job.errorCode || '';
+    sdmPaintIfOpen();
+    if (opts.auto) toast(sp.ko + ' 자동 실사화를 하지 못했습니다: ' + SDM.error, null, 5200);
+  }
+}
+function sdmFetchDataUrl(src) {
+  return fetch(src, { cache: 'no-store' }).then(function (res) {
+    if (!res.ok) throw sdmFail('SDM_PHOTO', '사진을 불러오지 못했습니다', '공간 사진을 불러오지 못했습니다(' + res.status + '). 사진을 다시 넣어 주세요.');
+    return res.blob();
+  }).then(function (blob) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve({ dataUrl: String(fr.result || ''), bytes: blob.size || 0 }); };
+      fr.onerror = function () { reject(sdmFail('SDM_PHOTO', '사진을 읽지 못했습니다', '공간 사진을 읽지 못했습니다.')); };
+      fr.readAsDataURL(blob);
+    });
+  });
+}
+function sdmSetJob(job) {
+  if (!job || String(job.id) !== String(SDM.jobId)) return;
+  SDM.job = job;
+  if (['completed', 'failed', 'cancelled'].indexOf(job.status) >= 0) sdmPollStop();
+  sdmPaintIfOpen();
+}
+async function sdmRefresh() {
+  if (!SDM.jobId) return;
+  try {
+    var r = await sdApi('GET', '/jobs/' + encodeURIComponent(SDM.jobId));
+    if (r && r.ok) sdmSetJob(r.job);
+  } catch (e) {}
+}
+function sdmPollStart() {
+  if (SDM.poll) return;
+  SDM.poll = setInterval(function () {
+    if (!SDM.jobId || (!SDM.open && !SDM.busy)) { sdmPollStop(); return; }
+    sdmRefresh();
+  }, 2500);
+}
+function sdmPollStop() {
+  if (SDM.poll) { clearInterval(SDM.poll); SDM.poll = null; }
+}
+async function sdmApply(silent, jobIn) {
+  var site = sdmSite();
+  var job = jobIn || SDM.job;
+  if (!site || !job || !job.resultFileId) { if (!silent) toast('적용할 결과가 없습니다'); return false; }
+  var key = SDM.spaceKey;
+  try {
+    /* CSP(connect-src 'self') 는 blob: 주소 fetch 를 막는다 — 결과 파일은 서버에서 바로 받는다. */
+    var res = await fetch('/api/samdo/files?id=' + encodeURIComponent(job.resultFileId) + '&job=' + encodeURIComponent(job.id), {
+      headers: state.token ? { Authorization: 'Bearer ' + state.token } : {},
+      cache: 'no-store'
+    });
+    if (!res.ok) throw sdmFail('SDM_RESULT', '결과를 불러오지 못했습니다', '결과 이미지를 불러오지 못했습니다(' + res.status + ').');
+    var blob = await res.blob();
+    var dataUrl = await new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(String(fr.result || '')); };
+      fr.onerror = function () { reject(sdmFail('SDM_RESULT', '결과를 읽지 못했습니다', '결과 이미지를 읽지 못했습니다.')); };
+      fr.readAsDataURL(blob);
+    });
+    var shr = await sdShrink(dataUrl, 1600, 0.88);
+    if (shr && shr.dataUrl) dataUrl = shr.dataUrl;
+    var up = await apiPost({ action: 'upload', data: dataUrl }, '/api/photo');
+    if (!up || !up.id) throw sdmFail('SDM_SAVE', '사진을 저장하지 못했습니다', '결과 이미지를 저장하지 못했습니다.');
+    var p = proposalOf(site);
+    p.images = p.images || {};
+    p.render = p.render || {};
+    var prev = p.images[key] || '';
+    var rec0 = p.render[key] || null;
+    var orig = (rec0 && rec0.origImage) ? rec0.origImage : prev;
+    p.render[key] = {
+      hash: SDM.hash, jobId: job.id, resultFileId: job.resultFileId, photoId: up.id,
+      prevImage: prev, origImage: orig, count: SDM.list.length, at: nowIso()
+    };
+    p.images[key] = up.id;
+    await saveProposal(p, silent ? '' : '제안서 이미지로 적용했어요');
+    SDM.applied = true;
+    SDM.stage = 'done';
+    if (SDM.open) sdmPaint();
+    if (silent) {
+      toast(SDM.spaceKo + ' 메테리얼을 자동으로 반영했어요', {
+        label: '되돌리기',
+        fn: function () { sdmRevert(); }
+      }, 5200);
+    }
+    return true;
+  } catch (e) {
+    var site2 = sdmSite();
+    if (!silent) toast(String((e && e.message) || '적용하지 못했습니다'), null, 4200);
+    else toast(SDM.spaceKo + ' 자동 반영을 하지 못했습니다: ' + String((e && e.message) || ''), null, 5200);
+    if (SDM.open) sdmPaint();
+    return false;
+  }
+}
+async function sdmRevert() {
+  var site = sdmSite();
+  if (!site) return;
+  var key = SDM.spaceKey;
+  var p = proposalOf(site);
+  var rec = (p.render && p.render[key]) ? p.render[key] : null;
+  if (!rec) { toast('되돌릴 렌더링이 없습니다'); return; }
+  if (rec.origImage) p.images[key] = rec.origImage; else delete p.images[key];
+  delete p.render[key];
+  await saveProposal(p, '원본 사진으로 되돌렸어요');
+  SDM.applied = false;
+  SDM.resultSrc = '';
+  SDM.stage = '';
+  if (SDM.open) sdmPaint();
+}
+
+/* ---------- 버튼 연결 ---------- */
+
+(function sdmBindOnce() {
+  if (typeof document === 'undefined') return;
+  if (document.__sdmBound) return;
+  document.__sdmBound = true;
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var b = t.closest('[data-act="sd-mat"]');
+    if (b) {
+      if (!sdmAllow()) return;
+      var key = b.getAttribute('data-space') || '';
+      if (key) { e.preventDefault(); sdmOpen(key); }
+      return;
+    }
+    var a = t.closest('[data-act="sdmat-auto"]');
+    if (a) {
+      if (!sdmAllow()) return;
+      /* 자동 실사화 토글은 제안서/마감재 화면 위에서만 — 현장별로 저장한다. */
+      var site = sdmSite();
+      if (!site) return;
+      var p = proposalOf(site);
+      p.renderAuto = !p.renderAuto;
+      saveProposal(p, p.renderAuto ? '자재를 바꾸면 자동으로 실사화합니다' : '자동 실사화를 껐습니다');
+      toast(p.renderAuto ? '자재를 바꾸면 1.5초 뒤 자동으로 다시 만듭니다' : '자동 실사화를 껐습니다');
+      return;
+    }
+  }, true);
+})();
+
+/* v40.70 — 화면을 그리기 전에 눌린 버튼(PC 사이드바 `이미지 렌더링 > 렌더링 시작`)도 받도록
+   모듈을 읽을 때 한 번 붙인다. 예전에는 SAMDO 화면을 한 번 그린 뒤에야 붙어서,
+   다른 화면에서 사이드바로 들어오면 아무 반응이 없었다(대표 지시 #41619). */
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { try { sdBind(); } catch (e) {} });
+  } else {
+    try { sdBind(); } catch (e) {}
+  }
 }

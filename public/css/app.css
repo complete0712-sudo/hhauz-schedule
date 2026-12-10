@@ -10286,9 +10286,40 @@ body.order-dragging .hm2-cedit{pointer-events:none}
   .c60-cal,.c60-daylist{min-width:0;max-width:100%}
 
   .c60-nm .c60-sep{font-style:normal;text-decoration:none;opacity:.55;margin:0 1px 0 2px}
+/* ============================================================
+   v40.70 — 홈 카테고리: `편집` 알약 없이 아이콘·이름을 누르면 인라인 편집
+   (대표 지시 #41646 · 기존 글씨체/굵기는 그대로 쓴다)
+   ============================================================ */
+.hm2-cib{flex:0 0 auto;display:grid;place-items:center;width:20px;height:22px;padding:0;border:0;background:transparent;border-radius:6px;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+.hm2-cib:active{background:#F0E9DE}
+.hm2-cib .hm2-cic{width:14px;height:14px}
+.hm2-cat-h.is-editing{flex-direction:column;align-items:stretch;gap:5px;min-height:0}
+.hm2-cin-row{display:flex;align-items:center;gap:6px;min-width:0}
+.hm2-cin-row .hm2-cic{flex:0 0 16px;width:16px;height:16px;color:#29231D}
+.hm2-cin-row .hm2-renin{flex:1 1 auto;width:auto;max-width:none;min-width:0}
+.hm2-cin-done{flex:0 0 auto;height:26px;padding:0 11px;border:1px solid #8A6E54;border-radius:8px;background:#8A6E54;color:#FFFCF6;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+.hm2-cin-done:active{background:#7A5F48}
+.hm2-cin-icons{display:flex;align-items:center;gap:4px;overflow-x:auto;padding:1px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hm2-cin-icons::-webkit-scrollbar{display:none}
+.hm2-cin-ic{flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;padding:0;border:1px solid #EBE4DA;border-radius:8px;background:#FFFCF6;color:#5A4D42;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hm2-cin-ic i{display:block;width:15px;height:15px}
+.hm2-cin-ic svg{width:15px;height:15px}
+.hm2-cin-ic.on{border-color:#8A6E54;background:#F1E7DA;color:#29231D}
+.hm2-cin-acts{display:flex;gap:5px;flex-wrap:wrap}
+.hm2-cin-acts button{height:26px;padding:0 9px;border:1px solid #EBE4DA;border-radius:8px;background:#FFFCF6;color:#5A4D42;font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.hm2-cin-acts button.del{color:#B04A3B;border-color:#EBD3CE}
+body.order-dragging .hm2-cib,body.order-dragging .hm2-cat-h.is-editing{pointer-events:none}
+
+/* ============================================================
+   v40.70 — 공정표 주간·월간표: 막대의 `지연` 글자를 없애고 공정명만
+   (글씨체·크기·굵기는 기존 값을 그대로 쓴다 / 막대 밖 이름만 배치를 바꾼다)
+   ============================================================ */
+.ptx-bl.side{overflow:visible;text-overflow:clip;white-space:nowrap;padding:0 2px;z-index:3}
+.ptx-bl.side b{display:inline-block;overflow:visible;font:inherit}
+.ptx-bl.side.lft{text-align:right}
 
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
-/* 글자 크기 1477곳 키움 · 흐린 글자색 232곳 진하게. 원래 선언 순서 그대로 다시 적음. */
+/* 글자 크기 1479곳 키움 · 흐린 글자색 232곳 진하게. 원래 선언 순서 그대로 다시 적음. */
 @media (max-width:600px){
 body{font-size:15px}
 .brandline .mark{font-size:12px}
@@ -12306,6 +12337,8 @@ html body .spk-sub2{font-size:14px}
 @media (max-width:639px){.c60-d.today .c60-dn{font-size:12px}}
 .c60-bar.one .c60-nm{font-size:12px}
 @media (min-width:640px){.c60-bar.one .c60-nm{font-size:12.5px}}
+.hm2-cin-done{font-size:13.5px}
+.hm2-cin-acts button{font-size:13.5px}
 }
 :root{--sub:#766C60;--faint:#756E65}
 @media (prefers-color-scheme: dark){:root{--sub:#B3A598;--faint:#8B7E71}}
@@ -14789,4 +14822,11 @@ html body #view .btn.primary,
 .mp-psort{color:#4A3D31}
 .mp-psort .car{color:#796C61}
 @media (max-width:639px){.c60-d.today .c60-dn{color:var(--bg)}}
+.hm2-cib{color:inherit}
+.hm2-cin-row .hm2-cic{color:#29231D}
+.hm2-cin-done{color:#FFFCF6}
+.hm2-cin-ic{color:#5A4D42}
+.hm2-cin-ic.on{color:#29231D}
+.hm2-cin-acts button{color:#5A4D42}
+.hm2-cin-acts button.del{color:#B04A3B}
 /* ==== /가독성 자동 생성 끝 ==== */

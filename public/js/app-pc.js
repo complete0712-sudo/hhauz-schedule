@@ -32,7 +32,7 @@ var PC_ICO = {
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
   dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>',
   edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
-  /* v40.69 — SAMDO AI 렌더링(반짝임) */
+  /* v40.69 — 이미지 렌더링(반짝임) */
   spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>'
 };
 
@@ -105,7 +105,7 @@ var PC_NAV = [
   ] },
   { key: 'clients', label: '고객관리', icon: 'user', act: 'pc-tab', tab: 'clients' },
   { key: 'finish', label: '마감재 리스트', icon: 'layers', act: 'tab', tab: 'finish', pick: 1 },
-  { key: 'samdo', label: 'SAMDO AI 렌더링', icon: 'spark', children: [
+  { key: 'samdo', label: '이미지 렌더링', icon: 'spark', children: [
     { label: '렌더링 시작', act: 'tab', tab: 'samdo', sdact: 'sub', sdsub: 'start' },
     { label: '진행 현황', sdact: 'sub', sdsub: 'progress' },
     { label: '생성 이미지 보관함', sdact: 'sub', sdsub: 'gallery' },
@@ -250,7 +250,7 @@ function pcTitleOf(){
   if (t === 'agenda') return (state.calSite && state.calSite !== 'all') ? '현장일정' : '전체일정';
   if (t === 'team') return '사내관리';
   if (t === 'materials') return '자재 라이브러리';
-  if (t === 'samdo') return 'SAMDO AI 렌더링';
+  if (t === 'samdo') return '이미지 렌더링';
   if (t === 'schedule'){
     var sub = normSubTab(state.subTab);
     if (sub === 'tasks') return '공정표';

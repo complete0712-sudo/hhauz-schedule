@@ -670,6 +670,7 @@
       +     '<span class="fx-spc-bot"><span class="fx-spc-bar"><span style="width:' + pct + '%"></span></span><em>' + pct + '%</em></span>'
       +   '</span>'
       + '</button>'
+      + (typeof sdmCardBtnHTML === 'function' ? sdmCardBtnHTML(currentSite(), sp) : '')
       + '<button type="button" class="fx-spc-cam" data-act="prop-img" data-space="' + esc(sp.key) + '" aria-label="' + esc(sp.ko) + ' 공간 사진 바꾸기">' + fxS('camera') + '</button>'
       + '</div>';
   }
@@ -795,6 +796,7 @@
       + '<img src="' + esc(ph.src) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
       + '<span class="fx-sdh-sh" aria-hidden="true"></span>'
       + '<div class="fx-sdh-acts">'
+      +   (typeof sdmHeroBtnHTML === 'function' ? sdmHeroBtnHTML(currentSite(), sp) : '')
       +   '<button type="button" data-act="prop-img" data-space="' + esc(sp.key) + '" aria-label="' + esc(sp.ko) + ' 대표 사진 바꾸기">' + fxS('camera') + (ph.custom ? '사진 변경' : '공간 사진') + '</button>'
       +   (ph.custom ? '<button type="button" data-act="prop-img-clear" data-space="' + esc(sp.key) + '" aria-label="기본 사진으로">' + fxS('undo') + '기본으로</button>' : '')
       +   '<button type="button" class="fx-sdh-dots" data-act="space-menu" data-space="' + esc(sp.key) + '" aria-label="공간 이름·삭제" aria-expanded="' + (state.spaceMenu === sp.key ? 'true' : 'false') + '">' + fxS('dots') + '</button>'
@@ -809,6 +811,7 @@
       +   '<b>' + esc(sp.ko) + ' 마감재 관리</b>'
       +   '<p>' + esc(sp.ko) + ' 공간의 모든 마감재를 선택하고 관리합니다.</p>'
       +   '<span class="fx-sdh-n">전체 ' + s.n + '개 항목 중 <b>' + s.done + '</b>개 선택 완료</span>'
+      +   (typeof sdmStaleNoteHTML === 'function' ? sdmStaleNoteHTML(currentSite(), sp) : '')
       +   '<div class="fx-sdh-bar"><i><span style="width:' + pct + '%"></span></i><em>' + pct + '%</em></div>'
       + '</div>'
       + '</div>';

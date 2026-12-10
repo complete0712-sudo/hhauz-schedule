@@ -190,10 +190,10 @@
       + ' data-act="tab" data-tab="agenda"' + (state.tab === 'agenda' ? ' aria-current="true"' : '') + '><span>전체일정</span></button>';
     html += '<button type="button" role="menuitem" class="' + (state.tab === 'finance' ? 'on' : '') + '"'
       + ' data-act="tab" data-tab="finance"' + (state.tab === 'finance' ? ' aria-current="true"' : '') + '><span>손익정산</span></button>';
-    /* SAMDO AI 렌더링 — 독립 모듈. 켜져 있을 때만 메뉴에 나온다. */
+    /* 이미지 렌더링 — 독립 모듈(SAMDO 엔진). 켜져 있을 때만 메뉴에 나온다. */
     if (typeof samdoMenuOn === 'function' && samdoMenuOn()){
       html += '<button type="button" role="menuitem" class="' + (state.tab === 'samdo' ? 'on' : '') + '"'
-        + ' data-act="tab" data-tab="samdo"' + (state.tab === 'samdo' ? ' aria-current="true"' : '') + '><span>SAMDO AI 렌더링</span></button>';
+        + ' data-act="tab" data-tab="samdo"' + (state.tab === 'samdo' ? ' aria-current="true"' : '') + '><span>이미지 렌더링</span></button>';
     }
     /* 현장이 열려 있을 때만 — `고객발송`·`시공자발송`(동작은 예전 고객 공유·시공자 공유 그대로). */
     if (site){
@@ -408,7 +408,7 @@
         { act: 'quick-partner', label: '시공자발송', icon: 'worker' },
         { sep: true }
       ];
-      if (typeof samdoMenuOn === 'function' && samdoMenuOn()) more.push({ act: 'tab', tab: 'samdo', label: 'SAMDO AI 렌더링', icon: 'spark' });
+      if (typeof samdoMenuOn === 'function' && samdoMenuOn()) more.push({ act: 'tab', tab: 'samdo', label: '이미지 렌더링', icon: 'spark' });
       more.push({ act: 'settings-open', label: '설정', icon: 'gear' });
       return more;
     }

@@ -1,11 +1,12 @@
-/* 오하우 — v40.48 홈 카테고리 개인화 UI
-   · 카테고리 헤더 오른쪽 `편집` 알약 → 이름 · 아이콘 · 순서 · 숨김 · 삭제를 한 자리에서
-   · 제목을 누르면 그 자리에서 이름 수정(Enter 저장 · ESC 취소)
+/* 오하우 — v40.48 홈 카테고리 개인화 UI (v40.70 개편)
+   · v40.70 대표 지시 #41646 — 오른쪽 `편집` 알약은 없앴다.
+     아이콘이나 카테고리 이름을 누르면 그 자리에서 `이름 입력 + 아이콘 고르기 + 숨김`이 함께 뜬다.
+   · Enter 또는 `완료` 로 닫고, ESC 는 열 때 이름으로 되돌린다. 저장은 입력하는 대로 자동(기존 방식).
    · `카테고리 관리` 시트 — 숨긴 카테고리 다시 보이기 · 새 카테고리 추가 · 초기화
    저장은 app-photos.js 의 homeLayout 계열 함수가 서버(homeLayout) + 이 기기에 함께 한다. */
 'use strict';
 
-var HC = { view: '', id: '' };
+var HC = { view: '', id: '', inline: '', inlineOrig: '' };
 
 function hcOverlay(){
   var ov = document.getElementById('homeCatOverlay');
@@ -127,6 +128,88 @@ function hcResetAsk(){
   }, '되돌리기', '취소');
 }
 
+/* ---------- v40.70 — 제목·아이콘을 누르면 그 자리에서 편집 ---------- */
+function hcHeaderHTML(c){
+  var ico = '<i class="hm2-cic" aria-hidden="true">' + (UI_ICON[c.icon] || UI_ICON.menu || '') + '</i>';
+  if (HC.inline !== c.id){
+    return '<div class="hm2-cat-h" data-cat-id="' + esc(c.id) + '">'
+      + '<button type="button" class="hm2-cib" data-act="hc-inline" data-id="' + esc(c.id) + '" aria-label="' + esc(c.title) + ' 이름·아이콘 바꾸기">' + ico + '</button>'
+      + '<b class="hm2-ct" data-act="hc-inline" data-id="' + esc(c.id) + '" title="눌러서 이름·아이콘 바꾸기">' + esc(c.title) + '</b>'
+      + '</div>';
+  }
+  var icons = (typeof HOME_LAYOUT_ICONS !== 'undefined' ? HOME_LAYOUT_ICONS : []).map(function(k){
+    if (!UI_ICON[k]) return '';
+    return '<button type="button" class="hm2-cin-ic' + (c.icon === k ? ' on' : '') + '" data-act="hc-icon-inline" data-icon="' + k + '"'
+      + ' aria-label="아이콘 ' + k + '" aria-pressed="' + (c.icon === k) + '"><i aria-hidden="true">' + UI_ICON[k] + '</i></button>';
+  }).join('');
+  return '<div class="hm2-cat-h is-editing" data-cat-id="' + esc(c.id) + '">'
+    + '<div class="hm2-cin-row">' + ico
+    +   '<input id="hm2Ren" class="hm2-renin" maxlength="20" value="' + esc(c.title) + '" aria-label="카테고리 이름" autocomplete="off" spellcheck="false">'
+    +   '<button type="button" class="hm2-cin-done" data-act="hc-inline-done">완료</button>'
+    + '</div>'
+    + '<div class="hm2-cin-icons" role="group" aria-label="아이콘 고르기">' + icons + '</div>'
+    + '<div class="hm2-cin-acts">'
+    +   '<button type="button" data-act="hc-hide" data-id="' + esc(c.id) + '">' + (c.hidden ? '다시 표시' : '홈에서 숨기기') + '</button>'
+    +   (c.custom ? '<button type="button" class="del" data-act="hc-del" data-id="' + esc(c.id) + '">삭제</button>' : '')
+    +   '<button type="button" data-act="hc-open" data-id="' + esc(c.id) + '">자세히</button>'
+    + '</div>'
+    + '</div>';
+}
+function hcInlineOpen(id){
+  if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
+  var c = hcCat(id);
+  if (!c) return;
+  HC.inline = id;
+  HC.inlineOrig = c.title;
+  render();
+  setTimeout(function(){
+    var i = document.getElementById('hm2Ren');
+    if (i){ try { i.focus(); i.select(); } catch(e){} }
+  }, 30);
+}
+function hcInlineClose(){
+  if (!HC.inline) return;
+  HC.inline = '';
+  HC.inlineOrig = '';
+  render();
+}
+function hcInlineTitle(v){
+  var id = HC.inline;
+  if (!id) return;
+  var t = homeLayoutCleanTitle(v, '카테고리');
+  hcApply(function(cats){
+    for (var i = 0; i < cats.length; i++) if (cats[i].id === id) cats[i].title = t;
+  });
+  hcPatchTitle(id, t);
+}
+function hcInlineIcon(icon){
+  var id = HC.inline;
+  if (!id || typeof UI_ICON === 'undefined' || !UI_ICON[icon]) return;
+  hcApply(function(cats){
+    for (var i = 0; i < cats.length; i++) if (cats[i].id === id) cats[i].icon = icon;
+  });
+  /* 화면 전체를 다시 그리면 입력 커서가 사라진다 — 그 자리만 바꾼다. */
+  var host = document.querySelector('.hm2-cat[data-cat-id="' + id + '"]');
+  if (!host) return;
+  var ic = host.querySelector('.hm2-cic');
+  if (ic) ic.innerHTML = UI_ICON[icon];
+  var btns = host.querySelectorAll('.hm2-cin-ic');
+  for (var i = 0; i < btns.length; i++){
+    var on = btns[i].getAttribute('data-icon') === icon;
+    btns[i].classList.toggle('on', on);
+    btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+/* 편집 중 바깥을 누르면 닫는다(다른 카테고리의 제목을 눌렀을 때는 그쪽 편집으로 넘어간다). */
+function hcInlineOutside(target){
+  if (!HC.inline) return;
+  var host = document.querySelector('.hm2-cat[data-cat-id="' + HC.inline + '"]');
+  if (host && target && host.contains(target)) return;
+  if (target && target.closest && target.closest('#homeCatOverlay')) return;
+  if (target && target.closest && target.closest('[data-act="hc-inline"]')) return;
+  hcInlineClose();
+}
+
 /* ---------- 시트 ---------- */
 function hcOpen(id){
   if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return;
@@ -239,6 +322,30 @@ function homeCatRenameStart(id){
 
 /* ---------- 시트 안 입력(이름) ---------- */
 function hcBind(){
+  if (document.__hcBound) return;
+  document.__hcBound = true;
+  /* v40.70 — 홈 카테고리 이름·아이콘 인라인 편집 */
+  document.addEventListener('input', function(ev){
+    var t = ev.target;
+    if (!t || t.id !== 'hm2Ren') return;
+    hcInlineTitle(t.value);
+  }, true);
+  document.addEventListener('keydown', function(ev){
+    var t = ev.target;
+    if (!t || t.id !== 'hm2Ren') return;
+    if (ev.key === 'Enter'){ ev.preventDefault(); hcInlineClose(); }
+    else if (ev.key === 'Escape' || ev.key === 'Esc'){
+      ev.preventDefault();
+      var orig = HC.inlineOrig;
+      if (orig != null && orig !== '') hcInlineTitle(orig);
+      hcInlineClose();
+    }
+  }, true);
+  document.addEventListener('click', function(ev){
+    if (!HC.inline) return;
+    var tg = ev.target;
+    setTimeout(function(){ hcInlineOutside(tg); }, 0);
+  }, false);
   document.addEventListener('input', function(ev){
     var t = ev.target;
     if (!t || !t.id || t.id !== 'hcName') return;
@@ -275,7 +382,10 @@ function homeCatAct(act, el){
     case 'hc-del': hcDelete(id || HC.id); return true;
     case 'hc-add': hcAdd(); return true;
     case 'hc-reset': hcResetAsk(); return true;
-    case 'hc-rename': homeCatRenameStart(id); return true;
+    case 'hc-rename': hcInlineOpen(id); return true;
+    case 'hc-inline': hcInlineOpen(id); return true;
+    case 'hc-inline-done': hcInlineClose(); return true;
+    case 'hc-icon-inline': hcInlineIcon(el.getAttribute('data-icon')); return true;
   }
   return false;
 }

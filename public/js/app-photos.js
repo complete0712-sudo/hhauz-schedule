@@ -1287,37 +1287,36 @@
       for (var k = 0; k < txt.length; k++) w += (txt.charCodeAt(k) > 127 ? fontPx : fontPx * 0.56);
       return barPx >= w + (pad == null ? 10 : pad);
     };
-    var labIn = '', labIcon = '', labBadge = '';
-    var okSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.4 4.6 4.6L19 7"/></svg>';
-    /* v40.60 — 대표 지시(#40225): `✓` 하나만 찍혀 무슨 공정인지 안 보이던 막대.
-       이제 막대 안에 `✓ 공정명` · `진행 95%` · `▲ 지연` 을 그대로 적는다(칸도 넓혔다).
-       아주 좁은 달(1일)에서만 글자를 줄이고, 그래도 안 들어가면 아이콘·퍼센트만 남긴다. */
-    if (pi.bcls === 'done'){
-      if (fits('✓ ' + nm)) labIn = '✓ ' + esc(nm);
-      else if (fits(nm, 8)) labIn = esc(nm);
-      else if (barPx >= 18) labIcon = okSvg;
-    } else if (pi.bcls === 'late'){
-      if (fits('▲ 지연 ' + pi.pct + '%')) labIn = '▲ 지연 ' + pi.pct + '%';
-      else if (fits('▲ 지연', 8)) labIn = '▲ 지연';
-      else labBadge = '▲ 지연';
-    } else if (pi.bcls === 'doing'){
-      if (fits('진행 ' + pi.pct + '%')) labIn = '진행 ' + pi.pct + '%';
-      /* v40.60 — 하루짜리 막대는 퍼센트보다 공정명이 먼저 읽힌다. */
-      else if (fits(nm, 8)) labIn = esc(nm);
-      else if (fits(pi.pct + '%', 6)) labIn = pi.pct + '%';
-      else labBadge = pi.pct + '%';
-    } else {
-      if (fits(nm)) labIn = esc(nm);
-      else if (fits(nm, 6)) labIn = esc(nm);
+    /* v40.70 — 대표 지시(#41589): 주간·월간표 막대에 뜨던 `지연`(▲ 지연 · 지연 95% · 배지)과
+       `진행 %`·`✓` 같은 상태 글자를 모두 빼고 **공정명만** 읽히게 한다.
+       상태는 막대 색과 왼쪽 목록의 상태 칸이 그대로 맡는다(글씨체·크기·굵기는 건드리지 않는다).
+       월간표처럼 막대가 짧아 이름이 안 들어가면 막대 줄 안쪽 바로 옆(오른쪽 → 자리 없으면 왼쪽)에 붙여
+       모든 공정명이 보이게 한다. */
+    var labIn = '', side = '';
+    if (fits(nm)) labIn = nm;
+    else {
+      var dayPx = ptxDayPx(n, win.mode);
+      var rowPx = n * dayPx;
+      var barL = a * dayPx, barR = (b + 1) * dayPx;
+      var roomR = rowPx - barR, roomL = barL;
+      var need = (function(txt){ var w = 0; for (var k = 0; k < txt.length; k++) w += (txt.charCodeAt(k) > 127 ? 11 : 6.5); return w; })(nm) + 8;
+      if (roomR >= need) side = 'right';
+      else if (roomL >= need) side = 'left';
+      else if (roomR >= roomL) side = 'right';
+      else if (roomL > 0) side = 'left';
+      else labIn = nm;                 /* 한 달을 꽉 채운 막대 — 안에 넣고 넘치면 말줄임 */
     }
-    var labStyle = 'left:' + left.toFixed(3) + '%';
-    var labCls = 'ptx-bl in b-' + pi.bcls;
-    if (labIcon || labIn) labStyle += ';width:' + width.toFixed(3) + '%';
-    if (labBadge) labCls += ' bl-badge';
-    var label = (labIn || labIcon || labBadge)
-      ? '<span class="' + labCls + (labIcon ? ' has-ic' : '') + '" style="' + labStyle + '">'
-          + (labIcon ? labIcon : '') + (labIn || labBadge ? '<b>' + (labIn || labBadge) + '</b>' : '') + '</span>'
-      : '';
+    var label = '';
+    if (labIn){
+      label = '<span class="ptx-bl in b-' + pi.bcls + '" style="left:' + left.toFixed(3) + '%;width:' + width.toFixed(3) + '%"><b>'
+        + esc(labIn) + '</b></span>';
+    } else if (side === 'right'){
+      label = '<span class="ptx-bl side b-' + pi.bcls + '" style="left:calc(' + (left + width).toFixed(3) + '% + 4px);max-width:calc(' + (100 - left - width).toFixed(3) + '% - 4px)"><b>'
+        + esc(nm) + '</b></span>';
+    } else if (side === 'left'){
+      label = '<span class="ptx-bl side lft b-' + pi.bcls + '" style="right:calc(' + (100 - left).toFixed(3) + '% + 4px);max-width:calc(' + left.toFixed(3) + '% - 4px)"><b>'
+        + esc(nm) + '</b></span>';
+    }
     return '<i class="ptx-b ' + pi.bcls + (i0 < 0 ? ' off-l' : '') + (i1 > n - 1 ? ' off-r' : '') + '"'
       + ' style="left:' + left.toFixed(3) + '%;width:' + width.toFixed(3) + '%"'
       + ' title="' + esc(nm + ' · ' + span) + '"></i>' + label;
@@ -1987,20 +1986,20 @@
   }
 
   /* 카테고리 한 칸 — 모바일 홈과 PC 대시보드(주요 업무)가 같은 함수를 쓴다.
-     헤더 오른쪽 `편집` 알약(v40.48) · 제목을 누르면 이름 바로 수정 · 끌어서 순서/타일 이동. */
+     v40.70 — 아이콘·이름을 누르면 이름·아이콘·숨김 편집이 그 자리에서 함께 뜬다 · 끌어서 순서/타일 이동. */
   function homeCatSectionHTML(c, hasSite, extraCls){
     var tiles = (c.items || []).map(function(t){ return homeTile2HTML(t, !hasSite && t.site); }).join('');
+    /* v40.70 — 대표 지시(#41646): 오른쪽 `편집` 알약을 없애고, 아이콘·이름을 누르면
+       그 자리에서 이름 수정 + 아이콘 고르기 + 숨김이 함께 뜬다(app-home.js hcHeaderHTML). */
+    var head = (typeof hcHeaderHTML === 'function')
+      ? hcHeaderHTML(c)
+      : ('<div class="hm2-cat-h">'
+        + '<i class="hm2-cic" aria-hidden="true">' + (UI_ICON[c.icon] || UI_ICON.menu || '') + '</i>'
+        + '<b class="hm2-ct" data-act="hc-rename" data-id="' + esc(c.id) + '" title="눌러서 이름 수정">' + esc(c.title) + '</b>'
+        + '</div>');
     return '<section class="hm2-cat' + (c.g ? ' g-' + c.g : '') + (extraCls ? ' ' + extraCls : '') + '"'
       + ' data-cat="' + esc(c.title) + '" data-cat-id="' + esc(c.id) + '">'
-      + '<div class="hm2-cat-h">'
-      +   '<i class="hm2-cic" aria-hidden="true">' + (UI_ICON[c.icon] || UI_ICON.menu || '') + '</i>'
-      +   '<b class="hm2-ct" data-act="hc-rename" data-id="' + esc(c.id) + '" title="눌러서 이름 수정">' + esc(c.title) + '</b>'
-      +   '<button type="button" class="hm2-cedit" data-act="hc-open" data-id="' + esc(c.id) + '"'
-      +     ' aria-label="' + esc(c.title) + ' 카테고리 편집">'
-      +     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
-      +     '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M9 3.5v17M3.5 9h5.5"/></svg>'
-      +     '<span>편집</span></button>'
-      + '</div>'
+      + head
       + '<div class="hm2-tiles c' + c.cols + '" data-cat-tiles="' + esc(c.id) + '">'
       +   (tiles || '<p class="hm2-cempty">아래 편집에서 타일을 끌어다 놓거나, 다른 카테고리 타일을 이리로 옮겨 오세요</p>')
       + '</div></section>';
@@ -2201,7 +2200,7 @@
       return;
     }
 
-    /* v40.69 — SAMDO AI 렌더링 (독립 모듈 · public/js/app-samdo.js) */
+    /* v40.69 — 이미지 렌더링 (독립 모듈 · public/js/app-samdo.js · SAMDO 엔진) */
     if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'samdo' && typeof renderSamdoView === 'function'){
       renderSamdoView(view);
       return;

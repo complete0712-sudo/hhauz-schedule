@@ -1958,6 +1958,31 @@ function cleanProposal(raw) {
     itemOff[key] = keys;
     nOffSpace++;
   }
+  /* v40.70 — 공간별 `메테리얼 적용` 기록(고객제안서 공간 사진 실사화).
+     hash 는 그때 고른 마감재 구성의 해시다 — 지금 구성과 다르면 화면이 `자재 변경됨 · 재적용` 을 띄운다.
+     origImage 는 처음(적용 전) 공간 사진이라 되돌리기가 언제나 그 사진으로 돌아간다. */
+  const render = {};
+  const rawRender = (src.render && typeof src.render === 'object') ? src.render : {};
+  let nRender = 0;
+  for (const k of Object.keys(rawRender)) {
+    if (nRender >= PROP_LIMITS.spaces) break;
+    const key = cleanPropText(k, PROP_LIMITS.slotKey);
+    const r = rawRender[k];
+    if (!key || !r || typeof r !== 'object') continue;
+    const hash = cleanPropText(r.hash, 40);
+    if (!hash) continue;
+    render[key] = {
+      hash,
+      jobId: cleanPropText(r.jobId, 64),
+      resultFileId: cleanPropText(r.resultFileId, 64),
+      photoId: cleanPropImage(r.photoId),
+      prevImage: cleanPropImage(r.prevImage),
+      origImage: cleanPropImage(r.origImage),
+      count: Math.max(0, Math.min(64, parseInt(r.count, 10) || 0)),
+      at: typeof r.at === 'string' ? r.at.slice(0, 40) : ''
+    };
+    nRender++;
+  }
   /* v38.18 — 공통 항목 마스터는 있을 때만 싣는다(기존 현장 데이터는 그대로). */
   const out = {
     updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt.slice(0, 40) : nowIso(),
@@ -1971,8 +1996,11 @@ function cleanProposal(raw) {
     itemOff,
     /* v40.40 — 제안서 최상단 상호명. 비어 있으면 화면이 기본 브랜드(오하우)를 쓴다. */
     firmName: cleanPropText(src.firmName, PROP_LIMITS.firmName),
+    /* v40.70 — 마감재를 바꾸면 자동으로 다시 실사화할지(현장별 토글, 기본 꺼짐 = 비용 보호). */
+    renderAuto: src.renderAuto === true,
     check: String(src.check == null ? '' : src.check).slice(0, PROP_LIMITS.check)
   };
+  if (nRender) out.render = render;
   const common = cleanCommon(src.common);
   if (common) out.common = common;
   return out;
