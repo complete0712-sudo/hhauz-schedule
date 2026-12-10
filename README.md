@@ -41,7 +41,7 @@
 - 관리자/시공자 화면 구분은 **경로**로 합니다(`/admin` → 로그인 창, `/partner` → 시공자 화면). 그래서 세 HTML이 같은 js를 씁니다.
 - `public/admin.html`·`public/partner.html` 은 `python3 scripts/make-admin.py` 로 `index.html` 에서 다시 만듭니다(제목·OG 메타만 다름). **직접 고치지 마세요.**
   v39.87: 스크립트가 문구가 아니라 태그 자리를 찾아 바꾸므로 `index.html` 문구가 바뀌어도 깨지지 않습니다. `python3 scripts/make-admin.py --check` 로 어긋남만 점검할 수 있고, `npm test` 가 같은 점검을 합니다.
-- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v41.0` · `?v=41.0`). **둘이 다르면 `npm test` 가 실패합니다.**
+- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v41.2` · `?v=41.2`). **둘이 다르면 `npm test` 가 실패합니다.**
 
 ## 개발 원칙 — 내부용에서 판매용까지
 
@@ -1531,6 +1531,16 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
   390×844 실측 `tools/v4041-check.mjs` **34/34**(걸레받이 26종·브랜드 3로고 · 방문하드웨어 382종/히든도어용 42종 ·
   가구 필름 1,121종 · 몰딩 334+데코몰딩 122=456종 · 계림 19장/티앤피 448장/두영 75장 사진 로드 · 깨진 사진 0 · 콘솔 오류 0).
   스크린샷은 `shots/v40.41-local` · `shots/v40.41-live`.
+
+
+## v41.2 — 울트라 실사 단계 이식 (실사 LoRA · Z-Image 질감 · SeedVR2 확대)
+
+- **왜** — 갈라진 v40.84 개발본에만 있던 울트라 실사 단계를 v41.0 위에 이식. 파일 통째 복사가 아니라 울트라 부분만 골라 병합했고, 개발본이 되돌렸던 v40.85~v41.0 기능(다운라이트·조명·각도 노드, RealESRGAN 교체)은 그대로 유지.
+- **단계 4개 (PC에 깔린 것만 자동 적용)** — ① 실사 LoRA: Anything2Real 2601 A(Lightning 뒤 0.8, 공식 지시문 `change the picture 1 to realistic photograph.`). ② Z-Image 사진 질감: Z-Image-Turbo + Fun Union ControlNet, Canny(0.1/0.32) 구조 고정, denoise 0.32 — A~E 분류에서 C 단계로 기록. ③ SeedVR2 확대: 3B int8 원스텝 복원 확대, 없으면 기존 RealESRGAN 경로. ④ 카메라 마감: 개발본의 OHUPhotoFinish는 현행 OHUCameraFinish(v40.89)와 같은 역할이라 새 노드 없이 그쪽으로 통일.
+- **라이선스** — 4종 전부 Apache-2.0 확인(2026-12-11, HF 메타데이터). SDXL 경로의 4x-UltraSharp는 되살리지 않음. 상세는 `docs/engine-v41-research.md` 울트라 절.
+- **화면** — 연결 테스트에 울트라 단계 4개 켜짐/설치 전 표시 + `4_install_ultra_real.bat` 안내, 결과 기록에 `ultraStages`·`ultraStageLabels` 저장.
+- **키트** — `4_install_ultra_real.bat` 추가(약 24GB, 전용 노드 5종 복사 문구로 수정), 키트 zip 재생성.
+- **판** — `?v=41.2` · `sw.js` `CACHE = ohu-schedule-v41.2` · `CARD_V` 41.2.
 
 
 ## v41.0 — 차세대 엔진 정비: 상업 라이선스 교체 · 워크플로 A~E 단계 분리

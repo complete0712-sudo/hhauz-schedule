@@ -606,6 +606,7 @@ test('PC 키트 — 압축 파일이 앱에서 내려받을 수 있고, 파일�
     'OHU-comfyui-pc-kit/1_install_models.bat',
     'OHU-comfyui-pc-kit/2_start_OHU_comfyui.bat',
     'OHU-comfyui-pc-kit/3_install_qwen_engine.bat',
+    'OHU-comfyui-pc-kit/4_install_ultra_real.bat',
     'OHU-comfyui-pc-kit/README_3steps.txt',
     'OHU-comfyui-pc-kit/ohu_guard.py',
     'OHU-comfyui-pc-kit/ohu_nodes/__init__.py',
@@ -636,7 +637,12 @@ test('PC 키트 — 압축 파일이 앱에서 내려받을 수 있고, 파일�
   assert.match(bat2, /8000/, 'ComfyUI Desktop 앱(8000)도 찾아야 합니다');
   /* v40.83 — 고사양 실사 엔진 설치 파일: 앱이 찾는 파일명과 같아야 한다 */
   const bat3 = fs.readFileSync(kitDir + '/3_install_qwen_engine.bat', 'utf8');
-  for (const f of Object.values(QWEN_MODELS)) assert.ok(bat3.indexOf(f) >= 0, '3번 파일이 ' + f + ' 를 내려받아야 합니다');
+  for (const k of ['unetFp8', 'unetGguf', 'textEncoder', 'vae', 'lightning', 'upscaler']) assert.ok(bat3.indexOf(QWEN_MODELS[k]) >= 0, '3번 파일이 ' + QWEN_MODELS[k] + ' 를 내려받아야 합니다');
+  /* v41.2 — 울트라 실사 단계 파일은 4번 파일이 받는다 */
+  const bat4 = fs.readFileSync(kitDir + '/4_install_ultra_real.bat', 'utf8');
+  for (const k of ['realLora', 'zUnet', 'zClip', 'zVae', 'zControl', 'seedUnet', 'seedVae']) assert.ok(bat4.indexOf(QWEN_MODELS[k]) >= 0, '4번 파일이 ' + QWEN_MODELS[k] + ' 를 내려받아야 합니다');
+  assert.match(bat4, /model_patches/);
+  assert.match(bat4, /ohu_nodes/);
   assert.match(bat3, /ComfyUI-GGUF/);
   const guard = fs.readFileSync(kitDir + '/ohu_guard.py', 'utf8');
   assert.match(guard, /prefix = re\.compile\(r"\^\/k\/\(\[A-Za-z0-9\]\+\)/, '문지기가 /k/<키> 를 읽어야 합니다');

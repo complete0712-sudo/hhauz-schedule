@@ -107,6 +107,28 @@ ComfyUI 제출은 단일 그래프 1회 제출 구조라, 분리는 "기능별 �
 주: SDXL에서 E 소속 업스케일은 C(2차 디테일)의 입력 준비를 겸한다 — 현행 파이프라인 순서를
 유지한 채 기능 분류만 나눈 것으로, 실행 결과를 바꾸지 않는다.
 
+## 울트라 실사 단계 (v41.2 이식)
+
+갈라진 v40.84 개발본의 울트라 단계를 v41.0 위에 이식했다. PC에 깔려 있는 단계만
+자동으로 켜지고(감지: `ultraStages`), 그래프 순서는 Qwen 편집 → ② → ③ → 조명 보정 → ④다.
+
+| 단계 | 구성 | 단계 분류 |
+|---|---|---|
+| ① 실사 LoRA | Anything2Real 2601 A (Lightning 뒤, strength 0.8) + 공식 지시문 `change the picture 1 to realistic photograph.` | B |
+| ② Z-Image 사진 질감 | Z-Image-Turbo + Fun Union ControlNet, Canny(0.1/0.32)로 구조 고정, denoise 0.32 | C |
+| ③ SeedVR2 확대 | SeedVR2 3B int8 원스텝 복원 확대(타일 인코드·디코드). 없으면 RealESRGAN 유지 | E |
+| ④ 카메라 마감 | 전용 노드 OHUCameraFinish(v40.89) — 개발본의 OHUPhotoFinish와 같은 역할이라 이름 통일 | D |
+
+라이선스 검증 (2026-12-11, Hugging Face 메타데이터 기준 — 4종 전부 **Apache-2.0**):
+
+- Anything2Real — `lrzjason/Anything2Real`
+- Z-Image-Turbo — `Tongyi-MAI/Z-Image-Turbo`, Comfy-Org 재배포본
+- Z-Image-Turbo-Fun-Controlnet-Union — `alibaba-pai/Z-Image-Turbo-Fun-Controlnet-Union`
+- SeedVR2 — Comfy-Org 재배포본(`seedvr2_3b_int8_convrot`, `seedvr2_ema_vae_fp16`)
+
+주의: SDXL 경로의 4x-UltraSharp(CC BY-NC-SA)는 v41.0에서 RealESRGAN으로 교체한 상태이며,
+개발본이 참조하던 것을 되살리지 않았다.
+
 ## 조건부 유지 항목 (보고)
 
 - **Juggernaut XL v9**: CreativeML Open RAIL-M. 모델 카드에 "유료 API 서비스 뒤에 배포하려면
@@ -127,3 +149,7 @@ ComfyUI 제출은 단일 그래프 1회 제출 구조라, 분리는 "기능별 �
 - xinsir/controlnet-union-sdxl-1.0 모델 카드 (Apache-2.0)
 - tencent-ailab/IP-Adapter 저장소 (Apache-2.0)
 - SUPIR 라이선스 (비상업 전용)
+- lrzjason/Anything2Real 모델 카드 (Apache-2.0)
+- Tongyi-MAI/Z-Image-Turbo · Comfy-Org 재배포본 (Apache-2.0)
+- alibaba-pai/Z-Image-Turbo-Fun-Controlnet-Union 모델 카드 (Apache-2.0)
+- SeedVR2 Comfy-Org 재배포본 (Apache-2.0)

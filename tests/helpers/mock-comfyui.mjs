@@ -192,6 +192,29 @@ function objectInfo(opts) {
     info.UNETLoader = { input: { required: { unet_name: [opts.qwen === 'fp8' ? [Q.unetFp8] : ['flux1-dev.safetensors'], {}], weight_dtype: [['default', 'fp8_e4m3fn'], {}] } } };
     if (opts.qwen === 'gguf') info.UnetLoaderGGUF = { input: { required: { unet_name: [[Q.unetGguf], {}] } } };
   }
+  /* v41.2 — 울트라 실사 단계. opts.ultra: true 면 전부, 배열이면 그 단계만.
+     finish 단계의 OHUCameraFinish 는 기본 노드 목록에 이미 들어 있다(전용 노드 5종). */
+  if (opts.ultra) {
+    const Q = QWEN_MODELS;
+    const want = (k) => opts.ultra === true || (Array.isArray(opts.ultra) && opts.ultra.indexOf(k) >= 0);
+    const addTo = (node, field, file) => { if (info[node]) info[node].input.required[field][0].push(file); };
+    if (want('realLora')) addTo('LoraLoaderModelOnly', 'lora_name', Q.realLora);
+    if (want('zimage')) {
+      addTo('UNETLoader', 'unet_name', Q.zUnet); addTo('CLIPLoader', 'clip_name', Q.zClip); addTo('VAELoader', 'vae_name', Q.zVae);
+      info.ModelPatchLoader = { input: { required: { name: [[Q.zControl], {}] } } };
+      info.QwenImageDiffsynthControlnet = { input: { required: { model: ['MODEL', {}], model_patch: ['MODEL_PATCH', {}], vae: ['VAE', {}], image: ['IMAGE', {}], strength: ['FLOAT', {}] }, optional: { mask: ['MASK', {}] } } };
+      info.Canny = { input: { required: { image: ['IMAGE', {}], low_threshold: ['FLOAT', {}], high_threshold: ['FLOAT', {}] } } };
+      info.ConditioningZeroOut = { input: { required: { conditioning: ['CONDITIONING', {}] } } };
+    }
+    if (want('seedvr2')) {
+      addTo('UNETLoader', 'unet_name', Q.seedUnet); addTo('VAELoader', 'vae_name', Q.seedVae);
+      info.SeedVR2Preprocess = { input: { required: { resized_images: ['IMAGE', {}] } } };
+      info.SeedVR2Conditioning = { input: { required: { model: ['MODEL', {}], vae_conditioning: ['LATENT', {}] } } };
+      info.SeedVR2PostProcessing = { input: { required: { images: ['IMAGE', {}], original_resized_images: ['IMAGE', {}], color_correction_method: [['none', 'lab', 'wavelet'], {}] } } };
+      info.VAEEncodeTiled = { input: { required: { pixels: ['IMAGE', {}], vae: ['VAE', {}], tile_size: ['INT', {}], overlap: ['INT', {}], temporal_size: ['INT', {}], temporal_overlap: ['INT', {}] } } };
+      info.VAEDecodeTiled = { input: { required: { samples: ['LATENT', {}], vae: ['VAE', {}], tile_size: ['INT', {}], overlap: ['INT', {}], temporal_size: ['INT', {}], temporal_overlap: ['INT', {}] } } };
+    }
+  }
   for (const name of opts.omitNodes || []) delete info[name];
   /* 노드 팩 판이 달라 required 입력이 늘어난 상황을 흉내 낸다. */
   for (const [node, keys] of Object.entries(opts.requireInputs || {})) {

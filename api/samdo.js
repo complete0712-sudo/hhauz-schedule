@@ -650,6 +650,8 @@ async function comfySubmit(job, providers, src) {
   var buildArgs = {
     engine: picked.engine,
     variant: picked.variant,
+    /* v41.2 — PC 에 깔린 울트라 실사 단계만 */
+    stages: picked.stages || null,
     scene: sceneForEngine,
     sceneHints: sceneHints,
     quality: job.quality,
@@ -713,6 +715,9 @@ async function comfySubmit(job, providers, src) {
     detailPass: !!built.detailPass, finishNote: finishNote,
     /* v41.0 — A~E 단계 구성 */
     stages: built.stages || [],
+    /* v41.2 — 실제로 들어간 울트라 실사 단계 */
+    ultraStages: built.ultraStages || [],
+    ultraStageLabels: built.ultraStageLabels || [],
     /* v40.87 — 적용값·추정 정보(결과 표시용) */
     downlightRadius: built.downlightRadius, scaleNote: scaleNote, daylightNote: daylightNote,
     regionMaskNodes: regionMaskNodes,
@@ -1059,6 +1064,9 @@ async function handleRun(req, res, id, cfg, providers) {
           finishNote: sub.finishNote || '',
           /* v41.0 — A~E 단계 구성 */
           stages: sub.stages || [],
+          /* v41.2 — 실제로 들어간 울트라 실사 단계 */
+          ultraStages: sub.ultraStages || [],
+          ultraStageLabels: sub.ultraStageLabels || [],
           /* v40.83 — 쓴 엔진 · 공간 사진 자동 인식 */
           engine: sub.engine || 'sdxl',
           engineLabel: sub.engineLabel || '',
