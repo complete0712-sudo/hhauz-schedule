@@ -160,6 +160,16 @@ test('연결 테스트 — 모델·노드가 빠지면 무엇이 없는지 이�
   } finally { await comfy.close(); }
 });
 
+test('연결 테스트 — 노드 판이 달라 우리 워크플로우의 입력이 빠지면 그 이름을 알려 준다', async () => {
+  const comfy = await startMockComfy({ requireInputs: { IPAdapter: ['unexpected_input'] } });
+  try {
+    const t = await testConnection(comfy.url);
+    assert.equal(t.online, true);
+    assert.equal(t.ready, false);
+    assert.deepEqual(t.workflow.issues, [{ node: 'IPAdapter', id: '52', missing: 'unexpected_input' }]);
+  } finally { await comfy.close(); }
+});
+
 test('연결 테스트 — 꺼져 있으면 offline 로 돌려주고 예외를 던지지 않는다', async () => {
   const comfy = await startMockComfy();
   const url = comfy.url;

@@ -45,6 +45,10 @@ const shot = async (n) => {
 try {
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await cdp('Page.navigate', { url: BASE + '/admin' });
+  await sleep(2500);
+  /* 서비스워커가 같은 판(?v=40.79)의 옛 파일을 캐시로 들고 있을 수 있다 — 확인 전에 걷어낸다. */
+  await ev("(async function(){ try{ if(navigator.serviceWorker){ var rs=await navigator.serviceWorker.getRegistrations(); for(var i=0;i<rs.length;i++) await rs[i].unregister(); } if(window.caches){ var ks=await caches.keys(); for(var j=0;j<ks.length;j++) await caches.delete(ks[j]); } }catch(e){} return 1; })()");
+  await cdp('Page.reload', { ignoreCache: true });
   await sleep(4500);
   await ev("(function(){var i=document.querySelector('#spPin, input[type=password]'); if(!i) return 0; i.value='" + PIN + "'; i.dispatchEvent(new Event('input',{bubbles:true})); var b=document.querySelector('[data-act=sp-pin-ok], #spGo, button[type=submit]'); if(b) b.click(); return 1})()");
   await sleep(5500);

@@ -390,6 +390,10 @@ function sdComfyResultHTML() {
   if (missNodePacks.length) {
     fix.push('노드 팩이 없습니다: <b>' + esc(missNodePacks.join(' · ')) + '</b> — 1번 파일이 함께 설치합니다.');
   }
+  var wfIssues = (r.workflow && r.workflow.issues) || [];
+  if (wfIssues.length) {
+    fix.push('워크플로우 점검에서 막혔습니다: <b>' + esc(wfIssues.slice(0, 3).map(function (i) { return i.node + '(' + i.missing + ')'; }).join(' · ')) + '</b> — ComfyUI 본체·노드 팩을 최신으로 올려 주세요.');
+  }
   return '<div class="sd-comfy-res' + (r.ready ? ' ok' : '') + '">'
     + '<div class="sd-comfy-kv">'
     +   '<div><em>GPU</em><b>' + esc(gpu.name || '알 수 없음') + '</b></div>'

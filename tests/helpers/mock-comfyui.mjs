@@ -110,6 +110,13 @@ function objectInfo(opts) {
     ImageUpscaleWithModel: { input: { required: { upscale_model: ['UPSCALE_MODEL', {}] } } }
   };
   for (const name of opts.omitNodes || []) delete info[name];
+  /* 노드 팩 판이 달라 required 입력이 늘어난 상황을 흉내 낸다. */
+  for (const [node, keys] of Object.entries(opts.requireInputs || {})) {
+    if (!info[node]) continue;
+    info[node].input = info[node].input || {};
+    info[node].input.required = info[node].input.required || {};
+    for (const k of keys) info[node].input.required[k] = ['STRING', {}];
+  }
   for (const n of REQUIRED_NODES) if (!info[n.name] && !opts.omitNodes?.includes(n.name)) info[n.name] = { input: { required: {} } };
   return info;
 }
