@@ -12452,6 +12452,7 @@ html body .spk-sub2{font-size:14px}
 .ppr-t{font-size:15px}
 .ppr-lb b{font-size:11px}
 .ppr-in{font-size:12px}
+html body .ppr-in:not(.no-box)::placeholder{font-size:14px}
 .ppr-cnt{font-size:10.5px}
 .ppr-qb{font-size:12.5px}
 .ppr-run{font-size:17px}
