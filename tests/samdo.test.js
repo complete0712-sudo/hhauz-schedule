@@ -8,6 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startApp } from './helpers/app-server.mjs';
+import { readFileSync } from 'node:fs';
 import {
   buildPrompt, buildReviewPrompt, normalizeReview, costFromUsage, estimateCost,
   sniffImage, imageSize, engineOf, engineVersions, isTaskType, taskLabelOf
@@ -121,6 +122,18 @@ test('이미지 시그니처·크기 읽기 — 확장자가 아니라 내용으
 test('검수 프롬프트에 A~L 항목이 모두 들어간다', () => {
   const p = buildReviewPrompt({ taskType: 'full' }, '1.1.0');
   for (const k of ['A.', 'B.', 'C.', 'D.', 'E.', 'F.', 'G.', 'H.', 'I.', 'J.', 'K.', 'L.']) assert.ok(p.indexOf(k) >= 0, k);
+});
+
+/* ============================================================ ①-2 화면 코드 정적 점검 */
+
+test('app-samdo.js — SAMDO 객체에 없는 메서드를 부르지 않는다', () => {
+  const src = readFileSync(new URL('../public/js/app-samdo.js', import.meta.url), 'utf8');
+  /* SAMDO.pollStart() 처럼 객체에 없는 이름을 메서드로 부르면 화면에서 조용히 멈춘다(실제로 한 번 났던 버그). */
+  const calls = [...src.matchAll(/SAMDO\.([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)].map((m) => m[1]);
+  assert.deepEqual(calls, [], 'SAMDO 의 메서드로 부른 이름: ' + calls.join(', '));
+  for (const fn of ['renderSamdoView', 'samdoMenuOn', 'sdPollStart', 'sdPollStop', 'sdRunChain']) {
+    assert.match(src, new RegExp('function ' + fn + '\\('), fn + ' 가 없습니다');
+  }
 });
 
 /* ============================================================ ② 서버 흐름 */

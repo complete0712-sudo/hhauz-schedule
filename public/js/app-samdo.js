@@ -697,7 +697,7 @@ function sdBind() {
     if (act === 'sub') {
       var sub = el.getAttribute('data-sub') || 'start';
       SAMDO.sub = sub;
-      if (sub !== 'progress') { SAMDO.pollStop(); }
+      if (sub !== 'progress') { sdPollStop(); }
       if (state.tab !== 'samdo') {
         state.tab = 'samdo';
         render();
@@ -911,7 +911,7 @@ async function sdStart() {
  */
 async function sdRunChain(jobId, depth) {
   var n = Number(depth) || 0;
-  SAMDO.pollStart();
+  sdPollStart();
   try {
     var run = await sdApi('POST', '/jobs/' + encodeURIComponent(jobId) + '/run', {}, 75000);
     if (run && run.job) sdSetJob(run.job);
@@ -936,7 +936,7 @@ function sdSetJob(job) {
   if (!job) return;
   if (String(job.id) !== String(SAMDO.jobId)) return;
   SAMDO.job = job;
-  if (['completed', 'failed', 'cancelled'].indexOf(job.status) >= 0) SAMDO.pollStop();
+  if (['completed', 'failed', 'cancelled'].indexOf(job.status) >= 0) sdPollStop();
   if (sdOn() && SAMDO.sub === 'progress') renderSamdoView(document.getElementById('view'));
 }
 
@@ -950,7 +950,7 @@ async function sdRefreshJob(jobId) {
 function sdPollStart() {
   if (SAMDO.poll) return;
   SAMDO.poll = setInterval(function () {
-    if (!samdoTabAlive()) { SAMDO.pollStop(); return; }
+    if (!samdoTabAlive()) { sdPollStop(); return; }
     if (SAMDO.sub === 'progress' && SAMDO.jobId) sdRefreshJob(SAMDO.jobId);
   }, 2500);
 }
@@ -981,7 +981,7 @@ async function sdCancel() {
   var r = await sdApi('POST', '/jobs/' + encodeURIComponent(SAMDO.jobId) + '/cancel', {}, 15000);
   if (r && r.ok) {
     SAMDO.job = r.job;
-    SAMDO.pollStop();
+    sdPollStop();
     toast('작업을 취소했습니다');
     if (sdOn()) renderSamdoView(document.getElementById('view'));
   } else {
