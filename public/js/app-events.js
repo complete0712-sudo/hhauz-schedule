@@ -2252,7 +2252,7 @@
           break;
         }
         var rD = pprDraft(rk);
-        var rOpts = { extra: pprFieldsOf(rD, {}), quality: rD.quality };
+        var rOpts = { extra: pprFieldsOf(rD, {}), quality: rD.quality, mode: rD.mode || 'structure' };
         pprClose();
         sdmExecute(rk, rOpts);
         break;

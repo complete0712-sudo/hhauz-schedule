@@ -122,6 +122,20 @@ function objectInfo(opts) {
       input: { required: { image: ['IMAGE', {}] }, optional: { ckpt_name: [list('depthAnything'), {}], resolution: ['INT', {}] } }
     },
     CannyEdgePreprocessor: { input: { required: { image: ['IMAGE', {}] } } },
+    /* v40.81 — OneFormer ADE20K 영역 인식(controlnet_aux) + 색→마스크 3종 */
+    'OneFormer-ADE20K-SemSegPreprocessor': {
+      input: { required: { image: ['IMAGE', {}] }, optional: { ckpt_name: [list('oneFormer'), {}], resolution: ['INT', {}] } }
+    },
+    ImageColorToMask: { input: { required: { image: ['IMAGE', {}], color: ['INT', {}] } } },
+    MaskComposite: {
+      input: {
+        required: {
+          destination: ['MASK', {}], source: ['MASK', {}], x: ['INT', {}], y: ['INT', {}],
+          operation: [['add', 'subtract', 'multiply'], {}]
+        }
+      }
+    },
+    GrowMask: { input: { required: { mask: ['MASK', {}], expand: ['INT', {}], tapered_corners: ['BOOLEAN', {}] } } },
     IPAdapterUnifiedLoader: { input: { required: { model: ['MODEL', {}] } } },
     IPAdapterAdvanced: { input: { required: { model: ['MODEL', {}], ipadapter: ['IPADAPTER', {}], image: ['IMAGE', {}] } } },
     IPAdapterModelLoader: { input: { required: { ipadapter_file: [list('ipadapter'), {}] } } },

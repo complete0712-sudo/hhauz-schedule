@@ -1,0 +1,758 @@
+{
+ "100": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "juggernautXL_v9.safetensors"
+  },
+  "_meta": {
+   "title": "체크포인트"
+  }
+ },
+ "101": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "ohau-source.png"
+  },
+  "_meta": {
+   "title": "공간 사진"
+  }
+ },
+ "102": {
+  "class_type": "ImageScaleToTotalPixels",
+  "inputs": {
+   "image": [
+    "101",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "megapixels": 1
+  },
+  "_meta": {
+   "title": "1MP 리사이즈"
+  }
+ },
+ "103": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "100",
+    1
+   ],
+   "text": "professional architectural interior photography, RAW photo, photorealistic, finished Korean apartment interior after remodeling, soft natural daylight through windows, realistic global illumination, soft shadows, physically accurate reflections, real material textures with fine surface detail, subtle imperfections, high dynamic range, shot on Canon EOS R5, 24mm tilt-shift lens, f/8, sharp focus, ultra detailed, magazine quality, floor: 오크 헤링본 강마루, walls: 실크벽지 웜그레이, cabinets and built-in furniture: 무광 화이트 하부장"
+  },
+  "_meta": {
+   "title": "긍정 프롬프트"
+  }
+ },
+ "104": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "100",
+    1
+   ],
+   "text": "3d render, cgi, sketchup, cartoon, illustration, painting, drawing, flat shading, flat colors, plastic texture, black outlines, smooth untextured surfaces, blurry, lowres, noise, jpeg artifacts, distorted lines, warped perspective, bent walls, curved straight lines, deformed furniture, extra furniture, changed layout, oversaturated, watermark, text, logo, people"
+  },
+  "_meta": {
+   "title": "부정 프롬프트"
+  }
+ },
+ "105": {
+  "class_type": "DepthAnythingV2Preprocessor",
+  "inputs": {
+   "image": [
+    "102",
+    0
+   ],
+   "ckpt_name": "depth_anything_v2_vitl.pth",
+   "resolution": 1024
+  },
+  "_meta": {
+   "title": "깊이 추출"
+  }
+ },
+ "106": {
+  "class_type": "CannyEdgePreprocessor",
+  "inputs": {
+   "image": [
+    "102",
+    0
+   ],
+   "low_threshold": 80,
+   "high_threshold": 180,
+   "resolution": 1024
+  },
+  "_meta": {
+   "title": "선 추출"
+  }
+ },
+ "107": {
+  "class_type": "ControlNetLoader",
+  "inputs": {
+   "control_net_name": "controlnet-union-sdxl-1.0-promax.safetensors"
+  },
+  "_meta": {
+   "title": "ControlNet Union"
+  }
+ },
+ "108": {
+  "class_type": "SetUnionControlNetType",
+  "inputs": {
+   "control_net": [
+    "107",
+    0
+   ],
+   "type": "depth"
+  },
+  "_meta": {
+   "title": "Union: depth"
+  }
+ },
+ "109": {
+  "class_type": "SetUnionControlNetType",
+  "inputs": {
+   "control_net": [
+    "107",
+    0
+   ],
+   "type": "canny/lineart/anime_lineart/mlsd"
+  },
+  "_meta": {
+   "title": "Union: canny"
+  }
+ },
+ "110": {
+  "class_type": "SetUnionControlNetType",
+  "inputs": {
+   "control_net": [
+    "107",
+    0
+   ],
+   "type": "tile"
+  },
+  "_meta": {
+   "title": "Union: tile"
+  }
+ },
+ "111": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "103",
+    0
+   ],
+   "negative": [
+    "104",
+    0
+   ],
+   "control_net": [
+    "108",
+    0
+   ],
+   "image": [
+    "105",
+    0
+   ],
+   "strength": 0.75,
+   "start_percent": 0,
+   "end_percent": 0.8,
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "Depth 0.75"
+  }
+ },
+ "112": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "111",
+    0
+   ],
+   "negative": [
+    "111",
+    1
+   ],
+   "control_net": [
+    "109",
+    0
+   ],
+   "image": [
+    "106",
+    0
+   ],
+   "strength": 0.55,
+   "start_percent": 0,
+   "end_percent": 0.65,
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "Canny 0.55"
+  }
+ },
+ "113": {
+  "class_type": "IPAdapterUnifiedLoader",
+  "inputs": {
+   "model": [
+    "100",
+    0
+   ],
+   "preset": "PLUS (high strength)"
+  },
+  "_meta": {
+   "title": "IP-Adapter 로드"
+  }
+ },
+ "114": {
+  "class_type": "OneFormer-ADE20K-SemSegPreprocessor",
+  "inputs": {
+   "image": [
+    "102",
+    0
+   ],
+   "resolution": 1024
+  },
+  "_meta": {
+   "title": "영역 인식 (OneFormer ADE20K)"
+  }
+ },
+ "115": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "ohau-material-01.png"
+  },
+  "_meta": {
+   "title": "자재 1: 오크 헤링본 강마루"
+  }
+ },
+ "116": {
+  "class_type": "ImageColorToMask",
+  "inputs": {
+   "image": [
+    "114",
+    0
+   ],
+   "color": 5255730
+  },
+  "_meta": {
+   "title": "바닥 색 #503232"
+  }
+ },
+ "117": {
+  "class_type": "ImageColorToMask",
+  "inputs": {
+   "image": [
+    "114",
+    0
+   ],
+   "color": 16714076
+  },
+  "_meta": {
+   "title": "바닥 색 #ff095c"
+  }
+ },
+ "118": {
+  "class_type": "MaskComposite",
+  "inputs": {
+   "destination": [
+    "116",
+    0
+   ],
+   "source": [
+    "117",
+    0
+   ],
+   "x": 0,
+   "y": 0,
+   "operation": "add"
+  },
+  "_meta": {
+   "title": "바닥 합치기"
+  }
+ },
+ "119": {
+  "class_type": "GrowMask",
+  "inputs": {
+   "mask": [
+    "118",
+    0
+   ],
+   "expand": 6,
+   "tapered_corners": true
+  },
+  "_meta": {
+   "title": "바닥 마스크"
+  }
+ },
+ "120": {
+  "class_type": "IPAdapterAdvanced",
+  "inputs": {
+   "model": [
+    "113",
+    0
+   ],
+   "ipadapter": [
+    "113",
+    1
+   ],
+   "image": [
+    "115",
+    0
+   ],
+   "weight": 0.8,
+   "weight_type": "style transfer",
+   "combine_embeds": "concat",
+   "start_at": 0,
+   "end_at": 0.9,
+   "embeds_scaling": "V only",
+   "attn_mask": [
+    "119",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "자재 1 → 바닥"
+  }
+ },
+ "121": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "ohau-material-02.png"
+  },
+  "_meta": {
+   "title": "자재 2: 실크벽지 웜그레이"
+  }
+ },
+ "122": {
+  "class_type": "ImageColorToMask",
+  "inputs": {
+   "image": [
+    "114",
+    0
+   ],
+   "color": 7895160
+  },
+  "_meta": {
+   "title": "벽 색 #787878"
+  }
+ },
+ "123": {
+  "class_type": "GrowMask",
+  "inputs": {
+   "mask": [
+    "122",
+    0
+   ],
+   "expand": 6,
+   "tapered_corners": true
+  },
+  "_meta": {
+   "title": "벽 마스크"
+  }
+ },
+ "124": {
+  "class_type": "IPAdapterAdvanced",
+  "inputs": {
+   "model": [
+    "120",
+    0
+   ],
+   "ipadapter": [
+    "113",
+    1
+   ],
+   "image": [
+    "121",
+    0
+   ],
+   "weight": 0.8,
+   "weight_type": "style transfer",
+   "combine_embeds": "concat",
+   "start_at": 0,
+   "end_at": 0.9,
+   "embeds_scaling": "V only",
+   "attn_mask": [
+    "123",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "자재 2 → 벽"
+  }
+ },
+ "125": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "ohau-material-03.png"
+  },
+  "_meta": {
+   "title": "자재 3: 무광 화이트 하부장"
+  }
+ },
+ "126": {
+  "class_type": "ImageColorToMask",
+  "inputs": {
+   "image": [
+    "114",
+    0
+   ],
+   "color": 14681599
+  },
+  "_meta": {
+   "title": "가구·수납 색 #e005ff"
+  }
+ },
+ "127": {
+  "class_type": "ImageColorToMask",
+  "inputs": {
+   "image": [
+    "114",
+    0
+   ],
+   "color": 16713543
+  },
+  "_meta": {
+   "title": "가구·수납 색 #ff0747"
+  }
+ },
+ "128": {
+  "class_type": "MaskComposite",
+  "inputs": {
+   "destination": [
+    "126",
+    0
+   ],
+   "source": [
+    "127",
+    0
+   ],
+   "x": 0,
+   "y": 0,
+   "operation": "add"
+  },
+  "_meta": {
+   "title": "가구·수납 합치기"
+  }
+ },
+ "129": {
+  "class_type": "ImageColorToMask",
+  "inputs": {
+   "image": [
+    "114",
+    0
+   ],
+   "color": 524287
+  },
+  "_meta": {
+   "title": "가구·수납 색 #07ffff"
+  }
+ },
+ "130": {
+  "class_type": "MaskComposite",
+  "inputs": {
+   "destination": [
+    "128",
+    0
+   ],
+   "source": [
+    "129",
+    0
+   ],
+   "x": 0,
+   "y": 0,
+   "operation": "add"
+  },
+  "_meta": {
+   "title": "가구·수납 합치기"
+  }
+ },
+ "131": {
+  "class_type": "ImageColorToMask",
+  "inputs": {
+   "image": [
+    "114",
+    0
+   ],
+   "color": 406527
+  },
+  "_meta": {
+   "title": "가구·수납 색 #0633ff"
+  }
+ },
+ "132": {
+  "class_type": "MaskComposite",
+  "inputs": {
+   "destination": [
+    "130",
+    0
+   ],
+   "source": [
+    "131",
+    0
+   ],
+   "x": 0,
+   "y": 0,
+   "operation": "add"
+  },
+  "_meta": {
+   "title": "가구·수납 합치기"
+  }
+ },
+ "133": {
+  "class_type": "GrowMask",
+  "inputs": {
+   "mask": [
+    "132",
+    0
+   ],
+   "expand": 6,
+   "tapered_corners": true
+  },
+  "_meta": {
+   "title": "가구·수납 마스크"
+  }
+ },
+ "134": {
+  "class_type": "IPAdapterAdvanced",
+  "inputs": {
+   "model": [
+    "124",
+    0
+   ],
+   "ipadapter": [
+    "113",
+    1
+   ],
+   "image": [
+    "125",
+    0
+   ],
+   "weight": 0.8,
+   "weight_type": "style transfer",
+   "combine_embeds": "concat",
+   "start_at": 0,
+   "end_at": 0.9,
+   "embeds_scaling": "V only",
+   "attn_mask": [
+    "133",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "자재 3 → 가구·수납"
+  }
+ },
+ "135": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "102",
+    0
+   ],
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "원본 인코드"
+  }
+ },
+ "136": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "134",
+    0
+   ],
+   "positive": [
+    "112",
+    0
+   ],
+   "negative": [
+    "112",
+    1
+   ],
+   "latent_image": [
+    "135",
+    0
+   ],
+   "seed": 123456789,
+   "steps": 30,
+   "cfg": 4.5,
+   "sampler_name": "dpmpp_2m_sde",
+   "scheduler": "karras",
+   "denoise": 0.9
+  },
+  "_meta": {
+   "title": "1차 실사화 (실사 우선)"
+  }
+ },
+ "137": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "136",
+    0
+   ],
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "1차 디코드"
+  }
+ },
+ "138": {
+  "class_type": "UpscaleModelLoader",
+  "inputs": {
+   "model_name": "4x-UltraSharp.pth"
+  },
+  "_meta": {
+   "title": "업스케일 모델"
+  }
+ },
+ "139": {
+  "class_type": "ImageUpscaleWithModel",
+  "inputs": {
+   "upscale_model": [
+    "138",
+    0
+   ],
+   "image": [
+    "137",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "4x 업스케일"
+  }
+ },
+ "140": {
+  "class_type": "ImageScaleBy",
+  "inputs": {
+   "image": [
+    "139",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "scale_by": 0.375
+  },
+  "_meta": {
+   "title": "1.5배로 맞춤"
+  }
+ },
+ "141": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "112",
+    0
+   ],
+   "negative": [
+    "112",
+    1
+   ],
+   "control_net": [
+    "110",
+    0
+   ],
+   "image": [
+    "140",
+    0
+   ],
+   "strength": 0.5,
+   "start_percent": 0,
+   "end_percent": 0.9,
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "Tile 0.5"
+  }
+ },
+ "142": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "140",
+    0
+   ],
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "고해상도 인코드"
+  }
+ },
+ "143": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "134",
+    0
+   ],
+   "positive": [
+    "141",
+    0
+   ],
+   "negative": [
+    "141",
+    1
+   ],
+   "latent_image": [
+    "142",
+    0
+   ],
+   "seed": 123456789,
+   "steps": 20,
+   "cfg": 4.5,
+   "sampler_name": "dpmpp_2m",
+   "scheduler": "karras",
+   "denoise": 0.4
+  },
+  "_meta": {
+   "title": "2차 디테일 (tile)"
+  }
+ },
+ "144": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "143",
+    0
+   ],
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "최종 디코드"
+  }
+ },
+ "145": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "144",
+    0
+   ],
+   "filename_prefix": "OHU_render"
+  },
+  "_meta": {
+   "title": "저장"
+  }
+ }
+}

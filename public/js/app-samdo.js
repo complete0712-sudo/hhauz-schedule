@@ -401,6 +401,7 @@ function sdComfyResultHTML() {
     +   '<div><em>ComfyUI</em><b>' + esc(r.system && r.system.comfyui ? 'v' + r.system.comfyui : '—') + '</b></div>'
     +   '<div><em>노드</em><b>' + okNodes + '/' + nodes.length + '</b></div>'
     + '</div>'
+    + (r.guarded ? '<p class="sd-hintline">문지기 주소(비밀 키 포함)로 연결됐습니다 — 키가 맞는 요청만 PC 로 들어갑니다.</p>' : '')
     + '<ul class="sd-comfy-models">' + rows + '</ul>'
     + (fix.length ? '<div class="sd-note warn"><b>설치가 더 필요합니다</b><span>' + fix.join('</span><span>') + '</span></div>'
       : '<p class="sd-comfy-good">모델·노드가 모두 준비되었습니다 — 바로 렌더링할 수 있습니다.</p>')
@@ -412,13 +413,13 @@ function sdComfyGuideHTML() {
   var models = ((SAMDO.status || {}).comfyui || {}).models || {};
   return '<div class="sd-comfy-guide">'
     + '<ol>'
-    +   '<li><b>내려받기</b> — <a href="' + SD_COMFY_KIT + '" download>OHU-comfyui-pc-kit.zip</a> 을 PC 에 받아 압축을 풉니다.</li>'
-    +   '<li><b>1_모델_노드_설치.bat</b> — ComfyUI 폴더에서 한 번 실행하면 ControlNet·IP-Adapter 노드와 아래 모델을 자동으로 내려받습니다. ComfyUI 는 최신판(0.3.30 이상)이어야 합니다.</li>'
-    +   '<li><b>2_OHU_연결_실행.bat</b> — ComfyUI 와 터널을 함께 켜고 주소를 콘솔에 크게 보여 줍니다. 그 주소를 위 칸에 넣고 [저장] → [연결 테스트].</li>'
+    +   '<li><b>내려받기</b> — <a href="' + SD_COMFY_KIT + '" download>OHU-comfyui-pc-kit.zip</a> 을 PC 에 받아 압축을 풉니다(파일명이 모두 영문이라 Windows 에서 깨지지 않습니다).</li>'
+    +   '<li><b>1_install_models.bat</b> — ComfyUI 폴더에서 한 번 실행하면 ControlNet·IP-Adapter 노드와 OneFormer·Depth·Union 모델을 자동으로 내려받습니다. ComfyUI 는 최신판(0.3.30 이상)이어야 합니다.</li>'
+    +   '<li><b>2_start_OHU_comfyui.bat</b> — ComfyUI·문지기·터널을 함께 켜고 비밀 키가 붙은 주소(<b>/k/키</b>)를 콘솔에 크게 보여 줍니다. 그 주소를 그대로 위 칸에 넣고 [저장] → [연결 테스트].</li>'
     + '</ol>'
     + '<ul class="sd-comfy-files">'
     +   [['checkpoint', '체크포인트'], ['controlnetUnion', 'ControlNet Union ProMax'], ['depthAnything', 'Depth Anything V2'],
-          ['ipadapter', 'IP-Adapter'], ['clipVision', 'CLIP Vision'], ['upscaler', '업스케일러 4x']].map(function (k) {
+          ['oneFormer', 'OneFormer ADE20K'], ['ipadapter', 'IP-Adapter'], ['clipVision', 'CLIP Vision'], ['upscaler', '업스케일러 4x']].map(function (k) {
       return '<li><span>' + esc(k[1]) + '</span><b>' + esc(models[k[0]] || '') + '</b></li>';
     }).join('')
     + '</ul>'
@@ -437,7 +438,7 @@ function sdComfyCardHTML() {
     +   '<button type="button" class="sd-link" data-sdact="comfy-guide">' + (SAMDO.comfy.guide ? '설치 안내 닫기' : 'PC 설치 안내') + '</button></div>'
     + '<div class="sd-comfy-row">'
     +   '<label class="sd-field"><span>ComfyUI 서버 주소</span>'
-    +   '<input type="url" inputmode="url" autocomplete="off" spellcheck="false" data-sdinput="comfy-url" value="' + esc(val) + '" placeholder="https://xxxx.trycloudflare.com"></label>'
+    +   '<input type="url" inputmode="url" autocomplete="off" spellcheck="false" data-sdinput="comfy-url" value="' + esc(val) + '" placeholder="https://xxxx.trycloudflare.com/k/비밀키"></label>'
     +   '<button type="button" class="btn' + (val && val !== saved ? ' primary' : '') + ' sm" data-sdact="comfy-save"' + (busy ? ' disabled' : '') + '>' + (SAMDO.comfy.saving ? '저장 중…' : '저장') + '</button>'
     +   '<button type="button" class="btn sm" data-sdact="comfy-test"' + (busy ? ' disabled' : '') + '>' + (SAMDO.comfy.busy ? '확인 중…' : '연결 테스트') + '</button>'
     + '</div>'
@@ -676,12 +677,17 @@ function sdProgressHTML() {
 
   var compare = '';
   if (job.resultFileId) {
+    var cInfo = job.comfy || {};
+    var cLine = sdmAreaLine(cInfo.materials);
     compare = '<section class="sd-card">'
       + '<div class="sd-ch"><b>원본 · 결과</b><span>' + (job.resultWidth ? job.resultWidth + '×' + job.resultHeight : '') + '</span></div>'
       + '<div class="sd-compare">'
       +   '<figure class="sd-fig"><div class="sd-ph" data-sdimg data-job="' + esc(job.id) + '" data-file="' + esc(job.sourceFileId) + '" data-alt="원본"><span>원본</span></div><figcaption>원본</figcaption></figure>'
       +   '<figure class="sd-fig"><div class="sd-ph" data-sdimg data-job="' + esc(job.id) + '" data-file="' + esc(job.resultFileId) + '" data-alt="결과"><span>결과</span></div><figcaption>AI 렌더링 결과</figcaption></figure>'
       + '</div>'
+      + ((cLine || cInfo.modeLabel) ? '<div class="sd-areas">'
+        + (cInfo.modeLabel ? '<em class="sd-chip mute">' + esc(cInfo.modeLabel) + '</em>' : '')
+        + (cLine ? '<p><b>자재가 들어간 자리</b><span>' + esc(cLine) + '</span></p>' : '') + '</div>' : '')
       + '<div class="sd-acts">'
       +   '<button type="button" class="btn sm" data-sdact="download" data-file="' + esc(job.resultFileId) + '">결과 다운로드</button>'
       +   '<button type="button" class="btn sm" data-sdact="save">현장 이력에 저장' + (job.savedAt ? '됨' : '') + '</button>'
@@ -1437,9 +1443,14 @@ function sdmMatHash(list) {
   for (var i = 0; i < s.length; i++) h = (((h * 33) ^ s.charCodeAt(i)) >>> 0);
   return h.toString(36);
 }
-/* 마감재 사진 주소 모으기 — 서버(ComfyUI 업로드)가 읽을 수 있는 것만. 최대 3장. */
+/* 마감재 사진 주소 모으기 — 서버(ComfyUI 업로드)가 읽을 수 있는 것만. 최대 6장.
+   v40.81 — 사진과 함께 이름·분류·자리도 보낸다(materialMeta). 서버가 그것으로 영역(바닥·벽·가구…)을 정한다. */
 function sdmMaterialRefs(list) {
-  var out = [];
+  return sdmMaterialPayload(list).images;
+}
+function sdmMaterialPayload(list) {
+  var images = [];
+  var meta = [];
   (list || []).forEach(function (x) {
     if (!x || !x.image) return;
     var src = '';
@@ -1447,9 +1458,15 @@ function sdmMaterialRefs(list) {
     if (!src) return;
     if (/^data:image\/(jpeg|png|webp);base64,/.test(src)) { if (src.length > 500000) return; }
     else if (!/^https?:\/\//i.test(src) && !/^\/api\/photo\?id=/.test(src)) return;
-    out.push(src);
+    images.push(src);
+    meta.push({
+      title: [x.brand, x.name || x.model].filter(Boolean).join(' '),
+      label: String(x.label || ''),
+      category: String(x.category || ''),
+      region: ''
+    });
   });
-  return out.slice(0, 3);
+  return { images: images.slice(0, 6), meta: meta.slice(0, 6) };
 }
 function sdmState(site, key) {
   var list = sdmMaterials(site, key);
@@ -1643,6 +1660,34 @@ function sdmClose() {
 }
 function sdmPaintIfOpen() { if (SDM.open) sdmPaint(); }
 
+/* v40.81 — 어느 자재가 어느 영역에 들어갔는지: `바닥 ← 오크 강마루 · 벽 ← 실크벽지` */
+var SD_REGION_LABEL = { floor: '바닥', wall: '벽', ceiling: '천장', cabinet: '가구·수납', door: '문', counter: '상판', curtain: '커튼' };
+function sdmAreaLine(materials) {
+  var list = Array.isArray(materials) ? materials : [];
+  var parts = [];
+  list.forEach(function (m) {
+    if (!m) return;
+    var label = m.region ? (SD_REGION_LABEL[m.region] || m.region) : '전체';
+    if (parts.indexOf(label) >= 0) return;
+    var names = list.filter(function (x) {
+      var l = x && x.region ? (SD_REGION_LABEL[x.region] || x.region) : '전체';
+      return l === label;
+    }).map(function (x) { return String(x.name || '자재'); });
+    parts.push(label + ' ← ' + names.join(', '));
+  });
+  return parts.join(' · ');
+}
+function sdmAreasHTML() {
+  var job = SDM.job || {};
+  var c = job.comfy || {};
+  var line = sdmAreaLine(c.materials);
+  if (!line && !c.modeLabel) return '';
+  return '<div class="sdm-areas">'
+    + (c.modeLabel ? '<em class="sdm-area-mode">' + esc(c.modeLabel) + '</em>' : '')
+    + (line ? '<p><b>자재가 들어간 자리</b><span>' + esc(line) + '</span></p>' : '')
+    + '</div>';
+}
+
 function sdmChipsHTML() {
   if (!SDM.list.length) {
     return '<div class="sdm-none"><b>선택된 마감재가 없습니다</b><span>마감재 리스트에서 이 공간의 벽지·바닥·타일·필름 등을 먼저 고르면 그 자재가 자동으로 반영됩니다. 자재 없이 사진만 실사화할 수도 있습니다.</span></div>';
@@ -1731,6 +1776,7 @@ function sdmPaint() {
     +   '</div>'
     +   sdmChipsHTML()
     +   sdmStatusHTML()
+    +   sdmAreasHTML()
     +   '<p class="sdm-legal">AI가 만든 이미지이며 실제 시공 사진이 아닙니다. 구조·가구 위치는 원본을 기준으로 유지하도록 지시하지만 100% 보장하지 않습니다.</p>'
     + '</div>'
     + sdmFootHTML()
@@ -1804,6 +1850,7 @@ async function sdmExecute(key, opts) {
     sdmPaintIfOpen();
     var list = opts.forceFull ? [] : SDM.list;
     var taskType = list.length ? 'material' : 'full';
+    var payload = sdmMaterialPayload(list);
     var fields = list.length ? sdmFields(site, sp, list) : {
       space: sp.ko,
       extra: (sp.ko || '이 공간') + ' 전체를 실제 촬영한 듯한 실사 사진으로. 구조와 가구 위치는 원본 그대로.'
@@ -1823,10 +1870,14 @@ async function sdmExecute(key, opts) {
       taskType: taskType,
       fields: fields,
       quality: opts.quality || '',
-      /* v40.79 — 이 공간에 고른 마감재 사진을 ComfyUI IP-Adapter 로 같이 넘긴다. */
-      materialImages: sdmMaterialRefs(list),
+      /* v40.81 — 구조 우선(기본) / 실사 우선 */
+      mode: opts.mode === 'photo' ? 'photo' : 'structure',
+      /* v40.79 — 이 공간에 고른 마감재 사진을 ComfyUI IP-Adapter 로 같이 넘긴다.
+         v40.81 — 사진마다 이름·분류·자리를 함께 넘겨 영역별로 입힌다. */
+      materialImages: payload.images,
+      materialMeta: payload.meta,
       engineVersion: SAMDO.engineVersion || (SAMDO.status || {}).engineVersion,
-      idempotencyKey: 'sdm-' + key + '-' + SDM.hash + '-' + (opts.quality || '') + '-' + Date.now().toString(36)
+      idempotencyKey: 'sdm-' + key + '-' + SDM.hash + '-' + (opts.quality || '') + '-' + (opts.mode === 'photo' ? 'photo' : 'structure') + '-' + Date.now().toString(36)
     }, 30000);
     if (!jr || !jr.ok) throw sdmFail((jr && jr.code) || 'SDM_JOB', '작업을 만들지 못했습니다', sdErrText(jr));
     SDM.jobId = jr.job.id;

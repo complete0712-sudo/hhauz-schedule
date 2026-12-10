@@ -4160,6 +4160,12 @@
     ['keep', '원본 조명 그대로']
   ];
   var PPR_QUALITY = [['medium', '기본'], ['high', '고화질'], ['xhigh', '초고화질']];
+  /* v40.81 — 렌더링 방식. 기본은 구조 우선(제안서는 배치가 틀리면 안 된다). */
+  var PPR_MODE = [['structure', '구조 우선'], ['photo', '실사 우선']];
+  var PPR_MODE_HINT = {
+    structure: '원본의 배치·선을 끝까지 붙잡습니다 — 제안서 기본값',
+    photo: '사진 느낌을 더 강하게 — 배치가 조금 달라질 수 있습니다'
+  };
   function pprDraft(spaceKey){
     var d = state.pprDraft;
     if (!d || d.space !== spaceKey){
@@ -4168,10 +4174,12 @@
         light: true, lightSel: PPR_LIGHT[0][0],
         remove: false, removeTx: '',
         extra: true, extraTx: '',
-        quality: 'medium'
+        quality: 'medium',
+        mode: 'structure'
       };
       state.pprDraft = d;
     }
+    if (!d.mode) d.mode = 'structure';
     return d;
   }
   function pprRowHTML(k, label, ctl, on){
@@ -4197,6 +4205,10 @@
     var q = PPR_QUALITY.map(function(o){
       return '<button type="button" class="ppr-qb' + (d.quality === o[0] ? ' on' : '') + '" data-ppr-q="' + o[0] + '">' + esc(o[1]) + '</button>';
     }).join('');
+    var mode = PPR_MODE.map(function(o){
+      return '<button type="button" class="ppr-qb' + (d.mode === o[0] ? ' on' : '') + '" data-ppr-m="' + o[0] + '">' + esc(o[1]) + '</button>';
+    }).join('');
+    var modeHint = PPR_MODE_HINT[d.mode] || PPR_MODE_HINT.structure;
     var photoBox = photo
       ? '<button type="button" class="ppr-photo has" data-act="ppr-photo" aria-label="' + esc(sp.ko) + ' 사진 바꾸기">'
         +   '<img src="' + esc(photo) + '" alt="' + esc(sp.ko) + ' 원본 사진" referrerpolicy="no-referrer">'
@@ -4219,6 +4231,11 @@
       +     pprRowHTML('light', '조명 · 분위기', lightCtl, d.light)
       +     pprRowHTML('remove', '특정 객체 제거 · 교체', removeCtl, d.remove)
       +     pprRowHTML('extra', '추가 요청', extraCtl, d.extra)
+      +   '</section>'
+      +   '<section class="ppr-card ppr-cq ppr-cm">'
+      +     '<h3 class="ppr-t"><i aria-hidden="true">' + PPP_ICO.spark + '</i>렌더링 방식</h3>'
+      +     '<div class="ppr-qbs ppr-mbs">' + mode + '</div>'
+      +     '<p class="ppr-mhint" data-ppr-mhint="1">' + esc(modeHint) + '</p>'
       +   '</section>'
       +   '<section class="ppr-card ppr-cq">'
       +     '<h3 class="ppr-t"><i aria-hidden="true">' + PPP_ICO.gear + '</i>결과 화질</h3>'
@@ -4247,6 +4264,19 @@
           d.quality = q.getAttribute('data-ppr-q') || 'medium';
           var list = ov.querySelectorAll('[data-ppr-q]');
           for (var i = 0; i < list.length; i++) list[i].classList.toggle('on', list[i] === q);
+        }
+        return;
+      }
+      /* v40.81 — 구조 우선 / 실사 우선 */
+      var mb = e.target && e.target.closest ? e.target.closest('[data-ppr-m]') : null;
+      if (mb){
+        var dm = state.pprDraft;
+        if (dm){
+          dm.mode = mb.getAttribute('data-ppr-m') === 'photo' ? 'photo' : 'structure';
+          var list2 = ov.querySelectorAll('[data-ppr-m]');
+          for (var j = 0; j < list2.length; j++) list2[j].classList.toggle('on', list2[j] === mb);
+          var hint = ov.querySelector('[data-ppr-mhint]');
+          if (hint) hint.textContent = PPR_MODE_HINT[dm.mode] || PPR_MODE_HINT.structure;
         }
         return;
       }

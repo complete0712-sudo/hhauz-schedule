@@ -150,7 +150,7 @@ test('여는 곳: 제안서의 공간 사진 칸 · 마감재의 메테리얼 �
 });
 
 test('실행: 3D 렌더링 실행이 작업 지시 + 화질을 sdmExecute 로 넘긴다', () => {
-  assert.match(EVENTS, /var rOpts = \{ extra: pprFieldsOf\(rD, \{\}\), quality: rD\.quality \};/);
+  assert.match(EVENTS, /var rOpts = \{ extra: pprFieldsOf\(rD, \{\}\), quality: rD\.quality, mode: rD\.mode \|\| 'structure' \};/);
   assert.match(EVENTS, /sdmExecute\(rk, rOpts\);/);
   /* 사진이 없으면 실행 대신 사진 등록으로 */
   assert.match(EVENTS, /if \(!pppPhotoSrc\(proposalOf\(rSite\), rk\)\)\{\s*\n\s*toast\('사진을 먼저 등록해 주세요'/);

@@ -1,14 +1,17 @@
-// v40.80 — ComfyUI 엔진(대표님 #42561 · #42405 · #42479 · #42494 · #42694 · #42708).
+// v40.81 — ComfyUI 엔진(대표님 #42561 · #42405 · #42479 · #42494 · #42694 · #42708 · #42811).
 //
-// ① 워크플로우·프롬프트·연결 테스트는 순수 함수라 그대로 시험한다.
+// ① 워크플로우·프롬프트·연결 테스트는 순수 함수라 그대로 시험한다. 그래프는 대표님이 주신 v3 파일
+//    (`lib/samdo/comfy-workflow.js`)이 만들고, 여기서는 앱이 그 그래프를 **그대로** 보내는지 본다.
 // ② 실행 흐름은 **실제 가짜 ComfyUI 서버**(tests/helpers/mock-comfyui.mjs)를 띄워 놓고
 //    /upload/image → /prompt → /comfy_status 폴링 → /history → /view 까지 실제로 지나간다.
 //    (무거운 그림은 그리지 않는다 — 흐름·저장·화면이 받는 값만 검증한다. 실제 화질은 대표님 PC 에서 확인해야 한다.)
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {
-  COMFY_MODELS, QUALITY_PRESETS, normalizeUrl, fitSize, presetOf,
-  buildWorkflow, buildComfyPrompt, testConnection, describeRun
+  COMFY_MODELS, QUALITY_PRESETS, normalizeUrl, guardKeyOf, fitSize, presetOf,
+  buildWorkflow, buildComfyPrompt, testConnection, describeRun,
+  classifyMaterial, regionOfMaterial, MODES, REGIONS, REQUIRED_NODES
 } from '../lib/samdo/comfyui.js';
 import { startApp } from './helpers/app-server.mjs';
 import { startMockComfy, makePng } from './helpers/mock-comfyui.mjs';
@@ -19,12 +22,25 @@ const PNG_B64 = PNG.toString('base64');
 
 function pngDataUrl() { return 'data:image/png;base64,' + PNG_B64; }
 
+const ofType = (wf, t) => Object.entries(wf).filter(([, n]) => n && n.class_type === t);
+const one = (wf, t) => (ofType(wf, t)[0] || [])[1];
+const inputOf = (wf, t, key) => {
+  const n = one(wf, t);
+  return n && n.inputs ? n.inputs[key] : undefined;
+};
+
 /* ============================================================ ① 순수 함수 */
 
-test('주소 정리 — http(s) 만 통과하고 끝 슬래시·경로를 정리한다', () => {
+test('주소 정리 — http(s) 만 통과하고 끝 슬래시만 지운다(문지기 /k/키 는 그대로)', () => {
   assert.equal(normalizeUrl('https://abc.trycloudflare.com/'), 'https://abc.trycloudflare.com');
   assert.equal(normalizeUrl('  abc.trycloudflare.com  '), 'https://abc.trycloudflare.com');
   assert.equal(normalizeUrl('http://192.168.0.10:8188'), 'http://192.168.0.10:8188');
+  /* v40.81 — PC 키트가 주는 주소 모양: 끝 슬래시만 지우고 /k/<키> 는 남긴다. */
+  const guard = 'https://apple-tree-1234.trycloudflare.com/k/wtLExey08Jtk4kXm';
+  assert.equal(normalizeUrl(guard + '/'), guard);
+  assert.equal(normalizeUrl(guard), guard);
+  assert.equal(guardKeyOf(guard), 'wtLExey08Jtk4kXm');
+  assert.equal(guardKeyOf('https://abc.trycloudflare.com'), '');
   assert.equal(normalizeUrl(''), '');
   assert.equal(normalizeUrl('javascript:alert(1)'), '');
   assert.equal(normalizeUrl('ftp://x.y'), '', 'http(s) 가 아니면 저장하지 않는다');
@@ -40,134 +56,159 @@ test('크기 — 원본 비율을 지키고 64의 배수로 맞춘다', () => {
   assert.equal(none.width % 64, 0);
 });
 
-test('화질 프리셋 — 기본 1배 · 고화질 1.5배(0.375) · 초고화질 1.75배 + 최종 3072', () => {
-  assert.equal(QUALITY_PRESETS.medium.steps, 30);
-  assert.equal(QUALITY_PRESETS.medium.hires.scaleBy, 0.25);
-  assert.equal(QUALITY_PRESETS.medium.final, null);
-  assert.equal(QUALITY_PRESETS.high.hires.scaleBy, 0.375, 'v2 기본 배율');
-  assert.equal(QUALITY_PRESETS.high.final, null);
-  assert.equal(QUALITY_PRESETS.xhigh.hires.scaleBy, 0.4375);
-  assert.ok(QUALITY_PRESETS.xhigh.final.scaleBy > 0);
-  assert.equal(QUALITY_PRESETS.medium.sampler, 'dpmpp_2m_sde');
-  assert.equal(QUALITY_PRESETS.medium.hires.sampler, 'dpmpp_2m');
+test('화질 프리셋 — v3 QUALITY(basic·high·ultra)와 1:1로 이어진다', () => {
+  assert.equal(QUALITY_PRESETS.medium.v3, 'basic');
+  assert.equal(QUALITY_PRESETS.medium.hiresScale, 1.0);
+  assert.equal(QUALITY_PRESETS.medium.hiresSteps, 12);
+  assert.equal(QUALITY_PRESETS.high.v3, 'high');
+  assert.equal(QUALITY_PRESETS.high.hiresScale, 1.5);
+  assert.equal(QUALITY_PRESETS.high.hiresSteps, 20);
+  assert.equal(QUALITY_PRESETS.xhigh.v3, 'ultra');
+  assert.equal(QUALITY_PRESETS.xhigh.hiresScale, 1.75);
+  assert.equal(QUALITY_PRESETS.xhigh.finalLongSide, 3072);
   assert.equal(presetOf('xhigh').key, 'xhigh');
   assert.equal(presetOf('없는값').key, 'medium');
+  const b = buildWorkflow({ quality: 'high', sourceName: 's.png', seed: 1 });
+  assert.equal(b.preset.steps, 30);
+  assert.equal(b.preset.tile, true, 'v3 2차는 Tile ControlNet 을 쓴다');
 });
 
-test('워크플로우(기본) — v2 img2img 1MP + Union Depth/Canny, IP-Adapter·최종 업스케일 없음', () => {
-  const b = buildWorkflow({ quality: 'medium', srcWidth: 4000, srcHeight: 3000, positive: 'a', negative: 'b', sourceName: 'src.png', seed: 7 });
+test('모드 — 기본은 구조 우선, 실사 우선은 denoise·ControlNet 세기가 다르다', () => {
+  assert.equal(buildWorkflow({ sourceName: 's.png', seed: 1 }).mode, 'structure');
+  assert.equal(buildWorkflow({ sourceName: 's.png', seed: 1, mode: 'photo' }).mode, 'photo');
+  assert.equal(buildWorkflow({ sourceName: 's.png', seed: 1, mode: '이상한값' }).mode, 'structure');
+
+  const st = buildWorkflow({ sourceName: 's.png', seed: 1, mode: 'structure' });
+  const ph = buildWorkflow({ sourceName: 's.png', seed: 1, mode: 'photo' });
+  const ks = (b) => (ofType(b.workflow, 'KSampler')[0] || [])[1];
+  assert.equal(ks(st).inputs.denoise, MODES.structure.denoise);
+  assert.equal(ks(ph).inputs.denoise, MODES.photo.denoise);
+  const depth = (b) => ofType(b.workflow, 'ControlNetApplyAdvanced')[0][1].inputs.strength;
+  assert.equal(depth(st), MODES.structure.depth.strength);
+  assert.equal(depth(ph), MODES.photo.depth.strength);
+  assert.equal(st.modeLabel, '구조 우선');
+  assert.equal(ph.modeLabel, '실사 우선');
+});
+
+test('워크플로우(기본) — v3: 1MP · Depth+Canny · 자재 없으면 OneFormer/IP-Adapter 없음', () => {
+  const b = buildWorkflow({ quality: 'medium', srcWidth: 4000, srcHeight: 3000, sourceName: 'src.png', seed: 7 });
   const wf = b.workflow;
-  assert.equal(wf['4'].class_type, 'CheckpointLoaderSimple');
-  assert.equal(wf['4'].inputs.ckpt_name, COMFY_MODELS.checkpoint);
-  assert.equal(wf['10'].inputs.image, 'src.png');
-  assert.equal(wf['11'].class_type, 'ImageScaleToTotalPixels');
-  assert.equal(wf['11'].inputs.megapixels, 1);
-  assert.equal(wf['11'].inputs.upscale_method, 'lanczos');
-  assert.equal(wf['12'].class_type, 'DepthAnythingV2Preprocessor');
-  assert.equal(wf['12'].inputs.ckpt_name, COMFY_MODELS.depthAnything);
-  assert.equal(wf['13'].class_type, 'CannyEdgePreprocessor');
-  assert.equal(wf['20'].class_type, 'ControlNetLoader');
-  assert.equal(wf['20'].inputs.control_net_name, COMFY_MODELS.controlnetUnion);
-  assert.equal(wf['21'].class_type, 'SetUnionControlNetType');
-  assert.equal(wf['21'].inputs.type, 'depth');
-  assert.equal(wf['22'].class_type, 'SetUnionControlNetType');
-  assert.equal(wf['22'].inputs.type, 'canny/lineart/anime_lineart/mlsd');
-  assert.equal(wf['40'].class_type, 'ControlNetApplyAdvanced');
-  assert.equal(wf['40'].inputs.control_net[0], '21');
-  assert.equal(wf['40'].inputs.strength, 0.75);
-  assert.equal(wf['40'].inputs.end_percent, 0.8);
-  assert.equal(wf['40'].inputs.vae[0], '4');
-  assert.equal(wf['41'].inputs.control_net[0], '22');
-  assert.equal(wf['41'].inputs.strength, 0.55);
-  assert.equal(wf['41'].inputs.end_percent, 0.65);
+  assert.equal(one(wf, 'CheckpointLoaderSimple').inputs.ckpt_name, COMFY_MODELS.checkpoint);
+  assert.equal(one(wf, 'LoadImage').inputs.image, 'src.png');
+  assert.equal(inputOf(wf, 'ImageScaleToTotalPixels', 'megapixels'), 1);
+  assert.equal(inputOf(wf, 'ImageScaleToTotalPixels', 'upscale_method'), 'lanczos');
+  assert.equal(inputOf(wf, 'DepthAnythingV2Preprocessor', 'ckpt_name'), COMFY_MODELS.depthAnything);
+  assert.equal(inputOf(wf, 'ControlNetLoader', 'control_net_name'), COMFY_MODELS.controlnetUnion);
+  const types = ofType(wf, 'SetUnionControlNetType').map(([, n]) => n.inputs.type);
+  assert.deepEqual(types, ['depth', 'canny/lineart/anime_lineart/mlsd', 'tile']);
+  const cns = ofType(wf, 'ControlNetApplyAdvanced').map(([, n]) => n.inputs.strength);
+  assert.deepEqual(cns, [MODES.structure.depth.strength, MODES.structure.canny.strength, MODES.structure.tile.strength]);
   /* 원본을 그대로 VAEEncode 하는 img2img (EmptyLatentImage 없음) */
-  assert.equal(wf['70'].class_type, 'VAEEncode');
-  assert.equal(wf['70'].inputs.pixels[0], '11');
-  assert.equal(wf['60'].inputs.steps, 30);
-  assert.equal(wf['60'].inputs.cfg, 4.5);
-  assert.equal(wf['60'].inputs.denoise, 0.9);
-  assert.equal(wf['60'].inputs.seed, 7);
-  assert.equal(wf['60'].inputs.model[0], '4');
-  assert.equal(wf['60'].inputs.latent_image[0], '70');
-  assert.equal(wf['60'].inputs.positive[0], '41');
-  assert.equal(wf['81'].class_type, 'ImageUpscaleWithModel');
-  assert.equal(wf['84'].class_type, 'ImageScaleBy');
-  assert.equal(wf['84'].inputs.scale_by, 0.25);
-  assert.equal(wf['82'].inputs.denoise, 0.3);
-  assert.equal(wf['82'].inputs.sampler_name, 'dpmpp_2m');
-  assert.equal(wf['99'].inputs.images[0], '83');
-  assert.equal(wf['86'], undefined, '기본은 최종 업스케일이 없다');
-  assert.equal(wf['50'], undefined, '자재 사진이 없으면 IP-Adapter 를 넣지 않는다(바이패스)');
-  assert.equal(wf['99'].class_type, 'SaveImage');
-  /* 4000×3000 → 1MP ≈ 1152×864 */
+  assert.equal(ofType(wf, 'VAEEncode').length, 2);
+  const kss = ofType(wf, 'KSampler');
+  assert.equal(kss.length, 2);
+  assert.equal(kss[0][1].inputs.steps, 26, 'v3 기본 26스텝');
+  assert.equal(kss[0][1].inputs.cfg, 4.5);
+  assert.equal(kss[0][1].inputs.seed, 7);
+  assert.equal(kss[1][1].inputs.sampler_name, 'dpmpp_2m');
+  assert.equal(kss[1][1].inputs.denoise, 0.3);
+  assert.equal(one(wf, 'UpscaleModelLoader').inputs.model_name, '4x-UltraSharp.pth');
+  assert.equal(ofType(wf, 'IPAdapterAdvanced').length, 0, '자재가 없으면 IP-Adapter 를 넣지 않는다');
+  assert.equal(ofType(wf, 'OneFormer-ADE20K-SemSegPreprocessor').length, 0);
+  assert.equal(one(wf, 'SaveImage').inputs.filename_prefix.startsWith('OHU_render'), true);
   assert.ok(Math.abs(b.size.width * b.size.height - 1e6) < 1e5);
 });
 
-test('워크플로우(고화질) — v2 기본값(0.375) 그대로 4x → 1.5배 → 2차 디테일', () => {
+test('워크플로우(고화질) — 4x → 1.5배 → Tile 2차 디테일', () => {
   const b = buildWorkflow({ quality: 'high', srcWidth: 3000, srcHeight: 2000, sourceName: 'src.png', seed: 3 });
   const wf = b.workflow;
-  assert.equal(wf['60'].inputs.sampler_name, 'dpmpp_2m_sde');
-  assert.equal(wf['80'].inputs.model_name, '4x-UltraSharp.pth');
-  assert.equal(wf['81'].class_type, 'ImageUpscaleWithModel');
-  assert.equal(wf['84'].inputs.scale_by, 0.375);
-  assert.equal(wf['82'].class_type, 'KSampler');
-  assert.equal(wf['82'].inputs.steps, 20);
-  assert.equal(wf['82'].inputs.denoise, 0.35);
-  assert.equal(wf['83'].class_type, 'VAEDecode');
-  assert.equal(wf['99'].inputs.images[0], '83');
-  assert.equal(wf['86'], undefined);
+  const scales = ofType(wf, 'ImageScaleBy').map(([, n]) => n.inputs.scale_by);
+  assert.deepEqual(scales, [0.375]);
+  const kss = ofType(wf, 'KSampler');
+  assert.equal(kss[1][1].inputs.steps, 20);
+  assert.equal(kss[1][1].inputs.denoise, 0.4);
+  /* 2차는 Tile ControlNet 을 거친다 */
+  const cond = wf[kss[1][1].inputs.positive[0]];
+  assert.equal(wf[cond.inputs.control_net[0]].inputs.type, 'tile');
   assert.ok(Math.max(b.output.width, b.output.height) > Math.max(b.size.width, b.size.height));
 });
 
-test('워크플로우(초고화질) — 2차 디테일 뒤 4x-UltraSharp 로 긴 변 3072', () => {
+test('워크플로우(초고화질) — 마지막에 긴 변 3072px, 최종 샘플링 없음', () => {
   const b = buildWorkflow({ quality: 'xhigh', srcWidth: 4000, srcHeight: 3000, sourceName: 'src.png', seed: 3 });
   const wf = b.workflow;
-  assert.equal(wf['84'].inputs.scale_by, 0.4375);
-  assert.equal(wf['86'].class_type, 'ImageUpscaleWithModel');
-  assert.equal(wf['86'].inputs.image[0], '83');
-  assert.equal(wf['87'].class_type, 'ImageScaleBy');
-  assert.equal(wf['99'].inputs.images[0], '87');
   assert.equal(Math.max(b.output.width, b.output.height), 3072);
+  const scales = ofType(wf, 'ImageScaleBy');
+  assert.equal(scales.length, 2);
+  assert.ok(Math.abs(scales[1][1].inputs.scale_by - 3072 / (Math.sqrt(1e6 * 4000 / 3000) * 1.75 * 4)) < 0.001);
   assert.ok(Math.max(b.size.width, b.size.height) <= 2048, '샘플링 기준 크기는 2048 이하');
 });
 
-test('워크플로우 — 자재 사진이 있으면 IP-Adapter Advanced(style transfer) 가 모델 앞에 붙는다', () => {
-  const wf = buildWorkflow({ quality: 'medium', srcWidth: 1024, srcHeight: 1024, sourceName: 'src.png', materialName: 'mat1.png', seed: 1 }).workflow;
-  assert.equal(wf['50'].class_type, 'LoadImage');
-  assert.equal(wf['50'].inputs.image, 'mat1.png');
-  assert.equal(wf['51'].class_type, 'IPAdapterUnifiedLoader');
-  assert.equal(wf['51'].inputs.preset, 'PLUS (high strength)');
-  assert.equal(wf['52'].class_type, 'IPAdapterAdvanced');
-  assert.equal(wf['52'].inputs.image[0], '50');
-  assert.equal(wf['52'].inputs.weight, 0.6);
-  assert.equal(wf['52'].inputs.weight_type, 'style transfer');
-  assert.equal(wf['52'].inputs.embeds_scaling, 'V only');
-  assert.equal(wf['60'].inputs.model[0], '52');
-  assert.equal(wf['82'].inputs.model[0], '52', '2차 패스에도 자재가 걸린 모델을 쓴다');
+test('자재 여러 개 — 영역마다 IP-Adapter(attn_mask) 가 붙고 같은 영역 마스크는 재사용', () => {
+  const b = buildWorkflow({
+    quality: 'high', sourceName: 'src.png', seed: 1, mode: 'structure',
+    materials: [
+      { image: 'm1.png', title: '오크 헤링본 강마루', label: '바닥', category: '바닥재' },
+      { image: 'm2.png', title: '실크벽지 웜그레이', label: '벽', category: '벽지' },
+      { image: 'm3.png', title: '포세린 바닥타일 600각', label: '바닥', category: '바닥재' },
+      { image: 'm4.png', title: '포인트 조명', label: '조명', category: '' }
+    ]
+  });
+  const wf = b.workflow;
+  assert.equal(ofType(wf, 'OneFormer-ADE20K-SemSegPreprocessor').length, 1);
+  const ips = ofType(wf, 'IPAdapterAdvanced');
+  assert.equal(ips.length, 4);
+  assert.equal(ips.filter(([, n]) => n.inputs.attn_mask).length, 3, '영역을 아는 자재만 마스크를 받는다');
+  assert.equal(ofType(wf, 'GrowMask').length, 2, '바닥·벽 두 영역만');
+  assert.deepEqual(b.materials.map((m) => m.region), ['floor', 'wall', 'floor', null]);
+  /* 마지막 IP-Adapter 모델을 두 샘플러가 함께 쓴다 */
+  const lastIp = ips[ips.length - 1][0];
+  for (const [, ks] of ofType(wf, 'KSampler')) assert.equal(ks.inputs.model[0], lastIp);
+  /* 바닥 마스크 색 2개 (floor + rug) */
+  const colors = ofType(wf, 'ImageColorToMask').map(([, n]) => n.inputs.color);
+  assert.ok(colors.includes(REGIONS.floor.colors[0]) && colors.includes(REGIONS.floor.colors[1]));
+  /* 프롬프트에 영역과 자재가 함께 들어간다 — 화면의 `바닥 ← 오크 강마루` 와 같은 정보 */
+  assert.match(b.info.positive, /floor: 오크 헤링본 강마루/);
+  assert.match(b.info.positive, /walls: 실크벽지 웜그레이/);
 });
 
-test('프롬프트 — 자재·조명·추가 요청이 영어 문장으로 들어가고 질감·금지어가 함께 실린다', () => {
+test('자재 분류 — 앱 분류(영문 키)와 v3 판별(한국어 이름)을 함께 쓴다', () => {
+  assert.equal(classifyMaterial({ category: '바닥재', name: '오크 헤링본 강마루' }), 'floor');
+  assert.equal(classifyMaterial({ name: 'LX 실크벽지 화이트' }), 'wall');
+  assert.equal(classifyMaterial({ name: '포인트 조명' }), null);
+  assert.equal(regionOfMaterial({ category: 'countertop', name: '인조대리석' }), 'counter');
+  assert.equal(regionOfMaterial({ category: 'flooring', name: '원목' }), 'floor');
+  assert.equal(regionOfMaterial({ category: 'furniture_film', label: '가구 필름' }), 'cabinet');
+  assert.equal(regionOfMaterial({ categoryLabel: '상판', title: '예림 인조대리석' }), 'counter');
+  assert.equal(regionOfMaterial({ label: '주방 벽 타일', title: '세라믹 타일' }), 'wall');
+  assert.equal(regionOfMaterial({ label: '포인트 조명', title: 'LED' }), null);
+});
+
+test('프롬프트 — v3 기본문 + 영역 자재 + 조명·요청·금지어', () => {
   const cp = buildComfyPrompt({
-    fields: { space: '주방', materials: '상부장 무광 화이트 필름', lighting: '밝고 따뜻한 분위기 (자연광)', extra: '바닥은 그대로' }
-  }, [{ surface: '상판', brand: '예림', name: '인조대리석', color: '화이트' }]);
-  assert.match(cp.positive, /material/i);
-  assert.match(cp.positive, /상판: 예림 인조대리석, 화이트/);
+    fields: { space: '주방', lighting: '밝고 따뜻한 분위기 (자연광)', extra: '바닥은 그대로', keepOut: '창호 위치' }
+  }, [{ title: '예림 인조대리석', name: '인조대리석 화이트', category: '상판', surface: '상판', image: 'x' }]);
+  assert.match(cp.positive, /architectural interior photography/);
+  assert.match(cp.positive, /Canon EOS R5/);
   assert.match(cp.positive, /warm natural daylight/);
   assert.match(cp.positive, /바닥은 그대로/);
-  assert.match(cp.positive, /Canon EOS R5/, 'v2 기본 프롬프트(카메라·렌즈)가 바탕에 있다');
-  assert.match(cp.positive, /wood grain/);
+  assert.match(cp.positive, /space: 주방/);
   assert.match(cp.negative, /watermark/);
   assert.match(cp.negative, /3d render/);
-  assert.match(cp.negative, /sketchup/);
+  assert.match(cp.negative, /창호 위치/);
   assert.equal(cp.materialCount, 1);
 });
 
 test('describeRun — 어떤 조합으로 돌렸는지 한 줄로 남긴다', () => {
-  const s = describeRun({ quality: 'high', size: { width: 1152, height: 864 }, output: { width: 1728, height: 1296 }, materialName: 'm.png' });
-  assert.match(s, /ComfyUI SDXL/);
+  const s = describeRun({
+    quality: 'high', mode: 'structure',
+    size: { width: 1152, height: 864 }, output: { width: 1728, height: 1296 },
+    materials: [{ region: 'floor', name: 'a' }, { region: 'wall', name: 'b' }]
+  });
+  assert.match(s, /ComfyUI SDXL v3/);
   assert.match(s, /고화질/);
-  assert.match(s, /Union Depth\+Canny/);
-  assert.match(s, /IP-Adapter Plus/);
+  assert.match(s, /구조 우선/);
+  assert.match(s, /Union Depth\+Canny\+tile/);
+  assert.match(s, /IP-Adapter Plus ×2\(바닥·벽\)/);
   assert.match(s, /4x-UltraSharp/);
   assert.match(s, /1152×864/);
   assert.match(s, /1728×1296/);
@@ -175,7 +216,7 @@ test('describeRun — 어떤 조합으로 돌렸는지 한 줄로 남긴다', ()
 
 /* ============================================================ ② 연결 테스트 */
 
-test('연결 테스트 — 온라인 · GPU · 모델/노드가 모두 준비되면 ready', async () => {
+test('연결 테스트 — v3 노드·모델이 모두 준비되면 ready', async () => {
   const comfy = await startMockComfy();
   try {
     const t = await testConnection(comfy.url);
@@ -187,18 +228,19 @@ test('연결 테스트 — 온라인 · GPU · 모델/노드가 모두 준비되
     assert.equal(t.system.comfyui, '0.3.40');
     assert.equal(t.missingNodes.length, 0);
     assert.equal(t.missingModels.length, 0);
-    assert.equal(t.nodes.length >= 18, true);
-    assert.equal(t.models.length, 6);
+    assert.equal(t.nodes.length, REQUIRED_NODES.length);
+    assert.equal(t.models.length, 7);
     assert.equal(t.workflow.ok, true);
-    assert.ok(t.nodes.some((n) => n.name === 'IPAdapterAdvanced' && n.ok));
-    assert.ok(t.nodes.some((n) => n.name === 'SetUnionControlNetType' && n.ok));
-    assert.ok(t.models.some((m) => m.key === 'controlnetUnion' && m.ok));
-    assert.ok(t.models.some((m) => m.key === 'depthAnything' && m.ok));
+    for (const n of ['OneFormer-ADE20K-SemSegPreprocessor', 'ImageColorToMask', 'MaskComposite', 'GrowMask', 'IPAdapterAdvanced', 'SetUnionControlNetType']) {
+      assert.ok(t.nodes.some((x) => x.name === n && x.ok), n + ' 가 체크리스트에 없습니다');
+    }
+    assert.ok(t.models.some((m) => m.key === 'oneFormer' && m.ok), 'OneFormer 모델이 체크리스트에 없습니다');
+    assert.equal(t.mode, undefined);
   } finally { await comfy.close(); }
 });
 
 test('연결 테스트 — 모델·노드가 빠지면 무엇이 없는지 이름으로 알려 준다', async () => {
-  const comfy = await startMockComfy({ omitModels: ['ipadapter'], omitNodes: ['CannyEdgePreprocessor'] });
+  const comfy = await startMockComfy({ omitModels: ['ipadapter'], omitNodes: ['GrowMask'] });
   try {
     const t = await testConnection(comfy.url);
     assert.equal(t.ok, true);
@@ -206,18 +248,24 @@ test('연결 테스트 — 모델·노드가 빠지면 무엇이 없는지 이�
     assert.deepEqual(t.missingModels.map((m) => m.key), ['ipadapter']);
     assert.equal(t.missingModels[0].file, COMFY_MODELS.ipadapter);
     assert.equal(t.missingModels[0].where, 'models/ipadapter');
-    assert.deepEqual(t.missingNodes.map((n) => n.name), ['CannyEdgePreprocessor']);
-    assert.equal(t.missingNodes[0].pack, 'comfyui_controlnet_aux');
+    assert.deepEqual(t.missingNodes.map((n) => n.name), ['GrowMask']);
+    assert.equal(t.missingNodes[0].pack, 'ComfyUI 기본');
   } finally { await comfy.close(); }
 });
 
 test('연결 테스트 — 노드 판이 달라 우리 워크플로우의 입력이 빠지면 그 이름을 알려 준다', async () => {
-  const comfy = await startMockComfy({ requireInputs: { IPAdapterAdvanced: ['unexpected_input'] } });
+  const comfy = await startMockComfy({ requireInputs: { GrowMask: ['unexpected_input'] } });
   try {
     const t = await testConnection(comfy.url);
     assert.equal(t.online, true);
     assert.equal(t.ready, false);
-    assert.deepEqual(t.workflow.issues, [{ node: 'IPAdapterAdvanced', id: '52', missing: 'unexpected_input' }]);
+    assert.equal(t.workflow.issues.length, 2, '바닥·벽 마스크 두 자리 모두 같은 입력이 빠졌다');
+    for (const issue of t.workflow.issues) {
+      assert.equal(issue.node, 'GrowMask');
+      assert.equal(issue.missing, 'unexpected_input');
+    }
+    /* 점검에 쓰는 샘플도 v3 그래프(OneFormer·tile 포함)다 */
+    assert.ok(t.workflow.nodes.indexOf('OneFormer-ADE20K-SemSegPreprocessor') >= 0);
   } finally { await comfy.close(); }
 });
 
@@ -279,6 +327,7 @@ test('ComfyUI 앱 흐름 (설정 · 실행 · 폴링 · 결과 저장)', async (
     await t.test('주소 저장 · 연결 테스트 · 상태 응답', async () => {
       const before = await call('GET', '/api/samdo/status', { token });
       assert.equal(before.body.comfyui.configured, false);
+      assert.equal(before.body.comfyui.mode, 'structure', '기본 렌더링 방식은 구조 우선');
       assert.equal(before.body.engineReady, false);
 
       const noUrl = await call('POST', '/api/samdo/comfy_test', { token, body: {} });
@@ -289,6 +338,7 @@ test('ComfyUI 앱 흐름 (설정 · 실행 · 폴링 · 결과 저장)', async (
       assert.equal(tested.body.ready, true);
       assert.equal(tested.body.gpu.vramTotalMb, 12288);
       assert.equal(tested.body.savedNow, false);
+      assert.equal(tested.body.models.length, 7);
       assert.ok(!/test-key|token/i.test(tested.raw), '연결 응답에 비밀값이 없어야 합니다');
 
       const saved = await call('POST', '/api/samdo/config', { token, body: { comfyuiUrl: comfy.url, imageProvider: 'comfyui' } });
@@ -305,31 +355,52 @@ test('ComfyUI 앱 흐름 (설정 · 실행 · 폴링 · 결과 저장)', async (
       assert.equal(again.body.savedNow, true);
       assert.equal(again.body.checkedUrl, comfy.url);
 
+      /* 문지기 주소(/k/키)도 같은 값으로 저장되고, 주소를 자르지 않고 그대로 부른다.
+         (여기 가짜 서버는 /k/ 경로를 모르므로 404 가 온다 — 경로가 잘리지 않았다는 증거다.) */
+      const guardedUrl = comfy.url + '/k/wtLExey08Jtk4kXm';
+      const gsave = await call('POST', '/api/samdo/config', { token, body: { comfyuiUrl: guardedUrl } });
+      assert.equal(gsave.body.config.comfyuiUrl, guardedUrl, '/k/키 가 잘리지 않아야 합니다');
+      const gtest = await call('POST', '/api/samdo/comfy_test', { token, body: {} });
+      assert.equal(gtest.body.ok, false);
+      assert.match(gtest.body.code, /COMFY_HTTP_4/);
+
       /* http(s) 가 아닌 주소는 저장하지 않는다. */
       const badSave = await call('POST', '/api/samdo/config', { token, body: { comfyuiUrl: 'javascript:alert(1)' } });
       assert.equal(badSave.body.config.comfyuiUrl, '');
       await call('POST', '/api/samdo/config', { token, body: { comfyuiUrl: comfy.url } });
     });
 
-    await t.test('원본+자재 업로드 → /prompt → 폴링 → 결과 저장', async () => {
+    await t.test('원본+자재 업로드 → /prompt → 폴링 → 결과 저장 (v3 영역별)', async () => {
       const up = await upload('주방.png');
       assert.equal(up.body.ok, true);
 
       /* 자재 사진 — 제안서 사진 저장소(/api/photo)에 올리고 그 주소를 넘긴다(앱이 실제로 쓰는 모양). */
-      const matPhoto = await call('POST', '/api/photo', { token, body: { data: pngDataUrl(), kind: 'photo', name: '상판.png' } });
-      assert.equal(matPhoto.body.ok, true);
-      const matRef = '/api/photo?id=' + matPhoto.body.id;
+      const matPhoto = async (name) => {
+        const r = await call('POST', '/api/photo', { token, body: { data: pngDataUrl(), kind: 'photo', name } });
+        return '/api/photo?id=' + r.body.id;
+      };
+      const floorRef = await matPhoto('바닥.png');
+      const wallRef = await matPhoto('벽지.png');
 
       const created = await createJob({
         sourceFileId: up.body.fileId, sourceName: '주방.png',
         taskType: 'material',
-        fields: { space: '주방', materials: '상판 인조대리석 화이트', targets: '상판', lighting: '밝고 따뜻한 분위기 (자연광)' },
+        mode: 'structure',
+        fields: { space: '주방', materials: '바닥 오크 강마루 · 벽 실크벽지', targets: '바닥과 벽', lighting: '밝고 따뜻한 분위기 (자연광)' },
         quality: 'high',
-        materialImages: [matRef, 'not-a-url', 'javascript:alert(1)'],
+        materialImages: [floorRef, wallRef, 'not-a-url', 'javascript:alert(1)'],
+        materialMeta: [
+          { title: 'LX하우시스 오크 강마루', label: '바닥', category: '바닥재' },
+          { title: 'LX 실크벽지 웜그레이', label: '벽', category: '벽지' }
+        ],
         idempotencyKey: 'comfy-1'
       });
       assert.equal(created.body.ok, true);
-      assert.deepEqual(created.body.job.materialImages, [matRef], '쓸 수 있는 자재 사진만 남는다');
+      assert.deepEqual(created.body.job.materialImages, [floorRef, wallRef], '쓸 수 있는 자재 사진만 남는다');
+      assert.equal(created.body.job.mode, 'structure');
+      assert.equal(created.body.job.materialMeta.length, 2);
+      assert.equal(created.body.job.materialMeta[0].region, 'floor', '분류에서 영역을 정해 둔다');
+      assert.equal(created.body.job.materialMeta[1].region, 'wall');
       const jobId = created.body.job.id;
 
       const uploadsBefore = comfy.state.uploads.length;
@@ -340,34 +411,39 @@ test('ComfyUI 앱 흐름 (설정 · 실행 · 폴링 · 결과 저장)', async (
       assert.equal(run.body.job.status, 'generating');
       assert.equal(run.body.job.comfy.promptId, run.body.promptId);
       assert.equal(run.body.job.comfy.preset, 'high');
+      assert.equal(run.body.job.comfy.mode, 'structure');
+      assert.equal(run.body.job.comfy.modeLabel, '구조 우선');
+      assert.equal(run.body.job.comfy.tile, true);
+      assert.deepEqual(run.body.job.comfy.materials.map((m) => m.region), ['floor', 'wall'], 'info.materials 에 영역이 남는다');
       /* 원본(768×512, 3:2) 비율을 지키며 1MP — ImageScaleToTotalPixels 와 같은 규칙. */
       const sz = run.body.job.comfy.size;
       assert.ok(Math.abs(sz.width * sz.height - 1e6) < 1.2e5, 'size: ' + JSON.stringify(sz));
       assert.ok(Math.abs(sz.width / sz.height - 768 / 512) < 0.05, '비율 유지');
       assert.ok(run.body.job.comfy.output.width > sz.width, '고화질은 1.5배 큰 그림을 낸다');
 
-      /* 실제로 ComfyUI 에 올라간 것 — 원본 1장 + 자재 1장 */
+      /* 실제로 ComfyUI 에 올라간 것 — 원본 1장 + 자재 2장 */
       const uploaded = comfy.state.uploads.slice(uploadsBefore);
-      assert.equal(uploaded.length, 2);
+      assert.equal(uploaded.length, 3);
       assert.ok(uploaded.some((u) => /-source\.png$/.test(u.name)));
       assert.ok(uploaded.some((u) => /-mat1\.png$/.test(u.name)));
+      assert.ok(uploaded.some((u) => /-mat2\.png$/.test(u.name)));
 
-      /* /prompt 에 실제로 들어간 노드 */
+      /* /prompt 에 실제로 들어간 노드 — v3 그래프 전부 */
       const lastPrompt = comfy.state.prompts[comfy.state.prompts.length - 1];
-      for (const need of ['CheckpointLoaderSimple', 'ImageScaleToTotalPixels', 'DepthAnythingV2Preprocessor', 'CannyEdgePreprocessor', 'SetUnionControlNetType', 'ControlNetApplyAdvanced', 'IPAdapterUnifiedLoader', 'IPAdapterAdvanced', 'VAEEncode', 'KSampler', 'UpscaleModelLoader', 'ImageUpscaleWithModel', 'ImageScaleBy', 'SaveImage']) {
+      for (const need of ['CheckpointLoaderSimple', 'ImageScaleToTotalPixels', 'DepthAnythingV2Preprocessor', 'CannyEdgePreprocessor', 'SetUnionControlNetType', 'ControlNetApplyAdvanced', 'OneFormer-ADE20K-SemSegPreprocessor', 'ImageColorToMask', 'MaskComposite', 'GrowMask', 'IPAdapterUnifiedLoader', 'IPAdapterAdvanced', 'VAEEncode', 'KSampler', 'UpscaleModelLoader', 'ImageUpscaleWithModel', 'ImageScaleBy', 'SaveImage']) {
         assert.ok(lastPrompt.nodes.indexOf(need) >= 0, need + ' 노드가 없습니다');
       }
       const wf = lastPrompt.prompt;
-      assert.equal(wf['10'].inputs.image, uploaded.find((u) => /-source\.png$/.test(u.name)).name);
-      assert.equal(wf['50'].inputs.image, uploaded.find((u) => /-mat1\.png$/.test(u.name)).name);
-      assert.match(wf['30'].inputs.text, /architectural interior photography/);
-      assert.equal(wf['60'].inputs.steps, 30);
-      assert.equal(wf['20'].inputs.control_net_name, COMFY_MODELS.controlnetUnion, 'Union ProMax 모델이 들어가야 합니다');
-      assert.equal(wf['21'].inputs.type, 'depth');
-      assert.equal(wf['22'].inputs.type, 'canny/lineart/anime_lineart/mlsd');
-      assert.equal(wf['52'].class_type, 'IPAdapterAdvanced');
-      assert.equal(wf['82'].inputs.model[0], '52', '2차 패스도 자재 IP-Adapter 가 걸린 모델을 쓴다');
-      assert.equal(wf['82'].inputs.sampler_name, 'dpmpp_2m');
+      assert.equal(one(wf, 'LoadImage').inputs.image, uploaded.find((u) => /-source\.png$/.test(u.name)).name);
+      assert.equal(inputOf(wf, 'ControlNetLoader', 'control_net_name'), COMFY_MODELS.controlnetUnion, 'Union ProMax 모델이 들어가야 합니다');
+      assert.deepEqual(ofType(wf, 'SetUnionControlNetType').map(([, n]) => n.inputs.type), ['depth', 'canny/lineart/anime_lineart/mlsd', 'tile']);
+      assert.equal(ofType(wf, 'IPAdapterAdvanced').length, 2, '자재 2개가 각각 들어간다');
+      assert.equal(ofType(wf, 'IPAdapterAdvanced').filter(([, n]) => n.inputs.attn_mask).length, 2, '둘 다 영역 마스크를 받는다');
+      assert.equal(ofType(wf, 'GrowMask').length, 2);
+      assert.equal(ofType(wf, 'KSampler')[0][1].inputs.steps, 30);
+      assert.equal(ofType(wf, 'KSampler')[0][1].inputs.denoise, MODES.structure.denoise);
+      assert.match(one(wf, 'CLIPTextEncode').inputs.text, /architectural interior photography/);
+      assert.match(one(wf, 'CLIPTextEncode').inputs.text, /floor: LX하우시스 오크 강마루/);
 
       /* 아직 그리는 중 — pending 이어야 한다. */
       const early = await call('POST', '/api/samdo/comfy_status', { token, body: { jobId } });
@@ -399,9 +475,24 @@ test('ComfyUI 앱 흐름 (설정 · 실행 · 폴링 · 결과 저장)', async (
 
       const got = await call('GET', '/api/samdo/jobs/' + jobId, { token });
       assert.equal(got.body.job.status, 'completed');
-      assert.match(got.body.job.comfy.describe, /IP-Adapter/);
-      assert.match(got.body.job.comfy.describe, /Union Depth\+Canny/);
-      assert.match(got.body.job.comfy.describe, /4x-UltraSharp/);
+      assert.match(got.body.job.comfy.describe, /v3/);
+      assert.match(got.body.job.comfy.describe, /구조 우선/);
+      assert.match(got.body.job.comfy.describe, /IP-Adapter Plus ×2/);
+      assert.match(got.body.job.comfy.describe, /tile/);
+    });
+
+    await t.test('실사 우선으로 만들면 denoise 가 v3 photo 값이다', async () => {
+      const up = await upload('거실.png');
+      const created = await createJob({ sourceFileId: up.body.fileId, taskType: 'full', mode: 'photo', quality: 'medium' });
+      const jobId = created.body.job.id;
+      const run = await call('POST', '/api/samdo/jobs/' + jobId + '/run', { token, body: {} });
+      assert.equal(run.body.ok, true);
+      assert.equal(run.body.job.comfy.mode, 'photo');
+      assert.equal(run.body.job.comfy.modeLabel, '실사 우선');
+      const wf = comfy.state.prompts[comfy.state.prompts.length - 1].prompt;
+      assert.equal(ofType(wf, 'KSampler')[0][1].inputs.denoise, MODES.photo.denoise);
+      assert.equal(ofType(wf, 'IPAdapterAdvanced').length, 0, '자재 없이 사진만');
+      await call('POST', '/api/samdo/jobs/' + jobId + '/cancel', { token, body: {} });
     });
 
     await t.test('취소한 작업은 결과를 저장하지 않는다', async () => {
@@ -446,8 +537,7 @@ test('ComfyUI 앱 흐름 (설정 · 실행 · 폴링 · 결과 저장)', async (
 
 /* ============================================================ ④ 화면 연결 · PC 키트 */
 
-test('화면 — 렌더링 시작 화면에 ComfyUI 주소 칸 · 저장 · 연결 테스트가 실제로 붙어 있다', async () => {
-  const fs = await import('node:fs');
+test('화면 — ComfyUI 주소 칸 · 연결 테스트 · 렌더링 방식(구조/실사) · 자재 영역 표시가 붙어 있다', async () => {
   const src = fs.readFileSync(new URL('../public/js/app-samdo.js', import.meta.url), 'utf8');
   assert.match(src, /data-sdinput="comfy-url"/, '주소 입력칸');
   assert.match(src, /data-sdact="comfy-save"/, '저장 버튼');
@@ -456,34 +546,82 @@ test('화면 — 렌더링 시작 화면에 ComfyUI 주소 칸 · 저장 · 연�
   assert.match(src, /sdComfyCardHTML\(\)/, '시작 화면이 ComfyUI 카드를 그린다');
   assert.match(src, /next === 'comfy_poll'/, 'ComfyUI 는 폴링으로 결과를 받는다');
   assert.match(src, /comfy_status/, '폴링 경로');
-  assert.match(src, /materialImages: sdmMaterialRefs\(list\)/, '마감재 사진을 작업에 넘긴다');
+  assert.match(src, /materialImages: payload\.images/, '마감재 사진을 작업에 넘긴다');
+  assert.match(src, /materialMeta: payload\.meta/, '자재 이름·분류·자리를 함께 넘긴다');
+  assert.match(src, /sdmAreaLine\(/, '영역 매핑(바닥 ← 자재)을 화면에 쓴다');
+  assert.match(src, /1_install_models\.bat/, '설치 안내가 영문 파일명을 쓴다');
+  assert.match(src, /oneFormer/, '설치 안내에 OneFormer 가 있다');
+
+  const core = fs.readFileSync(new URL('../public/js/app-core.js', import.meta.url), 'utf8');
+  assert.match(core, /data-ppr-m="' \+ o\[0\]/, '설정 창에 구조 우선/실사 우선 버튼');
+  assert.match(core, /PPR_MODE = \[\['structure', '구조 우선'\], \['photo', '실사 우선'\]\]/);
+  assert.match(core, /mode: 'structure'/, '기본은 구조 우선');
+  const events = fs.readFileSync(new URL('../public/js/app-events.js', import.meta.url), 'utf8');
+  assert.match(events, /mode: rD\.mode \|\| 'structure'/);
+
   const css = fs.readFileSync(new URL('../public/css/samdo.css', import.meta.url), 'utf8');
-  for (const cls of ['.sd-comfy-row', '.sd-comfy-models', '.sd-comfy-guide']) assert.ok(css.indexOf(cls) >= 0, cls);
+  for (const cls of ['.sd-comfy-row', '.sd-comfy-models', '.sd-comfy-guide', '.sdm-areas', '.sd-areas']) assert.ok(css.indexOf(cls) >= 0, cls);
+  const appcss = fs.readFileSync(new URL('../public/css/app.css', import.meta.url), 'utf8');
+  assert.ok(appcss.indexOf('.ppr-mbs') >= 0, '.ppr-mbs');
 });
 
-test('PC 키트 — 압축 파일이 앱에서 내려받을 수 있게 들어 있고, 워크플로우가 앱과 같은 그래프다', async () => {
-  const fs = await import('node:fs');
+/* 압축 파일의 이름을 그대로 읽는다 — Windows 에서 깨지지 않았는지 확인하려면 실제 바이트를 봐야 한다. */
+function zipEntries(buf) {
+  const out = [];
+  const sig = Buffer.from([0x50, 0x4b, 0x01, 0x02]);
+  let i = 0;
+  while ((i = buf.indexOf(sig, i)) >= 0) {
+    const flag = buf.readUInt16LE(i + 8);
+    const nameLen = buf.readUInt16LE(i + 28);
+    const extraLen = buf.readUInt16LE(i + 30);
+    const commentLen = buf.readUInt16LE(i + 32);
+    const name = buf.slice(i + 46, i + 46 + nameLen).toString(flag & 0x800 ? 'utf8' : 'latin1');
+    out.push({ name, utf8: !!(flag & 0x800) });
+    i += 46 + nameLen + extraLen + commentLen;
+  }
+  return out;
+}
+
+test('PC 키트 — 압축 파일이 앱에서 내려받을 수 있고, 파일명이 영문이며, v3 그래프·문지기가 들어 있다', async () => {
   const zip = new URL('../public/dl/OHU-comfyui-pc-kit.zip', import.meta.url);
   assert.ok(fs.existsSync(zip), 'public/dl/OHU-comfyui-pc-kit.zip 이 없습니다');
-  const kitDir = '/workspace/downloads/OHU-comfyui-pc-kit';
-  if (!fs.existsSync(kitDir)) return; /* 다른 곳에서 받은 저장소에서는 파일만 확인 */
-  for (const f of ['1_모델_노드_설치.bat', '2_OHU_연결_실행.bat', 'workflow_OHU_interior_sdxl.json', '사용방법_3단계.txt']) {
-    assert.ok(fs.existsSync(kitDir + '/' + f), f + ' 가 없습니다');
+  const entries = zipEntries(fs.readFileSync(zip)).map((e) => e.name);
+  const need = [
+    'OHU-comfyui-pc-kit/1_install_models.bat',
+    'OHU-comfyui-pc-kit/2_start_OHU_comfyui.bat',
+    'OHU-comfyui-pc-kit/README_3steps.txt',
+    'OHU-comfyui-pc-kit/ohu_guard.py',
+    'OHU-comfyui-pc-kit/examples/workflow_photo_high.json',
+    'OHU-comfyui-pc-kit/examples/workflow_structure_high.json'
+  ];
+  for (const n of need) assert.ok(entries.indexOf(n) >= 0, n + ' 가 없습니다 — 압축 안: ' + entries.join(', '));
+  for (const n of entries) {
+    assert.match(n, /^[\x20-\x7e]+$/, '압축 안에 영문이 아닌 이름이 있습니다: ' + n);
+    assert.ok(n.indexOf('_모델') < 0 && n.indexOf('사용방법') < 0, '옛 한글 파일명이 남아 있습니다: ' + n);
   }
-  const wf = JSON.parse(fs.readFileSync(kitDir + '/workflow_OHU_interior_sdxl.json', 'utf8'));
-  assert.equal(wf.prompt['4'].inputs.ckpt_name, COMFY_MODELS.checkpoint);
-  assert.equal(wf.prompt['11'].class_type, 'ImageScaleToTotalPixels');
-  assert.equal(wf.prompt['20'].inputs.control_net_name, COMFY_MODELS.controlnetUnion, '키트 워크플로우에 Union ProMax 가 있어야 합니다');
-  assert.equal(wf.prompt['21'].inputs.type, 'depth');
-  assert.equal(wf.prompt['52'].class_type, 'IPAdapterAdvanced');
-  assert.equal(wf.prompt['99'].class_type, 'SaveImage');
-  const bat1 = fs.readFileSync(kitDir + '/1_모델_노드_설치.bat', 'utf8');
+
+  const kitDir = '/workspace/downloads/OHU-comfyui-pc-kit';
+  if (!fs.existsSync(kitDir)) return; /* 다른 곳에서 받은 저장소에서는 압축 파일만 확인 */
+  const bat1 = fs.readFileSync(kitDir + '/1_install_models.bat', 'utf8');
   assert.match(bat1, /juggernautXL_v9\.safetensors/, '체크포인트 파일명이 앱과 같아야 합니다');
   assert.match(bat1, /ip-adapter-plus_sdxl_vit-h\.safetensors/);
   assert.match(bat1, /4x-UltraSharp\.pth/);
   assert.match(bat1, /controlnet-union-sdxl-1\.0-promax\.safetensors/, 'Union ProMax 모델도 설치 스크립트가 내려받아야 합니다');
-  assert.match(bat1, /diffusion_pytorch_model_promax\.safetensors/);
-  assert.match(bat1, /depth_anything_v2_vitl\.pth/);
+  assert.match(bat1, /250_16_swin_l_oneformer_ade20k_160k\.pth/, 'OneFormer 모델을 내려받아야 합니다');
   assert.match(bat1, /comfyui_controlnet_aux/);
   assert.match(bat1, /ComfyUI_IPAdapter_plus/);
+  const bat2 = fs.readFileSync(kitDir + '/2_start_OHU_comfyui.bat', 'utf8');
+  assert.match(bat2, /ohu_guard\.py/, '문지기를 함께 켜야 합니다');
+  assert.match(bat2, /\/k\//, '비밀 키가 붙은 주소를 알려 줘야 합니다');
+  assert.match(bat2, /8000/, 'ComfyUI Desktop 앱(8000)도 찾아야 합니다');
+  const guard = fs.readFileSync(kitDir + '/ohu_guard.py', 'utf8');
+  assert.match(guard, /prefix = re\.compile\(r"\^\/k\/\(\[A-Za-z0-9\]\+\)/, '문지기가 /k/<키> 를 읽어야 합니다');
+
+  const wf = JSON.parse(fs.readFileSync(kitDir + '/examples/workflow_structure_high.json', 'utf8'));
+  const types = Object.values(wf).map((n) => n && n.class_type);
+  for (const n of ['OneFormer-ADE20K-SemSegPreprocessor', 'ImageColorToMask', 'GrowMask', 'IPAdapterAdvanced', 'SaveImage']) {
+    assert.ok(types.indexOf(n) >= 0, '예시 그래프에 ' + n + ' 가 없습니다');
+  }
+  assert.equal(one(wf, 'ControlNetLoader').inputs.control_net_name, COMFY_MODELS.controlnetUnion);
+  assert.ok(ofType(wf, 'SetUnionControlNetType').some(([, n]) => n.inputs.type === 'tile'), 'tile 타입이 있어야 합니다');
 });

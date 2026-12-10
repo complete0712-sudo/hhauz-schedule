@@ -46,10 +46,12 @@ import {
 import {
   providerStatus, resolveProviders, openaiEdit, geminiEdit, openaiReview, geminiReview
 } from '../lib/samdo/providers.js';
-/* v40.79 — 대표님 PC 의 ComfyUI 엔진(대표님 #42561 · #42405 · #42479 · #42494). */
+/* v40.79 — 대표님 PC 의 ComfyUI 엔진(대표님 #42561 · #42405 · #42479 · #42494).
+   v40.81 — 대표님 v3 패키지 그대로: OneFormer 영역 인식 + 영역별 IP-Adapter + Tile 2차 · 모드(구조/실사). */
 import {
   COMFY_MODELS, normalizeUrl, presetOf, testConnection, buildWorkflow, buildComfyPrompt,
-  uploadImage, submitPrompt, getHistory, pickOutputImage, historyState, fetchView, describeRun
+  uploadImage, submitPrompt, getHistory, pickOutputImage, historyState, fetchView, describeRun,
+  MODES, MODE_LABELS, DEFAULT_MODE, REGIONS, regionOfMaterial
 } from '../lib/samdo/comfyui.js';
 
 /* Vercel 요청 본문 한도(4.5MB) 안에서 이미지 base64 를 받는다. */
@@ -131,7 +133,7 @@ function sanitizeFields(raw, taskType) {
 function cleanMaterialImages(raw) {
   var list = Array.isArray(raw) ? raw : [];
   var out = [];
-  for (var i = 0; i < list.length && out.length < 4; i++) {
+  for (var i = 0; i < list.length && out.length < 6; i++) {
     var v = list[i];
     if (v && typeof v === 'object') v = v.url || v.src || v.image || '';
     var s = String(v == null ? '' : v).trim();
@@ -143,6 +145,33 @@ function cleanMaterialImages(raw) {
     if (/^https?:\/\/[^\s]{6,400}$/i.test(s) || /^\/api\/photo\?id=[0-9a-fA-F-]{8,64}$/.test(s)) out.push(s.slice(0, 400));
   }
   return out;
+}
+
+/* v40.81 — 자재 사진과 함께 오는 이름·분류·자리(영역 판별용). 사진 순서와 1:1 로 맞춰 둔다. */
+function cleanMaterialMeta(raw) {
+  var list = Array.isArray(raw) ? raw : [];
+  var out = [];
+  var cut = function (v, n) { return String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); };
+  for (var i = 0; i < list.length && out.length < 6; i++) {
+    var m = list[i];
+    if (!m || typeof m !== 'object') continue;
+    var row = {
+      title: cut(m.title || [m.brand, m.name || m.model].filter(Boolean).join(' '), 120),
+      label: cut(m.label, 60),
+      category: cut(m.categoryLabel || m.category, 60),
+      region: REGIONS[m.region] ? String(m.region) : ''
+    };
+    if (!row.title && !row.label && !row.category) continue;
+    if (!row.region) row.region = regionOfMaterial(row) || '';
+    out.push(row);
+  }
+  return out;
+}
+
+/* 렌더링 모드 — 구조 우선(기본) / 실사 우선. 모르는 값은 기본으로 둔다. */
+function cleanMode(v) {
+  var s = String(v || '').trim();
+  return MODES[s] ? s : DEFAULT_MODE;
 }
 
 /* 현장 존재 확인 — 공정표 상태(읽기 전용)에서 찾는다. 기존 데이터는 건드리지 않는다. */
@@ -214,7 +243,11 @@ async function handleStatus(req, res, cfg) {
       url: comfyUrl,
       configured: !!comfyUrl,
       models: Object.assign({}, COMFY_MODELS, (cfg.comfyModels && typeof cfg.comfyModels === 'object') ? cfg.comfyModels : {}),
-      pendingMs: COMFY_PENDING_MS
+      pendingMs: COMFY_PENDING_MS,
+      /* v40.81 — 렌더링 방식(기본: 구조 우선)과 v3 그래프 안내 */
+      mode: DEFAULT_MODE,
+      modes: MODE_LABELS,
+      workflow: 'v3'
     },
     engineReady: !!(providers.openai || providers.gemini || comfyUrl),
     reviewProvider: cfg.reviewProvider,
@@ -403,8 +436,9 @@ async function handleComfyStatus(req, res, body, cfg) {
       n: (j.attempts || []).length + 1,
       at: new Date().toISOString(),
       provider: 'comfyui',
-      model: 'sdxl+' + (j.comfy && j.comfy.preset ? j.comfy.preset + '-' : '') + 'controlnet-union-depth+canny'
-        + '+4x-upscale' + (j.comfy && j.comfy.materialImages ? '+ipadapter' : ''),
+      model: 'sdxl-v3+' + (j.comfy && j.comfy.preset ? j.comfy.preset + '-' : '') + 'controlnet-union-depth+canny+tile'
+        + '+4x-upscale' + (j.comfy && j.comfy.materialImages ? '+ipadapter-areas' : '')
+        + (j.comfy && j.comfy.mode ? '-' + j.comfy.mode : ''),
       size: (j.comfy && j.comfy.output) ? (j.comfy.output.width + 'x' + j.comfy.output.height)
         : ((j.comfy && j.comfy.size) ? (j.comfy.size.width + 'x' + j.comfy.size.height) : ''),
       quality: j.quality,
@@ -471,8 +505,10 @@ function extOf(mime) {
 }
 
 /*
- * 원본 사진 + 자재 사진 업로드 → 동적 워크플로우 → /prompt.
- * 돌려주는 것 — prompt_id(성공) · 어느 단계에서 막혔는지(실패).
+ * 원본 사진 + 자재 사진 업로드 → v3 워크플로우 → /prompt.
+ *   v40.81 — 공간에 고른 자재를 **모두**(최대 6장) 올리고, 각 자재의 영역(바닥·벽·가구·상판…)을 정해
+ *   IP-Adapter Advanced 의 attn_mask 로 자기 영역에만 입힌다.
+ * 돌려주는 것 — prompt_id(성공) · 어느 단계에서 막혔는지(실패) · info.materials(화면 표시용).
  */
 async function comfySubmit(job, providers, src) {
   var url = providers.image.url;
@@ -480,24 +516,32 @@ async function comfySubmit(job, providers, src) {
   var up = await uploadImage(url, 'ohau-' + job.id + '-source.' + extOf(src.type), src.base64, src.type, COMFY_UPLOAD_TIMEOUT_MS);
   if (!up.ok) return { ok: false, stage: 'source', code: up.code || 'COMFY_UPLOAD', message: up.message };
 
-  var materialNames = [];
-  var list = Array.isArray(job.materialImages) ? job.materialImages.slice(0, 3) : [];
-  for (var i = 0; i < list.length && materialNames.length < 2; i++) {
-    var got = await imageRefBytes(list[i]);
+  var meta = Array.isArray(job.materialMeta) ? job.materialMeta : [];
+  var refs = Array.isArray(job.materialImages) ? job.materialImages.slice(0, 6) : [];
+  var pairs = [];
+  for (var i = 0; i < refs.length && pairs.length < 6; i++) {
+    var got = await imageRefBytes(refs[i]);
     if (!got) continue;
-    var mu = await uploadImage(url, 'ohau-' + job.id + '-mat' + (i + 1) + '.' + extOf(got.mime), got.base64, got.mime, COMFY_UPLOAD_TIMEOUT_MS);
-    if (mu.ok) materialNames.push(mu.name);
+    var mu = await uploadImage(url, 'ohau-' + job.id + '-mat' + (pairs.length + 1) + '.' + extOf(got.mime), got.base64, got.mime, COMFY_UPLOAD_TIMEOUT_MS);
+    if (!mu.ok) continue;
+    pairs.push({ name: mu.name, m: meta[i] || {} });
   }
 
-  var cp = buildComfyPrompt(job, []);
+  /* 사진과 메타는 순서대로 온다 — 올라간 사진 순서에 메타를 하나씩 맞춰 영역을 정한다. */
+  var materials = pairs.map(function (p) {
+    var m = p.m || {};
+    var region = m.region && REGIONS[m.region] ? m.region : regionOfMaterial(m);
+    return { image: p.name, title: m.title || '', label: m.label || '', category: m.category || '', region: region || undefined };
+  });
+
   var built = buildWorkflow({
     quality: job.quality,
+    mode: job.mode || DEFAULT_MODE,
     srcWidth: job.source && job.source.width,
     srcHeight: job.source && job.source.height,
-    positive: cp.positive,
-    negative: cp.negative,
+    fields: job.fields || {},
     sourceName: up.name,
-    materialName: materialNames[0] || '',
+    materials: materials,
     models: models,
     tag: job.id
   });
@@ -505,9 +549,10 @@ async function comfySubmit(job, providers, src) {
   if (!sub.ok) return { ok: false, stage: 'prompt', code: sub.code || 'COMFY_PROMPT', message: sub.message, nodeErrors: sub.nodeErrors, built: built };
   return {
     ok: true, promptId: sub.promptId, built: built,
-    uploadedSource: up.name, materialNames: materialNames,
+    uploadedSource: up.name, materialNames: pairs.map(function (p) { return p.name; }),
+    materials: built.info.materials, mode: built.mode,
     size: built.size, output: built.output, preset: built.preset, pipeline: built.pipeline,
-    describe: describeRun({ quality: job.quality, size: built.size, output: built.output, materialName: materialNames[0] })
+    describe: describeRun({ quality: job.quality, mode: built.mode, size: built.size, output: built.output, materials: built.info.materials })
   };
 }
 
@@ -650,8 +695,12 @@ async function handleCreateJob(req, res, body, cfg, providers) {
     estimatedCostUsd: estimateCost(jobQuality, jobSize),
     size: jobSize,
     quality: jobQuality,
-    /* v40.79 — 제안서 공간에 고른 자재 사진(사진 id·공개 주소·data URL)을 ComfyUI IP-Adapter 로 넘긴다. */
+    /* v40.79 — 제안서 공간에 고른 자재 사진(사진 id·공개 주소·data URL)을 ComfyUI IP-Adapter 로 넘긴다.
+       v40.81 — 사진과 함께 이름·분류·자리(materialMeta)도 넘겨 v3 가 영역(바닥·벽·가구…)을 정하게 한다. */
     materialImages: cleanMaterialImages(body.materialImages),
+    materialMeta: cleanMaterialMeta(body.materialMeta),
+    /* v40.81 — 구조 우선(기본) / 실사 우선 */
+    mode: cleanMode(body.mode),
     comfy: null,
     rev: 0
   };
@@ -793,7 +842,11 @@ async function handleRun(req, res, id, cfg, providers) {
           size: sub.size,
           output: sub.output || null,
           preset: sub.preset ? sub.preset.key : '',
-          tile: false,
+          /* v40.81 — v3 그래프: Tile 디테일 패스를 쓰고, 어느 자재가 어느 영역에 들어갔는지 남긴다. */
+          mode: sub.mode || j.mode || DEFAULT_MODE,
+          modeLabel: MODE_LABELS[sub.mode || j.mode || DEFAULT_MODE] || '',
+          materials: sub.materials || [],
+          tile: true,
           upscale: true,
           sampler: (sub.preset && sub.preset.sampler) || '',
           pipeline: sub.pipeline || [],
