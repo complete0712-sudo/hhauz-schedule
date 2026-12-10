@@ -504,14 +504,17 @@ async function handleRun(req, res, id, cfg, providers) {
     return j;
   });
 
-  var model = providers.image.model || engineOf(job.engineVersion).imageModel;
+  /* 모델 이름 — 설정에 적힌 값이 없으면 공급자별 기본값. Gemini 는 엔진의 OpenAI 모델명을 쓰면 안 되므로
+     빈 값으로 두고 providers 가 모델 목록에서 이미지 모델을 찾게 한다. */
+  var engineForRun = engineOf(job.engineVersion);
+  var model = providers.image.model || (providers.image.provider === 'openai' ? engineForRun.imageModel : '');
   var call;
   if (providers.image.provider === 'openai') {
     call = await openaiEdit({
       imageBase64: src.base64,
       mime: srcType,
       prompt: built.prompt,
-      model: model || engineOf(job.engineVersion).imageModel,
+      model: model || engineForRun.imageModel,
       size: job.size,
       quality: job.quality,
       timeoutMs: GEN_TIMEOUT_MS
