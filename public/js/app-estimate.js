@@ -2258,7 +2258,7 @@ function qaGuideAdd(){
        (욕실 방수·타일 철거·도기·수전·세면대·양변기·상부장·SMC·액세서리·환풍기·육가·청소건·
        거실/안방욕실 타일 박스)이 방·욕실 수에 맞춰 늘고 준다.
    · 기본 표에 없는 줄도 `자동`(qa)으로 담긴 줄이면 각자 규칙(qaRule)대로 맞춘다 — 직접 고친 줄은 그대로.
-   · 총 수량·줄 금액·공종 소계·상단/하단 함계·자동 태그까지 한 번에 맞춘다(qaCountSync). */
+   · 총 수량·줄 금액·공종 소계·상단/하단 합계·자동 태그까지 한 번에 맞춘다(qaCountSync). */
 function qaCountApply(e){
   e = e || EST.draft;
   if (!e) return { changed: 0 };
@@ -2299,7 +2299,7 @@ function qaCountSync(){
   (e.items || []).forEach(function(l){ estSyncQaTag(l); });
   estRefreshNumbers();
 }
-/* `-` / `+` 한 번 — 방·욕실 개수를 바꾸고 품목·함계·저장을 바로 맞춘다. */
+/* `-` / `+` 한 번 — 방·욕실 개수를 바꾸고 품목·합계·저장을 바로 맞춘다. */
 function qaSetCount(key, d){
   var e = EST.draft;
   if (!e || !QA_CNT[key]) return null;
