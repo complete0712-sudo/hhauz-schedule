@@ -1,0 +1,238 @@
+// 가짜 ComfyUI 서버 (시험·로컬 실동작 검증 전용 · 배포물 아님)
+//
+// 대표님 PC 의 ComfyUI REST API 를 그대로 흉내 낸다.
+//   GET  /system_stats        GPU·VRAM·ComfyUI 판
+//   GET  /object_info         노드·모델 목록(설치 확인용)
+//   POST /upload/image        multipart → {name, subfolder, type}
+//   POST /prompt              {prompt, client_id} → {prompt_id, number}
+//   GET  /history/{id}        끝나기 전엔 {}, 끝나면 outputs.images
+//   GET  /view                결과 이미지 바이트
+//
+// 실제 ComfyUI 처럼 **바로 끝나지 않는다** — delayMs 뒤에 완료된다. 그래야 /prompt → 폴링 구조를 실제로 시험할 수 있다.
+// 결과 이미지는 기본으로 코드가 그린 그라데이션 PNG 이고, imagePath 를 주면 그 파일을 그대로 돌려준다(화면 확인용).
+//
+//   const comfy = await startMockComfy({ delayMs: 900 });
+//   comfy.url → http://127.0.0.1:PORT
+//   comfy.state.uploads · comfy.state.prompts · comfy.state.viewed 로 실제 호출을 확인한다.
+import http from 'node:http';
+import zlib from 'node:zlib';
+import { readFileSync } from 'node:fs';
+import { COMFY_MODELS, REQUIRED_NODES } from '../../lib/samdo/comfyui.js';
+
+/* ---------- PNG 만들기(외부 라이브러리 없이) ---------- */
+
+const CRC_TABLE = (() => {
+  const t = new Int32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c;
+  }
+  return t;
+})();
+
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function chunk(type, data) {
+  const len = Buffer.alloc(4);
+  len.writeUInt32BE(data.length, 0);
+  const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(body), 0);
+  return Buffer.concat([len, body, crc]);
+}
+
+/* 방처럼 보이는 그라데이션 + 창문 빛 — 시험용 그림이라는 것을 한눈에 알 수 있게 단순하게 그린다. */
+export function makePng(w = 768, h = 512) {
+  const W = Math.max(8, Math.round(w));
+  const H = Math.max(8, Math.round(h));
+  const raw = Buffer.alloc((W * 3 + 1) * H);
+  let p = 0;
+  for (let y = 0; y < H; y++) {
+    raw[p++] = 0;
+    for (let x = 0; x < W; x++) {
+      const v = y / H;
+      const u = x / W;
+      let r = 226 - v * 46;
+      let g = 214 - v * 40;
+      let b = 198 - v * 34;
+      /* 창문 빛 */
+      if (u > 0.56 && u < 0.9 && v > 0.08 && v < 0.52) {
+        r += 22; g += 20; b += 16;
+      }
+      /* 하부 가구 덩어리 */
+      if (v > 0.62 && u > 0.04 && u < 0.52) { r -= 46; g -= 52; b -= 48; }
+      /* 상부장 */
+      if (v > 0.18 && v < 0.42 && u > 0.06 && u < 0.4) { r -= 18; g -= 16; b -= 12; }
+      raw[p++] = Math.max(0, Math.min(255, r));
+      raw[p++] = Math.max(0, Math.min(255, g));
+      raw[p++] = Math.max(0, Math.min(255, b));
+    }
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(W, 0);
+  ihdr.writeUInt32BE(H, 4);
+  ihdr[8] = 8; ihdr[9] = 2; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', zlib.deflateSync(raw, { level: 6 })),
+    chunk('IEND', Buffer.alloc(0))
+  ]);
+}
+
+/* ---------- /object_info 모양 만들기 ---------- */
+
+function objectInfo(opts) {
+  const models = Object.assign({}, COMFY_MODELS, opts.models || {});
+  const omit = new Set(opts.omitModels || []);
+  const list = (key) => (omit.has(key) ? ['other_' + models[key]] : [models[key], 'other_' + models[key]]);
+  const info = {
+    CheckpointLoaderSimple: { input: { required: { ckpt_name: [list('checkpoint'), {}] } } },
+    LoadImage: { input: { required: { image: [['example.png'], {}] } } },
+    CLIPTextEncode: { input: { required: { text: ['STRING', {}] } } },
+    KSampler: { input: { required: { model: ['MODEL', {}] } } },
+    VAEDecode: { input: { required: { samples: ['LATENT', {}] } } },
+    SaveImage: { input: { required: { images: ['IMAGE', {}] } } },
+    ControlNetLoader: { input: { required: { controlnet_name: [list('controlnetDepth').concat([models.controlnetCanny]), {}] } } },
+    ControlNetApplyAdvanced: { input: { required: { positive: ['CONDITIONING', {}] } } },
+    DepthAnythingPreprocessor: { input: { required: { image: ['IMAGE', {}] } } },
+    CannyEdgePreprocessor: { input: { required: { image: ['IMAGE', {}] } } },
+    IPAdapterUnifiedLoader: { input: { required: { model: ['MODEL', {}] } } },
+    IPAdapter: { input: { required: { model: ['MODEL', {}] } } },
+    IPAdapterModelLoader: { input: { required: { ipadapter_file: [list('ipadapter'), {}] } } },
+    CLIPVisionLoader: { input: { required: { clip_name: [[models.clipVision], {}] } } },
+    UpscaleModelLoader: { input: { required: { model_name: [list('upscaler'), {}] } } },
+    ImageUpscaleWithModel: { input: { required: { upscale_model: ['UPSCALE_MODEL', {}] } } }
+  };
+  for (const name of opts.omitNodes || []) delete info[name];
+  for (const n of REQUIRED_NODES) if (!info[n.name] && !opts.omitNodes?.includes(n.name)) info[n.name] = { input: { required: {} } };
+  return info;
+}
+
+/* ---------- 서버 ---------- */
+
+function readMultipartName(buf) {
+  const text = buf.toString('latin1');
+  const m = text.match(/filename="([^"]*)"/);
+  return m ? m[1] : '';
+}
+
+export async function startMockComfy(opts = {}) {
+  const delayMs = Number.isFinite(opts.delayMs) ? opts.delayMs : 900;
+  const state = {
+    uploads: [],
+    prompts: [],
+    viewed: [],
+    requests: [],
+    historyCalls: 0
+  };
+  const jobs = new Map();
+  const info = objectInfo(opts);
+  const resultPng = opts.imagePath ? readFileSync(opts.imagePath) : makePng(opts.width || 768, opts.height || 512);
+  let counter = 0;
+
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url || '/', 'http://127.0.0.1');
+    const path = url.pathname;
+    state.requests.push({ at: Date.now(), method: req.method, path });
+    const json = (body, status = 200) => {
+      res.statusCode = status;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify(body));
+    };
+
+    if (path === '/system_stats') {
+      return json({
+        system: { os: 'nt', ram_total: 34359738368, ram_free: 17179869184, comfyui_version: '0.3.40', python_version: '3.11.9', pytorch_version: '2.5.1' },
+        devices: [{
+          name: opts.gpu || 'NVIDIA GeForce RTX 4070',
+          type: 'cuda', index: 0,
+          vram_total: 12884901888, vram_free: 9663676416,
+          torch_vram_total: 12884901888, torch_vram_free: 9663676416
+        }]
+      });
+    }
+
+    if (path === '/object_info' || path.startsWith('/object_info/')) {
+      const one = path.slice('/object_info/'.length);
+      if (one) return json(info[decodeURIComponent(one)] || {});
+      return json(info);
+    }
+
+    if (path === '/upload/image' && req.method === 'POST') {
+      const chunks = [];
+      req.on('data', (c) => chunks.push(c));
+      req.on('end', () => {
+        if (opts.failUpload) return json({ error: 'simulated upload failure' }, 500);
+        const buf = Buffer.concat(chunks);
+        const name = readMultipartName(buf) || 'unnamed.png';
+        state.uploads.push({ name, bytes: buf.length, at: Date.now() });
+        json({ name, subfolder: '', type: 'input' });
+      });
+      return;
+    }
+
+    if (path === '/prompt' && req.method === 'POST') {
+      const chunks = [];
+      req.on('data', (c) => chunks.push(c));
+      req.on('end', () => {
+        let body = null;
+        try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (e) { body = null; }
+        const prompt = (body && body.prompt) || {};
+        const nodes = Object.keys(prompt).map((k) => prompt[k] && prompt[k].class_type).filter(Boolean);
+        if (!nodes.length) return json({ error: 'prompt is empty', node_errors: {} }, 400);
+        if (opts.failPrompt) return json({ error: 'simulated prompt rejection', node_errors: { 99: 'SaveImage missing' } }, 400);
+        counter += 1;
+        const id = 'mock-' + counter.toString().padStart(4, '0') + '-' + Math.random().toString(36).slice(2, 7);
+        jobs.set(id, {
+          id, at: Date.now(), doneAt: Date.now() + delayMs,
+          prompt, nodes,
+          filename: 'ohau_' + String(counter).padStart(5, '0') + '_.png'
+        });
+        state.prompts.push({ id, at: Date.now(), nodes, prompt });
+        json({ prompt_id: id, number: counter, node_errors: {} });
+      });
+      return;
+    }
+
+    if (path.startsWith('/history/')) {
+      state.historyCalls += 1;
+      const id = decodeURIComponent(path.slice('/history/'.length));
+      const job = jobs.get(id);
+      if (!job) return json({});
+      if (opts.failExec) {
+        return json({ [id]: { status: { status_str: 'error', completed: false, messages: [['execution_error', { exception_message: 'CUDA out of memory (simulated)' }]] }, outputs: {} } });
+      }
+      if (Date.now() < job.doneAt) {
+        return json({ [id]: { status: { status_str: 'success', completed: false, messages: [] }, outputs: {} } });
+      }
+      return json({ [id]: { status: { status_str: 'success', completed: true, messages: [] }, outputs: { 99: { images: [{ filename: job.filename, subfolder: 'ohau', type: 'output' }] } } } });
+    }
+
+    if (path === '/view') {
+      state.viewed.push({ filename: url.searchParams.get('filename'), subfolder: url.searchParams.get('subfolder'), type: url.searchParams.get('type') });
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'image/png');
+      res.end(resultPng);
+      return;
+    }
+
+    return json({ error: 'not found' }, 404);
+  });
+
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  return {
+    url: 'http://127.0.0.1:' + port,
+    port,
+    state,
+    objectInfo: info,
+    png: resultPng,
+    async close() { await new Promise((r) => server.close(() => r())); }
+  };
+}

@@ -62,7 +62,9 @@ var SAMDO = {
   chain: 0,
   blobs: {},
   configLoaded: false,
-  configLoading: false
+  configLoading: false,
+  /* v40.79 — ComfyUI(대표님 PC) 엔진 연결 화면 상태 */
+  comfy: { url: '', busy: false, saving: false, result: null, error: '', guide: false, urlTouched: false }
 };
 
 /* ============================================================ 공통 */
@@ -270,12 +272,20 @@ function sdShellHTML() {
   return '<div class="sd">' + sdHeadHTML() + sdSubNavHTML() + sdBodyHTML() + '</div>';
 }
 
+function sdEngineIsComfy() {
+  var st = SAMDO.status || {};
+  var p = String(st.imageProvider || 'auto');
+  if (p === 'comfyui') return true;
+  return p === 'auto' && !!((st.comfyui || {}).configured);
+}
+
 function sdHeadHTML() {
   var st = SAMDO.status || {};
   var chips = [];
   if (SAMDO.error) chips.push('<em class="sd-chip bad">연결 오류</em>');
   else if (!st.enabled) chips.push('<em class="sd-chip mute">모듈 꺼짐</em>');
-  else if (!st.keyReady) chips.push('<em class="sd-chip warn">API 키 미등록</em>');
+  else if (sdEngineIsComfy()) chips.push('<em class="sd-chip ' + ((st.comfyui || {}).configured ? 'ok' : 'warn') + '">ComfyUI 엔진</em>');
+  else if (!st.engineReady) chips.push('<em class="sd-chip warn">엔진 미설정</em>');
   else chips.push('<em class="sd-chip ok">엔진 v' + esc(st.engineVersion || '1.1.0') + '</em>');
   var run = Number(st.running || 0);
   if (run) chips.push('<em class="sd-chip run">진행 ' + run + '건</em>');
@@ -328,15 +338,181 @@ function sdCurrentTask() {
   return list[0];
 }
 
+/* ============================================================ ComfyUI 엔진 연결 (v40.79)
+   대표님 #42561 · #42494 — `연결로직들도 실제 너가실행해보는 화면 넣어줘`.
+   주소를 저장하고 [연결 테스트]를 누르면 서버가 실제로 ComfyUI 의 /system_stats · /object_info 를 찔러
+   온라인 여부 · GPU · 모델/노드 설치 상태를 돌려준다. 이 화면은 그 결과를 그대로 보여 줄 뿐,
+   없는 것을 "설치됨"으로 바꾸지 않는다. */
+
+var SD_COMFY_KIT = '/dl/OHU-comfyui-pc-kit.zip';
+
+function sdComfyChip() {
+  var st = SAMDO.status || {};
+  var saved = (st.comfyui && st.comfyui.url) || '';
+  var r = SAMDO.comfy.result;
+  if (SAMDO.comfy.busy) return '<em class="sd-chip run">확인 중…</em>';
+  if (r && r.online === true) {
+    if (r.ready) return '<em class="sd-chip ok">연결됨</em>';
+    return '<em class="sd-chip warn">설치 확인 필요</em>';
+  }
+  if (r && r.online !== true) return '<em class="sd-chip bad">오프라인</em>';
+  if (saved) return '<em class="sd-chip mute">주소만 저장됨</em>';
+  return '<em class="sd-chip warn">연결 안 됨</em>';
+}
+
+function sdComfyResultHTML() {
+  var r = SAMDO.comfy.result;
+  if (SAMDO.comfy.error) {
+    return '<div class="sd-note bad"><b>연결 테스트를 하지 못했습니다</b><span>' + esc(SAMDO.comfy.error) + '</span></div>';
+  }
+  if (!r) return '';
+  if (r.online !== true) {
+    return '<div class="sd-note bad"><b>ComfyUI 에 연결하지 못했습니다' + (r.code ? ' · ' + esc(r.code) : '') + '</b>'
+      + '<span>' + esc(r.message || '주소와 PC 상태를 확인해 주세요.') + '</span>'
+      + '<span class="sd-hintline">PC 에서 <b>2_OHU_연결_실행.bat</b> 을 켜면 검정 창에 주소가 크게 나옵니다. 그 주소를 위 칸에 넣어 주세요.</span></div>';
+  }
+  var gpu = r.gpu || {};
+  var vram = gpu.vramTotalMb ? (Math.round(gpu.vramTotalMb / 1024 * 10) / 10) + 'GB' : '—';
+  var free = gpu.vramFreeMb ? ' (여유 ' + (Math.round(gpu.vramFreeMb / 1024 * 10) / 10) + 'GB)' : '';
+  var models = r.models || [];
+  var nodes = r.nodes || [];
+  var okNodes = nodes.filter(function (n) { return n.ok; }).length;
+  var missNodePacks = [];
+  (r.missingNodes || []).forEach(function (n) { if (n.pack && missNodePacks.indexOf(n.pack) < 0) missNodePacks.push(n.pack); });
+  var rows = models.map(function (m) {
+    var cls = m.ok ? 'ok' : (m.unknown ? 'mute' : 'bad');
+    var label = m.ok ? '설치됨' : (m.unknown ? '확인 불가' : '없음');
+    return '<li class="' + cls + '"><em>' + esc(m.label) + '</em><span>' + esc(m.file) + '</span><b>' + label + '</b></li>';
+  }).join('');
+  var fix = [];
+  if ((r.missingModels || []).length) {
+    fix.push('모델 ' + r.missingModels.length + '개가 없습니다 — PC 에서 <b>1_모델_노드_설치.bat</b> 을 한 번 실행하면 내려받습니다.');
+  }
+  if (missNodePacks.length) {
+    fix.push('노드 팩이 없습니다: <b>' + esc(missNodePacks.join(' · ')) + '</b> — 1번 파일이 함께 설치합니다.');
+  }
+  return '<div class="sd-comfy-res' + (r.ready ? ' ok' : '') + '">'
+    + '<div class="sd-comfy-kv">'
+    +   '<div><em>GPU</em><b>' + esc(gpu.name || '알 수 없음') + '</b></div>'
+    +   '<div><em>VRAM</em><b>' + vram + esc(free) + '</b></div>'
+    +   '<div><em>ComfyUI</em><b>' + esc(r.system && r.system.comfyui ? 'v' + r.system.comfyui : '—') + '</b></div>'
+    +   '<div><em>노드</em><b>' + okNodes + '/' + nodes.length + '</b></div>'
+    + '</div>'
+    + '<ul class="sd-comfy-models">' + rows + '</ul>'
+    + (fix.length ? '<div class="sd-note warn"><b>설치가 더 필요합니다</b><span>' + fix.join('</span><span>') + '</span></div>'
+      : '<p class="sd-comfy-good">모델·노드가 모두 준비되었습니다 — 바로 렌더링할 수 있습니다.</p>')
+    + '</div>';
+}
+
+function sdComfyGuideHTML() {
+  if (!SAMDO.comfy.guide) return '';
+  var models = ((SAMDO.status || {}).comfyui || {}).models || {};
+  return '<div class="sd-comfy-guide">'
+    + '<ol>'
+    +   '<li><b>내려받기</b> — <a href="' + SD_COMFY_KIT + '" download>OHU-comfyui-pc-kit.zip</a> 을 PC 에 받아 압축을 풉니다.</li>'
+    +   '<li><b>1_모델_노드_설치.bat</b> — ComfyUI 폴더에서 한 번 실행하면 ControlNet·IP-Adapter 노드와 아래 모델을 자동으로 내려받습니다.</li>'
+    +   '<li><b>2_OHU_연결_실행.bat</b> — ComfyUI 와 터널을 함께 켜고 주소를 콘솔에 크게 보여 줍니다. 그 주소를 위 칸에 넣고 [저장] → [연결 테스트].</li>'
+    + '</ol>'
+    + '<ul class="sd-comfy-files">'
+    +   [['checkpoint', '체크포인트'], ['controlnetDepth', 'ControlNet Depth'], ['controlnetCanny', 'ControlNet Canny'],
+          ['ipadapter', 'IP-Adapter'], ['clipVision', 'CLIP Vision'], ['upscaler', '업스케일러']].map(function (k) {
+      return '<li><span>' + esc(k[1]) + '</span><b>' + esc(models[k[0]] || '') + '</b></li>';
+    }).join('')
+    + '</ul>'
+    + '<p class="sd-hintline">PC 를 끄면 자동으로 OpenAI 로 이어서 만들 수 있습니다(키가 있을 때). 주소는 서버(Redis 설정)에만 저장됩니다.</p>'
+    + '</div>';
+}
+
+function sdComfyCardHTML() {
+  var st = SAMDO.status || {};
+  var saved = (st.comfyui && st.comfyui.url) || '';
+  if (!SAMDO.comfy.urlTouched) SAMDO.comfy.url = saved;
+  var val = SAMDO.comfy.url || '';
+  var busy = SAMDO.comfy.busy || SAMDO.comfy.saving;
+  return '<section class="sd-card sd-comfy" data-comfy="1">'
+    + '<div class="sd-ch"><b>ComfyUI 엔진</b>' + sdComfyChip()
+    +   '<button type="button" class="sd-link" data-sdact="comfy-guide">' + (SAMDO.comfy.guide ? '설치 안내 닫기' : 'PC 설치 안내') + '</button></div>'
+    + '<div class="sd-comfy-row">'
+    +   '<label class="sd-field"><span>ComfyUI 서버 주소</span>'
+    +   '<input type="url" inputmode="url" autocomplete="off" spellcheck="false" data-sdinput="comfy-url" value="' + esc(val) + '" placeholder="https://xxxx.trycloudflare.com"></label>'
+    +   '<button type="button" class="btn' + (val && val !== saved ? ' primary' : '') + ' sm" data-sdact="comfy-save"' + (busy ? ' disabled' : '') + '>' + (SAMDO.comfy.saving ? '저장 중…' : '저장') + '</button>'
+    +   '<button type="button" class="btn sm" data-sdact="comfy-test"' + (busy ? ' disabled' : '') + '>' + (SAMDO.comfy.busy ? '확인 중…' : '연결 테스트') + '</button>'
+    + '</div>'
+    + (val && saved && val !== saved ? '<p class="sd-hintline">저장된 주소와 다릅니다 — [저장]을 눌러야 렌더링에 쓰입니다.</p>' : '')
+    + sdComfyResultHTML()
+    + sdComfyGuideHTML()
+    + '</section>';
+}
+
+async function sdComfySave() {
+  var url = String(SAMDO.comfy.url || '').trim();
+  SAMDO.comfy.saving = true;
+  SAMDO.comfy.error = '';
+  renderSamdoView(document.getElementById('view'));
+  try {
+    var r = await sdApi('POST', '/config', { comfyuiUrl: url }, 20000);
+    if (!r || !r.ok) { SAMDO.comfy.error = sdErrText(r); }
+    else {
+      SAMDO.config = r.config;
+      SAMDO.comfy.urlTouched = false;
+      SAMDO.loaded = false;
+      await sdLoadStatus(true);
+      SAMDO.comfy.url = ((SAMDO.status || {}).comfyui || {}).url || '';
+      toast(url ? 'ComfyUI 주소를 저장했습니다' : 'ComfyUI 주소를 지웠습니다');
+    }
+  } catch (e) {
+    SAMDO.comfy.error = '주소를 저장하지 못했습니다. 연결을 확인해 주세요.';
+  }
+  SAMDO.comfy.saving = false;
+  if (sdOn()) renderSamdoView(document.getElementById('view'));
+}
+
+async function sdComfyTest() {
+  if (SAMDO.comfy.busy) return;
+  var typed = String(SAMDO.comfy.url || '').trim();
+  SAMDO.comfy.busy = true;
+  SAMDO.comfy.error = '';
+  SAMDO.comfy.result = null;
+  renderSamdoView(document.getElementById('view'));
+  try {
+    var r = await sdApi('POST', '/comfy_test', typed ? { url: typed } : {}, 45000);
+    if (!r) { SAMDO.comfy.error = '서버 응답을 읽지 못했습니다.'; }
+    else {
+      SAMDO.comfy.result = r;
+      if (r.savedNow) SAMDO.comfy.urlTouched = false;
+      if (r.online === true && r.ready) toast('ComfyUI 연결됨 — ' + ((r.gpu || {}).name || 'GPU') + ' 에서 바로 렌더링합니다');
+      else if (r.online === true) toast('ComfyUI 는 켜져 있지만 설치가 더 필요합니다');
+      else toast('ComfyUI 에 연결하지 못했습니다', null, 4200);
+    }
+  } catch (e) {
+    SAMDO.comfy.error = '연결 테스트를 하지 못했습니다 — ' + String((e && e.message) || e);
+  }
+  SAMDO.comfy.busy = false;
+  if (sdOn()) renderSamdoView(document.getElementById('view'));
+}
+
+async function sdComfyEnable() {
+  var r = await sdApi('POST', '/config', { enabled: true }, 20000);
+  if (!r || !r.ok) { toast(sdErrText(r)); return; }
+  SAMDO.config = r.config;
+  SAMDO.loaded = false;
+  await sdLoadStatus(true);
+  toast('이미지 렌더링을 켰습니다');
+  if (sdOn()) renderSamdoView(document.getElementById('view'));
+}
+
 function sdStartHTML() {
   var st = SAMDO.status || {};
+  var comfyCard = sdComfyCardHTML();
   if (!st.enabled) {
-    return '<section class="sd-card sd-empty"><b>SAMDO 모듈이 꺼져 있습니다</b>'
-      + '<p>엔진 설정에서 다시 켤 수 있습니다. 꺼져 있는 동안에는 기존 공정표·마감재·정산 화면은 평소대로 동작합니다.</p>'
-      + '<button type="button" class="btn" data-sdact="sub" data-sub="settings">엔진 설정 열기</button></section>';
+    /* v40.79 — 꺼져 있어도 ComfyUI 연결·테스트는 그 자리에서 할 수 있게 둔다(다시 켜는 곳이 여기다). */
+    return '<div class="sd-start">' + comfyCard
+      + '<section class="sd-card sd-empty"><b>이미지 렌더링이 꺼져 있습니다</b>'
+      + '<p>위 ComfyUI 연결은 그대로 확인할 수 있습니다. 렌더링을 다시 켜면 공정표·마감재·정산은 평소대로입니다.</p>'
+      + '<button type="button" class="btn primary" data-sdact="comfy-enable">이미지 렌더링 켜기</button></section></div>';
   }
-  var keyWarn = !st.keyReady
-    ? '<div class="sd-note warn"><b>이미지 생성 API 키가 아직 없습니다</b><span>서버에 OPENAI_API_KEY 또는 GEMINI_API_KEY 가 등록되면 바로 렌더링됩니다. 지금은 작업을 만들 수 없습니다.</span></div>'
+  var keyWarn = !st.engineReady
+    ? '<div class="sd-note warn"><b>렌더링 엔진이 아직 없습니다</b><span>아래 ComfyUI 칸에 PC 주소를 저장하거나, 서버에 OPENAI_API_KEY 를 넣으면 바로 렌더링됩니다.</span></div>'
     : '';
   /* v40.70 — 버튼을 눌렀을 때 무엇이 막고 있는지 화면에 남긴다(잠깐 사라지는 toast 만 쓰지 않는다). */
   var errBox = SAMDO.startError
@@ -392,6 +568,7 @@ function sdStartHTML() {
   return '<div class="sd-start">'
     + keyWarn
     + errBox
+    + comfyCard
     + '<section class="sd-card">'
     +   '<div class="sd-ch"><b>1. 현장</b><span>작업 이력이 이 현장에 쌓입니다</span></div>'
     +   '<div class="sd-row">'
@@ -623,7 +800,7 @@ function sdSettingsHTML() {
     +   '<div class="sd-ch"><b>모델 · 화질</b><span>키는 서버에만 있습니다</span></div>'
     +   '<div class="sd-fields">'
     +     '<label class="sd-field"><span>이미지 공급자</span><select data-sdinput="cfg-provider">'
-    +       [['auto', '자동'], ['openai', 'OpenAI'], ['gemini', 'Gemini']].map(function (p) {
+    +       [['auto', '자동 (ComfyUI → OpenAI)'], ['comfyui', 'ComfyUI (내 PC)'], ['openai', 'OpenAI'], ['gemini', 'Gemini']].map(function (p) {
       return '<option value="' + p[0] + '"' + (cfg.imageProvider === p[0] ? ' selected' : '') + '>' + p[1] + '</option>';
     }).join('') + '</select></label>'
     +     '<label class="sd-field"><span>이미지 모델 (비우면 엔진 기본)</span><input type="text" data-sdinput="cfg-model" value="' + esc(cfg.imageModel || '') + '" placeholder="gpt-image-2.6-sunburst"></label>'
@@ -756,6 +933,10 @@ function sdBind() {
       return;
     }
     if (act === 'pick-file') { sdPickOpen(); return; }
+    if (act === 'comfy-save') { sdComfySave(); return; }
+    if (act === 'comfy-test') { sdComfyTest(); return; }
+    if (act === 'comfy-guide') { SAMDO.comfy.guide = !SAMDO.comfy.guide; renderSamdoView(document.getElementById('view')); return; }
+    if (act === 'comfy-enable') { sdComfyEnable(); return; }
     if (act === 'start') { sdStart(); return; }
     if (act === 'cancel') { sdCancel(); return; }
     if (act === 'retry') { sdRetry(); return; }
@@ -785,6 +966,7 @@ function sdBind() {
     if (!sdOn()) return;
     var kind = t.getAttribute('data-sdinput');
     if (kind === 'site') { SAMDO.siteId = t.value; SAMDO.startError = null; return; }
+    if (kind === 'comfy-url') { SAMDO.comfy.url = t.value; SAMDO.comfy.urlTouched = true; return; }
     if (kind === 'engine') { SAMDO.engineVersion = t.value; return; }
     if (kind === 'flt-site') { SAMDO.filters.siteId = t.value; return; }
     if (kind === 'flt-from') { SAMDO.filters.from = t.value; return; }
@@ -801,6 +983,8 @@ function sdBind() {
       var key = t.getAttribute('data-key') || '';
       if (key) SAMDO.fields[key] = t.value;
     }
+    /* 주소 칸은 입력하는 동안 저장하지 않는다 — 저장 버튼과 헷갈리지 않게 값만 들고 있는다. */
+    if (kind === 'comfy-url') { SAMDO.comfy.url = t.value; SAMDO.comfy.urlTouched = true; }
   });
 }
 
@@ -900,8 +1084,8 @@ function sdStartProblem() {
   if (!SAMDO.source) {
     return { code: 'source', title: '원본 이미지가 없습니다', text: '공간 사진이나 스케치업 화면을 먼저 등록해 주세요. JPG · PNG · WEBP, 3MB 이하이면 됩니다.', act: 'file', actLabel: '원본 이미지 고르기' };
   }
-  if (!st.keyReady) {
-    return { code: 'key', title: '이미지 생성 키가 아직 없습니다', text: '서버에 OPENAI_API_KEY(또는 GEMINI_API_KEY)를 넣으면 바로 렌더링됩니다. OpenAI 크레딧이 0이면 생성 단계에서 실패하며, 그 이유는 이 화면과 진행 화면에 남습니다.', act: 'settings', actLabel: '엔진 설정 열기' };
+  if (!st.engineReady) {
+    return { code: 'key', title: '렌더링 엔진이 아직 없습니다', text: '아래 ComfyUI 칸에 PC 주소를 저장하거나, 서버에 OPENAI_API_KEY 를 넣으면 바로 렌더링됩니다.', act: 'settings', actLabel: '엔진 설정 열기' };
   }
   return null;
 }
@@ -967,6 +1151,24 @@ async function sdStart() {
 function st0() { return SAMDO.status || {}; }
 
 /*
+ * ComfyUI 작업은 /prompt 를 받은 뒤 대표님 PC 가 그린다 — 결과는 서버의 /comfy_status 로 받아온다.
+ * 화면은 2초 간격으로 물어보고, 끝나면(완료·실패·취소) 돌아온다. Vercel 함수는 매번 짧게 끝난다.
+ */
+async function sdComfyWait(jobId) {
+  var until = Date.now() + 16 * 60 * 1000;
+  while (Date.now() < until) {
+    await new Promise(function (r) { setTimeout(r, 2000); });
+    var r2 = null;
+    try { r2 = await sdApi('POST', '/comfy_status', { jobId: jobId }, 30000); } catch (e) { continue; }
+    if (!r2) continue;
+    if (r2.job) sdSetJob(r2.job);
+    if (r2.state === 'done' || r2.state === 'cancelled') return r2;
+    if (r2.ok === false) return r2;
+  }
+  return { ok: false, state: 'timeout', error: 'ComfyUI 응답이 너무 오래 걸립니다. PC 의 ComfyUI 창을 확인해 주세요.' };
+}
+
+/*
  * 생성 → 검수 → (구조 실패 시 자동 재작업) 을 서버에 순서대로 요청한다.
  * 화면은 2.5초마다 상태를 조회해 단계를 보여 준다(앱을 닫아도 서버에 상태가 남는다).
  */
@@ -980,6 +1182,11 @@ async function sdRunChain(jobId, depth) {
       if (run && run.code === 'SAMDO_CANCELLED') { sdRefreshJob(jobId); return; }
       sdRefreshJob(jobId);
       return;
+    }
+    /* v40.79 — ComfyUI 는 결과가 바로 오지 않는다(대표님 PC 가 그림). 끝날 때까지 폴링한다. */
+    if (run.next === 'comfy_poll') {
+      var cw = await sdComfyWait(jobId);
+      if (!cw || cw.state !== 'done') { sdRefreshJob(jobId); return; }
     }
     var rev = await sdApi('POST', '/jobs/' + encodeURIComponent(jobId) + '/review', {}, 50000);
     if (rev && rev.job) sdSetJob(rev.job);
@@ -1201,7 +1408,9 @@ function sdmMaterials(site, key) {
       brand: String(v.brand || ''), name: String(v.name || ''),
       model: String(v.model || ''), spec: String(v.spec || ''),
       color: sdmColorText(v),
-      surface: sdmSurfaceOf(v, r.label)
+      surface: sdmSurfaceOf(v, r.label),
+      /* v40.79 — 이 자재 사진을 ComfyUI IP-Adapter 로 넘긴다(있을 때만). */
+      image: String(v.image || '')
     });
   });
   var man = (p.manual && Array.isArray(p.manual[key])) ? p.manual[key] : [];
@@ -1211,7 +1420,8 @@ function sdmMaterials(site, key) {
     out.push({
       item: String(m.id || ''), label: String(m.label || '직접 입력'), category: '직접 입력',
       brand: String(m.brand || ''), name: String(m.name || ''), model: String(m.model || ''),
-      spec: String(m.spec || ''), color: String(m.color || ''), surface: '해당 마감면'
+      spec: String(m.spec || ''), color: String(m.color || ''), surface: '해당 마감면',
+      image: String(m.image || '')
     });
   });
   return out;
@@ -1223,6 +1433,20 @@ function sdmMatHash(list) {
   var h = 5381;
   for (var i = 0; i < s.length; i++) h = (((h * 33) ^ s.charCodeAt(i)) >>> 0);
   return h.toString(36);
+}
+/* 마감재 사진 주소 모으기 — 서버(ComfyUI 업로드)가 읽을 수 있는 것만. 최대 3장. */
+function sdmMaterialRefs(list) {
+  var out = [];
+  (list || []).forEach(function (x) {
+    if (!x || !x.image) return;
+    var src = '';
+    try { src = (typeof matImageSrc === 'function') ? matImageSrc(x.image) : ''; } catch (e) { src = ''; }
+    if (!src) return;
+    if (/^data:image\/(jpeg|png|webp);base64,/.test(src)) { if (src.length > 500000) return; }
+    else if (!/^https?:\/\//i.test(src) && !/^\/api\/photo\?id=/.test(src)) return;
+    out.push(src);
+  });
+  return out.slice(0, 3);
 }
 function sdmState(site, key) {
   var list = sdmMaterials(site, key);
@@ -1596,6 +1820,8 @@ async function sdmExecute(key, opts) {
       taskType: taskType,
       fields: fields,
       quality: opts.quality || '',
+      /* v40.79 — 이 공간에 고른 마감재 사진을 ComfyUI IP-Adapter 로 같이 넘긴다. */
+      materialImages: sdmMaterialRefs(list),
       engineVersion: SAMDO.engineVersion || (SAMDO.status || {}).engineVersion,
       idempotencyKey: 'sdm-' + key + '-' + SDM.hash + '-' + (opts.quality || '') + '-' + Date.now().toString(36)
     }, 30000);
@@ -1607,7 +1833,15 @@ async function sdmExecute(key, opts) {
     sdmPollStart();
     var run = await sdApi('POST', '/jobs/' + encodeURIComponent(SDM.jobId) + '/run', {}, 75000);
     if (run && run.job) sdmSetJob(run.job);
-    if (run && run.ok) {
+    var readyForReview = !!(run && run.ok);
+    /* v40.79 — ComfyUI 는 대표님 PC 가 그린다 — 끝날 때까지 /comfy_status 로 물어본다. */
+    if (readyForReview && run.next === 'comfy_poll') {
+      var cw = await sdComfyWait(SDM.jobId);
+      readyForReview = !!(cw && cw.state === 'done');
+      if (!readyForReview && cw && cw.error) SDM.error = cw.error;
+      if (cw && cw.state === 'cancelled') throw sdmFail('SAMDO_CANCELLED', '렌더링을 취소했습니다', '렌더링을 취소했습니다.');
+    }
+    if (readyForReview) {
       var rev = await sdApi('POST', '/jobs/' + encodeURIComponent(SDM.jobId) + '/review', {}, 50000);
       if (rev && rev.job) sdmSetJob(rev.job);
     }

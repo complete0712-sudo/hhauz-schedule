@@ -31,7 +31,7 @@
 import {
   prepareAuth, verifyAdminToken
 } from '../lib/auth.js';
-import { readStateSnapshot } from '../lib/store.js';
+import { readStateSnapshot, readFile as readStoreFile } from '../lib/store.js';
 import {
   engineVersions, engineOf, defaultEngineVersion, taskTypes, taskLabelOf, isTaskType,
   buildPrompt, buildReviewPrompt, normalizeReview, costFromUsage, estimateCost,
@@ -46,6 +46,11 @@ import {
 import {
   providerStatus, resolveProviders, openaiEdit, geminiEdit, openaiReview, geminiReview
 } from '../lib/samdo/providers.js';
+/* v40.79 — 대표님 PC 의 ComfyUI 엔진(대표님 #42561 · #42405 · #42479 · #42494). */
+import {
+  COMFY_MODELS, normalizeUrl, presetOf, testConnection, buildWorkflow, buildComfyPrompt,
+  uploadImage, submitPrompt, getHistory, pickOutputImage, historyState, fetchView, describeRun
+} from '../lib/samdo/comfyui.js';
 
 /* Vercel 요청 본문 한도(4.5MB) 안에서 이미지 base64 를 받는다. */
 const MAX_BODY = 4 * 1024 * 1024;
@@ -55,6 +60,10 @@ const STALE_MS = 150 * 1000;      /* 함수가 중간에 끊긴 작업을 실패
 const REVIEW_STALE_MS = 240 * 1000;
 const GEN_TIMEOUT_MS = 44000;
 const REVIEW_TIMEOUT_MS = 30000;
+/* ComfyUI 는 /prompt 를 받은 뒤 대표님 PC 가 그린다 — 초고화질은 수 분 걸린다.
+   함수는 prompt_id 만 돌려주고 프론트가 /comfy_status 로 폴링하므로 Vercel 10초/60초 한도에 걸리지 않는다. */
+const COMFY_PENDING_MS = 15 * 60 * 1000;
+const COMFY_UPLOAD_TIMEOUT_MS = 20000;
 
 const FIELD_MAX = { space: 60, materials: 400, brand: 80, color: 120, targets: 300, keepOut: 300, lighting: 200, extra: 600 };
 
@@ -117,6 +126,25 @@ function sanitizeFields(raw, taskType) {
   return { fields: out, taskType: taskType };
 }
 
+/* 자재 사진 참조 정리 — 사진 id 주소 · http(s) 주소 · 작은 data URL 만 통과.
+   ComfyUI 로 같이 올릴 것이라 개수·크기를 좁게 잡는다(본문 4MB 안). */
+function cleanMaterialImages(raw) {
+  var list = Array.isArray(raw) ? raw : [];
+  var out = [];
+  for (var i = 0; i < list.length && out.length < 4; i++) {
+    var v = list[i];
+    if (v && typeof v === 'object') v = v.url || v.src || v.image || '';
+    var s = String(v == null ? '' : v).trim();
+    if (!s) continue;
+    if (/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s)) {
+      if (s.length <= 600000) out.push(s);
+      continue;
+    }
+    if (/^https?:\/\/[^\s]{6,400}$/i.test(s) || /^\/api\/photo\?id=[0-9a-fA-F-]{8,64}$/.test(s)) out.push(s.slice(0, 400));
+  }
+  return out;
+}
+
 /* 현장 존재 확인 — 공정표 상태(읽기 전용)에서 찾는다. 기존 데이터는 건드리지 않는다. */
 async function findSite(siteId) {
   var snap = await readStateSnapshot();
@@ -135,7 +163,9 @@ async function settleStale(job) {
   if (!job) return job;
   var now = Date.now();
   var age = now - (Date.parse(job.updatedAt || job.createdAt || '') || now);
-  if (RUNNING.indexOf(job.status) >= 0 && age > STALE_MS) {
+  /* ComfyUI 작업은 대표님 PC 가 그리는 시간이라 훨씬 길다 — 프론트 폴링 상태를 함수가 끊지 않는다. */
+  var staleMs = (job.comfy && job.comfy.promptId) ? COMFY_PENDING_MS + 60000 : STALE_MS;
+  if (RUNNING.indexOf(job.status) >= 0 && age > staleMs) {
     var r = await updateJob(job.id, function (j) {
       if (RUNNING.indexOf(j.status) < 0) return null;
       j.status = 'failed';
@@ -171,12 +201,22 @@ async function handleStatus(req, res, cfg) {
   var today = await countToday();
   var idx = await indexAll();
   var running = idx.filter(function (j) { return j && RUNNING.indexOf(j.status) >= 0; }).length;
+  var comfyUrl = normalizeUrl(cfg.comfyuiUrl || '');
   return sendJson(res, 200, {
     ok: true,
     enabled: !!cfg.enabled,
     engineVersion: cfg.engineVersion,
     engines: engineVersions(),
     providers: providers,
+    /* v40.79 — ComfyUI 연결 화면에 필요한 값. 주소는 관리자 전용 응답으로만 나간다(비밀번호는 아니다). */
+    imageProvider: cfg.imageProvider || 'auto',
+    comfyui: {
+      url: comfyUrl,
+      configured: !!comfyUrl,
+      models: Object.assign({}, COMFY_MODELS, (cfg.comfyModels && typeof cfg.comfyModels === 'object') ? cfg.comfyModels : {}),
+      pendingMs: COMFY_PENDING_MS
+    },
+    engineReady: !!(providers.openai || providers.gemini || comfyUrl),
     reviewProvider: cfg.reviewProvider,
     settings: {
       size: cfg.size,
@@ -219,9 +259,21 @@ function cleanConfigPatch(body, cfg) {
   if (typeof b.enabled === 'boolean') next.enabled = b.enabled;
   if (typeof b.allowClientShare === 'boolean') next.allowClientShare = b.allowClientShare;
   if (typeof b.autoRetryOnStructuralFail === 'boolean') next.autoRetryOnStructuralFail = b.autoRetryOnStructuralFail;
-  if (['auto', 'openai', 'gemini'].indexOf(String(b.imageProvider)) >= 0) next.imageProvider = String(b.imageProvider);
+  if (['auto', 'openai', 'gemini', 'comfyui'].indexOf(String(b.imageProvider)) >= 0) next.imageProvider = String(b.imageProvider);
   if (['auto', 'gemini', 'openai', 'off'].indexOf(String(b.reviewProvider)) >= 0) next.reviewProvider = String(b.reviewProvider);
   if (typeof b.imageModel === 'string') next.imageModel = b.imageModel.trim().slice(0, 80);
+  /* v40.79 — ComfyUI 서버 주소(빈 값이면 지우기). http(s) 가 아니면 저장하지 않는다. */
+  if (typeof b.comfyuiUrl === 'string') next.comfyuiUrl = normalizeUrl(b.comfyuiUrl);
+  if (b.comfyModels && typeof b.comfyModels === 'object') {
+    var cm = {};
+    Object.keys(COMFY_MODELS).forEach(function (k) {
+      var v = b.comfyModels[k];
+      if (typeof v !== 'string') return;
+      var t = v.trim();
+      if (t && /^[\w.가-힣][\w. 가-힣()\-]{0,79}$/.test(t)) cm[k] = t;
+    });
+    next.comfyModels = cm;
+  }
   if (typeof b.reviewModel === 'string') next.reviewModel = b.reviewModel.trim().slice(0, 80);
   if (engine.allowedSizes.indexOf(String(b.size)) >= 0) next.size = String(b.size);
   if (engine.allowedQualities.indexOf(String(b.quality)) >= 0) next.quality = String(b.quality);
@@ -245,6 +297,215 @@ async function handleConfig(req, res, cfg, method, body) {
   var patch = cleanConfigPatch(body, cfg);
   var next = await writeConfig(Object.assign({}, cfg, patch), 'admin');
   return sendJson(res, 200, { ok: true, config: next });
+}
+
+/* ============================================================ ComfyUI 연결 · 상태 (v40.79) */
+
+/*
+ * `comfy_test` — 화면의 [연결 테스트] 버튼이 부른다.
+ *   body.url 이 있으면 그 주소로, 없으면 저장된 주소로 실제 /system_stats · /object_info 를 찔러 본다.
+ *   오프라인·모델 미설치도 정상 응답(200)으로 돌려준다 — 화면이 이유를 보여 줄 수 있어야 한다.
+ */
+async function handleComfyTest(req, res, body, cfg) {
+  var b = (body && typeof body === 'object') ? body : {};
+  var typed = String(b.url || q(req, 'url') || '').trim();
+  var saved = normalizeUrl(cfg.comfyuiUrl || '');
+  var url = normalizeUrl(typed || saved);
+  if (!url) {
+    return sendJson(res, 200, {
+      ok: false, code: 'COMFY_NO_URL', online: false, saved: saved,
+      message: 'ComfyUI 서버 주소를 먼저 넣어 주세요. 예: https://xxxx.trycloudflare.com'
+    });
+  }
+  var models = Object.assign({}, COMFY_MODELS, (cfg.comfyModels && typeof cfg.comfyModels === 'object') ? cfg.comfyModels : {});
+  var out = await testConnection(url, { models: models });
+  return sendJson(res, 200, Object.assign({}, out, {
+    checkedUrl: url,
+    saved: saved,
+    savedNow: !!saved && saved === url,
+    provider: cfg.imageProvider || 'auto'
+  }));
+}
+
+/*
+ * `comfy_status` — /prompt 로 받은 prompt_id 의 진행을 본다.
+ *   대기 → { state:'pending' } / 끝 → 결과 이미지를 받아 작업에 저장하고 state:'done'
+ *   프론트가 2초 간격으로 부르므로 이 엔드는 짧게 끝난다(Vercel 시간 한도에 걸리지 않는다).
+ */
+async function handleComfyStatus(req, res, body, cfg) {
+  var b = (body && typeof body === 'object') ? body : {};
+  var jobId = cleanId(String(b.jobId || q(req, 'jobId') || ''));
+  var job = jobId ? await readJob(jobId) : null;
+  if (!job) return sendJson(res, 404, { ok: false, code: 'SAMDO_NOT_FOUND', error: '작업을 찾지 못했습니다.' });
+  if (!job.comfy || !job.comfy.promptId) {
+    return sendJson(res, 409, { ok: false, code: 'COMFY_NO_PROMPT', error: '이 작업은 ComfyUI 로 실행되지 않았습니다.' });
+  }
+  if (job.resultFileId) {
+    return sendJson(res, 200, { ok: true, state: 'done', job: job, comfy: job.comfy });
+  }
+  if (job.status === 'cancelled') {
+    return sendJson(res, 200, { ok: true, state: 'cancelled', job: job, comfy: job.comfy });
+  }
+  var promptId = String(b.promptId || q(req, 'promptId') || job.comfy.promptId);
+  if (promptId !== job.comfy.promptId) {
+    return sendJson(res, 400, { ok: false, code: 'COMFY_PROMPT_MISMATCH', error: '이 작업의 ComfyUI 요청 ID 가 아닙니다.' });
+  }
+
+  var h = await getHistory(job.comfy.url, promptId, 12000);
+  if (!h.ok) {
+    /* PC 가 잠깐 끊긴 경우 — 작업을 실패로 확정하지 않고 다시 보게 한다. */
+    var age0 = Date.now() - (Date.parse(job.comfy.submittedAt || job.updatedAt || '') || Date.now());
+    if (age0 > COMFY_PENDING_MS) {
+      return failJob(job.id, res, 'COMFY_TIMEOUT', 'ComfyUI 가 ' + Math.round(COMFY_PENDING_MS / 60000) + '분 안에 결과를 내지 않았습니다. PC 의 ComfyUI 창과 모델을 확인해 주세요.');
+    }
+    return sendJson(res, 200, { ok: true, state: 'pending', warning: h.message, job: job, comfy: job.comfy });
+  }
+
+  var st = historyState(h.row);
+  if (st === 'error') {
+    var emsg = 'ComfyUI 실행 중 오류가 났습니다 — 모델 파일·VRAM·노드 설정을 확인해 주세요.';
+    try {
+      var msgs = ((h.row || {}).status || {}).messages || [];
+      for (var i = 0; i < msgs.length; i++) {
+        if (Array.isArray(msgs[i]) && msgs[i][0] === 'execution_error' && msgs[i][1] && msgs[i][1].exception_message) { emsg = String(msgs[i][1].exception_message).slice(0, 300); break; }
+      }
+    } catch (e) {}
+    return failJob(job.id, res, 'COMFY_EXEC_ERROR', emsg);
+  }
+  if (st === 'empty') {
+    return failJob(job.id, res, 'COMFY_EMPTY', 'ComfyUI 가 완료했다고 했지만 결과 이미지가 없습니다. SaveImage 노드를 확인해 주세요.');
+  }
+  if (st !== 'done') {
+    var age = Date.now() - (Date.parse(job.comfy.submittedAt || job.updatedAt || '') || Date.now());
+    if (age > COMFY_PENDING_MS) {
+      return failJob(job.id, res, 'COMFY_TIMEOUT', 'ComfyUI 가 ' + Math.round(COMFY_PENDING_MS / 60000) + '분 안에 결과를 내지 않았습니다. PC 의 ComfyUI 창과 모델을 확인해 주세요.');
+    }
+    return sendJson(res, 200, { ok: true, state: 'pending', job: job, comfy: job.comfy, queued: (h.row || {}).status || null });
+  }
+
+  /* 결과 이미지 내려받기 → SAMDO 파일로 저장 → 검수 단계로. */
+  var img = pickOutputImage(h.row);
+  var view = await fetchView(job.comfy.url, img, 25000);
+  if (!view.ok) {
+    return sendJson(res, 200, { ok: true, state: 'pending', warning: view.message, job: job, comfy: job.comfy });
+  }
+  var outBuf = Buffer.from(view.base64, 'base64');
+  var resultId = newFileId();
+  try {
+    await writeSamdoFile(resultId, view.base64, view.mime || 'image/png');
+  } catch (e) {
+    return failJob(job.id, res, 'SAMDO_SAVE_FAILED', '결과 이미지를 저장하지 못했습니다. 저장소 상태를 확인해 주세요.');
+  }
+  var saved2 = await updateJob(job.id, function (j) {
+    if (j.status === 'cancelled') return null;
+    if (j.resultFileId) return null;
+    j.attempts = (j.attempts || []).concat([{
+      n: (j.attempts || []).length + 1,
+      at: new Date().toISOString(),
+      provider: 'comfyui',
+      model: 'sdxl+' + (j.comfy && j.comfy.preset ? j.comfy.preset + '-' : '') + 'controlnet-depth+canny' + (j.comfy && j.comfy.materialImages ? '+ipadapter' : ''),
+      size: (j.comfy && j.comfy.size) ? (j.comfy.size.width + 'x' + j.comfy.size.height) : '',
+      quality: j.quality,
+      ms: Date.now() - (Date.parse((j.comfy && j.comfy.submittedAt) || j.updatedAt || '') || Date.now()),
+      ok: true, errorCode: '', errorMessage: '', costUsd: 0, costBasis: 'local'
+    }]);
+    j.resultFileId = resultId;
+    j.resultMime = view.mime || 'image/png';
+    j.resultBytes = outBuf.length;
+    j.resultWidth = null;
+    j.resultHeight = null;
+    j.comfy.finishedAt = new Date().toISOString();
+    j.comfy.output = img;
+    j.status = 'reviewing';
+    j.reviewStatus = 'pending';
+    return j;
+  });
+  if (!saved2.ok) {
+    await deleteSamdoFile(resultId);
+    return sendJson(res, 409, { ok: false, code: 'SAMDO_CANCELLED', error: '취소된 작업입니다.' });
+  }
+  await indexPut(summaryOf(saved2.job));
+  await bumpStats(ymNow(), { calls: 1, model: 'comfyui-sdxl', siteId: job.projectId });
+  return sendJson(res, 200, { ok: true, state: 'done', job: saved2.job, comfy: saved2.job.comfy });
+}
+
+/* 자재 사진 참조(사진 id · 공개 주소 · data URL) → 실제 바이트. 못 읽으면 null(그 자재는 건너뜀). */
+async function imageRefBytes(ref) {
+  var s = String(ref == null ? '' : ref).trim();
+  if (!s) return null;
+  var m = s.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+  if (m) {
+    var buf = Buffer.from(m[2], 'base64');
+    if (!buf.length || buf.length > 3 * 1024 * 1024) return null;
+    return { base64: m[2], mime: m[1] };
+  }
+  var pid = (s.match(/\/api\/photo\?id=([0-9a-fA-F-]{8,64})/) || [])[1];
+  if (pid) {
+    var got = await readStoreFile('photo', pid);
+    if (got && got.base64) return { base64: got.base64, mime: got.type || 'image/png' };
+    return null;
+  }
+  if (/^https?:\/\//i.test(s)) {
+    try {
+      var ctl = new AbortController();
+      var timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 8000);
+      var res = await fetch(s, { signal: ctl.signal });
+      clearTimeout(timer);
+      if (!res.ok) return null;
+      var b2 = Buffer.from(await res.arrayBuffer());
+      if (!b2.length || b2.length > 3 * 1024 * 1024) return null;
+      var type = String(res.headers.get('content-type') || 'image/png');
+      return { base64: b2.toString('base64'), mime: /^image\//.test(type) ? type : 'image/png' };
+    } catch (e) { return null; }
+  }
+  return null;
+}
+
+function extOf(mime) {
+  var t = String(mime || '');
+  if (t.indexOf('jpeg') >= 0) return 'jpg';
+  if (t.indexOf('webp') >= 0) return 'webp';
+  return 'png';
+}
+
+/*
+ * 원본 사진 + 자재 사진 업로드 → 동적 워크플로우 → /prompt.
+ * 돌려주는 것 — prompt_id(성공) · 어느 단계에서 막혔는지(실패).
+ */
+async function comfySubmit(job, providers, src) {
+  var url = providers.image.url;
+  var models = providers.image.models || {};
+  var up = await uploadImage(url, 'ohau-' + job.id + '-source.' + extOf(src.type), src.base64, src.type, COMFY_UPLOAD_TIMEOUT_MS);
+  if (!up.ok) return { ok: false, stage: 'source', code: up.code || 'COMFY_UPLOAD', message: up.message };
+
+  var materialNames = [];
+  var list = Array.isArray(job.materialImages) ? job.materialImages.slice(0, 3) : [];
+  for (var i = 0; i < list.length && materialNames.length < 2; i++) {
+    var got = await imageRefBytes(list[i]);
+    if (!got) continue;
+    var mu = await uploadImage(url, 'ohau-' + job.id + '-mat' + (i + 1) + '.' + extOf(got.mime), got.base64, got.mime, COMFY_UPLOAD_TIMEOUT_MS);
+    if (mu.ok) materialNames.push(mu.name);
+  }
+
+  var cp = buildComfyPrompt(job, []);
+  var built = buildWorkflow({
+    quality: job.quality,
+    srcWidth: job.source && job.source.width,
+    srcHeight: job.source && job.source.height,
+    positive: cp.positive,
+    negative: cp.negative,
+    sourceName: up.name,
+    materialName: materialNames[0] || '',
+    models: models,
+    tag: job.id
+  });
+  var sub = await submitPrompt(url, built.workflow, 20000);
+  if (!sub.ok) return { ok: false, stage: 'prompt', code: sub.code || 'COMFY_PROMPT', message: sub.message, nodeErrors: sub.nodeErrors, built: built };
+  return {
+    ok: true, promptId: sub.promptId, built: built,
+    uploadedSource: up.name, materialNames: materialNames,
+    size: built.size, preset: built.preset, describe: describeRun({ quality: job.quality, size: built.size, materialName: materialNames[0] })
+  };
 }
 
 async function handleUpload(req, res, body, cfg) {
@@ -323,11 +584,14 @@ async function handleCreateJob(req, res, body, cfg, providers) {
   if (Number(cfg.monthlyCostLimitUsd) > 0 && stats.costUsd >= Number(cfg.monthlyCostLimitUsd)) {
     return sendJson(res, 429, { ok: false, code: 'SAMDO_COST_LIMIT', error: '이번 달 비용 한도($' + cfg.monthlyCostLimitUsd + ')에 도달했습니다. 설정에서 한도를 올린 뒤 다시 시도해 주세요.' });
   }
-  if (!providers.keys.openai && !providers.keys.gemini) {
+  if (!providers.image) {
+    /* v40.79 — ComfyUI 주소도, OpenAI/Gemini 키도 없는 경우. */
     return sendJson(res, 503, {
       ok: false,
       code: 'SAMDO_KEY_MISSING',
-      error: '이미지 생성 API 키가 아직 등록되지 않았습니다. OPENAI_API_KEY(또는 GEMINI_API_KEY)를 서버 환경변수에 넣으면 바로 동작합니다.'
+      error: cfg.imageProvider === 'comfyui'
+        ? 'ComfyUI 서버 주소가 아직 저장되지 않았습니다. 이미지 렌더링 화면에서 PC 의 ComfyUI 주소를 넣고 [저장]을 눌러 주세요.'
+        : '이미지 생성 API 키가 아직 등록되지 않았습니다. OPENAI_API_KEY(또는 GEMINI_API_KEY)를 서버 환경변수에 넣거나, 이미지 렌더링 화면에서 ComfyUI 주소를 저장하면 바로 동작합니다.'
     });
   }
 
@@ -383,6 +647,9 @@ async function handleCreateJob(req, res, body, cfg, providers) {
     estimatedCostUsd: estimateCost(jobQuality, jobSize),
     size: jobSize,
     quality: jobQuality,
+    /* v40.79 — 제안서 공간에 고른 자재 사진(사진 id·공개 주소·data URL)을 ComfyUI IP-Adapter 로 넘긴다. */
+    materialImages: cleanMaterialImages(body.materialImages),
+    comfy: null,
     rev: 0
   };
   await writeJob(job);
@@ -456,7 +723,9 @@ async function handleRun(req, res, id, cfg, providers) {
     return sendJson(res, 503, {
       ok: false,
       code: 'SAMDO_KEY_MISSING',
-      error: '이미지 생성 API 키가 아직 등록되지 않았습니다. OPENAI_API_KEY(또는 GEMINI_API_KEY)를 서버 환경변수에 넣으면 바로 동작합니다.'
+      error: cfg.imageProvider === 'comfyui'
+        ? 'ComfyUI 서버 주소가 아직 저장되지 않았습니다. 이미지 렌더링 화면에서 PC 의 ComfyUI 주소를 넣고 [저장]을 눌러 주세요.'
+        : '이미지 생성 엔진이 아직 없습니다. OPENAI_API_KEY(또는 GEMINI_API_KEY)를 서버 환경변수에 넣거나, 이미지 렌더링 화면에서 ComfyUI 주소를 저장하면 바로 동작합니다.'
     });
   }
 
@@ -505,19 +774,65 @@ async function handleRun(req, res, id, cfg, providers) {
   if (!prepared.ok) return sendJson(res, 409, { ok: false, code: 'SAMDO_CANCELLED', error: '취소된 작업입니다.' });
   job = prepared.job;
 
-  /* ⑨ 이미지 생성 API 호출 */
+  /* ⑨ 이미지 생성 — v40.79 부터 ComfyUI(대표님 PC) 우선, 없거나 막히면 OpenAI/Gemini. */
+  var gen = providers.image;
+  var comfyFallbackFrom = '';
+  if (gen.provider === 'comfyui') {
+    var sub = await comfySubmit(job, providers, { base64: src.base64, type: srcType });
+    if (sub.ok) {
+      var claimed2 = await updateJob(id, function (j) {
+        if (j.status === 'cancelled') return null;
+        j.status = 'generating';
+        j.comfy = {
+          url: providers.image.url,
+          promptId: sub.promptId,
+          submittedAt: new Date().toISOString(),
+          size: sub.size,
+          preset: sub.preset ? sub.preset.key : '',
+          materialImages: sub.materialNames.length ? sub.materialNames.length : 0,
+          uploadedSource: sub.uploadedSource || '',
+          describe: sub.describe || ''
+        };
+        return j;
+      });
+      if (!claimed2.ok) return sendJson(res, 409, { ok: false, code: 'SAMDO_CANCELLED', error: '취소된 작업입니다.' });
+      await indexPut(summaryOf(claimed2.job));
+      await bumpStats(ymNow(), { calls: 1, model: 'comfyui-sdxl', siteId: job.projectId });
+      /* 여기서 끝난다 — 결과는 프론트의 /comfy_status 폴링이 받아온다(Vercel 시간 한도 회피). */
+      return sendJson(res, 200, {
+        ok: true, next: 'comfy_poll', job: claimed2.job,
+        promptId: sub.promptId, comfy: claimed2.job.comfy, ms: 0
+      });
+    }
+    if (!providers.fallback) {
+      await bumpStats(ymNow(), { calls: 1, failed: 1, model: 'comfyui-sdxl', siteId: job.projectId });
+      return failJob(id, res, sub.code || 'COMFY_FAILED', (sub.stage === 'source' ? '원본을 ComfyUI 에 올리지 못했습니다 — ' : 'ComfyUI 에 렌더링을 시작하지 못했습니다 — ') + String(sub.message || '').slice(0, 280));
+    }
+    /* PC 가 꺼져 있어도 결과를 놓치지 않게 — 키가 있으면 OpenAI/Gemini 로 이어 간다. */
+    comfyFallbackFrom = 'comfyui';
+    gen = providers.fallback;
+  }
+
   await updateJob(id, function (j) {
     if (j.status === 'cancelled') return null;
     j.status = 'generating';
+    if (comfyFallbackFrom) {
+      j.attempts = (j.attempts || []).concat([{
+        n: (j.attempts || []).length + 1, at: new Date().toISOString(), provider: 'comfyui',
+        model: 'sdxl', size: j.size, quality: j.quality, ms: 0, ok: false,
+        errorCode: 'COMFY_OFFLINE', errorMessage: 'ComfyUI 에 연결하지 못해 ' + gen.provider + ' 로 이어서 실행했습니다.',
+        costUsd: 0, costBasis: ''
+      }]);
+    }
     return j;
   });
 
   /* 모델 이름 — 설정에 적힌 값이 없으면 공급자별 기본값. Gemini 는 엔진의 OpenAI 모델명을 쓰면 안 되므로
      빈 값으로 두고 providers 가 모델 목록에서 이미지 모델을 찾게 한다. */
   var engineForRun = engineOf(job.engineVersion);
-  var model = providers.image.model || (providers.image.provider === 'openai' ? engineForRun.imageModel : '');
+  var model = gen.model || (gen.provider === 'openai' ? engineForRun.imageModel : '');
   var call;
-  if (providers.image.provider === 'openai') {
+  if (gen.provider === 'openai') {
     call = await openaiEdit({
       imageBase64: src.base64,
       mime: srcType,
@@ -529,7 +844,7 @@ async function handleRun(req, res, id, cfg, providers) {
     });
   } else {
     call = await geminiEdit({
-      key: providers.image.key,
+      key: gen.key,
       imageBase64: src.base64,
       mime: srcType,
       prompt: built.prompt,
@@ -542,7 +857,8 @@ async function handleRun(req, res, id, cfg, providers) {
   var attempt = {
     n: (job.attempts || []).length + 1,
     at: new Date().toISOString(),
-    provider: providers.image.provider,
+    provider: gen.provider,
+    fallbackFrom: comfyFallbackFrom,
     model: call.model || model,
     size: job.size,
     quality: job.quality,
@@ -846,7 +1162,9 @@ export default async function handler(req, res) {
   var head = seg[0] || '';
 
   /* 기능 플래그 — 꺼져 있으면 상태·설정 조회만 열고 나머지는 403. */
-  if (!cfg.enabled && head !== 'status' && head !== 'config' && head !== 'engines') {
+  /* 기능 플래그 — 꺼져 있으면 상태·설정·엔진·ComfyUI 연결 테스트만 열고 나머지는 403.
+     연결 테스트를 막으면 꺼진 상태에서 다시 켜고 고칠 수가 없다. */
+  if (!cfg.enabled && head !== 'status' && head !== 'config' && head !== 'engines' && head !== 'comfy_test' && head !== 'comfy-test') {
     return sendJson(res, 403, { ok: false, code: 'SAMDO_DISABLED', error: 'SAMDO 모듈이 꺼져 있습니다. 엔진 설정에서 켤 수 있습니다.' });
   }
 
@@ -858,6 +1176,8 @@ export default async function handler(req, res) {
   }
   if (head === 'engines') return handleEngines(req, res, cfg, path, method, body);
   if (head === 'config') return handleConfig(req, res, cfg, method, body);
+  if (head === 'comfy_test' || head === 'comfy-test') return handleComfyTest(req, res, body, cfg);
+  if (head === 'comfy_status' || head === 'comfy-status') return handleComfyStatus(req, res, body, cfg);
   if (head === 'stats') {
     if (method !== 'GET') return sendJson(res, 405, { ok: false, error: 'Method Not Allowed' });
     var st = await readStats(String(q(req, 'ym') || ymNow()));
