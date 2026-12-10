@@ -4166,6 +4166,20 @@
     structure: '원본의 배치·선을 끝까지 붙잡습니다 — 제안서 기본값',
     photo: '사진 느낌을 더 강하게 — 배치가 조금 달라질 수 있습니다'
   };
+  /* v40.85 — 다른 각도로 보기 · 조명색/밝기 */
+  var PPR_VIEW = [
+    ['top', '탑뷰'], ['eye', '눈높이'], ['left', '왼쪽에서'], ['right', '오른쪽에서'], ['door', '문 앞']
+  ];
+  var PPR_VIEW_HINT = {
+    top: '원본 각도 그대로 — 배치가 가장 정확합니다',
+    eye: '서서 보는 눈높이로 바꿉니다 — 벽이 바로 서고 깊이가 살아납니다',
+    left: '왼쪽에서 비스듬히 보는 각도입니다',
+    right: '오른쪽에서 비스듬히 보는 각도입니다',
+    door: '문 앞에서 방 안을 들여다보는 각도입니다'
+  };
+  var PPR_TEMP = [
+    [2700, '전구색'], [3500, '온백색'], [4000, '주백색'], [5000, '주광색']
+  ];
   function pprDraft(spaceKey){
     var d = state.pprDraft;
     if (!d || d.space !== spaceKey){
@@ -4175,11 +4189,20 @@
         remove: false, removeTx: '',
         extra: true, extraTx: '',
         quality: 'medium',
-        mode: 'structure'
+        mode: 'structure',
+        /* v40.85 */
+        viewAngle: 'top',
+        lightTempK: 3500,
+        lightBrightness: 1.0,
+        downlight: true
       };
       state.pprDraft = d;
     }
     if (!d.mode) d.mode = 'structure';
+    if (!d.viewAngle) d.viewAngle = 'top';
+    if (!Number(d.lightTempK)) d.lightTempK = 3500;
+    if (!Number(d.lightBrightness)) d.lightBrightness = 1.0;
+    if (d.downlight == null) d.downlight = true;
     return d;
   }
   function pprRowHTML(k, label, ctl, on){
@@ -4209,6 +4232,14 @@
       return '<button type="button" class="ppr-qb' + (d.mode === o[0] ? ' on' : '') + '" data-ppr-m="' + o[0] + '">' + esc(o[1]) + '</button>';
     }).join('');
     var modeHint = PPR_MODE_HINT[d.mode] || PPR_MODE_HINT.structure;
+    /* v40.85 — 각도 · 조명 컨트롤 */
+    var view = PPR_VIEW.map(function(o){
+      return '<button type="button" class="ppr-qb' + (d.viewAngle === o[0] ? ' on' : '') + '" data-ppr-v="' + o[0] + '">' + esc(o[1]) + '</button>';
+    }).join('');
+    var viewHint = PPR_VIEW_HINT[d.viewAngle] || PPR_VIEW_HINT.top;
+    var temp = PPR_TEMP.map(function(o){
+      return '<button type="button" class="ppr-qb' + (Number(d.lightTempK) === o[0] ? ' on' : '') + '" data-ppr-t="' + o[0] + '">' + esc(o[1]) + ' ' + o[0] + 'K</button>';
+    }).join('');
     var photoBox = photo
       ? '<button type="button" class="ppr-photo has" data-act="ppr-photo" aria-label="' + esc(sp.ko) + ' 사진 바꾸기">'
         +   '<img src="' + esc(photo) + '" alt="' + esc(sp.ko) + ' 원본 사진" referrerpolicy="no-referrer">'
@@ -4236,6 +4267,24 @@
       +     '<h3 class="ppr-t"><i aria-hidden="true">' + PPP_ICO.spark + '</i>렌더링 방식</h3>'
       +     '<div class="ppr-qbs ppr-mbs">' + mode + '</div>'
       +     '<p class="ppr-mhint" data-ppr-mhint="1">' + esc(modeHint) + '</p>'
+      +   '</section>'
+      +   '<section class="ppr-card ppr-cq ppr-cm">'
+      +     '<h3 class="ppr-t"><i aria-hidden="true">' + PPP_ICO.spark + '</i>다른 각도로 보기</h3>'
+      +     '<div class="ppr-qbs ppr-mbs">' + view + '</div>'
+      +     '<p class="ppr-mhint" data-ppr-vhint="1">' + esc(viewHint) + '</p>'
+      +   '</section>'
+      +   '<section class="ppr-card ppr-cq ppr-cm">'
+      +     '<h3 class="ppr-t"><i aria-hidden="true">' + PPP_ICO.spark + '</i>조명</h3>'
+      +     '<div class="ppr-qbs ppr-mbs">' + temp + '</div>'
+      +     '<label class="ppr-lb2"><span>조명색 <b data-ppr-tval="1">' + esc(String(d.lightTempK)) + 'K</b></span>'
+      +       '<input type="range" class="ppr-range" min="2700" max="6500" step="50" data-ppr="lightTempK" value="' + esc(String(d.lightTempK)) + '" aria-label="조명색 슬라이더"></label>'
+      +     '<label class="ppr-lb2"><span>조명 밝기 <b data-ppr-bval="1">' + esc(Number(d.lightBrightness).toFixed(2)) + '</b></span>'
+      +       '<input type="range" class="ppr-range" min="0.5" max="1.8" step="0.05" data-ppr="lightBrightness" value="' + esc(String(d.lightBrightness)) + '" aria-label="조명 밝기 슬라이더"></label>'
+      +     '<div class="ppr-dlrow' + (d.downlight ? '' : ' is-off') + '" data-row="downlight">'
+      +       '<label class="ppr-lb"><input type="checkbox" data-ppr="downlight"' + (d.downlight ? ' checked' : '') + '>'
+      +         '<b>천장 표시 위치 그대로 다운라이트</b></label>'
+      +       '<span class="ppr-ctl"><i class="ppr-mhint">도면의 노란 천장 표시 자리에 매입등 빛을 심습니다</i></span>'
+      +     '</div>'
       +   '</section>'
       +   '<section class="ppr-card ppr-cq">'
       +     '<h3 class="ppr-t"><i aria-hidden="true">' + PPP_ICO.gear + '</i>결과 화질</h3>'
@@ -4280,10 +4329,38 @@
         }
         return;
       }
+      /* v40.85 — 다른 각도로 보기 */
+      var vb = e.target && e.target.closest ? e.target.closest('[data-ppr-v]') : null;
+      if (vb){
+        var dv = state.pprDraft;
+        if (dv){
+          dv.viewAngle = vb.getAttribute('data-ppr-v') || 'top';
+          var list3 = ov.querySelectorAll('[data-ppr-v]');
+          for (var j3 = 0; j3 < list3.length; j3++) list3[j3].classList.toggle('on', list3[j3] === vb);
+          var vhint = ov.querySelector('[data-ppr-vhint]');
+          if (vhint) vhint.textContent = PPR_VIEW_HINT[dv.viewAngle] || PPR_VIEW_HINT.top;
+        }
+        return;
+      }
+      /* v40.85 — 조명색 프리셋 */
+      var tb = e.target && e.target.closest ? e.target.closest('[data-ppr-t]') : null;
+      if (tb){
+        var dt = state.pprDraft;
+        if (dt){
+          dt.lightTempK = Number(tb.getAttribute('data-ppr-t')) || 3500;
+          var list4 = ov.querySelectorAll('[data-ppr-t]');
+          for (var j4 = 0; j4 < list4.length; j4++) list4[j4].classList.toggle('on', list4[j4] === tb);
+          var rng = ov.querySelector('[data-ppr="lightTempK"]');
+          if (rng) rng.value = String(dt.lightTempK);
+          var tval = ov.querySelector('[data-ppr-tval]');
+          if (tval) tval.textContent = dt.lightTempK + 'K';
+        }
+        return;
+      }
       var ck = e.target && e.target.closest ? e.target.closest('input[type="checkbox"][data-ppr]') : null;
       if (ck){
         var k = ck.getAttribute('data-ppr');
-        var row = ck.closest('.ppr-row');
+        var row = ck.closest('.ppr-row, .ppr-dlrow');
         if (state.pprDraft) state.pprDraft[k] = !!ck.checked;
         if (row) row.classList.toggle('is-off', !ck.checked);
       }
@@ -4299,6 +4376,17 @@
         if (cnt) cnt.textContent = state.pprDraft[k].length + '/200';
       } else if (k === 'lightSel'){
         state.pprDraft.lightSel = String(t.value || PPR_LIGHT[0][0]);
+      } else if (k === 'lightTempK'){
+        /* v40.85 — 조명색 슬라이더 */
+        state.pprDraft.lightTempK = Number(t.value) || 3500;
+        var tv = ov.querySelector('[data-ppr-tval]');
+        if (tv) tv.textContent = state.pprDraft.lightTempK + 'K';
+        var tbs = ov.querySelectorAll('[data-ppr-t]');
+        for (var ti = 0; ti < tbs.length; ti++) tbs[ti].classList.toggle('on', Number(tbs[ti].getAttribute('data-ppr-t')) === state.pprDraft.lightTempK);
+      } else if (k === 'lightBrightness'){
+        state.pprDraft.lightBrightness = Number(t.value) || 1;
+        var bv = ov.querySelector('[data-ppr-bval]');
+        if (bv) bv.textContent = Number(state.pprDraft.lightBrightness).toFixed(2);
       }
     });
     document.addEventListener('keydown', function(e){

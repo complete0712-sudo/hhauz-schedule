@@ -1,0 +1,1039 @@
+{
+ "100": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "juggernautXL_v9.safetensors"
+  },
+  "_meta": {
+   "title": "체크포인트"
+  }
+ },
+ "101": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "ohau-source.png"
+  },
+  "_meta": {
+   "title": "공간 사진"
+  }
+ },
+ "102": {
+  "class_type": "ImageScaleToTotalPixels",
+  "inputs": {
+   "image": [
+    "101",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "megapixels": 1
+  },
+  "_meta": {
+   "title": "1MP 리사이즈"
+  }
+ },
+ "103": {
+  "class_type": "OHUDownlight",
+  "inputs": {
+   "image": [
+    "102",
+    0
+   ],
+   "color_temp": 2700,
+   "brightness": 1,
+   "radius": 0.25
+  },
+  "_meta": {
+   "title": "천장 표시 위치 다운라이트"
+  }
+ },
+ "104": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "100",
+    1
+   ],
+   "text": "professional architectural interior photography, RAW photo, photorealistic, finished Korean apartment interior after remodeling, soft natural daylight through windows, realistic global illumination, soft shadows, physically accurate reflections, real material textures with fine surface detail, subtle imperfections, high dynamic range, shot on Canon EOS R5, 24mm tilt-shift lens, f/8, sharp focus, ultra detailed, magazine quality, eye-level view, camera at standing height looking straight into the room, floor: 오크 헤링본 강마루, walls: 실크벽지 웜그레이, recessed ceiling downlights exactly at the marked ceiling positions, soft pools of light on the floor and walls below them, no wall sconces, warm 2700K tungsten light"
+  },
+  "_meta": {
+   "title": "긍정 프롬프트"
+  }
+ },
+ "105": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "100",
+    1
+   ],
+   "text": "3d render, cgi, sketchup, cartoon, illustration, painting, drawing, flat shading, flat colors, plastic texture, black outlines, smooth untextured surfaces, blurry, lowres, noise, jpeg artifacts, distorted lines, warped perspective, bent walls, curved straight lines, deformed furniture, extra furniture, changed layout, duplicate fixtures, extra sink, missing objects, arrows, dimension lines, annotation text, oversaturated, watermark, text, logo, people"
+  },
+  "_meta": {
+   "title": "부정 프롬프트"
+  }
+ },
+ "106": {
+  "class_type": "DepthAnythingV2Preprocessor",
+  "inputs": {
+   "image": [
+    "103",
+    0
+   ],
+   "ckpt_name": "depth_anything_v2_vitl.pth",
+   "resolution": 1024
+  },
+  "_meta": {
+   "title": "깊이 추출"
+  }
+ },
+ "107": {
+  "class_type": "OHUReprojectView",
+  "inputs": {
+   "image": [
+    "103",
+    0
+   ],
+   "depth": [
+    "106",
+    0
+   ],
+   "yaw_deg": 0,
+   "pitch_deg": -18,
+   "focal_scale": 1
+  },
+  "_meta": {
+   "title": "각도 재투영 (눈높이)"
+  }
+ },
+ "108": {
+  "class_type": "OHUReprojectView",
+  "inputs": {
+   "image": [
+    "106",
+    0
+   ],
+   "depth": [
+    "106",
+    0
+   ],
+   "yaw_deg": 0,
+   "pitch_deg": -18,
+   "focal_scale": 1
+  },
+  "_meta": {
+   "title": "깊이 지도도 같은 각도로"
+  }
+ },
+ "109": {
+  "class_type": "CannyEdgePreprocessor",
+  "inputs": {
+   "image": [
+    "107",
+    0
+   ],
+   "low_threshold": 80,
+   "high_threshold": 180,
+   "resolution": 1024
+  },
+  "_meta": {
+   "title": "선 추출"
+  }
+ },
+ "110": {
+  "class_type": "ControlNetLoader",
+  "inputs": {
+   "control_net_name": "controlnet-union-sdxl-1.0-promax.safetensors"
+  },
+  "_meta": {
+   "title": "ControlNet Union"
+  }
+ },
+ "111": {
+  "class_type": "SetUnionControlNetType",
+  "inputs": {
+   "control_net": [
+    "110",
+    0
+   ],
+   "type": "depth"
+  },
+  "_meta": {
+   "title": "Union: depth"
+  }
+ },
+ "112": {
+  "class_type": "SetUnionControlNetType",
+  "inputs": {
+   "control_net": [
+    "110",
+    0
+   ],
+   "type": "canny/lineart/anime_lineart/mlsd"
+  },
+  "_meta": {
+   "title": "Union: canny"
+  }
+ },
+ "113": {
+  "class_type": "SetUnionControlNetType",
+  "inputs": {
+   "control_net": [
+    "110",
+    0
+   ],
+   "type": "tile"
+  },
+  "_meta": {
+   "title": "Union: tile"
+  }
+ },
+ "114": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "104",
+    0
+   ],
+   "negative": [
+    "105",
+    0
+   ],
+   "control_net": [
+    "111",
+    0
+   ],
+   "image": [
+    "108",
+    0
+   ],
+   "strength": 0.85,
+   "start_percent": 0,
+   "end_percent": 0.9,
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "Depth 0.85"
+  }
+ },
+ "115": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "114",
+    0
+   ],
+   "negative": [
+    "114",
+    1
+   ],
+   "control_net": [
+    "112",
+    0
+   ],
+   "image": [
+    "109",
+    0
+   ],
+   "strength": 0.7,
+   "start_percent": 0,
+   "end_percent": 0.85,
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "Canny 0.7"
+  }
+ },
+ "116": {
+  "class_type": "IPAdapterUnifiedLoader",
+  "inputs": {
+   "model": [
+    "100",
+    0
+   ],
+   "preset": "PLUS (high strength)"
+  },
+  "_meta": {
+   "title": "IP-Adapter 로드"
+  }
+ },
+ "117": {
+  "class_type": "OneFormer-ADE20K-SemSegPreprocessor",
+  "inputs": {
+   "image": [
+    "107",
+    0
+   ],
+   "resolution": 1024
+  },
+  "_meta": {
+   "title": "영역 인식 (OneFormer ADE20K)"
+  }
+ },
+ "118": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "ohau-material-01.png"
+  },
+  "_meta": {
+   "title": "자재 1: 오크 헤링본 강마루"
+  }
+ },
+ "119": {
+  "class_type": "OHURegionMask",
+  "inputs": {
+   "segmentation": [
+    "117",
+    0
+   ],
+   "region": "floor",
+   "tolerance": 24,
+   "grow": 6,
+   "feather": 12,
+   "reference": [
+    "107",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "바닥 영역 마스크"
+  }
+ },
+ "120": {
+  "class_type": "IPAdapterAdvanced",
+  "inputs": {
+   "model": [
+    "116",
+    0
+   ],
+   "ipadapter": [
+    "116",
+    1
+   ],
+   "image": [
+    "118",
+    0
+   ],
+   "weight": 0.7,
+   "weight_type": "style transfer",
+   "combine_embeds": "concat",
+   "start_at": 0,
+   "end_at": 0.9,
+   "embeds_scaling": "V only",
+   "attn_mask": [
+    "119",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "자재 1 → 바닥"
+  }
+ },
+ "121": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "ohau-material-02.png"
+  },
+  "_meta": {
+   "title": "자재 2: 실크벽지 웜그레이"
+  }
+ },
+ "122": {
+  "class_type": "OHURegionMask",
+  "inputs": {
+   "segmentation": [
+    "117",
+    0
+   ],
+   "region": "wall",
+   "tolerance": 24,
+   "grow": 6,
+   "feather": 12,
+   "reference": [
+    "107",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "벽 영역 마스크"
+  }
+ },
+ "123": {
+  "class_type": "IPAdapterAdvanced",
+  "inputs": {
+   "model": [
+    "120",
+    0
+   ],
+   "ipadapter": [
+    "116",
+    1
+   ],
+   "image": [
+    "121",
+    0
+   ],
+   "weight": 0.7,
+   "weight_type": "style transfer",
+   "combine_embeds": "concat",
+   "start_at": 0,
+   "end_at": 0.9,
+   "embeds_scaling": "V only",
+   "attn_mask": [
+    "122",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "자재 2 → 벽"
+  }
+ },
+ "124": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "107",
+    0
+   ],
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "원본 인코드"
+  }
+ },
+ "125": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "123",
+    0
+   ],
+   "positive": [
+    "115",
+    0
+   ],
+   "negative": [
+    "115",
+    1
+   ],
+   "latent_image": [
+    "124",
+    0
+   ],
+   "seed": 123456789,
+   "steps": 30,
+   "cfg": 4.5,
+   "sampler_name": "dpmpp_2m_sde",
+   "scheduler": "karras",
+   "denoise": 0.75
+  },
+  "_meta": {
+   "title": "1차 실사화 (구조 우선)"
+  }
+ },
+ "126": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "125",
+    0
+   ],
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "1차 디코드"
+  }
+ },
+ "127": {
+  "class_type": "IPAdapterAdvanced",
+  "inputs": {
+   "model": [
+    "116",
+    0
+   ],
+   "ipadapter": [
+    "116",
+    1
+   ],
+   "image": [
+    "118",
+    0
+   ],
+   "weight": 0.9,
+   "weight_type": "style transfer",
+   "combine_embeds": "concat",
+   "start_at": 0,
+   "end_at": 1,
+   "embeds_scaling": "V only"
+  },
+  "_meta": {
+   "title": "바닥 재그리기용 자재"
+  }
+ },
+ "128": {
+  "class_type": "DifferentialDiffusion",
+  "inputs": {
+   "model": [
+    "127",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "경계 자연스럽게"
+  }
+ },
+ "129": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "100",
+    1
+   ],
+   "text": "floor made of 오크 헤링본 강마루, close-up accurate floor material, correct real-world pattern scale, crisp seams and joints, realistic texture, professional architectural interior photography, RAW photo, photorealistic, finished Korean apartment interior after remodeling, soft natural daylight through windows, realistic global illumination, soft shadows, physically accurate reflections, real material textures with fine surface detail, subtle imperfections, high dynamic range, shot on Canon EOS R5, 24mm tilt-shift lens, f/8, sharp focus, ultra detailed, magazine quality"
+  },
+  "_meta": {
+   "title": "바닥 프롬프트"
+  }
+ },
+ "130": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "129",
+    0
+   ],
+   "negative": [
+    "105",
+    0
+   ],
+   "control_net": [
+    "111",
+    0
+   ],
+   "image": [
+    "108",
+    0
+   ],
+   "strength": 0.85,
+   "start_percent": 0,
+   "end_percent": 0.9,
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "바닥 Depth"
+  }
+ },
+ "131": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "130",
+    0
+   ],
+   "negative": [
+    "130",
+    1
+   ],
+   "control_net": [
+    "112",
+    0
+   ],
+   "image": [
+    "109",
+    0
+   ],
+   "strength": 0.7,
+   "start_percent": 0,
+   "end_percent": 0.85,
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "바닥 Canny"
+  }
+ },
+ "132": {
+  "class_type": "InpaintModelConditioning",
+  "inputs": {
+   "positive": [
+    "131",
+    0
+   ],
+   "negative": [
+    "131",
+    1
+   ],
+   "vae": [
+    "100",
+    2
+   ],
+   "pixels": [
+    "126",
+    0
+   ],
+   "mask": [
+    "119",
+    1
+   ],
+   "noise_mask": true
+  },
+  "_meta": {
+   "title": "바닥 인페인트 준비"
+  }
+ },
+ "133": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "128",
+    0
+   ],
+   "positive": [
+    "132",
+    0
+   ],
+   "negative": [
+    "132",
+    1
+   ],
+   "latent_image": [
+    "132",
+    2
+   ],
+   "seed": 123456789,
+   "steps": 24,
+   "cfg": 5,
+   "sampler_name": "dpmpp_2m_sde",
+   "scheduler": "karras",
+   "denoise": 0.6
+  },
+  "_meta": {
+   "title": "바닥 다시 그리기"
+  }
+ },
+ "134": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "133",
+    0
+   ],
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "바닥 디코드"
+  }
+ },
+ "135": {
+  "class_type": "ImageCompositeMasked",
+  "inputs": {
+   "destination": [
+    "126",
+    0
+   ],
+   "source": [
+    "134",
+    0
+   ],
+   "x": 0,
+   "y": 0,
+   "resize_source": false,
+   "mask": [
+    "119",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "바닥만 합성"
+  }
+ },
+ "136": {
+  "class_type": "IPAdapterAdvanced",
+  "inputs": {
+   "model": [
+    "116",
+    0
+   ],
+   "ipadapter": [
+    "116",
+    1
+   ],
+   "image": [
+    "121",
+    0
+   ],
+   "weight": 0.9,
+   "weight_type": "style transfer",
+   "combine_embeds": "concat",
+   "start_at": 0,
+   "end_at": 1,
+   "embeds_scaling": "V only"
+  },
+  "_meta": {
+   "title": "벽 재그리기용 자재"
+  }
+ },
+ "137": {
+  "class_type": "DifferentialDiffusion",
+  "inputs": {
+   "model": [
+    "136",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "경계 자연스럽게"
+  }
+ },
+ "138": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "100",
+    1
+   ],
+   "text": "walls made of 실크벽지 웜그레이, close-up accurate walls material, correct real-world pattern scale, crisp seams and joints, realistic texture, professional architectural interior photography, RAW photo, photorealistic, finished Korean apartment interior after remodeling, soft natural daylight through windows, realistic global illumination, soft shadows, physically accurate reflections, real material textures with fine surface detail, subtle imperfections, high dynamic range, shot on Canon EOS R5, 24mm tilt-shift lens, f/8, sharp focus, ultra detailed, magazine quality"
+  },
+  "_meta": {
+   "title": "벽 프롬프트"
+  }
+ },
+ "139": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "138",
+    0
+   ],
+   "negative": [
+    "105",
+    0
+   ],
+   "control_net": [
+    "111",
+    0
+   ],
+   "image": [
+    "108",
+    0
+   ],
+   "strength": 0.85,
+   "start_percent": 0,
+   "end_percent": 0.9,
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "벽 Depth"
+  }
+ },
+ "140": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "139",
+    0
+   ],
+   "negative": [
+    "139",
+    1
+   ],
+   "control_net": [
+    "112",
+    0
+   ],
+   "image": [
+    "109",
+    0
+   ],
+   "strength": 0.7,
+   "start_percent": 0,
+   "end_percent": 0.85,
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "벽 Canny"
+  }
+ },
+ "141": {
+  "class_type": "InpaintModelConditioning",
+  "inputs": {
+   "positive": [
+    "140",
+    0
+   ],
+   "negative": [
+    "140",
+    1
+   ],
+   "vae": [
+    "100",
+    2
+   ],
+   "pixels": [
+    "135",
+    0
+   ],
+   "mask": [
+    "122",
+    1
+   ],
+   "noise_mask": true
+  },
+  "_meta": {
+   "title": "벽 인페인트 준비"
+  }
+ },
+ "142": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "137",
+    0
+   ],
+   "positive": [
+    "141",
+    0
+   ],
+   "negative": [
+    "141",
+    1
+   ],
+   "latent_image": [
+    "141",
+    2
+   ],
+   "seed": 123456789,
+   "steps": 24,
+   "cfg": 5,
+   "sampler_name": "dpmpp_2m_sde",
+   "scheduler": "karras",
+   "denoise": 0.6
+  },
+  "_meta": {
+   "title": "벽 다시 그리기"
+  }
+ },
+ "143": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "142",
+    0
+   ],
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "벽 디코드"
+  }
+ },
+ "144": {
+  "class_type": "ImageCompositeMasked",
+  "inputs": {
+   "destination": [
+    "135",
+    0
+   ],
+   "source": [
+    "143",
+    0
+   ],
+   "x": 0,
+   "y": 0,
+   "resize_source": false,
+   "mask": [
+    "122",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "벽만 합성"
+  }
+ },
+ "145": {
+  "class_type": "UpscaleModelLoader",
+  "inputs": {
+   "model_name": "4x-UltraSharp.pth"
+  },
+  "_meta": {
+   "title": "업스케일 모델"
+  }
+ },
+ "146": {
+  "class_type": "ImageUpscaleWithModel",
+  "inputs": {
+   "upscale_model": [
+    "145",
+    0
+   ],
+   "image": [
+    "144",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "4x 업스케일"
+  }
+ },
+ "147": {
+  "class_type": "ImageScaleBy",
+  "inputs": {
+   "image": [
+    "146",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "scale_by": 0.375
+  },
+  "_meta": {
+   "title": "1.5배로 맞춤"
+  }
+ },
+ "148": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "115",
+    0
+   ],
+   "negative": [
+    "115",
+    1
+   ],
+   "control_net": [
+    "113",
+    0
+   ],
+   "image": [
+    "147",
+    0
+   ],
+   "strength": 0.7,
+   "start_percent": 0,
+   "end_percent": 1,
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "Tile 0.7"
+  }
+ },
+ "149": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "147",
+    0
+   ],
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "고해상도 인코드"
+  }
+ },
+ "150": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "123",
+    0
+   ],
+   "positive": [
+    "148",
+    0
+   ],
+   "negative": [
+    "148",
+    1
+   ],
+   "latent_image": [
+    "149",
+    0
+   ],
+   "seed": 123456789,
+   "steps": 20,
+   "cfg": 4.5,
+   "sampler_name": "dpmpp_2m",
+   "scheduler": "karras",
+   "denoise": 0.4
+  },
+  "_meta": {
+   "title": "2차 디테일 (tile)"
+  }
+ },
+ "151": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "150",
+    0
+   ],
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "최종 디코드"
+  }
+ },
+ "152": {
+  "class_type": "OHULightAdjust",
+  "inputs": {
+   "image": [
+    "151",
+    0
+   ],
+   "color_temp": 2700,
+   "brightness": 1.2
+  },
+  "_meta": {
+   "title": "조명 보정 2700K · 밝기 1.2"
+  }
+ },
+ "153": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "152",
+    0
+   ],
+   "filename_prefix": "OHU_render"
+  },
+  "_meta": {
+   "title": "저장"
+  }
+ }
+}

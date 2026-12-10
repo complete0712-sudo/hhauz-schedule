@@ -41,7 +41,7 @@
 - 관리자/시공자 화면 구분은 **경로**로 합니다(`/admin` → 로그인 창, `/partner` → 시공자 화면). 그래서 세 HTML이 같은 js를 씁니다.
 - `public/admin.html`·`public/partner.html` 은 `python3 scripts/make-admin.py` 로 `index.html` 에서 다시 만듭니다(제목·OG 메타만 다름). **직접 고치지 마세요.**
   v39.87: 스크립트가 문구가 아니라 태그 자리를 찾아 바꾸므로 `index.html` 문구가 바뀌어도 깨지지 않습니다. `python3 scripts/make-admin.py --check` 로 어긋남만 점검할 수 있고, `npm test` 가 같은 점검을 합니다.
-- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v40.84` · `?v=40.84`). **둘이 다르면 `npm test` 가 실패합니다.**
+- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v40.85` · `?v=40.85`). **둘이 다르면 `npm test` 가 실패합니다.**
 
 ## 개발 원칙 — 내부용에서 판매용까지
 
@@ -1532,6 +1532,15 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
   가구 필름 1,121종 · 몰딩 334+데코몰딩 122=456종 · 계림 19장/티앤피 448장/두영 75장 사진 로드 · 깨진 사진 0 · 콘솔 오류 0).
   스크린샷은 `shots/v40.41-local` · `shots/v40.41-live`.
 
+
+## v40.85 — 다른 각도로 보기 · 천장 다운라이트 · 조명색/밝기
+
+- **왜** — 대표님 지시: 앱 안에서 다른 각도로 보기 / 조명색 변경 / 천장 위치 그대로 다운라이트 / 조명 밝기 변경, 그리고 ComfyUI에 그 작업을 하는 노드 추가.
+- **ComfyUI 전용 노드 3종** (`tools/comfyui-kit/ohu_nodes/__init__.py`) — `OHUDownlight`(입력 이미지의 노란 천장 표시를 찾아 그 위치 그대로 천장 빛 웅덩이를 심음 · 색온도·밝기·번짐 반경), `OHULightAdjust`(완성 이미지에 색온도 2700~6500K·밝기 노출 보정), `OHUReprojectView`(깊이 정보로 시점을 돌려 다른 각도로 재투영). 연결 테스트가 `OHUDownlight`·`OHULightAdjust` 설치 여부도 확인한다.
+- **앱 컨트롤** — 렌더링 설정에 각도 선택(탑뷰·눈높이·왼쪽에서·오른쪽에서·문 앞), 조명색 프리셋(전구색·온백색·주백색·주광색)과 색온도 슬라이더, 밝기 슬라이더, `천장 표시 위치 그대로 다운라이트` 토글. 값은 작업에 저장되고 SDXL·Qwen 두 엔진 모두 같은 값을 쓴다.
+- **예시 워크플로우** — `tools/comfyui-kit/examples/workflow_eye_downlight.json`(눈높이 각도 + 천장 다운라이트 + 전구색). PC 키트 설명서(`README_3steps.txt`)는 v40.84 대표님 보강본(4단계 구성)을 유지하고 각도·조명 안내만 얹었다.
+- **엔진 이름은 v40.84 그대로** — `고화질 (Qwen)` · `일반화질 (SDXL)` (`ENGINE_LABELS` 한 곳). Qwen 결과의 방식 칸은 `실사 우선`.
+- **판** — `?v=40.85` · `sw.js` `CACHE = ohu-schedule-v40.85` · `CARD_V` 40.85.
 
 ## v40.84 — 렌더링 엔진 이름 통일: `고화질 (Qwen)` · `일반화질 (SDXL)`
 

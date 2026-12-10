@@ -2252,7 +2252,14 @@
           break;
         }
         var rD = pprDraft(rk);
-        var rOpts = { extra: pprFieldsOf(rD, {}), quality: rD.quality, mode: rD.mode || 'structure' };
+        var rOpts = {
+          extra: pprFieldsOf(rD, {}), quality: rD.quality, mode: rD.mode || 'structure',
+          /* v40.85 — 각도·조명 */
+          viewAngle: rD.viewAngle || 'top',
+          lightTempK: Number(rD.lightTempK) || 3500,
+          lightBrightness: Number(rD.lightBrightness) || 1,
+          downlight: rD.downlight !== false
+        };
         pprClose();
         sdmExecute(rk, rOpts);
         break;

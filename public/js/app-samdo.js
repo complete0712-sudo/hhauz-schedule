@@ -64,8 +64,41 @@ var SAMDO = {
   configLoaded: false,
   configLoading: false,
   /* v40.79 — ComfyUI(대표님 PC) 엔진 연결 화면 상태 */
-  comfy: { url: '', busy: false, saving: false, result: null, error: '', guide: false, urlTouched: false }
+  comfy: { url: '', busy: false, saving: false, result: null, error: '', guide: false, urlTouched: false },
+  /* v40.85 — 다른 각도로 보기 · 조명색/밝기 · 천장 다운라이트 */
+  viewAngle: 'top',
+  lightTempK: 3500,
+  lightBrightness: 1.0,
+  downlight: true
 };
+
+/* v40.85 — 각도·조명 컨트롤(렌더링 시작 화면과 같은 값을 쓴다) */
+var SD_VIEW_ANGLES = [
+  ['top', '탑뷰'], ['eye', '눈높이'], ['left', '왼쪽에서'], ['right', '오른쪽에서'], ['door', '문 앞']
+];
+var SD_LIGHT_PRESETS = [
+  [2700, '전구색 2700K'], [3500, '온백색 3500K'], [4000, '주백색 4000K'], [5000, '주광색 5000K']
+];
+function sdViewLightHTML() {
+  var viewOpts = SD_VIEW_ANGLES.map(function (o) {
+    return '<option value="' + o[0] + '"' + (SAMDO.viewAngle === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+  }).join('');
+  var presetOpts = SD_LIGHT_PRESETS.map(function (o) {
+    return '<option value="' + o[0] + '"' + (Number(SAMDO.lightTempK) === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+  }).join('');
+  return '<section class="sd-card">'
+    +   '<div class="sd-ch"><b>5. 각도 · 조명</b><span>다른 각도로 보거나 조명색·밝기를 바꿉니다</span></div>'
+    +   '<div class="sd-fields">'
+    +     '<label class="sd-field"><span>보기 각도</span><select data-sdinput="view-angle">' + viewOpts + '</select></label>'
+    +     '<label class="sd-field"><span>조명색 프리셋</span><select data-sdinput="light-preset">' + presetOpts + '</select></label>'
+    +     '<label class="sd-field"><span>조명색 <b data-sdval="light-temp">' + esc(String(SAMDO.lightTempK)) + 'K</b></span>'
+    +       '<input type="range" min="2700" max="6500" step="50" data-sdinput="light-temp" value="' + esc(String(SAMDO.lightTempK)) + '"></label>'
+    +     '<label class="sd-field"><span>조명 밝기 <b data-sdval="light-bright">' + esc(Number(SAMDO.lightBrightness).toFixed(2)) + '</b></span>'
+    +       '<input type="range" min="0.5" max="1.8" step="0.05" data-sdinput="light-bright" value="' + esc(String(SAMDO.lightBrightness)) + '"></label>'
+    +     '<label class="sd-field"><span>천장조명</span><span class="sd-toggle"><label><input type="checkbox" data-sdinput="downlight"' + (SAMDO.downlight ? ' checked' : '') + '><span>천장 표시 위치 그대로 다운라이트</span></label></span></label>'
+    +   '</div>'
+    + '</section>';
+}
 
 /* ============================================================ 공통 */
 
@@ -647,6 +680,7 @@ function sdStartHTML() {
     +   '<div class="sd-ch"><b>4. 작업 지시</b><span>바꾸고 싶은 것만 적으면 됩니다</span></div>'
     +   '<div class="sd-fields">' + fields + '</div>'
     + '</section>'
+    + sdViewLightHTML()
     + '<section class="sd-card sd-go">'
     +   '<label class="sd-field sm"><span>엔진 버전</span><select data-sdinput="engine">' + engines + '</select></label>'
     +   '<div class="sd-go-r"><em>' + esc(st.settings ? (st.settings.size + ' · ' + st.settings.quality) : '') + '</em>'
@@ -1031,6 +1065,17 @@ function sdBind() {
     if (kind === 'comfy-url') { SAMDO.comfy.url = t.value; SAMDO.comfy.urlTouched = true; return; }
     if (kind === 'comfy-engine') { sdComfyEngineSave(t.value); return; }
     if (kind === 'engine') { SAMDO.engineVersion = t.value; return; }
+    /* v40.85 — 각도·조명 */
+    if (kind === 'view-angle') { SAMDO.viewAngle = t.value; return; }
+    if (kind === 'light-preset') {
+      SAMDO.lightTempK = Number(t.value) || 3500;
+      var slider = document.querySelector('[data-sdinput="light-temp"]');
+      if (slider) slider.value = String(SAMDO.lightTempK);
+      var lab = document.querySelector('[data-sdval="light-temp"]');
+      if (lab) lab.textContent = SAMDO.lightTempK + 'K';
+      return;
+    }
+    if (kind === 'downlight') { SAMDO.downlight = !!t.checked; return; }
     if (kind === 'flt-site') { SAMDO.filters.siteId = t.value; return; }
     if (kind === 'flt-from') { SAMDO.filters.from = t.value; return; }
     if (kind === 'flt-to') { SAMDO.filters.to = t.value; return; }
@@ -1048,6 +1093,17 @@ function sdBind() {
     }
     /* 주소 칸은 입력하는 동안 저장하지 않는다 — 저장 버튼과 헷갈리지 않게 값만 들고 있는다. */
     if (kind === 'comfy-url') { SAMDO.comfy.url = t.value; SAMDO.comfy.urlTouched = true; }
+    /* v40.85 — 조명 슬라이더는 움직이는 동안 값만 갱신한다(화면 전체를 다시 그리지 않는다) */
+    if (kind === 'light-temp') {
+      SAMDO.lightTempK = Number(t.value) || 3500;
+      var lab2 = document.querySelector('[data-sdval="light-temp"]');
+      if (lab2) lab2.textContent = SAMDO.lightTempK + 'K';
+    }
+    if (kind === 'light-bright') {
+      SAMDO.lightBrightness = Number(t.value) || 1;
+      var lab3 = document.querySelector('[data-sdval="light-bright"]');
+      if (lab3) lab3.textContent = Number(SAMDO.lightBrightness).toFixed(2);
+    }
   });
 }
 
@@ -1180,6 +1236,11 @@ async function sdStart() {
       sourceName: SAMDO.source.name,
       taskType: SAMDO.taskType,
       fields: SAMDO.fields,
+      /* v40.85 — 각도·조명 */
+      viewAngle: SAMDO.viewAngle || 'top',
+      lightTempK: Number(SAMDO.lightTempK) || 3500,
+      lightBrightness: Number(SAMDO.lightBrightness) || 1,
+      downlight: SAMDO.downlight !== false,
       engineVersion: SAMDO.engineVersion || st0().engineVersion,
       idempotencyKey: idem
     });
@@ -1934,12 +1995,19 @@ async function sdmExecute(key, opts) {
       quality: opts.quality || '',
       /* v40.81 — 구조 우선(기본) / 실사 우선 */
       mode: opts.mode === 'photo' ? 'photo' : 'structure',
+      /* v40.85 — 다른 각도로 보기 · 조명색/밝기 · 천장 다운라이트 */
+      viewAngle: ['eye', 'left', 'right', 'door'].indexOf(opts.viewAngle) >= 0 ? opts.viewAngle : 'top',
+      lightTempK: Math.min(6500, Math.max(2700, Math.round(Number(opts.lightTempK) || 3500))),
+      lightBrightness: Math.min(2, Math.max(0.4, Number(opts.lightBrightness) || 1)),
+      downlight: opts.downlight !== false,
       /* v40.79 — 이 공간에 고른 마감재 사진을 ComfyUI IP-Adapter 로 같이 넘긴다.
          v40.81 — 사진마다 이름·분류·자리를 함께 넘겨 영역별로 입힌다. */
       materialImages: payload.images,
       materialMeta: payload.meta,
       engineVersion: SAMDO.engineVersion || (SAMDO.status || {}).engineVersion,
-      idempotencyKey: 'sdm-' + key + '-' + SDM.hash + '-' + (opts.quality || '') + '-' + (opts.mode === 'photo' ? 'photo' : 'structure') + '-' + Date.now().toString(36)
+      idempotencyKey: 'sdm-' + key + '-' + SDM.hash + '-' + (opts.quality || '') + '-' + (opts.mode === 'photo' ? 'photo' : 'structure')
+        + '-' + (opts.viewAngle || 'top') + '-' + (Number(opts.lightTempK) || 3500) + '-' + (Number(opts.lightBrightness) || 1) + '-' + (opts.downlight === false ? 'nodl' : 'dl')
+        + '-' + Date.now().toString(36)
     }, 30000);
     if (!jr || !jr.ok) throw sdmFail((jr && jr.code) || 'SDM_JOB', '작업을 만들지 못했습니다', sdErrText(jr));
     SDM.jobId = jr.job.id;

@@ -15,6 +15,8 @@ const OUTPUTS = {
   ImageScaleBy: 1, SaveImage: 0,
   // v4 (v40.82~) — O:HU 영역 마스크 노드 · 인페인팅 · 합성
   OHURegionMask: 3, DifferentialDiffusion: 1, InpaintModelConditioning: 3, ImageCompositeMasked: 1,
+  // v40.85 — 다운라이트 · 조명 보정 · 각도 재투영
+  OHUDownlight: 3, OHULightAdjust: 1, OHUReprojectView: 2,
 };
 
 function checkGraph(g) {

@@ -425,7 +425,9 @@ try { importScripts('/js/brand.js?v=40.68'); } catch (e) {}
    렌더링 엔진 선택(자동·고화질·일반화질) · PC 키트 3번 파일. 화면 캐시 올림. */
 /* v40.84 — 대표님 #43124 "이름만 바꿔그냥 더 좋은걸 고화질 아닌걸 일반화질":
    엔진 이름을 `고화질 (Qwen)` · `일반화질 (SDXL)` 로 통일(드롭다운·결과·설명서·PC 키트). 화면 캐시 올림. */
-const CACHE = 'ohu-schedule-v40.84';
+/* v40.85 — 다른 각도로 보기(눈높이·왼쪽·오른쪽·문 앞) · 조명색/밝기 조절 · 천장 표시 위치 다운라이트
+   (전용 노드 OHUDownlight·OHULightAdjust·OHUReprojectView). 화면 캐시 올림. */
+const CACHE = 'ohu-schedule-v40.85';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

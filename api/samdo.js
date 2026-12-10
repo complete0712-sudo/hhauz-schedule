@@ -52,7 +52,9 @@ import {
   COMFY_MODELS, normalizeUrl, presetOf, testConnection, buildWorkflow, buildComfyPrompt,
   uploadImage, submitPrompt, getHistory, pickOutputImage, historyState, fetchView, describeRun,
   MODES, MODE_LABELS, DEFAULT_MODE, REGIONS, regionOfMaterial,
-  buildEngineWorkflow, pickEngine, ENGINE_LABELS, QWEN_MODELS
+  buildEngineWorkflow, pickEngine, ENGINE_LABELS, QWEN_MODELS,
+  /* v40.85 — 다른 각도로 보기 · 조명색/밝기 · 천장 다운라이트 */
+  normalizeViewLight, VIEW_ANGLES
 } from '../lib/samdo/comfyui.js';
 /* v40.83 — 공간 사진 자동 인식(시점 · 남길 물체 · 지울 도면 표시) */
 import { analyzeScene, sceneForSdxl, sceneLine } from '../lib/samdo/scene.js';
@@ -175,6 +177,15 @@ function cleanMaterialMeta(raw) {
 function cleanMode(v) {
   var s = String(v || '').trim();
   return MODES[s] ? s : DEFAULT_MODE;
+}
+
+/* v40.85 — 각도·조명 파라미터. 워크플로우 생성기와 같은 기본값·범위를 쓴다. */
+function cleanViewLight(body) {
+  var b = body || {};
+  return normalizeViewLight({
+    viewAngle: b.viewAngle, lightTempK: b.lightTempK,
+    lightBrightness: b.lightBrightness, downlight: b.downlight
+  });
 }
 
 /* 현장 존재 확인 — 공정표 상태(읽기 전용)에서 찾는다. 기존 데이터는 건드리지 않는다. */
@@ -566,6 +577,9 @@ async function comfySubmit(job, providers, src) {
     sceneHints: sceneForSdxl(scene),
     quality: job.quality,
     mode: job.mode || DEFAULT_MODE,
+    /* v40.85 — 작업에 저장된 각도·조명 값(옛 작업은 기본값) */
+    viewAngle: job.viewAngle, lightTempK: job.lightTempK,
+    lightBrightness: job.lightBrightness, downlight: job.downlight,
     srcWidth: job.source && job.source.width,
     srcHeight: job.source && job.source.height,
     fields: job.fields || {},
@@ -580,6 +594,8 @@ async function comfySubmit(job, providers, src) {
     ok: true, promptId: sub.promptId, built: built,
     uploadedSource: up.name, materialNames: pairs.map(function (p) { return p.name; }),
     materials: built.info.materials, inpainted: built.inpainted || [], mode: built.mode,
+    viewAngle: built.viewAngle, viewLabel: built.viewLabel,
+    lightTempK: built.lightTempK, lightBrightness: built.lightBrightness, downlight: built.downlight,
     engine: built.engine, engineLabel: built.engineLabel, engineWhy: picked.why, variant: picked.variant || '',
     scene: scene, sceneLine: sceneLine(scene), sceneNote: sceneNote,
     size: built.size, output: built.output, preset: built.preset, pipeline: built.pipeline,
@@ -587,7 +603,7 @@ async function comfySubmit(job, providers, src) {
       ? 'ComfyUI Qwen-Image-Edit 2511(' + (picked.variant === 'fp8' ? 'FP8' : 'GGUF') + ') · ' + built.preset.label + '(' + built.preset.steps + '스텝) · '
         + built.info.passes + '패스 · 자재 ' + built.info.materials.length + '장' + (scene ? ' · 사진 자동 인식' : '') + ' · '
         + built.size.width + '×' + built.size.height + ' → ' + built.output.width + '×' + built.output.height
-      : describeRun({ quality: job.quality, mode: built.mode, size: built.size, output: built.output, materials: built.info.materials })
+      : describeRun({ quality: job.quality, mode: built.mode, size: built.size, output: built.output, materials: built.info.materials, viewAngle: built.viewAngle, lightTempK: built.lightTempK, lightBrightness: built.lightBrightness, downlight: built.downlight })
   };
 }
 
@@ -685,6 +701,7 @@ async function handleCreateJob(req, res, body, cfg, providers) {
   if (jobEngine.allowedQualities.indexOf(jobQuality) < 0) jobQuality = cfg.quality;
   var jobSize = String(body.size || '');
   if (jobEngine.allowedSizes.indexOf(jobSize) < 0) jobSize = cfg.size;
+  var jobViewLight = cleanViewLight(body);
 
   var bytes = Buffer.from(src.base64, 'base64');
   var dim = imageSize(bytes);
@@ -736,6 +753,11 @@ async function handleCreateJob(req, res, body, cfg, providers) {
     materialMeta: cleanMaterialMeta(body.materialMeta),
     /* v40.81 — 구조 우선(기본) / 실사 우선 */
     mode: cleanMode(body.mode),
+    /* v40.85 — 다른 각도로 보기 · 조명색/밝기 · 천장 다운라이트 */
+    viewAngle: jobViewLight.viewAngle,
+    lightTempK: jobViewLight.lightTempK,
+    lightBrightness: jobViewLight.lightBrightness,
+    downlight: jobViewLight.downlight,
     comfy: null,
     rev: 0
   };
@@ -883,6 +905,12 @@ async function handleRun(req, res, id, cfg, providers) {
           materials: sub.materials || [],
           /* v40.82 — 자재대로 다시 그린 영역(인페인팅) */
           inpainted: sub.inpainted || [],
+          /* v40.85 — 각도·조명 적용값 */
+          viewAngle: sub.viewAngle || 'top',
+          viewLabel: sub.viewLabel || (VIEW_ANGLES[sub.viewAngle] ? VIEW_ANGLES[sub.viewAngle].label : '탑뷰'),
+          lightTempK: sub.lightTempK || 3500,
+          lightBrightness: sub.lightBrightness == null ? 1 : sub.lightBrightness,
+          downlight: sub.downlight !== false,
           /* v40.83 — 쓴 엔진 · 공간 사진 자동 인식 */
           engine: sub.engine || 'sdxl',
           engineLabel: sub.engineLabel || '',
