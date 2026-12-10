@@ -10373,6 +10373,8 @@ select.ppr-in{background-image:linear-gradient(45deg,transparent 50%,#8B7F73 50%
   padding-right:28px}
 /* 폰에서 `조명 · 분위기` 고른 값이 잘리지 않게 — 전체 select 규칙(html body … 14/36px)보다 세게 */
 html body select.ppr-in:not(.no-box){padding-left:10px;padding-right:24px}
+/* 안내 문구가 칸 너비보다 길어 잘리는 곳 — 안내만 14px 로 */
+html body .ppr-in:not(.no-box)::placeholder{font-size:14px}
 .ppr-in::placeholder{color:#A7988A;font-weight:600}
 .ppr-in:focus{outline:none;border-color:#29231D;box-shadow:0 0 0 2px rgba(41,35,29,.08)}
 .ppr-ta{height:auto;min-height:76px;padding:8px 10px;resize:none;line-height:1.45}
