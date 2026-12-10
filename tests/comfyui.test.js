@@ -181,7 +181,8 @@ test('연결 테스트 — 꺼져 있으면 offline 로 돌려주고 예외를 �
  */
 test('ComfyUI 앱 흐름 (설정 · 실행 · 폴링 · 결과 저장)', async (t) => {
   const comfy = await startMockComfy({ delayMs: 400 });
-  const app = await startApp({ env: { EDIT_PIN: '7015' } });
+  /* 이 시험은 ComfyUI 만 본다 — 환경에 남아 있는 OpenAI/Gemini 키를 비워 다른 엔진이 끼어들지 않게 한다. */
+  const app = await startApp({ env: { EDIT_PIN: '7015', OPENAI_API_KEY: '', GEMINI_API_KEY: '' } });
   const call = async (method, path, opts = {}) => {
     const headers = {};
     if (opts.token) headers.Authorization = 'Bearer ' + opts.token;

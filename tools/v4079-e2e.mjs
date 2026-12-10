@@ -25,7 +25,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const assert = (cond, msg) => { if (!cond) { console.error('FAIL — ' + msg); process.exitCode = 1; throw new Error(msg); } };
 
 const comfy = await startMockComfy({ delayMs: 6000, imagePath: fs.existsSync(RENDER) ? RENDER : undefined });
-const app = await startApp({ env: { EDIT_PIN: PIN } });
+const app = await startApp({ env: { EDIT_PIN: PIN, OPENAI_API_KEY: '', GEMINI_API_KEY: '' } });
 console.log('app', app.url, '· mock comfy', comfy.url);
 
 const env = Object.assign({}, process.env, { LD_LIBRARY_PATH: (process.env.LD_LIBRARY_PATH || '') + ':/workspace/tools/chrome/deps/usr/lib/x86_64-linux-gnu:/workspace/tools/libs2/usr/lib/x86_64-linux-gnu:/workspace/tools/chrome/deps/lib/x86_64-linux-gnu' });
