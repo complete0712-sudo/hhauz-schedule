@@ -416,6 +416,20 @@ function sdComfyResultHTML() {
     var label = m.ok ? '설치됨' : (m.unknown ? '확인 불가' : '없음');
     return '<li class="' + cls + '"><em>' + esc(m.label) + '</em><span>' + esc(m.file) + '</span><b>' + label + '</b></li>';
   }).join('');
+  /* v40.87 — 노드 파라미터 기본값 대조(다운라이트 반경) */
+  var paramRows = (r.paramChecks || []).map(function (p) {
+    var cls = p.ok ? 'ok' : (p.unknown ? 'mute' : 'bad');
+    var label = p.ok ? '일치' : (p.unknown ? '확인 불가' : '불일치');
+    var val = p.unknown ? '기대 ' + p.expected : '노드 ' + p.actual + ' · 기대 ' + p.expected;
+    return '<li class="' + cls + '"><em>' + esc(p.label) + '</em><span>' + esc(val) + '</span><b>' + label + '</b></li>';
+  }).join('');
+  /* v40.88 — SAM 정밀 경계 노드가 있으면 영역 마스크에 우선 쓴다 */
+  if (r.sam) {
+    paramRows += r.sam.available
+      ? '<li class="ok"><em>SAM 정밀 경계</em><span>' + esc(r.sam.node || '') + '</span><b>우선 사용</b></li>'
+      : '<li class="mute"><em>SAM 정밀 경계</em><span>없으면 OneFormer 사용</span><b>선택 사항</b></li>';
+  }
+  var paramBad = (r.paramChecks || []).filter(function (p) { return p.ok === false; });
   var fix = [];
   if ((r.missingModels || []).length) {
     fix.push('모델 ' + r.missingModels.length + '개가 없습니다 — PC 에서 <b>1_install_models.bat</b> 을 한 번 실행하면 내려받습니다.');
@@ -427,6 +441,9 @@ function sdComfyResultHTML() {
   if (wfIssues.length) {
     fix.push('워크플로우 점검에서 막혔습니다: <b>' + esc(wfIssues.slice(0, 3).map(function (i) { return i.node + '(' + i.missing + ')'; }).join(' · ')) + '</b> — ComfyUI 본체·노드 팩을 최신으로 올려 주세요.');
   }
+  if (paramBad.length) {
+    fix.push('노드 설정값이 앱과 다릅니다: <b>' + esc(paramBad.map(function (p) { return p.label + ' — 노드 ' + p.actual + ' ≠ 앱 ' + p.expected; }).join(' · ')) + '</b> — PC 키트 1번 파일을 다시 실행하면 앱과 같은 값으로 맞춰집니다.');
+  }
   return '<div class="sd-comfy-res' + (r.ready ? ' ok' : '') + '">'
     + '<div class="sd-comfy-kv">'
     +   '<div><em>GPU</em><b>' + esc(gpu.name || '알 수 없음') + '</b></div>'
@@ -435,7 +452,7 @@ function sdComfyResultHTML() {
     +   '<div><em>노드</em><b>' + okNodes + '/' + nodes.length + '</b></div>'
     + '</div>'
     + (r.guarded ? '<p class="sd-hintline">문지기 주소(비밀 키 포함)로 연결됐습니다 — 키가 맞는 요청만 PC 로 들어갑니다.</p>' : '')
-    + '<ul class="sd-comfy-models">' + rows + '</ul>'
+    + '<ul class="sd-comfy-models">' + rows + paramRows + '</ul>'
     + (fix.length ? '<div class="sd-note warn"><b>설치가 더 필요합니다</b><span>' + fix.join('</span><span>') + '</span></div>'
       : '<p class="sd-comfy-good">모델·노드가 모두 준비되었습니다 — 바로 렌더링할 수 있습니다.</p>')
     + sdComfyQwenHTML(r.qwen, gpu)
@@ -1748,7 +1765,7 @@ function sdmOpen(key) {
   SDM.errorCode = '';
   SDM.job = null;
   SDM.jobId = '';
-  SDM.resultSrc = '';
+  SDM.resultSrc = ''; SDM.structureScore = null; SDM._structFor = '';
   SDM.applied = !!st.rec;
   SDM.list = st.list;
   SDM.hash = st.hash;
@@ -1792,6 +1809,22 @@ function sdmAreaLine(materials) {
   });
   return parts.join(' · ');
 }
+/* v40.87 — 이번 렌더에 실제로 들어간 각도·조명 적용값 한 줄 */
+function sdmAppliedLine(c) {
+  if (!c || !c.promptId) return '';
+  var bits = [];
+  bits.push('각도 ' + (c.viewLabel || '탑뷰'));
+  bits.push((c.lightTempK || 3500) + 'K');
+  bits.push('밝기 ' + (c.lightBrightness == null ? 1 : c.lightBrightness));
+  if (c.downlight !== false) bits.push('다운라이트 반경 ' + (c.downlightRadius == null ? 0.13 : c.downlightRadius));
+  if (c.daylightNote) bits.push(String(c.daylightNote));
+  if (c.scaleNote) bits.push(String(c.scaleNote));
+  /* v40.88 — 기존 조명 추정 · 원본 톤 맞춤 · 마스크 소스 */
+  if (c.lightNote) bits.push(String(c.lightNote));
+  if (c.toneNote) bits.push(String(c.toneNote));
+  if (c.maskSource === 'sam') bits.push('SAM 정밀 경계');
+  return bits.join(' · ');
+}
 function sdmAreasHTML() {
   var job = SDM.job || {};
   var c = job.comfy || {};
@@ -1801,14 +1834,147 @@ function sdmAreasHTML() {
   /* v40.83 — 쓴 엔진 · 사진 자동 인식 결과 */
   var eng = c.engineLabel ? String(c.engineLabel) + (c.variant ? ' · ' + (c.variant === 'fp8' ? 'FP8' : 'GGUF') : '') : '';
   var scene = String(c.sceneLine || '');
-  if (!line && !c.modeLabel && !eng && !scene) return '';
+  /* v40.87 — 적용값 · 영역 % · 구조 일치율 */
+  var applied = sdmAppliedLine(c);
+  var cov = String(c.coverageLine || '');
+  var struct = (SDM.structureScore == null) ? '' : '구조 일치 ' + SDM.structureScore + '%';
+  if (!line && !c.modeLabel && !eng && !scene && !applied && !cov && !struct) return '';
   return '<div class="sdm-areas">'
     + (c.modeLabel ? '<em class="sdm-area-mode">' + esc(c.modeLabel) + '</em>' : '')
     + (line ? '<p><b>자재가 들어간 자리</b><span>' + esc(line) + '</span></p>' : '')
     + (redo ? '<p><b>자재대로 다시 그린 자리</b><span>' + esc(redo) + '</span></p>' : '')
     + (eng ? '<p><b>엔진</b><span>' + esc(eng) + '</span></p>' : '')
     + (scene ? '<p><b>사진 자동 인식</b><span>' + esc(scene) + '</span></p>' : '')
+    + (applied ? '<p><b>적용값</b><span>' + esc(applied) + '</span></p>' : '')
+    + (cov ? '<p><b>영역 비율</b><span>' + esc(cov) + '</span></p>' : '')
+    + (struct ? '<p><b>자동 검수</b><span>' + esc(struct) + ' (원본과 결과의 윤곽 비교)</span></p>' : '')
     + '</div>';
+}
+
+/*
+ * v40.87 — 구조 일치율(브라우저 검수). lib/samdo/structure.js 와 같은 방식:
+ * 두 이미지를 작은 캔버스로 줄여 그레이스케일로 만들고, Sobel 엣지 맵의 겹침(Σmin/Σmax)을 잰다.
+ * 읽지 못하면 조용히 포기한다 — 검수가 렌더 완료를 막지 않는다.
+ */
+function sdmGrayOf(src, W, H) {
+  return new Promise(function (resolve) {
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var w = W || 96;
+        var h = H || Math.max(3, Math.round(w * img.naturalHeight / Math.max(1, img.naturalWidth)));
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        var ctx = cv.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+        var d = ctx.getImageData(0, 0, w, h).data;
+        var g = new Float32Array(w * h);
+        for (var i = 0; i < w * h; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+        resolve({ g: g, w: w, h: h });
+      } catch (e) { resolve(null); }
+    };
+    img.onerror = function () { resolve(null); };
+    img.src = src;
+  });
+}
+function sdmEdgeScore(a, b, w, h) {
+  var edge = function (g) {
+    var out = new Float32Array(w * h);
+    for (var y = 1; y < h - 1; y++) for (var x = 1; x < w - 1; x++) {
+      var i = y * w + x;
+      var gx = -g[i - w - 1] - 2 * g[i - 1] - g[i + w - 1] + g[i - w + 1] + 2 * g[i + 1] + g[i + w + 1];
+      var gy = -g[i - w - 1] - 2 * g[i - w] - g[i - w + 1] + g[i + w - 1] + 2 * g[i + w] + g[i + w + 1];
+      out[i] = Math.sqrt(gx * gx + gy * gy);
+    }
+    return out;
+  };
+  var ea = edge(a), eb = edge(b), mn = 0, mx = 0;
+  for (var i = 0; i < w * h; i++) { mn += Math.min(ea[i], eb[i]); mx += Math.max(ea[i], eb[i]); }
+  return mx <= 0 ? 100 : Math.round(mn / mx * 100);
+}
+/*
+ * v40.88 — 원본 톤·기존 조명 샘플링(브라우저). lib/samdo/light-estimate.js 와 같은 방식:
+ * 밝은 픽셀의 R/B 비율로 색온도를, 밝기 기울기로 빛 방향을, 평균·분위수로 톤을 잰다.
+ * 못 재면 null — 서버는 추정 없이 기존 값으로 렌더한다.
+ */
+var SDM_KELVIN_ANCHORS = [[0.8, 6500], [1, 6500], [1.15, 5600], [1.3, 4700], [1.5, 3900], [1.75, 3200], [2.05, 2700], [2.4, 2700]];
+function sdmKelvinFromRatio(r) {
+  if (!isFinite(r) || r <= 0) return null;
+  var A = SDM_KELVIN_ANCHORS;
+  if (r <= A[0][0]) return A[0][1];
+  for (var i = 1; i < A.length; i++) {
+    if (r <= A[i][0]) {
+      var k = A[i - 1][1] + (A[i][1] - A[i - 1][1]) * ((r - A[i - 1][0]) / (A[i][0] - A[i - 1][0]));
+      return Math.round(Math.min(6500, Math.max(2700, k)) / 50) * 50;
+    }
+  }
+  return A[A.length - 1][1];
+}
+function sdmSampleTone(src) {
+  return new Promise(function (resolve) {
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var w = 128;
+        var h = Math.max(2, Math.round(w * img.naturalHeight / Math.max(1, img.naturalWidth)));
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        var ctx = cv.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+        var d = ctx.getImageData(0, 0, w, h).data;
+        var n = w * h, hist = new Array(256).fill(0), sum = 0;
+        var lum = new Float32Array(n);
+        for (var i = 0; i < n; i++) {
+          var L = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+          lum[i] = L; sum += L; hist[Math.min(255, Math.round(L))]++;
+        }
+        var acc = 0, thr = 255;
+        for (var v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= n * 0.25) { thr = v; break; } }
+        var sr = 0, sb = 0, bc = 0, lf = 0, rt = 0, tp = 0, bt = 0, lc = 0, rc = 0, tc = 0, bcc = 0;
+        for (var j = 0; j < n; j++) {
+          var x = j % w, y = Math.floor(j / w), L2 = lum[j];
+          if (L2 >= thr) { sr += d[j * 4]; sb += d[j * 4 + 2]; bc++; }
+          if (x < w / 2) { lf += L2; lc++; } else { rt += L2; rc++; }
+          if (y < h / 2) { tp += L2; tc++; } else { bt += L2; bcc++; }
+        }
+        var avg = sum / n;
+        var ratio = bc && sb > 0 ? (sr / bc) / (sb / bc) : 0;
+        var gx = avg > 0 ? (rt / Math.max(1, rc) - lf / Math.max(1, lc)) / avg : 0;
+        var gy = avg > 0 ? (bt / Math.max(1, bcc) - tp / Math.max(1, tc)) / avg : 0;
+        var from = 'even';
+        if (Math.max(Math.abs(gx), Math.abs(gy)) >= 0.04) {
+          from = Math.abs(gx) >= Math.abs(gy) ? (gx > 0 ? 'right' : 'left') : (gy > 0 ? 'bottom' : 'top');
+        }
+        var pct = function (p) {
+          var a = 0, t = n * p;
+          for (var q = 0; q < 256; q++) { a += hist[q]; if (a >= t) return q; }
+          return 255;
+        };
+        resolve({
+          kelvin: sdmKelvinFromRatio(ratio),
+          direction: from,
+          meanLuma: Math.round(avg / 255 * 1000) / 1000,
+          contrast: Math.round((pct(0.95) - pct(0.05)) / 255 * 1000) / 1000
+        });
+      } catch (e) { resolve(null); }
+    };
+    img.onerror = function () { resolve(null); };
+    img.src = src;
+  });
+}
+async function sdmMeasureStructure() {
+  var key = SDM.resultSrc;
+  if (!key || SDM._structFor === key) return;
+  SDM._structFor = key;
+  try {
+    var a = await sdmGrayOf(SDM.photoSrc, 96);
+    if (SDM.resultSrc !== key || !a) return;
+    /* 결과는 원본과 같은 격자로 샘플링해 격자를 맞춘다 */
+    var b = await sdmGrayOf(SDM.resultSrc, a.w, a.h);
+    if (SDM.resultSrc !== key || !b) return;
+    SDM.structureScore = sdmEdgeScore(a.g, b.g, a.w, a.h);
+    if (SDM.open) sdmPaint();
+  } catch (e) { /* 검수 실패는 조용히 넘긴다 */ }
 }
 
 function sdmChipsHTML() {
@@ -1904,6 +2070,8 @@ function sdmPaint() {
     + '</div>'
     + sdmFootHTML()
     + '</div>';
+  /* v40.87 — 결과가 있으면 구조 일치율을 뒤에서 재어 다시 그린다(실패해도 조용히 넘김) */
+  if (SDM.stage === 'done' && SDM.photoSrc && SDM.resultSrc) sdmMeasureStructure();
 }
 
 /* ---------- 실행 ---------- */
@@ -1943,7 +2111,7 @@ async function sdmExecute(key, opts) {
   SDM.auto = !!opts.auto;
   SDM.job = null;
   SDM.jobId = '';
-  SDM.resultSrc = '';
+  SDM.resultSrc = ''; SDM.structureScore = null; SDM._structFor = '';
   SDM.error = '';
   SDM.errorCode = '';
   if (!opts.auto && !SDM.open) { SDM.open = true; var ov = sdmEnsure(); if (ov) { ov.hidden = false; document.body.classList.add('modal-open'); } }
@@ -1986,6 +2154,8 @@ async function sdmExecute(key, opts) {
       if (ex.extra) fields.extra = [fields.extra, String(ex.extra)].filter(Boolean).join(' · ');
       if (ex.materials) fields.materials = fields.materials || String(ex.materials);
     }
+    /* v40.88 — 원본 사진의 기존 조명·톤을 재어 함께 보낸다(못 재면 안 보냄) */
+    var tone = await sdmSampleTone(dataUrl).catch(function () { return null; });
     var jr = await sdApi('POST', '/jobs', {
       siteId: site.id,
       sourceFileId: up.fileId,
@@ -1993,6 +2163,8 @@ async function sdmExecute(key, opts) {
       taskType: taskType,
       fields: fields,
       quality: opts.quality || '',
+      lightEstimate: tone && tone.kelvin ? { kelvin: tone.kelvin, direction: tone.direction } : undefined,
+      toneSample: tone ? { meanLuma: tone.meanLuma, contrast: tone.contrast, kelvin: tone.kelvin } : undefined,
       /* v40.81 — 구조 우선(기본) / 실사 우선 */
       mode: opts.mode === 'photo' ? 'photo' : 'structure',
       /* v40.85 — 다른 각도로 보기 · 조명색/밝기 · 천장 다운라이트 */
@@ -2156,7 +2328,7 @@ async function sdmRevert() {
   delete p.render[key];
   await saveProposal(p, '원본 사진으로 되돌렸어요');
   SDM.applied = false;
-  SDM.resultSrc = '';
+  SDM.resultSrc = ''; SDM.structureScore = null; SDM._structFor = '';
   SDM.stage = '';
   if (SDM.open) sdmPaint();
 }

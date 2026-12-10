@@ -136,9 +136,11 @@ function objectInfo(opts) {
         optional: { reference: ['IMAGE', {}] }
       }
     },
-    /* v40.85 — 전용 노드 3종(다운라이트 · 조명 보정 · 각도 재투영) */
+    /* v40.85 — 전용 노드 3종(다운라이트 · 조명 보정 · 각도 재투영)
+       v40.87 — 실제 ComfyUI 처럼 radius 기본값을 정의에 넣어 둔다(파라미터 대조 시험용).
+       opts.downlightRadiusDefault 로 다른 기본값을 흉내 낼 수 있다. */
     OHUDownlight: {
-      input: { required: { image: ['IMAGE', {}], color_temp: ['INT', {}], brightness: ['FLOAT', {}], radius: ['FLOAT', {}] } }
+      input: { required: { image: ['IMAGE', {}], color_temp: ['INT', {}], brightness: ['FLOAT', {}], radius: ['FLOAT', { default: opts.downlightRadiusDefault != null ? opts.downlightRadiusDefault : 0.13, min: 0.05, max: 0.6, step: 0.01 }] } }
     },
     OHULightAdjust: {
       input: { required: { image: ['IMAGE', {}], color_temp: ['INT', {}], brightness: ['FLOAT', {}] }, optional: { mask: ['MASK', {}] } }
@@ -146,6 +148,10 @@ function objectInfo(opts) {
     OHUReprojectView: {
       input: { required: { image: ['IMAGE', {}], depth: ['IMAGE', {}], yaw_deg: ['FLOAT', {}], pitch_deg: ['FLOAT', {}], focal_scale: ['FLOAT', {}] } }
     },
+    /* v40.88 — SAM 정밀 경계(선택 사항). opts.sam 일 때만 있는 것처럼 흉내 낸다 */
+    ...(opts.sam ? {
+      SAMPreprocessor: { input: { required: { image: ['IMAGE', {}], resolution: ['INT', { default: 1024 }] } } }
+    } : {}),
     DifferentialDiffusion: { input: { required: { model: ['MODEL', {}] } } },
     InpaintModelConditioning: {
       input: {
@@ -292,7 +298,23 @@ export async function startMockComfy(opts = {}) {
       if (Date.now() < job.doneAt) {
         return json({ [id]: { status: { status_str: 'success', completed: false, messages: [] }, outputs: {} } });
       }
-      return json({ [id]: { status: { status_str: 'success', completed: true, messages: [] }, outputs: { 99: { images: [{ filename: job.filename, subfolder: 'ohau', type: 'output' }] } } } });
+      const outputs = { 99: { images: [{ filename: job.filename, subfolder: 'ohau', type: 'output' }] } };
+      /* v40.87 — 영역 마스크 노드의 coverage 출력 흉내. opts.regionCoverage = { floor: 0.42 } 로 값을 정하고,
+         opts.noRegionCoverage = true 면 출력 자체를 안 남긴다(수집 실패 상황 재현). */
+      if (!opts.noRegionCoverage) {
+        for (const [nid, node] of Object.entries(job.prompt || {})) {
+          if (!node || node.class_type !== 'OHURegionMask') continue;
+          const region = String((node.inputs || {}).region || '');
+          let cov = opts.regionCoverage && region in opts.regionCoverage ? Number(opts.regionCoverage[region]) : NaN;
+          if (!Number.isFinite(cov)) {
+            let hsum = 0;
+            for (const ch of region) hsum = (hsum * 31 + ch.charCodeAt(0)) >>> 0;
+            cov = 0.15 + (hsum % 500) / 1000;
+          }
+          outputs[nid] = { coverage: [cov] };
+        }
+      }
+      return json({ [id]: { status: { status_str: 'success', completed: true, messages: [] }, outputs } });
     }
 
     if (path === '/view') {

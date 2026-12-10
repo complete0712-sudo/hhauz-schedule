@@ -465,6 +465,9 @@ test('ComfyUI 앱 흐름 (설정 · 실행 · 폴링 · 결과 저장)', async (
       const done = await pollUntilDone(jobId);
       assert.ok(done, 'ComfyUI 가 끝나면 done 이어야 합니다');
       assert.equal(done.state, 'done');
+      /* v40.87 — 영역 %: 히스토리에서 coverage 를 모아 작업에 남는다 */
+      assert.equal(done.job.comfy.coverage.length, 2, '영역 마스크 2개의 coverage');
+      assert.match(done.job.comfy.coverageLine, /^\[O:HU\] 영역: 바닥 \d+(\.\d)?% · 벽 \d+(\.\d)?%$/);
       assert.equal(done.job.status, 'reviewing');
       assert.ok(done.job.resultFileId);
       assert.equal(done.job.reviewStatus, 'pending');

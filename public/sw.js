@@ -429,7 +429,11 @@ try { importScripts('/js/brand.js?v=40.68'); } catch (e) {}
    (전용 노드 OHUDownlight·OHULightAdjust·OHUReprojectView). 화면 캐시 올림. */
 /* v40.86 — 다운라이트 빛 번짐 기본 반경을 3인치 규격에 맞게 0.25 → 0.13 으로 축소
    (노드 기본값·앱 전송값·예시 워크플로우·PC 키트). 화면 캐시 올림. */
-const CACHE = 'ohu-schedule-v40.86';
+/* v40.87 — 영역 % 표시([O:HU] 영역) · 연결 테스트 파라미터 대조(반경 0.13) · 결과 적용값 표시 ·
+   창문·자연광 방향 인식 · 스케일 추정→반경 자동 환산 · 구조 일치율 자동 검수 · 자재 질감 인식. 화면 캐시 올림. */
+/* v40.88 — 거울·유리 반사 인식 · 기존 조명 추정(색온도·방향) · 카메라 인식(각도 보정) ·
+   재질 거칠기·반사도 · SAM 정밀 경계(선택 · OneFormer 폴백) · 원본 톤 샘플링 맞춤. 화면 캐시 올림. */
+const CACHE = 'ohu-schedule-v40.88';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

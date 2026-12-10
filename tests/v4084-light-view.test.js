@@ -101,7 +101,7 @@ test('각도 프리셋 — 재투영 yaw/pitch 와 각도 프롬프트, 깊이 �
 /* ============================================================ ③ 파라미터 정리 */
 
 test('파라미터 정리 — 범위 밖은 자르고, 모르는 각도는 top, 프리셋 값은 그대로', () => {
-  assert.deepEqual(normalizeViewLight({}), { viewAngle: 'top', view: VIEW_ANGLES.top, lightTempK: 3500, lightBrightness: 1.0, downlight: true });
+  assert.deepEqual(normalizeViewLight({}), { viewAngle: 'top', view: VIEW_ANGLES.top, lightTempK: 3500, lightBrightness: 1.0, downlight: true, downlightRadius: 0.13 });
   const c = normalizeViewLight({ viewAngle: 'drone', lightTempK: 9000, lightBrightness: 9, downlight: false });
   assert.equal(c.viewAngle, 'top');
   assert.equal(c.lightTempK, 6500);

@@ -54,10 +54,14 @@ import {
   MODES, MODE_LABELS, DEFAULT_MODE, REGIONS, regionOfMaterial,
   buildEngineWorkflow, pickEngine, ENGINE_LABELS, QWEN_MODELS,
   /* v40.85 — 다른 각도로 보기 · 조명색/밝기 · 천장 다운라이트 */
-  normalizeViewLight, VIEW_ANGLES
+  normalizeViewLight, VIEW_ANGLES,
+  /* v40.87 — 영역 % 수집 · 적용값 요약 · 스케일 추정(반경 환산) */
+  collectRegionCoverage, regionCoverageLine, viewLightLine, downlightRadiusForScale,
+  /* v40.88 — 기존 조명 추정 적용 · 원본 톤 맞춤 · SAM 탐지 */
+  adjustLightForTone, lightEstimateHint, probeSam, DIRECTION_KO
 } from '../lib/samdo/comfyui.js';
 /* v40.83 — 공간 사진 자동 인식(시점 · 남길 물체 · 지울 도면 표시) */
-import { analyzeScene, sceneForSdxl, sceneLine } from '../lib/samdo/scene.js';
+import { analyzeScene, sceneForSdxl, sceneLine, daylightNoteOf } from '../lib/samdo/scene.js';
 
 /* Vercel 요청 본문 한도(4.5MB) 안에서 이미지 base64 를 받는다. */
 const MAX_BODY = 4 * 1024 * 1024;
@@ -186,6 +190,30 @@ function cleanViewLight(body) {
     viewAngle: b.viewAngle, lightTempK: b.lightTempK,
     lightBrightness: b.lightBrightness, downlight: b.downlight
   });
+}
+
+/* v40.88 — 앱(브라우저)이 원본 사진에서 재어 보낸 기존 조명 추정 · 원본 톤 표본.
+   범위 밖 값은 버리고, 없으면 null — 추정 없이 기존 동작 그대로 간다. */
+function cleanLightEstimate(v) {
+  var x = v && typeof v === 'object' ? v : null;
+  if (!x) return null;
+  var kelvin = Math.round(Number(x.kelvin));
+  if (!Number.isFinite(kelvin) || kelvin < 2000 || kelvin > 9000) return null;
+  var dir = ['left', 'right', 'top', 'bottom', 'even'].indexOf(String(x.direction || '')) >= 0 ? String(x.direction) : '';
+  return { kelvin: kelvin, direction: dir };
+}
+function cleanToneSample(v) {
+  var x = v && typeof v === 'object' ? v : null;
+  if (!x) return null;
+  var mean = Number(x.meanLuma);
+  var contrast = Number(x.contrast);
+  if (!Number.isFinite(mean) || mean <= 0 || mean > 1) return null;
+  var kelvin = Math.round(Number(x.kelvin));
+  return {
+    meanLuma: mean,
+    contrast: Number.isFinite(contrast) ? Math.min(1, Math.max(0, contrast)) : 0,
+    kelvin: Number.isFinite(kelvin) && kelvin >= 2000 && kelvin <= 9000 ? kelvin : null
+  };
 }
 
 /* 현장 존재 확인 — 공정표 상태(읽기 전용)에서 찾는다. 기존 데이터는 건드리지 않는다. */
@@ -452,6 +480,13 @@ async function handleComfyStatus(req, res, body, cfg) {
   } catch (e) {
     return failJob(job.id, res, 'SAMDO_SAVE_FAILED', '결과 이미지를 저장하지 못했습니다. 저장소 상태를 확인해 주세요.');
   }
+  /* v40.87 — 영역 %: 히스토리 출력에서 영역 마스크 노드의 coverage 를 모은다. 실패해도 완료는 진행한다. */
+  var coverage = [];
+  var coverageLine = '';
+  try {
+    coverage = collectRegionCoverage(h.row, job.comfy.regionMaskNodes);
+    coverageLine = regionCoverageLine(coverage);
+  } catch (e) { coverage = []; coverageLine = ''; }
   var saved2 = await updateJob(job.id, function (j) {
     if (j.status === 'cancelled') return null;
     if (j.resultFileId) return null;
@@ -473,6 +508,8 @@ async function handleComfyStatus(req, res, body, cfg) {
     j.resultBytes = outBuf.length;
     j.resultWidth = null;
     j.resultHeight = null;
+    /* v40.87 — 영역 % */
+    if (j.comfy) { j.comfy.coverage = coverage; j.comfy.coverageLine = coverageLine; }
     j.comfy.finishedAt = new Date().toISOString();
     j.comfy.output = img;
     j.status = 'reviewing';
@@ -570,16 +607,58 @@ async function comfySubmit(job, providers, src) {
     return { image: p.name, title: m.title || '', label: m.label || '', category: m.category || '', region: region || undefined };
   });
 
+  /* v40.87 — 스케일 추정: 장면 인식이 센 바닥 타일 장수로 방 폭을 추정해 다운라이트 반경을 정한다.
+     인식이 없거나 말이 안 되면 null → 기존 기본 반경 0.13 을 쓴다. */
+  var scaleEst = scene ? downlightRadiusForScale({
+    tilesAcross: scene.floorTilesAcross,
+    widthPx: job.source && job.source.width, heightPx: job.source && job.source.height
+  }) : null;
+  var scaleNote = scaleEst
+    ? '방 폭 약 ' + (scaleEst.roomWidthMm / 1000).toFixed(1) + 'm 추정(바닥 타일 ' + scene.floorTilesAcross + '장)'
+    : '';
+  var daylightNote = daylightNoteOf(scene);
+
+  /* v40.88 — 기존 조명 추정 · 원본 톤 맞춤.
+     색온도를 사용자가 직접 고르지 않은(기본 3500K) 작업에서만 추정값을 기본으로 삼고,
+     톤 맞춤은 그 위에 얹는 미세 조정이다. 추정이 없으면 기존 값 그대로. */
+  var effTempK = job.lightTempK;
+  var effBright = job.lightBrightness;
+  var lightNote = '';
+  var toneNote = '';
+  var est = job.lightEstimate || null;
+  if (est) {
+    if (job.lightTempK === 3500) effTempK = Math.min(6500, Math.max(2700, Math.round(est.kelvin / 50) * 50));
+    lightNote = '기존 조명 추정 ' + est.kelvin + 'K'
+      + (est.direction && est.direction !== 'even' ? ' · 빛은 ' + (DIRECTION_KO[est.direction] || est.direction) + '에서' : '');
+  }
+  var toneAdj = adjustLightForTone({ lightTempK: effTempK, lightBrightness: effBright }, job.toneSample || null);
+  if (toneAdj) { effTempK = toneAdj.lightTempK; effBright = toneAdj.lightBrightness; toneNote = toneAdj.note; }
+  var sceneHints = sceneForSdxl(scene);
+  var estHint = lightEstimateHint(est ? { kelvin: est.kelvin, direction: { from: est.direction || 'even' } } : null);
+  if (estHint) sceneHints = { extra: [sceneHints.extra, estHint].filter(Boolean).join(', '), remove: sceneHints.remove };
+  var sceneForEngine = scene && est
+    ? Object.assign({}, scene, { lightEstimate: { kelvin: est.kelvin, direction: est.direction || '' } })
+    : scene;
+  /* v40.88 — SAM 전처리 노드가 있으면 마스크 소스로 우선(없거나 조회 실패면 OneFormer) */
+  var samNode = null;
+  try { samNode = await probeSam(url); } catch (e) { samNode = null; }
+  var maskSource = samNode ? 'sam' : 'oneformer';
+  var maskNote = samNode ? 'SAM 정밀 경계' : '';
+
   var built = buildEngineWorkflow({
     engine: picked.engine,
     variant: picked.variant,
-    scene: scene,
-    sceneHints: sceneForSdxl(scene),
+    scene: sceneForEngine,
+    sceneHints: sceneHints,
     quality: job.quality,
     mode: job.mode || DEFAULT_MODE,
-    /* v40.85 — 작업에 저장된 각도·조명 값(옛 작업은 기본값) */
-    viewAngle: job.viewAngle, lightTempK: job.lightTempK,
-    lightBrightness: job.lightBrightness, downlight: job.downlight,
+    /* v40.85 — 작업에 저장된 각도·조명 값(옛 작업은 기본값). v40.88 — 추정·톤 보정값으로 교체 */
+    viewAngle: job.viewAngle, lightTempK: effTempK,
+    lightBrightness: effBright, downlight: job.downlight,
+    /* v40.88 — 마스크 소스 */
+    maskSource: maskSource,
+    /* v40.87 — 스케일 추정이 정한 반경(없으면 undefined → 기본값) */
+    downlightRadius: scaleEst ? scaleEst.radius : undefined,
     srcWidth: job.source && job.source.width,
     srcHeight: job.source && job.source.height,
     fields: job.fields || {},
@@ -590,20 +669,39 @@ async function comfySubmit(job, providers, src) {
   });
   var sub = await submitPrompt(url, built.workflow, 20000);
   if (!sub.ok) return { ok: false, stage: 'prompt', code: sub.code || 'COMFY_PROMPT', message: sub.message, nodeErrors: sub.nodeErrors, built: built };
+  /* v40.87 — 완료 후 coverage 를 읽을 영역 마스크 노드 목록(노드 id ↔ 영역) */
+  var regionMaskNodes = Object.keys(built.workflow || {}).filter(function (id) {
+    return built.workflow[id] && built.workflow[id].class_type === 'OHURegionMask';
+  }).map(function (id) {
+    return { id: id, region: String((built.workflow[id].inputs || {}).region || '') };
+  });
+  var vlBits = viewLightLine({
+    viewAngle: built.viewAngle, lightTempK: built.lightTempK, lightBrightness: built.lightBrightness,
+    downlight: built.downlight, downlightRadius: built.downlightRadius,
+    daylightNote: daylightNote, scaleNote: scaleNote,
+    lightNote: lightNote, toneNote: toneNote, maskNote: maskNote, cameraNote: built.cameraNote || ''
+  });
   return {
     ok: true, promptId: sub.promptId, built: built,
     uploadedSource: up.name, materialNames: pairs.map(function (p) { return p.name; }),
     materials: built.info.materials, inpainted: built.inpainted || [], mode: built.mode,
     viewAngle: built.viewAngle, viewLabel: built.viewLabel,
     lightTempK: built.lightTempK, lightBrightness: built.lightBrightness, downlight: built.downlight,
+    /* v40.87 — 적용값·추정 정보(결과 표시용) */
+    downlightRadius: built.downlightRadius, scaleNote: scaleNote, daylightNote: daylightNote,
+    regionMaskNodes: regionMaskNodes,
+    /* v40.88 — 추정·톤·마스크·카메라 메모 */
+    lightNote: lightNote, toneNote: toneNote, maskSource: maskSource, maskNote: maskNote,
+    cameraNote: built.cameraNote || '',
     engine: built.engine, engineLabel: built.engineLabel, engineWhy: picked.why, variant: picked.variant || '',
     scene: scene, sceneLine: sceneLine(scene), sceneNote: sceneNote,
     size: built.size, output: built.output, preset: built.preset, pipeline: built.pipeline,
     describe: built.engine === 'qwen'
       ? 'ComfyUI Qwen-Image-Edit 2511(' + (picked.variant === 'fp8' ? 'FP8' : 'GGUF') + ') · ' + built.preset.label + '(' + built.preset.steps + '스텝) · '
-        + built.info.passes + '패스 · 자재 ' + built.info.materials.length + '장' + (scene ? ' · 사진 자동 인식' : '') + ' · '
+        + built.info.passes + '패스 · 자재 ' + built.info.materials.length + '장' + (scene ? ' · 사진 자동 인식' : '')
+        + (vlBits ? ' · ' + vlBits : '') + ' · '
         + built.size.width + '×' + built.size.height + ' → ' + built.output.width + '×' + built.output.height
-      : describeRun({ quality: job.quality, mode: built.mode, size: built.size, output: built.output, materials: built.info.materials, viewAngle: built.viewAngle, lightTempK: built.lightTempK, lightBrightness: built.lightBrightness, downlight: built.downlight })
+      : describeRun({ quality: job.quality, mode: built.mode, size: built.size, output: built.output, materials: built.info.materials, viewAngle: built.viewAngle, lightTempK: built.lightTempK, lightBrightness: built.lightBrightness, downlight: built.downlight, downlightRadius: built.downlightRadius, daylightNote: daylightNote, scaleNote: scaleNote, lightNote: lightNote, toneNote: toneNote, maskNote: maskNote, cameraNote: built.cameraNote || '' })
   };
 }
 
@@ -758,6 +856,9 @@ async function handleCreateJob(req, res, body, cfg, providers) {
     lightTempK: jobViewLight.lightTempK,
     lightBrightness: jobViewLight.lightBrightness,
     downlight: jobViewLight.downlight,
+    /* v40.88 — 브라우저가 잰 기존 조명 추정 · 원본 톤 표본(없으면 null) */
+    lightEstimate: cleanLightEstimate(body.lightEstimate),
+    toneSample: cleanToneSample(body.toneSample),
     comfy: null,
     rev: 0
   };
@@ -911,6 +1012,18 @@ async function handleRun(req, res, id, cfg, providers) {
           lightTempK: sub.lightTempK || 3500,
           lightBrightness: sub.lightBrightness == null ? 1 : sub.lightBrightness,
           downlight: sub.downlight !== false,
+          /* v40.87 — 반경·추정 정보 · 영역 %(완료 때 채운다) */
+          downlightRadius: sub.downlightRadius == null ? 0.13 : sub.downlightRadius,
+          scaleNote: sub.scaleNote || '',
+          daylightNote: sub.daylightNote || '',
+          regionMaskNodes: sub.regionMaskNodes || [],
+          coverage: [],
+          coverageLine: '',
+          /* v40.88 — 추정·톤·마스크·카메라 메모 */
+          lightNote: sub.lightNote || '',
+          toneNote: sub.toneNote || '',
+          maskSource: sub.maskSource || 'oneformer',
+          cameraNote: sub.cameraNote || '',
           /* v40.83 — 쓴 엔진 · 공간 사진 자동 인식 */
           engine: sub.engine || 'sdxl',
           engineLabel: sub.engineLabel || '',

@@ -53,7 +53,7 @@
     "100",
     1
    ],
-   "text": "professional architectural interior photography, RAW photo, photorealistic, finished Korean apartment interior after remodeling, soft natural daylight through windows, realistic global illumination, soft shadows, physically accurate reflections, real material textures with fine surface detail, subtle imperfections, high dynamic range, shot on Canon EOS R5, 24mm tilt-shift lens, f/8, sharp focus, ultra detailed, magazine quality, eye-level view, camera at standing height looking straight into the room, floor: 오크 헤링본 강마루, walls: 실크벽지 웜그레이, recessed ceiling downlights exactly at the marked ceiling positions, soft pools of light on the floor and walls below them, no wall sconces, warm 2700K tungsten light"
+   "text": "professional architectural interior photography, RAW photo, photorealistic, finished Korean apartment interior after remodeling, soft natural daylight through windows, realistic global illumination, soft shadows, physically accurate reflections, real material textures with fine surface detail, subtle imperfections, high dynamic range, shot on Canon EOS R5, 24mm tilt-shift lens, f/8, sharp focus, ultra detailed, magazine quality, eye-level view, camera at standing height looking straight into the room, floor: 오크 헤링본 강마루, natural wood grain, walls: 실크벽지 웜그레이, recessed ceiling downlights exactly at the marked ceiling positions, soft pools of light on the floor and walls below them, no wall sconces, warm 2700K tungsten light"
   },
   "_meta": {
    "title": "긍정 프롬프트"
@@ -500,7 +500,7 @@
     "100",
     1
    ],
-   "text": "floor made of 오크 헤링본 강마루, close-up accurate floor material, correct real-world pattern scale, crisp seams and joints, realistic texture, professional architectural interior photography, RAW photo, photorealistic, finished Korean apartment interior after remodeling, soft natural daylight through windows, realistic global illumination, soft shadows, physically accurate reflections, real material textures with fine surface detail, subtle imperfections, high dynamic range, shot on Canon EOS R5, 24mm tilt-shift lens, f/8, sharp focus, ultra detailed, magazine quality"
+   "text": "floor made of 오크 헤링본 강마루, natural wood grain, close-up accurate floor material, correct real-world pattern scale, crisp seams and joints, realistic texture, professional architectural interior photography, RAW photo, photorealistic, finished Korean apartment interior after remodeling, soft natural daylight through windows, realistic global illumination, soft shadows, physically accurate reflections, real material textures with fine surface detail, subtle imperfections, high dynamic range, shot on Canon EOS R5, 24mm tilt-shift lens, f/8, sharp focus, ultra detailed, magazine quality"
   },
   "_meta": {
    "title": "바닥 프롬프트"
