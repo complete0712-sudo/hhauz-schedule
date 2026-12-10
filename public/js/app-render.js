@@ -490,7 +490,9 @@
     if (quick){ list.innerHTML = quickGridHTML(); return; }
     list.innerHTML = allSheetItems().map(function(it){
       if (it.sep) return '<span class="sep" role="separator"></span>';
-      return '<button type="button" role="menuitem" data-act="' + it.act + '"' + (it.attrs || '') + '>'
+      /* v40.71 — 항목이 가진 화면 이름(it.tab)도 함께 붙인다.
+         이걸 빼먹어서 `더보기 > 이미지 렌더링`(act='tab')이 data-tab 없이 그려지고, 눌러도 화면이 안 바뀌었다(#41750). */
+      return '<button type="button" role="menuitem" data-act="' + it.act + '"' + (it.tab ? ' data-tab="' + it.tab + '"' : '') + (it.attrs || '') + '>'
         + '<span class="ic" aria-hidden="true">' + (UI_ICON[it.icon] || '') + '</span>'
         + '<span>' + esc(it.label) + '</span>'
         + (it.key ? '<span class="kbd">' + esc(it.key) + '</span>' : '') + '</button>';

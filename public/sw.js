@@ -414,7 +414,11 @@ try { importScripts('/js/brand.js?v=40.68'); } catch (e) {}
    · 홈 카테고리 `편집` 알약 제거 — 아이콘·이름을 누르면 이름·아이콘·숨김 편집이 함께 뜬다(#41646)
    · PC 사이드바 `이미지 렌더링 > 렌더링 시작` 이 다른 화면에서 눌러도 열리게(#41619)
    · 렌더링 시작 실패 이유를 화면에 남기는 인라인 안내. 화면 캐시 올림. */
-const CACHE = 'ohu-schedule-v40.70';
+/* v40.71 — 폰 하단 `더보기 > 이미지 렌더링` 을 눌러도 화면이 안 바뀌던 버그(#41750).
+   더보기 시트를 그릴 때 항목의 화면 이름(it.tab)을 data-tab 으로 붙이지 않아,
+   누르면 늘 공정표로 떨어졌다. 이제 data-tab="samdo" 가 그대로 실리고,
+   같은 실수가 다시 들어오면 잡는 시험(tests/v4071-more-sheet-tab.test.js)을 함께 넣었다. 화면 캐시 올림. */
+const CACHE = 'ohu-schedule-v40.71';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

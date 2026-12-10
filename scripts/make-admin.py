@@ -39,7 +39,7 @@ BRAND["app"] = f"{BRAND['name']} {BRAND['appName']}"
 BASE_URL = BRAND["baseUrl"].rstrip("/")
 # v40.31 — 카카오톡·메신저는 og:image 주소가 같으면 예전 그림을 계속 보여 준다.
 # 카드 주소 뒤에 판 번호를 붙여, 그림을 다시 그릴 때 미리보기가 바로 바뀌게 한다.
-CARD_V = "40.70"
+CARD_V = "40.71"
 APP = f"{BRAND['name']} {BRAND['appName']}"          # 오하우 현장공정표
 ADMIN_NAME = f"{BRAND['name']} {BRAND['adminName']}"  # 오하우 업무지원
 
