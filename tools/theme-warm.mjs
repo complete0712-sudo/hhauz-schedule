@@ -18,7 +18,11 @@ const HTML = ['index.html', 'admin.html', 'partner.html'].map(f => path.join(ROO
 const MANIFEST = path.join(ROOT, 'public/manifest.json');
 const SKIP_PRELUDE = /\.ld-sw/;
 /* 그대로 두는 색: 토요일·링크 파랑, 상태 초록, 경고 빨강 */
-export const KEEP = new Set(['#3a6fa8', '#3a6690', '#2560ae', '#0b4da2', '#7ba3f5', '#8aa6cc', '#1f4e5f', '#2e5f8a', '#2a6ea8', '#1b5fa8']);
+/* v40.78 — v40.52 상태 배지(진행중 스틸 블루)와 v40.31 팀 캘린더 라벨 색, v40.57 현장일정 칩 색은
+   대표님 시안에서 고른 색이라 웜 팔레트로 바꾸지 않는다(다크 모드 대응색 포함). */
+export const KEEP = new Set(['#3a6fa8', '#3a6690', '#2560ae', '#0b4da2', '#7ba3f5', '#8aa6cc', '#1f4e5f', '#2e5f8a', '#2a6ea8', '#1b5fa8',
+  '#3b76b8', '#3971b1', '#2563a8', '#9cc0ec', '#e8f0fa', '#eaf1fb', '#eaf1fa', '#cbdbef', '#1e2a38',
+  '#0284c7', '#2563eb', '#6b7280']);
 
 function rgb2hsl(r, g, b) {
   r /= 255; g /= 255; b /= 255;

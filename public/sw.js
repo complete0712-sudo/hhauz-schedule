@@ -418,7 +418,7 @@ try { importScripts('/js/brand.js?v=40.68'); } catch (e) {}
    더보기 시트를 그릴 때 항목의 화면 이름(it.tab)을 data-tab 으로 붙이지 않아,
    누르면 늘 공정표로 떨어졌다. 이제 data-tab="samdo" 가 그대로 실리고,
    같은 실수가 다시 들어오면 잡는 시험(tests/v4071-more-sheet-tab.test.js)을 함께 넣었다. 화면 캐시 올림. */
-const CACHE = 'ohu-schedule-v40.77';
+const CACHE = 'ohu-schedule-v40.78';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

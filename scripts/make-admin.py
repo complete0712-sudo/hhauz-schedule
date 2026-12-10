@@ -39,8 +39,10 @@ BRAND["app"] = f"{BRAND['name']} {BRAND['appName']}"
 BASE_URL = BRAND["baseUrl"].rstrip("/")
 # v40.31 — 카카오톡·메신저는 og:image 주소가 같으면 예전 그림을 계속 보여 준다.
 # 카드 주소 뒤에 판 번호를 붙여, 그림을 다시 그릴 때 미리보기가 바로 바뀌게 한다.
-CARD_V = "40.77"
+CARD_V = "40.78"
 APP = f"{BRAND['name']} {BRAND['appName']}"          # 오하우 현장공정표
+# v40.78 — 대표님 #42376: 홈 화면(앱으로 설치)에 보이는 이름은 `O:HU`.
+PWA_NAME = BRAND.get("pwaName") or BRAND["title"]
 ADMIN_NAME = f"{BRAND['name']} {BRAND['adminName']}"  # 오하우 업무지원
 
 
@@ -82,8 +84,8 @@ CLIENT = page(
     image_alt=f"{APP} — 우리 집 공사 일정 · 마감사진 실시간 확인",
     tw_title=APP,
     tw_desc=CLIENT_DESC,
-    apple_title=BRAND["title"],
-    app_name=BRAND["title"],
+    apple_title=PWA_NAME,
+    app_name=PWA_NAME,
 )
 
 ADMIN = page(
@@ -178,8 +180,8 @@ def brand_js():
 
 def manifest_json():
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    data["name"] = BRAND["title"]
-    data["short_name"] = BRAND["title"]
+    data["name"] = PWA_NAME
+    data["short_name"] = PWA_NAME
     data["description"] = f"{BRAND['name']} 실시간 현장별 공사 공정표 및 마감사진 관리"
     # v40.40 — 아이콘 주소에 판 번호를 붙여, 홈 화면 설치·업데이트 때 새 아이콘을 받게 한다.
     for icon in data.get("icons", []):

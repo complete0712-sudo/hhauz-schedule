@@ -1596,7 +1596,7 @@
     }
     var html = '';
     if (admin){
-      var tab = ['finance', 'agenda', 'home', 'company', 'contacts', 'unpaid', 'materials', 'finish', 'proposal', 'team', 'estimate', 'samdo'].indexOf(state.tab) >= 0
+      var tab = ['finance', 'agenda', 'home', 'company', 'contacts', 'unpaid', 'materials', 'finish', 'proposal', 'team', 'estimate', 'samdo', 'sites', 'clients', 'send'].indexOf(state.tab) >= 0
         ? state.tab : 'schedule';
       if (state.tab !== tab) state.tab = tab;
       /* v37.7 — 관리자 화면의 상단 2줄 탭은 화면에서 걷어냈다(위쪽 공간 확보).
