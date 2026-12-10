@@ -130,7 +130,9 @@ try {
   await escKey();
 
   /* 마감재 화면의 `메테리얼 적용` 도 같은 설정 화면인지 */
-  console.log('finish screen sd-mat:', await ev("(function(){var b=document.querySelector('[data-act=\"sd-mat\"]'); if(!b) return 'none'; var k=b.getAttribute('data-space'); b.click(); return k;})()"));
+  await ev("(function(){state.tab='finish'; state.finSpace=''; state.finFocus=''; render(); window.scrollTo(0,0); return 1})()");
+  await sleep(1400);
+  console.log('finish screen sd-mat:', await ev("(function(){var b=document.querySelector('[data-act=\"sd-mat\"]'); if(!b) return 'none'; var k=b.getAttribute('data-space'); b.scrollIntoView({block:'center'}); b.click(); return k;})()"));
   await sleep(900);
   console.log('sd-mat → sheet:', await ev(SHEET));
   await tap('[data-act="ppr-close"]');
