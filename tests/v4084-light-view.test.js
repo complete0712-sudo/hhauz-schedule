@@ -32,7 +32,7 @@ test('기본값 — 탑뷰는 재투영 없이 다운라이트 씨앗 + 최종 �
   const dl = ofType(g, 'OHUDownlight');
   assert.equal(dl.length, 1, '다운라이트 기본 켬');
   assert.equal(dl[0][1].inputs.color_temp, 3500);
-  assert.equal(dl[0][1].inputs.radius, 0.25);
+  assert.equal(dl[0][1].inputs.radius, 0.13);
   /* 깊이·1차 인코드는 다운라이트를 심은 이미지를 쓴다 */
   const depthIn = ofType(g, 'DepthAnythingV2Preprocessor')[0][1].inputs.image;
   assert.equal(g[depthIn[0]].class_type, 'OHUDownlight');

@@ -189,7 +189,7 @@ def find_yellow_markers(img, min_area=20, max_area_ratio=0.05):
     return markers
 
 
-def downlight_np(img, color_temp=3500, brightness=1.0, radius=0.25):
+def downlight_np(img, color_temp=3500, brightness=1.0, radius=0.13):
     """마커 위치에 색온도 빛 웅덩이를 screen 블렌드로 심는다. 반환 (image, light_mask, markers)."""
     a = np.clip(np.asarray(img, dtype=np.float32), 0.0, 1.0).copy()
     h, w = a.shape[:2]
@@ -296,7 +296,7 @@ class OHUDownlight:
                 "image": ("IMAGE",),
                 "color_temp": ("INT", {"default": 3500, "min": 2700, "max": 6500, "step": 50}),
                 "brightness": ("FLOAT", {"default": 1.0, "min": 0.2, "max": 2.5, "step": 0.05}),
-                "radius": ("FLOAT", {"default": 0.25, "min": 0.05, "max": 0.6, "step": 0.01}),
+                "radius": ("FLOAT", {"default": 0.13, "min": 0.05, "max": 0.6, "step": 0.01}),
             }
         }
 
