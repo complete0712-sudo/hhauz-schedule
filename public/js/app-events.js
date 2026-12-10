@@ -2205,8 +2205,8 @@
         closeMatPicker();
         if (imgSpace && imgId){
           var pickP = setSpaceImage(imgSpace, imgId);
-          /* v40.74 — 안내 팝업에서 들어온 공간이면 저장된 뒤 자동 렌더링 */
-          if (pickP && pickP.then) pickP.then(function(ok){ pppAutoRenderAfterPhoto(imgSpace, ok); });
+          /* v40.75 — 이미지 렌더링 설정에서 사진을 고르러 온 공간이면 저장된 뒤 설정 화면으로 */
+          if (pickP && pickP.then) pickP.then(function(ok){ pprAfterPhoto(imgSpace, ok); });
         }
         break;
       }
@@ -2261,32 +2261,54 @@
         state.ppMatMore = !state.ppMatMore;
         render();
         break;
-      /* v40.74 — 현장 사진 등록 안내(시안 #42058) */
-      case 'ppp-photo-guide':
-        pppGuideOpen(el.getAttribute('data-space') || '');
+      /* v40.75 — 이미지 렌더링 설정(시안 #42109): 사진 · 작업 지시 · 화질 → 3D 렌더링 실행 */
+      case 'ppr-open':
+        pprOpen(el.getAttribute('data-space') || '');
         break;
-      case 'ppp-guide-close':
-        pppGuideClose();
+      case 'ppr-close':
+        pprClose();
         break;
-      case 'ppp-guide-photo': {
-        /* 안내 → 그 공간의 사진 등록 창. 사진이 실제로 저장되면 자동 렌더링이 이어진다. */
-        var gk = el.getAttribute('data-space') || '';
-        pppGuideClose();
-        state.pppPhotoAuto = gk;
-        if (typeof openProposalImageSheet === 'function') openProposalImageSheet(gk);
+      case 'ppr-result':
+        /* 이미 적용된 결과의 확인·되돌리기 — 예전 비교 창 그대로 */
+        var rvk = el.getAttribute('data-space') || state.pprSpace || '';
+        pprClose();
+        if (rvk && typeof sdmOpen === 'function') sdmOpen(rvk);
+        break;
+      case 'ppr-photo': {
+        /* 설정 화면의 사진 등록/교체 — 사진이 실제로 저장되면 설정 화면으로 돌아온다. */
+        var pk = el.getAttribute('data-space') || state.pprSpace || '';
+        state.pprAfterPhoto = pk;
+        if (typeof openProposalImageSheet === 'function') openProposalImageSheet(pk);
+        break;
+      }
+      case 'ppr-run': {
+        /* 3D 렌더링 실행 — 체크된 작업 지시 + 자재 + 화질을 모아 기존 SAMDO(sdmExecute)로 넘긴다. */
+        var rk = state.pprSpace || '';
+        var rSite = currentSite();
+        if (!rSite || !rk) break;
+        if (typeof sdmExecute !== 'function'){ toast('이 화면에서는 렌더링을 실행할 수 없습니다', null, 3600); break; }
+        if (typeof sdmAllow === 'function' && !sdmAllow()){ toast('관리자만 렌더링할 수 있습니다', null, 3600); break; }
+        if (!pppPhotoSrc(proposalOf(rSite), rk)){
+          toast('사진을 먼저 등록해 주세요', null, 3200);
+          state.pprAfterPhoto = rk;
+          if (typeof openProposalImageSheet === 'function') openProposalImageSheet(rk);
+          break;
+        }
+        var rD = pprDraft(rk);
+        var rOpts = { extra: pprFieldsOf(rD, {}), quality: rD.quality };
+        pprClose();
+        pppCompareClose();
+        sdmExecute(rk, rOpts);
         break;
       }
       case 'ppp-run': {
-        /* 렌더링 실행 — 기존 SAMDO 엔진(sdmExecute) 그대로. 결과는 이 공간의 제안서 사진이 된다.
-           v40.74 — 이 공간에 원본 사진이 아직 없으면 엔진을 부르지 않고 `현장 사진 등록 안내`를 먼저 띄운다. */
+        /* 렌더링 실행 — v40.75 부터는 곧장 돌리지 않고 `이미지 렌더링 설정`을 먼저 연다. */
         var prk = el.getAttribute('data-space') || '';
         var prSite = currentSite();
         if (!prSite || !prk) break;
-        if (typeof sdmExecute !== 'function'){ toast('이 화면에서는 렌더링을 실행할 수 없습니다', null, 3600); break; }
         if (typeof sdmAllow === 'function' && !sdmAllow()){ toast('관리자만 렌더링할 수 있습니다', null, 3600); break; }
         pppCompareClose();
-        if (!pppPhotoSrc(proposalOf(prSite), prk)){ pppGuideOpen(prk); break; }
-        sdmExecute(prk, {});
+        pprOpen(prk);
         break;
       }
       case 'ppp-relearn':

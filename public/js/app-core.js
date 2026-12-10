@@ -141,8 +141,8 @@
     /* v40.46 — 견적서(계약 · 정산). 현장·계약·손익과 섞이지 않는 독립 장부. */
     estimates: [],
     /* v40.72 — 고객 제안서 새 화면: 지금 고른 공간 · 인식된 자재 더 보기
-       v40.74 — 현장 사진 등록 안내에서 [사진 등록하기]로 들어온 공간(사진이 저장되면 자동 렌더링) */
-    ppSpace: '', ppMatMore: false, pppPhotoAuto: '',
+       v40.75 — 이미지 렌더링 설정: 열려 있는 공간 · 사진을 기다리는 공간 · 적던 지시(pprDraft) */
+    ppSpace: '', ppMatMore: false, pprSpace: '', pprAfterPhoto: '', pprDraft: null,
     teamMonth: null, teamSel: null, teamView: 'month', teamMemberFilter: 'all', teamLabelFilter: 'all',
     teamSheet: null, teamBusy: false, teamReqKind: '', teamReqStatusFilter: 'all', teamShowSites: false, teamReqDelAsk: ''
   };
@@ -4100,6 +4100,9 @@
     photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="5" width="17.6" height="14" rx="2.4"/><path d="m6.4 16.4 3.7-3.4 2.6 2.2 2.3-1.9 2.6 2.3"/><circle cx="15.4" cy="9.6" r="1.2"/></svg>',
     /* v40.74 — 현장 사진 등록 안내의 카메라 + 아이콘 */
     camadd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8.6a1.8 1.8 0 0 1 1.8-1.8h1.9l1.4-2h5.4l1.4 2h1.5a1.8 1.8 0 0 1 1.8 1.8v7a1.8 1.8 0 0 1-1.8 1.8H4.6a1.8 1.8 0 0 1-1.8-1.8z"/><circle cx="9.5" cy="11.8" r="2.7"/><path d="M19.2 14.6v4.6M16.9 16.9h4.6"/></svg>',
+    /* v40.75 — 이미지 렌더링 설정: 작업 지시(클립보드) · 결과 화질(기어) */
+    clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.6H7.4A1.6 1.6 0 0 0 5.8 6.2v13.2a1.6 1.6 0 0 0 1.6 1.6h9.2a1.6 1.6 0 0 0 1.6-1.6V6.2a1.6 1.6 0 0 0-1.6-1.6H15"/><rect x="9" y="2.8" width="6" height="3.6" rx="1.2"/><path d="m9.2 11.6 1.6 1.6 3-3.2M9.2 16.4h5.6"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.2 14.2a1.5 1.5 0 0 0 .3 1.7l.1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.5 1.5 0 0 0-2.5 1v.4a1.8 1.8 0 1 1-3.6 0v-.2a1.5 1.5 0 0 0-2.6-1l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.5 1.5 0 0 0-1-2.5H4.5a1.8 1.8 0 1 1 0-3.6h.2a1.5 1.5 0 0 0 1-2.6l-.1-.1A1.8 1.8 0 1 1 8.1 4.8l.1.1a1.5 1.5 0 0 0 1.7.3h.2A1.5 1.5 0 0 0 11 3.8V3.6a1.8 1.8 0 1 1 3.6 0v.2a1.5 1.5 0 0 0 2.5 1l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.5 1.5 0 0 0 1 2.5h.4a1.8 1.8 0 1 1 0 3.6h-.2a1.5 1.5 0 0 0-1.4.8z"/></svg>',
     /* v40.74 — 메테리얼 인식하기(스캔) */
     scan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.6V6a1.8 1.8 0 0 1 1.8-1.8H8.6M15.4 4.2h2.8A1.8 1.8 0 0 1 20 6v2.6M20 15.4V18a1.8 1.8 0 0 1-1.8 1.8h-2.8M8.6 19.8H6A1.8 1.8 0 0 1 4.2 18v-2.6"/><path d="M8.4 12h7.2"/></svg>'
   };
@@ -4270,8 +4273,8 @@
       + '<div class="ppp-h"><b>03. 렌더링 결과</b><span class="ppp-sub">(원본과 동일한 구조로 선택한 마감재를 적용한 이미지입니다.)</span></div>'
       + '<div class="ppp-render">'
       +   '<div class="ppp-pair">'
-      /* v40.74 — 원본 사진이 없으면 먼저 `현장 사진 등록 안내`(안내 옵션). 있으면 예전처럼 사진 창을 바로. */
-      +     '<button type="button" class="ppp-photo" data-act="' + (orig ? 'prop-img' : 'ppp-photo-guide') + '" data-space="' + esc(sp.key) + '" aria-label="' + esc(sp.ko) + ' 원본 사진 넣기·바꾸기">'
+      /* v40.75 — 원본 사진 칸을 누르면 `이미지 렌더링 설정`(사진 등록·작업 지시·화질)으로 들어간다. */
+      +     '<button type="button" class="ppp-photo" data-act="ppr-open" data-space="' + esc(sp.key) + '" aria-label="' + esc(sp.ko) + ' 사진·렌더링 설정">'
       +       '<span class="ppp-tag">원본 사진</span>'
       +       (orig ? '<img src="' + esc(orig) + '" alt="' + esc(sp.ko) + ' 원본 사진" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : ph('사진 넣기', '눌러서 원본 사진 등록'))
       +     '</button>'
@@ -4404,85 +4407,206 @@
     } catch(e){}
   }
 
-  /* ---------- v40.74 — 현장 사진 등록 안내(대표님 시안 2026-12-10 · #42058) ----------
-     고른 공간에 원본 사진이 없을 때 띄운다(렌더링 실행 · 원본 사진 빈 칸). 시안의 네 줄 그대로:
-       ① 공간 사진 등록 ② 구조·구도 유지 ③ 마감재 자동 인식 ④ 선택 자재로 렌더링
-     [사진 등록하기] 를 누르면 그 공간의 사진 등록 창이 열리고, 사진이 실제로 저장되면
-     `sdmExecute(space, { auto: true })` 가 이어져 자동으로 렌더링이 진행된다(사진 등록 팝업 안내 그대로). */
-  function pppGuideSteps(sp){
-    var ko = sp && sp.ko ? sp.ko : '공간';
-    return [
-      ko + ' 사진을 등록해 주세요.',
-      '사진의 구조와 구도를 유지합니다.',
-      '기존 사진에서 마감재를 자동 인식합니다.',
-      '선택한 마감재를 적용해 렌더링 이미지를 생성합니다.'
-    ];
+  /* ---------- v40.75 — 이미지 렌더링 설정(대표님 시안 2026-12-10 · #42109) ----------
+     `03. 렌더링 결과`의 원본 사진·렌더링 실행, 마감재의 `메테리얼 적용`, 사이드바 `이미지 렌더링`에서
+     모두 이 설정 화면으로 들어온다. 시안 그대로 —
+       ① 사진 등록하기(점선 상자 · 이미 있으면 미리보기 + 눌러서 교체)
+       ② 작업 지시 — 조명·분위기 / 색상·자재 변경 / 특정 객체 제거·교체 / 조명·분위기 수정 / 추가 요청(200자)
+       ③ 결과 화질 — 기본 · 고화질 · 초고화질
+       ④ `3D 렌더링 실행` — 체크된 지시 + 자재 + 화질을 모아 기존 SAMDO(sdmExecute)로 넘긴다.
+     입력값은 state.pprDraft 에 담아 두어, 사진을 바꾸거나 다시 열어도 적던 지시가 남는다. */
+  var PPR_LIGHT = [
+    ['natural', '밝고 따뜻한 분위기 (자연광)'],
+    ['soft', '부드럽고 차분한 간접조명'],
+    ['cool', '밝고 깨끗한 주광색'],
+    ['evening', '해 질 무렵 따뜻한 조명'],
+    ['keep', '원본 조명 그대로']
+  ];
+  var PPR_COLOR = [
+    '바닥은 밝은 타일로 변경, 벽은 아이보리 톤',
+    '전체 화이트 톤으로 밝게',
+    '우드 톤을 살려 따뜻하게',
+    '무채색 그레이 톤으로 차분하게'
+  ];
+  var PPR_QUALITY = [['medium', '기본'], ['high', '고화질'], ['xhigh', '초고화질']];
+  function pprDraft(spaceKey){
+    var d = state.pprDraft;
+    if (!d || d.space !== spaceKey){
+      d = {
+        space: spaceKey || '',
+        light: true, lightSel: PPR_LIGHT[0][0],
+        color: true, colorTx: '',
+        remove: false, removeTx: '',
+        lightMod: false, lightModTx: '',
+        extra: true, extraTx: '',
+        quality: 'medium'
+      };
+      state.pprDraft = d;
+    }
+    return d;
   }
-  function pppGuideHTML(sp){
-    var ko = sp && sp.ko ? sp.ko : '공간';
-    var key = sp && sp.key ? sp.key : '';
-    var steps = pppGuideSteps(sp).map(function(tx, i){
-      return '<li><b>' + (i + 1) + '</b><span>' + esc(tx) + '</span></li>';
+  function pprRowHTML(k, label, ctl, on){
+    return '<div class="ppr-row' + (on ? '' : ' is-off') + '" data-row="' + k + '">'
+      +   '<label class="ppr-lb"><input type="checkbox" data-ppr="' + k + '"' + (on ? ' checked' : '') + '>'
+      +     '<b>' + esc(label) + '</b></label>'
+      +   '<span class="ppr-ctl">' + ctl + '</span>'
+      + '</div>';
+  }
+  function pprHTML(site, sp){
+    var d = pprDraft(sp.key);
+    var p = proposalOf(site);
+    var photo = pppPhotoSrc(p, sp.key);
+    var lightOpts = PPR_LIGHT.map(function(o){
+      return '<option value="' + o[0] + '"' + (d.lightSel === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
     }).join('');
-    return '<div class="ppp-guide" role="dialog" aria-modal="true" aria-labelledby="pppGuideT">'
-      + '<button type="button" class="ppp-guide-x" data-act="ppp-guide-close" aria-label="닫기">' + PPP_ICO.close + '</button>'
-      + '<span class="ppp-guide-ic" aria-hidden="true">' + PPP_ICO.camadd
-      +   '<i class="ppp-guide-spark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19 9 15M13 6V2M20 13h-4"/></svg></i>'
-      + '</span>'
-      + '<h2 id="pppGuideT">현장 사진 등록 안내</h2>'
-      + '<p class="ppp-guide-sub">' + esc(ko) + ' 사진을 등록해 주시면<br>자동으로 렌더링이 진행됩니다.</p>'
-      + '<ol class="ppp-guide-l">' + steps + '</ol>'
-      + '<div class="ppp-guide-acts">'
-      +   '<button type="button" class="ppp-gb" data-act="ppp-guide-close">취소</button>'
-      +   '<button type="button" class="ppp-gb is-primary" data-act="ppp-guide-photo" data-space="' + esc(key) + '">'
-      +     PPP_ICO.photo + '<span>사진 등록하기</span></button>'
-      + '</div></div>';
+    var lightCtl = '<select class="ppr-in" data-ppr="lightSel" aria-label="조명 · 분위기">' + lightOpts + '</select>';
+    var colorCtl = '<input class="ppr-in" list="pprColorList" data-ppr="colorTx" maxlength="120" value="' + esc(d.colorTx)
+      + '" placeholder="예: 바닥은 밝은 타일로 변경, 벽은 아이보리 톤" aria-label="색상 · 자재 변경">'
+      + '<datalist id="pprColorList">' + PPR_COLOR.map(function(x){ return '<option value="' + esc(x) + '"></option>'; }).join('') + '</datalist>';
+    var removeCtl = '<input class="ppr-in" data-ppr="removeTx" maxlength="120" value="' + esc(d.removeTx)
+      + '" placeholder="예: 가전 교체, 가구 삭제, 문 교체" aria-label="특정 객체 제거 · 교체">';
+    var lightModCtl = '<input class="ppr-in" data-ppr="lightModTx" maxlength="120" value="' + esc(d.lightModTx)
+      + '" placeholder="예: 간접조명 추가, 조도 높이기" aria-label="조명 · 분위기 수정">';
+    var extraCtl = '<textarea class="ppr-in ppr-ta" data-ppr="extraTx" maxlength="200" rows="3"'
+      + ' placeholder="예: 상부장은 아이보리, 하부장은 우드톤으로 적용해 주세요." aria-label="추가 요청">' + esc(d.extraTx) + '</textarea>'
+      + '<span class="ppr-cnt" data-cnt="extraTx">' + (d.extraTx || '').length + '/200</span>';
+    var q = PPR_QUALITY.map(function(o){
+      return '<button type="button" class="ppr-qb' + (d.quality === o[0] ? ' on' : '') + '" data-ppr-q="' + o[0] + '">' + esc(o[1]) + '</button>';
+    }).join('');
+    var photoBox = photo
+      ? '<button type="button" class="ppr-photo has" data-act="ppr-photo" aria-label="' + esc(sp.ko) + ' 사진 바꾸기">'
+        +   '<img src="' + esc(photo) + '" alt="' + esc(sp.ko) + ' 원본 사진" referrerpolicy="no-referrer">'
+        +   '<span class="ppr-photo-x"><em>사진 바꾸기</em></span></button>'
+      : '<button type="button" class="ppr-photo" data-act="ppr-photo" aria-label="' + esc(sp.ko) + ' 사진 등록하기">'
+        +   PPP_ICO.camadd + '<em>사진 등록하기</em></button>';
+    return '<div class="ppr" role="dialog" aria-modal="true" aria-labelledby="pprT">'
+      + '<header class="ppr-h">'
+      +   '<button type="button" class="ppr-back" data-act="ppr-close" aria-label="뒤로">' + PPP_ICO.left + '</button>'
+      +   '<b id="pprT">이미지 렌더링 설정</b>'
+      +   '<button type="button" class="ppr-x" data-act="ppr-close" aria-label="닫기">' + PPP_ICO.close + '</button>'
+      + '</header>'
+      + '<div class="ppr-b">'
+      +   '<section class="ppr-card ppr-cphoto">'
+      +     photoBox
+      +     (pppResultSrc(p, sp.key) ? '<button type="button" class="ppr-prev" data-act="ppr-result" data-space="' + esc(sp.key) + '">적용된 결과 보기 · 되돌리기' + PPP_ICO.right + '</button>' : '')
+      +   '</section>'
+      +   '<section class="ppr-card">'
+      +     '<h3 class="ppr-t"><i aria-hidden="true">' + PPP_ICO.clip + '</i>작업 지시</h3>'
+      +     pprRowHTML('light', '조명 · 분위기', lightCtl, d.light)
+      +     pprRowHTML('color', '색상 · 자재 변경', colorCtl, d.color)
+      +     pprRowHTML('remove', '특정 객체 제거 · 교체', removeCtl, d.remove)
+      +     pprRowHTML('lightMod', '조명 · 분위기 수정', lightModCtl, d.lightMod)
+      +     pprRowHTML('extra', '추가 요청', extraCtl, d.extra)
+      +   '</section>'
+      +   '<section class="ppr-card ppr-cq">'
+      +     '<h3 class="ppr-t"><i aria-hidden="true">' + PPP_ICO.gear + '</i>결과 화질</h3>'
+      +     '<div class="ppr-qbs">' + q + '</div>'
+      +   '</section>'
+      + '</div>'
+      + '<footer class="ppr-f">'
+      +   '<button type="button" class="ppr-run" data-act="ppr-run">' + PPP_ICO.spark + '<span>3D 렌더링 실행</span></button>'
+      + '</footer></div>';
   }
-  function pppGuideEnsure(){
+  function pprEnsure(){
     if (typeof document === 'undefined') return null;
-    var ov = document.getElementById('pppGuideOverlay');
+    var ov = document.getElementById('pprOverlay');
     if (ov) return ov;
     ov = document.createElement('div');
-    ov.id = 'pppGuideOverlay';
-    ov.className = 'ppp-guide-ov';
+    ov.id = 'pprOverlay';
+    ov.className = 'ppr-ov';
     ov.hidden = true;
     document.body.appendChild(ov);
-    ov.addEventListener('click', function(e){ if (e.target === ov) pppGuideClose(); });
+    ov.addEventListener('click', function(e){
+      if (e.target === ov) pprClose();
+      var q = e.target && e.target.closest ? e.target.closest('[data-ppr-q]') : null;
+      if (q){
+        var d = state.pprDraft;
+        if (d){
+          d.quality = q.getAttribute('data-ppr-q') || 'medium';
+          var list = ov.querySelectorAll('[data-ppr-q]');
+          for (var i = 0; i < list.length; i++) list[i].classList.toggle('on', list[i] === q);
+        }
+        return;
+      }
+      var ck = e.target && e.target.closest ? e.target.closest('input[type="checkbox"][data-ppr]') : null;
+      if (ck){
+        var k = ck.getAttribute('data-ppr');
+        var row = ck.closest('.ppr-row');
+        if (state.pprDraft) state.pprDraft[k] = !!ck.checked;
+        if (row) row.classList.toggle('is-off', !ck.checked);
+      }
+    });
+    ov.addEventListener('input', function(e){
+      var t = e.target;
+      if (!t || !t.getAttribute) return;
+      var k = t.getAttribute('data-ppr');
+      if (!k || !state.pprDraft) return;
+      if (/Tx$/.test(k)){
+        state.pprDraft[k] = String(t.value || '').slice(0, k === 'extraTx' ? 200 : 120);
+        var cnt = ov.querySelector('[data-cnt="' + k + '"]');
+        if (cnt) cnt.textContent = state.pprDraft[k].length + '/200';
+      } else if (k === 'lightSel'){
+        state.pprDraft.lightSel = String(t.value || PPR_LIGHT[0][0]);
+      }
+    });
     document.addEventListener('keydown', function(e){
-      if (e.key === 'Escape' && !ov.hidden) pppGuideClose();
+      if (e.key === 'Escape' && !ov.hidden) pprClose();
     });
     return ov;
   }
-  function pppGuideOpen(spaceKey){
+  function pprOpen(spaceKey){
     var site = currentSite();
+    if (!site) return;
     var list = pppSpaces(site);
     var key = spaceKey || pppSelKey(site);
     var sp = null;
     for (var i = 0; i < list.length; i++) if (list[i].key === key) sp = list[i];
     if (!sp) sp = list[0] || null;
     if (!sp) return;
-    var ov = pppGuideEnsure();
+    pprDraft(sp.key);
+    state.pprSpace = sp.key;
+    var ov = pprEnsure();
     if (!ov) return;
-    ov.innerHTML = pppGuideHTML(sp);
+    ov.innerHTML = pprHTML(site, sp);
     ov.hidden = false;
     document.body.classList.add('modal-open');
+    var box = ov.querySelector('.ppr-b');
+    if (box) box.scrollTop = 0;
   }
-  function pppGuideClose(){
-    var ov = document.getElementById('pppGuideOverlay');
+  function pprClose(){
+    var ov = document.getElementById('pprOverlay');
     if (ov) ov.hidden = true;
+    state.pprSpace = '';
     try {
       if (typeof isModalClosed === 'function' && isModalClosed()) document.body.classList.remove('modal-open');
     } catch(e){}
   }
-  /* 사진이 실제로 저장된 뒤에만 부른다 — 안내 팝업에서 들어온 공간일 때 자동 렌더링을 이어 간다. */
-  function pppAutoRenderAfterPhoto(spaceKey, saved){
+  /* 사진이 저장된 뒤 — 설정 화면으로 돌아와 방금 넣은 사진을 보여 준다(자동으로 돈을 쓰지 않는다). */
+  function pprAfterPhoto(spaceKey, saved){
     if (!saved || !spaceKey) return false;
-    if (state.pppPhotoAuto !== spaceKey) return false;
-    state.pppPhotoAuto = '';
-    if (typeof sdmExecute !== 'function') return false;
-    if (typeof sdmAllow === 'function' && !sdmAllow()) return false;
-    try { sdmExecute(spaceKey, { auto: true }); } catch(e){ return false; }
+    if (state.pprAfterPhoto !== spaceKey) return false;
+    state.pprAfterPhoto = '';
+    try { pprOpen(spaceKey); } catch(e){ return false; }
     return true;
+  }
+  /* 작업 지시 → SAMDO 필드(lighting · color · extra). 체크한 줄만 담는다. */
+  function pprFieldsOf(d, base){
+    var out = Object.assign({}, base || {});
+    var light = [];
+    if (d.light){
+      var pick = '';
+      PPR_LIGHT.forEach(function(o){ if (o[0] === d.lightSel) pick = o[1]; });
+      if (pick) light.push(pick);
+    }
+    if (d.lightMod && String(d.lightModTx || '').trim()) light.push(String(d.lightModTx).trim());
+    if (light.length) out.lighting = light.join(' / ');
+    if (d.color && String(d.colorTx || '').trim()) out.color = String(d.colorTx).trim();
+    var extra = [];
+    if (out.extra) extra.push(out.extra);
+    if (d.remove && String(d.removeTx || '').trim()) extra.push('제거·교체: ' + String(d.removeTx).trim());
+    if (d.extra && String(d.extraTx || '').trim()) extra.push('추가 요청: ' + String(d.extraTx).trim());
+    if (extra.length) out.extra = extra.join(' · ');
+    return out;
   }
   function propPageNoHTML(pg){
     return '<footer class="pp-foot"><span>| ' + esc(pg.foot || 'INTERIOR PROPOSAL') + '</span><b>' + pad2(pg.no) + ' / ' + pad2(pg.total) + '</b></footer>';
@@ -4911,8 +5035,8 @@
         /* v38.12 — 사진은 올라갔는데 저장이 실패했으면 방금 올린 파일을 지운다(빈 유령 파일을 남기지 않게). */
         if (!saved){ try { await apiDelete('/api/photo?id=' + encodeURIComponent(uploadedId)); } catch(e){} }
         else if (spaceKey !== '__home_hero' && spaceKey !== '__cover') toast('대표 이미지를 넣었어요');
-        /* v40.74 — 현장 사진 등록 안내에서 들어온 공간이면, 사진이 저장된 이 순간 자동 렌더링을 건다. */
-        if (saved) pppAutoRenderAfterPhoto(spaceKey, true);
+        /* v40.75 — 이미지 렌더링 설정에서 사진을 넣으러 온 공간이면, 저장된 뒤 설정 화면으로 돌아온다. */
+        if (saved) pprAfterPhoto(spaceKey, true);
       }
     } catch(err){
       if (uploadedId){ try { await apiDelete('/api/photo?id=' + encodeURIComponent(uploadedId)); } catch(e){} }

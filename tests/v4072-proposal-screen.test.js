@@ -153,12 +153,12 @@ test('화면: 시안의 네 구역과 5단계를 그린다', () => {
   assert.match(CORE, /원본과 동일한 구조로 선택한 마감재를 적용한 이미지입니다/);
   assert.match(CORE, /선택한 공간의 렌더링 결과와 자재 정보를 A4 가로형 제안서로 확인하세요/);
   /* 상호명 칸은 예전 그대로(저장·즉시 반영) — 입력 id · data-prop 유지.
-     v40.74 — 공통 입력칸 상자를 벗는 `no-box` 만 더 붙어 한 줄 32px 로 앉는다 */
+     v40.75 — 공통 입력칸 상자를 벗는 `no-box` 만 더 붙어 한 줄 32px 로 앉는다 */
   assert.match(view, /id="ppFirmName" class="pp-firm-in no-box" data-prop="firm"/);
 });
 
 test('화면: 메테리얼 인식하기 · 렌더링 버튼 3개가 시안의 문구 그대로다', () => {
-  /* v40.74 — 02 의 핵심 단추는 `메테리얼 인식하기` 하나, 나머지 버튼은 03 에 그대로 */
+  /* v40.75 — 02 의 핵심 단추는 `메테리얼 인식하기` 하나, 나머지 버튼은 03 에 그대로 */
   assert.match(CORE, /<span>메테리얼 인식하기<\/span>/);
   for (const s of ['렌더링 실행', '다시 인식', '비교 보기', 'PDF · 인쇄 미리보기', 'PDF · 인쇄', '제안서 미리보기']) {
     assert.ok(CORE.includes(s), s + ' 버튼이 없습니다');
@@ -179,8 +179,9 @@ test('누르는 동작: 공간 전환 · 더 보기 · 렌더링 · 다시 인�
   for (const act of ["case 'ppp-space'", "case 'ppp-more'", "case 'ppp-run'", "case 'ppp-relearn'", "case 'ppp-compare'", "case 'ppp-cmp-close'"]) {
     assert.ok(EVENTS.includes(act), act + ' 가 없습니다');
   }
-  /* 렌더링 실행은 기존 SAMDO 엔진을 그대로 부른다(새 엔진을 만들지 않는다) */
-  assert.match(EVENTS, /sdmExecute\(prk, \{\}\);/);
+  /* 렌더링 실행은 v40.75 부터 `이미지 렌더링 설정`을 거쳐 기존 SAMDO 엔진을 부른다(새 엔진을 만들지 않는다) */
+  assert.match(EVENTS, /pppCompareClose\(\);\s*\n\s*pprOpen\(prk\);/);
+  assert.match(EVENTS, /sdmExecute\(rk, rOpts\);/);
   assert.match(EVENTS, /if \(typeof sdmAllow === 'function' && !sdmAllow\(\)\)/);
   /* PDF · 인쇄와 제안서 미리보기는 같은 A4 미리보기 창을 연다 */
   assert.match(EVENTS, /case 'prop-print':\s*\n\s*openPrintPreview\(\{ mode: 'proposal' \}\);/);
@@ -206,12 +207,12 @@ test('스타일: 공간 카드는 휴대폰도 5열(v40.73 한 화면), 스텝 �
   assert.doesNotMatch(CORE.slice(START, END), /[\u{1F300}-\u{1FAFF}\u{2700}-\u{27BF}]/u, '제안서 화면에 이모지가 들어갔습니다');
 });
 
-test('판: v40.74 — index · admin · partner · manifest · sw 가 모두 같다', () => {
+test('판: v40.75 — index · admin · partner · manifest · sw 가 모두 같다', () => {
   const html = read('public/index.html');
-  assert.match(html, /\/js\/app-core\.js\?v=40\.74/);
-  assert.match(html, /\/css\/app\.css\?v=40\.74/);
-  assert.match(read('public/admin.html'), /\/js\/app-core\.js\?v=40\.74/);
-  assert.match(read('public/partner.html'), /\/css\/app\.css\?v=40\.74/);
-  assert.match(read('public/manifest.json'), /icon-192\.png\?v=40\.74/);
-  assert.match(read('public/sw.js'), /const CACHE = 'ohu-schedule-v40\.74'/);
+  assert.match(html, /\/js\/app-core\.js\?v=40\.75/);
+  assert.match(html, /\/css\/app\.css\?v=40\.75/);
+  assert.match(read('public/admin.html'), /\/js\/app-core\.js\?v=40\.75/);
+  assert.match(read('public/partner.html'), /\/css\/app\.css\?v=40\.75/);
+  assert.match(read('public/manifest.json'), /icon-192\.png\?v=40\.75/);
+  assert.match(read('public/sw.js'), /const CACHE = 'ohu-schedule-v40\.75'/);
 });

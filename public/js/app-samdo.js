@@ -1581,14 +1581,23 @@ async function sdmExecute(key, opts) {
       space: sp.ko,
       extra: (sp.ko || '이 공간') + ' 전체를 실제 촬영한 듯한 실사 사진으로. 구조와 가구 위치는 원본 그대로.'
     };
+    /* v40.75 — 이미지 렌더링 설정의 `작업 지시`(조명·분위기 · 색상 · 제거·교체 · 추가 요청)를 그대로 얹는다. */
+    if (opts.extra && typeof opts.extra === 'object'){
+      var ex = opts.extra;
+      if (ex.lighting) fields.lighting = String(ex.lighting);
+      if (ex.color) fields.color = [fields.color, String(ex.color)].filter(Boolean).join(' → ');
+      if (ex.extra) fields.extra = [fields.extra, String(ex.extra)].filter(Boolean).join(' · ');
+      if (ex.materials) fields.materials = fields.materials || String(ex.materials);
+    }
     var jr = await sdApi('POST', '/jobs', {
       siteId: site.id,
       sourceFileId: up.fileId,
       sourceName: sp.ko + '-원본.jpg',
       taskType: taskType,
       fields: fields,
+      quality: opts.quality || '',
       engineVersion: SAMDO.engineVersion || (SAMDO.status || {}).engineVersion,
-      idempotencyKey: 'sdm-' + key + '-' + SDM.hash + '-' + Date.now().toString(36)
+      idempotencyKey: 'sdm-' + key + '-' + SDM.hash + '-' + (opts.quality || '') + '-' + Date.now().toString(36)
     }, 30000);
     if (!jr || !jr.ok) throw sdmFail((jr && jr.code) || 'SDM_JOB', '작업을 만들지 못했습니다', sdErrText(jr));
     SDM.jobId = jr.job.id;
@@ -1747,7 +1756,13 @@ async function sdmRevert() {
     if (b) {
       if (!sdmAllow()) return;
       var key = b.getAttribute('data-space') || '';
-      if (key) { e.preventDefault(); sdmOpen(key); }
+      /* v40.75 — 메테리얼 적용도 `이미지 렌더링 설정`(사진 · 작업 지시 · 화질)으로 들어간다.
+         이미 적용된 결과의 확인·되돌리기는 설정 화면의 `적용된 결과 보기`가 연다. */
+      if (key) {
+        e.preventDefault();
+        if (typeof pprOpen === 'function') pprOpen(key);
+        else sdmOpen(key);
+      }
       return;
     }
   }, true);

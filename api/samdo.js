@@ -331,6 +331,14 @@ async function handleCreateJob(req, res, body, cfg, providers) {
     });
   }
 
+  /* v40.75 — 이미지 렌더링 설정의 `결과 화질`(기본 · 고화질 · 초고화질)을 이 작업에만 적용한다.
+     엔진에 허용된 값일 때만 받고, 아니면 지금 설정값 그대로. */
+  var jobEngine = engineOf(engineVersion);
+  var jobQuality = String(body.quality || '');
+  if (jobEngine.allowedQualities.indexOf(jobQuality) < 0) jobQuality = cfg.quality;
+  var jobSize = String(body.size || '');
+  if (jobEngine.allowedSizes.indexOf(jobSize) < 0) jobSize = cfg.size;
+
   var bytes = Buffer.from(src.base64, 'base64');
   var dim = imageSize(bytes);
   var job = {
@@ -372,9 +380,9 @@ async function handleCreateJob(req, res, body, cfg, providers) {
     review: null,
     reviewStatus: '',
     costUsd: 0,
-    estimatedCostUsd: estimateCost(cfg.quality, cfg.size),
-    size: cfg.size,
-    quality: cfg.quality,
+    estimatedCostUsd: estimateCost(jobQuality, jobSize),
+    size: jobSize,
+    quality: jobQuality,
     rev: 0
   };
   await writeJob(job);
