@@ -101,7 +101,7 @@ const app = buildWorkflow({
 });
 const sample = JSON.parse(fs.readFileSync(path.join(SRC, 'examples/workflow_structure_high.json'), 'utf8'));
 const sampleNodes = Object.values(sample).map((n) => n && n.class_type).filter(Boolean);
-const mustHave = ['OneFormer-ADE20K-SemSegPreprocessor', 'OHURegionMask', 'InpaintModelConditioning', 'ImageCompositeMasked', 'IPAdapterAdvanced', 'SaveImage', 'OHUDownlight', 'OHULightAdjust'];
+const mustHave = ['OneFormer-ADE20K-SemSegPreprocessor', 'OHURegionMask', 'InpaintModelConditioning', 'ImageCompositeMasked', 'IPAdapterAdvanced', 'SaveImage', 'OHUDownlight', 'OHULightAdjust', 'OHUCameraFinish'];
 const missing = mustHave.filter((n) => sampleNodes.indexOf(n) < 0);
 if (missing.length) throw new Error('예시 그래프에 v4 노드가 없습니다: ' + missing.join(', '));
 const sampleTypes = Array.from(new Set(sampleNodes)).sort().join(',');

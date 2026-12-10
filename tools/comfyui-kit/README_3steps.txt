@@ -51,8 +51,8 @@ OpenAI 크레딧을 쓰지 않고, 제안서에 고른 마감재 사진까지 �
 
    · 포터블판 · Desktop 앱 · 일반 설치를 알아서 찾고, ComfyUI 가 실제로 쓰는 파이썬에 패키지를 넣습니다.
    · 받는 노드: ControlNet 보조(comfyui_controlnet_aux) · IP-Adapter(cubiq) · O:HU 전용 영역 마스크(ohu_nodes)
-   · 받는 모델: SDXL 체크포인트 · ControlNet Union ProMax · Depth Anything V2 Large · OneFormer ADE20K
-                · IP-Adapter Plus · CLIP Vision · 4x-UltraSharp
+   · 받는 모델: SDXL 체크포인트 · ControlNet Union ProMax · Depth Anything V2 Small · OneFormer ADE20K
+                · IP-Adapter Plus · CLIP Vision · RealESRGAN_x4plus
    · 마지막에 [O] 10개(노드 3 + 모델 7)가 나오면 끝입니다. 중간에 끊기면 다시 실행하세요.
 
 
@@ -63,7 +63,7 @@ OpenAI 크레딧을 쓰지 않고, 제안서에 고른 마감재 사진까지 �
      2  VRAM 24GB 이상 → FP8 본체(약 20GB)
    번호를 바로 넘겨도 됩니다:  3_install_qwen_engine.bat 1
 
-   · 함께 받는 것: Qwen2.5-VL 텍스트 인코더(약 9GB) · Qwen VAE · Lightning 4스텝 LoRA · 4x-UltraSharp
+   · 함께 받는 것: Qwen2.5-VL 텍스트 인코더(약 9GB) · Qwen VAE · Lightning 4스텝 LoRA · RealESRGAN_x4plus
    · 모델은 Qwen-Image-Edit 2511 입니다. 지시문을 알아듣는 최신 편집 모델이라
      "이 그림을 실제 사진으로, 구조·물체는 그대로, 바닥은 그림 2 의 자재로" 를 한 번에 합니다.
    · 이 파일은 다른 노드를 건드리지 않도록 ComfyUI 본체를 직접 업데이트하지 않습니다.
@@ -123,6 +123,27 @@ OpenAI 크레딧을 쓰지 않고, 제안서에 고른 마감재 사진까지 �
    · 없으면 지금처럼 OneFormer 로 영역을 나눕니다. 결과 방식은 같습니다.
    · 설치하려면 ComfyUI Manager 에서 SAM / segment-anything 계열 노드 팩을 설치하세요.
      모델 파일을 따로 받을 수 있고 용량이 큽니다 — 필요할 때만 설치하세요.
+
+   차세대 엔진 정비 (v41.0) — 모델 2종 교체, 1번 파일을 다시 실행하세요.
+   · 깊이 모델을 Depth Anything V2 Small 로 바꿨습니다. 기존 Large 는 비상업 라이선스
+     (CC BY-NC)라 상업 작업에 쓸 수 없어서, 상업 가능한 Small(Apache-2.0)로 교체했습니다.
+   · 업스케일러를 RealESRGAN_x4plus 로 바꿨습니다. 기존 4x-UltraSharp 도 비상업
+     라이선스(CC BY-NC-SA)라 상업 가능한 RealESRGAN(BSD-3)으로 교체했습니다.
+   · 예전 파일(Depth-Anything-V2-Large 폴더 · 4x-UltraSharp.pth)이 남아 있어도
+     앱은 새 파일만 씁니다. 지워도 됩니다.
+   · 내부 구조를 A 분석·구조 → B 생성 → C 재질·디테일 → D 조명·색감 → E 업스케일
+     5단계로 정리했습니다(동작 방식은 같습니다).
+
+   카메라 후처리 · 디테일 (v40.89)
+   · 전용 노드 추가: O:HU 카메라 후처리 — 렌더 결과에 필름 그레인 · 비네트 · 색수차 ·
+     코너 소프트니스 · 톤 마무리를 약하게 걸어 "촬영한 사진"처럼 보이게 합니다.
+     전용 노드는 이제 5종입니다(영역 마스크 · 다운라이트 · 조명 보정 · 각도 재투영 · 카메라 후처리).
+   · 앱 [이미지 렌더링 설정]에서 켜고 끌 수 있고 강도(약하게 · 보통 · 강하게)를 고릅니다.
+     기본은 켬 · 약하게입니다. 끄면 노드를 붙이지 않습니다.
+   · 이 노드가 없는 PC(키트 미갱신)에서는 앱이 후처리만 빼고 렌더를 계속합니다 —
+     그래도 1_install_models.bat 을 한 번 더 실행해 최신 노드로 맞추세요.
+   · SDXL 고화질 · 초고화질에서는 2차 디테일 뒤에 3차 미세 디테일(질감만 다듬는 낮은
+     denoise 패스)이 한 번 더 돕니다. 기본 화질에서는 생략해 속도를 유지합니다.
 
    결과 창에서 확인할 수 있는 것
    · 엔진        : 어느 엔진으로 그렸는지 (예: 고화질 (Qwen) · GGUF)
@@ -184,9 +205,9 @@ OpenAI 크레딧을 쓰지 않고, 제안서에 고른 마감재 사진까지 �
 ■ 참고
 
    · 일반화질 엔진(v4) 흐름: 원본 1MP → Depth+Canny(ControlNet Union ProMax) → 영역 인식(OneFormer)
-     → 영역별 IP-Adapter(자재) → 1차 → 영역별 다시 그리기·합성 → 4x-UltraSharp → Tile 2차 디테일
+     → 영역별 IP-Adapter(자재) → 1차 → 영역별 다시 그리기·합성 → RealESRGAN_x4plus → Tile 2차 디테일
    · 고화질 엔진 흐름: 공간 사진 1MP → Qwen-Image-Edit 2511 지시문(그림 1 = 공간, 그림 2·3 = 자재)
-     → 자재가 3장 이상이면 2장씩 이어서 → 4x-UltraSharp 로 화질 크기에 맞춤
+     → 자재가 3장 이상이면 2장씩 이어서 → RealESRGAN_x4plus 로 화질 크기에 맞춤
    · examples 폴더의 JSON 은 앱이 ComfyUI 에 보내는 그래프 예시(API 형식)입니다.
        workflow_structure_high.json · workflow_photo_high.json  일반화질 엔진, 자재 3개
        workflow_qwen_high.json                                   고화질 엔진(GGUF), 자재 2개

@@ -183,12 +183,14 @@ function cleanMode(v) {
   return MODES[s] ? s : DEFAULT_MODE;
 }
 
-/* v40.85 — 각도·조명 파라미터. 워크플로우 생성기와 같은 기본값·범위를 쓴다. */
+/* v40.85 — 각도·조명 파라미터. 워크플로우 생성기와 같은 기본값·범위를 쓴다.
+   v40.89 — 카메라 후처리(켬/끔 · 강도)도 같이 정리한다. */
 function cleanViewLight(body) {
   var b = body || {};
   return normalizeViewLight({
     viewAngle: b.viewAngle, lightTempK: b.lightTempK,
-    lightBrightness: b.lightBrightness, downlight: b.downlight
+    lightBrightness: b.lightBrightness, downlight: b.downlight,
+    cameraFinish: b.cameraFinish, cameraFinishLevel: b.cameraFinishLevel
   });
 }
 
@@ -645,7 +647,7 @@ async function comfySubmit(job, providers, src) {
   var maskSource = samNode ? 'sam' : 'oneformer';
   var maskNote = samNode ? 'SAM 정밀 경계' : '';
 
-  var built = buildEngineWorkflow({
+  var buildArgs = {
     engine: picked.engine,
     variant: picked.variant,
     scene: sceneForEngine,
@@ -655,6 +657,8 @@ async function comfySubmit(job, providers, src) {
     /* v40.85 — 작업에 저장된 각도·조명 값(옛 작업은 기본값). v40.88 — 추정·톤 보정값으로 교체 */
     viewAngle: job.viewAngle, lightTempK: effTempK,
     lightBrightness: effBright, downlight: job.downlight,
+    /* v40.89 — 카메라 후처리(작업에 저장된 값 · 옛 작업은 기본 켬·약하게) */
+    cameraFinish: job.cameraFinish, cameraFinishLevel: job.cameraFinishLevel,
     /* v40.88 — 마스크 소스 */
     maskSource: maskSource,
     /* v40.87 — 스케일 추정이 정한 반경(없으면 undefined → 기본값) */
@@ -666,8 +670,24 @@ async function comfySubmit(job, providers, src) {
     materials: materials,
     models: models,
     tag: job.id
-  });
+  };
+  var built = buildEngineWorkflow(buildArgs);
   var sub = await submitPrompt(url, built.workflow, 20000);
+  var finishNote = '';
+  /* v40.89 — fail-soft: PC 에 카메라 후처리 노드가 없어(키트 미갱신) 제출이 막히면
+     후처리만 빼고 한 번 다시 제출한다 — 후처리 실패가 렌더 전체를 막지 않게. */
+  if (!sub.ok && built.cameraFinish) {
+    var errText = String(sub.message || '') + ' ' + JSON.stringify(sub.nodeErrors || {});
+    if (errText.indexOf('OHUCameraFinish') >= 0) {
+      var rebuilt = buildEngineWorkflow(Object.assign({}, buildArgs, { cameraFinish: false }));
+      var sub2 = await submitPrompt(url, rebuilt.workflow, 20000);
+      if (sub2.ok) {
+        built = rebuilt;
+        sub = sub2;
+        finishNote = '카메라 후처리 노드 없음 — 후처리 없이 진행(PC 키트 갱신 필요)';
+      }
+    }
+  }
   if (!sub.ok) return { ok: false, stage: 'prompt', code: sub.code || 'COMFY_PROMPT', message: sub.message, nodeErrors: sub.nodeErrors, built: built };
   /* v40.87 — 완료 후 coverage 를 읽을 영역 마스크 노드 목록(노드 id ↔ 영역) */
   var regionMaskNodes = Object.keys(built.workflow || {}).filter(function (id) {
@@ -678,6 +698,7 @@ async function comfySubmit(job, providers, src) {
   var vlBits = viewLightLine({
     viewAngle: built.viewAngle, lightTempK: built.lightTempK, lightBrightness: built.lightBrightness,
     downlight: built.downlight, downlightRadius: built.downlightRadius,
+    cameraFinish: built.cameraFinish, cameraFinishLevel: built.cameraFinishLevel,
     daylightNote: daylightNote, scaleNote: scaleNote,
     lightNote: lightNote, toneNote: toneNote, maskNote: maskNote, cameraNote: built.cameraNote || ''
   });
@@ -687,6 +708,11 @@ async function comfySubmit(job, providers, src) {
     materials: built.info.materials, inpainted: built.inpainted || [], mode: built.mode,
     viewAngle: built.viewAngle, viewLabel: built.viewLabel,
     lightTempK: built.lightTempK, lightBrightness: built.lightBrightness, downlight: built.downlight,
+    /* v40.89 — 카메라 후처리 · 3차 미세 디테일 적용 여부 */
+    cameraFinish: built.cameraFinish, cameraFinishLevel: built.cameraFinishLevel,
+    detailPass: !!built.detailPass, finishNote: finishNote,
+    /* v41.0 — A~E 단계 구성 */
+    stages: built.stages || [],
     /* v40.87 — 적용값·추정 정보(결과 표시용) */
     downlightRadius: built.downlightRadius, scaleNote: scaleNote, daylightNote: daylightNote,
     regionMaskNodes: regionMaskNodes,
@@ -701,7 +727,7 @@ async function comfySubmit(job, providers, src) {
         + built.info.passes + '패스 · 자재 ' + built.info.materials.length + '장' + (scene ? ' · 사진 자동 인식' : '')
         + (vlBits ? ' · ' + vlBits : '') + ' · '
         + built.size.width + '×' + built.size.height + ' → ' + built.output.width + '×' + built.output.height
-      : describeRun({ quality: job.quality, mode: built.mode, size: built.size, output: built.output, materials: built.info.materials, viewAngle: built.viewAngle, lightTempK: built.lightTempK, lightBrightness: built.lightBrightness, downlight: built.downlight, downlightRadius: built.downlightRadius, daylightNote: daylightNote, scaleNote: scaleNote, lightNote: lightNote, toneNote: toneNote, maskNote: maskNote, cameraNote: built.cameraNote || '' })
+      : describeRun({ quality: job.quality, mode: built.mode, size: built.size, output: built.output, materials: built.info.materials, viewAngle: built.viewAngle, lightTempK: built.lightTempK, lightBrightness: built.lightBrightness, downlight: built.downlight, downlightRadius: built.downlightRadius, cameraFinish: built.cameraFinish, cameraFinishLevel: built.cameraFinishLevel, daylightNote: daylightNote, scaleNote: scaleNote, lightNote: lightNote, toneNote: toneNote, maskNote: maskNote, cameraNote: built.cameraNote || '' })
   };
 }
 
@@ -851,11 +877,13 @@ async function handleCreateJob(req, res, body, cfg, providers) {
     materialMeta: cleanMaterialMeta(body.materialMeta),
     /* v40.81 — 구조 우선(기본) / 실사 우선 */
     mode: cleanMode(body.mode),
-    /* v40.85 — 다른 각도로 보기 · 조명색/밝기 · 천장 다운라이트 */
+    /* v40.85 — 다른 각도로 보기 · 조명색/밝기 · 천장 다운라이트 · v40.89 — 카메라 후처리 */
     viewAngle: jobViewLight.viewAngle,
     lightTempK: jobViewLight.lightTempK,
     lightBrightness: jobViewLight.lightBrightness,
     downlight: jobViewLight.downlight,
+    cameraFinish: jobViewLight.cameraFinish,
+    cameraFinishLevel: jobViewLight.cameraFinishLevel,
     /* v40.88 — 브라우저가 잰 기존 조명 추정 · 원본 톤 표본(없으면 null) */
     lightEstimate: cleanLightEstimate(body.lightEstimate),
     toneSample: cleanToneSample(body.toneSample),
@@ -1024,6 +1052,13 @@ async function handleRun(req, res, id, cfg, providers) {
           toneNote: sub.toneNote || '',
           maskSource: sub.maskSource || 'oneformer',
           cameraNote: sub.cameraNote || '',
+          /* v40.89 — 카메라 후처리 · 3차 미세 디테일 */
+          cameraFinish: sub.cameraFinish !== false,
+          cameraFinishLevel: sub.cameraFinishLevel || 'low',
+          detailPass: !!sub.detailPass,
+          finishNote: sub.finishNote || '',
+          /* v41.0 — A~E 단계 구성 */
+          stages: sub.stages || [],
           /* v40.83 — 쓴 엔진 · 공간 사진 자동 인식 */
           engine: sub.engine || 'sdxl',
           engineLabel: sub.engineLabel || '',

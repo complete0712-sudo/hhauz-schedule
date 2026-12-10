@@ -58,7 +58,7 @@ wp, hp = m.reproject_np(img2, depth, 0, -18, 1.0)
 checks["pitch 도 동작"] = wp.shape == img2.shape and hp.shape == (H, W)
 
 # ⑤ 노드 등록
-checks["노드 4종 등록"] = set(m.NODE_CLASS_MAPPINGS) == {"OHURegionMask", "OHUDownlight", "OHULightAdjust", "OHUReprojectView"}
+checks["노드 5종 등록"] = set(m.NODE_CLASS_MAPPINGS) == {"OHURegionMask", "OHUDownlight", "OHULightAdjust", "OHUReprojectView", "OHUCameraFinish"}
 checks["표시명 등록"] = m.NODE_DISPLAY_NAME_MAPPINGS["OHUDownlight"] == "O:HU 다운라이트"
 
 # ⑥ torch 노드 실행 (배치·출력 모양)

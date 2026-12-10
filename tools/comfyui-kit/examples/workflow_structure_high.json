@@ -79,7 +79,7 @@
     "103",
     0
    ],
-   "ckpt_name": "depth_anything_v2_vitl.pth",
+   "ckpt_name": "depth_anything_v2_vits.pth",
    "resolution": 1024
   },
   "_meta": {
@@ -1112,7 +1112,7 @@
  "155": {
   "class_type": "UpscaleModelLoader",
   "inputs": {
-   "model_name": "4x-UltraSharp.pth"
+   "model_name": "RealESRGAN_x4plus.pth"
   },
   "_meta": {
    "title": "업스케일 모델"
@@ -1242,10 +1242,72 @@
   }
  },
  "162": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "161",
+    0
+   ],
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "미세 디테일 인코드"
+  }
+ },
+ "163": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "124",
+    0
+   ],
+   "positive": [
+    "158",
+    0
+   ],
+   "negative": [
+    "158",
+    1
+   ],
+   "latent_image": [
+    "162",
+    0
+   ],
+   "seed": 123456789,
+   "steps": 12,
+   "cfg": 4.5,
+   "sampler_name": "dpmpp_2m",
+   "scheduler": "karras",
+   "denoise": 0.22
+  },
+  "_meta": {
+   "title": "3차 미세 디테일 (tile)"
+  }
+ },
+ "164": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "163",
+    0
+   ],
+   "vae": [
+    "100",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "미세 디테일 디코드"
+  }
+ },
+ "165": {
   "class_type": "OHULightAdjust",
   "inputs": {
    "image": [
-    "161",
+    "164",
     0
    ],
    "color_temp": 3500,
@@ -1255,11 +1317,30 @@
    "title": "조명 보정 3500K · 밝기 1"
   }
  },
- "163": {
+ "166": {
+  "class_type": "OHUCameraFinish",
+  "inputs": {
+   "image": [
+    "165",
+    0
+   ],
+   "grain": 0.012,
+   "vignette": 0.15,
+   "chroma": 1,
+   "corner": 0.3,
+   "contrast": 1.02,
+   "saturation": 1.03,
+   "seed": 123456789
+  },
+  "_meta": {
+   "title": "카메라 후처리 (약하게)"
+  }
+ },
+ "167": {
   "class_type": "SaveImage",
   "inputs": {
    "images": [
-    "162",
+    "166",
     0
    ],
    "filename_prefix": "OHU_render"

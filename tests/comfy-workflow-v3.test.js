@@ -17,6 +17,8 @@ const OUTPUTS = {
   OHURegionMask: 3, DifferentialDiffusion: 1, InpaintModelConditioning: 3, ImageCompositeMasked: 1,
   // v40.85 — 다운라이트 · 조명 보정 · 각도 재투영
   OHUDownlight: 3, OHULightAdjust: 1, OHUReprojectView: 2,
+  // v40.89 — 카메라 후처리
+  OHUCameraFinish: 1,
 };
 
 function checkGraph(g) {

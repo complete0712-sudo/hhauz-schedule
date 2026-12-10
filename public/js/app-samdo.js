@@ -69,7 +69,10 @@ var SAMDO = {
   viewAngle: 'top',
   lightTempK: 3500,
   lightBrightness: 1.0,
-  downlight: true
+  downlight: true,
+  /* v40.89 — 카메라 후처리(기본 켬 · 약하게) */
+  cameraFinish: true,
+  cameraFinishLevel: 'low'
 };
 
 /* v40.85 — 각도·조명 컨트롤(렌더링 시작 화면과 같은 값을 쓴다) */
@@ -96,6 +99,12 @@ function sdViewLightHTML() {
     +     '<label class="sd-field"><span>조명 밝기 <b data-sdval="light-bright">' + esc(Number(SAMDO.lightBrightness).toFixed(2)) + '</b></span>'
     +       '<input type="range" min="0.5" max="1.8" step="0.05" data-sdinput="light-bright" value="' + esc(String(SAMDO.lightBrightness)) + '"></label>'
     +     '<label class="sd-field"><span>천장조명</span><span class="sd-toggle"><label><input type="checkbox" data-sdinput="downlight"' + (SAMDO.downlight ? ' checked' : '') + '><span>천장 표시 위치 그대로 다운라이트</span></label></span></label>'
+    +     '<label class="sd-field"><span>카메라 후처리</span><span class="sd-toggle"><label><input type="checkbox" data-sdinput="camera-finish"' + (SAMDO.cameraFinish ? ' checked' : '') + '><span>그레인·비네트·색수차로 사진처럼 마무리</span></label></span></label>'
+    +     '<label class="sd-field"><span>후처리 강도</span><select data-sdinput="camera-level">'
+    +       [['low', '약하게'], ['medium', '보통'], ['high', '강하게']].map(function (o) {
+            return '<option value="' + o[0] + '"' + (SAMDO.cameraFinishLevel === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+          }).join('')
+    +     '</select></label>'
     +   '</div>'
     + '</section>';
 }
@@ -1093,6 +1102,9 @@ function sdBind() {
       return;
     }
     if (kind === 'downlight') { SAMDO.downlight = !!t.checked; return; }
+    /* v40.89 — 카메라 후처리 */
+    if (kind === 'camera-finish') { SAMDO.cameraFinish = !!t.checked; return; }
+    if (kind === 'camera-level') { SAMDO.cameraFinishLevel = ['low', 'medium', 'high'].indexOf(t.value) >= 0 ? t.value : 'low'; return; }
     if (kind === 'flt-site') { SAMDO.filters.siteId = t.value; return; }
     if (kind === 'flt-from') { SAMDO.filters.from = t.value; return; }
     if (kind === 'flt-to') { SAMDO.filters.to = t.value; return; }
@@ -1253,11 +1265,13 @@ async function sdStart() {
       sourceName: SAMDO.source.name,
       taskType: SAMDO.taskType,
       fields: SAMDO.fields,
-      /* v40.85 — 각도·조명 */
+      /* v40.85 — 각도·조명 · v40.89 — 카메라 후처리 */
       viewAngle: SAMDO.viewAngle || 'top',
       lightTempK: Number(SAMDO.lightTempK) || 3500,
       lightBrightness: Number(SAMDO.lightBrightness) || 1,
       downlight: SAMDO.downlight !== false,
+      cameraFinish: SAMDO.cameraFinish !== false,
+      cameraFinishLevel: ['low', 'medium', 'high'].indexOf(SAMDO.cameraFinishLevel) >= 0 ? SAMDO.cameraFinishLevel : 'low',
       engineVersion: SAMDO.engineVersion || st0().engineVersion,
       idempotencyKey: idem
     });
@@ -1823,6 +1837,10 @@ function sdmAppliedLine(c) {
   if (c.lightNote) bits.push(String(c.lightNote));
   if (c.toneNote) bits.push(String(c.toneNote));
   if (c.maskSource === 'sam') bits.push('SAM 정밀 경계');
+  /* v40.89 — 카메라 후처리 강도 · 3차 미세 디테일 · 후처리 생략 안내 */
+  bits.push(c.cameraFinish === false ? '카메라 후처리 끔' : '카메라 후처리 ' + ({ low: '약하게', medium: '보통', high: '강하게' }[c.cameraFinishLevel] || '약하게'));
+  if (c.detailPass) bits.push('3차 미세 디테일');
+  if (c.finishNote) bits.push(String(c.finishNote));
   return bits.join(' · ');
 }
 function sdmAreasHTML() {
@@ -2167,11 +2185,13 @@ async function sdmExecute(key, opts) {
       toneSample: tone ? { meanLuma: tone.meanLuma, contrast: tone.contrast, kelvin: tone.kelvin } : undefined,
       /* v40.81 — 구조 우선(기본) / 실사 우선 */
       mode: opts.mode === 'photo' ? 'photo' : 'structure',
-      /* v40.85 — 다른 각도로 보기 · 조명색/밝기 · 천장 다운라이트 */
+      /* v40.85 — 다른 각도로 보기 · 조명색/밝기 · 천장 다운라이트 · v40.89 — 카메라 후처리 */
       viewAngle: ['eye', 'left', 'right', 'door'].indexOf(opts.viewAngle) >= 0 ? opts.viewAngle : 'top',
       lightTempK: Math.min(6500, Math.max(2700, Math.round(Number(opts.lightTempK) || 3500))),
       lightBrightness: Math.min(2, Math.max(0.4, Number(opts.lightBrightness) || 1)),
       downlight: opts.downlight !== false,
+      cameraFinish: opts.cameraFinish !== false,
+      cameraFinishLevel: ['low', 'medium', 'high'].indexOf(opts.cameraFinishLevel) >= 0 ? opts.cameraFinishLevel : 'low',
       /* v40.79 — 이 공간에 고른 마감재 사진을 ComfyUI IP-Adapter 로 같이 넘긴다.
          v40.81 — 사진마다 이름·분류·자리를 함께 넘겨 영역별로 입힌다. */
       materialImages: payload.images,
@@ -2179,6 +2199,7 @@ async function sdmExecute(key, opts) {
       engineVersion: SAMDO.engineVersion || (SAMDO.status || {}).engineVersion,
       idempotencyKey: 'sdm-' + key + '-' + SDM.hash + '-' + (opts.quality || '') + '-' + (opts.mode === 'photo' ? 'photo' : 'structure')
         + '-' + (opts.viewAngle || 'top') + '-' + (Number(opts.lightTempK) || 3500) + '-' + (Number(opts.lightBrightness) || 1) + '-' + (opts.downlight === false ? 'nodl' : 'dl')
+        + '-' + (opts.cameraFinish === false ? 'nofin' : 'fin' + (opts.cameraFinishLevel || 'low'))
         + '-' + Date.now().toString(36)
     }, 30000);
     if (!jr || !jr.ok) throw sdmFail((jr && jr.code) || 'SDM_JOB', '작업을 만들지 못했습니다', sdErrText(jr));

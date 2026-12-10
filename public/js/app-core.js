@@ -4194,7 +4194,10 @@
         viewAngle: 'top',
         lightTempK: 3500,
         lightBrightness: 1.0,
-        downlight: true
+        downlight: true,
+        /* v40.89 */
+        cameraFinish: true,
+        cameraFinishLevel: 'low'
       };
       state.pprDraft = d;
     }
@@ -4203,6 +4206,8 @@
     if (!Number(d.lightTempK)) d.lightTempK = 3500;
     if (!Number(d.lightBrightness)) d.lightBrightness = 1.0;
     if (d.downlight == null) d.downlight = true;
+    if (d.cameraFinish == null) d.cameraFinish = true;
+    if (['low', 'medium', 'high'].indexOf(d.cameraFinishLevel) < 0) d.cameraFinishLevel = 'low';
     return d;
   }
   function pprRowHTML(k, label, ctl, on){
@@ -4239,6 +4244,10 @@
     var viewHint = PPR_VIEW_HINT[d.viewAngle] || PPR_VIEW_HINT.top;
     var temp = PPR_TEMP.map(function(o){
       return '<button type="button" class="ppr-qb' + (Number(d.lightTempK) === o[0] ? ' on' : '') + '" data-ppr-t="' + o[0] + '">' + esc(o[1]) + ' ' + o[0] + 'K</button>';
+    }).join('');
+    /* v40.89 — 카메라 후처리 강도 */
+    var camLvl = [['low', '약하게'], ['medium', '보통'], ['high', '강하게']].map(function(o){
+      return '<button type="button" class="ppr-qb' + (d.cameraFinishLevel === o[0] ? ' on' : '') + '" data-ppr-c="' + o[0] + '">' + esc(o[1]) + '</button>';
     }).join('');
     var photoBox = photo
       ? '<button type="button" class="ppr-photo has" data-act="ppr-photo" aria-label="' + esc(sp.ko) + ' 사진 바꾸기">'
@@ -4285,6 +4294,12 @@
       +         '<b>천장 표시 위치 그대로 다운라이트</b></label>'
       +       '<span class="ppr-ctl"><i class="ppr-mhint">도면의 노란 천장 표시 자리에 매입등 빛을 심습니다</i></span>'
       +     '</div>'
+      +     '<div class="ppr-dlrow' + (d.cameraFinish ? '' : ' is-off') + '" data-row="cameraFinish">'
+      +       '<label class="ppr-lb"><input type="checkbox" data-ppr="cameraFinish"' + (d.cameraFinish ? ' checked' : '') + '>'
+      +         '<b>카메라 후처리</b></label>'
+      +       '<span class="ppr-ctl"><i class="ppr-mhint">그레인·비네트·색수차로 촬영한 사진처럼 마무리합니다</i></span>'
+      +     '</div>'
+      +     '<div class="ppr-qbs ppr-mbs">' + camLvl + '</div>'
       +   '</section>'
       +   '<section class="ppr-card ppr-cq">'
       +     '<h3 class="ppr-t"><i aria-hidden="true">' + PPP_ICO.gear + '</i>결과 화질</h3>'
@@ -4354,6 +4369,16 @@
           if (rng) rng.value = String(dt.lightTempK);
           var tval = ov.querySelector('[data-ppr-tval]');
           if (tval) tval.textContent = dt.lightTempK + 'K';
+        }
+        return;
+      }
+      var cb = e.target && e.target.closest ? e.target.closest('[data-ppr-c]') : null;
+      if (cb){
+        var dc = state.pprDraft;
+        if (dc){
+          dc.cameraFinishLevel = ['low', 'medium', 'high'].indexOf(cb.getAttribute('data-ppr-c')) >= 0 ? cb.getAttribute('data-ppr-c') : 'low';
+          var list5 = ov.querySelectorAll('[data-ppr-c]');
+          for (var j5 = 0; j5 < list5.length; j5++) list5[j5].classList.toggle('on', list5[j5] === cb);
         }
         return;
       }

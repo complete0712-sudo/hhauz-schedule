@@ -232,7 +232,7 @@
  "215": {
   "class_type": "UpscaleModelLoader",
   "inputs": {
-   "model_name": "4x-UltraSharp.pth"
+   "model_name": "RealESRGAN_x4plus.pth"
   },
   "_meta": {
    "title": "업스케일 모델"
@@ -283,10 +283,29 @@
   }
  },
  "219": {
+  "class_type": "OHUCameraFinish",
+  "inputs": {
+   "image": [
+    "218",
+    0
+   ],
+   "grain": 0.012,
+   "vignette": 0.15,
+   "chroma": 1,
+   "corner": 0.3,
+   "contrast": 1.02,
+   "saturation": 1.03,
+   "seed": 123456789
+  },
+  "_meta": {
+   "title": "카메라 후처리 (약하게)"
+  }
+ },
+ "220": {
   "class_type": "SaveImage",
   "inputs": {
    "images": [
-    "218",
+    "219",
     0
    ],
    "filename_prefix": "OHU_render_qwen"

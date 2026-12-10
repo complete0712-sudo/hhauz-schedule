@@ -69,22 +69,23 @@ for %%D in (checkpoints controlnet ipadapter clip_vision upscale_models) do (
   if not exist "%COMFY_DIR%\models\%%D" mkdir "%COMFY_DIR%\models\%%D"
 )
 rem Depth Anything 은 controlnet_aux 가 찾는 자리(ckpts\허깅페이스 저장소 경로)에 둡니다.
-set "DA_DIR=%COMFY_DIR%\custom_nodes\comfyui_controlnet_aux\ckpts\depth-anything\Depth-Anything-V2-Large"
+rem v41.0 — Small(vits)로 교체: Large(vitl)는 CC BY-NC(비상업) 라이선스이고 Small은 Apache-2.0 입니다.
+set "DA_DIR=%COMFY_DIR%\custom_nodes\comfyui_controlnet_aux\ckpts\depth-anything\Depth-Anything-V2-Small"
 if not exist "%DA_DIR%" mkdir "%DA_DIR%"
 rem 예전 키트가 ckpts 바로 아래에 받아 둔 파일이 있으면 옮겨서 다시 받지 않게 합니다.
-set "DA_OLD=%COMFY_DIR%\custom_nodes\comfyui_controlnet_aux\ckpts\depth_anything_v2_vitl.pth"
-if exist "%DA_OLD%" if not exist "%DA_DIR%\depth_anything_v2_vitl.pth" move /y "!DA_OLD!" "!DA_DIR!\depth_anything_v2_vitl.pth" >nul
+set "DA_OLD=%COMFY_DIR%\custom_nodes\comfyui_controlnet_aux\ckpts\depth_anything_v2_vits.pth"
+if exist "%DA_OLD%" if not exist "%DA_DIR%\depth_anything_v2_vits.pth" move /y "!DA_OLD!" "!DA_DIR!\depth_anything_v2_vits.pth" >nul
 
 call :GET "https://huggingface.co/RunDiffusion/Juggernaut-XL-v9/resolve/main/Juggernaut-XL_v9_RunDiffusionPhoto_v2.safetensors" "%COMFY_DIR%\models\checkpoints\juggernautXL_v9.safetensors" "SDXL 인테리어 체크포인트 - 6.5GB"
 call :GET "https://huggingface.co/xinsir/controlnet-union-sdxl-1.0/resolve/main/diffusion_pytorch_model_promax.safetensors" "%COMFY_DIR%\models\controlnet\controlnet-union-sdxl-1.0-promax.safetensors" "ControlNet Union ProMax SDXL - 2.5GB"
-call :GET "https://huggingface.co/depth-anything/Depth-Anything-V2-Large/resolve/main/depth_anything_v2_vitl.pth" "%DA_DIR%\depth_anything_v2_vitl.pth" "Depth Anything V2 Large - 1.3GB"
+call :GET "https://huggingface.co/depth-anything/Depth-Anything-V2-Small/resolve/main/depth_anything_v2_vits.pth" "%DA_DIR%\depth_anything_v2_vits.pth" "Depth Anything V2 Small - 약 100MB"
 rem OneFormer ADE20K: 사진을 바닥/벽/천장/가구 영역으로 나눠 자재를 제자리에만 입힙니다.
 set "OF_DIR=%COMFY_DIR%\custom_nodes\comfyui_controlnet_aux\ckpts\lllyasviel\Annotators"
 if not exist "%OF_DIR%" mkdir "%OF_DIR%"
 call :GET "https://huggingface.co/lllyasviel/Annotators/resolve/main/250_16_swin_l_oneformer_ade20k_160k.pth" "%OF_DIR%\250_16_swin_l_oneformer_ade20k_160k.pth" "OneFormer ADE20K 영역 인식 - 약 1GB"
 call :GET "https://huggingface.co/h94/IP-Adapter/resolve/main/sdxl_models/ip-adapter-plus_sdxl_vit-h.safetensors" "%COMFY_DIR%\models\ipadapter\ip-adapter-plus_sdxl_vit-h.safetensors" "IP-Adapter Plus SDXL - 850MB"
 call :GET "https://huggingface.co/h94/IP-Adapter/resolve/main/models/image_encoder/model.safetensors" "%COMFY_DIR%\models\clip_vision\CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors" "CLIP Vision ViT-H - 2.5GB"
-call :GET "https://huggingface.co/uwg/upscaler/resolve/main/ESRGAN/4x-UltraSharp.pth" "%COMFY_DIR%\models\upscale_models\4x-UltraSharp.pth" "4x-UltraSharp 업스케일러 - 67MB"
+call :GET "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth" "%COMFY_DIR%\models\upscale_models\RealESRGAN_x4plus.pth" "RealESRGAN_x4plus 업스케일러 - 64MB"
 
 echo.
 echo ------------------------------------------------------------
@@ -97,11 +98,11 @@ for %%F in (
   "custom_nodes\ohu_nodes\__init__.py"
   "models\checkpoints\juggernautXL_v9.safetensors"
   "models\controlnet\controlnet-union-sdxl-1.0-promax.safetensors"
-  "custom_nodes\comfyui_controlnet_aux\ckpts\depth-anything\Depth-Anything-V2-Large\depth_anything_v2_vitl.pth"
+  "custom_nodes\comfyui_controlnet_aux\ckpts\depth-anything\Depth-Anything-V2-Small\depth_anything_v2_vits.pth"
   "custom_nodes\comfyui_controlnet_aux\ckpts\lllyasviel\Annotators\250_16_swin_l_oneformer_ade20k_160k.pth"
   "models\ipadapter\ip-adapter-plus_sdxl_vit-h.safetensors"
   "models\clip_vision\CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"
-  "models\upscale_models\4x-UltraSharp.pth"
+  "models\upscale_models\RealESRGAN_x4plus.pth"
 ) do (
   if exist "!COMFY_DIR!\%%~F" (
     echo   [O] %%~F

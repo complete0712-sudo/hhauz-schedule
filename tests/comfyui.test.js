@@ -112,7 +112,7 @@ test('워크플로우(기본) — v3: 1MP · Depth+Canny · 자재 없으면 One
   assert.equal(kss[0][1].inputs.seed, 7);
   assert.equal(kss[1][1].inputs.sampler_name, 'dpmpp_2m');
   assert.equal(kss[1][1].inputs.denoise, 0.3);
-  assert.equal(one(wf, 'UpscaleModelLoader').inputs.model_name, '4x-UltraSharp.pth');
+  assert.equal(one(wf, 'UpscaleModelLoader').inputs.model_name, 'RealESRGAN_x4plus.pth');
   assert.equal(ofType(wf, 'IPAdapterAdvanced').length, 0, '자재가 없으면 IP-Adapter 를 넣지 않는다');
   assert.equal(ofType(wf, 'OneFormer-ADE20K-SemSegPreprocessor').length, 0);
   assert.equal(one(wf, 'SaveImage').inputs.filename_prefix.startsWith('OHU_render'), true);
@@ -166,7 +166,8 @@ test('자재 여러 개 — 영역마다 IP-Adapter(attn_mask) 가 붙고 같은
   /* 1차·2차 샘플러는 자재 체인의 마지막 모델을 함께 쓴다 */
   const lastIp = ips[3][0];
   const kss = ofType(wf, 'KSampler');
-  assert.equal(kss.length, 2 + 2, '1차 · 바닥 · 벽 · 2차');
+  /* v40.89 — 고화질이면 3차 미세 디테일이 하나 더 붙는다 */
+  assert.equal(kss.length, 2 + 2 + 1, '1차 · 바닥 · 벽 · 2차 · 3차(미세 디테일)');
   assert.equal(kss[0][1].inputs.model[0], lastIp);
   assert.equal(kss[kss.length - 1][1].inputs.model[0], lastIp);
   /* 다시 그린 영역은 부드러운 마스크로 그 자리만 합성한다 */
@@ -221,7 +222,7 @@ test('describeRun — 어떤 조합으로 돌렸는지 한 줄로 남긴다', ()
   assert.match(s, /구조 우선/);
   assert.match(s, /Union Depth\+Canny\+tile/);
   assert.match(s, /IP-Adapter Plus ×2\(바닥·벽\)/);
-  assert.match(s, /4x-UltraSharp/);
+  assert.match(s, /RealESRGAN x4plus/);
   assert.match(s, /1152×864/);
   assert.match(s, /1728×1296/);
 });
@@ -622,7 +623,8 @@ test('PC 키트 — 압축 파일이 앱에서 내려받을 수 있고, 파일�
   const bat1 = fs.readFileSync(kitDir + '/1_install_models.bat', 'utf8');
   assert.match(bat1, /juggernautXL_v9\.safetensors/, '체크포인트 파일명이 앱과 같아야 합니다');
   assert.match(bat1, /ip-adapter-plus_sdxl_vit-h\.safetensors/);
-  assert.match(bat1, /4x-UltraSharp\.pth/);
+  assert.match(bat1, /RealESRGAN_x4plus\.pth/);
+  assert.match(bat1, /depth_anything_v2_vits\.pth/, 'v41.0 — 깊이는 상업 가능 Small(Apache-2.0)로 받는다');
   assert.match(bat1, /controlnet-union-sdxl-1\.0-promax\.safetensors/, 'Union ProMax 모델도 설치 스크립트가 내려받아야 합니다');
   assert.match(bat1, /250_16_swin_l_oneformer_ade20k_160k\.pth/, 'OneFormer 모델을 내려받아야 합니다');
   assert.match(bat1, /comfyui_controlnet_aux/);

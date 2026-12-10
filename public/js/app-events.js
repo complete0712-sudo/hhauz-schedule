@@ -2254,11 +2254,13 @@
         var rD = pprDraft(rk);
         var rOpts = {
           extra: pprFieldsOf(rD, {}), quality: rD.quality, mode: rD.mode || 'structure',
-          /* v40.85 — 각도·조명 */
+          /* v40.85 — 각도·조명 · v40.89 — 카메라 후처리 */
           viewAngle: rD.viewAngle || 'top',
           lightTempK: Number(rD.lightTempK) || 3500,
           lightBrightness: Number(rD.lightBrightness) || 1,
-          downlight: rD.downlight !== false
+          downlight: rD.downlight !== false,
+          cameraFinish: rD.cameraFinish !== false,
+          cameraFinishLevel: ['low', 'medium', 'high'].indexOf(rD.cameraFinishLevel) >= 0 ? rD.cameraFinishLevel : 'low'
         };
         pprClose();
         sdmExecute(rk, rOpts);

@@ -433,7 +433,11 @@ try { importScripts('/js/brand.js?v=40.68'); } catch (e) {}
    창문·자연광 방향 인식 · 스케일 추정→반경 자동 환산 · 구조 일치율 자동 검수 · 자재 질감 인식. 화면 캐시 올림. */
 /* v40.88 — 거울·유리 반사 인식 · 기존 조명 추정(색온도·방향) · 카메라 인식(각도 보정) ·
    재질 거칠기·반사도 · SAM 정밀 경계(선택 · OneFormer 폴백) · 원본 톤 샘플링 맞춤. 화면 캐시 올림. */
-const CACHE = 'ohu-schedule-v40.88';
+/* v40.89 — 카메라 후처리 전용 노드(OHUCameraFinish: 그레인·비네트·색수차·코너·톤) ·
+   SDXL 3차 미세 디테일(high·ultra) · 실사 밸런스(photo 모드 강도 재조정). 화면 캐시 올림. */
+/* v41.0 — 차세대 엔진 정비: 상업 라이선스 모델 교체(Depth Anything V2 Small · RealESRGAN_x4plus) ·
+   워크플로 A~E 단계 분리(info.stages). 화면 캐시 올림. */
+const CACHE = 'ohu-schedule-v41.0';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

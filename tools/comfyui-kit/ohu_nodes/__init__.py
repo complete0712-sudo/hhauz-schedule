@@ -21,6 +21,12 @@ OHULightAdjust (v40.85)
 OHUReprojectView (v40.85)
   깊이 지도를 이용해 카메라를 yaw/pitch 만큼 돌린 새 시점으로 다시 투영한다.
   전방 스플랫 + z-버퍼, 구멍은 최근접 채움. 출력: image / hole_mask
+
+OHUCameraFinish (v40.89)
+  렌더 결과를 "카메라를 거친 사진"처럼 마무리한다. 너무 깨끗한 렌더가 CG로 읽히는
+  이유(렌즈·센서 흔적 없음)를 수치로 보정한다: 색수차 → 코너 소프트니스 → 비네트
+  (이상 광학계) → 그레인(센서) → 톤 커브(현상) 순서로 한 번만 적용한다.
+  기본값은 앱의 '약하게' 프리셋과 같다. 출력: image
 """
 import numpy as np
 
@@ -288,6 +294,84 @@ def reproject_np(img, depth, yaw_deg=0.0, pitch_deg=0.0, focal_scale=1.0):
     return np.clip(work, 0.0, 1.0), hole
 
 
+# ============================================================ v40.89 — 카메라 후처리
+
+def _sample_bilinear(ch, xs, ys):
+    """ch(HxW)에 실수 좌표 (xs, ys) 쌍선형 표본. 가장자리는 clamp."""
+    h, w = ch.shape
+    x0 = np.floor(xs).astype(np.int64)
+    y0 = np.floor(ys).astype(np.int64)
+    fx = (xs - x0).astype(np.float32)
+    fy = (ys - y0).astype(np.float32)
+    x0c = np.clip(x0, 0, w - 1)
+    x1c = np.clip(x0 + 1, 0, w - 1)
+    y0c = np.clip(y0, 0, h - 1)
+    y1c = np.clip(y0 + 1, 0, h - 1)
+    top = ch[y0c, x0c] * (1.0 - fx) + ch[y0c, x1c] * fx
+    bot = ch[y1c, x0c] * (1.0 - fx) + ch[y1c, x1c] * fx
+    return top * (1.0 - fy) + bot * fy
+
+
+def _radial_grid(h, w):
+    """중심 기준 좌표와 정규화 반경(모서리=1)을 돌려준다."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    cx, cy = (w - 1) / 2.0, (h - 1) / 2.0
+    dx = (xx - cx) / max(cx, 1.0)
+    dy = (yy - cy) / max(cy, 1.0)
+    rn = np.sqrt(dx * dx + dy * dy) / np.sqrt(2.0)
+    return xx, yy, cx, cy, rn
+
+
+def camera_finish_np(img, grain=0.012, vignette=0.15, chroma=1.0, corner=0.3,
+                     contrast=1.02, saturation=1.03, seed=0):
+    """카메라 후처리 — 전부 약하게가 기본. 어느 파라미터든 0/중립이면 그 단계는 원본 그대로.
+
+    grain      센서 노이즈 표준편차(0~1 휘도 대비). 실사진 ISO 노이즈는 대략 1~3% 수준.
+    vignette   모서리에서 최대 어두워지는 비율(0~0.6). f/8 건축사진 기준 약하게 잡았다.
+    chroma     색수차 — 모서리에서 R/B가 어긋나는 최대 이동(px). 실제 렌즈는 대각의
+               0.05~0.15% 수준이라 2000px 대각에서 1~3px.
+    corner     코너 소프트니스 0~1 — 블러본을 모서리에 섞는 비율.
+    contrast   0.5 축 대비 배율, saturation 휘도 기준 채도 배율.
+    """
+    a = np.clip(np.asarray(img, dtype=np.float32), 0.0, 1.0).copy()
+    h, w = a.shape[:2]
+    xx, yy, cx, cy, rn = _radial_grid(h, w)
+
+    # ① 색수차 — R은 바깥쪽, B는 안쪽에서 표본(채널마다 표본 배율이 다르다)
+    if chroma and float(chroma) > 0.0:
+        s = float(chroma) / max(min(h, w), 1)  # 모서리(rn=1)에서 chroma px 만큼 어긋나게
+        for ch_i, sign in ((0, 1.0), (2, -1.0)):
+            k = 1.0 + sign * s * (rn ** 2)
+            a[..., ch_i] = _sample_bilinear(a[..., ch_i], cx + (xx - cx) * k, cy + (yy - cy) * k)
+
+    # ② 코너 소프트니스 — 흐릿한 본을 모서리로 갈수록 섞는다(중심은 그대로)
+    if corner and float(corner) > 0.0:
+        r = max(1, int(round(min(h, w) * 0.004)))
+        soft = np.stack([_blur(a[..., i], r) for i in range(3)], axis=-1)
+        t = np.clip((rn - 0.55) / 0.45, 0.0, 1.0) ** 2 * float(corner)
+        a = a * (1.0 - t[..., None]) + soft * t[..., None]
+
+    # ③ 비네트 — 광학계 단계라 그레인보다 먼저
+    if vignette and float(vignette) > 0.0:
+        a = a * (1.0 - float(vignette) * (rn ** 2))[..., None]
+
+    # ④ 그레인 — 휘도 노이즈(공유) + 색 노이즈(채널별). seed 가 같으면 같은 노이즈.
+    if grain and float(grain) > 0.0:
+        rng = np.random.default_rng(int(seed) & 0x7FFFFFFF)
+        g = float(grain)
+        shared = rng.normal(0.0, g * 0.75, (h, w, 1)).astype(np.float32)
+        color = rng.normal(0.0, g * 0.5, (h, w, 3)).astype(np.float32)
+        a = a + shared + color
+
+    # ⑤ 톤 — 대비(0.5 축) · 채도(휘도 기준). 배율 1이면 중립.
+    if contrast and float(contrast) != 1.0:
+        a = (a - 0.5) * float(contrast) + 0.5
+    if saturation and float(saturation) != 1.0:
+        lum = (a @ np.array([0.299, 0.587, 0.114], np.float32))[..., None]
+        a = lum + (a - lum) * float(saturation)
+    return np.clip(a, 0.0, 1.0)
+
+
 class OHUDownlight:
     @classmethod
     def INPUT_TYPES(cls):
@@ -383,15 +467,52 @@ class OHUReprojectView:
         return (torch.stack(outs), torch.stack(holes))
 
 
+class OHUCameraFinish:
+    """v40.89 — 카메라 후처리. 기본값 = 앱 '약하게' 프리셋(lib/samdo/comfy-workflow.js CAMERA_FINISH_LEVELS.low)."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "image": ("IMAGE",),
+                "grain": ("FLOAT", {"default": 0.012, "min": 0.0, "max": 0.08, "step": 0.002}),
+                "vignette": ("FLOAT", {"default": 0.15, "min": 0.0, "max": 0.6, "step": 0.01}),
+                "chroma": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 6.0, "step": 0.2}),
+                "corner": ("FLOAT", {"default": 0.3, "min": 0.0, "max": 1.0, "step": 0.05}),
+                "contrast": ("FLOAT", {"default": 1.02, "min": 0.8, "max": 1.3, "step": 0.01}),
+                "saturation": ("FLOAT", {"default": 1.03, "min": 0.7, "max": 1.4, "step": 0.01}),
+                "seed": ("INT", {"default": 0, "min": 0, "max": 2147483647}),
+            }
+        }
+
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("image",)
+    FUNCTION = "run"
+    CATEGORY = "O:HU"
+
+    def run(self, image, grain, vignette, chroma, corner, contrast, saturation, seed):
+        import torch
+
+        outs = []
+        for i in range(image.shape[0]):
+            a = image[i].clamp(0, 1).cpu().numpy()[..., :3]
+            outs.append(torch.from_numpy(camera_finish_np(
+                a, grain, vignette, chroma, corner, contrast, saturation, int(seed) + i)))
+        print(f"[O:HU] 카메라 후처리: 그레인 {float(grain):.3f} · 비네트 {float(vignette):.2f} · 색수차 {float(chroma):.1f}px")
+        return (torch.stack(outs),)
+
+
 NODE_CLASS_MAPPINGS = {
     "OHURegionMask": OHURegionMask,
     "OHUDownlight": OHUDownlight,
     "OHULightAdjust": OHULightAdjust,
     "OHUReprojectView": OHUReprojectView,
+    "OHUCameraFinish": OHUCameraFinish,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "OHURegionMask": "O:HU 영역 마스크",
     "OHUDownlight": "O:HU 다운라이트",
     "OHULightAdjust": "O:HU 조명 보정",
     "OHUReprojectView": "O:HU 각도 재투영",
+    "OHUCameraFinish": "O:HU 카메라 후처리",
 }

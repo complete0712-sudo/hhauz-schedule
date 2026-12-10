@@ -148,6 +148,10 @@ function objectInfo(opts) {
     OHUReprojectView: {
       input: { required: { image: ['IMAGE', {}], depth: ['IMAGE', {}], yaw_deg: ['FLOAT', {}], pitch_deg: ['FLOAT', {}], focal_scale: ['FLOAT', {}] } }
     },
+    /* v40.89 — 카메라 후처리(기본값 = '약하게' 프리셋) */
+    OHUCameraFinish: {
+      input: { required: { image: ['IMAGE', {}], grain: ['FLOAT', { default: 0.012 }], vignette: ['FLOAT', { default: 0.15 }], chroma: ['FLOAT', { default: 1.0 }], corner: ['FLOAT', { default: 0.3 }], contrast: ['FLOAT', { default: 1.02 }], saturation: ['FLOAT', { default: 1.03 }], seed: ['INT', { default: 0 }] } }
+    },
     /* v40.88 — SAM 정밀 경계(선택 사항). opts.sam 일 때만 있는 것처럼 흉내 낸다 */
     ...(opts.sam ? {
       SAMPreprocessor: { input: { required: { image: ['IMAGE', {}], resolution: ['INT', { default: 1024 }] } } }

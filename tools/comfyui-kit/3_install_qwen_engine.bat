@@ -80,7 +80,7 @@ if "%VARIANT%"=="2" (
 call :GET "https://huggingface.co/Comfy-Org/HunyuanVideo_1.5_repackaged/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors" "%COMFY_DIR%\models\text_encoders\qwen_2.5_vl_7b_fp8_scaled.safetensors" "Qwen2.5-VL 텍스트 인코더 - 약 9GB"
 call :GET "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/vae/qwen_image_vae.safetensors" "%COMFY_DIR%\models\vae\qwen_image_vae.safetensors" "Qwen VAE"
 call :GET "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning/resolve/main/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors" "%COMFY_DIR%\models\loras\Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors" "Lightning 4스텝 LoRA"
-call :GET "https://huggingface.co/uwg/upscaler/resolve/main/ESRGAN/4x-UltraSharp.pth" "%COMFY_DIR%\models\upscale_models\4x-UltraSharp.pth" "4x-UltraSharp 업스케일러"
+call :GET "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth" "%COMFY_DIR%\models\upscale_models\RealESRGAN_x4plus.pth" "RealESRGAN_x4plus 업스케일러"
 
 echo.
 echo ------------------------------------------------------------
@@ -93,7 +93,7 @@ for %%F in (
   "models\text_encoders\qwen_2.5_vl_7b_fp8_scaled.safetensors"
   "models\vae\qwen_image_vae.safetensors"
   "models\loras\Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"
-  "models\upscale_models\4x-UltraSharp.pth"
+  "models\upscale_models\RealESRGAN_x4plus.pth"
 ) do (
   if exist "!COMFY_DIR!\%%~F" (
     echo   [O] %%~F

@@ -38,13 +38,16 @@ test('기본값 — 탑뷰는 재투영 없이 다운라이트 씨앗 + 최종 �
   assert.equal(g[depthIn[0]].class_type, 'OHUDownlight');
   const latIn = ofType(g, 'VAEEncode')[0][1].inputs.pixels;
   assert.equal(g[latIn[0]].class_type, 'OHUDownlight');
-  /* 최종 조명 보정이 SaveImage 바로 앞 */
+  /* 최종 조명 보정 → (v40.89) 카메라 후처리 → SaveImage */
   const adj = ofType(g, 'OHULightAdjust');
   assert.equal(adj.length, 1);
   assert.equal(adj[0][1].inputs.color_temp, 3500);
   assert.equal(adj[0][1].inputs.brightness, 1.0);
+  const fin = ofType(g, 'OHUCameraFinish');
+  assert.equal(fin.length, 1, '카메라 후처리 기본 켬');
+  assert.equal(fin[0][1].inputs.image[0], adj[0][0], '카메라 후처리 입력 = 조명 보정 출력');
   const save = ofType(g, 'SaveImage')[0][1];
-  assert.equal(save.inputs.images[0], adj[0][0], 'SaveImage 입력 = 조명 보정 출력');
+  assert.equal(save.inputs.images[0], fin[0][0], 'SaveImage 입력 = 카메라 후처리 출력');
   /* 기존 핵심 노드는 그대로 */
   for (const t of ['ControlNetApplyAdvanced', 'OHURegionMask', 'IPAdapterAdvanced', 'KSampler', 'ImageUpscaleWithModel']) {
     assert.ok(ofType(g, t).length >= 1, t + ' 유지');
@@ -101,7 +104,7 @@ test('각도 프리셋 — 재투영 yaw/pitch 와 각도 프롬프트, 깊이 �
 /* ============================================================ ③ 파라미터 정리 */
 
 test('파라미터 정리 — 범위 밖은 자르고, 모르는 각도는 top, 프리셋 값은 그대로', () => {
-  assert.deepEqual(normalizeViewLight({}), { viewAngle: 'top', view: VIEW_ANGLES.top, lightTempK: 3500, lightBrightness: 1.0, downlight: true, downlightRadius: 0.13 });
+  assert.deepEqual(normalizeViewLight({}), { viewAngle: 'top', view: VIEW_ANGLES.top, lightTempK: 3500, lightBrightness: 1.0, downlight: true, downlightRadius: 0.13, cameraFinish: true, cameraFinishLevel: 'low', cameraFinishParams: { label: '약하게', grain: 0.012, vignette: 0.15, chroma: 1.0, corner: 0.3, contrast: 1.02, saturation: 1.03 } });
   const c = normalizeViewLight({ viewAngle: 'drone', lightTempK: 9000, lightBrightness: 9, downlight: false });
   assert.equal(c.viewAngle, 'top');
   assert.equal(c.lightTempK, 6500);
@@ -139,12 +142,15 @@ test('Qwen — 각도·천장 다운라이트·색온도 지시와 최종 조명
   /* 다운라이트 씨앗이 1MP 맞춤 앞 */
   const scaleIn = ofType(b.prompt, 'FluxKontextImageScale')[0][1].inputs.image;
   assert.equal(b.prompt[scaleIn[0]].class_type, 'OHUDownlight');
-  /* 최종 조명 보정 → 저장 */
+  /* 최종 조명 보정 → (v40.89) 카메라 후처리 → 저장 */
   const adj = ofType(b.prompt, 'OHULightAdjust');
   assert.equal(adj.length, 1);
   assert.equal(adj[0][1].inputs.color_temp, 2700);
   assert.equal(adj[0][1].inputs.brightness, 1.4);
-  assert.equal(ofType(b.prompt, 'SaveImage')[0][1].inputs.images[0], adj[0][0]);
+  const fin = ofType(b.prompt, 'OHUCameraFinish');
+  assert.equal(fin.length, 1, 'Qwen 도 카메라 후처리 기본 켬');
+  assert.equal(fin[0][1].inputs.image[0], adj[0][0]);
+  assert.equal(ofType(b.prompt, 'SaveImage')[0][1].inputs.images[0], fin[0][0]);
   assert.equal(b.info.viewAngle, 'eye');
   assert.equal(b.info.lightTempK, 2700);
 
