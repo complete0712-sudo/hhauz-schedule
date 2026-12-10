@@ -54,14 +54,17 @@ test('설정 화면: 시안의 머리글 · 사진 등록 · 작업 지시 · �
   /* 사진 — 점선 상자 + 카메라 아이콘 + 사진 등록하기 */
   assert.match(html, /class="ppr-photo" data-act="ppr-photo"/);
   assert.match(html, /<em>사진 등록하기<\/em>/);
-  /* 작업 지시 — 다섯 줄, 시안 문구 그대로 */
-  for (const s of ['조명 · 분위기', '색상 · 자재 변경', '특정 객체 제거 · 교체', '조명 · 분위기 수정', '추가 요청']) {
+  /* 작업 지시 — v40.77 대로 세 줄만(#42247), 시안 문구 그대로 */
+  for (const s of ['조명 · 분위기', '특정 객체 제거 · 교체', '추가 요청']) {
     assert.ok(html.includes('>' + s + '</b>'), s + ' 줄이 없습니다');
   }
+  /* 뺀 두 줄 — 색상·자재 변경(메테리얼 자동 인식) · 조명·분위기 수정(최상단과 중복) */
+  for (const gone of ['색상 · 자재 변경', '조명 · 분위기 수정', 'colorTx', 'lightModTx', 'pprColorList']) {
+    assert.equal(html.includes(gone), false, gone + ' 가 설정 화면에 남아 있습니다');
+  }
+  assert.equal((html.match(/class="ppr-row/g) || []).length, 3, '작업 지시는 세 줄이어야 합니다');
   assert.match(html, /밝고 따뜻한 분위기 \(자연광\)/);
-  assert.match(html, /예: 바닥은 밝은 타일로 변경, 벽은 아이보리 톤/);
   assert.match(html, /예: 가전 교체, 가구 삭제, 문 교체/);
-  assert.match(html, /예: 간접조명 추가, 조도 높이기/);
   assert.match(html, /maxlength="200"/);
   assert.match(html, /data-cnt="extraTx">0\/200</);
   /* 결과 화질 — 기본 · 고화질 · 초고화질 */
@@ -83,28 +86,30 @@ test('설정 화면: 사진이 이미 있으면 미리보기 + 눌러서 교체'
   assert.doesNotMatch(html, /<em>사진 등록하기<\/em>/);
 });
 
-test('작업 지시 → SAMDO 필드: 체크한 줄만, 조명은 셀렉트 + 수정 문구', () => {
+test('작업 지시 → SAMDO 필드: 체크한 줄만, 조명 · 제거·교체 · 추가 요청', () => {
   const { x, sb } = sandbox(false);
   const d = x.pprDraft('entry');
   d.light = true; d.lightSel = 'soft';
-  d.color = true; d.colorTx = '벽은 아이보리 톤';
   d.remove = false; d.removeTx = '가구 삭제';        // 체크 안 했으면 빠진다
-  d.lightMod = true; d.lightModTx = '간접조명 추가';
   d.extra = true; d.extraTx = '상부장은 아이보리';
-  /* 자재 정보는 sdmFields 가 extra 로 만들어 두고, 설정 화면이 그 뒤에 덧붙인다 */
-  const f = x.pprFieldsOf(d, { materials: '벽지: 예림', extra: '벽지: 예림 화이트' });
-  assert.equal(f.lighting, '부드럽고 차분한 간접조명 / 간접조명 추가');
-  assert.equal(f.color, '벽은 아이보리 톤');
+  /* 자재 정보는 sdmFields 가 extra·color 로 만들어 두고, 설정 화면이 그 뒤에 덧붙인다 */
+  const f = x.pprFieldsOf(d, { materials: '벽지: 예림', color: '화이트', extra: '벽지: 예림 화이트' });
+  assert.equal(f.lighting, '부드럽고 차분한 간접조명');
+  assert.equal(f.color, '화이트', '색상은 공간 메테리얼(sdmFields) 값 그대로 둔다');
   assert.match(f.extra, /벽지: 예림 화이트/);
   assert.match(f.extra, /추가 요청: 상부장은 아이보리/);
   assert.doesNotMatch(String(f.extra), /가구 삭제/, '체크하지 않은 줄은 넘기지 않는다');
   assert.equal(sb.state.pprDraft, d);
+  /* 제거·교체를 체크하면 추가 요청에 실린다 */
+  d.remove = true;
+  const f2 = x.pprFieldsOf(d, {});
+  assert.match(f2.extra, /제거·교체: 가구 삭제/);
 });
 
 test('작업 지시: 아무것도 안 적으면 기존 자재 정보만 그대로', () => {
   const { x } = sandbox(false);
   const d = x.pprDraft('entry');
-  d.light = false; d.color = false; d.remove = false; d.lightMod = false; d.extra = false;
+  d.light = false; d.remove = false; d.extra = false;
   const base = { materials: '벽지: 예림', color: '화이트', extra: '원본 구조 유지' };
   const f = x.pprFieldsOf(d, base);
   assert.deepEqual(Object.keys(f).sort(), ['color', 'extra', 'materials']);

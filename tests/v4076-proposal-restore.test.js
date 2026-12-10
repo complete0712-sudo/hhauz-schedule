@@ -75,10 +75,13 @@ test('설정 창 안에서 사진 등록·교체 → 저장되면 설정 창으�
   assert.match(CORE, /if \(saved\) pprAfterPhoto\(spaceKey, true\);/);
 });
 
-test('설정 창: 작업 지시 · 결과 화질 · 3D 렌더링 실행이 그대로 살아 있다', () => {
-  for (const s of ['조명 · 분위기', '색상 · 자재 변경', '특정 객체 제거 · 교체', '조명 · 분위기 수정', '추가 요청']) {
+test('설정 창: 작업 지시 세 줄 · 결과 화질 · 3D 렌더링 실행이 그대로 살아 있다', () => {
+  for (const s of ['조명 · 분위기', '특정 객체 제거 · 교체', '추가 요청']) {
     assert.ok(CORE.includes("'" + s + "'"), s + ' 줄이 없습니다');
   }
+  /* v40.77(#42247) — 색상·자재 변경(메테리얼 자동 인식) · 조명·분위기 수정(최상단 중복)은 뺐다 */
+  assert.equal(CORE.includes("'색상 · 자재 변경'"), false);
+  assert.equal(CORE.includes("'조명 · 분위기 수정'"), false);
   assert.match(CORE, /PPR_QUALITY = \[\['medium', '기본'\], \['high', '고화질'\], \['xhigh', '초고화질'\]\]/);
   assert.match(CORE, /class="ppr-run" data-act="ppr-run"/);
   assert.match(EVENTS, /case 'ppr-run':[\s\S]{0,1400}sdmExecute\(rk, rOpts\);/);

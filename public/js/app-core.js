@@ -4145,7 +4145,10 @@
      `03. 렌더링 결과`의 원본 사진·렌더링 실행, 마감재의 `메테리얼 적용`, 사이드바 `이미지 렌더링`에서
      모두 이 설정 화면으로 들어온다. 시안 그대로 —
        ① 사진 등록하기(점선 상자 · 이미 있으면 미리보기 + 눌러서 교체)
-       ② 작업 지시 — 조명·분위기 / 색상·자재 변경 / 특정 객체 제거·교체 / 조명·분위기 수정 / 추가 요청(200자)
+       ② 작업 지시 — 조명·분위기 / 특정 객체 제거·교체 / 추가 요청(200자) 세 줄
+          (v40.77 · 대표님 #42247 `"조명/분위기수정은 빼 최상단에 잇기도 하구, 색상 자재변경은 메테리얼인식이니까 없어도 되지않니"`)
+          · 색상·자재는 공간의 선택 메테리얼이 sdmFields 로 자동 전달되므로 입력칸을 두지 않는다
+          · 조명·분위기 수정은 최상단 `조명 · 분위기` 드롭다운과 중복이라 뺐다
        ③ 결과 화질 — 기본 · 고화질 · 초고화질
        ④ `3D 렌더링 실행` — 체크된 지시 + 자재 + 화질을 모아 기존 SAMDO(sdmExecute)로 넘긴다.
      입력값은 state.pprDraft 에 담아 두어, 사진을 바꾸거나 다시 열어도 적던 지시가 남는다. */
@@ -4156,12 +4159,6 @@
     ['evening', '해 질 무렵 따뜻한 조명'],
     ['keep', '원본 조명 그대로']
   ];
-  var PPR_COLOR = [
-    '바닥은 밝은 타일로 변경, 벽은 아이보리 톤',
-    '전체 화이트 톤으로 밝게',
-    '우드 톤을 살려 따뜻하게',
-    '무채색 그레이 톤으로 차분하게'
-  ];
   var PPR_QUALITY = [['medium', '기본'], ['high', '고화질'], ['xhigh', '초고화질']];
   function pprDraft(spaceKey){
     var d = state.pprDraft;
@@ -4169,9 +4166,7 @@
       d = {
         space: spaceKey || '',
         light: true, lightSel: PPR_LIGHT[0][0],
-        color: true, colorTx: '',
         remove: false, removeTx: '',
-        lightMod: false, lightModTx: '',
         extra: true, extraTx: '',
         quality: 'medium'
       };
@@ -4194,13 +4189,8 @@
       return '<option value="' + o[0] + '"' + (d.lightSel === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
     }).join('');
     var lightCtl = '<select class="ppr-in" data-ppr="lightSel" aria-label="조명 · 분위기">' + lightOpts + '</select>';
-    var colorCtl = '<input class="ppr-in" list="pprColorList" data-ppr="colorTx" maxlength="120" value="' + esc(d.colorTx)
-      + '" placeholder="예: 바닥은 밝은 타일로 변경, 벽은 아이보리 톤" aria-label="색상 · 자재 변경">'
-      + '<datalist id="pprColorList">' + PPR_COLOR.map(function(x){ return '<option value="' + esc(x) + '"></option>'; }).join('') + '</datalist>';
     var removeCtl = '<input class="ppr-in" data-ppr="removeTx" maxlength="120" value="' + esc(d.removeTx)
       + '" placeholder="예: 가전 교체, 가구 삭제, 문 교체" aria-label="특정 객체 제거 · 교체">';
-    var lightModCtl = '<input class="ppr-in" data-ppr="lightModTx" maxlength="120" value="' + esc(d.lightModTx)
-      + '" placeholder="예: 간접조명 추가, 조도 높이기" aria-label="조명 · 분위기 수정">';
     var extraCtl = '<textarea class="ppr-in ppr-ta" data-ppr="extraTx" maxlength="200" rows="3"'
       + ' placeholder="예: 상부장은 아이보리, 하부장은 우드톤으로 적용해 주세요." aria-label="추가 요청">' + esc(d.extraTx) + '</textarea>'
       + '<span class="ppr-cnt" data-cnt="extraTx">' + (d.extraTx || '').length + '/200</span>';
@@ -4227,9 +4217,7 @@
       +   '<section class="ppr-card">'
       +     '<h3 class="ppr-t"><i aria-hidden="true">' + PPP_ICO.clip + '</i>작업 지시</h3>'
       +     pprRowHTML('light', '조명 · 분위기', lightCtl, d.light)
-      +     pprRowHTML('color', '색상 · 자재 변경', colorCtl, d.color)
       +     pprRowHTML('remove', '특정 객체 제거 · 교체', removeCtl, d.remove)
-      +     pprRowHTML('lightMod', '조명 · 분위기 수정', lightModCtl, d.lightMod)
       +     pprRowHTML('extra', '추가 요청', extraCtl, d.extra)
       +   '</section>'
       +   '<section class="ppr-card ppr-cq">'
@@ -4323,7 +4311,8 @@
     try { pprOpen(spaceKey); } catch(e){ return false; }
     return true;
   }
-  /* 작업 지시 → SAMDO 필드(lighting · color · extra). 체크한 줄만 담는다. */
+  /* 작업 지시 → SAMDO 필드(lighting · extra). 체크한 줄만 담는다.
+     색상·자재는 여기서 넣지 않는다 — 공간에 고른 메테리얼이 sdmFields 가 fields.materials·color 로 이미 넘긴다. */
   function pprFieldsOf(d, base){
     var out = Object.assign({}, base || {});
     var light = [];
@@ -4332,9 +4321,7 @@
       PPR_LIGHT.forEach(function(o){ if (o[0] === d.lightSel) pick = o[1]; });
       if (pick) light.push(pick);
     }
-    if (d.lightMod && String(d.lightModTx || '').trim()) light.push(String(d.lightModTx).trim());
     if (light.length) out.lighting = light.join(' / ');
-    if (d.color && String(d.colorTx || '').trim()) out.color = String(d.colorTx).trim();
     var extra = [];
     if (out.extra) extra.push(out.extra);
     if (d.remove && String(d.removeTx || '').trim()) extra.push('제거·교체: ' + String(d.removeTx).trim());
