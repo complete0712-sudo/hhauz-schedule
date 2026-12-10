@@ -3,7 +3,11 @@
   "outputDirectory": "public",
   "rewrites": [
     {
-      "source": "/",
+      "source": "/api/samdo/(.*)",
+      "destination": "/api/samdo?__p=$1"
+    },
+    {
+      "source": "/", 
       "has": [
         {
           "type": "query",
@@ -27,6 +31,9 @@
     }
   ],
   "functions": {
+    "api/samdo.js": {
+      "maxDuration": 60
+    },
     "api/contract-parse.js": {
       "maxDuration": 60
     },

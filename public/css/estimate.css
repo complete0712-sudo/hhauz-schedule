@@ -1107,3 +1107,87 @@ body.est-view .content{padding-bottom:10px}
   .qa-pys .qa-cnt b{font-size:14.5px;min-width:14px}
   .qa-pys .qa-cnt u{padding:0 3px 0 0;font-size:10.5px}
 }
+
+/* ============================================================================
+   v40.69 — 견적서 `집계` 탭 한 페이지 맞춤 (#41445)
+   · PC: 공종 표(왼쪽) · 직접원가 구성 + 단가 경고(오른쪽) 2열, 표 행 콤팩트(5px 8px · 12px)
+   · 폰: 2줄 카드 → 한 줄 초슬림 칸 2열, 직접원가 구성은 2열 칩
+   계산식은 그대로다(estCalc 결과를 배치만 바꿈).
+   ============================================================================ */
+.est-sumtab{display:flex;flex-direction:column;min-height:0;gap:8px}
+.est-sumtab .est-sumhead{padding:0 2px 0;margin:0}
+.est-sumgrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(232px,.85fr);gap:10px;align-items:start;min-height:0}
+.est-sumtab .est-tablewrap{overflow:auto}
+.est-sumtab .est-table{font-size:12px}
+.est-sumtab .est-table th,.est-sumtab .est-table td{padding:5px 8px}
+.est-sumtab .est-table thead th{font-size:10px;padding:4px 8px}
+.est-sumtab .est-table tfoot th{padding:6px 8px}
+.est-side{display:flex;flex-direction:column;gap:8px;min-width:0}
+.est-side .est-compbox{margin-top:0;padding:10px 11px}
+.est-side .est-compbox > b{margin-bottom:6px}
+.est-side .est-comp{grid-template-columns:58px 1fr 32px;font-size:11px;padding:2px 0}
+.est-side .est-comp i{left:58px;top:5px;max-width:calc(100% - 96px);height:5px}
+.est-side .est-compbox p{margin:6px 0 0;font-size:10px;line-height:1.45}
+.est-side .est-warnbox{margin-top:0;padding:8px 10px;font-size:11px;line-height:1.45}
+.est-slist,.est-slead{display:none}
+
+@media (max-width:900px){
+  .est-sumtab{gap:6px}
+  .est-sumgrid{display:block}
+  .est-sumtab .est-tablewrap{display:none}
+  .est-slist{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .est-srow{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;align-items:center;gap:5px;
+    background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 7px;min-height:26px}
+  .est-srow b{display:flex;align-items:baseline;gap:3px;min-width:0;font-size:11.5px;font-weight:750;color:var(--ink);letter-spacing:-.02em}
+  .est-srow b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .est-srow b em{flex:0 0 auto;font-style:normal;font-size:9.5px;font-weight:700;color:var(--faint)}
+  .est-srow strong{font-size:11.5px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .est-srow strong.neg{color:var(--danger)}
+  .est-srow i{font-style:normal;font-size:10px;font-weight:750;text-align:right;color:var(--sage);white-space:nowrap}
+  .est-srow i.low{color:#B2790F}
+  .est-srow i.warn{color:var(--danger)}
+  .est-srow i.high{color:var(--sub)}
+  .est-srow.total{grid-column:1 / -1;background:var(--sage-soft);border-color:var(--sage);min-height:28px}
+  .est-srow.total b{font-weight:800}
+  .est-slead{display:block;padding:1px 2px 0;font-size:10.5px;font-weight:650;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .est-side .est-compbox{margin-top:2px;padding:7px 9px}
+  .est-side .est-compbox > b{margin-bottom:4px;font-size:11px}
+  .est-side .est-complist{display:grid;grid-template-columns:1fr 1fr;gap:1px 10px}
+  .est-side .est-comp{grid-template-columns:minmax(0,1fr) auto auto;gap:4px;font-size:10.5px;padding:1px 0}
+  .est-side .est-comp i{display:none}
+  .est-side .est-compbox p{display:none}
+  .est-side .est-warnbox{padding:6px 9px;font-size:10.5px}
+}
+
+/* v40.69 — 집계 탭 머리 띠(한 페이지 맞춤) + 표 행 더 콤팩트 */
+.est-hero-mini{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.ehm-l{min-width:0}
+.ehm-l b{display:block;font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:var(--ls);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ehm-l span{display:block;margin-top:1px;font-size:10.5px;font-weight:650;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ehm-r{display:flex;align-items:baseline;gap:10px;flex:0 0 auto;white-space:nowrap}
+.ehm-r span{font-size:11px;font-weight:650;color:var(--sub);font-variant-numeric:tabular-nums}
+.ehm-r b{font-size:13px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.ehm-r .ehm-total b{font-size:15px;color:var(--bronze)}
+.est-sumtab .est-table{font-size:11.5px;line-height:1.25}
+.est-sumtab .est-table th,.est-sumtab .est-table td{padding:3.5px 8px}
+.est-sumtab .est-table thead th{padding:3px 8px}
+.est-sumtab .est-table tfoot th{padding:5px 8px}
+@media (max-width:900px){
+  .est-hero-mini{padding:7px 10px;border-radius:10px;margin-bottom:6px}
+  .ehm-l b{font-size:13px}
+  .ehm-r span:first-child{display:none}
+  .ehm-r .ehm-total b{font-size:14.5px}
+  .est-srow{min-height:24px;padding:2px 7px}
+  .est-side .est-compbox{padding:6px 9px}
+}
+
+/* v40.69 — 한 페이지 맞춤 마지막 조정(390×844 · 1440×900 실측 후) */
+.est-sumtab .est-table th,.est-sumtab .est-table td{padding:2.5px 8px}
+.est-sumtab{gap:6px}
+@media (max-width:900px){
+  .est-sumtab{gap:5px}
+  .est-srow{min-height:23px}
+  .est-side .est-compbox{padding:5px 8px}
+  .est-side .est-complist{gap:0 10px}
+}

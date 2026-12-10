@@ -444,7 +444,7 @@
     if (f.siteId && f.siteId !== state.currentId){ clearDraft(); return; }
     var site = currentSite();
     var changed = false;
-    if (state.canEdit && (f.tab === 'finance' || f.tab === 'agenda' || f.tab === 'schedule' || f.tab === 'home' || f.tab === 'company' || f.tab === 'contacts' || f.tab === 'unpaid' || f.tab === 'materials' || f.tab === 'finish' || f.tab === 'proposal' || f.tab === 'estimate') && f.tab !== state.tab){ state.tab = f.tab; changed = true; }
+    if (state.canEdit && (f.tab === 'finance' || f.tab === 'agenda' || f.tab === 'schedule' || f.tab === 'home' || f.tab === 'company' || f.tab === 'contacts' || f.tab === 'unpaid' || f.tab === 'materials' || f.tab === 'finish' || f.tab === 'proposal' || f.tab === 'estimate' || f.tab === 'samdo') && f.tab !== state.tab){ state.tab = f.tab; changed = true; }
     if (state.canEdit && f.subTab && f.subTab !== state.subTab){ state.subTab = f.subTab; changed = true; }
     if (!state.canEdit && f.clientTab && f.clientTab !== state.clientTab){ state.clientTab = f.clientTab; changed = true; }
     /* 되살릴 대상이 아직 있는지 확인한다 — 사라진 항목을 가리키면 폼이 영영 열린 채로 남는다. */

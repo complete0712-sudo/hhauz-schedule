@@ -31,7 +31,9 @@ var PC_ICO = {
   rows: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
   dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>',
-  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  /* v40.69 — SAMDO AI 렌더링(반짝임) */
+  spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>'
 };
 
 /* ================= 공통 ================= */
@@ -103,6 +105,13 @@ var PC_NAV = [
   ] },
   { key: 'clients', label: '고객관리', icon: 'user', act: 'pc-tab', tab: 'clients' },
   { key: 'finish', label: '마감재 리스트', icon: 'layers', act: 'tab', tab: 'finish', pick: 1 },
+  { key: 'samdo', label: 'SAMDO AI 렌더링', icon: 'spark', children: [
+    { label: '렌더링 시작', act: 'tab', tab: 'samdo', sdact: 'sub', sdsub: 'start' },
+    { label: '진행 현황', sdact: 'sub', sdsub: 'progress' },
+    { label: '생성 이미지 보관함', sdact: 'sub', sdsub: 'gallery' },
+    { label: '현장별 이력', sdact: 'sub', sdsub: 'history' },
+    { label: '엔진 설정', sdact: 'sub', sdsub: 'settings' }
+  ] },
   { key: 'deal', label: '계약 · 정산', icon: 'contract', children: [
     { label: '계약관리', act: 'subtab', sub: 'contract', pick: 1 },
     { label: '견적서', act: 'tab', tab: 'estimate' },
@@ -151,6 +160,7 @@ function pcActiveNav(){
   if (t === 'agenda') return { key: 'stats', child: '전체일정' };
   if (t === 'proposal') return { key: 'clients', child: '' };
   if (t === 'materials') return { key: 'finish', child: '' };
+  if (t === 'samdo') return { key: 'samdo', child: '' };
   if (t === 'schedule'){
     var sub = normSubTab(state.subTab);
     if (sub === 'contract') return { key: 'deal', child: '계약관리' };
@@ -160,10 +170,15 @@ function pcActiveNav(){
   return { key: '', child: '' };
 }
 function pcNavItemAttrs(n){
-  var a = ' data-act="' + n.act + '"';
-  if (n.tab) a += ' data-tab="' + esc(n.tab) + '"';
-  if (n.sub) a += ' data-sub="' + esc(n.sub) + '"';
-  if (n.scope) a += ' data-scope="' + esc(n.scope) + '"';
+  var a = '';
+  if (n.sdact) {
+    a += ' data-sdact="' + n.sdact + '"' + (n.sdsub ? ' data-sub="' + esc(n.sdsub) + '"' : '');
+  } else {
+    a += ' data-act="' + n.act + '"';
+    if (n.tab) a += ' data-tab="' + esc(n.tab) + '"';
+    if (n.sub) a += ' data-sub="' + esc(n.sub) + '"';
+    if (n.scope) a += ' data-scope="' + esc(n.scope) + '"';
+  }
   if (n.req) a += ' data-req="' + esc(n.req) + '"';
   if (n.pick) a += ' data-pick-site="1"';
   return a;
@@ -235,6 +250,7 @@ function pcTitleOf(){
   if (t === 'agenda') return (state.calSite && state.calSite !== 'all') ? '현장일정' : '전체일정';
   if (t === 'team') return '사내관리';
   if (t === 'materials') return '자재 라이브러리';
+  if (t === 'samdo') return 'SAMDO AI 렌더링';
   if (t === 'schedule'){
     var sub = normSubTab(state.subTab);
     if (sub === 'tasks') return '공정표';

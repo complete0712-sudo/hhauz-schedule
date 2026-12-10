@@ -21,7 +21,7 @@
     renderTabs();
     /* 전체일정 탭은 달력이 화면을 넓게 쓰도록 현장 칩 줄을 접는다(필터는 화면 안에 있음). */
     var chipsWrap = document.getElementById('chipsWrap');
-    if (chipsWrap && (state.tab === 'agenda' || state.tab === 'team' || state.tab === 'sites' || state.tab === 'clients' || state.tab === 'send' || state.tab === 'estimate') && state.canEdit && !PARTNER_MODE && !CLIENT_MODE) chipsWrap.hidden = true;
+    if (chipsWrap && (state.tab === 'agenda' || state.tab === 'team' || state.tab === 'sites' || state.tab === 'clients' || state.tab === 'send' || state.tab === 'estimate' || state.tab === 'samdo') && state.canEdit && !PARTNER_MODE && !CLIENT_MODE) chipsWrap.hidden = true;
     else if (chipsWrap) chipsWrap.hidden = false;
     renderView();
     /* v39.76 — 지출관리 팝업이 열려 있으면 저장 뒤 새 값으로 다시 그린다(입력 중이면 건너뛴다). */
@@ -190,6 +190,11 @@
       + ' data-act="tab" data-tab="agenda"' + (state.tab === 'agenda' ? ' aria-current="true"' : '') + '><span>전체일정</span></button>';
     html += '<button type="button" role="menuitem" class="' + (state.tab === 'finance' ? 'on' : '') + '"'
       + ' data-act="tab" data-tab="finance"' + (state.tab === 'finance' ? ' aria-current="true"' : '') + '><span>손익정산</span></button>';
+    /* SAMDO AI 렌더링 — 독립 모듈. 켜져 있을 때만 메뉴에 나온다. */
+    if (typeof samdoMenuOn === 'function' && samdoMenuOn()){
+      html += '<button type="button" role="menuitem" class="' + (state.tab === 'samdo' ? 'on' : '') + '"'
+        + ' data-act="tab" data-tab="samdo"' + (state.tab === 'samdo' ? ' aria-current="true"' : '') + '><span>SAMDO AI 렌더링</span></button>';
+    }
     /* 현장이 열려 있을 때만 — `고객발송`·`시공자발송`(동작은 예전 고객 공유·시공자 공유 그대로). */
     if (site){
       html += '<button type="button" role="menuitem" data-act="share-site"><span>고객발송</span></button>';
@@ -396,14 +401,16 @@
     }
     /* v39.95 — 하단 더보기 */
     if (state.allMode === 'more'){
-      return [
+      var more = [
         { act: 'quick-print', label: '인쇄 · PDF 저장', icon: 'print' },
         { sep: true },
         { act: 'quick-share', label: '고객발송', icon: 'send' },
         { act: 'quick-partner', label: '시공자발송', icon: 'worker' },
-        { sep: true },
-        { act: 'settings-open', label: '설정', icon: 'gear' }
+        { sep: true }
       ];
+      if (typeof samdoMenuOn === 'function' && samdoMenuOn()) more.push({ act: 'tab', tab: 'samdo', label: 'SAMDO AI 렌더링', icon: 'spark' });
+      more.push({ act: 'settings-open', label: '설정', icon: 'gear' });
+      return more;
     }
     var site = currentSite();
     var items = [
@@ -1585,7 +1592,7 @@
     }
     var html = '';
     if (admin){
-      var tab = ['finance', 'agenda', 'home', 'company', 'contacts', 'unpaid', 'materials', 'finish', 'proposal', 'team', 'estimate'].indexOf(state.tab) >= 0
+      var tab = ['finance', 'agenda', 'home', 'company', 'contacts', 'unpaid', 'materials', 'finish', 'proposal', 'team', 'estimate', 'samdo'].indexOf(state.tab) >= 0
         ? state.tab : 'schedule';
       if (state.tab !== tab) state.tab = tab;
       /* v37.7 — 관리자 화면의 상단 2줄 탭은 화면에서 걷어냈다(위쪽 공간 확보).

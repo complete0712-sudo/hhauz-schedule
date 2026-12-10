@@ -490,11 +490,15 @@ function estSummaryHTMLTab(){
   if (!c.count){
     return '<div class="est-empty sm"><b>아직 고른 품목이 없어요</b><p>품목 탭에서 공종별로 품목을 체크하면 여기에 공종별 집계가 나옵니다.</p></div>';
   }
+  /* v40.69 — 집계 한 페이지 맞춤(#41445)
+     · PC: 공종 표(왼쪽) + 직접원가 구성·단가 경고(오른쪽) 2열. 표 행을 콤팩트하게 줄여 15~20공종이 한 화면에.
+     · 폰: 공종마다 2줄 카드를 쌓지 않고, 한 줄짜리 초슬림 칸을 2열로 깔아 세로 길이를 절반으로.
+     숫자는 estCalc 결과 그대로 — 계산식은 바꾸지 않았다. */
   var rows = c.trades.map(function(t){
     var vat = Math.round(t.supply * EST_VAT);
     var profit = t.supply - t.cost;
     var mg = t.supply ? profit / t.supply * 100 : 0;
-    return '<tr><td>' + esc(t.name) + '</td><td>' + t.count + '</td>'
+    return '<tr><td>' + esc(t.name) + '</td><td class="r">' + t.count + '</td>'
       + '<td class="r">' + estWon(t.supply) + '</td><td class="r">' + estWon(vat) + '</td>'
       + '<td class="r">' + estWon(t.supply + vat) + '</td><td class="r">' + estWon(t.cost) + '</td>'
       + '<td class="r' + (profit < 0 ? ' neg' : '') + '">' + estWon(profit) + '</td>'
@@ -505,32 +509,42 @@ function estSummaryHTMLTab(){
   var compRows = [
     ['재료비', comp.mat], ['노무비', comp.labor], ['외주·시공', comp.out], ['운반·양중', comp.trans], ['경비·장비', comp.exp]
   ].map(function(r){
-    var p = compSum ? Math.round(r[1] / compSum * 100) : 0;
-    return '<div class="est-comp"><span>' + r[0] + '</span><b>' + estWon(r[1]) + '</b><i style="width:' + p + '%"></i><em>' + p + '%</em></div>';
+    var pc = compSum ? Math.round(r[1] / compSum * 100) : 0;
+    return '<div class="est-comp"><span>' + r[0] + '</span><b>' + estWon(r[1]) + '</b><i style="width:' + pc + '%"></i><em>' + pc + '%</em></div>';
   }).join('');
+
+  /* 폰용 — 한 줄 칸: 공종(건수) · 합계(VAT) · 이익률 */
   var cards = c.trades.map(function(t){
     var vat = Math.round(t.supply * EST_VAT);
     var profit = t.supply - t.cost;
     var mg = t.supply ? profit / t.supply * 100 : 0;
-    return '<div class="est-srow"><div class="cs-top"><b>' + esc(t.name) + '</b><em>' + t.count + '개</em>'
-      + '<strong>' + estWon(t.supply + vat) + '</strong></div>'
-      + '<div class="cs-sub">공급 ' + estWon(t.supply) + ' · 원가 ' + estWon(t.cost) + ' · 이익 <i class="' + (profit < 0 ? 'neg' : '') + '">' + estWon(profit) + ' (' + estPct(mg) + ')</i></div></div>';
+    return '<div class="est-srow"><b><span>' + esc(t.name) + '</span><em>' + t.count + '</em></b>'
+      + '<strong' + (profit < 0 ? ' class="neg"' : '') + '>' + estWon(t.supply + vat) + '</strong>'
+      + '<i class="' + estMarginState(mg) + '">' + estPct(mg) + '</i></div>';
   }).join('');
-  var cardsHTML = '<div class="est-slist">' + cards
-    + '<div class="est-srow total"><div class="cs-top"><b>합계</b><em>' + c.count + '개</em><strong>' + estWon(c.total) + '</strong></div>'
-    + '<div class="cs-sub">공급 ' + estWon(c.supply) + ' · 부가세 ' + estWon(c.vat) + ' · 원가 ' + estWon(c.cost) + ' · 이익 ' + estWon(c.profit) + ' (' + estPct(c.margin) + ')</div></div></div>';
+
+  var warn = (c.flagged || c.low) ? '<div class="est-warnbox' + (c.flagged ? '' : ' low') + '">'
+    + (c.flagged ? '원가가 판매단가보다 높은 품목 <b>' + c.flagged + '건</b>' : '')
+    + (c.flagged && c.low ? ' · ' : '')
+    + (c.low ? '이익률 15% 미만 품목 <b>' + c.low + '건</b>' : '')
+    + ' — 단가를 확인해 주세요(기본 목표 15~25%).</div>' : '';
+
   return '<div class="est-sumtab">'
     + '<div class="est-sumhead"><b>공종별 집계</b><span>' + c.count + '개 품목 · ' + c.trades.length + '개 공종</span></div>'
-    + cardsHTML
-    + '<div class="est-tablewrap"><table class="est-table"><thead><tr><th>공종</th><th>품목</th><th>공급가액</th><th>부가세</th><th>합계(VAT)</th><th>원가</th><th>이익</th><th>이익률</th></tr></thead>'
-    + '<tbody>' + rows + '</tbody>'
-    + '<tfoot><tr><th colspan="2">합계</th><th class="r">' + estWon(c.supply) + '</th><th class="r">' + estWon(c.vat) + '</th><th class="r">' + estWon(c.total) + '</th><th class="r">' + estWon(c.cost) + '</th><th class="r' + (c.profit < 0 ? ' neg' : '') + '">' + estWon(c.profit) + '</th><th class="r">' + estPct(c.margin) + '</th></tr></tfoot></table></div>'
-    + '<div class="est-compbox"><b>직접원가 구성</b>' + compRows + '<p>품목 원가를 재료·노무·외주·운반·경비로 나눈 값입니다(원가를 고치면 같은 비율로 따라갑니다).</p></div>'
-    + (c.flagged || c.low ? '<div class="est-warnbox' + (c.flagged ? '' : ' low') + '">'
-        + (c.flagged ? '원가가 판매단가보다 높은 품목 <b>' + c.flagged + '건</b>' : '')
-        + (c.flagged && c.low ? ' · ' : '')
-        + (c.low ? '이익률 15% 미만 품목 <b>' + c.low + '건</b>' : '')
-        + ' — 단가를 확인해 주세요(기본 목표 15~25%).</div>' : '')
+    + '<div class="est-slist">' + cards
+    +   '<div class="est-srow total"><b><span>합계</span><em>' + c.count + '</em></b>'
+    +     '<strong>' + estWon(c.total) + '</strong><i class="' + estMarginState(c.margin) + '">' + estPct(c.margin) + '</i></div>'
+    + '</div>'
+    + '<div class="est-slead">공급 ' + estWon(c.supply) + ' · 부가세 ' + estWon(c.vat) + ' · 원가 ' + estWon(c.cost) + ' · 이익 ' + estWon(c.profit) + ' (' + estPct(c.margin) + ')</div>'
+    + '<div class="est-sumgrid">'
+    +   '<div class="est-tablewrap"><table class="est-table"><thead><tr><th>공종</th><th class="r">품목</th><th class="r">공급가액</th><th class="r">부가세</th><th class="r">합계(VAT)</th><th class="r">원가</th><th class="r">이익</th><th class="r">이익률</th></tr></thead>'
+    +   '<tbody>' + rows + '</tbody>'
+    +   '<tfoot><tr><th colspan="2">합계</th><th class="r">' + estWon(c.supply) + '</th><th class="r">' + estWon(c.vat) + '</th><th class="r">' + estWon(c.total) + '</th><th class="r">' + estWon(c.cost) + '</th><th class="r' + (c.profit < 0 ? ' neg' : '') + '">' + estWon(c.profit) + '</th><th class="r">' + estPct(c.margin) + '</th></tr></tfoot></table></div>'
+    +   '<div class="est-side">'
+    +     '<div class="est-compbox"><b>직접원가 구성</b><div class="est-complist">' + compRows + '</div><p>품목 원가를 재료·노무·외주·운반·경비로 나눈 값입니다(원가를 고치면 같은 비율로 따라갑니다).</p></div>'
+    +     warn
+    +   '</div>'
+    + '</div>'
     + '</div>';
 }
 
@@ -906,17 +920,24 @@ function estEditorHTML(){
     + '<button type="button" data-act="est-print" aria-label="인쇄" title="인쇄">' + estIcon('printer') + '</button>'
     + '<button type="button" data-act="est-info" aria-label="기본정보" title="기본정보">' + estIcon('dots') + '</button>'
     + '</div></div>'
-    + '<div class="est-hero">'
-    + '<div class="est-hero-l">'
-    + '<div class="est-hero-top"><input class="est-title" data-est-f="siteName" value="' + esc(e.siteName || '') + '" placeholder="현장명을 입력하세요" autocomplete="off">'
-    + '<span class="est-pill">견적 작성 중</span></div>'
-    + '<div class="est-hero-meta"><span class="hm-line">' + esc(meta) + '</span>'
-    + '<span class="hm-date">' + estIcon('calendar') + esc(dates) + '</span></div>'
-    + '<button type="button" class="est-hero-info" data-act="est-info" aria-expanded="' + (EST.infoOpen ? 'true' : 'false') + '">기본정보 <b>' + (EST.infoOpen ? '닫기' : '열기') + '</b></button>'
-    + '</div>'
-    + '<div class="est-hero-r" id="estSum">' + (EST.tab === 'changes' ? estChangeSummaryHTML(e) : estSummaryHTML(e)) + '</div>'
-    + '</div>'
-    + (EST.infoOpen ? '<div class="est-info" id="estInfo">' + estInfoFields(e) + '</div>' : '')
+    /* v40.69 — 집계 탭은 한 페이지에 담아야 해서 머리 카드를 한 줄 띠로 접는다(#41445).
+       현장명·평형·견적일·총액은 그대로 보이고, 수정은 품목 탭에서 한다. */
+    + (EST.tab === 'sum'
+      ? '<div class="est-hero-mini"><div class="ehm-l"><b>' + esc(e.siteName || '현장명 없음') + '</b>'
+        + '<span>' + esc(meta) + (dates ? ' · ' + esc(dates) : '') + '</span></div>'
+        + '<div class="ehm-r"><span>공급 <b>' + estWon(c.supply) + '</b></span>'
+        + '<span class="ehm-total">총 <b>' + estWon(c.total) + '</b>원</span></div></div>'
+      : '<div class="est-hero">'
+        + '<div class="est-hero-l">'
+        + '<div class="est-hero-top"><input class="est-title" data-est-f="siteName" value="' + esc(e.siteName || '') + '" placeholder="현장명을 입력하세요" autocomplete="off">'
+        + '<span class="est-pill">견적 작성 중</span></div>'
+        + '<div class="est-hero-meta"><span class="hm-line">' + esc(meta) + '</span>'
+        + '<span class="hm-date">' + estIcon('calendar') + esc(dates) + '</span></div>'
+        + '<button type="button" class="est-hero-info" data-act="est-info" aria-expanded="' + (EST.infoOpen ? 'true' : 'false') + '">기본정보 <b>' + (EST.infoOpen ? '닫기' : '열기') + '</b></button>'
+        + '</div>'
+        + '<div class="est-hero-r" id="estSum">' + (EST.tab === 'changes' ? estChangeSummaryHTML(e) : estSummaryHTML(e)) + '</div>'
+        + '</div>'
+        + (EST.infoOpen ? '<div class="est-info" id="estInfo">' + estInfoFields(e) + '</div>' : ''))
     + '<div class="est-tabs" role="tablist">'
     + tabs.map(function(t){
       return '<button type="button" role="tab" class="est-tab' + (EST.tab === t[0] ? ' on' : '') + '" data-act="est-tab" data-tab="' + t[0] + '" aria-selected="' + (EST.tab === t[0]) + '">'
@@ -1832,17 +1853,17 @@ var QA_T34 = [
   { id: 'e001', trade: '설계', mid: '실시설계·도면', name: '설계·도면 (평면·입면·상세)', unit: '평', q: 34, k: 'lin', s: 60000, c: 12000, why: '설계·도면 34평' },
   { id: 'e013', trade: '가설', mid: '현장사전준비', name: '입주민 동의서 대행', unit: '식', q: 1, k: 'fix', s: 150000, c: 120000, why: '입주민 동의서 1식' },
   { id: 'e007', trade: '가설', mid: '엘리베이터 보양', name: '엘리베이터 보양', unit: '식', q: 1, k: 'fix', s: 250000, c: 200000, why: '엘리베이터 보양 1식' },
-  { id: 'e020', trade: '철거', mid: '', name: '주방가구 철거 (상·하부장·상판)', unit: '식', q: 1, k: 'fix', s: 150000, c: 120000, why: '주방가구 철거 1식' },
-  { id: 'e047', trade: '철거', mid: '철거', name: '붙박이장·신발장 철거', unit: '자', q: 13, k: 'lin', s: 11000, c: 8800, why: '붙박이·신발장 13자' },
-  { id: 'e026', trade: '철거', mid: '문틀·문짝 철거', name: '방문·문틀 철거', unit: '세트', q: 5, k: 'door', s: 56000, c: 45000, why: '방문·문틀 5세트' },
-  { id: 'e027', trade: '철거', mid: '몰딩 철거', name: '몰딩·걸레받이 철거', unit: 'm', q: 68, k: 'lin', s: 1500, c: 1200, why: '몰딩·걸레받이 철거 68m' },
-  { id: 'e022', trade: '철거', mid: '', name: '마루 철거', unit: '평', q: 34, k: 'lin', s: 31000, c: 25000, why: '마루 철거 34평' },
-  { id: 'e021', trade: '철거', mid: '', name: '욕실 도기·천장재 철거', unit: '식', q: 2, k: 'bath', s: 150000, c: 120000, why: '욕실 도기·천장 2식' },
-  { id: 'e037', trade: '철거', mid: '철거', name: '욕실 타일 철거', unit: '개소', q: 2, k: 'bath', s: 364000, c: 293000, why: '욕실 타일 철거 2개소' },
-  { id: 'e036', trade: '철거', mid: '', name: '전등·콘센트·스위치 철거', unit: '식', q: 1, k: 'fix', s: 150000, c: 120000, why: '전등·콘센트 철거 1식' },
-  { id: 'e051', trade: '철거', mid: '', name: '인터폰·도어락·액세서리 철거', unit: '식', q: 1, k: 'fix', s: 91000, c: 72800, why: '인터폰·도어락 철거 1식' },
-  { id: 'e019', trade: '철거', mid: '폐기물 상차·운반', name: '폐기물 반출 (1톤 트럭)', unit: '대', q: 2, k: 'lin', s: 455000, c: 364000, why: '폐기물 반출 2대' },
-  { id: 'e054', trade: '철거', mid: '', name: '폐기물 상하차·현장 정리', unit: '식', q: 1, k: 'fix', s: 137000, c: 109600, why: '상하차·현장 정리 1식' },
+  { id: 'e020', trade: '철거', mid: '', name: '주방가구 철거 (상·하부장·상판)', unit: '식', q: 1, k: 'fix', s: 150000, c: 75000, why: '주방가구 철거 1식' },
+  { id: 'e047', trade: '철거', mid: '철거', name: '붙박이장·신발장 철거', unit: '자', q: 13, k: 'lin', s: 11000, c: 5500, why: '붙박이·신발장 13자' },
+  { id: 'e026', trade: '철거', mid: '문틀·문짝 철거', name: '방문·문틀 철거', unit: '세트', q: 5, k: 'door', s: 56000, c: 28000, why: '방문·문틀 5세트' },
+  { id: 'e027', trade: '철거', mid: '몰딩 철거', name: '몰딩·걸레받이 철거', unit: 'm', q: 68, k: 'lin', s: 1500, c: 750, why: '몰딩·걸레받이 철거 68m' },
+  { id: 'e022', trade: '철거', mid: '', name: '마루 철거', unit: '평', q: 34, k: 'lin', s: 31000, c: 15500, why: '마루 철거 34평' },
+  { id: 'e021', trade: '철거', mid: '', name: '욕실 도기·천장재 철거', unit: '식', q: 2, k: 'bath', s: 150000, c: 75000, why: '욕실 도기·천장 2식' },
+  { id: 'e037', trade: '철거', mid: '철거', name: '욕실 타일 철거', unit: '개소', q: 2, k: 'bath', s: 364000, c: 182000, why: '욕실 타일 철거 2개소' },
+  { id: 'e036', trade: '철거', mid: '', name: '전등·콘센트·스위치 철거', unit: '식', q: 1, k: 'fix', s: 150000, c: 75000, why: '전등·콘센트 철거 1식' },
+  { id: 'e051', trade: '철거', mid: '', name: '인터폰·도어락·액세서리 철거', unit: '식', q: 1, k: 'fix', s: 91000, c: 45500, why: '인터폰·도어락 철거 1식' },
+  { id: 'e019', trade: '철거', mid: '폐기물 상차·운반', name: '폐기물 반출 (1톤 트럭)', unit: '대', q: 2, k: 'lin', s: 455000, c: 227500, why: '폐기물 반출 2대' },
+  { id: 'e054', trade: '철거', mid: '', name: '폐기물 상하차·현장 정리', unit: '식', q: 1, k: 'fix', s: 137000, c: 68500, why: '상하차·현장 정리 1식' },
   { id: 'e113', trade: '전기', mid: '입배선', name: '전체 입배선 교체 (2.5SQ)', unit: '평', q: 34, k: 'lin', s: 51000, c: 40000, why: '입배선 2.5SQ 34평' },
   { id: 'e118', trade: '전기', mid: '조명 타공', name: '다운라이트 타공·설치', unit: '개', q: 33, k: 'lin', s: 15000, c: 12000, why: '다운라이트 33개' },
   { id: 'e507', trade: '전기', mid: '간접조명 LED 설치', name: 'T5 간접조명', unit: 'm', q: 18, k: 'lin', s: 12000, c: 26000, why: 'T5 간접조명 18m' },

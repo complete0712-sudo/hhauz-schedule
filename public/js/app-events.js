@@ -2873,7 +2873,7 @@
         var nextTab = (wantTab === 'finance' || wantTab === 'agenda' || wantTab === 'home' || wantTab === 'company'
           || wantTab === 'contacts' || wantTab === 'unpaid' || wantTab === 'materials' || wantTab === 'finish'
           || wantTab === 'proposal' || wantTab === 'team' || wantTab === 'sites' || wantTab === 'clients'
-          || wantTab === 'send' || wantTab === 'estimate') ? wantTab : 'schedule';
+          || wantTab === 'send' || wantTab === 'estimate' || wantTab === 'samdo') ? wantTab : 'schedule';
         if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) nextTab = 'schedule';
         var backToTasks = nextTab === 'schedule' && normSubTab(state.subTab) !== 'tasks';
         var wantFocus = el.getAttribute('data-focus') || '';

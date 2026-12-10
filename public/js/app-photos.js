@@ -2201,6 +2201,12 @@
       return;
     }
 
+    /* v40.69 — SAMDO AI 렌더링 (독립 모듈 · public/js/app-samdo.js) */
+    if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'samdo' && typeof renderSamdoView === 'function'){
+      renderSamdoView(view);
+      return;
+    }
+
     /* v40.46 — 계약 · 정산 · 견적서 (순수 견적 장부) */
     if (!PARTNER_MODE && !CLIENT_MODE && state.canEdit && state.tab === 'estimate' && typeof renderEstimateView === 'function'){
       renderEstimateView(view);

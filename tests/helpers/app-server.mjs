@@ -53,7 +53,7 @@ function applyHeaders(pathname, res, rules) {
   }
 }
 
-const API = ['schedule', 'photo', 'backup', 'contacts', 'contract-parse', 'finish-items', 'materials', 'push', 'worker-presets'];
+const API = ['schedule', 'photo', 'backup', 'contacts', 'contract-parse', 'finish-items', 'materials', 'push', 'worker-presets', 'samdo'];
 
 export async function startApp(opts) {
   const options = opts || {};

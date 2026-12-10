@@ -407,7 +407,7 @@ try { importScripts('/js/brand.js?v=40.68'); } catch (e) {}
    스텝퍼를 붙이고, 누르면 e.qa.rooms / e.qa.baths 와 함께 34평 기본 76개 중 door(방+욕실)·bath(욕실)
    품목 수량이 그 자리에서 다시 계산된다(줄·소계·합계·자동 태그·저장까지). 같은 평형 버튼을 다시 눌러도
    맞춰 둔 방·욕실 수는 그대로 둔다. 화면 캐시 올림. */
-const CACHE = 'ohu-schedule-v40.68';
+const CACHE = 'ohu-schedule-v40.69';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
