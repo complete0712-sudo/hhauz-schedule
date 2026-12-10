@@ -10360,7 +10360,7 @@ body.order-dragging .hm2-cib,body.order-dragging .hm2-cat-h.is-editing{pointer-e
 .ppr-t svg{width:19px;height:19px}
 .ppr-row{display:flex;align-items:flex-start;gap:8px;margin:0 0 7px}
 .ppr-row:last-child{margin-bottom:0}
-.ppr-lb{flex:0 0 116px;display:flex;align-items:center;gap:6px;min-height:38px;padding:6px 8px;
+.ppr-lb{flex:0 0 106px;display:flex;align-items:center;gap:6px;min-height:38px;padding:6px 8px;
   border-radius:10px;background:#F4EFE7;color:var(--ink);cursor:pointer}
 .ppr-lb input{flex:0 0 auto;width:16px;height:16px;margin:0;accent-color:var(--bronze);border-radius:4px}
 .ppr-lb b{font-size:11px;font-weight:800;letter-spacing:-.04em;line-height:1.25;word-break:keep-all}
@@ -10371,6 +10371,8 @@ body.order-dragging .hm2-cib,body.order-dragging .hm2-cat-h.is-editing{pointer-e
 select.ppr-in{background-image:linear-gradient(45deg,transparent 50%,#8B7F73 50%),linear-gradient(135deg,#8B7F73 50%,transparent 50%);
   background-position:calc(100% - 15px) 17px,calc(100% - 10px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;
   padding-right:28px}
+/* 폰에서 `조명 · 분위기` 고른 값이 잘리지 않게 — 전체 select 규칙(html body … 14/36px)보다 세게 */
+html body select.ppr-in:not(.no-box){padding-left:10px;padding-right:24px}
 .ppr-in::placeholder{color:#A7988A;font-weight:600}
 .ppr-in:focus{outline:none;border-color:#29231D;box-shadow:0 0 0 2px rgba(41,35,29,.08)}
 .ppr-ta{height:auto;min-height:76px;padding:8px 10px;resize:none;line-height:1.45}
