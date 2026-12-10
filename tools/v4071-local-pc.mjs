@@ -78,6 +78,20 @@ try {
     console.log('overlay finish:', JSON.stringify(await overlay()));
     await shot('pc-04-finish-mat');
   }
+  /* PC 사이드바 → 이미지 렌더링 (다른 경로) */
+  await ev("state.tab='home'; render(); 1");
+  await sleep(1200);
+  console.log('사이드바 렌더 관련:', await ev("JSON.stringify([].slice.call(document.querySelectorAll('button, a')).filter(function(b){return (b.innerText||'').indexOf('이미지 렌더링')>=0}).map(function(b){return JSON.stringify({cls:String(b.className), txt:(b.innerText||'').trim().replace(/\s+/g,' ').slice(0,30), act:b.getAttribute('data-act'), tab:b.getAttribute('data-tab'), sdact:b.getAttribute('data-sdact'), sub:b.getAttribute('data-sub'), key:b.getAttribute('data-key')})}))"));
+  await shot('pc-05-sidebar');
+  console.log('그룹 열기:', JSON.stringify(await tap("[data-act='pc-nav-group'][data-key='samdo'], .pcn-item[data-key='samdo']")));
+  await sleep(900);
+  await shot('pc-06-sidebar-open');
+  console.log('하위 항목:', await ev("JSON.stringify([].slice.call(document.querySelectorAll('[data-sdact=sub], [data-tab=samdo]')).map(function(b){return JSON.stringify({txt:(b.innerText||'').trim().replace(/\s+/g,' ').slice(0,20), sub:b.getAttribute('data-sub'), tab:b.getAttribute('data-tab')})}))"));
+  console.log('렌더링 시작 누름:', JSON.stringify(await tap("[data-sdact='sub'][data-sub='start']")));
+  await sleep(2000);
+  console.log('사이드바 결과:', await ev("JSON.stringify({tab:state.tab, sub:SAMDO.sub})"));
+  await shot('pc-07-samdo-sidebar');
+
   console.log('errors:', JSON.stringify(errs.slice(0, 6)));
 } catch (e) { console.log('ERR', e && (e.message || e)); }
 finally { try { ws.close(); } catch (e) {} try { ch.kill('SIGKILL'); } catch (e) {} try { await app.close(); } catch (e) {} console.log('done'); }

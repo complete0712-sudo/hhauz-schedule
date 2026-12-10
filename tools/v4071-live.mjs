@@ -78,7 +78,10 @@ try {
   await shot(TAG === 'post' ? 'm-proposal-mat' : TAG + '-proposal-mat');
   await esc();
 
-  /* ---- B. 자동 실사화 토글 ---- */
+  /* ---- B. 자동 실사화 토글 ---- (SKIP_AUTO=1 이면 저장을 하지 않으려고 누르지 않는다) */
+  if (process.env.SKIP_AUTO) {
+    console.log('auto toggle (건너뜀, 읽기만):', await ev("(function(){var a=document.querySelector('[data-act=sdmat-auto]'); if(!a) return {none:1}; var r=a.getBoundingClientRect(); var cs=getComputedStyle(a); var top=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2); return JSON.stringify({pressed:a.getAttribute('aria-pressed'), w:Math.round(r.width), h:Math.round(r.height), pe:cs.pointerEvents, hit:!!(top&&top.closest&&top.closest('[data-act=sdmat-auto]'))});})()"));
+  } else {
   const b0 = await ev("JSON.stringify({auto:!!(currentSite().proposal||{}).renderAuto})");
   const b = await tap('[data-act=sdmat-auto]');
   await sleep(1500);
@@ -90,6 +93,7 @@ try {
   const b2 = await ev("JSON.stringify({auto:!!(currentSite().proposal||{}).renderAuto})");
   if (b2.indexOf('true') >= 0) { await tap('[data-act=sdmat-auto]'); await sleep(1500); }
   console.log('auto after restore:', await ev("JSON.stringify({auto:!!(currentSite().proposal||{}).renderAuto})"));
+  }
 
   /* ---- C. 마감재 리스트 ---- */
   await ev("(function(){state.tab='finish'; render(); return 1})()");
@@ -115,8 +119,8 @@ try {
   const d = await tap("#allList [data-act='tab']");
   await sleep(2500);
   console.log('tap samdo:', JSON.stringify(d));
-  console.log('after samdo:', await ev("JSON.stringify({tab:state.tab, sheetHidden:document.getElementById('allSheet')?document.getElementById('allSheet').hidden:null, screen:!!document.querySelector('.sd-start, [data-sdact], .sd-kpis'), head:(document.querySelector('.sd-head, .win-title, .lvl1')||{}).innerText})"));
-  await shot(TAG + '-samdo-from-more');
+  console.log('after samdo:', await ev("JSON.stringify({crumb:(document.querySelector('.winbar .wt')||{}).innerText, tab:state.tab, sheetHidden:document.getElementById('allSheet')?document.getElementById('allSheet').hidden:null, screen:!!document.querySelector('.sd-start, [data-sdact], .sd-kpis'), head:(document.querySelector('.sd-head, .win-title, .lvl1')||{}).innerText})"));
+  await shot(TAG === 'post' ? 'm-samdo-from-more' : TAG + '-samdo-from-more');
   console.log('errors:', JSON.stringify(errs.slice(0, 10)));
 } catch (e) {
   console.log('ERR', e && (e.message || e));
