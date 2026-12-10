@@ -414,11 +414,12 @@ function sdStartHTML() {
 
 /* ============================================================ ② 진행 현황 */
 
-function sdStepperHTML(status) {
+function sdStepperHTML(status, failedStage) {
+  var at = (status === 'failed' && failedStage) ? failedStage : status;
   var idx = 0;
-  for (var i = 0; i < SAMDO_STAGES.length; i++) if (SAMDO_STAGES[i].key === status) idx = i;
-  if (status === 'reviewing') idx = 5;
-  if (status === 'completed') idx = 6;
+  for (var i = 0; i < SAMDO_STAGES.length; i++) if (SAMDO_STAGES[i].key === at) idx = i;
+  if (at === 'reviewing') idx = 5;
+  if (at === 'completed') idx = 6;
   return '<ol class="sd-steps">' + SAMDO_STAGES.map(function (s, i2) {
     var cls = i2 < idx ? 'done' : (i2 === idx ? 'now' : '');
     if (status === 'failed' && i2 === idx) cls = 'bad';
@@ -474,7 +475,7 @@ function sdProgressHTML() {
     + '<div class="sd-jh"><div><b>' + esc(job.siteName || sdSiteName(job.projectId) || '현장') + '</b>'
     +   '<span>' + esc(job.taskLabel || '') + ' · ' + esc(sdWhen(job.createdAt)) + '</span></div>'
     +   '<em class="sd-chip ' + sdStatusTone(job.status) + '">' + esc(sdStatusLabel(job.status)) + '</em></div>'
-    + sdStepperHTML(job.status)
+    + sdStepperHTML(job.status, job.failedStage)
     + (running ? '<div class="sd-runbar"><span class="spinner"></span><b>' + esc(sdStatusLabel(job.status)) + ' 중…</b>'
         + '<button type="button" class="btn sm" data-sdact="cancel">취소</button></div>' : '')
     + (job.status === 'failed' ? '<div class="sd-note bad"><b>실패' + (job.errorCode ? ' · ' + esc(job.errorCode) : '') + '</b><span>'

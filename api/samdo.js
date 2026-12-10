@@ -609,6 +609,7 @@ async function handleRun(req, res, id, cfg, providers) {
 async function failJob(id, res, code, message) {
   var r = await updateJob(id, function (j) {
     if (j.status === 'completed' || j.status === 'cancelled') return null;
+    j.failedStage = j.status;   /* 어느 단계에서 멈췄는지 화면에 그대로 보여 준다 */
     j.status = 'failed';
     j.errorCode = String(code || 'SAMDO_FAILED');
     j.errorMessage = String(message || '실패했습니다.').slice(0, 400);

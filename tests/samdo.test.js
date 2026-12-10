@@ -143,6 +143,7 @@ const REVIEW_FAIL = { scores: { A: 5, B: 3, C: 4, D: 4, E: 4, F: 4, G: 4, H: 4, 
 
 const realFetch = globalThis.fetch;
 let reviewPayload = REVIEW_PASS;
+let failGen = false;
 let genCalls = 0;
 let reviewCalls = 0;
 
@@ -160,6 +161,9 @@ globalThis.fetch = async function (url, opts) {
       return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(reviewPayload) }] } }] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
     genCalls += 1;
+    if (failGen) {
+      return new Response(JSON.stringify({ error: { message: 'simulated provider failure', status: 'RESOURCE_EXHAUSTED' } }), { status: 429, headers: { 'Content-Type': 'application/json' } });
+    }
     return new Response(JSON.stringify({
       candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: pngBytes(1536, 1024).toString('base64') } }] }, finishReason: 'STOP' }],
       usageMetadata: { promptTokenCount: 1000, candidatesTokenCount: 4166 }
@@ -287,6 +291,18 @@ test('SAMDO 서버 흐름 (작업 생성 · 실행 · 검수 · 한도 · 권한
       assert.equal(rev.body.job.status, 'queued');
       assert.equal(rev.body.job.retryCount, 1);
       assert.ok(rev.body.job.review, '실패한 검수 결과도 남아 있어야 합니다');
+    });
+
+    await t.test('생성 실패는 어느 단계에서 멈췄는지(failedStage) 남긴다', async () => {
+      const up = await upload(640, 480);
+      const created = await call('POST', '/api/samdo/jobs', { token, body: { siteId, sourceFileId: up.body.fileId, taskType: 'full' } });
+      const jobId = created.body.job.id;
+      failGen = true;
+      const run = await call('POST', '/api/samdo/jobs/' + jobId + '/run', { token, body: {} });
+      failGen = false;
+      assert.equal(run.body.job.status, 'failed');
+      assert.ok(run.body.job.failedStage, '실패 단계가 없습니다');
+      assert.equal(run.body.job.resultFileId, '', '실패했는데 결과 파일이 있습니다');
     });
 
     await t.test('작업 취소는 결과를 완료로 남기지 않는다', async () => {
