@@ -65,10 +65,25 @@
   }
  },
  "206": {
-  "class_type": "FluxKontextImageScale",
+  "class_type": "OHUDownlight",
   "inputs": {
    "image": [
     "205",
+    0
+   ],
+   "color_temp": 3500,
+   "brightness": 1,
+   "radius": 0.25
+  },
+  "_meta": {
+   "title": "천장 표시 위치 다운라이트"
+  }
+ },
+ "207": {
+  "class_type": "FluxKontextImageScale",
+  "inputs": {
+   "image": [
+    "206",
     0
    ]
   },
@@ -76,7 +91,7 @@
    "title": "1MP 맞춤"
   }
  },
- "207": {
+ "208": {
   "class_type": "LoadImage",
   "inputs": {
    "image": "ohau-material-01.png"
@@ -85,7 +100,7 @@
    "title": "자재 1: 포세린 600각 그레이"
   }
  },
- "208": {
+ "209": {
   "class_type": "LoadImage",
   "inputs": {
    "image": "ohau-material-02.png"
@@ -94,28 +109,28 @@
    "title": "자재 2: 그레이 모자이크 벽타일"
   }
  },
- "209": {
+ "210": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
     "201",
     0
    ],
-   "prompt": "Turn picture 1 into a real professional interior photograph, as if shot with a full-frame camera: true-to-life materials with fine surface texture, natural daylight mixed with warm interior lighting, soft realistic shadows, physically accurate reflections and glass. Keep exactly the same camera angle, room layout, wall positions, proportions, and every object in the same place and shape. Do not add, remove or duplicate anything. Replace the floor finish with the material shown in picture 2 (포세린 600각 그레이), matching its color, pattern and texture at realistic real-world scale. Replace the walls finish with the material shown in picture 3 (그레이 모자이크 벽타일), matching its color, pattern and texture at realistic real-world scale.",
+   "prompt": "Turn picture 1 into a real professional interior photograph, as if shot with a full-frame camera: true-to-life materials with fine surface texture, natural daylight mixed with warm interior lighting, soft realistic shadows, physically accurate reflections and glass. Keep exactly the same camera angle, room layout, wall positions, proportions, and every object in the same place and shape. Do not add, remove or duplicate anything. Light the room with recessed ceiling downlights casting soft pools of 3500K light; do not add wall sconces. Overall lighting: warm white 3500K, balanced exposure. Replace the floor finish with the material shown in picture 2 (포세린 600각 그레이), matching its color, pattern and texture at realistic real-world scale. Replace the walls finish with the material shown in picture 3 (그레이 모자이크 벽타일), matching its color, pattern and texture at realistic real-world scale.",
    "vae": [
     "202",
     0
    ],
    "image1": [
-    "206",
-    0
-   ],
-   "image2": [
     "207",
     0
    ],
-   "image3": [
+   "image2": [
     "208",
+    0
+   ],
+   "image3": [
+    "209",
     0
    ]
   },
@@ -123,7 +138,7 @@
    "title": "지시문 1"
   }
  },
- "210": {
+ "211": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -136,15 +151,15 @@
     0
    ],
    "image1": [
-    "206",
-    0
-   ],
-   "image2": [
     "207",
     0
    ],
-   "image3": [
+   "image2": [
     "208",
+    0
+   ],
+   "image3": [
+    "209",
     0
    ]
   },
@@ -152,11 +167,11 @@
    "title": "부정문 1"
   }
  },
- "211": {
+ "212": {
   "class_type": "VAEEncode",
   "inputs": {
    "pixels": [
-    "206",
+    "207",
     0
    ],
    "vae": [
@@ -168,7 +183,7 @@
    "title": "패스 1 인코드"
   }
  },
- "212": {
+ "213": {
   "class_type": "KSampler",
   "inputs": {
    "model": [
@@ -176,15 +191,15 @@
     0
    ],
    "positive": [
-    "209",
-    0
-   ],
-   "negative": [
     "210",
     0
    ],
-   "latent_image": [
+   "negative": [
     "211",
+    0
+   ],
+   "latent_image": [
+    "212",
     0
    ],
    "seed": 123456789,
@@ -198,11 +213,11 @@
    "title": "패스 1 · 실사화"
   }
  },
- "213": {
+ "214": {
   "class_type": "VAEDecode",
   "inputs": {
    "samples": [
-    "212",
+    "213",
     0
    ],
    "vae": [
@@ -214,7 +229,7 @@
    "title": "패스 1 결과"
   }
  },
- "214": {
+ "215": {
   "class_type": "UpscaleModelLoader",
   "inputs": {
    "model_name": "4x-UltraSharp.pth"
@@ -223,15 +238,15 @@
    "title": "업스케일 모델"
   }
  },
- "215": {
+ "216": {
   "class_type": "ImageUpscaleWithModel",
   "inputs": {
    "upscale_model": [
-    "214",
+    "215",
     0
    ],
    "image": [
-    "213",
+    "214",
     0
    ]
   },
@@ -239,11 +254,11 @@
    "title": "4x 업스케일"
   }
  },
- "216": {
+ "217": {
   "class_type": "ImageScaleBy",
   "inputs": {
    "image": [
-    "215",
+    "216",
     0
    ],
    "upscale_method": "lanczos",
@@ -253,11 +268,25 @@
    "title": "최종 1.50배"
   }
  },
- "217": {
+ "218": {
+  "class_type": "OHULightAdjust",
+  "inputs": {
+   "image": [
+    "217",
+    0
+   ],
+   "color_temp": 3500,
+   "brightness": 1
+  },
+  "_meta": {
+   "title": "조명 보정 3500K · 밝기 1"
+  }
+ },
+ "219": {
   "class_type": "SaveImage",
   "inputs": {
    "images": [
-    "216",
+    "218",
     0
    ],
    "filename_prefix": "OHU_render_qwen"

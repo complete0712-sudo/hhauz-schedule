@@ -49,6 +49,8 @@
 }
 .sd-field textarea{resize:vertical;line-height:1.45}
 .sd-field input:focus,.sd-field select:focus,.sd-field textarea:focus{outline:2px solid rgba(138,109,83,.35);outline-offset:1px;border-color:var(--sage)}
+/* v40.84 — 조명색·밝기 슬라이더 */
+.sd-field input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--sage)}
 .sd-field.sm input,.sd-field.sm select{min-height:36px;padding:7px 9px;font-size:12.5px}
 
 /* ---------- 원본 등록 ---------- */

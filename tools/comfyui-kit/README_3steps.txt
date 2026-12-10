@@ -161,6 +161,9 @@ OpenAI 크레딧을 쓰지 않고, 제안서에 고른 마감재 사진까지 �
 
 ■ 참고
 
+   · v40.85 — 전용 노드 3종 추가: O:HU 다운라이트(노란 천장 표시 위치 그대로 매입등 빛),
+     O:HU 조명 보정(색온도 2700~6500K·밝기), O:HU 각도 재투영(탑뷰를 눈높이 등으로).
+     앱 [이미지 렌더링 설정]의 각도·조명 컨트롤이 이 노드들을 씁니다. 예시: examples/workflow_eye_downlight.json
    · 일반화질 엔진(v4) 흐름: 원본 1MP → Depth+Canny(ControlNet Union ProMax) → 영역 인식(OneFormer)
      → 영역별 IP-Adapter(자재) → 1차 → 영역별 다시 그리기·합성 → 4x-UltraSharp → Tile 2차 디테일
    · 고화질 엔진 흐름: 공간 사진 1MP → Qwen-Image-Edit 2511 지시문(그림 1 = 공간, 그림 2·3 = 자재)

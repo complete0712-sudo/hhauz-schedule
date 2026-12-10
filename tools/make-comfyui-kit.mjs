@@ -20,8 +20,9 @@ import { buildWorkflow, buildEngineWorkflow } from '../lib/samdo/comfyui.js';
 
 const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SRC = path.join(REPO, 'tools/comfyui-kit');
-const OUT = '/workspace/downloads/OHU-comfyui-pc-kit';
-const ZIP = '/workspace/downloads/OHU-comfyui-pc-kit.zip';
+/* 확인용 출력 위치 — 기본은 대표님 작업 폴더. 다른 기계에서는 OHU_KIT_OUT/OHU_KIT_ZIP 으로 바꾼다. */
+const OUT = process.env.OHU_KIT_OUT || '/workspace/downloads/OHU-comfyui-pc-kit';
+const ZIP = process.env.OHU_KIT_ZIP || '/workspace/downloads/OHU-comfyui-pc-kit.zip';
 const PUB = path.join(REPO, 'public/dl/OHU-comfyui-pc-kit.zip');
 
 /* ---------- 1) 파일 복사 (.bat · .txt 는 CRLF, .py · .json 은 LF) ---------- */
@@ -35,7 +36,8 @@ const FILES = [
   ['ohu_nodes/__init__.py', 'lf'],
   ['examples/workflow_photo_high.json', 'lf'],
   ['examples/workflow_structure_high.json', 'lf'],
-  ['examples/workflow_qwen_high.json', 'lf']
+  ['examples/workflow_qwen_high.json', 'lf'],
+  ['examples/workflow_eye_downlight.json', 'lf']
 ];
 
 /* 예시 JSON — 앱이 실제로 보내는 그래프로 다시 쓴다(자재 3개 · 고화질). */
@@ -63,6 +65,19 @@ for (const mode of ['photo', 'structure']) {
   fs.writeFileSync(path.join(SRC, 'examples/workflow_qwen_high.json'), JSON.stringify(qx.workflow, null, 1) + '\n', 'utf8');
 }
 
+/* v40.84 — 다른 각도(눈높이) + 천장 다운라이트 + 전구색 예시 */
+{
+  const ex = buildWorkflow({
+    quality: 'high', mode: 'structure', srcWidth: 4000, srcHeight: 3000, sourceName: 'ohau-source.png', seed: 123456789,
+    viewAngle: 'eye', lightTempK: 2700, lightBrightness: 1.2, downlight: true,
+    materials: [
+      { image: 'ohau-material-01.png', title: '오크 헤링본 강마루', label: '바닥', category: '바닥재' },
+      { image: 'ohau-material-02.png', title: '실크벽지 웜그레이', label: '벽', category: '벽지' }
+    ]
+  });
+  fs.writeFileSync(path.join(SRC, 'examples/workflow_eye_downlight.json'), JSON.stringify(ex.workflow, null, 1) + '\n', 'utf8');
+}
+
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 for (const [name, eol] of FILES) {
@@ -86,7 +101,7 @@ const app = buildWorkflow({
 });
 const sample = JSON.parse(fs.readFileSync(path.join(SRC, 'examples/workflow_structure_high.json'), 'utf8'));
 const sampleNodes = Object.values(sample).map((n) => n && n.class_type).filter(Boolean);
-const mustHave = ['OneFormer-ADE20K-SemSegPreprocessor', 'OHURegionMask', 'InpaintModelConditioning', 'ImageCompositeMasked', 'IPAdapterAdvanced', 'SaveImage'];
+const mustHave = ['OneFormer-ADE20K-SemSegPreprocessor', 'OHURegionMask', 'InpaintModelConditioning', 'ImageCompositeMasked', 'IPAdapterAdvanced', 'SaveImage', 'OHUDownlight', 'OHULightAdjust'];
 const missing = mustHave.filter((n) => sampleNodes.indexOf(n) < 0);
 if (missing.length) throw new Error('예시 그래프에 v4 노드가 없습니다: ' + missing.join(', '));
 const sampleTypes = Array.from(new Set(sampleNodes)).sort().join(',');

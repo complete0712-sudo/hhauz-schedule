@@ -41,7 +41,7 @@
 - 관리자/시공자 화면 구분은 **경로**로 합니다(`/admin` → 로그인 창, `/partner` → 시공자 화면). 그래서 세 HTML이 같은 js를 씁니다.
 - `public/admin.html`·`public/partner.html` 은 `python3 scripts/make-admin.py` 로 `index.html` 에서 다시 만듭니다(제목·OG 메타만 다름). **직접 고치지 마세요.**
   v39.87: 스크립트가 문구가 아니라 태그 자리를 찾아 바꾸므로 `index.html` 문구가 바뀌어도 깨지지 않습니다. `python3 scripts/make-admin.py --check` 로 어긋남만 점검할 수 있고, `npm test` 가 같은 점검을 합니다.
-- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v40.84` · `?v=40.84`). **둘이 다르면 `npm test` 가 실패합니다.**
+- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v40.85` · `?v=40.85`). **둘이 다르면 `npm test` 가 실패합니다.**
 
 ## 개발 원칙 — 내부용에서 판매용까지
 
@@ -1533,6 +1533,15 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
   스크린샷은 `shots/v40.41-local` · `shots/v40.41-live`.
 
 
+## v40.85 — 다른 각도로 보기 · 천장 다운라이트 · 조명색/밝기
+
+- **기능** — 앱 [이미지 렌더링 설정]에 각도(탑뷰·눈높이·왼쪽·오른쪽·문 앞)와 조명(색온도 2700~6500K · 밝기 · 천장 다운라이트) 컨트롤을 더했다.
+  워크플로우 파라미터 `viewAngle` · `lightTempK` · `lightBrightness` · `downlight` 로 두 엔진(Qwen · SDXL) 모두에 넘어간다.
+- **전용 노드 3종**(`tools/comfyui-kit/ohu_nodes`) — `OHUDownlight`(노란 천장 표시 위치 그대로 매입등 빛) · `OHULightAdjust`(색온도·밝기 보정) · `OHUReprojectView`(탑뷰를 다른 각도로 재투영).
+  예시 `examples/workflow_eye_downlight.json`. PC 키트는 `node tools/make-comfyui-kit.mjs` 로 다시 만들었다.
+- **이름 유지** — 엔진 이름은 v40.84 의 `고화질 (Qwen)` · `일반화질 (SDXL)` 그대로. 설명서(대표님 보강본)도 그대로 두고 새 노드 안내 한 줄만 더했다.
+- **판** — `?v=40.85` · `sw.js` `CACHE = ohu-schedule-v40.85` · `CARD_V` 40.85.
+
 ## v40.84 — 렌더링 엔진 이름 통일: `고화질 (Qwen)` · `일반화질 (SDXL)`
 
 - **왜** — 대표님 #43124 `"이름만 바꿔그냥 더 좋은걸 고화질 아닌걸 일반화질"`. 기능은 v40.83 그대로 두고 화면·설명서에서 부르는 이름만 바꿨다.
@@ -1561,7 +1570,7 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
   Qwen 은 지시문에, SDXL 은 긍정(`keep exactly: …`)·부정(`arrows, text labels, yellow circle symbols`)에 넣는다. 키가 없거나 실패하면 분석 없이 그대로 진행.
 - **화면** — ComfyUI 카드에 `렌더링 엔진` 선택(자동·고사양 실사·기본), 연결 테스트에 고사양 엔진 준비 상태와 VRAM 에 맞는 설치 번호 안내, 결과 창에 `엔진` · `사진 자동 인식` 줄.
 - **PC 키트** — `3_install_qwen_engine.bat`(1=GGUF · 2=FP8, ComfyUI-GGUF 노드, 텍스트 인코더·VAE·Lightning LoRA), 예시 `examples/workflow_qwen_high.json`, README 2-1단계.
-- **판** — `?v=40.83` · `sw.js` `CACHE = ohu-schedule-v40.83` · `CARD_V` 40.83.
+- **판** — `?v=40.84` · `sw.js` `CACHE = ohu-schedule-v40.84` · `CARD_V` 40.84.
 - **검증** — `npm test` 290건 전부 통과(신규 `tests/v4083-qwen-scene.test.js` 9건: Qwen 그래프·지시문·장면 정리·가짜 Gemini 호출·연결 테스트·엔진 고르기·서버 전 흐름).
   `tools/v4083-e2e.mjs`(가짜 Gemini + Qwen 이 깔린 가짜 ComfyUI + 헤드리스 크롬): 연결 테스트에 고사양 엔진 준비 표시 → 제안서에서 초고화질 실행 → 사진 분석 1회 →
   /prompt 에 Qwen 그래프(GGUF · 20스텝 · 분석 물체·도면 표시 제거·자재 지시) → 결과 → 제안서 반영, 화면에 엔진·자동 인식 줄 확인.

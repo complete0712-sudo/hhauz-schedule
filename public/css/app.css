@@ -10392,6 +10392,12 @@ html body .ppr-in:not(.no-box)::placeholder{font-size:14px}
 .ppr-cm{padding:12px 14px;gap:8px}
 .ppr-mbs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ppr-mhint{margin:0;font-size:10.5px;font-weight:750;color:var(--faint);letter-spacing:-.02em;line-height:1.35}
+/* v40.84 — 각도 버튼·조명 슬라이더 */
+.ppr-dlrow{display:flex;align-items:flex-start;gap:8px;margin:0}
+.ppr-dlrow.is-off .ppr-ctl{opacity:.5}
+.ppr-lb2{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.ppr-lb2 b{color:var(--bronze)}
+.ppr-range{width:100%;height:28px;margin:0;accent-color:var(--bronze)}
 
 /* ④ 3D 렌더링 실행 */
 .ppr-f{flex:0 0 auto;padding:8px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
@@ -12460,6 +12466,7 @@ html body .ppr-in:not(.no-box)::placeholder{font-size:14px}
 .ppr-cnt{font-size:10.5px}
 .ppr-qb{font-size:12.5px}
 .ppr-mhint{font-size:10.5px}
+.ppr-lb2{font-size:11px}
 .ppr-run{font-size:17px}
 @media (min-width:760px){.ppr-h b{font-size:20px}}
 @media (min-width:760px){.ppr-lb b{font-size:12.5px}}
@@ -14973,6 +14980,8 @@ html body #view .btn.primary,
 .ppr-qb{color:var(--ink)}
 .ppr-qb.on{color:#FFFCF6}
 .ppr-mhint{color:var(--faint)}
+.ppr-lb2{color:var(--ink)}
+.ppr-lb2 b{color:var(--bronze)}
 .ppr-run{color:#FFFCF6}
 @media (prefers-color-scheme: dark){.ppr-prev{color:var(--sub)}}
 /* ==== /가독성 자동 생성 끝 ==== */

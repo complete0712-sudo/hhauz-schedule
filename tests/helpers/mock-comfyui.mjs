@@ -136,6 +136,16 @@ function objectInfo(opts) {
         optional: { reference: ['IMAGE', {}] }
       }
     },
+    /* v40.84 — 전용 노드 3종(다운라이트 · 조명 보정 · 각도 재투영) */
+    OHUDownlight: {
+      input: { required: { image: ['IMAGE', {}], color_temp: ['INT', {}], brightness: ['FLOAT', {}], radius: ['FLOAT', {}] } }
+    },
+    OHULightAdjust: {
+      input: { required: { image: ['IMAGE', {}], color_temp: ['INT', {}], brightness: ['FLOAT', {}] }, optional: { mask: ['MASK', {}] } }
+    },
+    OHUReprojectView: {
+      input: { required: { image: ['IMAGE', {}], depth: ['IMAGE', {}], yaw_deg: ['FLOAT', {}], pitch_deg: ['FLOAT', {}], focal_scale: ['FLOAT', {}] } }
+    },
     DifferentialDiffusion: { input: { required: { model: ['MODEL', {}] } } },
     InpaintModelConditioning: {
       input: {
