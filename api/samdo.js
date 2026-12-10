@@ -51,8 +51,11 @@ import {
 import {
   COMFY_MODELS, normalizeUrl, presetOf, testConnection, buildWorkflow, buildComfyPrompt,
   uploadImage, submitPrompt, getHistory, pickOutputImage, historyState, fetchView, describeRun,
-  MODES, MODE_LABELS, DEFAULT_MODE, REGIONS, regionOfMaterial
+  MODES, MODE_LABELS, DEFAULT_MODE, REGIONS, regionOfMaterial,
+  buildEngineWorkflow, pickEngine, ENGINE_LABELS, QWEN_MODELS
 } from '../lib/samdo/comfyui.js';
+/* v40.83 — 공간 사진 자동 인식(시점 · 남길 물체 · 지울 도면 표시) */
+import { analyzeScene, sceneForSdxl, sceneLine } from '../lib/samdo/scene.js';
 
 /* Vercel 요청 본문 한도(4.5MB) 안에서 이미지 base64 를 받는다. */
 const MAX_BODY = 4 * 1024 * 1024;
@@ -247,7 +250,13 @@ async function handleStatus(req, res, cfg) {
       /* v40.81 — 렌더링 방식(기본: 구조 우선)과 v3 그래프 안내 */
       mode: DEFAULT_MODE,
       modes: MODE_LABELS,
-      workflow: 'v3'
+      workflow: 'v4',
+      /* v40.83 */
+      engine: cfg.comfyEngine || 'auto',
+      engines: ENGINE_LABELS,
+      qwenModels: QWEN_MODELS,
+      sceneAnalysis: cfg.sceneAnalysis !== false,
+      sceneReady: !!(providers.gemini || providers.openai)
     },
     engineReady: !!(providers.openai || providers.gemini || comfyUrl),
     reviewProvider: cfg.reviewProvider,
@@ -297,6 +306,9 @@ function cleanConfigPatch(body, cfg) {
   if (typeof b.imageModel === 'string') next.imageModel = b.imageModel.trim().slice(0, 80);
   /* v40.79 — ComfyUI 서버 주소(빈 값이면 지우기). http(s) 가 아니면 저장하지 않는다. */
   if (typeof b.comfyuiUrl === 'string') next.comfyuiUrl = normalizeUrl(b.comfyuiUrl);
+  /* v40.83 — ComfyUI 엔진 선택(auto: Qwen 이 깔려 있으면 Qwen) · 사진 자동 인식 켜고 끄기 */
+  if (['auto', 'sdxl', 'qwen'].indexOf(String(b.comfyEngine)) >= 0) next.comfyEngine = String(b.comfyEngine);
+  if (typeof b.sceneAnalysis === 'boolean') next.sceneAnalysis = b.sceneAnalysis;
   if (b.comfyModels && typeof b.comfyModels === 'object') {
     var cm = {};
     Object.keys(COMFY_MODELS).forEach(function (k) {
@@ -527,6 +539,19 @@ async function comfySubmit(job, providers, src) {
     pairs.push({ name: mu.name, m: meta[i] || {} });
   }
 
+  /* v40.83 — 공간 사진 자동 인식. 같은 작업을 다시 돌리면 앞서 분석한 값을 쓴다. 실패해도 계속한다. */
+  var scene = job.scene && job.scene.v ? job.scene : null;
+  var sceneNote = '';
+  if (!scene && providers.sceneAnalysis !== false) {
+    var an = await analyzeScene({ base64: src.base64, mime: src.type }, providers.keys || {}, { timeoutMs: 15000 });
+    if (an.ok) scene = an.scene;
+    else sceneNote = an.code || '';
+  }
+
+  /* v40.83 — 엔진 고르기(auto 는 PC 에 Qwen 이 깔려 있으면 Qwen). */
+  var picked = await pickEngine(url, providers.image.engine || 'auto', {}, 8000);
+  if (!picked.engine) return { ok: false, stage: 'engine', code: 'COMFY_ENGINE_MISSING', message: picked.why };
+
   /* 사진과 메타는 순서대로 온다 — 올라간 사진 순서에 메타를 하나씩 맞춰 영역을 정한다. */
   var materials = pairs.map(function (p) {
     var m = p.m || {};
@@ -534,7 +559,11 @@ async function comfySubmit(job, providers, src) {
     return { image: p.name, title: m.title || '', label: m.label || '', category: m.category || '', region: region || undefined };
   });
 
-  var built = buildWorkflow({
+  var built = buildEngineWorkflow({
+    engine: picked.engine,
+    variant: picked.variant,
+    scene: scene,
+    sceneHints: sceneForSdxl(scene),
     quality: job.quality,
     mode: job.mode || DEFAULT_MODE,
     srcWidth: job.source && job.source.width,
@@ -550,9 +579,15 @@ async function comfySubmit(job, providers, src) {
   return {
     ok: true, promptId: sub.promptId, built: built,
     uploadedSource: up.name, materialNames: pairs.map(function (p) { return p.name; }),
-    materials: built.info.materials, mode: built.mode,
+    materials: built.info.materials, inpainted: built.inpainted || [], mode: built.mode,
+    engine: built.engine, engineLabel: built.engineLabel, engineWhy: picked.why, variant: picked.variant || '',
+    scene: scene, sceneLine: sceneLine(scene), sceneNote: sceneNote,
     size: built.size, output: built.output, preset: built.preset, pipeline: built.pipeline,
-    describe: describeRun({ quality: job.quality, mode: built.mode, size: built.size, output: built.output, materials: built.info.materials })
+    describe: built.engine === 'qwen'
+      ? 'ComfyUI Qwen-Image-Edit 2511(' + (picked.variant === 'fp8' ? 'FP8' : 'GGUF') + ') · ' + built.preset.label + '(' + built.preset.steps + '스텝) · '
+        + built.info.passes + '패스 · 자재 ' + built.info.materials.length + '장' + (scene ? ' · 사진 자동 인식' : '') + ' · '
+        + built.size.width + '×' + built.size.height + ' → ' + built.output.width + '×' + built.output.height
+      : describeRun({ quality: job.quality, mode: built.mode, size: built.size, output: built.output, materials: built.info.materials })
   };
 }
 
@@ -844,9 +879,17 @@ async function handleRun(req, res, id, cfg, providers) {
           preset: sub.preset ? sub.preset.key : '',
           /* v40.81 — v3 그래프: Tile 디테일 패스를 쓰고, 어느 자재가 어느 영역에 들어갔는지 남긴다. */
           mode: sub.mode || j.mode || DEFAULT_MODE,
-          modeLabel: MODE_LABELS[sub.mode || j.mode || DEFAULT_MODE] || '',
+          modeLabel: sub.engine === 'qwen' ? '고사양 실사' : (MODE_LABELS[sub.mode || j.mode || DEFAULT_MODE] || ''),
           materials: sub.materials || [],
-          tile: true,
+          /* v40.82 — 자재대로 다시 그린 영역(인페인팅) */
+          inpainted: sub.inpainted || [],
+          /* v40.83 — 쓴 엔진 · 공간 사진 자동 인식 */
+          engine: sub.engine || 'sdxl',
+          engineLabel: sub.engineLabel || '',
+          engineWhy: sub.engineWhy || '',
+          variant: sub.variant || '',
+          sceneLine: sub.sceneLine || '',
+          tile: sub.engine !== 'qwen',
           upscale: true,
           sampler: (sub.preset && sub.preset.sampler) || '',
           pipeline: sub.pipeline || [],
@@ -854,6 +897,8 @@ async function handleRun(req, res, id, cfg, providers) {
           uploadedSource: sub.uploadedSource || '',
           describe: sub.describe || ''
         };
+        /* v40.83 — 다시 돌릴 때 같은 분석을 쓴다 */
+        if (sub.scene) j.scene = sub.scene;
         return j;
       });
       if (!claimed2.ok) return sendJson(res, 409, { ok: false, code: 'SAMDO_CANCELLED', error: '취소된 작업입니다.' });
@@ -864,6 +909,11 @@ async function handleRun(req, res, id, cfg, providers) {
         ok: true, next: 'comfy_poll', job: claimed2.job,
         promptId: sub.promptId, comfy: claimed2.job.comfy, ms: 0
       });
+    }
+    /* v40.83 — Qwen 으로 지정했는데 PC 에 없으면 설치 문제다 — 다른 엔진으로 몰래 넘기지 않고 이유를 그대로 알린다. */
+    if (sub.code === 'COMFY_ENGINE_MISSING') {
+      await bumpStats(ymNow(), { calls: 1, failed: 1, model: 'comfyui-qwen', siteId: job.projectId });
+      return failJob(id, res, sub.code, String(sub.message || '').slice(0, 280) + ' — PC 키트의 3_install_qwen_engine.bat 을 실행하거나, 엔진을 자동으로 바꿔 주세요.');
     }
     if (!providers.fallback) {
       await bumpStats(ymNow(), { calls: 1, failed: 1, model: 'comfyui-sdxl', siteId: job.projectId });
@@ -880,7 +930,7 @@ async function handleRun(req, res, id, cfg, providers) {
     if (comfyFallbackFrom) {
       j.attempts = (j.attempts || []).concat([{
         n: (j.attempts || []).length + 1, at: new Date().toISOString(), provider: 'comfyui',
-        model: 'sdxl', size: j.size, quality: j.quality, ms: 0, ok: false,
+        model: 'comfyui', size: j.size, quality: j.quality, ms: 0, ok: false,
         errorCode: 'COMFY_OFFLINE', errorMessage: 'ComfyUI 에 연결하지 못해 ' + gen.provider + ' 로 이어서 실행했습니다.',
         costUsd: 0, costBasis: ''
       }]);

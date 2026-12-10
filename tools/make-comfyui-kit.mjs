@@ -1,4 +1,4 @@
-// 대표님 PC 용 ComfyUI 설치·실행 키트 묶기 (v40.81)
+// 대표님 PC 용 ComfyUI 설치·실행 키트 묶기 (v40.83 — 3_install_qwen_engine.bat 추가)
 //
 //   node tools/make-comfyui-kit.mjs
 //   → /workspace/downloads/OHU-comfyui-pc-kit/    (파일 그대로 · 확인용)
@@ -8,13 +8,15 @@
 // 원본은 `tools/comfyui-kit/` 에 있다 — 대표님이 #42811 로 주신 `OHU-comfyui-pc-kit-5` 의 내용 그대로이고,
 // 파일 이름만 영문으로 바꿨다(이전 zip 은 한글 파일명이 Windows 에서 깨졌다).
 //   1_install_models.bat · 2_start_OHU_comfyui.bat · README_3steps.txt · ohu_guard.py · examples/*.json
+// v40.82 — `OHU-comfyui-pc-kit-6`(v4): ohu_nodes/__init__.py(O:HU 영역 마스크 노드) 추가,
+//   예시 JSON 은 이 스크립트가 앱의 buildWorkflow 로 다시 만든다(앱이 보내는 그래프와 항상 같게).
 //
 // 압축은 파이썬 zipfile 로 만든다 — 모든 이름이 ASCII 라 어느 Windows/압축 프로그램에서도 그대로 보인다.
 // (한글 본문은 UTF-8 이고 .bat 은 chcp 65001 로 읽는다.)
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { buildWorkflow } from '../lib/samdo/comfyui.js';
+import { buildWorkflow, buildEngineWorkflow } from '../lib/samdo/comfyui.js';
 
 const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SRC = path.join(REPO, 'tools/comfyui-kit');
@@ -27,11 +29,39 @@ const PUB = path.join(REPO, 'public/dl/OHU-comfyui-pc-kit.zip');
 const FILES = [
   ['1_install_models.bat', 'crlf'],
   ['2_start_OHU_comfyui.bat', 'crlf'],
+  ['3_install_qwen_engine.bat', 'crlf'],
   ['README_3steps.txt', 'crlf'],
   ['ohu_guard.py', 'lf'],
+  ['ohu_nodes/__init__.py', 'lf'],
   ['examples/workflow_photo_high.json', 'lf'],
-  ['examples/workflow_structure_high.json', 'lf']
+  ['examples/workflow_structure_high.json', 'lf'],
+  ['examples/workflow_qwen_high.json', 'lf']
 ];
+
+/* 예시 JSON — 앱이 실제로 보내는 그래프로 다시 쓴다(자재 3개 · 고화질). */
+for (const mode of ['photo', 'structure']) {
+  const ex = buildWorkflow({
+    quality: 'high', mode, srcWidth: 4000, srcHeight: 3000, sourceName: 'ohau-source.png', seed: 123456789,
+    materials: [
+      { image: 'ohau-material-01.png', title: '오크 헤링본 강마루', label: '바닥', category: '바닥재' },
+      { image: 'ohau-material-02.png', title: '실크벽지 웜그레이', label: '벽', category: '벽지' },
+      { image: 'ohau-material-03.png', title: '무광 화이트 하부장', label: '주방가구', category: '주방가구' }
+    ]
+  });
+  fs.writeFileSync(path.join(SRC, 'examples/workflow_' + mode + '_high.json'), JSON.stringify(ex.workflow, null, 1) + '\n', 'utf8');
+}
+
+/* v40.83 — 고사양 실사 엔진(Qwen) 예시: GGUF · 고화질 · 자재 2장 */
+{
+  const qx = buildEngineWorkflow({
+    engine: 'qwen', variant: 'gguf', quality: 'high', srcWidth: 4000, srcHeight: 3000, sourceName: 'ohau-source.png', seed: 123456789,
+    materials: [
+      { image: 'ohau-material-01.png', title: '포세린 600각 그레이', label: '바닥', category: '바닥재' },
+      { image: 'ohau-material-02.png', title: '그레이 모자이크 벽타일', label: '벽', category: '벽타일' }
+    ]
+  });
+  fs.writeFileSync(path.join(SRC, 'examples/workflow_qwen_high.json'), JSON.stringify(qx.workflow, null, 1) + '\n', 'utf8');
+}
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -56,9 +86,9 @@ const app = buildWorkflow({
 });
 const sample = JSON.parse(fs.readFileSync(path.join(SRC, 'examples/workflow_structure_high.json'), 'utf8'));
 const sampleNodes = Object.values(sample).map((n) => n && n.class_type).filter(Boolean);
-const mustHave = ['OneFormer-ADE20K-SemSegPreprocessor', 'ImageColorToMask', 'GrowMask', 'IPAdapterAdvanced', 'SaveImage'];
+const mustHave = ['OneFormer-ADE20K-SemSegPreprocessor', 'OHURegionMask', 'InpaintModelConditioning', 'ImageCompositeMasked', 'IPAdapterAdvanced', 'SaveImage'];
 const missing = mustHave.filter((n) => sampleNodes.indexOf(n) < 0);
-if (missing.length) throw new Error('예시 그래프에 v3 노드가 없습니다: ' + missing.join(', '));
+if (missing.length) throw new Error('예시 그래프에 v4 노드가 없습니다: ' + missing.join(', '));
 const sampleTypes = Array.from(new Set(sampleNodes)).sort().join(',');
 const appTypes = Array.from(new Set(app.nodesUsed)).sort().join(',');
 if (sampleTypes !== appTypes) {
@@ -99,4 +129,4 @@ console.log('kit →', OUT);
 console.log('zip →', ZIP, '(' + Math.round(size / 1024) + 'KB)');
 console.log('app →', PUB);
 console.log('files', entries.length, entries.join(' · '));
-console.log('v3 sample nodes', app.nodesUsed.length, '· size', app.size.width + 'x' + app.size.height, '→', app.output.width + 'x' + app.output.height);
+console.log('v4 sample nodes', app.nodesUsed.length, '· size', app.size.width + 'x' + app.size.height, '→', app.output.width + 'x' + app.output.height);

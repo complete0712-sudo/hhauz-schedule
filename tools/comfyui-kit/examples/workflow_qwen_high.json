@@ -1,0 +1,269 @@
+{
+ "200": {
+  "class_type": "UnetLoaderGGUF",
+  "inputs": {
+   "unet_name": "qwen-image-edit-2511-Q4_K_M.gguf"
+  },
+  "_meta": {
+   "title": "Qwen-Image-Edit 2511 (GGUF Q4)"
+  }
+ },
+ "201": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  },
+  "_meta": {
+   "title": "Qwen2.5-VL 텍스트 인코더"
+  }
+ },
+ "202": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  },
+  "_meta": {
+   "title": "Qwen VAE"
+  }
+ },
+ "203": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "200",
+    0
+   ],
+   "shift": 3.1
+  },
+  "_meta": {
+   "title": "샘플링 shift 3.1"
+  }
+ },
+ "204": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "203",
+    0
+   ],
+   "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+   "strength_model": 1
+  },
+  "_meta": {
+   "title": "Lightning 4스텝"
+  }
+ },
+ "205": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "ohau-source.png"
+  },
+  "_meta": {
+   "title": "공간 사진"
+  }
+ },
+ "206": {
+  "class_type": "FluxKontextImageScale",
+  "inputs": {
+   "image": [
+    "205",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "1MP 맞춤"
+  }
+ },
+ "207": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "ohau-material-01.png"
+  },
+  "_meta": {
+   "title": "자재 1: 포세린 600각 그레이"
+  }
+ },
+ "208": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "ohau-material-02.png"
+  },
+  "_meta": {
+   "title": "자재 2: 그레이 모자이크 벽타일"
+  }
+ },
+ "209": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "201",
+    0
+   ],
+   "prompt": "Turn picture 1 into a real professional interior photograph, as if shot with a full-frame camera: true-to-life materials with fine surface texture, natural daylight mixed with warm interior lighting, soft realistic shadows, physically accurate reflections and glass. Keep exactly the same camera angle, room layout, wall positions, proportions, and every object in the same place and shape. Do not add, remove or duplicate anything. Replace the floor finish with the material shown in picture 2 (포세린 600각 그레이), matching its color, pattern and texture at realistic real-world scale. Replace the walls finish with the material shown in picture 3 (그레이 모자이크 벽타일), matching its color, pattern and texture at realistic real-world scale.",
+   "vae": [
+    "202",
+    0
+   ],
+   "image1": [
+    "206",
+    0
+   ],
+   "image2": [
+    "207",
+    0
+   ],
+   "image3": [
+    "208",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "지시문 1"
+  }
+ },
+ "210": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "201",
+    0
+   ],
+   "prompt": "3d render, cgi, sketchup look, cartoon, illustration, flat shading, plastic surfaces, black outlines, blurry, distorted perspective, bent lines, extra objects, missing objects, duplicate fixtures, arrows, dimension lines, text, labels, watermark, people",
+   "vae": [
+    "202",
+    0
+   ],
+   "image1": [
+    "206",
+    0
+   ],
+   "image2": [
+    "207",
+    0
+   ],
+   "image3": [
+    "208",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "부정문 1"
+  }
+ },
+ "211": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "206",
+    0
+   ],
+   "vae": [
+    "202",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "패스 1 인코드"
+  }
+ },
+ "212": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "204",
+    0
+   ],
+   "positive": [
+    "209",
+    0
+   ],
+   "negative": [
+    "210",
+    0
+   ],
+   "latent_image": [
+    "211",
+    0
+   ],
+   "seed": 123456789,
+   "steps": 4,
+   "cfg": 1,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1
+  },
+  "_meta": {
+   "title": "패스 1 · 실사화"
+  }
+ },
+ "213": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "212",
+    0
+   ],
+   "vae": [
+    "202",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "패스 1 결과"
+  }
+ },
+ "214": {
+  "class_type": "UpscaleModelLoader",
+  "inputs": {
+   "model_name": "4x-UltraSharp.pth"
+  },
+  "_meta": {
+   "title": "업스케일 모델"
+  }
+ },
+ "215": {
+  "class_type": "ImageUpscaleWithModel",
+  "inputs": {
+   "upscale_model": [
+    "214",
+    0
+   ],
+   "image": [
+    "213",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "4x 업스케일"
+  }
+ },
+ "216": {
+  "class_type": "ImageScaleBy",
+  "inputs": {
+   "image": [
+    "215",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "scale_by": 0.375
+  },
+  "_meta": {
+   "title": "최종 1.50배"
+  }
+ },
+ "217": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "216",
+    0
+   ],
+   "filename_prefix": "OHU_render_qwen"
+  },
+  "_meta": {
+   "title": "저장"
+  }
+ }
+}

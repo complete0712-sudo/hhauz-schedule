@@ -13,6 +13,8 @@ const OUTPUTS = {
   'OneFormer-ADE20K-SemSegPreprocessor': 1, ImageColorToMask: 1, MaskComposite: 1, GrowMask: 1,
   VAEEncode: 1, KSampler: 1, VAEDecode: 1, UpscaleModelLoader: 1, ImageUpscaleWithModel: 1,
   ImageScaleBy: 1, SaveImage: 0,
+  // v4 (v40.82~) — O:HU 영역 마스크 노드 · 인페인팅 · 합성
+  OHURegionMask: 3, DifferentialDiffusion: 1, InpaintModelConditioning: 3, ImageCompositeMasked: 1,
 };
 
 function checkGraph(g) {
@@ -69,19 +71,32 @@ test('자재 3개: 영역 마스크가 각자 붙음, 같은 영역 마스크는
   });
   checkGraph(prompt);
   assert.equal(byType(prompt, 'OneFormer-ADE20K-SemSegPreprocessor').length, 1);
+  // v4 — 영역 마스크는 OHURegionMask 한 노드가 만들고, 같은 영역은 재사용한다
+  const masks = byType(prompt, 'OHURegionMask');
+  assert.equal(masks.length, 2, '바닥·벽 두 영역만');
+  assert.deepEqual(masks.map((m) => m.inputs.region).sort(), ['floor', 'wall']);
   const ips = byType(prompt, 'IPAdapterAdvanced');
-  assert.equal(ips.length, 4);
+  assert.equal(ips.length, 4 + 2, '자재 4장 + 영역별 재그리기 2개');
   assert.equal(ips.filter((n) => n.inputs.attn_mask).length, 3);
-  assert.equal(byType(prompt, 'GrowMask').length, 2, '바닥·벽 두 영역만');
   assert.deepEqual(info.materials.map((m) => m.region), ['floor', 'wall', 'floor', null]);
   assert.equal(byType(prompt, 'KSampler')[0].inputs.denoise, 0.75);
   assert.match(info.positive, /floor: 오크 헤링본 강마루/);
-  // 두 샘플러 모두 마지막 IP-Adapter 모델을 씀
-  const lastIp = Object.entries(prompt).filter(([, n]) => n.class_type === 'IPAdapterAdvanced').pop()[0];
-  for (const ks of byType(prompt, 'KSampler')) assert.equal(ks.inputs.model[0], lastIp);
-  // 바닥 마스크 색 2개 (floor + rug)
-  const colors = byType(prompt, 'ImageColorToMask').map((n) => n.inputs.color);
-  assert.ok(colors.includes(REGIONS.floor.colors[0]) && colors.includes(REGIONS.floor.colors[1]));
+  // 1차·2차 샘플러 모두 마지막 IP-Adapter 모델을 씀
+  const lastIp = Object.entries(prompt).filter(([, n]) => n.class_type === 'IPAdapterAdvanced' && n._meta.title.startsWith('자재 ')).pop()[0];
+  const mainSamplers = Object.entries(prompt).filter(([, n]) => n.class_type === 'KSampler' && /1차 실사화|2차 디테일/.test(n._meta.title));
+  assert.equal(mainSamplers.length, 2);
+  for (const [, ks] of mainSamplers) assert.equal(ks.inputs.model[0], lastIp);
+  // v4 — 영역별 재그리기: 영역마다 한 번, 부드러운 마스크(출력 1)로 마스크 밖은 1차 결과 유지
+  assert.deepEqual(info.inpainted, ['floor', 'wall']);
+  const inpaints = byType(prompt, 'InpaintModelConditioning');
+  assert.equal(inpaints.length, 2);
+  for (const ic of inpaints) {
+    assert.equal(prompt[ic.inputs.mask[0]].class_type, 'OHURegionMask');
+    assert.equal(ic.inputs.mask[1], 1, '부드러운 마스크(soft_mask) 출력');
+  }
+  assert.equal(byType(prompt, 'ImageCompositeMasked').length, 2);
+  // 바닥 영역 마스크는 floor + rug 두 색을 다 잡는다
+  assert.equal(REGIONS.floor.colors.length, 2);
 });
 
 test('2차는 tile ControlNet 을 거침', () => {

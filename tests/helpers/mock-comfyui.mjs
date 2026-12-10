@@ -17,7 +17,7 @@
 import http from 'node:http';
 import zlib from 'node:zlib';
 import { readFileSync } from 'node:fs';
-import { COMFY_MODELS, REQUIRED_NODES } from '../../lib/samdo/comfyui.js';
+import { COMFY_MODELS, REQUIRED_NODES, QWEN_MODELS } from '../../lib/samdo/comfyui.js';
 
 /* ---------- PNG 만들기(외부 라이브러리 없이) ---------- */
 
@@ -122,20 +122,32 @@ function objectInfo(opts) {
       input: { required: { image: ['IMAGE', {}] }, optional: { ckpt_name: [list('depthAnything'), {}], resolution: ['INT', {}] } }
     },
     CannyEdgePreprocessor: { input: { required: { image: ['IMAGE', {}] } } },
-    /* v40.81 — OneFormer ADE20K 영역 인식(controlnet_aux) + 색→마스크 3종 */
+    /* v40.81 — OneFormer ADE20K 영역 인식(controlnet_aux) */
     'OneFormer-ADE20K-SemSegPreprocessor': {
       input: { required: { image: ['IMAGE', {}] }, optional: { ckpt_name: [list('oneFormer'), {}], resolution: ['INT', {}] } }
     },
-    ImageColorToMask: { input: { required: { image: ['IMAGE', {}], color: ['INT', {}] } } },
-    MaskComposite: {
+    /* v40.82 — O:HU 전용 영역 마스크 + 영역별 다시 그리기 */
+    OHURegionMask: {
       input: {
         required: {
-          destination: ['MASK', {}], source: ['MASK', {}], x: ['INT', {}], y: ['INT', {}],
-          operation: [['add', 'subtract', 'multiply'], {}]
-        }
+          segmentation: ['IMAGE', {}], region: [['floor', 'wall', 'ceiling', 'cabinet', 'door', 'counter', 'curtain'], {}],
+          tolerance: ['INT', {}], grow: ['INT', {}], feather: ['INT', {}]
+        },
+        optional: { reference: ['IMAGE', {}] }
       }
     },
-    GrowMask: { input: { required: { mask: ['MASK', {}], expand: ['INT', {}], tapered_corners: ['BOOLEAN', {}] } } },
+    DifferentialDiffusion: { input: { required: { model: ['MODEL', {}] } } },
+    InpaintModelConditioning: {
+      input: {
+        required: { positive: ['CONDITIONING', {}], negative: ['CONDITIONING', {}], vae: ['VAE', {}], pixels: ['IMAGE', {}], mask: ['MASK', {}], noise_mask: ['BOOLEAN', {}] }
+      }
+    },
+    ImageCompositeMasked: {
+      input: {
+        required: { destination: ['IMAGE', {}], source: ['IMAGE', {}], x: ['INT', {}], y: ['INT', {}], resize_source: ['BOOLEAN', {}] },
+        optional: { mask: ['MASK', {}] }
+      }
+    },
     IPAdapterUnifiedLoader: { input: { required: { model: ['MODEL', {}] } } },
     IPAdapterAdvanced: { input: { required: { model: ['MODEL', {}], ipadapter: ['IPADAPTER', {}], image: ['IMAGE', {}] } } },
     IPAdapterModelLoader: { input: { required: { ipadapter_file: [list('ipadapter'), {}] } } },
@@ -146,6 +158,20 @@ function objectInfo(opts) {
       input: { required: { image: ['IMAGE', {}], upscale_method: [['nearest-exact', 'bilinear', 'area', 'bicubic', 'lanczos'], {}], scale_by: ['FLOAT', {}] } }
     }
   };
+  /* v40.83 — 고사양 실사 엔진(Qwen-Image-Edit-2511). opts.qwen: 'gguf' | 'fp8' 이면 노드·모델이 깔린 PC 를 흉내 낸다. */
+  if (opts.qwen) {
+    const Q = QWEN_MODELS;
+    info.CLIPLoader = { input: { required: { clip_name: [[Q.textEncoder, 'clip_l.safetensors'], {}], type: [['stable_diffusion', 'qwen_image'], {}] }, optional: { device: [['default', 'cpu'], {}] } } };
+    info.VAELoader = { input: { required: { vae_name: [[Q.vae, 'sdxl_vae.safetensors'], {}] } } };
+    info.ModelSamplingAuraFlow = { input: { required: { model: ['MODEL', {}], shift: ['FLOAT', {}] } } };
+    info.LoraLoaderModelOnly = { input: { required: { model: ['MODEL', {}], lora_name: [[Q.lightning], {}], strength_model: ['FLOAT', {}] } } };
+    info.TextEncodeQwenImageEditPlus = {
+      input: { required: { clip: ['CLIP', {}], prompt: ['STRING', {}] }, optional: { vae: ['VAE', {}], image1: ['IMAGE', {}], image2: ['IMAGE', {}], image3: ['IMAGE', {}] } }
+    };
+    info.FluxKontextImageScale = { input: { required: { image: ['IMAGE', {}] } } };
+    info.UNETLoader = { input: { required: { unet_name: [opts.qwen === 'fp8' ? [Q.unetFp8] : ['flux1-dev.safetensors'], {}], weight_dtype: [['default', 'fp8_e4m3fn'], {}] } } };
+    if (opts.qwen === 'gguf') info.UnetLoaderGGUF = { input: { required: { unet_name: [[Q.unetGguf], {}] } } };
+  }
   for (const name of opts.omitNodes || []) delete info[name];
   /* 노드 팩 판이 달라 required 입력이 늘어난 상황을 흉내 낸다. */
   for (const [node, keys] of Object.entries(opts.requireInputs || {})) {
@@ -204,7 +230,8 @@ export async function startMockComfy(opts = {}) {
 
     if (path === '/object_info' || path.startsWith('/object_info/')) {
       const one = path.slice('/object_info/'.length);
-      if (one) return json(info[decodeURIComponent(one)] || {});
+      /* 실제 ComfyUI 처럼 { 노드이름: 정의 } 로 돌려준다(없으면 빈 객체). */
+      if (one) { const nm = decodeURIComponent(one); return json(info[nm] ? { [nm]: info[nm] } : {}); }
       return json(info);
     }
 

@@ -305,6 +305,9 @@
 .sd-comfy{border-color:rgba(138,109,83,.3);background:linear-gradient(180deg,var(--sage-soft),var(--card) 62%)}
 .sd-comfy-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end}
 .sd-comfy-row .btn{min-height:42px;padding:0 14px;font-size:12.5px;white-space:nowrap}
+/* v40.83 — 렌더링 엔진 선택 줄(한 칸 전체) */
+.sd-comfy-row.sd-comfy-engine{grid-template-columns:1fr;margin-top:10px}
+.sd-comfy-row.sd-comfy-engine .sd-field{grid-column:1 / -1}
 .sd-comfy .sd-link{margin-left:auto}
 .sd-comfy-res{margin-top:11px;padding:11px 12px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card)}
 .sd-comfy-res.ok{border-color:rgba(138,109,83,.34)}

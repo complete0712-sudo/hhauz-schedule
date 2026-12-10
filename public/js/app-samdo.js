@@ -385,7 +385,7 @@ function sdComfyResultHTML() {
   }).join('');
   var fix = [];
   if ((r.missingModels || []).length) {
-    fix.push('모델 ' + r.missingModels.length + '개가 없습니다 — PC 에서 <b>1_모델_노드_설치.bat</b> 을 한 번 실행하면 내려받습니다.');
+    fix.push('모델 ' + r.missingModels.length + '개가 없습니다 — PC 에서 <b>1_install_models.bat</b> 을 한 번 실행하면 내려받습니다.');
   }
   if (missNodePacks.length) {
     fix.push('노드 팩이 없습니다: <b>' + esc(missNodePacks.join(' · ')) + '</b> — 1번 파일이 함께 설치합니다.');
@@ -405,6 +405,23 @@ function sdComfyResultHTML() {
     + '<ul class="sd-comfy-models">' + rows + '</ul>'
     + (fix.length ? '<div class="sd-note warn"><b>설치가 더 필요합니다</b><span>' + fix.join('</span><span>') + '</span></div>'
       : '<p class="sd-comfy-good">모델·노드가 모두 준비되었습니다 — 바로 렌더링할 수 있습니다.</p>')
+    + sdComfyQwenHTML(r.qwen, gpu)
+    + '</div>';
+}
+
+/* v40.83 — 고사양 실사 엔진(Qwen) 준비 상태. VRAM 에 맞는 설치 선택지를 함께 알려 준다. */
+function sdComfyQwenHTML(qw, gpu) {
+  if (!qw || qw.unknown) return '';
+  if (qw.ready) {
+    return '<p class="sd-comfy-good">고사양 실사 엔진(Qwen-Image-Edit 2511 · ' + (qw.variant === 'fp8' ? 'FP8' : 'GGUF') + ')도 준비되었습니다 — 엔진이 [자동]이면 이 엔진으로 그립니다.</p>';
+  }
+  var gb = gpu && gpu.vramTotalMb ? gpu.vramTotalMb / 1024 : 0;
+  var pick = !gb ? '' : (gb >= 22 ? ' 이 PC 는 VRAM ' + Math.round(gb) + 'GB — <b>2번(FP8)</b> 을 고르세요.'
+    : (gb >= 11 ? ' 이 PC 는 VRAM ' + Math.round(gb) + 'GB — <b>1번(GGUF)</b> 을 고르세요.'
+      : ' 이 PC 는 VRAM ' + Math.round(gb) + 'GB 라 고사양 엔진은 느리거나 메모리가 부족할 수 있습니다(12GB 이상 권장).'));
+  return '<div class="sd-note"><b>고사양 실사 엔진(Qwen) — 아직 설치 전</b>'
+    + '<span>PC 에서 <b>3_install_qwen_engine.bat</b> 을 실행하면 설치됩니다(약 25~35GB).' + pick + '</span>'
+    + ((qw.missing || []).length ? '<span>없는 것: ' + esc(qw.missing.slice(0, 4).join(' · ')) + '</span>' : '')
     + '</div>';
 }
 
@@ -415,6 +432,7 @@ function sdComfyGuideHTML() {
     + '<ol>'
     +   '<li><b>내려받기</b> — <a href="' + SD_COMFY_KIT + '" download>OHU-comfyui-pc-kit.zip</a> 을 PC 에 받아 압축을 풉니다(파일명이 모두 영문이라 Windows 에서 깨지지 않습니다).</li>'
     +   '<li><b>1_install_models.bat</b> — ComfyUI 폴더에서 한 번 실행하면 ControlNet·IP-Adapter 노드와 OneFormer·Depth·Union 모델을 자동으로 내려받습니다. ComfyUI 는 최신판(0.3.30 이상)이어야 합니다.</li>'
+    +   '<li><b>3_install_qwen_engine.bat</b> (선택 · 고사양 실사) — VRAM 12~16GB 는 1번(GGUF), 24GB 이상은 2번(FP8). 설치 후 엔진이 [자동]이면 알아서 이 엔진을 씁니다.</li>'
     +   '<li><b>2_start_OHU_comfyui.bat</b> — ComfyUI·문지기·터널을 함께 켜고 비밀 키가 붙은 주소(<b>/k/키</b>)를 콘솔에 크게 보여 줍니다. 그 주소를 그대로 위 칸에 넣고 [저장] → [연결 테스트].</li>'
     + '</ol>'
     + '<ul class="sd-comfy-files">'
@@ -443,9 +461,44 @@ function sdComfyCardHTML() {
     +   '<button type="button" class="btn sm" data-sdact="comfy-test"' + (busy ? ' disabled' : '') + '>' + (SAMDO.comfy.busy ? '확인 중…' : '연결 테스트') + '</button>'
     + '</div>'
     + (val && saved && val !== saved ? '<p class="sd-hintline">저장된 주소와 다릅니다 — [저장]을 눌러야 렌더링에 쓰입니다.</p>' : '')
+    + sdComfyEngineHTML()
     + sdComfyResultHTML()
     + sdComfyGuideHTML()
     + '</section>';
+}
+
+/* v40.83 — 렌더링 엔진(자동 · 고사양 실사 Qwen · 기본 SDXL) + 공간 사진 자동 인식 안내 */
+function sdComfyEngineHTML() {
+  var c = (SAMDO.status || {}).comfyui || {};
+  var cur = c.engine || 'auto';
+  var labels = c.engines || { auto: '자동(설치된 최고 엔진)', qwen: '고사양 실사(Qwen-Image-Edit)', sdxl: '기본(SDXL)' };
+  var opts = ['auto', 'qwen', 'sdxl'].map(function (k) {
+    return '<option value="' + k + '"' + (cur === k ? ' selected' : '') + '>' + esc(labels[k] || k) + '</option>';
+  }).join('');
+  var scene = c.sceneAnalysis === false ? '사진 자동 인식 꺼짐'
+    : (c.sceneReady ? '사진 자동 인식 켜짐 — 렌더링 전에 공간·시점·물체·도면 표시를 먼저 읽습니다'
+      : '사진 자동 인식은 서버에 Gemini 또는 OpenAI 키가 있어야 동작합니다');
+  return '<div class="sd-comfy-row sd-comfy-engine">'
+    + '<label class="sd-field"><span>렌더링 엔진</span><select data-sdinput="comfy-engine"' + (SAMDO.comfy.saving ? ' disabled' : '') + '>' + opts + '</select></label>'
+    + '</div>'
+    + '<p class="sd-hintline">' + esc(scene) + '</p>';
+}
+
+async function sdComfyEngineSave(value) {
+  SAMDO.comfy.saving = true;
+  renderSamdoView(document.getElementById('view'));
+  try {
+    var r = await sdApi('POST', '/config', { comfyEngine: value }, 20000);
+    if (!r || !r.ok) toast(sdErrText(r));
+    else {
+      SAMDO.config = r.config;
+      SAMDO.loaded = false;
+      await sdLoadStatus(true);
+      toast('렌더링 엔진: ' + ((((SAMDO.status || {}).comfyui || {}).engines || {})[value] || value));
+    }
+  } catch (e) { toast('엔진 설정을 저장하지 못했습니다'); }
+  SAMDO.comfy.saving = false;
+  if (sdOn()) renderSamdoView(document.getElementById('view'));
 }
 
 async function sdComfySave() {
@@ -976,6 +1029,7 @@ function sdBind() {
     var kind = t.getAttribute('data-sdinput');
     if (kind === 'site') { SAMDO.siteId = t.value; SAMDO.startError = null; return; }
     if (kind === 'comfy-url') { SAMDO.comfy.url = t.value; SAMDO.comfy.urlTouched = true; return; }
+    if (kind === 'comfy-engine') { sdComfyEngineSave(t.value); return; }
     if (kind === 'engine') { SAMDO.engineVersion = t.value; return; }
     if (kind === 'flt-site') { SAMDO.filters.siteId = t.value; return; }
     if (kind === 'flt-from') { SAMDO.filters.from = t.value; return; }
@@ -1681,10 +1735,18 @@ function sdmAreasHTML() {
   var job = SDM.job || {};
   var c = job.comfy || {};
   var line = sdmAreaLine(c.materials);
-  if (!line && !c.modeLabel) return '';
+  /* v40.82 — 자재대로 한 번 더 그린 자리(영역별 인페인팅) */
+  var redo = (Array.isArray(c.inpainted) ? c.inpainted : []).map(function (r) { return SD_REGION_LABEL[r] || r; }).join(' · ');
+  /* v40.83 — 쓴 엔진 · 사진 자동 인식 결과 */
+  var eng = c.engineLabel ? String(c.engineLabel) + (c.variant ? ' · ' + (c.variant === 'fp8' ? 'FP8' : 'GGUF') : '') : '';
+  var scene = String(c.sceneLine || '');
+  if (!line && !c.modeLabel && !eng && !scene) return '';
   return '<div class="sdm-areas">'
     + (c.modeLabel ? '<em class="sdm-area-mode">' + esc(c.modeLabel) + '</em>' : '')
     + (line ? '<p><b>자재가 들어간 자리</b><span>' + esc(line) + '</span></p>' : '')
+    + (redo ? '<p><b>자재대로 다시 그린 자리</b><span>' + esc(redo) + '</span></p>' : '')
+    + (eng ? '<p><b>엔진</b><span>' + esc(eng) + '</span></p>' : '')
+    + (scene ? '<p><b>사진 자동 인식</b><span>' + esc(scene) + '</span></p>' : '')
     + '</div>';
 }
 

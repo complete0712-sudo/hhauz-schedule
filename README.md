@@ -41,7 +41,7 @@
 - 관리자/시공자 화면 구분은 **경로**로 합니다(`/admin` → 로그인 창, `/partner` → 시공자 화면). 그래서 세 HTML이 같은 js를 씁니다.
 - `public/admin.html`·`public/partner.html` 은 `python3 scripts/make-admin.py` 로 `index.html` 에서 다시 만듭니다(제목·OG 메타만 다름). **직접 고치지 마세요.**
   v39.87: 스크립트가 문구가 아니라 태그 자리를 찾아 바꾸므로 `index.html` 문구가 바뀌어도 깨지지 않습니다. `python3 scripts/make-admin.py --check` 로 어긋남만 점검할 수 있고, `npm test` 가 같은 점검을 합니다.
-- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v40.57` · `?v=40.57`). **둘이 다르면 `npm test` 가 실패합니다.**
+- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v40.83` · `?v=40.83`). **둘이 다르면 `npm test` 가 실패합니다.**
 
 ## 개발 원칙 — 내부용에서 판매용까지
 
@@ -1532,6 +1532,43 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
   가구 필름 1,121종 · 몰딩 334+데코몰딩 122=456종 · 계림 19장/티앤피 448장/두영 75장 사진 로드 · 깨진 사진 0 · 콘솔 오류 0).
   스크린샷은 `shots/v40.41-local` · `shots/v40.41-live`.
 
+
+## v40.83 — 고사양 실사 엔진(Qwen-Image-Edit 2511) + 공간 사진 자동 인식
+
+- **왜** — 대표님 욕실 결과 "전혀 실사같지 않아". SDXL 은 구조를 지키려 원본을 덜 바꿀수록 스케치업 느낌이 남는다.
+  위에서 내려다본 단면 시점·도면 표시(화살표·글자·노란 조명 표시)도 결과를 망친다. 대표님 지시: "2번(엔진 교체)으로 준비, 1번(시점 등)은 이미지 자동 인식으로".
+- **고사양 실사 엔진** (`lib/samdo/comfy-qwen.js`) — ComfyUI 공식 템플릿 `image_qwen_image_edit_2511`(Material Replacement) 뼈대 그대로:
+  UNETLoader(FP8 · 24GB+) 또는 UnetLoaderGGUF(Q4_K_M · 12~16GB) → ModelSamplingAuraFlow 3.1 → Lightning 4스텝 LoRA(기본·고화질) / 정밀 20스텝 CFG4(초고화질),
+  `TextEncodeQwenImageEditPlus`(그림 1 = 공간 사진, 그림 2·3 = 자재 사진) → KSampler → VAEDecode. 자재 3장 이상이면 2장씩 패스를 잇는다(최대 3패스), 마지막에 4x-UltraSharp.
+  지시문: "실제 인테리어 사진으로 · 카메라·배치·물체 그대로(분석한 물체 목록) · 도면 표시 지우고 노란 표시는 실제 조명으로 · 바닥은 그림 2 의 ○○ 자재로".
+- **엔진 고르기** (`pickEngine`) — 설정 `comfyEngine`: `auto`(기본, PC 에 Qwen 이 깔려 있으면 Qwen 아니면 SDXL) · `qwen` · `sdxl`. 렌더링 직전에 `/object_info/<노드>` 몇 개만 묻는다.
+  Qwen 지정인데 PC 에 없으면 다른 엔진으로 몰래 넘기지 않고 "3_install_qwen_engine.bat 실행" 이유로 실패.
+- **공간 사진 자동 인식** (`lib/samdo/scene.js` · `providers.visionJson`) — 렌더링 전에 Gemini(없으면 OpenAI)가 사진을 한 번 읽어
+  공간·시점(눈높이/비스듬히/단면/평면)·남길 물체(최대 14)·도면 표시를 JSON 으로. 영문이 아닌 물체 이름·모르는 시점 값은 버린다. 작업에 남겨 재실행 때 다시 부르지 않는다.
+  Qwen 은 지시문에, SDXL 은 긍정(`keep exactly: …`)·부정(`arrows, text labels, yellow circle symbols`)에 넣는다. 키가 없거나 실패하면 분석 없이 그대로 진행.
+- **화면** — ComfyUI 카드에 `렌더링 엔진` 선택(자동·고사양 실사·기본), 연결 테스트에 고사양 엔진 준비 상태와 VRAM 에 맞는 설치 번호 안내, 결과 창에 `엔진` · `사진 자동 인식` 줄.
+- **PC 키트** — `3_install_qwen_engine.bat`(1=GGUF · 2=FP8, ComfyUI-GGUF 노드, 텍스트 인코더·VAE·Lightning LoRA), 예시 `examples/workflow_qwen_high.json`, README 2-1단계.
+- **판** — `?v=40.83` · `sw.js` `CACHE = ohu-schedule-v40.83` · `CARD_V` 40.83.
+- **검증** — `npm test` 290건 전부 통과(신규 `tests/v4083-qwen-scene.test.js` 9건: Qwen 그래프·지시문·장면 정리·가짜 Gemini 호출·연결 테스트·엔진 고르기·서버 전 흐름).
+  `tools/v4083-e2e.mjs`(가짜 Gemini + Qwen 이 깔린 가짜 ComfyUI + 헤드리스 크롬): 연결 테스트에 고사양 엔진 준비 표시 → 제안서에서 초고화질 실행 → 사진 분석 1회 →
+  /prompt 에 Qwen 그래프(GGUF · 20스텝 · 분석 물체·도면 표시 제거·자재 지시) → 결과 → 제안서 반영, 화면에 엔진·자동 인식 줄 확인.
+  실제 GPU 의 그림 품질과 속도는 아직 확인하지 못했다.
+
+## v40.82 — 이미지 렌더링 v4: 자재 자동 인식 + 영역별 다시 그리기 (v40.81 v3 통합 포함)
+
+- **무엇을** — 대표님 `ohu-render-workflow-v4` 를 `lib/samdo/comfy-workflow.js` 에 그대로 넣었다(v40.81 에서 넣은 v3 위에).
+  - 1차 실사화 뒤 자재가 들어갈 영역(바닥·벽·천장·가구·문·상판·커튼)마다 **그 자재 전용 문구 + 그 자재 사진**으로 한 번 더 그리고(인페인팅 · DifferentialDiffusion),
+    `ImageCompositeMasked` 로 영역 안쪽만 붙인다 — 마스크 밖(구조·다른 영역)은 1차 결과 그대로. 영역마다 첫 자재로 1번, 최대 4곳.
+  - 기본 화질은 빠른 확인용이라 건너뛰고 고화질·초고화질에서만 켠다(`buildWorkflow({ inpaint })` 로 끄고 켤 수 있음).
+  - 영역 마스크는 PC 키트의 **전용 노드 `OHURegionMask`**(`tools/comfyui-kit/ohu_nodes/__init__.py`)가 만든다 — 비슷한 색까지(허용오차 24), 점 노이즈 제거, 부드러운 경계(soft_mask). 예전 `ImageColorToMask`(정확일치)·`MaskComposite`·`GrowMask` 는 뺐다.
+  - 렌더링 결과 창에 `자재대로 다시 그린 자리: 상판 · 가구·수납` 줄(`job.comfy.inpainted`).
+  - 대표님 욕실 결과(#현재작업물) 보고 더한 것: 부정 문구에 `duplicate fixtures, extra sink, missing objects, arrows, dimension lines, annotation text`, 자재 분류에 `욕실장·거울장` → 가구.
+- **연결 테스트** — 필요한 노드 목록(`REQUIRED_NODES`)에 `OHURegionMask`·`DifferentialDiffusion`·`InpaintModelConditioning`·`ImageCompositeMasked`. 전용 노드가 없으면 "PC 키트 1번 파일을 다시 실행" 이라고 이름으로 알려 준다.
+- **PC 키트 v6** (`node tools/make-comfyui-kit.mjs` → `public/dl/OHU-comfyui-pc-kit.zip`) — `ohu_nodes/` 추가, `1_install_models.bat` 이 전용 노드를 복사하고 [O] 10개 확인, 예시 JSON 은 앱의 `buildWorkflow` 로 다시 만든다.
+- **판** — 세 HTML `?v=40.82` · `manifest.json` · `sw.js` `CACHE = ohu-schedule-v40.82` · `make-admin.py` `CARD_V` 40.82.
+- **검증** — `npm test` 281건 전부 통과(web-push 빈 모듈 사용, 실패 0). 영역 마스크 노드 논리 시험 `tests/py/ohu_region_mask_test.py` 10건 통과(정확일치가 놓치는 비슷한 색을 잡는 것 포함).
+  `tools/v4082-e2e.mjs`(가짜 저장소 + 가짜 ComfyUI + 헤드리스 크롬): 제안서 → 이미지 렌더링 설정 → 초고화질 실행 → 업로드 3장 → /prompt 에 v4 노드 전부 → 상판·가구 두 영역 인페인팅·합성 → 폴링 → /view → 제안서 반영, 화면에 `자재대로 다시 그린 자리` 확인.
+  실제 GPU 의 그림 품질은 아직 확인하지 못했다(대표님 PC 첫 실행 결과로 수치 조정).
 
 ## v40.72 — 고객 제안서 화면 전면 개편(대표님 시안 2026-12-10)
 
