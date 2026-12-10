@@ -1259,6 +1259,7 @@ function estTradeToggleAll(key){
       qaInitLine(e.items[e.items.length - 1], e);
     });
   }
+  estSmpsFollow();
   estQueueSave();
   renderView();
   toast(lines.length >= totalN ? '이 카테고리를 모두 뺐어요' : '이 카테고리 품목을 모두 담았어요');
@@ -1269,19 +1270,23 @@ function estToggleItem(itemId){
   estDropFocus();
   var line = (e.items || []).filter(function(l){ return l.id === itemId || l.id === 'ck_' + itemId; })[0];
   if (line){
+    /* v40.66 — SMPS 를 손으로 빼면 다시 자동으로 담지 않는다(`수량 다시 채우기`로만 복구). */
+    if (line.id === 'e107') e.smpsOff = 1;
     e.items = e.items.filter(function(l){ return l !== line; });
+    estSmpsFollow();               /* 라인·마그네틱을 뺐으면 SMPS 도 함께 정리 */
     estQueueSave();
     renderView();
     return;
   }
   var item = estDbItem(itemId);
   if (!item) return;
+  if (item.id === 'e107') e.smpsOff = 0;   /* 손으로 다시 담으면 자동 규칙으로 돌아간다 */
   e.items.push(estLineFromDb(item));
   qaInitLine(e.items[e.items.length - 1], e);
   /* 타일을 새로 담으면 이미 담긴 자동 박스·부자재 수량도 시공 면적에 맞춘다. */
   if (QA_TILE_AREA[item.id]) qaRefill();
-  /* 라인조명·마그네틱을 담으면 조명 전원장치(SMPS)를 길이 합 ÷ 2 로 자동 체크한다. */
-  if (item.id === 'e120' || item.id === 'e121') qaSyncSmps(e);
+  /* v40.66 — 라인조명·마그네틱을 담으면 조명 전원장치(SMPS)를 길이 합 ÷ 2 로 즉시 맞춘다. */
+  estSmpsFollow();
   estQueueSave();
   renderView();
 }
@@ -1300,6 +1305,7 @@ function estAddItem(){
   EST.draft.items.push(line);
   EST.open[f.trade] = true;
   EST.add = null;
+  estSmpsFollow();              /* 직접 추가한 줄이 라인조명·마그네틱이면 SMPS 도 따라간다 */
   estQueueSave();
   renderView();
   toast('품목을 추가했어요');
@@ -1335,6 +1341,9 @@ function estBindInputs(){
         if (f === 'qty' || f === 'sale' || f === 'cost') line[f] = estNum(t.value);
         else line[f] = t.value;
         if (f === 'qty') qaMarkManual(line);
+        /* v40.66(#40883) — 라인조명·마그네틱 수량을 직접 치면 SMPS 도 그 자리에서 따라간다.
+           전체를 다시 그리지 않고 e107 줄만 고치므로 입력 포커스·커서는 그대로다. */
+        if (f === 'qty') estSmpsFollow();
         estRefreshNumbers();
         estQueueSave();
       }
@@ -1441,6 +1450,7 @@ function estBindInputs(){
       if (ln0 && !(estNum(ln0.qty) > 0)){
         ln0.qty = estDefaultQty(ln0, EST.draft);
         t.value = estInputShown('qty', ln0.qty);
+        estSmpsFollow();
         estRefreshNumbers(); estQueueSave();
       }
       return;
@@ -1542,6 +1552,8 @@ function estimateAct(act, el){
            수량은 최소 1(체크된 품목이 0원이 되지 않게), 입력칸 value 도 함께 맞춘다. */
         stp.qty = Math.max(1, Math.round((estNum(stp.qty) + d) * 100) / 100);
         qaMarkManual(stp);
+        /* v40.66 — 스텝퍼로 라인조명·마그네틱 수량을 바꿔도 SMPS 가 그 자리에서 따라간다. */
+        estSmpsFollow();
         estRefreshNumbers();
         estQueueSave();
       }
@@ -1552,7 +1564,10 @@ function estimateAct(act, el){
       estDropFocus();
       renderView(); break;
     case 'est-del-line': {
+      var dl = (EST.draft.items || []).filter(function(l){ return l.id === id; })[0];
+      if (dl && dl.id === 'e107') EST.draft.smpsOff = 1;   /* SMPS 를 직접 지우면 자동으로 다시 담지 않는다 */
       EST.draft.items = (EST.draft.items || []).filter(function(l){ return l.id !== id; });
+      estSmpsFollow();             /* 라인조명·마그네틱을 지웠으면 SMPS 도 함께 정리 */
       if (EST.menu === id) EST.menu = '';
       estQueueSave(); renderView(); break;
     }
@@ -1950,8 +1965,10 @@ function qaInitLine(line, e){
 function qaRefill(all){
   var e = EST.draft;
   if (!e || !qaOn(e)) return 0;
-  qaSyncSmps(e);
   var n = 0;
+  /* v40.66 — `수량 다시 채우기`(all)는 손으로 뺐던 SMPS 도 다시 담는다. */
+  var sm = qaSyncSmps(e, !!all);
+  if (sm && sm.changed) n++;
   [false, true].forEach(function(second){
     (e.items || []).forEach(function(l){
       var dep = l.unit === 'BOX' || l.id === 'e243';
@@ -1980,30 +1997,72 @@ function estLineFromDb(item){
   };
 }
 
-/* v40.60 — 조명 전원장치(SMPS): 라인조명 + 마그네틱 길이 합 ÷ 2(올림)로 자동 체크·수량 반영. */
-function qaSyncSmps(e){
-  e = e || EST.draft;
-  if (!e || !qaOn(e)) return false;
+/* v40.60 — 조명 전원장치(SMPS): 라인조명 + 마그네틱 길이 합 ÷ 2(올림)로 자동 체크·수량 반영.
+   v40.66(#40883) — 체크할 때만 맞추던 것을 수량이 바뀌는 모든 경로(체크·해제·스텝퍼·직접 입력·
+   줄 삭제·공종 전체 선택·직접 추가 품목)에서 그 자리에서 맞추도록 고쳤다. */
+/* SMPS 수량에 영향을 주는 줄 — 라인조명·마그네틱(직접 추가한 줄도 이름으로 잡는다). */
+function estSmpsSrc(l){
+  if (!l || l.id === 'e107') return false;
+  if (l.id === 'e120' || l.id === 'e121') return true;
+  return /라인조명|마그네틱/.test(String(l.name || ''));
+}
+/* 라인조명 + 마그네틱 길이 합(m). */
+function qaSmpsLen(e){
   var m = 0;
-  (e.items || []).forEach(function(l){ if (/라인조명|마그네틱/.test(String(l.name || ''))) m += estNum(l.qty); });
-  if (!m) return false;
-  var q = Math.ceil(m / 2);
-  var line = (e.items || []).filter(function(l){ return l.id === 'e107'; })[0];
-  if (!line){
-    var it = estDbItem('e107');
-    if (!it) return false;
-    line = estLineFromDb(it);
-    e.items.push(line);
+  ((e || {}).items || []).forEach(function(l){ if (estSmpsSrc(l)) m += estNum(l.qty); });
+  return Math.round(m * 100) / 100;
+}
+/*
+  SMPS(e107) 줄을 지금 라인·마그네틱 길이에 맞춘다.
+  돌려주는 값 { changed, added, removed, qty, m } 로 화면(줄·소계·합계)을 그 자리에서 맞춘다.
+  · 물량 자동 산출을 정지해도 이 줄은 라인·마그네틱에 딸린 부속이라 함께 맞춘다
+    (정지 상태에서 안 맞추면 '수량을 바꿔도 반응이 없다'가 그대로 남는다).
+  · 손으로 e107 수량을 고친 뒤에는, 라인·마그네틱 길이가 그대로면 손 값을 지킨다.
+  · 라인·마그네틱이 0m 가 되면 자동으로 담아 둔 SMPS 는 함께 뺀다.
+  · 손으로 뺀 SMPS(e.smpsOff)는 다시 담아 주지 않는다 — `수량 다시 채우기`(force)로만 복구.
+*/
+function qaSyncSmps(e, force){
+  e = e || EST.draft;
+  var out = { changed: false, added: false, removed: false, qty: 0, m: 0, id: 'e107' };
+  if (!e) return out;
+  var m = qaSmpsLen(e);
+  var q = m > 0 ? Math.ceil(m / 2) : 0;
+  out.m = m; out.qty = q;
+  var idx = -1;
+  (e.items || []).forEach(function(l, i){ if (l && l.id === 'e107') idx = i; });
+  var line = idx >= 0 ? e.items[idx] : null;
+  if (!q){
+    if (line && (line.smpsAuto || line.qa)){
+      e.items.splice(idx, 1);
+      out.changed = true; out.removed = true;
+    }
+    return out;
   }
-  line.qty = q;
-  line.qa = 1;
-  return true;
+  if (!line){
+    if (e.smpsOff && !force) return out;
+    var it = estDbItem('e107');
+    if (!it) return out;
+    line = estLineFromDb(it);
+    line.qty = q; line.qa = 1; line.smpsAuto = 1; line.smpsM = m;
+    e.items.push(line);
+    e.smpsOff = 0;
+    out.changed = true; out.added = true;
+    return out;
+  }
+  var wasAuto = !!line.qa;
+  /* 손으로 고친 수량은 라인·마그네틱 길이가 그대로일 때만 지킨다. */
+  if (!wasAuto && !force && line.smpsM === m) return out;
+  var before = estNum(line.qty);
+  line.qty = q; line.qa = 1; line.smpsAuto = 1; line.smpsM = m;
+  out.changed = before !== q || !wasAuto;
+  return out;
 }
 
 /* v40.60 — `34평 기본 가이드 담기`: 34평 기준 기본 품목을 한 번에 체크하고 수량을 채운다. */
 function qaGuideAdd(){
   var e = EST.draft;
   if (!e) return 0;
+  e.smpsOff = 0;               /* 기본 가이드는 SMPS 도 다시 담는다 */
   /* v40.64 — 몰딩·걸레받이는 `본` 품목(e188·e189)만 담는다. m 품목(e164·e180)까지 담으면
      같은 자재가 두 번 들어가 28본이 아니라 28본+68m 가 된다. */
   var SKIP = { e164: 1, e180: 1 };
@@ -2081,6 +2140,95 @@ function qaMarkManual(line){
   if (tag && tag.parentNode) tag.parentNode.removeChild(tag);
   var st = document.querySelector('[data-est-line="' + line.id + '"] .est-step');
   if (st) st.classList.remove('qa');
+}
+
+/* v40.66(#40883) — SMPS 줄 하나의 `자동 · 라인·마그네틱 Nm ÷ 2` 태그·갈색 수량 표시를 그 자리에서 맞춘다. */
+function estSyncQaTag(line){
+  if (!line) return;
+  var row = document.querySelector('[data-est-line="' + line.id + '"]');
+  if (!row) return;
+  var n = row.querySelector('.est-n');
+  if (!n) return;
+  var old = n.querySelector('.qa-tag');
+  var r = qaRule(line);
+  var step = row.querySelector('.est-step');
+  if (line.qa && r && r.why){
+    if (!old){
+      old = document.createElement('span');
+      old.className = 'qa-tag';
+      old.setAttribute('data-qa-tag', line.id);
+      n.appendChild(old);
+    }
+    old.textContent = '자동 · ' + r.why;
+    if (step) step.classList.add('qa');
+  } else {
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (step) step.classList.remove('qa');
+  }
+}
+/* 품목 탭 본문만 다시 그리고, 입력 중이던 칸의 포커스·커서는 되돌린다. */
+function estRebuildItemsBody(){
+  var body = document.getElementById('estBody');
+  if (!body || EST.tab !== 'items') return false;
+  var act = document.activeElement;
+  var keep = null;
+  if (act && act.getAttribute && body.contains(act)){
+    keep = {
+      item: act.getAttribute('data-est-item') || '',
+      f: act.getAttribute('data-est-f') || '',
+      q: act.hasAttribute('data-est-q'),
+      sel: null
+    };
+    try { keep.sel = act.selectionStart; } catch(e){}
+  }
+  body.innerHTML = estItemsHTML();
+  estMarkInputs(body);
+  if (keep){
+    var sel = keep.item ? '[data-est-item="' + keep.item + '"][data-est-f="' + keep.f + '"]' : (keep.q ? '[data-est-q]' : '');
+    var el = sel ? body.querySelector(sel) : null;
+    if (el){
+      try { el.focus(); if (keep.sel != null && el.setSelectionRange) el.setSelectionRange(keep.sel, keep.sel); } catch(e){}
+    }
+  }
+  return true;
+}
+/* SMPS 줄을 화면에서도 그 자리에서 맞춘다 — 입력 중에는 전체를 다시 그리지 않고 줄만 바꿔 끼운다. */
+function estSmpsPlace(info){
+  if (!info || EST.tab !== 'items') return;
+  var row = document.querySelector('[data-est-line="e107"]');
+  if (info.added){
+    if (row) return;                              /* 이미 있으면 estRefreshNumbers 가 값만 맞춘다 */
+    var line = ((EST.draft || {}).items || []).filter(function(l){ return l.id === 'e107'; })[0];
+    if (!line) return;
+    var off = document.querySelector('[data-est-item-row="e107"]');
+    if (off) off.outerHTML = estLineRowHTML(line);  /* 체크 전 줄을 담은 줄로 바꿔 끼운다 */
+    else if (!String(EST.q || '').trim()) estRebuildItemsBody();  /* 접힌 공종으로 줄이 없으면 그 자리에서 다시 그린다 */
+    return;
+  }
+  if (info.removed && !row){
+    /* 지우고 나면 체크 전(흐린) 줄로 돌아간다 */
+    var off2 = document.querySelector('[data-est-item-row="e107"]');
+    if (off2){
+      var it = estDbItem('e107');
+      if (it) off2.outerHTML = estPickRowHTML(it, null);
+    }
+    return;
+  }
+}
+/* SMPS 를 지금 라인·마그네틱 길이에 맞추고(모델), 줄 태그·줄 위치까지 화면에 반영한다.
+   소계·합계는 부르는 쪽의 estRefreshNumbers() 가 이어서 맞춘다(값을 먼저 맞춰 두어야 한다). */
+function estSmpsFollow(force){
+  var info = qaSyncSmps(EST.draft, force);
+  if (!info || !info.changed) return info;
+  var items = (EST.draft || {}).items || [];
+  if (info.added){
+    var added = items.filter(function(l){ return l.id === 'e107'; })[0];
+    if (added && added.trade) EST.open[added.trade] = true;   /* 새로 담기면 그 공종을 펼쳐 보여 준다 */
+  }
+  estSmpsPlace(info);
+  var line = items.filter(function(l){ return l.id === 'e107'; })[0];
+  if (line) estSyncQaTag(line);
+  return info;
 }
 
 /* v40.56 — 900px 이하에서는 견적서 품목을 화면 전체 스크롤로 본다(estimate.css 와 같은 기준). */
