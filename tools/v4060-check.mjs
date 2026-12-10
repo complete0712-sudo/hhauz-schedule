@@ -8,7 +8,7 @@ const WebSocket = require('ws');
 const CHROME = '/workspace/tools/chrome/chrome-headless-shell-linux64/chrome-headless-shell';
 const DBG = 9881;
 const BASE = 'http://127.0.0.1:8899';
-const OUT = "/workspace/shots/v40.60-local6";
+const OUT = "/workspace/shots/v40.60-live/mobile";
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const env = Object.assign({}, process.env, { LD_LIBRARY_PATH: (process.env.LD_LIBRARY_PATH || '') + ':/workspace/tools/chrome/deps/usr/lib/x86_64-linux-gnu:/workspace/tools/libs2/usr/lib/x86_64-linux-gnu:/workspace/tools/chrome/deps/lib/x86_64-linux-gnu' });
