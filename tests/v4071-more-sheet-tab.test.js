@@ -88,3 +88,10 @@ test('다른 화면(창 머리) 시트 항목은 예전처럼 attrs 로 data-tab
 test('app-events 의 case tab 이 samdo 를 허용 목록에 두고 있다', () => {
   assert.match(EVENTS_JS, /wantTab === 'samdo'\)\s*\?\s*wantTab/);
 });
+
+/* 더보기에서 들어오면 창 머리 제목이 `홈` 으로 떨어져 있었다(첫 줄이 `홈`). */
+test('이미지 렌더링 화면의 창 머리 제목이 `이미지 렌더링` 이다', () => {
+  const sb = sandboxFor('');
+  sb.state.tab = 'samdo';
+  assert.equal(vm.runInContext('winTitle()', sb), '이미지 렌더링');
+});

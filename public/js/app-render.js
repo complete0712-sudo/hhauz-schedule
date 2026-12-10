@@ -723,6 +723,8 @@
     if (state.tab === 'materials') return '자재 라이브러리';
     if (state.tab === 'finish') return '마감재 리스트';
     if (state.tab === 'proposal') return '고객 제안서';
+    /* v40.71 — 이미지 렌더링 화면도 창 머리 제목이 `홈` 으로 떨어져 있었다(더보기로 들어오면 첫 줄이 `홈`). */
+    if (state.tab === 'samdo') return '이미지 렌더링';
     return '홈';
   }
   function winBarHTML(){
