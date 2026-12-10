@@ -369,7 +369,8 @@ function sdComfyResultHTML() {
   if (r.online !== true) {
     return '<div class="sd-note bad"><b>ComfyUI 에 연결하지 못했습니다' + (r.code ? ' · ' + esc(r.code) : '') + '</b>'
       + '<span>' + esc(r.message || '주소와 PC 상태를 확인해 주세요.') + '</span>'
-      + '<span class="sd-hintline">PC 에서 <b>2_OHU_연결_실행.bat</b> 을 켜면 검정 창에 주소가 크게 나옵니다. 그 주소를 위 칸에 넣어 주세요.</span></div>';
+      + (r.saved || SAMDO.comfy.url ? '<span class="sd-hintline">PC 에서 <b>2_OHU_연결_실행.bat</b> 창이 켜져 있어야 합니다. 창을 닫으면 주소가 바뀝니다.</span>' : '')
+      + '</div>';
   }
   var gpu = r.gpu || {};
   var vram = gpu.vramTotalMb ? (Math.round(gpu.vramTotalMb / 1024 * 10) / 10) + 'GB' : '—';
