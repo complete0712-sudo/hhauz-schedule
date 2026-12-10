@@ -1441,7 +1441,12 @@ function estBindInputs(){
     if ((t.getAttribute('data-qa-f') || t.getAttribute('data-est-f') === 'pyeong') && EST.draft){
       /* 기준이 바뀌면 자동 줄 수량을 다시 맞춘다(직접 고친 줄은 그대로). */
       if (qaRefill()){ estQueueSave(); }
-      if (t.getAttribute('data-qa-f')) renderView(); else estRefreshNumbers();
+      if (t.getAttribute('data-qa-f')){
+        renderView();
+        /* v40.68 — 기준 수정에서 방·욕실을 직접 쳤을 때도 스텝퍼 숫자·기준 칩은 바로 맞춘다
+           (입력칸에 커서가 남아 있으면 renderView 가 화면을 통째로 그리지 않는다). */
+        if (t.getAttribute('data-qa-f') === 'rooms' || t.getAttribute('data-qa-f') === 'baths') qaCountSync();
+      } else estRefreshNumbers();
       return;
     }
     var lineChk = t.getAttribute('data-est-item');
@@ -1529,6 +1534,14 @@ function estimateAct(act, el){
       var pr = qaApplyPreset(pv);
       if (!pr){ toast('평형을 찾지 못했어요'); break; }
       toast(pr.py + '평 기본 ' + pr.count + '개 품목 반영 · 합계 ' + estWon(pr.total) + '원(VAT 포함)');
+      break;
+    }
+    /* v40.68 — 방·욕실 개수 스텝퍼: 누르는 자리에서 e.qa.rooms / e.qa.baths 와 품목 수량·합계·저장을 맞춘다. */
+    case 'est-cnt': {
+      var cr = qaSetCount(el.getAttribute('data-k'), Number(el.getAttribute('data-d')) || 0);
+      if (!cr) break;
+      if (cr.atLimit) toast((cr.key === 'rooms' ? '방' : '욕실') + '은 ' + cr.to + (cr.key === 'rooms' ? '개' : '곳') + '까지예요');
+      else if (!cr.changed) toast((cr.key === 'rooms' ? '방' : '욕실') + ' ' + cr.to + (cr.key === 'rooms' ? '개' : '곳') + ' — 담긴 품목 수량은 이미 그 수에 맞춰져 있어요');
       break;
     }
     case 'est-qa-guide': {
@@ -1908,6 +1921,8 @@ var QA_PRESETS = {
   38: { py: 38, rooms: 4, baths: 2 },
   42: { py: 42, rooms: 4, baths: 2 }
 };
+/* v40.68(#41240) — 방·욕실 스텝퍼가 움직일 수 있는 범위. 방 1~8개 · 욕실 1~5곳. */
+var QA_CNT = { rooms: [1, 8], baths: [1, 5] };
 function qaGuideMeta(id){ return QA34[id] || QA_LEGACY[id] || null; }
 /* 34평 기준 수량 q 를 targetPy 평에 맞춘다(34평이면 그대로). 1.2m 같은 소수 수량은 소수 한 자리로. */
 function qaScaleQty(q, targetPy){
@@ -1995,7 +2010,9 @@ function qaRule(line, e){
     return { qty: gq, why: qaGuideWhy(id, e) };
   }
   if (QA_TILE_GUIDE[id] != null){
-    return { qty: QA_TILE_GUIDE[id], why: /안방/.test(line.name) ? '안방욕실 17박스' : '거실욕실 20박스' };
+    /* v40.68 — 기본 76개에 없는 다른 타일 디자인도 욕실 수에 맞춰 박스 수가 따라간다(34평 기준 2곳). */
+    var tg = Math.max(1, Math.round(QA_TILE_GUIDE[id] / 2 * (b.baths || 2)));
+    return { qty: tg, why: (/안방/.test(line.name) ? '안방욕실 ' : '거실욕실 ') + QA_TILE_GUIDE[id] + '박스' + ((b.baths || 2) !== 2 ? ' · 욕실 ' + b.baths + '곳' : '') };
   }
   /* 조명 전원장치(SMPS) — 라인조명 + 마그네틱 길이 합 ÷ 2 (올림) */
   if (id === 'e107'){
@@ -2186,10 +2203,14 @@ function qaApplyPreset(py){
   delete e.qa.off;                       /* 평형을 새로 반영하면 물량 자동 산출을 다시 켠다 */
   e.qa.area = Math.round(P.py * QA_EPY_RATIO * 3.3058);
   /* 방·욕실도 그 평형 기본값으로 되돌린다 — 24평(방3·욕실2) → 38평(방4·욕실2)처럼
-     버튼을 바꿔 눌렀을 때 늘 그 평형의 기본 구성이 나오게. 한 현장에서 방·욕실 수가 다르면
-     기준 수정에서 고친 뒤 `수량 다시 채우기`를 누르면 된다(그 값이 그대로 남는다). */
-  e.qa.rooms = P.rooms;
-  e.qa.baths = P.baths;
+     버튼을 바꿔 눌렀을 때 늘 그 평형의 기본 구성이 나오게.
+     v40.68(#41240) — 다만 지금 이미 그 평형인데 다시 누를 때는 방·욕실 스텝퍼로 맞춰 둔
+     개수를 그대로 두고 수량만 다시 채운다(같은 버튼을 누르면 설정이 풀려 버리면 안 되니까). */
+  var keepCnt = Math.round(parseFloat(String(old).replace(/[^0-9.]/g, '')) || 0) === P.py;
+  var keepRooms = keepCnt && e.qa.rooms !== undefined && e.qa.rooms !== '' ? estNum(e.qa.rooms) : 0;
+  var keepBaths = keepCnt && e.qa.baths !== undefined && e.qa.baths !== '' ? estNum(e.qa.baths) : 0;
+  e.qa.rooms = keepRooms > 0 ? Math.max(QA_CNT.rooms[0], Math.round(keepRooms)) : P.rooms;
+  e.qa.baths = keepBaths > 0 ? Math.max(QA_CNT.baths[0], Math.round(keepBaths)) : P.baths;
   e.smpsOff = 0;                         /* 기본 반영은 SMPS 도 다시 담는다 */
   if (!Array.isArray(e.items)) e.items = [];
   var rooms = estNum(e.qa.rooms) || P.rooms, baths = estNum(e.qa.baths) || P.baths;
@@ -2231,6 +2252,71 @@ function qaGuideAdd(){
   return r ? r.added : 0;
 }
 
+/* v40.68(#41240) — 방·욕실 개수를 바꾸면 담겨 있는 품목 수량을 그 자리에서 다시 계산한다.
+   · 34평 기본 76개(QA_T34)는 지금 평형·방·욕실 수로 qaTmplQty 를 다시 돌린다
+     → door(방+욕실) 품목(방문·문틀 철거, 문틀+문짝, 방문 손잡이)과 bath(욕실) 품목
+       (욕실 방수·타일 철거·도기·수전·세면대·양변기·상부장·SMC·액세서리·환풍기·육가·청소건·
+       거실/안방욕실 타일 박스)이 방·욕실 수에 맞춰 늘고 준다.
+   · 기본 표에 없는 줄도 `자동`(qa)으로 담긴 줄이면 각자 규칙(qaRule)대로 맞춘다 — 직접 고친 줄은 그대로.
+   · 총 수량·줄 금액·공종 소계·상단/하단 함계·자동 태그까지 한 번에 맞춘다(qaCountSync). */
+function qaCountApply(e){
+  e = e || EST.draft;
+  if (!e) return { changed: 0 };
+  var b = qaBase(e);
+  var py = b.py || QA_GUIDE_PY, rooms = Math.round(estNum(b.rooms)), baths = Math.round(estNum(b.baths));
+  var n = 0, touched = [];
+  (e.items || []).forEach(function(l){
+    if (!l) return;
+    var r = QA34[l.id];
+    if (!r) return;
+    var qty = qaTmplQty(r, py, rooms, baths);
+    if (estNum(l.qty) !== qty){ l.qty = qty; n++; touched.push(l); }
+    l.qa = 1; l.tmpl = 1;
+  });
+  (e.items || []).forEach(function(l){
+    if (!l || QA34[l.id] || !l.qa) return;
+    var r = qaRule(l, e);
+    if (r && r.qty && estNum(l.qty) !== r.qty){ l.qty = r.qty; n++; touched.push(l); }
+  });
+  return { changed: n, touched: touched, py: py, rooms: rooms, baths: baths };
+}
+/* 방·욕실 숫자·기준 칩·자동 태그를 지금 값으로 다시 쓴다(전체를 다시 그리지 않아 스크롤이 안 튄다). */
+function qaCountSync(){
+  var e = EST.draft;
+  if (!e) return;
+  var b = qaBase(e);
+  ['rooms', 'baths'].forEach(function(k){
+    var v = Math.round(estNum(b[k])), lim = QA_CNT[k];
+    var num = document.querySelector('[data-qa-cnt="' + k + '"]');
+    if (num) num.textContent = v;
+    var minus = document.querySelector('[data-act="est-cnt"][data-k="' + k + '"][data-d="-1"]');
+    var plus = document.querySelector('[data-act="est-cnt"][data-k="' + k + '"][data-d="1"]');
+    if (minus) minus.disabled = v <= lim[0];
+    if (plus) plus.disabled = v >= lim[1];
+  });
+  var chip = document.querySelector('.qa-chips span');
+  if (chip) chip.textContent = b.py + '평 · 전용 약 ' + Math.round(b.area) + '㎡ · 방 ' + Math.round(estNum(b.rooms)) + ' · 욕실 ' + Math.round(estNum(b.baths));
+  (e.items || []).forEach(function(l){ estSyncQaTag(l); });
+  estRefreshNumbers();
+}
+/* `-` / `+` 한 번 — 방·욕실 개수를 바꾸고 품목·함계·저장을 바로 맞춘다. */
+function qaSetCount(key, d){
+  var e = EST.draft;
+  if (!e || !QA_CNT[key]) return null;
+  e.qa = e.qa || {};
+  var b = qaBase(e), lim = QA_CNT[key];
+  var cur = Math.round(estNum(b[key])), v = Math.max(lim[0], Math.min(lim[1], cur + (Math.round(d) || 0)));
+  var out = { key: key, from: cur, to: v, changed: 0, atLimit: v === cur };
+  if (v === cur) return out;
+  e.qa[key] = v;
+  var r = qaCountApply(e);
+  out.changed = r.changed;
+  out.total = estCalc(e).total;
+  estQueueSave();
+  qaCountSync();
+  return out;
+}
+
 function qaLineNoteHTML(line){
   var r = qaRule(line);
   if (!r) return '';
@@ -2248,18 +2334,32 @@ function qaToggleHTML(){
     + '</span>';
 }
 /* v40.67 — 평형 원클릭 반영 줄 (24평 · 34평 · 38평 · 42평). 지금 평형은 칠해 두고,
-   누르면 그 평형 수량·단가로 바로 채운다(qaApplyPreset). 물량 자동 산출을 정지해도 이 줄은 그대로 보인다. */
+   누르면 그 평형 수량·단가로 바로 채운다(qaApplyPreset). 물량 자동 산출을 정지해도 이 줄은 그대로 보인다.
+   v40.68(#41240) — 같은 줄에 방·욕실 개수 스텝퍼(`- N +`)를 붙였다. `기준 수정 ›`을 열지 않아도
+   바로 방·욕실을 늘리고 줄일 수 있고, 누르는 즉시 품목 수량·합계·저장까지 따라간다(qaSetCount). */
 function qaPresetRowHTML(){
   var e = EST.draft || {};
   var cur = Math.round(parseFloat(String(e.pyeong || '').replace(/[^0-9.]/g, '')) || 0);
   var list = [24, 34, 38, 42];
+  var b = qaBase(e);
+  var cnt = ['rooms', 'baths'].map(function(k){
+    var lim = QA_CNT[k], v = Math.round(estNum(b[k])), name = k === 'rooms' ? '방' : '욕실', unit = k === 'rooms' ? '개' : '곳';
+    function st(d, sign){
+      var off = d < 0 ? v <= lim[0] : v >= lim[1];
+      return '<button type="button" data-act="est-cnt" data-k="' + k + '" data-d="' + d + '"'
+        + ' aria-label="' + name + ' ' + (d < 0 ? '줄이기' : '늘리기') + '"' + (off ? ' disabled' : '') + '>' + sign + '</button>';
+    }
+    return '<span class="qa-cnt"><i>' + name + '</i>' + st(-1, '−')
+      + '<b data-qa-cnt="' + k + '">' + v + '</b>' + st(1, '+')
+      + '<u>' + unit + '</u></span>';
+  }).join('');
   return '<div class="qa-pys"><b>평형 반영</b><div class="qa-pyrow" role="group" aria-label="평형 자동 반영">'
     + list.map(function(p){
         var on = cur === p;
         return '<button type="button" class="qa-py' + (on ? ' on' : '') + '" data-act="est-py" data-py="' + p + '"'
           + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + p + '평</button>';
       }).join('')
-    + '</div></div>';
+    + '</div><div class="qa-cnts" role="group" aria-label="방·욕실 개수">' + cnt + '</div></div>';
 }
 function qaBarHTML(){
   var e = EST.draft;
@@ -2269,7 +2369,7 @@ function qaBarHTML(){
   var pys = qaPresetRowHTML();
   if (!on){
     return '<div class="qa-bar paused">' + pys + '<div class="qa-top"><b>물량 자동 산출</b>' + qaToggleHTML() + '</div>'
-      + '<p class="qa-note">자동 산출을 정지했어요. 품목 수량은 직접 입력한 값만 씁니다(발주 참고값도 표시하지 않아요). 평형 버튼은 그대로 쓸 수 있어요.</p></div>';
+      + '<p class="qa-note">자동 산출을 정지했어요. 품목 수량은 직접 입력한 값만 씁니다(발주 참고값도 표시하지 않아요). 평형 버튼과 방·욕실 개수는 그대로 쓸 수 있어요.</p></div>';
   }
   if (!b.py){
     return '<div class="qa-bar off">' + pys + '<div class="qa-top"><b>물량 자동 산출</b>' + qaToggleHTML() + '</div>'
@@ -2290,7 +2390,7 @@ function qaBarHTML(){
     + '<div class="qa-chips"><span>' + b.py + '평 · 전용 약 ' + Math.round(b.area) + '㎡ · 방 ' + b.rooms + ' · 욕실 ' + b.baths + '</span>'
     + '<button type="button" class="qa-edit' + (EST.qaOpen ? ' on' : '') + '" data-act="est-qa-edit">' + (EST.qaOpen ? '닫기' : '기준 수정 ›') + '</button></div>'
     + form
-    + '<p class="qa-note">평형 버튼 = 34평 기본 76개 품목을 그 평수로 담기 · 갈색 수량 = 자동 참고값' + (auto ? ' (' + auto + '줄)' : '') + ' · 직접 고치면 그 값이 우선 · 발주 수량은 할증 포함 추정치예요</p>'
+    + '<p class="qa-note">평형 버튼 = 34평 기본 76개 품목을 그 평수로 담기 · 방·욕실 개수를 바꾸면 문·욕실 품목 수량이 바로 바뀝니다 · 갈색 수량 = 자동 참고값' + (auto ? ' (' + auto + '줄)' : '') + ' · 직접 고치면 그 값이 우선 · 발주 수량은 할증 포함 추정치예요</p>'
     + '</div>';
 }
 function qaMarkManual(line){

@@ -1079,3 +1079,31 @@ body.est-view .content{padding-bottom:10px}
   .qa-pyrow{flex:1 1 100%;order:2}
   .qa-pys button{height:34px;font-size:13.5px}
 }
+
+/* ============================================================================
+   v40.68 — 방·욕실 개수 스텝퍼 (#41240)
+   평형 반영 줄에 `방 − 3 +` · `욕실 − 2 +` 를 붙였다. `기준 수정 ›`을 열지 않아도
+   바로 보이고 바로 누른다. 웜 아이보리·브라운 톤 그대로.
+   ============================================================================ */
+.qa-pys .qa-cnts{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.qa-pys .qa-cnt{display:inline-flex;align-items:center;height:36px;padding:0 6px 0 2px;
+  border:1px solid var(--qa-line);border-radius:11px;background:var(--card)}
+.qa-pys .qa-cnt i{font-style:normal;font-size:12px;font-weight:750;color:var(--sub);
+  padding:0 6px 0 5px;letter-spacing:-.02em;white-space:nowrap}
+.qa-pys .qa-cnt b{min-width:16px;text-align:center;font-size:15px;font-weight:800;color:var(--ink);
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.qa-pys .qa-cnt u{font-style:normal;text-decoration:none;font-size:11px;font-weight:650;color:var(--faint);padding:0 5px 0 1px}
+/* 평형 버튼 규칙(.qa-pys button)보다 우선 — 스텝퍼는 동그란 −/＋ */
+.qa-pys .qa-cnt button{width:26px;height:26px;min-width:26px;padding:0;margin:0 1px;border-radius:8px;
+  border:1px solid var(--qa-line);background:var(--qa-soft);color:var(--qa);
+  font-size:16px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.qa-pys .qa-cnt button:active{background:var(--qa);border-color:var(--qa);color:#fff}
+.qa-pys .qa-cnt button[disabled]{opacity:.38;background:var(--card);color:var(--faint)}
+@media (max-width:900px){
+  .qa-pys .qa-cnts{order:1;flex:0 0 auto;margin-left:auto;gap:5px}
+  .qa-pys .qa-cnt{height:34px;padding:0 5px}
+  .qa-pys .qa-cnt i{padding:0 4px 0 4px;font-size:11.5px}
+  .qa-pys .qa-cnt button{width:26px;height:26px;min-width:26px}
+  .qa-pys .qa-cnt b{font-size:14.5px;min-width:14px}
+  .qa-pys .qa-cnt u{padding:0 3px 0 0;font-size:10.5px}
+}
