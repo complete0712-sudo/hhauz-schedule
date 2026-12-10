@@ -198,6 +198,17 @@ test('프롬프트 — v3 기본문 + 영역 자재 + 조명·요청·금지어'
   assert.equal(cp.materialCount, 1);
 });
 
+test('체크리스트 동기화 — v3 그래프가 쓰는 노드는 하나도 빠짐없이 REQUIRED_NODES 에 있다', () => {
+  const b = buildWorkflow({
+    quality: 'xhigh', mode: 'structure', sourceName: 's.png', seed: 1,
+    materials: [{ image: 'm.png', title: '오크', label: '바닥', category: '바닥재' }]
+  });
+  const listed = REQUIRED_NODES.map((n) => n.name);
+  for (const t of b.nodesUsed) assert.ok(listed.indexOf(t) >= 0, '체크리스트에 없는 노드: ' + t);
+  assert.equal(b.nodesUsed.length, REQUIRED_NODES.length, '체크리스트에만 있고 안 쓰는 노드가 있습니다: ' +
+    REQUIRED_NODES.map((n) => n.name).filter((n) => b.nodesUsed.indexOf(n) < 0).join(', '));
+});
+
 test('describeRun — 어떤 조합으로 돌렸는지 한 줄로 남긴다', () => {
   const s = describeRun({
     quality: 'high', mode: 'structure',
