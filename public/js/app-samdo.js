@@ -1302,29 +1302,6 @@ function sdmStaleNoteHTML(site, sp) {
   if (!st.stale) return '';
   return '<span class="sdm-stale-note">마감재가 바뀌었습니다 — <b>재적용</b>하면 제안서 사진이 새 자재로 바뀝니다.</span>';
 }
-/* 고객 제안서 화면 위 — 공간마다 한 줄. */
-function sdmStripHTML(site) {
-  if (!sdmAllow() || !site) return '';
-  var p = proposalOf(site);
-  var spaces = spacesOf(p).filter(function (sp) { return sp.key !== 'common'; });
-  if (!spaces.length) return '';
-  var auto = !!p.renderAuto;
-  var btns = spaces.map(function (sp) {
-    var st = sdmState(site, sp.key);
-    var cls = 'sdm-sp' + (st.stale ? ' is-stale' : (st.applied ? ' is-done' : ''));
-    var state = st.stale ? '자재 변경됨' : (st.applied ? '적용됨' : (st.list.length ? st.list.length + '종' : '자재 없음'));
-    return '<button type="button" class="' + cls + '" data-act="sd-mat" data-space="' + esc(sp.key) + '">'
-      + '<b>' + esc(sp.ko) + '</b><em>' + esc(state) + '</em></button>';
-  }).join('');
-  return '<div class="sdm-strip">'
-    + '<div class="sdm-strip-h"><b>공간별 메테리얼 적용</b>'
-    +   '<button type="button" class="sdm-auto' + (auto ? ' on' : '') + '" data-act="sdmat-auto" aria-pressed="' + (auto ? 'true' : 'false') + '">'
-    +   '<span>자재 변경 시 자동 실사화</span><i aria-hidden="true"></i></button></div>'
-    + '<div class="sdm-strip-b">' + btns + '</div>'
-    + '<p class="sdm-strip-n">공간 사진에 그 공간의 마감재를 입혀 실사 이미지로 만듭니다. 원본 사진은 그대로 두고 새 이미지를 제안서에 넣습니다.</p>'
-    + '</div>';
-}
-
 /* ---------- 상태 바뀜 → 자동 실사화 ---------- */
 
 function sdmAfterSave(site) {
@@ -1771,18 +1748,6 @@ async function sdmRevert() {
       if (!sdmAllow()) return;
       var key = b.getAttribute('data-space') || '';
       if (key) { e.preventDefault(); sdmOpen(key); }
-      return;
-    }
-    var a = t.closest('[data-act="sdmat-auto"]');
-    if (a) {
-      if (!sdmAllow()) return;
-      /* 자동 실사화 토글은 제안서/마감재 화면 위에서만 — 현장별로 저장한다. */
-      var site = sdmSite();
-      if (!site) return;
-      var p = proposalOf(site);
-      p.renderAuto = !p.renderAuto;
-      saveProposal(p, p.renderAuto ? '자재를 바꾸면 자동으로 실사화합니다' : '자동 실사화를 껐습니다');
-      toast(p.renderAuto ? '자재를 바꾸면 1.5초 뒤 자동으로 다시 만듭니다' : '자동 실사화를 껐습니다');
       return;
     }
   }, true);

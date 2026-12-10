@@ -73,8 +73,10 @@ test('스타일: 01. 공간은 폰에서도 5열 칩(2줄) — 카드 높이를 
   assert.match(CSS, /\.ppp-sp\{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;\s*\n\s*min-height:0;padding:5px 2px;/);
 });
 
-test('스타일: 폰 02 는 인식된 자재 | 자재 변경하기 좌우 2단, 03 사진은 92px 썸네일', () => {
-  assert.match(CSS, /\.ppp-detail\{display:grid;grid-template-columns:minmax\(0,1\.1fr\) minmax\(0,1fr\)/);
+test('스타일: 폰 02 는 카드 하나(인식된 자재 + 메테리얼 인식하기), 03 사진은 92px 썸네일', () => {
+  /* v40.74 — 2×2 `자재 변경하기` 상자를 걷고 카드 하나로 */
+  assert.match(CSS, /\.ppp-rec\{margin-left:auto;display:inline-flex;align-items:center;gap:4px;height:24px/);
+  assert.doesNotMatch(CSS, /\.ppp-cats\{/, '2×2 분류 상자 규칙이 남아 있습니다');
   assert.match(CSS, /\.ppp-photo\{position:relative;flex:1 1 0;min-width:0;aspect-ratio:auto;height:92px/);
   assert.match(CSS, /\.ppp-racts\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);gap:3px\}/);
 });

@@ -1,7 +1,7 @@
 // v40.72 — 고객 제안서 화면 전면 개편(대표님 시안 2026-12-10).
 //   ① 화면 코드가 시안의 순서(상호명 · 5단계 스텝 · 01.공간 · 02.공간 상세 · 03.렌더링 결과 · 04.미리보기)를 그리는지
 //   ② 스텝 바 상태 · 공간 선택 · 카드 표시가 자료대로 계산되는지(가짜 전역 위에서 app-core 함수를 그대로 부른다)
-//   ③ 자재 변경하기 4칸이 공간의 실제 항목(연결 분류)으로 이어지는지
+//   ③ (v40.74 에서 2×2 `자재 변경하기` 상자를 걷어냈다 — 지금은 줄마다 [변경] 하나로 수정·검토)
 //   ④ 누르는 동작(공간 전환 · 자재 변경 · 렌더링 실행 · 다시 인식 · 비교 보기 · PDF 미리보기)이 이어져 있는지
 //   ⑤ A4 제안서 13장은 화면 밖(.ppp-a4 안 .pp-stack)에 그대로 남아 미리보기·PDF·인쇄가 예전처럼 도는지
 //   ⑥ 판 번호가 v40.72 로 맞는지
@@ -45,7 +45,7 @@ function sandbox() {
     state: { ppSpace: '', ppMatMore: false }
   };
   vm.createContext(sb);
-  vm.runInContext(BLOCK + '\nthis.__x = { pppStepsOf, pppSelKey, pppSelSpace, pppMatCount, pppSpaceCardsHTML, pppGroupTarget, pppItemGroup, pppSpaceRows };', sb);
+  vm.runInContext(BLOCK + '\nthis.__x = { pppStepsOf, pppSelKey, pppSelSpace, pppMatCount, pppSpaceCardsHTML, pppSpaceRows, pppMatsHTML };', sb);
   return { sb, x: sb.__x };
 }
 
@@ -126,25 +126,7 @@ test('공간 카드: 자재 수를 적고, 자재가 없으면 `자재 없음`, 
   assert.match(html, /data-act="ppp-space" data-space="living"/);
 });
 
-/* ============================================================ ③ 자재 변경하기 4칸 */
-
-test('자재 변경하기: 항목의 연결 분류로 타일/바닥 · 벽 마감 · 천장/조명 · 기타로 가른다', () => {
-  const { x } = sandbox();
-  const p = proposal();
-  const entry = SPACES[0], living = SPACES[1];
-  assert.equal(x.pppItemGroup(entry, 'tile'), 'tile');
-  assert.equal(x.pppItemGroup(entry, 'wall'), 'wall');
-  assert.equal(x.pppItemGroup(entry, 'shoe'), 'etc', '가구·문 같은 나머지는 기타 마감');
-  assert.equal(x.pppItemGroup(living, 'flooring'), 'tile', '마루는 타일/바닥 묶음');
-  assert.equal(x.pppItemGroup(living, 'wallfilm'), 'wall');
-  assert.equal(x.pppItemGroup(living, 'indirect'), 'light');
-  /* 4칸을 누르면 그 묶음의 실제 항목으로 자재 고르기 창이 열린다 */
-  assert.equal(x.pppGroupTarget(p, living, 'tile'), 'flooring');
-  assert.equal(x.pppGroupTarget(p, living, 'wall'), 'wallfilm');
-  assert.equal(x.pppGroupTarget(p, living, 'light'), 'indirect');
-  assert.equal(x.pppGroupTarget(p, living, 'etc'), 'doorleaf');
-  assert.equal(x.pppGroupTarget(p, entry, 'light'), '', '없는 묶음은 빈 값(화면이 안내를 띄운다)');
-});
+/* ============================================================ ③ 인식된 자재(수정·검토) */
 
 test('인식된 자재: 고른 자재와 수기 항목만, 칸마다 [변경] 이 붙는다', () => {
   const { x } = sandbox();
@@ -171,15 +153,13 @@ test('화면: 시안의 네 구역과 5단계를 그린다', () => {
   assert.match(CORE, /원본과 동일한 구조로 선택한 마감재를 적용한 이미지입니다/);
   assert.match(CORE, /선택한 공간의 렌더링 결과와 자재 정보를 A4 가로형 제안서로 확인하세요/);
   /* 상호명 칸은 예전 그대로(저장·즉시 반영) — 입력 id · data-prop 유지.
-     v40.73 — 공통 입력칸 상자를 벗는 `no-box` 만 더 붙어 한 줄 32px 로 앉는다 */
+     v40.74 — 공통 입력칸 상자를 벗는 `no-box` 만 더 붙어 한 줄 32px 로 앉는다 */
   assert.match(view, /id="ppFirmName" class="pp-firm-in no-box" data-prop="firm"/);
 });
 
-test('화면: 자재 변경하기 4칸과 렌더링 버튼 3개가 시안의 문구 그대로다', () => {
-  assert.match(CORE, /label: '타일\/바닥'/);
-  assert.match(CORE, /label: '벽 마감'/);
-  assert.match(CORE, /label: '천장\/조명'/);
-  assert.match(CORE, /label: '기타 마감'/);
+test('화면: 메테리얼 인식하기 · 렌더링 버튼 3개가 시안의 문구 그대로다', () => {
+  /* v40.74 — 02 의 핵심 단추는 `메테리얼 인식하기` 하나, 나머지 버튼은 03 에 그대로 */
+  assert.match(CORE, /<span>메테리얼 인식하기<\/span>/);
   for (const s of ['렌더링 실행', '다시 인식', '비교 보기', 'PDF · 인쇄 미리보기', 'PDF · 인쇄', '제안서 미리보기']) {
     assert.ok(CORE.includes(s), s + ' 버튼이 없습니다');
   }
@@ -195,8 +175,8 @@ test('화면: A4 제안서 13장은 화면 밖에 그대로 남겨 미리보기�
   assert.match(CSS, /\.ppp-a4\{position:fixed;left:-12000px;top:0;width:297mm;height:0;overflow:hidden/);
 });
 
-test('누르는 동작: 공간 전환 · 더 보기 · 자재 변경 · 렌더링 · 다시 인식 · 비교 · 닫기', () => {
-  for (const act of ["case 'ppp-space'", "case 'ppp-more'", "case 'ppp-cat'", "case 'ppp-run'", "case 'ppp-relearn'", "case 'ppp-compare'", "case 'ppp-cmp-close'"]) {
+test('누르는 동작: 공간 전환 · 더 보기 · 렌더링 · 다시 인식 · 비교 · 닫기', () => {
+  for (const act of ["case 'ppp-space'", "case 'ppp-more'", "case 'ppp-run'", "case 'ppp-relearn'", "case 'ppp-compare'", "case 'ppp-cmp-close'"]) {
     assert.ok(EVENTS.includes(act), act + ' 가 없습니다');
   }
   /* 렌더링 실행은 기존 SAMDO 엔진을 그대로 부른다(새 엔진을 만들지 않는다) */
@@ -204,8 +184,8 @@ test('누르는 동작: 공간 전환 · 더 보기 · 자재 변경 · 렌더�
   assert.match(EVENTS, /if \(typeof sdmAllow === 'function' && !sdmAllow\(\)\)/);
   /* PDF · 인쇄와 제안서 미리보기는 같은 A4 미리보기 창을 연다 */
   assert.match(EVENTS, /case 'prop-print':\s*\n\s*openPrintPreview\(\{ mode: 'proposal' \}\);/);
-  /* 자재 변경 4칸은 기존 자재 고르기(openMatPicker slot)로 이어진다 */
-  assert.match(EVENTS, /openMatPicker\(\{ mode: 'slot', space: pcSp\.key, item: pcTarget \}\)/);
+  /* 줄마다 [변경] 은 예전 그대로 그 항목의 자재 고르기 창으로 이어진다 */
+  assert.match(CORE, /data-act="mat-open" data-space="/);
 });
 
 test('비교 창: 원본과 렌더링 결과를 나란히, 결과가 없으면 안내와 [렌더링 실행]', () => {
@@ -226,12 +206,12 @@ test('스타일: 공간 카드는 휴대폰도 5열(v40.73 한 화면), 스텝 �
   assert.doesNotMatch(CORE.slice(START, END), /[\u{1F300}-\u{1FAFF}\u{2700}-\u{27BF}]/u, '제안서 화면에 이모지가 들어갔습니다');
 });
 
-test('판: v40.73 — index · admin · partner · manifest · sw 가 모두 같다', () => {
+test('판: v40.74 — index · admin · partner · manifest · sw 가 모두 같다', () => {
   const html = read('public/index.html');
-  assert.match(html, /\/js\/app-core\.js\?v=40\.73/);
-  assert.match(html, /\/css\/app\.css\?v=40\.73/);
-  assert.match(read('public/admin.html'), /\/js\/app-core\.js\?v=40\.73/);
-  assert.match(read('public/partner.html'), /\/css\/app\.css\?v=40\.73/);
-  assert.match(read('public/manifest.json'), /icon-192\.png\?v=40\.73/);
-  assert.match(read('public/sw.js'), /const CACHE = 'ohu-schedule-v40\.73'/);
+  assert.match(html, /\/js\/app-core\.js\?v=40\.74/);
+  assert.match(html, /\/css\/app\.css\?v=40\.74/);
+  assert.match(read('public/admin.html'), /\/js\/app-core\.js\?v=40\.74/);
+  assert.match(read('public/partner.html'), /\/css\/app\.css\?v=40\.74/);
+  assert.match(read('public/manifest.json'), /icon-192\.png\?v=40\.74/);
+  assert.match(read('public/sw.js'), /const CACHE = 'ohu-schedule-v40\.74'/);
 });

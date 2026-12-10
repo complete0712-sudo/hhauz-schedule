@@ -2203,7 +2203,11 @@
         var imgSpace = state.matPick ? state.matPick.space : '';
         var imgId = el.getAttribute('data-id') || '';
         closeMatPicker();
-        if (imgSpace && imgId) setSpaceImage(imgSpace, imgId);
+        if (imgSpace && imgId){
+          var pickP = setSpaceImage(imgSpace, imgId);
+          /* v40.74 — 안내 팝업에서 들어온 공간이면 저장된 뒤 자동 렌더링 */
+          if (pickP && pickP.then) pickP.then(function(ok){ pppAutoRenderAfterPhoto(imgSpace, ok); });
+        }
         break;
       }
       case 'prop-img-clear': {
@@ -2257,38 +2261,31 @@
         state.ppMatMore = !state.ppMatMore;
         render();
         break;
-      case 'ppp-cat': {
-        /* `자재 변경하기` 4칸 — 그 묶음의 항목으로 자재 고르기 창을 바로 연다. */
-        var pcg = el.getAttribute('data-g') || '';
-        var pcSite = currentSite();
-        if (!pcSite) break;
-        var pcSp = null;
-        var pcList = pppSpaces(pcSite);
-        var pcWant = el.getAttribute('data-space') || state.ppSpace || '';
-        for (var pci = 0; pci < pcList.length; pci++) if (pcList[pci].key === pcWant) pcSp = pcList[pci];
-        if (!pcSp) pcSp = pppSelSpace(pcSite);
-        if (!pcSp) break;
-        var pcTarget = pppGroupTarget(proposalOf(pcSite), pcSp, pcg);
-        if (pcTarget){
-          openMatPicker({ mode: 'slot', space: pcSp.key, item: pcTarget });
-        } else {
-          var pcLabel = '이 항목';
-          PPP_GROUPS.forEach(function(g){ if (g.k === pcg) pcLabel = g.label; });
-          toast(pcSp.ko + '에는 ' + pcLabel + ' 항목이 없습니다. 마감재 리스트에서 항목을 먼저 추가해 주세요.', {
-            label: '마감재 리스트',
-            fn: function(){ state.tab = 'finish'; state.finSpace = pcSp.key; render(); window.scrollTo({ top: 0 }); }
-          }, 5200);
-        }
+      /* v40.74 — 현장 사진 등록 안내(시안 #42058) */
+      case 'ppp-photo-guide':
+        pppGuideOpen(el.getAttribute('data-space') || '');
+        break;
+      case 'ppp-guide-close':
+        pppGuideClose();
+        break;
+      case 'ppp-guide-photo': {
+        /* 안내 → 그 공간의 사진 등록 창. 사진이 실제로 저장되면 자동 렌더링이 이어진다. */
+        var gk = el.getAttribute('data-space') || '';
+        pppGuideClose();
+        state.pppPhotoAuto = gk;
+        if (typeof openProposalImageSheet === 'function') openProposalImageSheet(gk);
         break;
       }
       case 'ppp-run': {
-        /* 렌더링 실행 — 기존 SAMDO 엔진(sdmExecute) 그대로. 결과는 이 공간의 제안서 사진이 된다. */
+        /* 렌더링 실행 — 기존 SAMDO 엔진(sdmExecute) 그대로. 결과는 이 공간의 제안서 사진이 된다.
+           v40.74 — 이 공간에 원본 사진이 아직 없으면 엔진을 부르지 않고 `현장 사진 등록 안내`를 먼저 띄운다. */
         var prk = el.getAttribute('data-space') || '';
         var prSite = currentSite();
         if (!prSite || !prk) break;
         if (typeof sdmExecute !== 'function'){ toast('이 화면에서는 렌더링을 실행할 수 없습니다', null, 3600); break; }
         if (typeof sdmAllow === 'function' && !sdmAllow()){ toast('관리자만 렌더링할 수 있습니다', null, 3600); break; }
         pppCompareClose();
+        if (!pppPhotoSrc(proposalOf(prSite), prk)){ pppGuideOpen(prk); break; }
         sdmExecute(prk, {});
         break;
       }

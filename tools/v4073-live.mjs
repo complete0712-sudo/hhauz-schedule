@@ -105,13 +105,17 @@ try {
   console.log('tap 자재 변경하기:', JSON.stringify(tapCat), await st());
   await esc();
 
-  /* 더 보기 (3종 이상일 때만) */
+  /* 더 보기 — 자재가 많은 공간(거실 9종)에서 2줄 + `7종 더 보기` 로 접히는지 */
+  console.log('거실:', await ev("(function(){var b=document.querySelector('.ppp-sp[data-space=\"living\"]'); if(!b) return 'none'; b.click(); return 1})()"));
+  await sleep(900);
+  console.log('거실 접힘:', await ev("JSON.stringify({rows:document.querySelectorAll('.ppp-mat').length, more:(document.querySelector('.ppp-more')||{textContent:null}).textContent, fits:Math.round((document.scrollingElement||document.documentElement).scrollHeight)<=Math.round((document.scrollingElement||document.documentElement).clientHeight)})"));
+  await shot('m-proposal-more-closed');
   const more = await ev("(function(){var b=document.querySelector('.ppp-more'); if(!b) return 'none'; var t=b.textContent.trim(); b.click(); return t;})()");
-  console.log('더 보기:', more, '→ rows:', await ev("document.querySelectorAll('.ppp-mat').length"), 'inner:', await ev("Math.round((document.scrollingElement||document.documentElement).scrollWidth)"));
-  await sleep(500);
-  console.log('after more:', await ev(MEASURE));
-  await ev("(function(){var b=document.querySelector('.ppp-more'); if(b) b.click(); return 1})()");
-  await sleep(400);
+  await sleep(600);
+  console.log('더 보기 누름:', more, '→ rows:', await ev("document.querySelectorAll('.ppp-mat').length"), 'scrollW:', await ev("Math.round((document.scrollingElement||document.documentElement).scrollWidth)"));
+  await shot('m-proposal-more-open');
+  await ev("(function(){var b=document.querySelector('.ppp-more'); if(b) b.click(); state.ppSpace=''; render(); window.scrollTo(0,0); return 1})()");
+  await sleep(800);
 
   /* 비교 보기 */
   const tapCmp = await tap(".ppp-rb[data-act='ppp-compare']");
@@ -130,7 +134,7 @@ try {
   /* ---------------- PC 1440×900 ---------------- */
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await sleep(700);
-  await ev("state.tab='proposal'; render(); window.scrollTo(0,0); 1");
+  await ev("state.ppSpace=''; state.tab='proposal'; render(); window.scrollTo(0,0); 1");
   await sleep(1600);
   console.log('PC', await ev(MEASURE));
   await shot('pc-proposal');
