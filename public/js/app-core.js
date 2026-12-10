@@ -4134,7 +4134,7 @@
       +   '<button type="button" data-act="prop-zoom" data-z="in">+</button>'
       + '</span>'
       + '</div>'
-      + '<p class="pp-note">' + pages.length + '장 · A4 가로. 위 상호명은 제안서 맨 위·인쇄에 그대로 나옵니다. 자재 칸을 누르면 그 자리에서 자재를 바꾸고, 왼쪽 사진 칸을 누르면 이미지 렌더링 설정이 열려요. PDF · 인쇄는 이 배치 그대로 나옵니다.</p>'
+      + '<p class="pp-note">' + pages.length + '장 · A4 가로. 위 상호명은 제안서 맨 위·인쇄에 그대로 나옵니다. 자재 칸을 누르면 그 자리에서 자재를 바꾸고, 왼쪽 사진 칸을 누르면 렌더링 이미지를 넣을 수 있어요. PDF · 인쇄는 이 배치 그대로 나옵니다.</p>'
       + '<div class="pp-wrap" id="ppWrap"><div class="pp-stack" id="ppStack">'
       + pages.map(function(pg){ return propPageHTML(pg, site); }).join('')
       + '</div></div>';
