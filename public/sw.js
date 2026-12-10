@@ -437,7 +437,9 @@ try { importScripts('/js/brand.js?v=40.68'); } catch (e) {}
    SDXL 3차 미세 디테일(high·ultra) · 실사 밸런스(photo 모드 강도 재조정). 화면 캐시 올림. */
 /* v41.0 — 차세대 엔진 정비: 상업 라이선스 모델 교체(Depth Anything V2 Small · RealESRGAN_x4plus) ·
    워크플로 A~E 단계 분리(info.stages). 화면 캐시 올림. */
-const CACHE = 'ohu-schedule-v41.0';
+/* v41.2 — 울트라 실사 단계 이식: 실사 LoRA(Anything2Real) · Z-Image 사진 질감 · SeedVR2 확대 ·
+   카메라 마감(OHUCameraFinish). 화면 캐시 올림. */
+const CACHE = 'ohu-schedule-v41.2';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

@@ -472,7 +472,17 @@ function sdComfyResultHTML() {
 function sdComfyQwenHTML(qw, gpu) {
   if (!qw || qw.unknown) return '';
   if (qw.ready) {
-    return '<p class="sd-comfy-good">고화질 엔진(Qwen-Image-Edit 2511 · ' + (qw.variant === 'fp8' ? 'FP8' : 'GGUF') + ')도 준비되었습니다 — 엔진이 [자동]이면 이 엔진으로 그립니다.</p>';
+    /* v41.2 — 울트라 실사 단계 4개: 깔린 것만 자동으로 켜진다 */
+    var stg = qw.stages || {};
+    var names = [['realLora', '① 실사 LoRA'], ['zimage', '② Z-Image 사진 질감'], ['seedvr2', '③ SeedVR2 확대'], ['finish', '④ 카메라 마감']];
+    var on = names.filter(function (x) { return stg[x[0]]; }).length;
+    var rows = names.map(function (x) {
+      return '<li class="' + (stg[x[0]] ? 'ok' : '') + '"><em>' + esc(x[1]) + '</em><b>' + (stg[x[0]] ? '켜짐' : '설치 전') + '</b></li>';
+    }).join('');
+    return '<p class="sd-comfy-good">고화질 엔진(Qwen-Image-Edit 2511 · ' + (qw.variant === 'fp8' ? 'FP8' : 'GGUF') + ')도 준비되었습니다 — 엔진이 [자동]이면 이 엔진으로 그립니다.</p>'
+      + '<ul class="sd-comfy-models sd-ultra">' + rows + '</ul>'
+      + (on < 4 ? '<p class="sd-hintline">울트라 실사 단계 ' + on + '/4 — PC 에서 <b>4_install_ultra_real.bat</b> 을 실행하면 나머지가 켜집니다(약 25GB). 깔린 단계만 씁니다.</p>'
+        : '<p class="sd-hintline">울트라 실사 단계 4/4 — 실제 사진에 가장 가깝게 그립니다.</p>');
   }
   var gb = gpu && gpu.vramTotalMb ? gpu.vramTotalMb / 1024 : 0;
   var pick = !gb ? '' : (gb >= 22 ? ' 이 PC 는 VRAM ' + Math.round(gb) + 'GB — <b>2번(FP8)</b> 을 고르세요.'
@@ -492,6 +502,7 @@ function sdComfyGuideHTML() {
     +   '<li><b>내려받기</b> — <a href="' + SD_COMFY_KIT + '" download>OHU-comfyui-pc-kit.zip</a> 을 PC 에 받아 압축을 풉니다(파일명이 모두 영문이라 Windows 에서 깨지지 않습니다).</li>'
     +   '<li><b>1_install_models.bat</b> — ComfyUI 폴더에서 한 번 실행하면 ControlNet·IP-Adapter 노드와 OneFormer·Depth·Union 모델을 자동으로 내려받습니다. ComfyUI 는 최신판(0.3.30 이상)이어야 합니다.</li>'
     +   '<li><b>3_install_qwen_engine.bat</b> (선택 · 고화질) — VRAM 12~16GB 는 1번(GGUF), 24GB 이상은 2번(FP8). 설치 후 엔진이 [자동]이면 알아서 이 엔진을 씁니다.</li>'
+    +   '<li><b>4_install_ultra_real.bat</b> (선택 · 울트라 실사) — 3번 다음에. 실사 LoRA · Z-Image 사진 질감 · SeedVR2 확대 · 카메라 마감, 깔린 단계만 자동으로 씁니다.</li>'
     +   '<li><b>2_start_OHU_comfyui.bat</b> — ComfyUI·문지기·터널을 함께 켜고 비밀 키가 붙은 주소(<b>/k/키</b>)를 콘솔에 크게 보여 줍니다. 그 주소를 그대로 위 칸에 넣고 [저장] → [연결 테스트].</li>'
     + '</ol>'
     + '<ul class="sd-comfy-files">'
@@ -1851,6 +1862,8 @@ function sdmAreasHTML() {
   var redo = (Array.isArray(c.inpainted) ? c.inpainted : []).map(function (r) { return SD_REGION_LABEL[r] || r; }).join(' · ');
   /* v40.83 — 쓴 엔진 · 사진 자동 인식 결과 */
   var eng = c.engineLabel ? String(c.engineLabel) + (c.variant ? ' · ' + (c.variant === 'fp8' ? 'FP8' : 'GGUF') : '') : '';
+  /* v41.2 — 울트라 실사 단계 */
+  if (eng && Array.isArray(c.ultraStageLabels) && c.ultraStageLabels.length) eng += ' → ' + c.ultraStageLabels.join(' → ');
   var scene = String(c.sceneLine || '');
   /* v40.87 — 적용값 · 영역 % · 구조 일치율 */
   var applied = sdmAppliedLine(c);
