@@ -4213,6 +4213,14 @@
       +   '>변경</button>'
       + '</div>';
   }
+  /* v40.73 — 인식된 자재를 몇 줄까지 보일지. 폰(≤600px)은 2줄까지만 두고 나머지는 `N종 더 보기`로
+     접어, 01~04가 한 화면에 다 들어오게 한다. 넓은 화면은 예전처럼 5줄. */
+  function pppMatLimit(){
+    try {
+      if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width:600px)').matches) return 2;
+    } catch(e){}
+    return 5;
+  }
   function pppMatsHTML(site, sp){
     var p = proposalOf(site);
     var rows = pppSpaceRows(p, sp);
@@ -4220,13 +4228,14 @@
       return '<div class="ppp-lab"><b>인식된 자재</b></div>'
         + '<p class="ppp-none">이 공간에 고른 마감재가 아직 없습니다.<br><b>자재 변경하기</b>로 자재를 고르면 여기에 그대로 모입니다.</p>';
     }
+    var lim = pppMatLimit();
     var open = !!state.ppMatMore;
-    var show = open ? rows : rows.slice(0, 5);
+    var show = open ? rows : rows.slice(0, lim);
     var rest = rows.length - show.length;
     return '<div class="ppp-lab"><b>인식된 자재</b><em>' + rows.length + '종</em></div>'
       + '<div class="ppp-mats-l">' + show.map(function(r){ return pppMatRowHTML(sp, r); }).join('') + '</div>'
       + (rest > 0 ? '<button type="button" class="ppp-more" data-act="ppp-more">' + rest + '종 더 보기' + PPP_ICO.right + '</button>' : '')
-      + (open && rows.length > 5 ? '<button type="button" class="ppp-more" data-act="ppp-more">접기</button>' : '');
+      + (open && rows.length > lim ? '<button type="button" class="ppp-more" data-act="ppp-more">접기</button>' : '');
   }
   /* 항목 하나가 어느 묶음(타일/바닥 · 벽 마감 · 천장/조명 · 기타)인지 — 항목의 연결 분류로 가른다. */
   function pppItemGroup(sp, key){
@@ -4329,7 +4338,7 @@
       + '<div class="ppp-top">'
       +   '<div class="pp-firm">'
       +     '<label class="pp-firm-lb" for="ppFirmName">상호명</label>'
-      +     '<input id="ppFirmName" class="pp-firm-in" data-prop="firm" type="text" maxlength="30" inputmode="text" autocomplete="off" spellcheck="false"'
+      +     '<input id="ppFirmName" class="pp-firm-in no-box" data-prop="firm" type="text" maxlength="30" inputmode="text" autocomplete="off" spellcheck="false"'
       +       ' placeholder="' + esc(BRAND.name) + '" value="' + esc(firm) + '" aria-label="제안서 최상단 상호명">'
       +   '</div>'
       +   '<div class="ppp-topacts">'
@@ -4345,8 +4354,12 @@
           ? '<div class="ppp-spaces">' + pppSpaceCardsHTML(site, selKey) + '</div>'
           : '<p class="ppp-none">이 현장에는 아직 공간이 없습니다. 마감재 리스트에서 공간을 먼저 만들어 주세요.</p>')
       + '</section>'
-      + (sp ? pppDetailHTML(site, sp) : '')
-      + (sp ? pppRenderHTML(site, sp) : '')
+      /* v40.73 — 02·03 은 한 묶음(.ppp-b2). 폰은 위아래로 쌓고, PC 는 좌우 2단으로 나눠
+         세로 길이를 반으로 줄인다(스크롤 없이 04까지). */
+      + '<div class="ppp-b2">'
+      +   (sp ? pppDetailHTML(site, sp) : '')
+      +   (sp ? pppRenderHTML(site, sp) : '')
+      + '</div>'
       + pppPreviewHTML(site)
       /* v40.72 — A4 제안서 13장은 화면 밖에 그대로 그려 둔다.
          `PDF · 인쇄` · `제안서 미리보기` 가 여는 미리보기 창(pvProposalHTML)이 이 .pp-stack 을 그대로 복사해

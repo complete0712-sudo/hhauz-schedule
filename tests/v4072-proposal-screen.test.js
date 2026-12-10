@@ -170,8 +170,9 @@ test('화면: 시안의 네 구역과 5단계를 그린다', () => {
   assert.match(CORE, /공간을 선택하여 자재를 확인하고 변경하세요/);
   assert.match(CORE, /원본과 동일한 구조로 선택한 마감재를 적용한 이미지입니다/);
   assert.match(CORE, /선택한 공간의 렌더링 결과와 자재 정보를 A4 가로형 제안서로 확인하세요/);
-  /* 상호명 칸은 예전 그대로(저장·즉시 반영) — 입력 id · data-prop 유지 */
-  assert.match(view, /id="ppFirmName" class="pp-firm-in" data-prop="firm"/);
+  /* 상호명 칸은 예전 그대로(저장·즉시 반영) — 입력 id · data-prop 유지.
+     v40.73 — 공통 입력칸 상자를 벗는 `no-box` 만 더 붙어 한 줄 32px 로 앉는다 */
+  assert.match(view, /id="ppFirmName" class="pp-firm-in no-box" data-prop="firm"/);
 });
 
 test('화면: 자재 변경하기 4칸과 렌더링 버튼 3개가 시안의 문구 그대로다', () => {
@@ -217,20 +218,20 @@ test('비교 창: 원본과 렌더링 결과를 나란히, 결과가 없으면 �
 
 /* ============================================================ ⑤ 판 · 스타일 */
 
-test('스타일: 공간 카드는 휴대폰 3열 · PC 5열, 스텝 바는 5칸', () => {
-  assert.match(CSS, /\.ppp-spaces\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(CSS, /@media \(min-width:900px\)\{\s*\n\s*\.ppp-spaces\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\)\}/);
+test('스타일: 공간 카드는 휴대폰도 5열(v40.73 한 화면), 스텝 바는 5칸', () => {
+  assert.match(CSS, /\.ppp-spaces\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(CSS, /@media \(min-width:760px\)\{[\s\S]{0,6000}?\.ppp-spaces\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
   assert.match(CSS, /\.ppp-steps\{list-style:none;display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
   /* 이모지 대신 1.5px 라인 아이콘만 */
   assert.doesNotMatch(CORE.slice(START, END), /[\u{1F300}-\u{1FAFF}\u{2700}-\u{27BF}]/u, '제안서 화면에 이모지가 들어갔습니다');
 });
 
-test('판: v40.72 — index · admin · partner · manifest · sw 가 모두 같다', () => {
+test('판: v40.73 — index · admin · partner · manifest · sw 가 모두 같다', () => {
   const html = read('public/index.html');
-  assert.match(html, /\/js\/app-core\.js\?v=40\.72/);
-  assert.match(html, /\/css\/app\.css\?v=40\.72/);
-  assert.match(read('public/admin.html'), /\/js\/app-core\.js\?v=40\.72/);
-  assert.match(read('public/partner.html'), /\/css\/app\.css\?v=40\.72/);
-  assert.match(read('public/manifest.json'), /icon-192\.png\?v=40\.72/);
-  assert.match(read('public/sw.js'), /const CACHE = 'ohu-schedule-v40\.72'/);
+  assert.match(html, /\/js\/app-core\.js\?v=40\.73/);
+  assert.match(html, /\/css\/app\.css\?v=40\.73/);
+  assert.match(read('public/admin.html'), /\/js\/app-core\.js\?v=40\.73/);
+  assert.match(read('public/partner.html'), /\/css\/app\.css\?v=40\.73/);
+  assert.match(read('public/manifest.json'), /icon-192\.png\?v=40\.73/);
+  assert.match(read('public/sw.js'), /const CACHE = 'ohu-schedule-v40\.73'/);
 });
