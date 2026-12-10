@@ -140,6 +140,8 @@
     teamEvents: [], teamMembers: [], teamLabels: [], teamRequests: [],
     /* v40.46 — 견적서(계약 · 정산). 현장·계약·손익과 섞이지 않는 독립 장부. */
     estimates: [],
+    /* v40.72 — 고객 제안서 새 화면: 지금 고른 공간 · 인식된 자재 더 보기 */
+    ppSpace: '', ppMatMore: false,
     teamMonth: null, teamSel: null, teamView: 'month', teamMemberFilter: 'all', teamLabelFilter: 'all',
     teamSheet: null, teamBusy: false, teamReqKind: '', teamReqStatusFilter: 'all', teamShowSites: false, teamReqDelAsk: ''
   };
@@ -4069,6 +4071,244 @@
       + '</div>';
   }
 
+  /* ================= v40.72 — 고객 제안서 화면(시안 그대로) =================
+     대표님 시안(2026-12-10)의 순서를 그대로 그린다.
+       ① 상호명 · PDF · 인쇄 · 제안서 미리보기
+       ② 5단계 스텝 바 — 사진 등록 › 자재 인식 › 자재 수정 › 렌더링 › 제안서 완성
+       ③ 01. 공간 — 공간 카드(지금 자재 수 · 선택 표시)
+       ④ 02. 선택 공간 상세 — 인식된 자재(칸마다 [변경]) + 자재 변경하기 2×2
+       ⑤ 03. 렌더링 결과 — 원본 사진 › 렌더링 결과 · 렌더링 실행 / 다시 인식 / 비교 보기
+       ⑥ 04. 제안서 미리보기 — A4 가로 제안서(미리보기 창)로 바로
+     A4 제안서 13장 · 자재 칸 수정 · PDF 인쇄는 예전 그대로 살아 있다(미리보기 창이 그 A4 를 그린다). */
+  var PPP_STEPS = ['사진 등록', '자재 인식', '자재 수정', '렌더링', '제안서 완성'];
+  /* 시안의 1.5px 라인 아이콘 — 이 화면만 쓰므로 여기에 둔다(다른 파일 로딩 순서와 무관). */
+  var PPP_ICO = {
+    tile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.2 8.6 4.6L12 12.4 3.4 7.8z"/><path d="m3.4 12.2 8.6 4.6 8.6-4.6"/><path d="m3.4 16.4 8.6 4.6 8.6-4.6"/></svg>',
+    wall: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4" width="11" height="5.4" rx="1.4"/><path d="M13.8 6.7h3.6a1.2 1.2 0 0 1 1.2 1.2v2.6h-6.1v2.4"/><rect x="11" y="13" width="2.6" height="7.8" rx="1.3"/></svg>',
+    light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a5.7 5.7 0 0 0-3.2 10.4c.6.4.9 1 .9 1.7v.5h4.6v-.5c0-.7.3-1.3.9-1.7A5.7 5.7 0 0 0 12 3z"/><path d="M9.7 18.3h4.6M10.6 20.7h2.8"/></svg>',
+    etc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3.4" y="3.4" width="7.2" height="7.2" rx="1.4"/><rect x="13.4" y="3.4" width="7.2" height="7.2" rx="1.4"/><rect x="3.4" y="13.4" width="7.2" height="7.2" rx="1.4"/><rect x="13.4" y="13.4" width="7.2" height="7.2" rx="1.4"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.6l1.7 4.6 4.6 1.7-4.6 1.7L11 16.2 9.3 11.6 4.7 9.9l4.6-1.7z"/><path d="M17.6 15.2l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg>',
+    again: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 12a8.4 8.4 0 1 1-2.6-6"/><path d="M20.6 4.4v4.8h-4.8"/></svg>',
+    cmp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4.4" width="8" height="15.2" rx="1.6"/><rect x="13.2" y="4.4" width="8" height="15.2" rx="1.6"/></svg>',
+    print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 9V3.2h11.2V9"/><path d="M6.4 17.6H4.6a1.8 1.8 0 0 1-1.8-1.8v-4.6a1.8 1.8 0 0 1 1.8-1.8h14.8a1.8 1.8 0 0 1 1.8 1.8v4.6a1.8 1.8 0 0 1-1.8 1.8h-1.8"/><rect x="6.4" y="13.6" width="11.2" height="7.2" rx="1.2"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 2.8H6.6a1.8 1.8 0 0 0-1.8 1.8v14.8a1.8 1.8 0 0 0 1.8 1.8h10.8a1.8 1.8 0 0 0 1.8-1.8V7.4z"/><path d="M14.2 2.8v4.8h4.8"/><path d="M8.6 12.4h6.4M8.6 16h4.4"/></svg>',
+    left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.4 5.6-6.4 6.4 6.4 6.4"/></svg>',
+    right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.6 5.6 6.4 6.4-6.4 6.4"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5.4 12.4 4.6 4.6L18.8 6.6"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="5" width="17.6" height="14" rx="2.4"/><path d="m6.4 16.4 3.7-3.4 2.6 2.2 2.3-1.9 2.6 2.3"/><circle cx="15.4" cy="9.6" r="1.2"/></svg>'
+  };
+  /* 자재 변경하기 4칸 — 시안의 묶음 그대로, 실제 항목의 연결 분류로 가른다. */
+  var PPP_GROUPS = [
+    { k: 'tile', label: '타일/바닥', cats: { tile: 1, flooring: 1, grout: 1 } },
+    { k: 'wall', label: '벽 마감', cats: { wallpaper: 1, film: 1 } },
+    { k: 'light', label: '천장/조명', cats: { lighting: 1 } },
+    { k: 'etc', label: '기타 마감', cats: null }
+  ];
+  function pppSpaces(site){
+    if (!site) return [];
+    return spacesOf(proposalOf(site)).filter(function(sp){ return sp && sp.key && sp.key !== 'common'; });
+  }
+  function pppMatCount(p, sp){
+    var n = 0;
+    slotsOf(p, sp).forEach(function(it){ if (propSlotOf(p, sp.key, it[0])) n++; });
+    return n + manualOf(p, sp.key).length;
+  }
+  function pppRenderRec(p, key){
+    return (p && p.render && p.render[key]) ? p.render[key] : null;
+  }
+  function pppPhotoSrc(p, key){
+    var id = (p && p.images) ? p.images[key] : '';
+    return id ? matImageSrc(id) : '';
+  }
+  function pppResultSrc(p, key){
+    var rec = pppRenderRec(p, key);
+    var id = rec && rec.photoId ? rec.photoId : '';
+    return id ? matImageSrc(id) : '';
+  }
+  /* 스텝 바 상태 — ①사진 ②자재 ③자재 수정(사진 있는 공간 모두 자재가 있음) ④렌더링(사진 있는 공간 모두 결과가 있음).
+     다 끝나면 ⑤ 제안서 완성이 활성. */
+  function pppStepsOf(site){
+    var p = proposalOf(site);
+    var img = 0, mat = 0, ren = 0;
+    pppSpaces(site).forEach(function(sp){
+      if (pppPhotoSrc(p, sp.key)) img++;
+      if (pppMatCount(p, sp)) mat++;
+      if (pppResultSrc(p, sp.key)) ren++;
+    });
+    var done = [img > 0, mat > 0, (img > 0 && mat >= img), (img > 0 && ren >= img)];
+    var active = 5;
+    for (var i = 0; i < done.length; i++){ if (!done[i]){ active = i + 1; break; } }
+    return { done: done, active: active, img: img, mat: mat, ren: ren };
+  }
+  function pppStepsHTML(site){
+    var st = pppStepsOf(site);
+    var out = '';
+    for (var i = 0; i < PPP_STEPS.length; i++){
+      var n = i + 1, on = st.active === n, done = !!st.done[i];
+      out += '<li class="ppp-step' + (on ? ' on' : '') + (done ? ' done' : '') + '"' + (on ? ' aria-current="step"' : '') + '>'
+        + '<span class="ppp-dot">' + (done ? PPP_ICO.check : String(n)) + '</span>'
+        + '<b>' + esc(PPP_STEPS[i]) + '</b></li>';
+    }
+    return '<ol class="ppp-steps" aria-label="제안서 진행 단계">' + out + '</ol>';
+  }
+  function pppSelKey(site){
+    var list = pppSpaces(site);
+    if (!list.length) return '';
+    var p = proposalOf(site);
+    var want = String(state.ppSpace || '');
+    var i;
+    for (i = 0; i < list.length; i++) if (list[i].key === want) return want;
+    for (i = 0; i < list.length; i++) if (pppMatCount(p, list[i])) return list[i].key;
+    for (i = 0; i < list.length; i++) if (pppPhotoSrc(p, list[i].key)) return list[i].key;
+    return list[0].key;
+  }
+  function pppSelSpace(site){
+    var key = pppSelKey(site);
+    var list = pppSpaces(site);
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return null;
+  }
+  function pppSpaceCardsHTML(site, selKey){
+    var p = proposalOf(site);
+    return pppSpaces(site).map(function(sp){
+      var n = pppMatCount(p, sp);
+      var on = sp.key === selKey;
+      return '<button type="button" class="ppp-sp' + (on ? ' is-on' : '') + (n ? '' : ' is-empty') + '"'
+        + ' data-act="ppp-space" data-space="' + esc(sp.key) + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+        + '<b>' + esc(sp.ko) + '</b>'
+        + '<em>' + (n ? n + '종' : '자재 없음') + '</em>'
+        + (on ? '<span class="ppp-spck" aria-hidden="true">' + PPP_ICO.check + '</span>' : '')
+        + '</button>';
+    }).join('');
+  }
+  /* 이 공간에 실제로 고른 자재 — 자재 칸(슬롯) + 직접 입력(수기). */
+  function pppSpaceRows(p, sp){
+    var rows = [];
+    slotsOf(p, sp).forEach(function(it){
+      var v = propSlotOf(p, sp.key, it[0]);
+      if (v) rows.push({ key: it[0], label: it[1], v: v, manual: false });
+    });
+    manualOf(p, sp.key).forEach(function(m){
+      rows.push({ key: '', label: m.label || '직접 입력', v: m, manual: true });
+    });
+    return rows;
+  }
+  function pppMatRowHTML(sp, row){
+    var v = row.v || {};
+    var src = matImageSrc(v.image);
+    var sw = row.manual
+      ? '<span class="ppp-sw imgbox' + (src ? '' : ' noimg') + '"><span class="sw-fb">' + esc(String(row.label || '수기').slice(0, 2)) + '</span>'
+        + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + '</span>'
+      : matSwatchHTML(v, 'ppp-sw');
+    var sub = [v.brand, v.name || v.model, v.spec, v.color].filter(Boolean).join(' · ') || v.categoryLabel || '';
+    return '<div class="ppp-mat">'
+      + sw
+      + '<div class="ppp-mat-tx"><b>' + esc(row.label) + (v.status === 'todo' ? '<em class="ppp-todo">미정</em>' : '') + '</b>'
+      +   '<span>' + esc(sub || '제품 정보 없음') + '</span></div>'
+      + '<button type="button" class="ppp-chg"'
+      +   (row.manual
+          ? ' data-act="manual-open" data-space="' + esc(sp.key) + '" data-id="' + esc(v.id || '') + '"'
+          : ' data-act="mat-open" data-space="' + esc(sp.key) + '" data-item="' + esc(row.key) + '"')
+      +   '>변경</button>'
+      + '</div>';
+  }
+  function pppMatsHTML(site, sp){
+    var p = proposalOf(site);
+    var rows = pppSpaceRows(p, sp);
+    if (!rows.length){
+      return '<div class="ppp-lab"><b>인식된 자재</b></div>'
+        + '<p class="ppp-none">이 공간에 고른 마감재가 아직 없습니다.<br><b>자재 변경하기</b>로 자재를 고르면 여기에 그대로 모입니다.</p>';
+    }
+    var open = !!state.ppMatMore;
+    var show = open ? rows : rows.slice(0, 5);
+    var rest = rows.length - show.length;
+    return '<div class="ppp-lab"><b>인식된 자재</b><em>' + rows.length + '종</em></div>'
+      + '<div class="ppp-mats-l">' + show.map(function(r){ return pppMatRowHTML(sp, r); }).join('') + '</div>'
+      + (rest > 0 ? '<button type="button" class="ppp-more" data-act="ppp-more">' + rest + '종 더 보기' + PPP_ICO.right + '</button>' : '')
+      + (open && rows.length > 5 ? '<button type="button" class="ppp-more" data-act="ppp-more">접기</button>' : '');
+  }
+  /* 항목 하나가 어느 묶음(타일/바닥 · 벽 마감 · 천장/조명 · 기타)인지 — 항목의 연결 분류로 가른다. */
+  function pppItemGroup(sp, key){
+    var ff = finFiltersOf(sp, key);
+    var fs = (ff && ff.f) ? ff.f : [];
+    var s = {};
+    fs.forEach(function(f){ if (f && f.cat && f.cat !== 'all') s[f.cat] = 1; });
+    for (var i = 0; i < PPP_GROUPS.length - 1; i++){
+      var g = PPP_GROUPS[i];
+      for (var c in g.cats) if (s[c]) return g.k;
+    }
+    return 'etc';
+  }
+  function pppGroupTarget(p, sp, gk){
+    var items = slotsOf(p, sp);
+    for (var i = 0; i < items.length; i++){
+      if (pppItemGroup(sp, items[i][0]) === gk) return items[i][0];
+    }
+    return '';
+  }
+  function pppChangeHTML(sp){
+    return '<div class="ppp-cats">' + PPP_GROUPS.map(function(g){
+      return '<button type="button" class="ppp-cat" data-act="ppp-cat" data-g="' + g.k + '" data-space="' + esc(sp.key) + '">'
+        + '<i aria-hidden="true">' + (PPP_ICO[g.k] || '') + '</i><b>' + esc(g.label) + '</b></button>';
+    }).join('') + '</div>';
+  }
+  function pppDetailHTML(site, sp){
+    var list = pppSpaces(site);
+    var i = 0;
+    for (var k = 0; k < list.length; k++) if (list[k].key === sp.key) i = k;
+    var prevKey = list[(i - 1 + list.length) % list.length].key;
+    var nextKey = list[(i + 1) % list.length].key;
+    return '<section class="ppp-sec pp-detail-sec">'
+      + '<div class="ppp-h"><b>02. 선택 공간 상세</b><span class="ppp-vbar" aria-hidden="true"></span><b class="ppp-cur">' + esc(sp.ko) + '</b>'
+      +   '<span class="grow"></span>'
+      +   '<span class="ppp-nav">'
+      +     '<button type="button" data-act="ppp-space" data-space="' + esc(prevKey) + '" aria-label="이전 공간 · ' + esc(list[(i - 1 + list.length) % list.length].ko) + '">' + PPP_ICO.left + '</button>'
+      +     '<button type="button" data-act="ppp-space" data-space="' + esc(nextKey) + '" aria-label="다음 공간 · ' + esc(list[(i + 1) % list.length].ko) + '">' + PPP_ICO.right + '</button>'
+      +   '</span></div>'
+      + '<div class="ppp-detail">'
+      +   '<div class="ppp-card">' + pppMatsHTML(site, sp) + '</div>'
+      +   '<div class="ppp-card ppp-chgcard"><div class="ppp-lab"><b>자재 변경하기</b></div>' + pppChangeHTML(sp) + '</div>'
+      + '</div></section>';
+  }
+  function pppRenderHTML(site, sp){
+    var p = proposalOf(site);
+    var orig = pppPhotoSrc(p, sp.key);
+    var res = pppResultSrc(p, sp.key);
+    var stale = false;
+    try { if (typeof sdmState === 'function') stale = !!sdmState(site, sp.key).stale; } catch(e){}
+    var ph = function(tx, sub){ return '<span class="ppp-ph">' + PPP_ICO.photo + '<em>' + esc(tx) + '</em>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</span>'; };
+    return '<section class="ppp-sec">'
+      + '<div class="ppp-h"><b>03. 렌더링 결과</b><span class="ppp-sub">(원본과 동일한 구조로 선택한 마감재를 적용한 이미지입니다.)</span></div>'
+      + '<div class="ppp-render">'
+      +   '<div class="ppp-pair">'
+      +     '<button type="button" class="ppp-photo" data-act="prop-img" data-space="' + esc(sp.key) + '" aria-label="' + esc(sp.ko) + ' 원본 사진 넣기·바꾸기">'
+      +       '<span class="ppp-tag">원본 사진</span>'
+      +       (orig ? '<img src="' + esc(orig) + '" alt="' + esc(sp.ko) + ' 원본 사진" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : ph('사진 넣기', '눌러서 원본 사진 등록'))
+      +     '</button>'
+      +     '<span class="ppp-to" aria-hidden="true">' + PPP_ICO.right + '</span>'
+      +     '<button type="button" class="ppp-photo is-res" data-act="ppp-compare" data-space="' + esc(sp.key) + '" aria-label="' + esc(sp.ko) + ' 렌더링 결과 보기">'
+      +       '<span class="ppp-tag is-brown">렌더링 결과' + (stale ? ' · 자재 변경됨' : '') + '</span>'
+      +       (res ? '<img src="' + esc(res) + '" alt="' + esc(sp.ko) + ' 렌더링 결과" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : ph('아직 렌더링 전', '렌더링 실행을 눌러 주세요'))
+      +     '</button>'
+      +   '</div>'
+      +   '<div class="ppp-racts">'
+      +     '<button type="button" class="ppp-rb is-primary" data-act="ppp-run" data-space="' + esc(sp.key) + '">' + PPP_ICO.spark + '<span>렌더링 실행</span></button>'
+      +     '<button type="button" class="ppp-rb" data-act="ppp-relearn" data-space="' + esc(sp.key) + '">' + PPP_ICO.again + '<span>다시 인식</span></button>'
+      +     '<button type="button" class="ppp-rb" data-act="ppp-compare" data-space="' + esc(sp.key) + '">' + PPP_ICO.cmp + '<span>비교 보기</span></button>'
+      +   '</div>'
+      + '</div></section>';
+  }
+  function pppPreviewHTML(site){
+    var pages = propDocPages(site).length;
+    return '<section class="ppp-sec ppp-prev">'
+      + '<div class="ppp-prev-tx"><b>04. 제안서 미리보기</b>'
+      +   '<span>선택한 공간의 렌더링 결과와 자재 정보를 A4 가로형 제안서로 확인하세요.</span>'
+      +   '<em>' + pages + '장 · A4 가로 · 상호명·자재 칸 수정 그대로</em></div>'
+      + '<button type="button" class="ppp-pbtn" data-act="prop-print">' + PPP_ICO.doc + '<span>PDF · 인쇄 미리보기</span>' + PPP_ICO.right + '</button>'
+      + '</section>';
+  }
+
   /* ---------- 고객 제안서 화면 ---------- */
   function renderProposalView(view){
     var site = currentSite();
@@ -4080,31 +4320,95 @@
       view.innerHTML = '<div class="empty"><h2>현장을 먼저 골라 주세요</h2><p>제안서는 현장마다 따로 저장됩니다.</p></div>';
       return;
     }
-    var pages = propDocPages(site);
     /* v40.40 — 제안서 맨 위 상호명. 저장된 값이 없으면 빈 칸(기본 오하우)으로 보인다. */
     var firm = propFirmName(proposalOf(site));
-    var html = '<div class="pp-firm">'
-      + '<label class="pp-firm-lb" for="ppFirmName">상호명</label>'
-      + '<input id="ppFirmName" class="pp-firm-in" data-prop="firm" type="text" maxlength="30" inputmode="text" autocomplete="off" spellcheck="false"'
-      +   ' placeholder="' + esc(BRAND.name) + '" value="' + esc(firm) + '" aria-label="제안서 최상단 상호명">'
+    var list = pppSpaces(site);
+    var selKey = pppSelKey(site);
+    var sp = pppSelSpace(site);
+    var html = '<div class="ppp">'
+      + '<div class="ppp-top">'
+      +   '<div class="pp-firm">'
+      +     '<label class="pp-firm-lb" for="ppFirmName">상호명</label>'
+      +     '<input id="ppFirmName" class="pp-firm-in" data-prop="firm" type="text" maxlength="30" inputmode="text" autocomplete="off" spellcheck="false"'
+      +       ' placeholder="' + esc(BRAND.name) + '" value="' + esc(firm) + '" aria-label="제안서 최상단 상호명">'
+      +   '</div>'
+      +   '<div class="ppp-topacts">'
+      +     '<button type="button" class="ppp-act is-primary" data-act="prop-print">' + PPP_ICO.print + '<span>PDF · 인쇄</span></button>'
+      +     '<button type="button" class="ppp-act" data-act="prop-print">' + PPP_ICO.doc + '<span>제안서 미리보기</span></button>'
+      +   '</div>'
       + '</div>'
-      + '<div class="pp-tools">'
-      + '<button type="button" class="btn sm primary" data-act="prop-print">PDF · 인쇄</button>'
-      + '<button type="button" class="btn sm" data-act="finish-open">마감재 고치기</button>'
-      + '<span class="grow"></span>'
-      + '<span class="pp-zoom">'
-      +   '<button type="button" data-act="prop-zoom" data-z="out">−</button>'
-      +   '<button type="button" class="' + (!state.ppZoom ? 'on' : '') + '" data-act="prop-zoom" data-z="fit">맞춤</button>'
-      +   '<button type="button" data-act="prop-zoom" data-z="in">+</button>'
-      + '</span>'
-      + '</div>'
-      + (typeof sdmStripHTML === 'function' ? sdmStripHTML(site) : '')
-      + '<p class="pp-note">' + pages.length + '장 · A4 가로. 위 상호명은 제안서 맨 위·인쇄에 그대로 나옵니다. 자재 칸을 누르면 그 자리에서 자재를 바꾸고, 왼쪽 사진 칸을 누르면 렌더링 이미지를 넣을 수 있어요. PDF · 인쇄는 이 배치 그대로 나옵니다.</p>'
-      + '<div class="pp-wrap" id="ppWrap"><div class="pp-stack" id="ppStack">'
-      + pages.map(function(pg){ return propPageHTML(pg, site); }).join('')
-      + '</div></div>';
+      + pppStepsHTML(site)
+      + '<section class="ppp-sec">'
+      +   '<div class="ppp-h"><b>01. 공간</b><span class="ppp-sub">공간을 선택하여 자재를 확인하고 변경하세요.</span>'
+      +     '<em class="ppp-cnt">전체 ' + list.length + '개 공간</em></div>'
+      +   (list.length
+          ? '<div class="ppp-spaces">' + pppSpaceCardsHTML(site, selKey) + '</div>'
+          : '<p class="ppp-none">이 현장에는 아직 공간이 없습니다. 마감재 리스트에서 공간을 먼저 만들어 주세요.</p>')
+      + '</section>'
+      + (sp ? pppDetailHTML(site, sp) : '')
+      + (sp ? pppRenderHTML(site, sp) : '')
+      + pppPreviewHTML(site)
+      /* v40.72 — A4 제안서 13장은 화면 밖에 그대로 그려 둔다.
+         `PDF · 인쇄` · `제안서 미리보기` 가 여는 미리보기 창(pvProposalHTML)이 이 .pp-stack 을 그대로 복사해
+         예전과 같은 A4(자재 칸 클릭 수정 · 확대/축소 · 인쇄)로 보여 준다. 화면에는 보이지 않는다. */
+      + '<div class="ppp-a4" aria-hidden="true"><div class="pp-stack" id="ppStack">'
+      + propDocPages(site).map(function(pg){ return propPageHTML(pg, site); }).join('')
+      + '</div></div>'
+      + '</div>';
     paintView(view, html);
-    fitProposalPages();
+    /* 화면 밖 A4 도 실제 크기로 재야 자재 칸이 페이지를 꽉 채운다(예전 그대로). */
+    try { fitProposalBoxHeights(); } catch(e){}
+  }
+
+  /* ---------- 원본 · 렌더링 결과 비교 창(v40.72) ---------- */
+  function pppCmpEnsure(){
+    if (typeof document === 'undefined') return null;
+    var ov = document.getElementById('pppCmpOverlay');
+    if (ov) return ov;
+    ov = document.createElement('div');
+    ov.id = 'pppCmpOverlay';
+    ov.className = 'ppp-cmp-ov';
+    ov.hidden = true;
+    document.body.appendChild(ov);
+    ov.addEventListener('click', function(e){ if (e.target === ov) pppCompareClose(); });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && !ov.hidden) pppCompareClose();
+    });
+    return ov;
+  }
+  function pppCompareOpen(key){
+    var site = currentSite();
+    if (!site) return;
+    var p = proposalOf(site);
+    var sp = null;
+    pppSpaces(site).forEach(function(x){ if (x.key === key) sp = x; });
+    if (!sp) return;
+    var orig = pppPhotoSrc(p, key), res = pppResultSrc(p, key);
+    var ov = pppCmpEnsure();
+    if (!ov) return;
+    var box = function(src, tx, alt){
+      return '<div class="ppp-cmp-im' + (src ? '' : ' no') + '">'
+        + (src ? '<img src="' + esc(src) + '" alt="' + esc(alt) + '" referrerpolicy="no-referrer">' : '<span>' + esc(tx) + '</span>') + '</div>';
+    };
+    ov.innerHTML = '<div class="ppp-cmp" role="dialog" aria-modal="true" aria-label="원본 · 렌더링 결과 비교">'
+      + '<header class="ppp-cmp-h"><b>' + esc(sp.ko) + ' · 비교 보기</b>'
+      +   '<button type="button" class="ppp-cmp-x" data-act="ppp-cmp-close" aria-label="닫기">' + PPP_ICO.close + '</button></header>'
+      + '<div class="ppp-cmp-b">'
+      +   '<figure><figcaption>원본 사진</figcaption>' + box(orig, '원본 사진이 아직 없습니다', sp.ko + ' 원본 사진') + '</figure>'
+      +   '<figure><figcaption>렌더링 결과</figcaption>' + box(res, '아직 렌더링 결과가 없습니다', sp.ko + ' 렌더링 결과') + '</figure>'
+      + '</div>'
+      + '<p class="ppp-cmp-n">렌더링 결과는 원본과 같은 구조 위에 이 공간의 마감재만 입힌 이미지입니다. 원본 사진은 그대로 남습니다.</p>'
+      + (res ? '' : '<div class="ppp-cmp-acts"><button type="button" class="ppp-rb is-primary" data-act="ppp-run" data-space="' + esc(key) + '">' + PPP_ICO.spark + '<span>렌더링 실행</span></button></div>')
+      + '</div>';
+    ov.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+  function pppCompareClose(){
+    var ov = document.getElementById('pppCmpOverlay');
+    if (ov) ov.hidden = true;
+    try {
+      if (typeof isModalClosed === 'function' && isModalClosed()) document.body.classList.remove('modal-open');
+    } catch(e){}
   }
   function propPageNoHTML(pg){
     return '<footer class="pp-foot"><span>| ' + esc(pg.foot || 'INTERIOR PROPOSAL') + '</span><b>' + pad2(pg.no) + ' / ' + pad2(pg.total) + '</b></footer>';

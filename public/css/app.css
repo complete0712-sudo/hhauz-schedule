@@ -9365,6 +9365,217 @@ html body .mat4.mp .mp-searchbar input{padding-left:50px!important;padding-right
   .pp-tools .btn{height:38px}
 }
 
+/* ===== v40.72 — 고객 제안서 새 화면(대표님 시안 2026-12-10) =====
+   상호명·PDF 줄 → 5단계 스텝 바 → 01.공간 → 02.선택 공간 상세 → 03.렌더링 결과 → 04.제안서 미리보기.
+   웜 아이보리·타우프·브라운 그대로, 이모지 없이 1.5px 라인 아이콘만.(아이콘은 app-core PPP_ICO) */
+.ppp{display:flex;flex-direction:column;gap:10px;padding:2px 0 10px}
+.ppp-top{display:flex;flex-direction:column;gap:8px}
+.ppp-top .pp-firm{margin:0}
+.ppp-topacts{display:flex;gap:8px}
+.ppp-act{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:0;height:44px;
+  padding:0 12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--card);color:var(--ink);
+  font-family:inherit;font-size:13px;font-weight:750;letter-spacing:-.02em;white-space:nowrap}
+.ppp-act svg{width:17px;height:17px;flex:0 0 auto;color:#4A3D31}
+.ppp-act span{overflow:hidden;text-overflow:ellipsis}
+.ppp-act.is-primary{background:var(--bronze);border-color:var(--bronze);color:#FFFCF6}
+.ppp-act.is-primary svg{color:#FFFCF6}
+.ppp-act:active{transform:scale(.99)}
+
+/* 5단계 스텝 바 — 휴대폰은 5칸(점 위 · 이름 아래), 넓은 화면은 시안처럼 한 줄 */
+.ppp-steps{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:4px;
+  margin:0;padding:11px 8px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.ppp-step{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;color:var(--faint);position:relative}
+.ppp-dot{display:grid;place-items:center;width:21px;height:21px;border-radius:999px;border:1px solid var(--line-strong);
+  background:var(--card);color:var(--sub);font-size:11px;font-weight:800;line-height:1}
+.ppp-dot svg{width:12px;height:12px}
+.ppp-step b{font-size:11px;font-weight:750;letter-spacing:-.03em;text-align:center;line-height:1.25;word-break:keep-all}
+.ppp-step.done{color:var(--ink)}
+.ppp-step.done .ppp-dot{background:var(--bronze);border-color:var(--bronze);color:#FFFCF6}
+.ppp-step.on .ppp-dot{background:var(--bronze);border-color:var(--bronze);color:#FFFCF6}
+.ppp-step.on b{color:var(--bronze);font-weight:850}
+/* 휴대폰: 활성 단계 아래에 짧은 브라운 선을 그어 한눈에 보이게(알약은 5칸에 비해 크다) */
+.ppp-step.on::after{content:'';position:absolute;left:50%;transform:translateX(-50%);bottom:-4px;width:18px;height:2px;
+  border-radius:2px;background:var(--bronze)}
+
+/* 01. 공간 — 시안의 둥근 카드. 휴대폰 3열 · 태블릿 4열 · PC 5열 */
+.ppp-sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 12px}
+.ppp-h{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 10px;min-width:0}
+.ppp-h > b{font-size:15px;font-weight:850;letter-spacing:-.03em;color:var(--ink);white-space:nowrap}
+.ppp-sub{font-size:11.5px;font-weight:650;color:var(--sub);letter-spacing:-.01em;line-height:1.4}
+.ppp-cnt{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:750;color:var(--faint);white-space:nowrap}
+.ppp-vbar{width:1px;height:13px;background:var(--line-strong);flex:0 0 auto}
+.ppp-cur{font-size:14px;font-weight:850;color:var(--bronze);letter-spacing:-.03em;white-space:nowrap}
+.ppp-nav{display:inline-flex;gap:6px;flex:0 0 auto;margin-left:auto}
+.ppp-nav button{display:grid;place-items:center;width:30px;height:30px;border-radius:999px;border:1px solid var(--line-strong);
+  background:var(--card);color:#4A3D31}
+.ppp-nav button svg{width:14px;height:14px}
+.ppp-nav button:active{background:#F3EDE4}
+.ppp-spaces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ppp-sp{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;
+  min-height:62px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:#FBFAF7;
+  color:var(--ink);text-align:left;min-width:0;font-family:inherit}
+.ppp-sp b{font-size:13.5px;font-weight:800;letter-spacing:-.035em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ppp-sp em{font-style:normal;font-size:11px;font-weight:650;color:var(--faint);letter-spacing:-.01em}
+.ppp-sp.is-on{border-color:var(--bronze);background:#F6EFE6;box-shadow:inset 0 0 0 1px var(--bronze)}
+.ppp-sp.is-on b{color:var(--bronze-ink)}
+.ppp-sp.is-empty b{color:var(--sub);font-weight:700}
+.ppp-spck{position:absolute;top:7px;right:7px;display:grid;place-items:center;width:16px;height:16px;border-radius:999px;
+  background:var(--bronze);color:#FFFCF6}
+.ppp-spck svg{width:9px;height:9px}
+
+/* 02. 선택 공간 상세 — 인식된 자재 | 자재 변경하기 */
+.ppp-detail{display:flex;flex-direction:column;gap:9px}
+.ppp-card{background:#FBFAF7;border:1px solid var(--line);border-radius:13px;padding:11px 10px;min-width:0}
+.ppp-lab{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+.ppp-lab b{font-size:12.5px;font-weight:850;letter-spacing:-.03em;color:var(--ink)}
+.ppp-lab em{font-style:normal;font-size:11px;font-weight:700;color:var(--faint)}
+.ppp-mats-l{display:flex;flex-direction:column;gap:6px}
+.ppp-mat{display:flex;align-items:center;gap:9px;padding:7px 8px;background:var(--card);border:1px solid var(--line);
+  border-radius:11px;min-width:0}
+.ppp-sw{flex:0 0 auto;position:relative;overflow:hidden;width:38px;height:38px;border-radius:9px;background:var(--bg-2)}
+.ppp-sw img{width:100%;height:100%;object-fit:cover;display:block}
+.ppp-mat-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ppp-mat-tx b{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;letter-spacing:-.025em;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppp-mat-tx span{font-size:11px;font-weight:650;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppp-todo{font-style:normal;padding:1px 5px;border-radius:999px;background:#F1E7DA;color:#8A6D53;font-size:10.5px;font-weight:800}
+.ppp-chg{flex:0 0 auto;height:32px;padding:0 11px;border:1px solid var(--line-strong);border-radius:9px;background:var(--card);
+  color:var(--ink);font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.02em}
+.ppp-chg:active{background:#F3EDE4}
+.ppp-more{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;height:34px;margin-top:7px;
+  border:1px dashed var(--line-strong);border-radius:10px;background:transparent;color:var(--sub);
+  font-family:inherit;font-size:12px;font-weight:750}
+.ppp-more svg{width:12px;height:12px}
+.ppp-none{font-size:12px;font-weight:650;color:var(--sub);line-height:1.55;margin:0}
+.ppp-none b{color:var(--ink)}
+.ppp-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ppp-cat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;padding:8px 4px;
+  border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font-family:inherit}
+.ppp-cat i{display:grid;place-items:center;color:#4A3D31}
+.ppp-cat i svg{width:20px;height:20px}
+.ppp-cat b{font-size:11.5px;font-weight:750;letter-spacing:-.03em;white-space:nowrap}
+.ppp-cat:active{background:#F3EDE4}
+
+/* 03. 렌더링 결과 — 원본 사진 › 렌더링 결과 · 렌더링 실행/다시 인식/비교 보기 */
+.ppp-render{display:flex;flex-direction:column;gap:9px}
+.ppp-pair{display:flex;align-items:center;gap:6px;min-width:0}
+.ppp-photo{position:relative;flex:1 1 0;min-width:0;aspect-ratio:4/3;border-radius:12px;overflow:hidden;
+  border:1px solid var(--line);background:#F4EFE6;display:grid;place-items:center;padding:0;font-family:inherit}
+.ppp-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.ppp-photo .ppp-tag{position:absolute;left:7px;top:7px;padding:3px 8px;border-radius:999px;background:rgba(43,35,29,.62);
+  color:#FFFCF6;font-size:10.5px;font-weight:800;letter-spacing:-.01em;max-width:calc(100% - 14px);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.ppp-photo .ppp-tag.is-brown{background:var(--bronze)}
+.ppp-ph{display:flex;flex-direction:column;align-items:center;gap:4px;color:#9B8C80;padding:8px;text-align:center}
+.ppp-ph svg{width:26px;height:26px}
+.ppp-ph em{font-style:normal;font-size:11.5px;font-weight:800;color:#8A7B6E}
+.ppp-ph i{font-style:normal;font-size:10.5px;font-weight:650;color:#A99C8F;line-height:1.3}
+.ppp-to{flex:0 0 auto;display:grid;place-items:center;width:18px;color:#B7A997}
+.ppp-to svg{width:14px;height:14px}
+.ppp-racts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ppp-rb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 10px;
+  border:1px solid var(--line-strong);border-radius:11px;background:var(--card);color:var(--ink);
+  font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;min-width:0}
+.ppp-rb svg{width:15px;height:15px;flex:0 0 auto}
+.ppp-rb.is-primary{grid-column:1 / -1;background:var(--bronze);border-color:var(--bronze);color:#FFFCF6}
+.ppp-rb.is-primary svg{color:#FFFCF6}
+.ppp-rb:active{transform:scale(.99)}
+
+/* 04. 제안서 미리보기 */
+.ppp-prev{display:flex;flex-direction:column;gap:9px}
+.ppp-prev-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ppp-prev-tx b{font-size:15px;font-weight:850;letter-spacing:-.03em;color:var(--ink)}
+.ppp-prev-tx span{font-size:11.5px;font-weight:650;color:var(--sub);line-height:1.45}
+.ppp-prev-tx em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--faint)}
+.ppp-pbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 13px;
+  border:1px solid var(--line-strong);border-radius:11px;background:var(--card);color:var(--ink);
+  font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.03em}
+.ppp-pbtn svg{width:15px;height:15px;flex:0 0 auto}
+.ppp-pbtn svg:last-child{width:13px;height:13px;color:var(--sub)}
+.ppp-pbtn:active{background:#F3EDE4}
+
+/* 화면 밖 A4 제안서 — 미리보기·PDF·인쇄가 그대로 복사해 간다(화면에는 보이지 않는다) */
+.ppp-a4{position:fixed;left:-12000px;top:0;width:297mm;height:0;overflow:hidden;pointer-events:none;opacity:0}
+
+/* 원본 · 렌더링 결과 비교 창 */
+.ppp-cmp-ov{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(29,23,18,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.ppp-cmp-ov[hidden]{display:none}
+.ppp-cmp{width:100%;max-width:880px;max-height:calc(100dvh - 32px);overflow:auto;background:var(--bg);border-radius:18px;
+  box-shadow:0 24px 60px -24px rgba(20,16,12,.6);padding:14px}
+.ppp-cmp-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.ppp-cmp-h b{font-size:15px;font-weight:850;letter-spacing:-.03em}
+.ppp-cmp-x{display:grid;place-items:center;width:32px;height:32px;border-radius:999px;border:1px solid var(--line-strong);
+  background:var(--card);color:var(--ink)}
+.ppp-cmp-x svg{width:14px;height:14px}
+.ppp-cmp-b{display:grid;grid-template-columns:1fr;gap:10px}
+.ppp-cmp-b figure{margin:0;display:flex;flex-direction:column;gap:5px;min-width:0}
+.ppp-cmp-b figcaption{font-size:11.5px;font-weight:800;color:var(--sub)}
+.ppp-cmp-im{background:#EFE9DF;border:1px solid var(--line);border-radius:12px;overflow:hidden;aspect-ratio:4/3;
+  display:grid;place-items:center}
+.ppp-cmp-im img{width:100%;height:100%;object-fit:contain;display:block;background:#F7F3EC}
+.ppp-cmp-im.no{background:repeating-linear-gradient(45deg,#F5F0E7,#F5F0E7 8px,#EFE8DD 8px,#EFE8DD 16px)}
+.ppp-cmp-im span{font-size:12px;font-weight:700;color:#94867A;padding:10px;text-align:center}
+.ppp-cmp-n{margin:10px 0 0;font-size:11px;font-weight:650;color:var(--sub);line-height:1.5}
+.ppp-cmp-acts{margin-top:10px;display:grid}
+
+@media (max-width:600px){
+  /* 좁은 화면: 제목 줄 오른쪽에 `전체 N개 공간` 을 두고, 설명은 아랫줄로 내린다. */
+  .ppp-h .ppp-sub{flex:1 1 100%;order:3}
+  .ppp-h .ppp-cnt{order:2}
+}
+@media (min-width:601px){
+  .ppp-steps{display:flex;align-items:center;gap:0;padding:11px 14px}
+  .ppp-step{flex:0 0 auto;flex-direction:row;gap:7px;padding:0;position:relative}
+  /* 사이 `›` 는 단계 상자 바깥(사이 여백)에 그린다 — 활성 알약 안에 들어가지 않게. */
+  .ppp-step + .ppp-step{margin-left:26px}
+  .ppp-step + .ppp-step::before{content:'\203A';position:absolute;left:-16px;top:50%;transform:translateY(-58%);
+    color:#B9AA9B;font-size:15px;font-weight:800;line-height:1}
+  .ppp-step b{font-size:12.5px;white-space:nowrap;text-align:left}
+  .ppp-step.on{padding:6px 13px 6px 6px;border-radius:999px;background:var(--bronze);color:#FFFCF6}
+  .ppp-step.on::after{display:none}
+  .ppp-step.on b{color:#FFFCF6}
+  .ppp-step.on .ppp-dot{background:rgba(255,252,246,.24);border-color:rgba(255,252,246,.55)}
+  .ppp-spaces{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ppp-cmp-b{grid-template-columns:1fr 1fr}
+  .ppp-cmp{padding:16px}
+}
+@media (min-width:760px){
+  .ppp-top{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+  .ppp-top .pp-firm{flex:1 1 auto;min-width:0}
+  .ppp-topacts{flex:0 0 auto}
+  .ppp-act{flex:0 0 auto;padding:0 16px}
+  .ppp-detail{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;align-items:start}
+  .ppp-render{flex-direction:row;align-items:stretch;gap:10px}
+  .ppp-pair{flex:1 1 auto}
+  .ppp-racts{flex:0 0 190px;grid-template-columns:1fr;align-content:center}
+  .ppp-rb{height:44px}
+  .ppp-rb.is-primary{grid-column:auto}
+  .ppp-prev{flex-direction:row;align-items:center;justify-content:space-between;gap:14px}
+  .ppp-pbtn{flex:0 0 auto;height:44px;padding:0 18px}
+  .ppp-cat{min-height:66px}
+}
+@media (min-width:900px){
+  .ppp-spaces{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .ppp-sp{min-height:70px}
+  .ppp-sec{padding:16px}
+}
+@media (prefers-color-scheme: dark){
+  .ppp-sp{background:var(--bg-2)}
+  .ppp-sp.is-on{background:#33271A}
+  .ppp-card{background:var(--bg-2)}
+  .ppp-mat,.ppp-cat,.ppp-act,.ppp-rb,.ppp-pbtn,.ppp-nav button,.ppp-chg{background:var(--card)}
+  .ppp-photo{background:var(--bg-2)}
+  .ppp-cmp-im{background:var(--bg-2)}
+  .ppp-cmp-im img{background:var(--bg-2)}
+  .ppp-nav button:active,.ppp-cat:active,.ppp-chg:active,.ppp-pbtn:active{background:var(--bronze-soft)}
+  .ppp-todo{background:var(--bronze-soft);color:var(--bronze-ink)}
+  .ppp-ph em{color:var(--sub)}
+  .ppp-ph i{color:var(--faint)}
+  .ppp-cmp-im.no{background:var(--bg-2)}
+  .ppp-cmp-im span{color:var(--faint)}
+}
+
 /* ---------- 10) AS 접수 — 등록 버튼·요약 도넛 ---------- */
 @media (min-width:900px){
   .ascard{padding:18px 20px}
@@ -10319,7 +10530,7 @@ body.order-dragging .hm2-cib,body.order-dragging .hm2-cat-h.is-editing{pointer-e
 .ptx-bl.side.lft{text-align:right}
 
 /* ==== v40.03 가독성 — 자동 생성(node tools/readable-css.mjs). 손으로 고치지 마세요 ==== */
-/* 글자 크기 1479곳 키움 · 흐린 글자색 232곳 진하게. 원래 선언 순서 그대로 다시 적음. */
+/* 글자 크기 1506곳 키움 · 흐린 글자색 239곳 진하게. 원래 선언 순서 그대로 다시 적음. */
 @media (max-width:600px){
 body{font-size:15px}
 .brandline .mark{font-size:12px}
@@ -12203,6 +12414,38 @@ html body .spk-sub2{font-size:14px}
 @media (min-width:900px){.m4-cat{font-size:15px}}
 @media (min-width:900px){.m4-sub{font-size:14px}}
 @media (min-width:900px){.m4-list .m4-name{font-size:14.5px}}
+.ppp-act{font-size:15px}
+.ppp-dot{font-size:13.5px}
+.ppp-step b{font-size:13.5px}
+.ppp-h > b{font-size:15px}
+.ppp-sub{font-size:13.5px}
+.ppp-cnt{font-size:13.5px}
+.ppp-cur{font-size:14px}
+.ppp-sp b{font-size:15px}
+.ppp-sp em{font-size:13.5px}
+.ppp-lab b{font-size:14px}
+.ppp-lab em{font-size:13.5px}
+.ppp-mat-tx b{font-size:14px}
+.ppp-mat-tx span{font-size:13.5px}
+.ppp-todo{font-size:12.5px}
+.ppp-chg{font-size:14px}
+.ppp-more{font-size:14px}
+.ppp-none{font-size:14px}
+.ppp-cat b{font-size:13.5px}
+.ppp-photo .ppp-tag{font-size:12.5px}
+.ppp-ph em{font-size:13.5px}
+.ppp-ph i{font-size:12.5px}
+.ppp-rb{font-size:14px}
+.ppp-prev-tx b{font-size:15px}
+.ppp-prev-tx span{font-size:13.5px}
+.ppp-prev-tx em{font-size:12.5px}
+.ppp-pbtn{font-size:14px}
+.ppp-cmp-h b{font-size:15px}
+.ppp-cmp-b figcaption{font-size:13.5px}
+.ppp-cmp-im span{font-size:14px}
+.ppp-cmp-n{font-size:13.5px}
+@media (min-width:601px){.ppp-step + .ppp-step::before{font-size:15px}}
+@media (min-width:601px){.ppp-step b{font-size:14px}}
 @media (min-width:900px){.as-list-head b{font-size:16px}}
 @media (min-width:900px){.asitem .ptc-nm{font-size:15.5px}}
 @media (min-width:900px){.asitem .ptc-dt{font-size:12.5px}}
@@ -14678,6 +14921,61 @@ html body .spk-empty{color:#796C61}
 @media (min-width:900px){.winbar .wback{color:var(--ink)}}
 @media (min-width:900px){.winbar .wx:hover{color:var(--danger)}}
 @media (min-width:900px){html:not([data-view="mobile"]) body.home-view .hm2-mlb{color:#40362E}}
+.ppp-act{color:var(--ink)}
+.ppp-act svg{color:#4A3D31}
+.ppp-act.is-primary{color:#FFFCF6}
+.ppp-act.is-primary svg{color:#FFFCF6}
+.ppp-step{color:var(--faint)}
+.ppp-dot{color:var(--sub)}
+.ppp-step.done{color:var(--ink)}
+.ppp-step.done .ppp-dot{color:#FFFCF6}
+.ppp-step.on .ppp-dot{color:#FFFCF6}
+.ppp-step.on b{color:var(--bronze)}
+.ppp-h > b{color:var(--ink)}
+.ppp-sub{color:var(--sub)}
+.ppp-cnt{color:var(--faint)}
+.ppp-cur{color:var(--bronze)}
+.ppp-nav button{color:#4A3D31}
+.ppp-sp{color:var(--ink)}
+.ppp-sp em{color:var(--faint)}
+.ppp-sp.is-on b{color:var(--bronze-ink)}
+.ppp-sp.is-empty b{color:var(--sub)}
+.ppp-spck{color:#FFFCF6}
+.ppp-lab b{color:var(--ink)}
+.ppp-lab em{color:var(--faint)}
+.ppp-mat-tx b{color:var(--ink)}
+.ppp-mat-tx span{color:var(--sub)}
+.ppp-todo{color:#846950}
+.ppp-chg{color:var(--ink)}
+.ppp-more{color:var(--sub)}
+.ppp-none{color:var(--sub)}
+.ppp-none b{color:var(--ink)}
+.ppp-cat{color:var(--ink)}
+.ppp-cat i{color:#4A3D31}
+.ppp-photo .ppp-tag{color:#FFFCF6}
+.ppp-ph{color:#746960}
+.ppp-ph em{color:#7A6D61}
+.ppp-ph i{color:#756C63}
+.ppp-to{color:#756C60}
+.ppp-rb{color:var(--ink)}
+.ppp-rb.is-primary{color:#FFFCF6}
+.ppp-rb.is-primary svg{color:#FFFCF6}
+.ppp-prev-tx b{color:var(--ink)}
+.ppp-prev-tx span{color:var(--sub)}
+.ppp-prev-tx em{color:var(--faint)}
+.ppp-pbtn{color:var(--ink)}
+.ppp-pbtn svg:last-child{color:var(--sub)}
+.ppp-cmp-x{color:var(--ink)}
+.ppp-cmp-b figcaption{color:var(--sub)}
+.ppp-cmp-im span{color:#796D63}
+.ppp-cmp-n{color:var(--sub)}
+@media (min-width:601px){.ppp-step + .ppp-step::before{color:#766D63}}
+@media (min-width:601px){.ppp-step.on{color:#FFFCF6}}
+@media (min-width:601px){.ppp-step.on b{color:#FFFCF6}}
+@media (prefers-color-scheme: dark){.ppp-todo{color:var(--bronze-ink)}}
+@media (prefers-color-scheme: dark){.ppp-ph em{color:var(--sub)}}
+@media (prefers-color-scheme: dark){.ppp-ph i{color:var(--faint)}}
+@media (prefers-color-scheme: dark){.ppp-cmp-im span{color:var(--faint)}}
 @media (min-width:900px){.overlay .addr-close,.overlay .pv-close,.overlay .nclose,.overlay .hd-x,
   .overlay .spk-x,.overlay .cx-x,.sheetwrap .addr-close{color:var(--sub)}}
 @media (min-width:900px){.overlay .addr-close:hover,.overlay .pv-close:hover,.overlay .hd-x:hover,

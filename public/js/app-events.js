@@ -2244,6 +2244,65 @@
       case 'prop-print':
         openPrintPreview({ mode: 'proposal' });
         break;
+      /* ---- v40.72 — 고객 제안서 새 화면(공간 카드 · 자재 변경 · 렌더링 · 비교) ---- */
+      case 'ppp-space': {
+        var ppk = el.getAttribute('data-space') || '';
+        if (!ppk) break;
+        state.ppSpace = ppk;
+        state.ppMatMore = false;
+        render();
+        break;
+      }
+      case 'ppp-more':
+        state.ppMatMore = !state.ppMatMore;
+        render();
+        break;
+      case 'ppp-cat': {
+        /* `자재 변경하기` 4칸 — 그 묶음의 항목으로 자재 고르기 창을 바로 연다. */
+        var pcg = el.getAttribute('data-g') || '';
+        var pcSite = currentSite();
+        if (!pcSite) break;
+        var pcSp = null;
+        var pcList = pppSpaces(pcSite);
+        var pcWant = el.getAttribute('data-space') || state.ppSpace || '';
+        for (var pci = 0; pci < pcList.length; pci++) if (pcList[pci].key === pcWant) pcSp = pcList[pci];
+        if (!pcSp) pcSp = pppSelSpace(pcSite);
+        if (!pcSp) break;
+        var pcTarget = pppGroupTarget(proposalOf(pcSite), pcSp, pcg);
+        if (pcTarget){
+          openMatPicker({ mode: 'slot', space: pcSp.key, item: pcTarget });
+        } else {
+          var pcLabel = '이 항목';
+          PPP_GROUPS.forEach(function(g){ if (g.k === pcg) pcLabel = g.label; });
+          toast(pcSp.ko + '에는 ' + pcLabel + ' 항목이 없습니다. 마감재 리스트에서 항목을 먼저 추가해 주세요.', {
+            label: '마감재 리스트',
+            fn: function(){ state.tab = 'finish'; state.finSpace = pcSp.key; render(); window.scrollTo({ top: 0 }); }
+          }, 5200);
+        }
+        break;
+      }
+      case 'ppp-run': {
+        /* 렌더링 실행 — 기존 SAMDO 엔진(sdmExecute) 그대로. 결과는 이 공간의 제안서 사진이 된다. */
+        var prk = el.getAttribute('data-space') || '';
+        var prSite = currentSite();
+        if (!prSite || !prk) break;
+        if (typeof sdmExecute !== 'function'){ toast('이 화면에서는 렌더링을 실행할 수 없습니다', null, 3600); break; }
+        if (typeof sdmAllow === 'function' && !sdmAllow()){ toast('관리자만 렌더링할 수 있습니다', null, 3600); break; }
+        pppCompareClose();
+        sdmExecute(prk, {});
+        break;
+      }
+      case 'ppp-relearn':
+        /* 다시 인식 — 서버에서 마감재·현장을 다시 받아 `인식된 자재`를 지금 값으로 맞춘다. */
+        toast('자재를 다시 읽었습니다');
+        refreshNow(true);
+        break;
+      case 'ppp-compare':
+        pppCompareOpen(el.getAttribute('data-space') || pppSelKey(currentSite()));
+        break;
+      case 'ppp-cmp-close':
+        pppCompareClose();
+        break;
       /* ---- v38.47 마감재 화면(시안 개편): 현장 전환 · 메뉴 · 알약/타일/상태 필터 · 검색 ---- */
       case 'fx-site':
         /* v39.80 — 헤더의 현장명 드롭다운 패널 대신, 다른 현장 선택과 같은 가운데 3열 창을 연다. */
