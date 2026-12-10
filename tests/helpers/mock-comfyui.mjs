@@ -94,20 +94,43 @@ function objectInfo(opts) {
   const info = {
     CheckpointLoaderSimple: { input: { required: { ckpt_name: [list('checkpoint'), {}] } } },
     LoadImage: { input: { required: { image: [['example.png'], {}] } } },
+    ImageScaleToTotalPixels: {
+      input: { required: { image: ['IMAGE', {}], upscale_method: [['nearest-exact', 'bilinear', 'area', 'bicubic', 'lanczos'], {}], megapixels: ['FLOAT', {}] } }
+    },
     CLIPTextEncode: { input: { required: { text: ['STRING', {}] } } },
     KSampler: { input: { required: { model: ['MODEL', {}] } } },
-    VAEDecode: { input: { required: { samples: ['LATENT', {}] } } },
+    VAEEncode: { input: { required: { pixels: ['IMAGE', {}], vae: ['VAE', {}] } } },
+    VAEDecode: { input: { required: { samples: ['LATENT', {}], vae: ['VAE', {}] } } },
     SaveImage: { input: { required: { images: ['IMAGE', {}] } } },
-    ControlNetLoader: { input: { required: { controlnet_name: [list('controlnetDepth').concat([models.controlnetCanny]), {}] } } },
-    ControlNetApplyAdvanced: { input: { required: { positive: ['CONDITIONING', {}] } } },
-    DepthAnythingPreprocessor: { input: { required: { image: ['IMAGE', {}] } } },
+    ControlNetLoader: { input: { required: { control_net_name: [list('controlnetUnion'), {}] } } },
+    SetUnionControlNetType: {
+      input: {
+        required: { control_net: ['CONTROL_NET', {}] },
+        optional: { type: [['auto', 'openpose', 'depth', 'hed/pidi/scribble/ted', 'canny/lineart/anime_lineart/mlsd', 'normal', 'segment', 'tile', 'repaint'], {}] }
+      }
+    },
+    ControlNetApplyAdvanced: {
+      input: {
+        required: {
+          positive: ['CONDITIONING', {}], negative: ['CONDITIONING', {}], control_net: ['CONTROL_NET', {}],
+          image: ['IMAGE', {}], strength: ['FLOAT', {}], start_percent: ['FLOAT', {}], end_percent: ['FLOAT', {}]
+        },
+        optional: { vae: ['VAE', {}] }
+      }
+    },
+    DepthAnythingV2Preprocessor: {
+      input: { required: { image: ['IMAGE', {}] }, optional: { ckpt_name: [list('depthAnything'), {}], resolution: ['INT', {}] } }
+    },
     CannyEdgePreprocessor: { input: { required: { image: ['IMAGE', {}] } } },
     IPAdapterUnifiedLoader: { input: { required: { model: ['MODEL', {}] } } },
-    IPAdapter: { input: { required: { model: ['MODEL', {}] } } },
+    IPAdapterAdvanced: { input: { required: { model: ['MODEL', {}], ipadapter: ['IPADAPTER', {}], image: ['IMAGE', {}] } } },
     IPAdapterModelLoader: { input: { required: { ipadapter_file: [list('ipadapter'), {}] } } },
     CLIPVisionLoader: { input: { required: { clip_name: [[models.clipVision], {}] } } },
     UpscaleModelLoader: { input: { required: { model_name: [list('upscaler'), {}] } } },
-    ImageUpscaleWithModel: { input: { required: { upscale_model: ['UPSCALE_MODEL', {}] } } }
+    ImageUpscaleWithModel: { input: { required: { upscale_model: ['UPSCALE_MODEL', {}] } } },
+    ImageScaleBy: {
+      input: { required: { image: ['IMAGE', {}], upscale_method: [['nearest-exact', 'bilinear', 'area', 'bicubic', 'lanczos'], {}], scale_by: ['FLOAT', {}] } }
+    }
   };
   for (const name of opts.omitNodes || []) delete info[name];
   /* 노드 팩 판이 달라 required 입력이 늘어난 상황을 흉내 낸다. */

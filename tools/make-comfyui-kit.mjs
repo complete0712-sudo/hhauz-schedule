@@ -1,4 +1,4 @@
-// 대표님 PC 용 ComfyUI 원클릭 설치·실행 키트 만들기 (v40.79)
+// 대표님 PC 용 ComfyUI 원클릭 설치·실행 키트 만들기 (v40.80)
 //
 //   node tools/make-comfyui-kit.mjs
 //   → /workspace/downloads/OHU-comfyui-pc-kit/  (파일 그대로)
@@ -100,15 +100,16 @@ popd
 
 echo.
 echo ------------------------------------------------------------
-echo  [2/3] 모델 파일 내려받기 (합계 약 9GB - 시간이 걸립니다)
+echo  [2/3] 모델 파일 내려받기 (합계 약 14GB - 시간이 걸립니다)
 echo ------------------------------------------------------------
 for %%D in (checkpoints controlnet ipadapter clip_vision upscale_models) do (
   if not exist "%COMFY_DIR%\models\%%D" mkdir "%COMFY_DIR%\models\%%D"
 )
+if not exist "%COMFY_DIR%\custom_nodes\comfyui_controlnet_aux\ckpts" mkdir "%COMFY_DIR%\custom_nodes\comfyui_controlnet_aux\ckpts"
 
 call :GET "https://huggingface.co/RunDiffusion/Juggernaut-XL-v9/resolve/main/Juggernaut-XL_v9_RunDiffusionPhoto_v2.safetensors" "%COMFY_DIR%\models\checkpoints\juggernautXL_v9.safetensors" "SDXL 인테리어 체크포인트 (6.5GB)"
-call :GET "https://huggingface.co/xinsir/controlnet-depth-sdxl-1.0/resolve/main/diffusion_pytorch_model.safetensors" "%COMFY_DIR%\models\controlnet\controlnet-depth-sdxl-1.0.safetensors" "ControlNet Depth SDXL (2.5GB)"
-call :GET "https://huggingface.co/xinsir/controlnet-canny-sdxl-1.0/resolve/main/diffusion_pytorch_model.safetensors" "%COMFY_DIR%\models\controlnet\controlnet-canny-sdxl-1.0.safetensors" "ControlNet Canny SDXL (2.5GB)"
+call :GET "https://huggingface.co/xinsir/controlnet-union-sdxl-1.0/resolve/main/diffusion_pytorch_model_promax.safetensors" "%COMFY_DIR%\models\controlnet\controlnet-union-sdxl-1.0-promax.safetensors" "ControlNet Union ProMax SDXL (2.5GB)"
+call :GET "https://huggingface.co/depth-anything/Depth-Anything-V2-Large/resolve/main/depth_anything_v2_vitl.pth" "%COMFY_DIR%\custom_nodes\comfyui_controlnet_aux\ckpts\depth_anything_v2_vitl.pth" "Depth Anything V2 Large (1.3GB)"
 call :GET "https://huggingface.co/h94/IP-Adapter/resolve/main/sdxl_models/ip-adapter-plus_sdxl_vit-h.safetensors" "%COMFY_DIR%\models\ipadapter\ip-adapter-plus_sdxl_vit-h.safetensors" "IP-Adapter Plus SDXL (850MB)"
 call :GET "https://huggingface.co/h94/IP-Adapter/resolve/main/models/image_encoder/model.safetensors" "%COMFY_DIR%\models\clip_vision\CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors" "CLIP Vision ViT-H (2.5GB)"
 call :GET "https://huggingface.co/uwg/upscaler/resolve/main/ESRGAN/4x-UltraSharp.pth" "%COMFY_DIR%\models\upscale_models\4x-UltraSharp.pth" "4x-UltraSharp 업스케일러 (67MB)"
@@ -120,8 +121,8 @@ echo ------------------------------------------------------------
 set MISS=0
 for %%F in (
   "models\checkpoints\juggernautXL_v9.safetensors"
-  "models\controlnet\controlnet-depth-sdxl-1.0.safetensors"
-  "models\controlnet\controlnet-canny-sdxl-1.0.safetensors"
+  "models\controlnet\controlnet-union-sdxl-1.0-promax.safetensors"
+  "custom_nodes\comfyui_controlnet_aux\ckpts\depth_anything_v2_vitl.pth"
   "models\ipadapter\ip-adapter-plus_sdxl_vit-h.safetensors"
   "models\clip_vision\CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"
   "models\upscale_models\4x-UltraSharp.pth"
@@ -280,14 +281,14 @@ OpenAI 크레딧을 쓰지 않고, 제안서에 고른 마감재 사진까지 �
 
 준비물
   - Windows 10/11 PC + NVIDIA 그래픽카드 (VRAM 8GB 이상 권장)
-  - ComfyUI 가 설치되어 있을 것 (없으면 https://github.com/comfyanonymous/ComfyUI 에서 받아 설치)
-  - git (https://git-scm.com/download/win), 인터넷 연결, 디스크 여유 20GB 이상
+  - ComfyUI 최신판 (SetUnionControlNetType 노드가 들어 있는 0.3.30 이상. 모르면 본체를 한 번 업데이트)
+  - git (https://git-scm.com/download/win), 인터넷 연결, 디스크 여유 25GB 이상
 
 1단계 — 모델·노드 설치 (처음 한 번, 약 20~40분)
    1_모델_노드_설치.bat 을 ComfyUI 폴더에 넣고 실행하세요.
    (ComfyUI 폴더가 다른 곳이면:  1_모델_노드_설치.bat "D:\\AI\\ComfyUI")
    · ControlNet 보조(comfyui_controlnet_aux), IP-Adapter(cubiq) 노드를 받습니다.
-   · SDXL 체크포인트 · ControlNet Depth/Canny · IP-Adapter Plus · CLIP Vision · 4x-UltraSharp 를 받습니다.
+   · SDXL 체크포인트 · ControlNet Union ProMax · Depth Anything V2 Large · IP-Adapter Plus · CLIP Vision · 4x-UltraSharp 를 받습니다.
    · 이미 받은 파일은 건너뜁니다. 중간에 끊기면 다시 실행하세요.
    · 마지막에 [O] 6개가 나오면 준비 끝입니다.
 
@@ -304,10 +305,11 @@ OpenAI 크레딧을 쓰지 않고, 제안서에 고른 마감재 사진까지 �
    제안서에서 공간 사진을 눌러 [이미지 렌더링 설정]을 열고
    조명·분위기 / 제거·교체 / 추가 요청을 적은 뒤 화질(기본·고화질·초고화질)을 고르고
    [3D 렌더링 실행]을 누르세요.
-   · 기본   1024px · 25스텝        (빠른 확인)
-   · 고화질 1280px · 32스텝 + 1.5배 (제안서용, 1~2분)
-   · 초고화질 1280px + 4x 업스케일  (인쇄용, 2~4분)
-   · 공간에 마감재를 골라 두었으면 그 자재 사진이 IP-Adapter 로 함께 들어가 질감·색이 맞춰집니다.
+   · 기본   1MP · 30스텝 → 4x → 1배 · 12스텝       (빠른 확인)
+   · 고화질 1MP · 30스텝 → 4x → 1.5배 · 20스텝    (제안서용, 2~4분)
+   · 초고화질 1MP · 30스텝 → 4x → 1.75배 디테일 → 최종 3072px (인쇄용, 4~7분)
+   · 공간에 마감재를 골라 두었으면 그 자재 사진이 IP-Adapter Advanced(style transfer) 로 들어가 색·질감을 잡고,
+     ControlNet Union 이 Depth 로 덩어리를, Canny 로 가구 위치·선을 잠금니다.
    · 화면을 닫아도 작업은 PC에서 계속되고, O:HU 는 결과를 받아 제안서 사진으로 넣습니다.
 
 문제가 생기면
@@ -317,6 +319,8 @@ OpenAI 크레딧을 쓰지 않고, 제안서에 고른 마감재 사진까지 �
    · 첫 실행이 느림                    → 모델을 메모리에 올리는 시간입니다. 두 번째부터 빨라집니다
 
 참고
+   · 워크플로우(v2): 원본을 1MP 로 맞춰 img2img(denoise 0.9) → Depth+Canny(Union ProMax) → IP-Adapter(자재)
+     → 1차 샘플링 → 4x-UltraSharp 업스케일 → 2차 디테일(denoise 0.35). 샘플링은 긴 변 2048px 이하에서만 돕니다.
    · workflow_OHU_interior_sdxl.json 은 앱이 ComfyUI 에 보내는 워크플로우 원본(API 형식)입니다.
      화질·자재 사진에 따라 앱이 매번 조금씩 바꿔 보내므로, 이 파일은 같은 그래프를 확인·수동 시험할 때 씁니다.
    · 주소를 저장하면 서버(Redis 설정)에만 남고, 고객·시공자 링크에는 나오지 않습니다.

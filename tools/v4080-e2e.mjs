@@ -1,6 +1,6 @@
-// v40.79 — ComfyUI 연동 **실동작** 검증 (가짜 ComfyUI 서버 + 진짜 브라우저)
+// v40.80 — ComfyUI 연동 **실동작** 검증 (대표님 v2 워크플로우 · 가짜 ComfyUI 서버 + 진짜 브라우저)
 //
-//   node --experimental-websocket tools/v4079-e2e.mjs
+//   node --experimental-websocket tools/v4080-e2e.mjs
 //
 // ① 이미지 렌더링 화면에서 Mock ComfyUI 주소 입력 → [저장] → [연결 테스트] 실제 클릭
 //    → 온라인 · GPU · 모델/노드 체크리스트 화면 스크린샷
@@ -8,14 +8,14 @@
 //    → /upload/image(+자재 사진) → /prompt → /comfy_status 폴링 → /history → /view → 제안서 반영
 //    → 스크린샷 + 가짜 서버가 실제로 받은 요청 기록
 //
-// 실패하면 exit 1. 스크린샷은 /workspace/shots/v40.79-comfyui/ 에 남긴다.
+// 실패하면 exit 1. 스크린샷은 /workspace/shots/v40.80-comfyui/ 에 남긴다.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { startApp } from '../tests/helpers/app-server.mjs';
 import { startMockComfy } from '../tests/helpers/mock-comfyui.mjs';
 
 const CHROME = '/workspace/tools/chrome/chrome-linux64/chrome';
-const OUT = '/workspace/shots/v40.79-comfyui';
+const OUT = '/workspace/shots/v40.80-comfyui';
 const PIN = '4030';
 const SRC = '/workspace/tmp/e2e/kitchen-source.jpg';
 const RENDER = '/workspace/tmp/e2e/kitchen-render.jpg';
@@ -30,7 +30,7 @@ console.log('app', app.url, '· mock comfy', comfy.url);
 
 const env = Object.assign({}, process.env, { LD_LIBRARY_PATH: (process.env.LD_LIBRARY_PATH || '') + ':/workspace/tools/chrome/deps/usr/lib/x86_64-linux-gnu:/workspace/tools/libs2/usr/lib/x86_64-linux-gnu:/workspace/tools/chrome/deps/lib/x86_64-linux-gnu' });
 const DBG = 9791;
-const ch = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--window-size=1500,1100', '--user-data-dir=/tmp/v4079' + Date.now(), '--remote-debugging-port=' + DBG, 'about:blank'], { env, stdio: 'ignore' });
+const ch = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--window-size=1500,1100', '--user-data-dir=/tmp/v4080' + Date.now(), '--remote-debugging-port=' + DBG, 'about:blank'], { env, stdio: 'ignore' });
 let tab = null;
 for (let i = 0; i < 150; i++) { try { const r = await fetch('http://127.0.0.1:' + DBG + '/json/list'); if (r.ok) { tab = (await r.json()).find((x) => x.type === 'page'); break; } } catch (e) {} await sleep(200); }
 const ws = new WebSocket(tab.webSocketDebuggerUrl);
@@ -192,10 +192,17 @@ try {
     uploads: comfy.state.uploads.map((u) => u.name),
     promptCount: comfy.state.prompts.length,
     nodes: comfy.state.prompts.length ? comfy.state.prompts[0].nodes : [],
-    size: comfy.state.prompts.length ? comfy.state.prompts[0].prompt['70'].inputs : null,
+    scale: comfy.state.prompts.length ? comfy.state.prompts[0].prompt['11'].inputs : null,
     steps: comfy.state.prompts.length ? comfy.state.prompts[0].prompt['60'].inputs.steps : null,
+    finalUpscale: comfy.state.prompts.length ? !!comfy.state.prompts[0].prompt['86'] : false,
     ipadapter: comfy.state.prompts.length && comfy.state.prompts[0].prompt['52']
-      ? { image: comfy.state.prompts[0].prompt['50'].inputs.image, weight: comfy.state.prompts[0].prompt['52'].inputs.weight, preset: comfy.state.prompts[0].prompt['51'].inputs.preset }
+      ? {
+          image: comfy.state.prompts[0].prompt['50'].inputs.image,
+          weight: comfy.state.prompts[0].prompt['52'].inputs.weight,
+          weightType: comfy.state.prompts[0].prompt['52'].inputs.weight_type,
+          embeds: comfy.state.prompts[0].prompt['52'].inputs.embeds_scaling,
+          preset: comfy.state.prompts[0].prompt['51'].inputs.preset
+        }
       : null,
     historyCalls: comfy.state.historyCalls,
     viewed: comfy.state.viewed.length
@@ -206,10 +213,15 @@ try {
   assert(log.uploads.length >= 2, '원본 + 자재 사진이 올라가야 합니다: ' + JSON.stringify(log.uploads));
   assert(log.uploads.some((n) => /-source\./.test(n)), '원본 업로드 없음');
   assert(log.uploads.some((n) => /-mat1\./.test(n)), '자재 사진 업로드 없음');
-  assert(log.nodes.indexOf('IPAdapterUnifiedLoader') >= 0, 'IP-Adapter 노드 없음');
-  assert(log.nodes.indexOf('ControlNetApplyAdvanced') >= 0, 'ControlNet 노드 없음');
-  assert(log.steps === 32, '초고화질 32스텝이 아닙니다: ' + log.steps);
+  assert(log.nodes.indexOf('IPAdapterAdvanced') >= 0, 'IP-Adapter Advanced 노드 없음');
+  assert(log.nodes.indexOf('SetUnionControlNetType') >= 0, 'ControlNet Union 타입 노드 없음');
+  assert(log.nodes.indexOf('ImageScaleToTotalPixels') >= 0, 'img2img 1MP 노드 없음');
+  assert(log.steps === 30, 'v2 1차 30스텝이 아닙니다: ' + log.steps);
+  assert(log.scale && log.scale.megapixels === 1, '1MP 리사이즈가 아닙니다: ' + JSON.stringify(log.scale));
+  assert(log.finalUpscale === true, '초고화질 최종 업스케일 노드가 없습니다');
   assert(log.ipadapter && log.ipadapter.weight > 0, 'IP-Adapter 가 자재 사진에 걸리지 않았습니다: ' + JSON.stringify(log.ipadapter));
+  assert(log.ipadapter.weightType === 'style transfer', 'IP-Adapter weight_type 이 style transfer 가 아닙니다');
+  assert(log.ipadapter.embeds === 'V only', 'IP-Adapter embeds_scaling 이 V only 가 아닙니다');
   assert(log.ipadapter.preset === 'PLUS (high strength)', 'IP-Adapter Plus 프리셋이 아닙니다');
   assert(log.historyCalls >= 2, '폴링이 여러 번 있지 않았습니다: ' + log.historyCalls);
   assert(log.viewed === 1, '/view 로 결과를 받지 않았습니다');

@@ -403,8 +403,10 @@ async function handleComfyStatus(req, res, body, cfg) {
       n: (j.attempts || []).length + 1,
       at: new Date().toISOString(),
       provider: 'comfyui',
-      model: 'sdxl+' + (j.comfy && j.comfy.preset ? j.comfy.preset + '-' : '') + 'controlnet-depth+canny' + (j.comfy && j.comfy.materialImages ? '+ipadapter' : ''),
-      size: (j.comfy && j.comfy.size) ? (j.comfy.size.width + 'x' + j.comfy.size.height) : '',
+      model: 'sdxl+' + (j.comfy && j.comfy.preset ? j.comfy.preset + '-' : '') + 'controlnet-union-depth+canny'
+        + '+4x-upscale' + (j.comfy && j.comfy.materialImages ? '+ipadapter' : ''),
+      size: (j.comfy && j.comfy.output) ? (j.comfy.output.width + 'x' + j.comfy.output.height)
+        : ((j.comfy && j.comfy.size) ? (j.comfy.size.width + 'x' + j.comfy.size.height) : ''),
       quality: j.quality,
       ms: Date.now() - (Date.parse((j.comfy && j.comfy.submittedAt) || j.updatedAt || '') || Date.now()),
       ok: true, errorCode: '', errorMessage: '', costUsd: 0, costBasis: 'local'
@@ -504,7 +506,8 @@ async function comfySubmit(job, providers, src) {
   return {
     ok: true, promptId: sub.promptId, built: built,
     uploadedSource: up.name, materialNames: materialNames,
-    size: built.size, preset: built.preset, describe: describeRun({ quality: job.quality, size: built.size, materialName: materialNames[0] })
+    size: built.size, output: built.output, preset: built.preset, pipeline: built.pipeline,
+    describe: describeRun({ quality: job.quality, size: built.size, output: built.output, materialName: materialNames[0] })
   };
 }
 
@@ -788,7 +791,12 @@ async function handleRun(req, res, id, cfg, providers) {
           promptId: sub.promptId,
           submittedAt: new Date().toISOString(),
           size: sub.size,
+          output: sub.output || null,
           preset: sub.preset ? sub.preset.key : '',
+          tile: false,
+          upscale: true,
+          sampler: (sub.preset && sub.preset.sampler) || '',
+          pipeline: sub.pipeline || [],
           materialImages: sub.materialNames.length ? sub.materialNames.length : 0,
           uploadedSource: sub.uploadedSource || '',
           describe: sub.describe || ''

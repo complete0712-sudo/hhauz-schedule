@@ -413,12 +413,12 @@ function sdComfyGuideHTML() {
   return '<div class="sd-comfy-guide">'
     + '<ol>'
     +   '<li><b>내려받기</b> — <a href="' + SD_COMFY_KIT + '" download>OHU-comfyui-pc-kit.zip</a> 을 PC 에 받아 압축을 풉니다.</li>'
-    +   '<li><b>1_모델_노드_설치.bat</b> — ComfyUI 폴더에서 한 번 실행하면 ControlNet·IP-Adapter 노드와 아래 모델을 자동으로 내려받습니다.</li>'
+    +   '<li><b>1_모델_노드_설치.bat</b> — ComfyUI 폴더에서 한 번 실행하면 ControlNet·IP-Adapter 노드와 아래 모델을 자동으로 내려받습니다. ComfyUI 는 최신판(0.3.30 이상)이어야 합니다.</li>'
     +   '<li><b>2_OHU_연결_실행.bat</b> — ComfyUI 와 터널을 함께 켜고 주소를 콘솔에 크게 보여 줍니다. 그 주소를 위 칸에 넣고 [저장] → [연결 테스트].</li>'
     + '</ol>'
     + '<ul class="sd-comfy-files">'
-    +   [['checkpoint', '체크포인트'], ['controlnetDepth', 'ControlNet Depth'], ['controlnetCanny', 'ControlNet Canny'],
-          ['ipadapter', 'IP-Adapter'], ['clipVision', 'CLIP Vision'], ['upscaler', '업스케일러']].map(function (k) {
+    +   [['checkpoint', '체크포인트'], ['controlnetUnion', 'ControlNet Union ProMax'], ['depthAnything', 'Depth Anything V2'],
+          ['ipadapter', 'IP-Adapter'], ['clipVision', 'CLIP Vision'], ['upscaler', '업스케일러 4x']].map(function (k) {
       return '<li><span>' + esc(k[1]) + '</span><b>' + esc(models[k[0]] || '') + '</b></li>';
     }).join('')
     + '</ul>'
