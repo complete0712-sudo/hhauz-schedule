@@ -68,8 +68,8 @@ try {
   await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await sleep(400);
 
-  /* 마감재 리스트 — 공간 상세(state.finDetail)를 비워 카드 그리드로 */
-  await ev("state.finDetail=''; state.tab='finish'; render(); 1");
+  /* 마감재 리스트 — 공간 하나를 연 상세 화면(finDetail)에서 메테리얼 버튼 확인 */
+  await ev("state.finDetail='living'; state.tab='finish'; render(); 1");
   await sleep(2500);
   console.log('finish:', await ev("JSON.stringify({cards:document.querySelectorAll('.fx-spc').length, spaces:document.querySelectorAll('[data-space]').length, matBtns:document.querySelectorAll('[data-act=sd-mat]').length, body:(document.querySelector('.fin-body, #view')||{}).innerText ? String(((document.querySelector('.fin-body, #view')||{}).innerText||'').slice(0,160)) : ''})"));
   await shot('pc-03-finish');
@@ -77,6 +77,11 @@ try {
     console.log('tap finish mat:', JSON.stringify(await tap('[data-act=sd-mat]')));
     console.log('overlay finish:', JSON.stringify(await overlay()));
     await shot('pc-04-finish-mat');
+    await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await sleep(300);
+  } else {
+    console.log('finish detail HTML 앞부분:', await ev("String(document.body.innerText).slice(0,180)"));
   }
   /* PC 사이드바 → 이미지 렌더링 (다른 경로) */
   await ev("state.tab='home'; render(); 1");

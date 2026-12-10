@@ -40,6 +40,9 @@ ws.addEventListener('message', (e) => {
 const ev = async (x) => { const r = await cdp('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); return r.exceptionDetails ? { err: String((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text).slice(0, 300) } : r.result.value; };
 const shot = async (n) => { const c = await cdp('Page.captureScreenshot', { format: 'png' }); const f = OUT + '/' + n + '.png'; fs.writeFileSync(f, Buffer.from(c.data, 'base64')); console.log('  shot', f); };
 async function tap(sel) {
+  /* 화면 밖에 있으면 먼저 가운데로 스크롤한다(진짜 손가락은 보이는 곳만 누른다). */
+  await ev("(function(){var e=document.querySelector(" + JSON.stringify(sel) + "); if(e&&e.scrollIntoView) e.scrollIntoView({block:'center'}); return 1})()");
+  await sleep(350);
   const box = await ev("(function(){var e=document.querySelector(" + JSON.stringify(sel) + "); if(!e) return null; var r=e.getBoundingClientRect(); if(!r.width||!r.height) return {zero:1,hidden:!!e.closest('[hidden]')}; var x=r.left+r.width/2, y=r.top+r.height/2; var top=document.elementFromPoint(x,y); return {x:x,y:y,w:Math.round(r.width),h:Math.round(r.height),top:top?{tag:top.tagName,cls:String(top.className||'').slice(0,60),act:top.getAttribute&&top.getAttribute('data-act'),inBtn:!!(top.closest&&top.closest(" + JSON.stringify(sel) + "))}:null};})()");
   if (!box || box.zero || box.x == null) return { ok: false, why: 'no-box', box };
   await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x, y: box.y, button: 'none', clickCount: 0 });
@@ -78,6 +81,15 @@ try {
   await shot(TAG === 'post' ? 'm-proposal-mat' : TAG + '-proposal-mat');
   await esc();
 
+  /* 제안서 본문의 공간 사진 칸 — 눌러서 '공간 사진' 창이 뜨는지(메테리얼 창과 다른 창) */
+  {
+    const ph = await tap('[data-act=prop-img]');
+    await sleep(1200);
+    console.log('공간 사진 칸 누름:', JSON.stringify(ph), '->', await ev("(function(){var el=document.querySelector('.matpick, .picksheet, .sheetwrap:not([hidden]), #matPicker, .prop-img-sheet'); return JSON.stringify({sheet:!!el, cls:el?String(el.className).slice(0,40):'', bodyLocked:document.body.classList.contains('modal-open')});})()"));
+    await shot(TAG + '-proposal-photo');
+    await esc();
+  }
+
   /* ---- B. 자동 실사화 토글 ---- (SKIP_AUTO=1 이면 저장을 하지 않으려고 누르지 않는다) */
   if (process.env.SKIP_AUTO) {
     console.log('auto toggle (건너뜀, 읽기만):', await ev("(function(){var a=document.querySelector('[data-act=sdmat-auto]'); if(!a) return {none:1}; var r=a.getBoundingClientRect(); var cs=getComputedStyle(a); var top=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2); return JSON.stringify({pressed:a.getAttribute('aria-pressed'), w:Math.round(r.width), h:Math.round(r.height), pe:cs.pointerEvents, hit:!!(top&&top.closest&&top.closest('[data-act=sdmat-auto]'))});})()"));
@@ -100,6 +112,13 @@ try {
   await sleep(2500);
   console.log('finish:', await ev("JSON.stringify({cards:document.querySelectorAll('.fx-spc').length, matBtns:document.querySelectorAll('[data-act=sd-mat]').length, first:(document.querySelector('[data-act=sd-mat]')||{}).innerText})"));
   await shot(TAG + '-finish-top');
+  if (!(await ev("document.querySelectorAll('[data-act=sd-mat]').length"))) {
+    /* 공간 상세(진행률 줄 `>` = fxp-open)로 들어가면 히어로에 `메테리얼 적용` 버튼이 있다. */
+    const op = await tap('[data-act=fxp-open]');
+    await sleep(1800);
+    console.log('공간 상세 열기:', JSON.stringify(op), '->', await ev("JSON.stringify({detail:state.finDetail, mat:document.querySelectorAll('[data-act=sd-mat]').length, hero:(document.querySelector('.sdm-hero-btn')||{}).innerText})"));
+    await shot(TAG + '-finish-space');
+  }
   if (await ev("document.querySelectorAll('[data-act=sd-mat]').length")) {
     const c = await tap('[data-act=sd-mat]');
     console.log('tap finish mat:', JSON.stringify(c));
