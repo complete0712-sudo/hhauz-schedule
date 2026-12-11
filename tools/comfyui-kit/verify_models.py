@@ -48,16 +48,30 @@ def verdict(actual, expected):
     return abs(int(actual) - int(expected)) <= max(1_000_000, int(expected) // 1000)
 
 
+# v41.12 — 프로 단계(5번 스크립트). 노드팩은 존재만, LoRA 는 크기까지 본다.
+# LoRA 기대 크기는 2026-12-11 Hugging Face API 로 확인한 실제 바이트다.
+# DA3·검출·SAM2 모델은 노드가 첫 실행 때 자동 다운로드하므로 여기서 보지 않는다.
+PRO_MODELS = [
+    ("custom_nodes/ComfyUI-Grounding/__init__.py", None, "ComfyUI-Grounding 팩 (텍스트 검출+SAM2)"),
+    ("custom_nodes/ComfyUI-DepthAnythingV3/__init__.py", None, "ComfyUI-DepthAnythingV3 팩 (깊이 DA3)"),
+    ("custom_nodes/ComfyUI-KJNodes/__init__.py", None, "ComfyUI-KJNodes 팩 (원본 톤 맞춤)"),
+    ("models/loras/dx8152_qwen_relight.safetensors", 236117032, "조명 다시 입히기 LoRA (dx8152 Relight)"),
+    ("models/loras/dx8152_qwen_light_migration.safetensors", 236117032, "빛·톤 이전 LoRA (dx8152 Light-Migration)"),
+]
+
+
 def models_for(variant):
-    # sdxl 은 1번 스크립트, qwen1/qwen2 는 3번 스크립트 담당분만 검사한다.
+    # sdxl 은 1번 스크립트, qwen1/qwen2 는 3번 스크립트, pro 는 5번 스크립트 담당분만 검사한다.
     if variant in QWEN_VARIANTS:
         return list(QWEN_COMMON) + list(QWEN_VARIANTS[variant])
+    if variant == "pro":
+        return list(PRO_MODELS)
     return list(SDXL_MODELS)
 
 
 def main(argv):
     if len(argv) < 2:
-        print("[X] 사용법: verify_models.py <ComfyUI 폴더> [sdxl|qwen1|qwen2]")
+        print("[X] 사용법: verify_models.py <ComfyUI 폴더> [sdxl|qwen1|qwen2|pro]")
         return 1
     root = argv[1]
     variant = argv[2] if len(argv) > 2 else "sdxl"
@@ -69,7 +83,9 @@ def main(argv):
             bad += 1
             continue
         actual = os.path.getsize(path)
-        if verdict(actual, expected):
+        if expected is None:
+            print(f"[O] {label} — 있음")
+        elif verdict(actual, expected):
             print(f"[O] {label} — {actual:,} bytes")
         else:
             print(f"[X] 크기 불일치: {label} — 실제 {actual:,} / 기대 {expected:,} bytes (다운로드가 끊겼을 수 있습니다 — 지우고 다시 받으세요)")

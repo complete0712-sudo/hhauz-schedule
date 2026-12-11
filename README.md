@@ -1533,6 +1533,18 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
   스크린샷은 `shots/v40.41-local` · `shots/v40.41-live`.
 
 
+## v41.12 — 프로 단계 4종 통합 (텍스트 검출+SAM2 · 깊이 DA3 · 원본 톤 맞춤 · 조명 다시 입히기)
+
+- **왜** — 대표 지시(2026-12-11): 실사화 후보 조사에서 "당장 붙일 가치 있음"으로 확정된 4종을 붙이고, 검증 필요분은 따로 검증해 보고. 전부 상업 라이선스 확인분만(조사 페이지 「ComfyUI 노드 후보 조사」).
+- **영역 인식** — GroundingDINO(Apache-2.0) 텍스트 검출 → SAM 2.1(Apache-2.0) 정밀 마스크. ComfyUI-Grounding 팩(MIT)이 두 고리를 한 팩으로 제공한다. PC 에 팩이 감지되면 마스크 소스 최우선(grounded > SAM 전처리 > OneFormer), 영역마다 `REGIONS.en` 문구로 검출한다. 제출이 노드 오류로 막히면 기존 소스로 자동 폴백(api fail-soft 확장).
+- **깊이 DA3** — Depth Anything 3 Small/Base(Apache-2.0, 노드팩 MIT). 로더 선택지에서 Small→Base 순으로 실제 문자열을 집어 쓰고(PC마다 표기가 달라도 안전), 출력은 V2-Style 정규화라 ControlNet 배선이 그대로다. Large/Giant는 CC BY-NC라 감지 대상에서 제외.
+- **원본 톤 맞춤** — KJNodes ColorMatchV2(color-matcher 통계 전이, 모델 없음). 저장 바로 앞에서 원본 사진의 색 분포를 mkl · strength 0.6 으로 입힌다.
+- **조명 다시 입히기** — dx8152 Relight LoRA(Apache-2.0, HF 원본 카드 확인). 베이스가 Qwen-Image-Edit **2509**용이라 2511 적용은 PC 실물 검증 전 — 감지만으로 켜지 않고 렌더 화면 토글(기본 끔)을 켠 작업에서만 마지막 패스(20스텝)로 붙인다. Light-Migration LoRA는 키트만 받아 두고 배선은 참조 사진 입력이 생길 때로 미룸.
+- **키트** — `5_install_pro_pack.bat` 추가(노드팩 3종 clone+pip · DA3 install.py · LoRA 2종 약 0.5GB를 영문 파일명으로 저장), `verify_models.py`에 `pro` 검사 추가, README_3steps·설치 가이드 갱신. 검출·깊이 모델은 노드가 첫 실행 때 자동 다운로드.
+- **한계** — 노드 입출력 형식은 공식 문서(comfy.icu 노드 페이지)로 확인했지만 실제 렌더 검증은 GPU 환경이 생긴 뒤다. 그래서 네 기능 모두 감지 기반 + 제출 실패 시 기능만 빼고 재제출하는 fail-soft 를 달았다.
+- **판** — `?v=41.12` · `sw.js` `CACHE = ohu-schedule-v41.12` · `CARD_V` 41.12.
+- **검증** — `tests/v4112-pro-pack.test.js` 추가(감지 · DA3 교체 · grounded 마스크 · 톤 맞춤 · Relight 게이팅 · 엔진 전달).
+
 ## v41.11 — 원천세 3.3% 세법 절사 방식 (새 지출만 적용)
 
 - **왜** — 대표 결정(2026-12-11): v41.9 점검 보고서 미결 1번. 종전에는 총액 × 3.3% 반올림이라 신고 금액과 10~20원씩 어긋났다. 과거 지출은 건드리지 않고 앞으로 저장되는 지출만 바꾸기로 결정.

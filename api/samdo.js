@@ -58,7 +58,7 @@ import {
   /* v40.87 — 영역 % 수집 · 적용값 요약 · 스케일 추정(반경 환산) */
   collectRegionCoverage, regionCoverageLine, viewLightLine, downlightRadiusForScale,
   /* v40.88 — 기존 조명 추정 적용 · 원본 톤 맞춤 · SAM 탐지 */
-  adjustLightForTone, lightEstimateHint, probeSam, DIRECTION_KO,
+  adjustLightForTone, lightEstimateHint, probeSam, probePro, DIRECTION_KO,
   /* v41.1 — 구조 자동 감지(판정·단계 상승) · 성능 기록 · 합성 검사 보고 수집 */
   structureVerdict, nextStructureStep, STRUCTURE_MIN_SCORE,
   getSystemStats, perfRecord, collectGuardReports, guardReportsLine
@@ -193,7 +193,9 @@ function cleanViewLight(body) {
   return normalizeViewLight({
     viewAngle: b.viewAngle, lightTempK: b.lightTempK,
     lightBrightness: b.lightBrightness, downlight: b.downlight,
-    cameraFinish: b.cameraFinish, cameraFinishLevel: b.cameraFinishLevel
+    cameraFinish: b.cameraFinish, cameraFinishLevel: b.cameraFinishLevel,
+    /* v41.12 — 조명 다시 입히기(Qwen 전용 · 기본 끔) */
+    relight: b.relight === true
   });
 }
 
@@ -775,6 +777,12 @@ async function comfySubmit(job, providers, src) {
   try { samNode = await probeSam(url); } catch (e) { samNode = null; }
   var maskSource = samNode ? 'sam' : 'oneformer';
   var maskNote = samNode ? 'SAM 정밀 경계' : '';
+  /* v41.12 — 프로 단계 노드팩 감지. 텍스트 검출(Grounding)+SAM2 가 있으면 마스크 소스 최우선,
+     DA3 가 있으면 깊이 교체, ColorMatchV2 가 있으면 원본 톤 맞춤을 켠다. 조회 실패는 빈 감지. */
+  var pro = { da3Model: null, groundingModel: null, sam2Model: null, colorMatch: false };
+  try { pro = await probePro(url); } catch (e) { /* 빈 감지 유지 */ }
+  if (pro.groundingModel && pro.sam2Model) { maskSource = 'grounded'; maskNote = '텍스트 검출+SAM2 정밀 마스크'; }
+  var proNote = [pro.da3Model ? '깊이 DA3' : '', pro.colorMatch ? '원본 톤 맞춤' : ''].filter(Boolean).join(' · ');
 
   var buildArgs = {
     engine: picked.engine,
@@ -795,6 +803,10 @@ async function comfySubmit(job, providers, src) {
     compositeGuard: job.compositeGuard !== false,
     /* v40.88 — 마스크 소스 */
     maskSource: maskSource,
+    /* v41.12 — 프로 단계(DA3 깊이 · Grounding 검출 · SAM2 · 톤 맞춤) · 조명 다시 입히기 */
+    depthV3Model: pro.da3Model, groundingModel: pro.groundingModel, sam2Model: pro.sam2Model,
+    colorMatch: pro.colorMatch === true,
+    relight: job.relight === true,
     /* v40.87 — 스케일 추정이 정한 반경(없으면 undefined → 기본값) */
     downlightRadius: scaleEst ? scaleEst.radius : undefined,
     srcWidth: job.source && job.source.width,
@@ -813,7 +825,7 @@ async function comfySubmit(job, providers, src) {
   /* fail-soft (v40.89 카메라 후처리 · v41.1 합성 검사): PC 에 전용 노드가 없어(키트 미갱신)
      제출이 막히면 그 기능만 빼고 다시 제출한다 — 노드 하나가 렌더 전체를 막지 않게.
      두 노드가 다 없으면 한 번씩 차례로 빼며 최대 2회까지 다시 만든다. */
-  for (var dropTry = 0; dropTry < 2 && !sub.ok; dropTry++) {
+  for (var dropTry = 0; dropTry < 5 && !sub.ok; dropTry++) {
     var errText = String(sub.message || '') + ' ' + JSON.stringify(sub.nodeErrors || {});
     if (built.compositeGuard && errText.indexOf('OHUCompositeGuard') >= 0) {
       curArgs = Object.assign({}, curArgs, { compositeGuard: false });
@@ -821,6 +833,17 @@ async function comfySubmit(job, providers, src) {
     } else if (built.cameraFinish && errText.indexOf('OHUCameraFinish') >= 0) {
       curArgs = Object.assign({}, curArgs, { cameraFinish: false });
       finishNote = '카메라 후처리 노드 없음 — 후처리 없이 진행(PC 키트 갱신 필요)';
+    } else if (curArgs.maskSource === 'grounded' && /Sam2Segment|GroundingDetector|GroundingModelLoader|DownLoadSAM2Model/.test(errText)) {
+      /* v41.12 — 프로 팩 노드 정의가 예상과 다르면 텍스트 검출 마스크만 빼고 기존 소스로 */
+      curArgs = Object.assign({}, curArgs, { maskSource: samNode ? 'sam' : 'oneformer', groundingModel: null, sam2Model: null });
+      maskNote = '텍스트 검출 마스크 사용 불가 — 기존 영역 인식으로 진행(PC 키트 5번 확인 필요)';
+      proNote = [proNote, '영역 검출 제외'].filter(Boolean).join(' · ');
+    } else if (curArgs.depthV3Model && /DepthAnything_V3|DownloadAndLoadDepthAnythingV3Model/.test(errText)) {
+      curArgs = Object.assign({}, curArgs, { depthV3Model: null });
+      proNote = [proNote, 'DA3 제외'].filter(Boolean).join(' · ');
+    } else if (curArgs.colorMatch && errText.indexOf('ColorMatchV2') >= 0) {
+      curArgs = Object.assign({}, curArgs, { colorMatch: false });
+      proNote = [proNote, '톤 맞춤 제외'].filter(Boolean).join(' · ');
     } else break;
     var rebuilt = buildEngineWorkflow(curArgs);
     var subNext = await submitPrompt(url, rebuilt.workflow, 20000);
@@ -841,6 +864,8 @@ async function comfySubmit(job, providers, src) {
     /* 가드 노드는 인페인팅 순서대로 만들어진다 — inpainted[idx] 가 그 영역이다 */
     return { id: id, region: String((built.inpainted || [])[idx] || '') };
   });
+  /* v41.12 — 프로 단계 적용 메모를 마스크 메모에 합쳐 결과 요약에 함께 보여 준다 */
+  if (proNote) maskNote = [maskNote, proNote].filter(Boolean).join(' · ');
   var vlBits = viewLightLine({
     viewAngle: built.viewAngle, lightTempK: built.lightTempK, lightBrightness: built.lightBrightness,
     downlight: built.downlight, downlightRadius: built.downlightRadius,
@@ -868,8 +893,10 @@ async function comfySubmit(job, providers, src) {
     /* v40.87 — 적용값·추정 정보(결과 표시용) */
     downlightRadius: built.downlightRadius, scaleNote: scaleNote, daylightNote: daylightNote,
     regionMaskNodes: regionMaskNodes,
-    /* v40.88 — 추정·톤·마스크·카메라 메모 */
-    lightNote: lightNote, toneNote: toneNote, maskSource: maskSource, maskNote: maskNote,
+    /* v40.88 — 추정·톤·마스크·카메라 메모 (v41.12 — 실제 제출된 워크플로 기준값으로 교체) */
+    lightNote: lightNote, toneNote: toneNote, maskSource: built.maskSource || maskSource, maskNote: maskNote,
+    /* v41.12 — DA3 깊이 · 원본 톤 맞춤 적용 여부 */
+    depthV3: !!built.depthV3, colorMatch: !!built.colorMatch,
     cameraNote: built.cameraNote || '',
     engine: built.engine, engineLabel: built.engineLabel, engineWhy: picked.why, variant: picked.variant || '',
     scene: scene, sceneLine: sceneLine(scene), sceneNote: sceneNote,
@@ -918,6 +945,9 @@ function comfyRecord(sub, j, url) {
     lightNote: sub.lightNote || '',
     toneNote: sub.toneNote || '',
     maskSource: sub.maskSource || 'oneformer',
+    /* v41.12 — DA3 깊이 · 원본 톤 맞춤 */
+    depthV3: !!sub.depthV3,
+    colorMatch: !!sub.colorMatch,
     cameraNote: sub.cameraNote || '',
     /* v40.89 — 카메라 후처리 · 3차 미세 디테일 */
     cameraFinish: sub.cameraFinish !== false,
