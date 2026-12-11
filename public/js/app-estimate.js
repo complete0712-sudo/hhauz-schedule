@@ -20,7 +20,7 @@ var EST = {
   open: {}, q: '', selOnly: false, space: '', menu: '', filter: false,
   chgTab: 'edit', chgFilter: '', chgMenu: '', chgAdd: null, chgPick: false,
   add: null, draft: null, saving: false, timer: null, dirty: false, infoOpen: false,
-  lastFocus: null, pdfBusy: false
+  lastFocus: null, pdfBusy: false, siteGate: true
 };
 
 /* ================= 아이콘 (선 스타일 · 현재 팔레트의 색을 그대로 쓴다) ================= */
@@ -997,6 +997,7 @@ function estEditorHTML(){
     +   (EST.saving || EST.dirty ? '' : estStampLine(e))
     + '</div>'
     + '<div class="est-eh-acts">'
+    + '<button type="button" class="est-reset" data-act="est-reset" aria-label="견적서 초기화" title="품목·수량·계산기 초기화">' + estIcon('change') + '<span>초기화</span></button>'
     + '<button type="button" data-act="est-pdf" aria-label="PDF 저장" title="PDF 저장">' + estIcon('file') + '</button>'
     + '<button type="button" data-act="est-print" aria-label="인쇄" title="인쇄">' + estIcon('printer') + '</button>'
     + '<button type="button" data-act="est-info" aria-label="기본정보" title="기본정보">' + estIcon('dots') + '</button>'
@@ -1073,6 +1074,8 @@ function renderEstimateView(view){
   }
   view.innerHTML = estListHTML();
   estMarkInputs(view);
+  /* v41.5 — 견적 화면에 들어오면 먼저 현장선택 팝업을 띄운다(한 번 고르거나 닫으면 이 진입에서는 다시 안 띄움) */
+  if (EST.siteGate) estSitePickOpen();
 }
 
 function estOpenEditor(id){
@@ -1128,11 +1131,73 @@ function estOpenEditor(id){
   }, 120);
 }
 
-function estNew(){
+/* ================= v41.5 — 진입 시 현장선택 팝업 =================
+   현장 목록의 출처는 일정·현장 데이터(state.sites) — estNew가 지금 현장에서 기본값을
+   가져오는 것과 같은 데이터다. 견적서에는 현장 id가 저장돼 있지 않아(서버 정리 때도
+   siteName만 남는다) 현장 ↔ 견적서 연결은 현장명(siteName) 일치가 유일한 기준이다.
+   이미 그 이름의 견적서가 있으면 그걸 열고(여럿이면 가장 최근에 고친 것),
+   없으면 현장 정보가 채워진 새 견적서를 만든다. 목록 전체가 필요하면
+   「전체 견적서 목록 보기」로 기존 목록 화면에 그대로 접근할 수 있다. */
+function estSiteGateReset(){ EST.siteGate = true; }
+function estSiteById(id){
+  var list = (typeof state !== 'undefined' && state && state.sites) || [];
+  for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+  return null;
+}
+function estForSite(site){
+  if (!site) return null;
+  var name = String(site.name || '').trim();
+  if (!name) return null;
+  var best = null;
+  ((typeof state !== 'undefined' && state && state.estimates) || []).forEach(function(e){
+    if (String(e.siteName || '').trim() !== name) return;
+    if (!best || String(e.updatedAt || '') > String(best.updatedAt || '')) best = e;
+  });
+  return best;
+}
+function estSitePickOpen(){
+  var ov = document.getElementById('estSitePickOverlay');
+  if (!ov){
+    ov = document.createElement('div');
+    ov.id = 'estSitePickOverlay';
+    ov.className = 'overlay';
+    ov.hidden = true;
+    document.body.appendChild(ov);
+    ov.addEventListener('click', function(ev){ if (ev.target === ov) estSitePickClose(); });
+  }
+  var sites = (typeof state !== 'undefined' && state && state.sites) || [];
+  var rows = sites.map(function(s){
+    var found = estForSite(s);
+    var sub = String(s.unit || s.pyeong || s.address || '').trim();
+    return '<button type="button" class="esp-row" data-act="est-site-pick" data-id="' + esc(s.id) + '">'
+      + '<span class="esp-main"><b>' + esc(s.name || '현장명 없음') + '</b>'
+      + (found ? '<em class="esp-badge">견적서 있음</em>' : '<em class="esp-badge new">새 견적서</em>')
+      + '</span>'
+      + (sub ? '<span class="esp-sub">' + esc(sub) + '</span>' : '')
+      + '</button>';
+  }).join('');
+  if (!rows) rows = '<p class="esp-empty">등록된 현장이 없어요.<br>현장 등록은 일정 화면에서 먼저 해 주세요.</p>';
+  ov.innerHTML = '<div class="sheet esp-sheet" role="dialog" aria-modal="true" aria-label="현장 선택">'
+    + '<div class="sh-head"><h3>현장 선택</h3>'
+    + '<button type="button" class="x" data-act="est-site-all" aria-label="닫기">×</button></div>'
+    + '<div class="sh-body esp-body">'
+    + '<p class="esp-sub2">견적서를 작성할 현장을 선택해 주세요.</p>'
+    + rows
+    + '<button type="button" class="esp-all" data-act="est-site-all">전체 견적서 목록 보기</button>'
+    + '</div></div>';
+  ov.hidden = false;
+}
+function estSitePickClose(){
+  var ov = document.getElementById('estSitePickOverlay');
+  if (ov) ov.hidden = true;
+  EST.siteGate = false;
+}
+
+function estNew(site){
   var db = EST.db || {};
   var co = db.company || {};
   var pyeong = '';
-  var cur = currentSite();
+  var cur = site || currentSite();
   var id = 'est_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   var e = {
     id: id,
@@ -1181,6 +1246,33 @@ function estDelete(id){
       renderView();
     });
   }, '삭제', '취소');
+}
+
+/* v41.5 — 견적서 초기화: 품목·수량·계산기 입력만 비우고 현장 정보는 그대로 둔다.
+   · items — 고른 품목·직접 추가·계산기로 채운 줄 전부 제거
+   · calc — 계산기 입력을 지운다(계산기를 다시 열면 ecState()가 기본값으로 새로 만든다)
+   · qa — 새 견적서를 저장한 상태와 같은 빈 객체로. 사용자 입력값(area·rooms·baths)과 정지(off)를 함께 푼다
+   · changes — 결정이 끝난 줄(승인·완료·반려, 확정 시각이 찍힌 줄)은 이력이라 남기고, 아직 요청 중인 줄만 지운다
+     (확정 판정 필드는 status·confirmedAt — estCalc도 승인·완료만 최종 금액에 반영한다) */
+function estReset(){
+  var e = EST.draft;
+  if (!e) return;
+  hhConfirm('품목·수량·계산기 입력을 전부 비울까요?\n현장 정보는 그대로 유지됩니다.\n되돌릴 수 없습니다.', function(){
+    e.items = [];
+    delete e.calc;
+    e.qa = {};
+    e.changes = (e.changes || []).filter(function(ch){
+      return ch.status === '승인' || ch.status === '완료' || ch.status === '반려' || !!ch.confirmedAt;
+    });
+    /* 편집 상태 정리 — 열려 있던 추가 폼·메뉴·검색과 계산기 되돌리기 스냅샷이 옛 줄을 되살리지 않게 */
+    EST.add = null; EST.menu = ''; EST.chgAdd = null; EST.chgPick = false; EST.chgMenu = '';
+    EST.open = {}; EST.selOnly = false; EST.qaOpen = false; EST.q = ''; EST.space = '';
+    if (typeof EC !== 'undefined'){ EC.open = {}; EC.undo = {}; }
+    estSave(true).then(function(){
+      renderView();
+      if (!EST.dirty) toast('초기화했어요');
+    });
+  }, '초기화', '취소');
 }
 
 function estSaveOne(est){
@@ -1599,6 +1691,20 @@ function estimateAct(act, el){
   switch (act){
     case 'est-reload': EST.db = null; renderView(); break;
     case 'est-new': estNew(); break;
+    /* v41.5 — 진입 팝업에서 현장을 고르면 그 현장 견적서를 열거나(있으면) 새로 만든다 */
+    case 'est-site-pick': {
+      var pickedSite = estSiteById(id);
+      estSitePickClose();
+      if (!pickedSite) break;
+      var siteEst = estForSite(pickedSite);
+      if (siteEst) estOpenEditor(siteEst.id);
+      else estNew(pickedSite);
+      break;
+    }
+    case 'est-site-all':
+      estSitePickClose();
+      renderView();
+      break;
     case 'est-open': estOpenEditor(id); break;
     case 'est-copy': estCopy(id); break;
     case 'est-del': estDelete(id); break;
@@ -1608,6 +1714,7 @@ function estimateAct(act, el){
       renderView(); window.scrollTo({ top: 0 });
       break;
     case 'est-info': EST.infoOpen = !EST.infoOpen; renderView(); break;
+    case 'est-reset': estReset(); break;
     case 'est-tab':
       EST.tab = el.getAttribute('data-tab') || 'items';
       estDropFocus();
