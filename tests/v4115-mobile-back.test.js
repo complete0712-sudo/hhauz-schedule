@@ -1,4 +1,4 @@
-// v41.15 — 모바일 마감재 리스트 스크롤 + 뒤로 버튼 통일
+// v41.16 — 모바일 마감재 리스트 스크롤 + 뒤로 버튼 통일
 //   스크롤: 자재 고르기 시트(.mat4.mp.mp-pick)의 .mp-body-pick·.mp-main 이
 //   display:block 이면 .mp-scroll 의 height:100%가 풀려 목록이 시트 밖으로 자라고
 //   스크롤이 안 된다. flex 체인으로 묶어야 스크롤 영역 높이가 확정된다.
@@ -15,8 +15,8 @@ const estJs = readFileSync(new URL('../public/js/app-estimate.js', import.meta.u
 const homeJs = readFileSync(new URL('../public/js/app-home.js', import.meta.url), 'utf8');
 const photosJs = readFileSync(new URL('../public/js/app-photos.js', import.meta.url), 'utf8');
 
-test('판 — sw 캐시가 v41.15', () => {
-  assert.match(sw, /ohu-schedule-v41\.15/);
+test('판 — sw 캐시가 v41.16', () => {
+  assert.match(sw, /ohu-schedule-v41\.16/);
 });
 
 test('모바일 마감재 리스트 — 고르기 시트의 본문·목록이 flex 체인이라 스크롤 영역이 확정된다', () => {

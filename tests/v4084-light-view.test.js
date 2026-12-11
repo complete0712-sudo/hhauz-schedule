@@ -56,7 +56,7 @@ test('기본값 — 탑뷰는 재투영 없이 다운라이트 씨앗 + 최종 �
   assert.equal(b.info.lightTempK, 3500);
   assert.equal(b.info.lightBrightness, 1.0);
   assert.equal(b.info.downlight, true);
-  assert.match(b.info.positive, /recessed ceiling downlights exactly at the marked ceiling positions/);
+  assert.match(b.info.positive, /soft pools of light on the floor below the marked ceiling positions, no light fixtures, no glowing discs/);
   assert.match(b.info.positive, /warm white 3500K/);
 });
 
@@ -157,7 +157,8 @@ test('Qwen — 각도·천장 다운라이트·색온도 지시와 최종 조명
   /* top 기본값 — 카메라 고정 문구 유지, 다운라이트 지시 포함 */
   const t = qwenInstruction({ first: true, materials: [], scene });
   assert.match(t, /Keep exactly the same camera angle/);
-  assert.match(t, /recessed ceiling downlights at exactly those ceiling positions/);
+  assert.match(t, /do not draw any light fixtures, ceiling lights, or glowing discs/);
+  assert.match(t, /only soft pools of 3500K light on the floor and water below those positions/);
   assert.match(t, /3500K/);
   /* 다운라이트를 끄면 씨앗도 없고 천장 고정 지시도 약해진다 */
   const off = buildQwenWorkflow({ source: 'src.png', seed: 5, downlight: false });

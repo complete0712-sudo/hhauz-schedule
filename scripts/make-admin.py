@@ -39,7 +39,7 @@ BRAND["app"] = f"{BRAND['name']} {BRAND['appName']}"
 BASE_URL = BRAND["baseUrl"].rstrip("/")
 # v40.31 — 카카오톡·메신저는 og:image 주소가 같으면 예전 그림을 계속 보여 준다.
 # 카드 주소 뒤에 판 번호를 붙여, 그림을 다시 그릴 때 미리보기가 바로 바뀌게 한다.
-CARD_V = "41.15"
+CARD_V = "41.16"
 APP = f"{BRAND['name']} {BRAND['appName']}"          # 오하우 현장공정표
 # v40.78 — 대표님 #42376: 홈 화면(앱으로 설치)에 보이는 이름은 `O:HU`.
 PWA_NAME = BRAND.get("pwaName") or BRAND["title"]

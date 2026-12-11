@@ -40,7 +40,7 @@ import numpy as np
 
 # v41.1 — 앱(lib/samdo/comfyui.js OHU_NODES_VERSION)과 대조하는 노드 팩 버전.
 # object_info 에는 임의 상수가 실리지 않으므로 OHUDownlight 의 선택 입력 기본값으로 실어 보낸다.
-OHU_NODES_VERSION = "41.3"
+OHU_NODES_VERSION = "41.16"
 
 REGION_COLORS = {
     "floor": [(80, 50, 50), (255, 9, 92)],
@@ -207,8 +207,27 @@ def find_yellow_markers(img, min_area=20, max_area_ratio=0.05):
     return markers
 
 
-def downlight_np(img, color_temp=3500, brightness=1.0, radius=0.13):
-    """마커 위치에 색온도 빛 웅덩이를 screen 블렌드로 심는다. 반환 (image, light_mask, markers)."""
+def _ring_median(a, cx, cy, mr):
+    """마커 원반 둘레 고리(원반은 제외)의 채널별 중앙값 — 노란색이 섞이지 않은 주변 색."""
+    h, w = a.shape[:2]
+    r0 = max(mr * 2.4, mr + 3.0)
+    r1 = mr * 3.5 + 4.0
+    x0, x1 = max(0, int(cx - r1)), min(w, int(cx + r1) + 1)
+    y0, y1 = max(0, int(cy - r1)), min(h, int(cy + r1) + 1)
+    if x1 <= x0 or y1 <= y0:
+        return np.median(a.reshape(-1, 3), axis=0)
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    d2 = (xx - cx) ** 2 + (yy - cy) ** 2
+    ring = (d2 >= r0 ** 2) & (d2 <= r1 ** 2)
+    patch = a[y0:y1, x0:x1]
+    if int(ring.sum()) < 8:
+        return np.median(patch.reshape(-1, 3), axis=0)
+    return np.median(patch[ring], axis=0)
+
+
+def downlight_np(img, color_temp=3500, brightness=1.0, radius=0.13, top_view=False):
+    """마커 위치에 색온도 빛 웅덩이를 screen 블렌드로 심는다. 반환 (image, light_mask, markers).
+    top_view=True면 마커 원반을 주변 색으로 지우고 부드러운 풀만 그린다(탑뷰에서 기구·발광 원반이 그려지지 않게)."""
     a = np.clip(np.asarray(img, dtype=np.float32), 0.0, 1.0).copy()
     h, w = a.shape[:2]
     markers = find_yellow_markers(a)
@@ -222,10 +241,22 @@ def downlight_np(img, color_temp=3500, brightness=1.0, radius=0.13):
         d2 = (xx - cx) ** 2 + (yy - cy) ** 2
         fall = np.exp(-2.4 * d2 / (pool_r ** 2)).astype(np.float32)
         core = np.exp(-2.4 * d2 / (max(mr * 1.6, 4.0) ** 2)).astype(np.float32)
+        if top_view:
+            # 탑뷰: 풀 크기는 그대로, 중심 밝기만 0.6으로 낮춘다(밝은 원반이 남으면 모델이 광원으로 그림)
+            fall = fall * 0.6
         field = np.maximum(field, fall)
-        # 마커 원반은 빛 색으로 덮는다(표시가 남지 않게)
-        cover = np.clip(core * 1.15, 0.0, 1.0)[..., None]
-        a = a * (1.0 - cover) + (light * 0.98) * cover
+        if top_view:
+            # 탑뷰: 마커 원반+광선까지 주변 색으로 지운다(밝은 원반이 남으면 모델이 광원으로 그림).
+            # core(가우시안)는 원반 가장자리·광선을 덜 지워 노란 잔상이 남으므로, 원반 반경 2.3배까지
+            # 완전히 지우고 0.5배 구간으로 부드럽게 이어지는 원반 마스크를 쓴다.
+            dist = np.sqrt(d2)
+            erase = np.clip((mr * 2.3 - dist) / max(mr * 0.5, 3.0) + 0.5, 0.0, 1.0)[..., None]
+            fill = _ring_median(a, cx, cy, mr)
+            a = a * (1.0 - erase) + fill[None, None, :] * erase
+        else:
+            # 마커 원반은 빛 색으로 덮는다(표시가 남지 않게)
+            cover = np.clip(core * 1.15, 0.0, 1.0)[..., None]
+            a = a * (1.0 - cover) + (light * 0.98) * cover
     glow = np.clip(field * float(brightness) * 0.9, 0.0, 1.0)[..., None]
     a = 1.0 - (1.0 - a) * (1.0 - light[None, None, :] * glow)  # screen 블렌드
     return np.clip(a, 0.0, 1.0), np.clip(field, 0.0, 1.0), markers
@@ -393,6 +424,7 @@ class OHUDownlight:
                 "color_temp": ("INT", {"default": 3500, "min": 2700, "max": 6500, "step": 50}),
                 "brightness": ("FLOAT", {"default": 1.0, "min": 0.2, "max": 2.5, "step": 0.05}),
                 "radius": ("FLOAT", {"default": 0.13, "min": 0.05, "max": 0.6, "step": 0.01}),
+                "top_view": ("BOOLEAN", {"default": False}),
             },
             # v41.1 — 노드 팩 버전을 앱이 object_info 로 읽어 대조하기 위한 표시 입력(동작에는 영향 없음)
             "optional": {
@@ -405,13 +437,13 @@ class OHUDownlight:
     FUNCTION = "run"
     CATEGORY = "O:HU"
 
-    def run(self, image, color_temp, brightness, radius, ohu_nodes_version=None):
+    def run(self, image, color_temp, brightness, radius, top_view=False, ohu_nodes_version=None):
         import torch
 
         outs, masks, total = [], [], 0
         for i in range(image.shape[0]):
             a = image[i].clamp(0, 1).cpu().numpy()[..., :3]
-            lit, field, markers = downlight_np(a, color_temp, brightness, radius)
+            lit, field, markers = downlight_np(a, color_temp, brightness, radius, bool(top_view))
             outs.append(torch.from_numpy(lit))
             masks.append(torch.from_numpy(field))
             total += len(markers)
