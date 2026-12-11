@@ -32,6 +32,7 @@ const FILES = [
   ['2_start_OHU_comfyui.bat', 'crlf'],
   ['3_install_qwen_engine.bat', 'crlf'],
   ['4_install_ultra_real.bat', 'crlf'],
+  ['5_install_pro_pack.bat', 'crlf'],
   ['README_3steps.txt', 'crlf'],
   ['ohu_guard.py', 'lf'],
   ['verify_models.py', 'lf'],

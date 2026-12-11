@@ -72,7 +72,9 @@ var SAMDO = {
   downlight: true,
   /* v40.89 — 카메라 후처리(기본 켬 · 약하게) */
   cameraFinish: true,
-  cameraFinishLevel: 'low'
+  cameraFinishLevel: 'low',
+  /* v41.12 — 조명 다시 입히기(Qwen 전용 · 기본 끔 — 2509용 LoRA의 2511 적용은 검증 전) */
+  relight: false
 };
 
 /* v40.85 — 각도·조명 컨트롤(렌더링 시작 화면과 같은 값을 쓴다) */
@@ -100,6 +102,7 @@ function sdViewLightHTML() {
     +       '<input type="range" min="0.5" max="1.8" step="0.05" data-sdinput="light-bright" value="' + esc(String(SAMDO.lightBrightness)) + '"></label>'
     +     '<label class="sd-field"><span>천장조명</span><span class="sd-toggle"><label><input type="checkbox" data-sdinput="downlight"' + (SAMDO.downlight ? ' checked' : '') + '><span>천장 표시 위치 그대로 다운라이트</span></label></span></label>'
     +     '<label class="sd-field"><span>카메라 후처리</span><span class="sd-toggle"><label><input type="checkbox" data-sdinput="camera-finish"' + (SAMDO.cameraFinish ? ' checked' : '') + '><span>그레인·비네트·색수차로 사진처럼 마무리</span></label></span></label>'
+    +     '<label class="sd-field"><span>조명 다시 입히기</span><span class="sd-toggle"><label><input type="checkbox" data-sdinput="relight"' + (SAMDO.relight ? ' checked' : '') + '><span>고화질 엔진 전용 · 빛만 새로 입힘 (실험 — PC에 전용 LoRA가 있을 때만)</span></label></span></label>'
     +     '<label class="sd-field"><span>후처리 강도</span><select data-sdinput="camera-level">'
     +       [['low', '약하게'], ['medium', '보통'], ['high', '강하게']].map(function (o) {
             return '<option value="' + o[0] + '"' + (SAMDO.cameraFinishLevel === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
@@ -441,6 +444,19 @@ function sdComfyResultHTML() {
       ? '<li class="ok"><em>SAM 정밀 경계</em><span>' + esc(r.sam.node || '') + '</span><b>우선 사용</b></li>'
       : '<li class="mute"><em>SAM 정밀 경계</em><span>없으면 OneFormer 사용</span><b>선택 사항</b></li>';
   }
+  /* v41.12 — 프로 단계 노드팩(키트 5번): 감지된 것만 자동으로 켜진다 */
+  if (r.pro) {
+    var pro = r.pro;
+    paramRows += pro.groundingModel
+      ? '<li class="ok"><em>텍스트 검출+SAM2</em><span>' + esc(pro.groundingModel) + '</span><b>영역 마스크 최우선</b></li>'
+      : '<li class="mute"><em>텍스트 검출+SAM2</em><span>키트 5번 실행 시 켜짐</span><b>선택 사항</b></li>';
+    paramRows += pro.da3Model
+      ? '<li class="ok"><em>깊이 DA3</em><span>' + esc(pro.da3Model) + '</span><b>사용</b></li>'
+      : '<li class="mute"><em>깊이 DA3</em><span>키트 5번 실행 시 켜짐</span><b>선택 사항</b></li>';
+    paramRows += pro.colorMatch
+      ? '<li class="ok"><em>원본 톤 맞춤</em><span>ColorMatchV2</span><b>사용</b></li>'
+      : '<li class="mute"><em>원본 톤 맞춤</em><span>키트 5번 실행 시 켜짐</span><b>선택 사항</b></li>';
+  }
   /* v41.1 — VRAM 으로 가능한 화질 단계(추정치) */
   if (r.vramGuide && Array.isArray(r.vramGuide.rows)) {
     paramRows += r.vramGuide.rows.map(function (g) {
@@ -490,6 +506,8 @@ function sdComfyQwenHTML(qw, gpu) {
     var rows = names.map(function (x) {
       return '<li class="' + (stg[x[0]] ? 'ok' : '') + '"><em>' + esc(x[1]) + '</em><b>' + (stg[x[0]] ? '켜짐' : '설치 전') + '</b></li>';
     }).join('');
+    /* v41.12 — ⑤ 조명 다시 입히기 LoRA(키트 5번). 켜는 것은 렌더 화면의 토글 */
+    rows += '<li class="' + (stg.relight ? 'ok' : '') + '"><em>⑤ 조명 다시 입히기 LoRA</em><b>' + (stg.relight ? '설치됨 · 화면에서 켜기' : '설치 전') + '</b></li>';
     return '<p class="sd-comfy-good">고화질 엔진(Qwen-Image-Edit 2511 · ' + (qw.variant === 'fp8' ? 'FP8' : 'GGUF') + ')도 준비되었습니다 — 엔진이 [자동]이면 이 엔진으로 그립니다.</p>'
       + '<ul class="sd-comfy-models sd-ultra">' + rows + '</ul>'
       + (on < 4 ? '<p class="sd-hintline">울트라 실사 단계 ' + on + '/4 — PC 에서 <b>4_install_ultra_real.bat</b> 을 실행하면 나머지가 켜집니다(약 25GB). 깔린 단계만 씁니다.</p>'
@@ -514,6 +532,7 @@ function sdComfyGuideHTML() {
     +   '<li><b>1_install_models.bat</b> — ComfyUI 폴더에서 한 번 실행하면 ControlNet·IP-Adapter 노드와 OneFormer·Depth·Union 모델을 자동으로 내려받습니다. ComfyUI 는 최신판(0.3.30 이상)이어야 합니다.</li>'
     +   '<li><b>3_install_qwen_engine.bat</b> (선택 · 고화질) — VRAM 12~16GB 는 1번(GGUF), 24GB 이상은 2번(FP8). 설치 후 엔진이 [자동]이면 알아서 이 엔진을 씁니다.</li>'
     +   '<li><b>4_install_ultra_real.bat</b> (선택 · 울트라 실사) — 3번 다음에. 실사 LoRA · Z-Image 사진 질감 · SeedVR2 확대 · 카메라 마감, 깔린 단계만 자동으로 씁니다.</li>'
+    +   '<li><b>5_install_pro_pack.bat</b> (선택 · 프로 단계) — 텍스트 검출+SAM2 영역 마스크 · 깊이 DA3 · 원본 톤 맞춤 · 조명 다시 입히기 LoRA. 깔린 것만 자동으로 씁니다.</li>'
     +   '<li><b>2_start_OHU_comfyui.bat</b> — ComfyUI·문지기·터널을 함께 켜고 비밀 키가 붙은 주소(<b>/k/키</b>)를 콘솔에 크게 보여 줍니다. 그 주소를 그대로 위 칸에 넣고 [저장] → [연결 테스트].</li>'
     + '</ol>'
     + '<ul class="sd-comfy-files">'
@@ -1126,6 +1145,7 @@ function sdBind() {
     if (kind === 'downlight') { SAMDO.downlight = !!t.checked; return; }
     /* v40.89 — 카메라 후처리 */
     if (kind === 'camera-finish') { SAMDO.cameraFinish = !!t.checked; return; }
+    if (kind === 'relight') { SAMDO.relight = !!t.checked; return; }
     if (kind === 'camera-level') { SAMDO.cameraFinishLevel = ['low', 'medium', 'high'].indexOf(t.value) >= 0 ? t.value : 'low'; return; }
     if (kind === 'flt-site') { SAMDO.filters.siteId = t.value; return; }
     if (kind === 'flt-from') { SAMDO.filters.from = t.value; return; }
@@ -1294,6 +1314,8 @@ async function sdStart() {
       downlight: SAMDO.downlight !== false,
       cameraFinish: SAMDO.cameraFinish !== false,
       cameraFinishLevel: ['low', 'medium', 'high'].indexOf(SAMDO.cameraFinishLevel) >= 0 ? SAMDO.cameraFinishLevel : 'low',
+      /* v41.12 — 조명 다시 입히기 */
+      relight: SAMDO.relight === true,
       engineVersion: SAMDO.engineVersion || st0().engineVersion,
       idempotencyKey: idem
     });
@@ -1854,6 +1876,10 @@ function sdmAppliedLine(c) {
   if (c.lightNote) bits.push(String(c.lightNote));
   if (c.toneNote) bits.push(String(c.toneNote));
   if (c.maskSource === 'sam') bits.push('SAM 정밀 경계');
+  if (c.maskSource === 'grounded') bits.push('텍스트 검출+SAM2 마스크');
+  /* v41.12 — DA3 깊이 · 원본 톤 맞춤 */
+  if (c.depthV3) bits.push('깊이 DA3');
+  if (c.colorMatch) bits.push('원본 톤 맞춤');
   /* v40.89 — 카메라 후처리 강도 · 3차 미세 디테일 · 후처리 생략 안내 */
   bits.push(c.cameraFinish === false ? '카메라 후처리 끔' : '카메라 후처리 ' + ({ low: '약하게', medium: '보통', high: '강하게' }[c.cameraFinishLevel] || '약하게'));
   if (c.detailPass) bits.push('3차 미세 디테일');
