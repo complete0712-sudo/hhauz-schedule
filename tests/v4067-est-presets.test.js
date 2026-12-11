@@ -27,10 +27,11 @@ assert.ok(from > 0 && to > from, 'QA_T34 표를 찾지 못했습니다');
 vm.runInNewContext(est.slice(from, to) + '\nthis.QA_T34 = QA_T34; this.qaTmplQty = qaTmplQty; this.QA_PRESETS = QA_PRESETS;', ctx);
 const { QA_T34, qaTmplQty, QA_PRESETS } = ctx;
 
-test('34평 기본 표는 대표님 견적서 그대로 76개 · 단가·수량이 채워져 있다', () => {
-  assert.equal(QA_T34.length, 76, '기본 표는 76개여야 합니다');
+test('34평 기본 표는 대표님 견적서 그대로(v41.4 항목 정리 후 73줄) · 단가·수량이 채워져 있다', () => {
+  /* v41.4 — 욕실 철거 2줄→1 · 전기·액세서리 철거 2줄→1 · 청소건 → 액세서리 세트: 76 → 73줄, 금액 합은 그대로 */
+  assert.equal(QA_T34.length, 73, '기본 표는 73줄이어야 합니다');
   const ids = QA_T34.map((r) => r.id);
-  assert.equal(new Set(ids).size, 76, '같은 품목이 두 번 들어 있습니다');
+  assert.equal(new Set(ids).size, 73, '같은 품목이 두 번 들어 있습니다');
   for (const r of QA_T34) {
     assert.ok(r.name && r.unit && r.trade, r.id + ' 품목명·단위·공종이 비었습니다');
     assert.ok(r.q > 0, r.id + ' 수량이 없습니다');
@@ -46,7 +47,7 @@ test('34평 기본 표는 대표님 견적서 그대로 76개 · 단가·수량�
   assert.ok(by.elmxgu3bu97449 && by.elmxgu3bu97449.name === '신발장', '직접 입력 품목이 빠졌습니다');
 });
 
-test('34평에서 76개 수량이 기준값과 정확히 같다', () => {
+test('34평에서 73줄 수량이 기준값과 정확히 같다', () => {
   const P = QA_PRESETS[34];
   for (const r of QA_T34) {
     assert.equal(qaTmplQty(r, 34, P.rooms, P.baths), r.q, r.id + ' 34평 수량이 기준값과 다릅니다');
@@ -80,7 +81,7 @@ test('평형을 바꾸면 면적·길이 품목은 비례, 개소 품목은 그�
   assert.equal(q('elmxgu3bu97449', 34), 1.2);
 });
 
-test('34평 76개 공급가 합계는 55,938,000원(1,000원 올림)', () => {
+test('34평 73줄 공급가 합계(정리 전 76개와 같음)는 55,938,000원(1,000원 올림)', () => {
   const sum = QA_T34.reduce((a, r) => a + Math.ceil((r.q * r.s) / 1000) * 1000, 0);
   assert.equal(sum, 55938000);
 });
@@ -100,15 +101,15 @@ test('평형 버튼·반영 코드가 기본 표를 쓴다', () => {
   assert.match(fn('qaBarHTML'), /qaPresetRowHTML\(\)/, '품목 화면 맨 위에 평형 버튼 줄이 있어야 합니다');
 });
 
-test('판 번호 v41.3 — 화면·서비스워커·매니페스트가 같다', () => {
-  assert.match(sw, /const CACHE = 'ohu-schedule-v41\.3'/);
+test('판 번호 v41.4 — 화면·서비스워커·매니페스트가 같다', () => {
+  assert.match(sw, /const CACHE = 'ohu-schedule-v41\.4'/);
   for (const p of ['admin.html', 'index.html', 'partner.html']) {
     const vs = [...html(p).matchAll(/\/(?:js|css)\/[\w.-]+\?v=([\w.-]+)/g)].map((m) => m[1]);
     assert.ok(vs.length >= 10);
     assert.equal(new Set(vs).size, 1, p + ' 의 ?v= 판이 서로 다릅니다: ' + [...new Set(vs)].join(', '));
-    assert.equal(vs[0], '41.3', p + ' 판 번호가 41.3 가 아닙니다');
+    assert.equal(vs[0], '41.4', p + ' 판 번호가 41.4 가 아닙니다');
   }
   const mf = JSON.parse(html('manifest.json'));
   const icons = mf.icons.map((i) => i.src).join(' ');
-  assert.match(icons, /\?v=41\.3/, '매니페스트 아이콘 판');
+  assert.match(icons, /\?v=41\.4/, '매니페스트 아이콘 판');
 });

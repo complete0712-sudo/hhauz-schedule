@@ -2156,8 +2156,74 @@ function cleanEstLine(raw) {
     trans: cleanEstMoney(raw.trans), exp: cleanEstMoney(raw.exp),
     note: cleanText(raw.note, 120),
     /* v40.54 — 물량 자동 산출로 채운 수량이면 1 */
-    qa: raw.qa === 1 || raw.qa === true ? 1 : 0
+    qa: raw.qa === 1 || raw.qa === true ? 1 : 0,
+    /* v41.4 — 창호·타일 계산기로 채운 줄(win|tile)과 그 근거 */
+    /* v41.4 — 계산기 8개(철거 demo · 전기 elec · 목공 wood · 욕실 bath · 필름 film · 도장 paint · 도배 paper · 마루 floor) 추가 */
+    ...(EC_LINE_KINDS.indexOf(raw.calc) >= 0 ? { calc: raw.calc, calcWhy: cleanText(raw.calcWhy, 100) } : {})
   };
+}
+/* v41.4 — 창호·타일 계산기 입력값. 숫자는 범위 안으로, 글자는 짧게, 목록은 개수 제한. */
+const EC_WIN_TYPES = ['bdbl', 'bsgl', 'idbl', 'isgl'];
+const EC_LINE_KINDS = ['win', 'tile', 'demo', 'elec', 'wood', 'bath', 'film', 'paint', 'paper', 'floor'];
+/* v41.4 — 일반 계산기 입력값: 공종 코드마다 칸 20개까지, 숫자는 0~100000, 글자(선택값)는 20자 */
+function cleanEstCalcF(raw) {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const out = {};
+  for (const code of EC_LINE_KINDS.slice(2)) {
+    const v = raw[code];
+    if (!v || typeof v !== 'object') continue;
+    const o = {};
+    for (const k of Object.keys(v).slice(0, 20)) {
+      if (!/^[a-zA-Z][a-zA-Z0-9]{0,11}$/.test(k)) continue;
+      const x = v[k];
+      if (typeof x === 'number') { if (Number.isFinite(x)) o[k] = Math.round(Math.max(0, Math.min(100000, x)) * 100) / 100; }
+      else if (typeof x === 'string') o[k] = x.slice(0, 20);
+    }
+    if (Object.keys(o).length) out[code] = o;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+const EC_TILE_KEYS = ['300×300|국산', '300×600|국산', '300×600|수입', '600×600|국산', '600×600|수입', '600×1200|국산', '600×1200|수입',
+  '900×900|국산', '900×900|수입', '1200×1200|중국산', '1200×1200|수입'];
+function ecNumIn(v, lo, hi) {
+  if (v === '' || v === null || v === undefined) return '';
+  const n = Number(v);
+  if (!Number.isFinite(n)) return '';
+  return Math.round(Math.max(lo, Math.min(hi, n)) * 100) / 100;
+}
+function cleanEstCalc(raw) {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const out = {};
+  const w = raw.win && typeof raw.win === 'object' ? raw.win : null;
+  if (w) {
+    out.win = {
+      brand: w.brand === 'LX' ? 'LX' : 'KCC',
+      demo: w.demo ? 1 : 0, mortar: w.mortar ? 1 : 0, lift: w.lift ? 1 : 0, screen: w.screen ? 1 : 0,
+      rows: (Array.isArray(w.rows) ? w.rows : []).slice(0, 40).filter((r) => r && typeof r === 'object').map((r) => ({
+        place: cleanText(r.place, 30),
+        type: EC_WIN_TYPES.indexOf(r.type) >= 0 ? r.type : 'bdbl',
+        w: ecNumIn(r.w, 0, 20000), h: ecNumIn(r.h, 0, 10000), n: ecNumIn(r.n, 0, 50)
+      }))
+    };
+  }
+  const t = raw.tile && typeof raw.tile === 'object' ? raw.tile : null;
+  if (t) {
+    out.tile = {
+      labor: t.labor === 'sqm' ? 'sqm' : 'pum',
+      spaces: (Array.isArray(t.spaces) ? t.spaces : []).slice(0, 30).filter((s) => s && typeof s === 'object').map((s) => {
+        const kind = ['bath', 'wall', 'floor'].indexOf(s.kind) >= 0 ? s.kind : 'bath';
+        const o = { name: cleanText(s.name, 30), kind };
+        if (kind === 'bath') Object.assign(o, { w: ecNumIn(s.w, 0, 30), d: ecNumIn(s.d, 0, 30), h: ecNumIn(s.h, 0, 6), door: ecNumIn(s.door, 0, 5), tub: s.tub ? 1 : 0 });
+        else o.area = ecNumIn(s.area, 0, 500);
+        if (EC_TILE_KEYS.indexOf(s.wallT) >= 0) o.wallT = s.wallT;
+        if (EC_TILE_KEYS.indexOf(s.floorT) >= 0) o.floorT = s.floorT;
+        return o;
+      })
+    };
+  }
+  const f = cleanEstCalcF(raw.f);
+  if (f) out.f = f;
+  return Object.keys(out).length ? out : undefined;
 }
 /* v40.54 — 물량 산출 기준(전용면적㎡·방·욕실·천장고m). 비운 값은 저장하지 않는다(화면이 평형으로 추정). */
 function cleanEstQa(raw) {
@@ -2169,6 +2235,8 @@ function cleanEstQa(raw) {
     if (raw[k] === '' || raw[k] === null || raw[k] === undefined || !Number.isFinite(n)) continue;
     out[k] = Math.round(Math.max(lim[k][0], Math.min(lim[k][1], n)) * 10) / 10;
   }
+  /* v41.4 — 물량 자동 산출 `정지`가 저장 때 빠져 다시 열면 `사용`으로 돌아가던 것을 고침 */
+  if (raw.off === true || raw.off === 1) out.off = true;
   return out;
 }
 function cleanEstChange(raw) {
@@ -2224,6 +2292,8 @@ function cleanEstimate(raw) {
     manager: { name: cleanText(mg.name, 30), phone: cleanText(mg.phone, 30) },
     items, changes,
     qa: cleanEstQa(raw.qa),
+    /* v41.4 — 창호·타일 계산기 */
+    ...(cleanEstCalc(raw.calc) ? { calc: cleanEstCalc(raw.calc) } : {}),
     createdAt: isoText(raw.createdAt),
     updatedAt: isoText(raw.updatedAt)
   };
