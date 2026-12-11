@@ -1679,8 +1679,10 @@
     return (Math.round(n * 10) / 10).toFixed(1) + '%';
   }
 
-  /* 서버(api/schedule.js computeExpense)와 같은 계산 — 화면 미리보기용 */
-  function calcExpense(proofType, amount, vatIncluded){
+  /* 서버(api/schedule.js computeExpense)와 같은 계산 — 화면 미리보기용.
+     v41.11 — 원천세는 taxMode 'floor'인 지출만 세법 절사(소득세 3% 10원 미만 절사 + 지방세 절사),
+     기존 지출은 종전 3.3% 반올림 그대로. */
+  function calcExpense(proofType, amount, vatIncluded, taxMode){
     var a = Math.round(Number(amount) || 0);
     if (proofType === 'tax'){
       if (vatIncluded){
@@ -1691,6 +1693,12 @@
       return { supplyAmount: a, taxAmount: tvat, netPaid: a + tvat };
     }
     if (proofType === 'withholding'){
+      if (taxMode === 'floor'){
+        var income = Math.floor(a * 0.03 / 10) * 10;
+        var local = Math.floor(income * 0.1 / 10) * 10;
+        var wf = income + local;
+        return { supplyAmount: a, taxAmount: wf, netPaid: a - wf };
+      }
       var w = Math.round(a * 0.033);
       return { supplyAmount: a, taxAmount: w, netPaid: a - w };
     }
@@ -2026,8 +2034,8 @@
     return out;
   }
 
-  function expensePreviewHTML(pt, amount, vat){
-    var c = calcExpense(pt, amount, vat);
+  function expensePreviewHTML(pt, amount, vat, taxMode){
+    var c = calcExpense(pt, amount, vat, taxMode);
     if (pt === 'tax'){
       return '<div class="pl"><span>공급가</span><b>' + moneyText(c.supplyAmount) + '원</b></div>'
         + '<div class="pl"><span>부가세 10%</span><b>' + moneyText(c.taxAmount) + '원</b></div>'
@@ -2071,7 +2079,9 @@
       opts += '<option value="' + k + '"' + (k === pt ? ' selected' : '') + '>' + esc(PROOF_LABEL[k]) + '</option>';
     }
     var amount = Number(e.amountInput) || 0;
-    return '<form class="expform" data-form="expense" data-site-id="' + esc(site.id) + '" data-id="' + esc(e.id || '') + '" data-proof="' + esc(pt) + '" novalidate>'
+    /* v41.11 — 원천세 계산 방식: 새 지출은 세법 절사(floor), 기존 지출은 그 지출이 생긴 때의 방식 유지 */
+    var taxMode = exp ? (e.taxMode === 'floor' ? 'floor' : 'round') : 'floor';
+    return '<form class="expform" data-form="expense" data-site-id="' + esc(site.id) + '" data-id="' + esc(e.id || '') + '" data-proof="' + esc(pt) + '" data-taxmode="' + taxMode + '" novalidate>'
       + '<div class="etitle">' + (exp ? '지출 수정' : (esc(PROOF_LABEL[pt]) + ' 지출 추가')) + '<span class="tag">관리자 전용</span></div>'
       + '<div class="two">'
       +   '<label class="field"><span>날짜</span><input type="date" name="date" value="' + esc(e.date || todayStr()) + '"></label>'
@@ -2096,7 +2106,7 @@
       +     '<option value="pending"' + (e.taxStatus === 'received' ? '' : ' selected') + '>미수취 · 아직 못 받음</option>'
       +     '<option value="received"' + (e.taxStatus === 'received' ? ' selected' : '') + '>수취 확인</option>'
       +   '</select></label>'
-      + '<div class="exp-preview">' + expensePreviewHTML(pt, amount, vat) + '</div>'
+      + '<div class="exp-preview">' + expensePreviewHTML(pt, amount, vat, taxMode) + '</div>'
       + '<label class="field"><span>메모 <em>선택</em></span><input name="memo" maxlength="200" autocomplete="off" placeholder="예: 3차 목공 잔금" value="' + esc(e.memo || '') + '"></label>'
       + expReceiptsHTML()
       + '<div class="ed-actions">'
@@ -2164,7 +2174,7 @@
     if (lbl) lbl.textContent = pt === 'withholding' ? '총 인건비 (세전)' : (pt === 'tax' ? (useVat ? '총액 (부가세 포함)' : '공급가액 (세전)') : '금액');
     var amount = form.elements.amountInput ? moneyValue(form.elements.amountInput.value) : 0;
     var box = form.querySelector('.exp-preview');
-    if (box) box.innerHTML = expensePreviewHTML(pt, amount, useVat);
+    if (box) box.innerHTML = expensePreviewHTML(pt, amount, useVat, form.getAttribute('data-taxmode'));
   }
 
   function readExpenseForm(form){
@@ -2178,6 +2188,8 @@
       category: form.elements.category ? String(form.elements.category.value || '').trim().slice(0, 40) : '',
       vendor: form.elements.vendor ? String(form.elements.vendor.value || '').trim().slice(0, 40) : '',
       proofType: pt,
+      /* v41.11 — 원천세 계산 방식(새 지출=floor 절사 · 기존 지출=생긴 때 방식). 서버도 수정 시 기존 방식을 강제 유지한다. */
+      taxMode: form.getAttribute('data-taxmode') === 'floor' ? 'floor' : '',
       /* v39.69 — 세금계산서 수취 확인 상태 */
       taxStatus: pt === 'tax' ? (form.elements.taxStatus && form.elements.taxStatus.value === 'received' ? 'received' : 'pending') : '',
       amountInput: amount,
