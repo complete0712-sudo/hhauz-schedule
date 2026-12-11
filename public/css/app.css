@@ -3838,7 +3838,7 @@
   }
 
   /* --- 3) 창(시트) — PC에서는 아래에 붙이지 않고 가운데로 --- */
-  @media (min-width:1000px){
+  @media (min-width:900px){
     .overlay{align-items:center;padding:32px}
     .overlay .sheet{border-radius:20px;max-height:calc(100dvh - 64px);
       padding-bottom:18px;
