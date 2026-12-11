@@ -665,7 +665,7 @@
   }
  },
  "136": {
-  "class_type": "ImageCompositeMasked",
+  "class_type": "OHUCompositeGuard",
   "inputs": {
    "destination": [
     "127",
@@ -675,16 +675,17 @@
     "135",
     0
    ],
-   "x": 0,
-   "y": 0,
-   "resize_source": false,
    "mask": [
     "117",
     1
+   ],
+   "material": [
+    "116",
+    0
    ]
   },
   "_meta": {
-   "title": "바닥만 합성"
+   "title": "바닥 합성 검사"
   }
  },
  "137": {
@@ -876,7 +877,7 @@
   }
  },
  "145": {
-  "class_type": "ImageCompositeMasked",
+  "class_type": "OHUCompositeGuard",
   "inputs": {
    "destination": [
     "136",
@@ -886,16 +887,17 @@
     "144",
     0
    ],
-   "x": 0,
-   "y": 0,
-   "resize_source": false,
    "mask": [
     "120",
     1
+   ],
+   "material": [
+    "119",
+    0
    ]
   },
   "_meta": {
-   "title": "벽만 합성"
+   "title": "벽 합성 검사"
   }
  },
  "146": {
@@ -1087,7 +1089,7 @@
   }
  },
  "154": {
-  "class_type": "ImageCompositeMasked",
+  "class_type": "OHUCompositeGuard",
   "inputs": {
    "destination": [
     "145",
@@ -1097,16 +1099,17 @@
     "153",
     0
    ],
-   "x": 0,
-   "y": 0,
-   "resize_source": false,
    "mask": [
     "123",
     1
+   ],
+   "material": [
+    "122",
+    0
    ]
   },
   "_meta": {
-   "title": "가구·수납만 합성"
+   "title": "가구·수납 합성 검사"
   }
  },
  "155": {
@@ -1281,7 +1284,7 @@
    "cfg": 4.5,
    "sampler_name": "dpmpp_2m",
    "scheduler": "karras",
-   "denoise": 0.22
+   "denoise": 0.2
   },
   "_meta": {
    "title": "3차 미세 디테일 (tile)"

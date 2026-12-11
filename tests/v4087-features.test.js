@@ -187,8 +187,11 @@ test('파라미터 대조 — 노드 기본값이 기대값과 같은지 읽고,
   try {
     const r = await testConnection(good.url);
     assert.equal(r.ok, true);
-    assert.equal(r.paramChecks.length, 1);
+    /* v41.1 — 파라미터 대조에 전용 노드 버전 행이 하나 더 붙는다 */
+    assert.equal(r.paramChecks.length, 2);
     assert.equal(r.paramChecks[0].ok, true, '기본 mock 은 0.13');
+    assert.equal(r.paramChecks[1].key, 'ohuNodesVersion');
+    assert.equal(r.paramChecks[1].ok, true, '기본 mock 노드 버전은 41.1');
     assert.equal(r.ready, true);
   } finally { await good.close(); }
 

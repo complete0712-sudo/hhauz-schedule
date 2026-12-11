@@ -27,8 +27,20 @@ OHUCameraFinish (v40.89)
   이유(렌즈·센서 흔적 없음)를 수치로 보정한다: 색수차 → 코너 소프트니스 → 비네트
   (이상 광학계) → 그레인(센서) → 톤 커브(현상) 순서로 한 번만 적용한다.
   기본값은 앱의 '약하게' 프리셋과 같다. 출력: image
+
+OHUCompositeGuard (v41.1)
+  영역 재그리기 결과를 합성하면서 마스크 밖이 얼마나 바뀌었는지 검사한다.
+  ImageCompositeMasked 와 같은 합성을 하되, 마스크 밖(≤0.05) 평균 변화량이
+  임계(기본 0.02)를 넘으면 자재가 영역 밖으로 샌 것으로 보고 그 영역 결과만
+  버리고 합성 전 이미지로 폴백한다. 자재 참조 이미지가 있으면 적용 영역 평균색과
+  참조 평균색의 Lab 거리(ΔE)도 보고 문자열에 남긴다(경고 판정은 앱이 한다).
+  출력: image / report("outside_change=0.0041 color_drift=6.2 status=ok")
 """
 import numpy as np
+
+# v41.1 — 앱(lib/samdo/comfyui.js OHU_NODES_VERSION)과 대조하는 노드 팩 버전.
+# object_info 에는 임의 상수가 실리지 않으므로 OHUDownlight 의 선택 입력 기본값으로 실어 보낸다.
+OHU_NODES_VERSION = "41.3"
 
 REGION_COLORS = {
     "floor": [(80, 50, 50), (255, 9, 92)],
@@ -381,7 +393,11 @@ class OHUDownlight:
                 "color_temp": ("INT", {"default": 3500, "min": 2700, "max": 6500, "step": 50}),
                 "brightness": ("FLOAT", {"default": 1.0, "min": 0.2, "max": 2.5, "step": 0.05}),
                 "radius": ("FLOAT", {"default": 0.13, "min": 0.05, "max": 0.6, "step": 0.01}),
-            }
+            },
+            # v41.1 — 노드 팩 버전을 앱이 object_info 로 읽어 대조하기 위한 표시 입력(동작에는 영향 없음)
+            "optional": {
+                "ohu_nodes_version": ("STRING", {"default": OHU_NODES_VERSION}),
+            },
         }
 
     RETURN_TYPES = ("IMAGE", "MASK", "INT")
@@ -389,7 +405,7 @@ class OHUDownlight:
     FUNCTION = "run"
     CATEGORY = "O:HU"
 
-    def run(self, image, color_temp, brightness, radius):
+    def run(self, image, color_temp, brightness, radius, ohu_nodes_version=None):
         import torch
 
         outs, masks, total = [], [], 0
@@ -502,12 +518,121 @@ class OHUCameraFinish:
         return (torch.stack(outs),)
 
 
+def _rgb_to_lab_np(rgb):
+    """sRGB(0~1) → CIE Lab(D65). lib/samdo/material-guard.js rgbToLab 와 같은 식."""
+    rgb = np.asarray(rgb, dtype=np.float64)
+
+    def f(c):
+        return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+    r, g, b = f(rgb[..., 0]), f(rgb[..., 1]), f(rgb[..., 2])
+    x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047
+    y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883
+
+    def g(t):
+        return np.where(t > 0.008856, np.cbrt(np.maximum(t, 0.0)), 7.787 * t + 16.0 / 116.0)
+
+    fx, fy, fz = g(x), g(y), g(z)
+    return np.stack([116.0 * fy - 16.0, 500.0 * (fx - fy), 200.0 * (fy - fz)], axis=-1)
+
+
+def composite_guard_np(dest, src, mask, material=None, outside_limit=0.02, drift_warn=12.0):
+    """v41.1 — 합성 검사(순수 numpy). lib/samdo/material-guard.js 와 같은 판정.
+
+    합성: comp = dest*(1-m) + src*m (ImageCompositeMasked 와 동일).
+    마스크 밖(m <= 0.05)에서 src 와 dest 의 평균 절대 차이(0~1 정규화)가 outside_limit 를
+    넘으면 자재가 영역 밖으로 샌 것으로 보고 합성을 버리고 dest 를 그대로 돌려준다.
+    자재 참조가 있으면 적용 영역(m >= 0.5) 평균색과 참조 평균색의 Lab 거리(ΔE)도 잰다.
+    반환: (image float32 HxWx3, report dict)
+    """
+    d = np.clip(np.asarray(dest, dtype=np.float32), 0.0, 1.0)[..., :3]
+    s = np.clip(np.asarray(src, dtype=np.float32), 0.0, 1.0)[..., :3]
+    m = np.clip(np.asarray(mask, dtype=np.float32), 0.0, 1.0)
+    if m.ndim == 3:
+        m = m[..., 0]
+    m3 = m[..., None]
+    comp = d * (1.0 - m3) + s * m3
+
+    outside = m <= 0.05
+    if outside.any():
+        diff = np.abs(s.astype(np.float64) - d.astype(np.float64)).mean(axis=2)
+        outside_change = float(diff[outside].mean())
+    else:
+        outside_change = 0.0
+
+    drift = None
+    if material is not None:
+        mat = np.clip(np.asarray(material, dtype=np.float32), 0.0, 1.0)[..., :3]
+        inside = m >= 0.5
+        if inside.any() and mat.size:
+            applied = comp.astype(np.float64)[inside].mean(axis=0)
+            ref = mat.astype(np.float64).reshape(-1, mat.shape[-1]).mean(axis=0)
+            la = _rgb_to_lab_np(applied.reshape(1, 1, 3))[0, 0]
+            lb = _rgb_to_lab_np(ref.reshape(1, 1, 3))[0, 0]
+            drift = float(np.sqrt(((la - lb) ** 2).sum()))
+
+    fallback = outside_change > float(outside_limit)
+    report = {
+        "outside_change": outside_change,
+        "color_drift": drift,
+        "drift_warn": bool(drift is not None and drift > float(drift_warn)),
+        "status": "fallback" if fallback else "ok",
+    }
+    return (d.copy() if fallback else comp.astype(np.float32)), report
+
+
+class OHUCompositeGuard:
+    """v41.1 — 영역 합성 검사. 기본 임계는 앱(lib/samdo/material-guard.js OUTSIDE_CHANGE_MAX)과 같다."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "destination": ("IMAGE",),
+                "source": ("IMAGE",),
+                "mask": ("MASK",),
+            },
+            "optional": {
+                "material": ("IMAGE",),
+                "outside_limit": ("FLOAT", {"default": 0.02, "min": 0.0, "max": 0.5, "step": 0.005}),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE", "STRING")
+    RETURN_NAMES = ("image", "report")
+    FUNCTION = "run"
+    CATEGORY = "O:HU"
+
+    def run(self, destination, source, mask, material=None, outside_limit=0.02):
+        import torch
+
+        outs, reports = [], []
+        for i in range(destination.shape[0]):
+            d = destination[i].clamp(0, 1).cpu().numpy()[..., :3]
+            si = min(i, source.shape[0] - 1)
+            s = source[si].clamp(0, 1).cpu().numpy()[..., :3]
+            mi = min(i, mask.shape[0] - 1)
+            m = mask[mi].clamp(0, 1).cpu().numpy()
+            mat = None
+            if material is not None:
+                mj = min(i, material.shape[0] - 1)
+                mat = material[mj].clamp(0, 1).cpu().numpy()[..., :3]
+            img, rep = composite_guard_np(d, s, m, mat, float(outside_limit))
+            outs.append(torch.from_numpy(img))
+            drift_txt = "-" if rep["color_drift"] is None else f"{rep['color_drift']:.1f}"
+            reports.append(f"outside_change={rep['outside_change']:.4f} color_drift={drift_txt} status={rep['status']}")
+            print(f"[O:HU] 합성 검사: 마스크 밖 변화 {rep['outside_change']:.4f} · 색 거리 {drift_txt} · {rep['status']}")
+        return (torch.stack(outs), reports)
+
+
 NODE_CLASS_MAPPINGS = {
     "OHURegionMask": OHURegionMask,
     "OHUDownlight": OHUDownlight,
     "OHULightAdjust": OHULightAdjust,
     "OHUReprojectView": OHUReprojectView,
     "OHUCameraFinish": OHUCameraFinish,
+    "OHUCompositeGuard": OHUCompositeGuard,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "OHURegionMask": "O:HU 영역 마스크",
@@ -515,4 +640,5 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "OHULightAdjust": "O:HU 조명 보정",
     "OHUReprojectView": "O:HU 각도 재투영",
     "OHUCameraFinish": "O:HU 카메라 후처리",
+    "OHUCompositeGuard": "O:HU 합성 검사",
 }

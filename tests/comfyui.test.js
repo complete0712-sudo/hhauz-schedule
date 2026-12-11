@@ -170,12 +170,13 @@ test('자재 여러 개 — 영역마다 IP-Adapter(attn_mask) 가 붙고 같은
   assert.equal(kss.length, 2 + 2 + 1, '1차 · 바닥 · 벽 · 2차 · 3차(미세 디테일)');
   assert.equal(kss[0][1].inputs.model[0], lastIp);
   assert.equal(kss[kss.length - 1][1].inputs.model[0], lastIp);
-  /* 다시 그린 영역은 부드러운 마스크로 그 자리만 합성한다 */
-  const comps = ofType(wf, 'ImageCompositeMasked');
+  /* 다시 그린 영역은 부드러운 마스크로 그 자리만 합성한다 — v41.1: 기본은 합성 검사 노드 */
+  const comps = ofType(wf, 'OHUCompositeGuard');
   assert.equal(comps.length, 2);
   for (const [, c] of comps) {
     assert.equal(wf[c.inputs.mask[0]].class_type, 'OHURegionMask');
     assert.equal(c.inputs.mask[1], 1, 'soft_mask(1번 출력)로 합성');
+    assert.ok(c.inputs.material, '자재 참조 이미지가 색 드리프트 검사용으로 붙는다');
   }
   assert.equal(one(wf, 'ImageUpscaleWithModel').inputs.image[0], comps[1][0], '업스케일은 합성 결과에서');
   assert.ok(b.pipeline.some((x) => /^inpaint floor·wall$/.test(x)));
@@ -443,7 +444,7 @@ test('ComfyUI 앱 흐름 (설정 · 실행 · 폴링 · 결과 저장)', async (
 
       /* /prompt 에 실제로 들어간 노드 — v3 그래프 전부 */
       const lastPrompt = comfy.state.prompts[comfy.state.prompts.length - 1];
-      for (const need of ['CheckpointLoaderSimple', 'ImageScaleToTotalPixels', 'DepthAnythingV2Preprocessor', 'CannyEdgePreprocessor', 'SetUnionControlNetType', 'ControlNetApplyAdvanced', 'OneFormer-ADE20K-SemSegPreprocessor', 'OHURegionMask', 'DifferentialDiffusion', 'InpaintModelConditioning', 'ImageCompositeMasked', 'IPAdapterUnifiedLoader', 'IPAdapterAdvanced', 'VAEEncode', 'KSampler', 'UpscaleModelLoader', 'ImageUpscaleWithModel', 'ImageScaleBy', 'SaveImage']) {
+      for (const need of ['CheckpointLoaderSimple', 'ImageScaleToTotalPixels', 'DepthAnythingV2Preprocessor', 'CannyEdgePreprocessor', 'SetUnionControlNetType', 'ControlNetApplyAdvanced', 'OneFormer-ADE20K-SemSegPreprocessor', 'OHURegionMask', 'DifferentialDiffusion', 'InpaintModelConditioning', 'OHUCompositeGuard', 'IPAdapterUnifiedLoader', 'IPAdapterAdvanced', 'VAEEncode', 'KSampler', 'UpscaleModelLoader', 'ImageUpscaleWithModel', 'ImageScaleBy', 'SaveImage']) {
         assert.ok(lastPrompt.nodes.indexOf(need) >= 0, need + ' 노드가 없습니다');
       }
       const wf = lastPrompt.prompt;
@@ -649,7 +650,7 @@ test('PC 키트 — 압축 파일이 앱에서 내려받을 수 있고, 파일�
 
   const wf = JSON.parse(fs.readFileSync(kitDir + '/examples/workflow_structure_high.json', 'utf8'));
   const types = Object.values(wf).map((n) => n && n.class_type);
-  for (const n of ['OneFormer-ADE20K-SemSegPreprocessor', 'OHURegionMask', 'InpaintModelConditioning', 'ImageCompositeMasked', 'IPAdapterAdvanced', 'SaveImage']) {
+  for (const n of ['OneFormer-ADE20K-SemSegPreprocessor', 'OHURegionMask', 'InpaintModelConditioning', 'OHUCompositeGuard', 'IPAdapterAdvanced', 'SaveImage']) {
     assert.ok(types.indexOf(n) >= 0, '예시 그래프에 ' + n + ' 가 없습니다');
   }
   assert.equal(one(wf, 'ControlNetLoader').inputs.control_net_name, COMFY_MODELS.controlnetUnion);

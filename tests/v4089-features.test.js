@@ -61,7 +61,7 @@ test('SDXL — 3차 미세 디테일은 high·ultra 만, 낮은 denoise 로 tile
   assert.equal(basic.info.detailPass, false, 'basic 은 생략(속도)');
   assert.equal(ofType(basic.prompt, 'KSampler').length, 2, 'basic 샘플러는 1차+2차');
 
-  for (const [q, steps, den] of [['high', 12, 0.22], ['ultra', 16, 0.25]]) {
+  for (const [q, steps, den] of [['high', 12, 0.20], ['ultra', 16, 0.22]]) {
     const b = buildOhuWorkflow({ source: 's.png', quality: q, seed: 7, materials: MATS });
     checkRefs(b.prompt);
     assert.equal(b.info.detailPass, true, q);
@@ -102,7 +102,7 @@ test('photo 모드 — 실사 밸런스 값(구조는 선 위주로 약하게, �
   assert.equal(cannyCn[1].inputs.end_percent, 0.55);
   /* 화질 단계의 디테일 패스 정의 */
   assert.equal(QUALITY.basic.detailSteps, 0);
-  assert.equal(QUALITY.high.detailDenoise, 0.22);
+  assert.equal(QUALITY.high.detailDenoise, 0.20);
   assert.equal(QUALITY.ultra.detailSteps, 16);
 });
 

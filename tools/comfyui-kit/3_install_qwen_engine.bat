@@ -105,9 +105,12 @@ for %%F in (
 if "%VARIANT%"=="1" (
   if exist "%COMFY_DIR%\custom_nodes\ComfyUI-GGUF" (echo   [O] custom_nodes\ComfyUI-GGUF) else (echo   [X] custom_nodes\ComfyUI-GGUF & set MISS=1)
 )
+rem v41.1 - 모델 파일 크기 검사: 다운로드가 끊겨 잘린 파일을 잡는다(verify_models.py)
+"%PY%" "%~dp0verify_models.py" "%COMFY_DIR%" qwen%VARIANT%
+if errorlevel 1 set MISS=1
 echo.
 if "%MISS%"=="1" (
-  echo  일부 파일이 없습니다. 인터넷을 확인하고 같은 번호로 다시 실행하면 받은 파일은 건너뜁니다.
+  echo  일부 파일이 없거나 크기가 맞지 않습니다. 인터넷을 확인하고 같은 번호로 다시 실행하면 받은 파일은 건너뜁니다. 크기가 다른 파일은 지우고 다시 실행하세요.
 ) else (
   echo  고화질 엔진 준비 끝. 2_start_OHU_comfyui.bat 을 켜고 - 이미 켜져 있으면 ComfyUI 창을 닫았다가 다시 -
   echo  앱의 [연결 테스트]에서 "고화질 엔진도 준비되었습니다" 를 확인하세요. 엔진이 [자동]이면 이 엔진으로 그립니다.

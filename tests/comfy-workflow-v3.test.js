@@ -19,6 +19,8 @@ const OUTPUTS = {
   OHUDownlight: 3, OHULightAdjust: 1, OHUReprojectView: 2,
   // v40.89 — 카메라 후처리
   OHUCameraFinish: 1,
+  // v41.1 — 합성 검사(출력: image · report)
+  OHUCompositeGuard: 2,
 };
 
 function checkGraph(g) {
@@ -98,7 +100,9 @@ test('자재 3개: 영역 마스크가 각자 붙음, 같은 영역 마스크는
     assert.equal(prompt[ic.inputs.mask[0]].class_type, 'OHURegionMask');
     assert.equal(ic.inputs.mask[1], 1, '부드러운 마스크(soft_mask) 출력');
   }
-  assert.equal(byType(prompt, 'ImageCompositeMasked').length, 2);
+  /* v41.1 — 합성은 기본으로 합성 검사 노드(OHUCompositeGuard)가 맡는다 */
+  assert.equal(byType(prompt, 'OHUCompositeGuard').length, 2);
+  assert.equal(byType(prompt, 'ImageCompositeMasked').length, 0);
   // 바닥 영역 마스크는 floor + rug 두 색을 다 잡는다
   assert.equal(REGIONS.floor.colors.length, 2);
 });

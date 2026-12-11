@@ -140,7 +140,18 @@ function objectInfo(opts) {
        v40.87 — 실제 ComfyUI 처럼 radius 기본값을 정의에 넣어 둔다(파라미터 대조 시험용).
        opts.downlightRadiusDefault 로 다른 기본값을 흉내 낼 수 있다. */
     OHUDownlight: {
-      input: { required: { image: ['IMAGE', {}], color_temp: ['INT', {}], brightness: ['FLOAT', {}], radius: ['FLOAT', { default: opts.downlightRadiusDefault != null ? opts.downlightRadiusDefault : 0.13, min: 0.05, max: 0.6, step: 0.01 }] } }
+      input: {
+        required: { image: ['IMAGE', {}], color_temp: ['INT', {}], brightness: ['FLOAT', {}], radius: ['FLOAT', { default: opts.downlightRadiusDefault != null ? opts.downlightRadiusDefault : 0.13, min: 0.05, max: 0.6, step: 0.01 }] },
+        /* v41.1 — 노드 팩 버전 표시 입력. opts.nodesVersion 으로 옛 키트를 흉내 낼 수 있다. */
+        optional: { ohu_nodes_version: ['STRING', { default: opts.nodesVersion != null ? opts.nodesVersion : '41.3' }] }
+      }
+    },
+    /* v41.1 — 합성 검사 노드 */
+    OHUCompositeGuard: {
+      input: {
+        required: { destination: ['IMAGE', {}], source: ['IMAGE', {}], mask: ['MASK', {}] },
+        optional: { material: ['IMAGE', {}], outside_limit: ['FLOAT', { default: 0.02 }] }
+      }
     },
     OHULightAdjust: {
       input: { required: { image: ['IMAGE', {}], color_temp: ['INT', {}], brightness: ['FLOAT', {}] }, optional: { mask: ['MASK', {}] } }
@@ -301,6 +312,17 @@ export async function startMockComfy(opts = {}) {
         const nodes = Object.keys(prompt).map((k) => prompt[k] && prompt[k].class_type).filter(Boolean);
         if (!nodes.length) return json({ error: 'prompt is empty', node_errors: {} }, 400);
         if (opts.failPrompt) return json({ error: 'simulated prompt rejection', node_errors: { 99: 'SaveImage missing' } }, 400);
+        /* v41.1 — 특정 노드 클래스가 없는 PC 흉내: 실제 ComfyUI 처럼 400 + node_errors 로 거절한다(fail-soft 시험용) */
+        const reject = (opts.rejectNodes || []).filter((t) => nodes.includes(t));
+        if (reject.length) {
+          const errs = {};
+          for (const [nid, node] of Object.entries(prompt)) {
+            if (node && reject.includes(node.class_type)) {
+              errs[nid] = { errors: [{ message: 'custom node class not found: ' + node.class_type }], class_type: node.class_type };
+            }
+          }
+          return json({ error: 'prompt_outputs_failed_validation', node_errors: errs }, 400);
+        }
         counter += 1;
         const id = 'mock-' + counter.toString().padStart(4, '0') + '-' + Math.random().toString(36).slice(2, 7);
         jobs.set(id, {
@@ -339,6 +361,17 @@ export async function startMockComfy(opts = {}) {
             cov = 0.15 + (hsum % 500) / 1000;
           }
           outputs[nid] = { coverage: [cov] };
+        }
+      }
+      /* v41.1 — 합성 검사 노드의 보고 문자열 흉내. opts.guardReport = { outside, drift, status } 로 값을 정한다. */
+      if (!opts.noGuardReport) {
+        const gr = opts.guardReport || {};
+        for (const [nid, node] of Object.entries(job.prompt || {})) {
+          if (!node || node.class_type !== 'OHUCompositeGuard') continue;
+          const outside = gr.outside != null ? gr.outside : 0.0041;
+          const drift = gr.drift === null ? '-' : (gr.drift != null ? gr.drift : 6.2);
+          const status = gr.status || 'ok';
+          outputs[nid] = { text: ['outside_change=' + outside + ' color_drift=' + drift + ' status=' + status] };
         }
       }
       return json({ [id]: { status: { status_str: 'success', completed: true, messages: [] }, outputs } });
