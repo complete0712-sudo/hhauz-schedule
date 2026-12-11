@@ -844,7 +844,9 @@ function renderEstimateView(view){
     });
     return;
   }
-  /* 다른 화면에서 돌아오면 목록부터. */
+  /* 다른 화면에서 돌아오면 목록부터 — 신선한 진입의 목록 복귀는 estSiteGateReset 이 맡고,
+     여기서는 초안이 없는데 편집으로 남은 경우만 목록으로 내린다.
+     초안이 있는 편집 분기는 섹션 안 재렌더(입력 보호)용이라 그대로 둔다. */
   if (EST.view === 'edit' && !EST.draft) EST.view = 'list';
   if (EST.view === 'edit' && EST.draft){
     /* 폴링·다른 기기 저장으로 화면이 다시 그려질 때 입력 중이면 건드리지 않는다. */
@@ -933,7 +935,24 @@ function estOpenEditor(id){
    이미 그 이름의 견적서가 있으면 그걸 열고(여럿이면 가장 최근에 고친 것),
    없으면 현장 정보가 채워진 새 견적서를 만든다. 목록 전체가 필요하면
    「전체 견적서 목록 보기」로 기존 목록 화면에 그대로 접근할 수 있다. */
-function estSiteGateReset(){ EST.siteGate = true; }
+/* v41.7 — 견적 섹션에 "새로 들어올 때"만 불린다(탭 전환 처리에서 state.tab 이
+   estimate 로 바뀔 때). 예전에는 게이트만 올려서, 한 번 견적서를 열어 둔 뒤에는
+   renderEstimateView 의 편집 분기가 먼저 반환돼 목록·팝업까지 닿지 못했다
+   (나갔다 들어와도 처음 연 견적서 편집 화면으로 곧장 복귀하던 버그).
+   그래서 여기서 편집 화면도 목록으로 되돌린다 — 순서는 「목록으로(est-back)」와 같다:
+   저장 대기 중인 변경은 먼저 흘려보내고(estSave) 초안은 내려놓는다.
+   저장된 견적 데이터(state.estimates)는 건드리지 않는다.
+   섹션 안에서의 재렌더(폴링·저장 후 다시 그리기)는 이 함수를 거치지 않으므로
+   입력 중인 편집 화면이 목록으로 튀거나 팝업이 반복해서 뜨지 않는다. */
+function estSiteGateReset(){
+  if (EST.view === 'edit' && EST.draft){
+    if (EST.dirty) estSave();
+    EST.view = 'list';
+    EST.draft = null;
+    EST.id = '';
+  }
+  EST.siteGate = true;
+}
 function estSiteById(id){
   var list = (typeof state !== 'undefined' && state && state.sites) || [];
   for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
