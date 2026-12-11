@@ -315,7 +315,9 @@ function extraInterimsForClient(p) {
  * 지출 한 건은 입력값(amountInput · proofType · vatIncluded)만 받고, 공급가·세액·실지급액은
  * 서버가 다시 계산해 저장한다(화면 계산과 어긋난 값이 저장되지 않게).
  *   tax          세금계산서·부가세: 공급가 입력 시 부가세 10%, 총액 입력(포함) 시 역산
- *   withholding  원천징수 3.3%: 총 인건비(세전) 입력 → 원천세 3.3% · 실지급 96.7%
+ *   withholding  원천징수 3.3%: 총 인건비(세전) 입력 → 원천세 · 실지급. v41.11부터 새로 저장되는
+ *                  지출은 세법 절사(소득세 3% 10원 미만 절사 + 지방세 그 10%에서 절사, taxMode 'floor'),
+ *                  기존 지출은 종전 3.3% 반올림 유지(대표 결정 — 과거 금액 불변)
  *   simple/card  간이영수증·현금 / 카드·기타: 입력 금액 그대로
  * 손익 지출 기준은 supplyAmount(세전·총 인건비)다. 부가세·원천세는 별도로 쌓아
  * 매입세액·신고·납부액을 따로 볼 수 있게 한다.
@@ -326,7 +328,7 @@ function cleanExpenseAmount(value) {
   return Math.min(Math.round(n), MAX_AMOUNT);
 }
 
-function computeExpense(proofType, amountInput, vatIncluded) {
+function computeExpense(proofType, amountInput, vatIncluded, taxMode) {
   const amount = cleanExpenseAmount(amountInput);
   if (proofType === 'tax') {
     if (vatIncluded === true) {
@@ -339,6 +341,15 @@ function computeExpense(proofType, amountInput, vatIncluded) {
   }
   if (proofType === 'withholding') {
     const total = amount;
+    /* v41.11 — 세법 절사 방식(taxMode 'floor', 대표 결정 2026-12-11): 소득세 3%에서 10원 미만 절사,
+       지방소득세는 그 소득세의 10%에서 다시 10원 미만 절사(소득세법 제129조 · 지방세법 제103조의13).
+       taxMode 가 없는 기존 지출은 종전 방식(3.3% 반올림)을 그대로 유지한다 — 과거 금액 불변. */
+    if (taxMode === 'floor') {
+      const income = Math.floor(total * 0.03 / 10) * 10;
+      const local = Math.floor(income * 0.1 / 10) * 10;
+      const tax = income + local;
+      return { supplyAmount: total, taxAmount: tax, netPaid: total - tax };
+    }
     const tax = Math.round(total * WITHHOLDING_RATE);
     return { supplyAmount: total, taxAmount: tax, netPaid: total - tax };
   }
@@ -351,7 +362,9 @@ function cleanExpense(raw) {
   if (!amountInput) return null;
   const proofType = PROOF_TYPES.indexOf(raw.proofType) >= 0 ? raw.proofType : 'simple';
   const vatIncluded = proofType === 'tax' && raw.vatIncluded === true;
-  const calc = computeExpense(proofType, amountInput, vatIncluded);
+  /* v41.11 — 원천세 계산 방식. 'floor'(세법 절사)는 새로 저장되는 지출만 갖고, 없는 지출은 종전 반올림. */
+  const taxMode = proofType === 'withholding' && raw.taxMode === 'floor' ? 'floor' : '';
+  const calc = computeExpense(proofType, amountInput, vatIncluded, taxMode);
   const category = cleanText(raw.category, LIMITS.expenseCategory);
   const asRequestId = cleanId(raw.asRequestId);
   /* v39.70 — AS 보수 비용은 일반 공사 지출과 섞지 않고 `AS 항목 지출 비용`으로 따로 모은다.
@@ -365,6 +378,8 @@ function cleanExpense(raw) {
     proofType,
     amountInput,
     vatIncluded,
+    /* v41.11 — 원천세 절사 방식 지출만 표시를 남긴다(없으면 종전 반올림으로 다시 계산돼도 금액 불변). */
+    ...(taxMode ? { taxMode } : {}),
     supplyAmount: calc.supplyAmount,
     taxAmount: calc.taxAmount,
     netPaid: calc.netPaid,
@@ -4267,6 +4282,13 @@ async function handle(req, res) {
       if (at < 0) return { status: 404, error: '지출 내역을 찾지 못했습니다.' };
       next.id = expId;
       next.createdAt = f.expenses[at].createdAt;
+      /* v41.11 — 원천세 계산 방식은 지출이 처음 생긴 때의 것을 유지한다(수정해도 과거 금액이 바뀌지 않게). */
+      const prevMode = f.expenses[at].taxMode === 'floor' ? 'floor' : '';
+      if ((next.taxMode || '') !== prevMode) {
+        const re = computeExpense(next.proofType, next.amountInput, next.vatIncluded, prevMode);
+        next.supplyAmount = re.supplyAmount; next.taxAmount = re.taxAmount; next.netPaid = re.netPaid;
+        if (prevMode) next.taxMode = prevMode; else delete next.taxMode;
+      }
       /* v39.69 — AS 보수로 자동 만들어진 지출을 고쳐도 연결(asRequestId)은 남긴다. */
       if (!next.asRequestId) next.asRequestId = f.expenses[at].asRequestId || '';
       /* v39.70 — 공종(항목)을 고쳐 `[AS 보수]` 접두사가 빠져도 AS 지출 분류는 남긴다. */

@@ -450,7 +450,7 @@ try { importScripts('/js/brand.js?v=40.68'); } catch (e) {}
    다음 읽기에서 빠지던 것, 저장소 장애 때 인증이 임의 키·옛 토큰을 쓰던 것 수정 · 같은 이름 함수 중복 정리. */
 /* v41.9 — 전면 점검 4~8단계: 어디서도 부르지 않는 화면 함수 64개(704줄) 정리 · 지출 계산 화면/서버 일치 검사 ·
    대량 데이터(현장 30 · 공정 1,800 · 견적 60) 실측. 화면 동작은 그대로. */
-const CACHE = 'ohu-schedule-v41.10';
+const CACHE = 'ohu-schedule-v41.11';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
