@@ -305,7 +305,10 @@ var EC_DEFS = {
     ],
     out: function(v, b){
       var py = b.py || QA_GUIDE_PY, m = v.mold === '1';
-      return [
+      /* v41.10 — 필름 총 발주량(m): 문짝 4.4m · 문틀 2.5m · 샷시 ㎡÷1.22 · 몰딩 둘레, 재단 손실 15% 포함 */
+      var totalM = ecNum(v.door) * 4.4 * 1.15 + ecNum(v.frame) * 2.5 * 1.15 + ecNum(v.win) * 1.15 / 1.22 + (m ? (b.perim || 0) * 1.15 : 0);
+      var tot = totalM > 0 ? ' · 필름 총 약 ' + qaUp(totalM) + 'm' : '';
+      var rows = [
         { id: 'e328', qty: ecNum(v.door), why: '문짝 ' + ecNum(v.door) + '짝' },
         { id: 'e318', qty: ecNum(v.frame), why: '문틀 ' + ecNum(v.frame) + '세트' },
         { id: 'e330', qty: ecNum(v.entry), why: '현관문 ' + ecNum(v.entry) + '개소' },
@@ -314,6 +317,10 @@ var EC_DEFS = {
         { id: 'e334', qty: m ? py : 0, why: '공급 ' + py + '평', own: true },
         { id: 'e335', qty: m ? py : 0, why: '공급 ' + py + '평', own: true }
       ];
+      /* 총량은 대표 줄 하나에만 붙인다(문짝 → 문틀 → 샷시 → 몰딩 순) */
+      var host = ecNum(v.door) > 0 ? 'e328' : (ecNum(v.frame) > 0 ? 'e318' : (ecNum(v.win) > 0 ? 'e326' : (m ? 'e334' : '')));
+      rows.forEach(function(r){ if (r.id === host) r.why += tot; });
+      return rows;
     }
   },
   '도장': {
@@ -361,7 +368,10 @@ var EC_DEFS = {
       var q = qaUp(a * (1 + w), 0.5);
       var ids = ecFloorOpts().map(function(o){ return o[0]; });
       var a5 = qaUp(a, 0.5);
-      return ecAlt(v.mat, ids, q, '전용 ' + a + '평 + ' + Math.round(w * 100) + '% = ' + q + '평')
+      /* v41.10 — 자재 발주 수량도 함께: 마루는 박스 수, 장판은 길이(m) */
+      var mit = estDbItem(v.mat), fa = q * 3.3058;
+      var matWhy = mit && /장판/.test(mit.name || '') ? '장판 약 ' + qaUp(fa / 1.8) + 'm (폭 1.8m)' : '약 ' + qaUp(fa / 3) + '박스 (1박스≈3㎡)';
+      return ecAlt(v.mat, ids, q, '전용 ' + a + '평 + ' + Math.round(w * 100) + '% = ' + q + '평 · ' + matWhy)
         .concat([
           { id: 'e522', qty: v.cush === '1' ? a5 : 0, why: '전용 ' + a + '평', own: true },
           { id: 'e362', qty: v.prot === '1' ? a5 : 0, why: '전용 ' + a + '평', own: true }

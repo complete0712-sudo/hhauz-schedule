@@ -2177,9 +2177,41 @@ function qaSetCount(key, d){
   return out;
 }
 
+/* v41.10 — 계산기로 채운 줄의 자재 발주 수량. 자동 물량(qaRule)은 계산기 줄을 건드리지 않으므로,
+   발주 안내만 따로 계산한다. 기준은 qaRule 과 같은 값(벽지 1롤 16.5㎡ · 필름 재단 손실 15% ·
+   마루 1박스≈3㎡ · 장판 폭 1.8m)을 쓴다. */
+function qaCalcOrder(line){
+  if (!line || !line.calc) return '';
+  var qty = estNum(line.qty), id = line.id;
+  if (!(qty > 0)) return '';
+  var b = qaBase(EST.draft);
+  var wF = 0.15;
+  if (line.calc === 'paper' && QA_WALLPAPER[id] && b.ok && b.py > 0){
+    var rolls = qaUp((b.wall + b.ceilA) * (qty / b.py) * (1 + qaWaste('도배', 0.10)) / 16.5);
+    return QA_WALLPAPER[id] + ' 약 ' + rolls + '롤 (1롤 16.5㎡)';
+  }
+  if (line.calc === 'film'){
+    if (id === 'e328') return '필름 약 ' + qaUp(qty * 4.4 * (1 + wF)) + 'm';
+    if (id === 'e318') return '문틀 필름 약 ' + qaUp(qty * 2.5 * (1 + wF)) + 'm';
+    if (id === 'e326') return '필름 약 ' + qaUp(qty * (1 + wF) / 1.22) + 'm';
+    if ((id === 'e334' || id === 'e335') && b.ok) return '필름 약 ' + qaUp(b.perim * (1 + wF)) + 'm';
+    return '';
+  }
+  if (line.calc === 'floor' && line.unit === '평' && /마루|장판/.test(line.name || '') && !/보수|보양|완충/.test(line.name || '')){
+    var fa = qty * 3.3058;
+    return /장판/.test(line.name) ? '장판 약 ' + qaUp(fa / 1.8) + 'm (폭 1.8m)' : '약 ' + qaUp(fa / 3) + '박스 (1박스≈3㎡)';
+  }
+  return '';
+}
+
 function qaLineNoteHTML(line){
   /* v41.4 — 계산기로 채운 줄: 어디서 왔는지 보여 준다 */
-  if (line && line.calc) return '<span class="qa-tag ec-tag">' + esc(line.calcWhy || (line.calc === 'win' ? '창호 계산기' : (line.calc === 'tile' ? '타일 계산기' : '계산기'))) + '</span>';
+  if (line && line.calc){
+    var tag = '<span class="qa-tag ec-tag">' + esc(line.calcWhy || (line.calc === 'win' ? '창호 계산기' : (line.calc === 'tile' ? '타일 계산기' : '계산기'))) + '</span>';
+    /* v41.10 — 계산기 줄도 자재 발주 수량을 함께 보여 준다(도배 롤 · 필름 m · 마루 박스 · 장판 m) */
+    var co = qaCalcOrder(line);
+    return tag + (co ? '<span class="qa-order">발주 · ' + esc(co) + '</span>' : '');
+  }
   var r = qaRule(line);
   if (!r) return '';
   var out = '';
