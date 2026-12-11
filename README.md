@@ -41,7 +41,7 @@
 - 관리자/시공자 화면 구분은 **경로**로 합니다(`/admin` → 로그인 창, `/partner` → 시공자 화면). 그래서 세 HTML이 같은 js를 씁니다.
 - `public/admin.html`·`public/partner.html` 은 `python3 scripts/make-admin.py` 로 `index.html` 에서 다시 만듭니다(제목·OG 메타만 다름). **직접 고치지 마세요.**
   v39.87: 스크립트가 문구가 아니라 태그 자리를 찾아 바꾸므로 `index.html` 문구가 바뀌어도 깨지지 않습니다. `python3 scripts/make-admin.py --check` 로 어긋남만 점검할 수 있고, `npm test` 가 같은 점검을 합니다.
-- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v41.5` · `?v=41.5`). **둘이 다르면 `npm test` 가 실패합니다.**
+- 앱 코드를 고칠 때는 `public/js/*.js` 를 고치고, `public/sw.js` 의 `CACHE` 판과 `index.html` 의 `?v=` 를 함께 올립니다(지금 `ohu-schedule-v41.6` · `?v=41.6`). **둘이 다르면 `npm test` 가 실패합니다.**
 
 ## 개발 원칙 — 내부용에서 판매용까지
 
@@ -1532,6 +1532,13 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
   가구 필름 1,121종 · 몰딩 334+데코몰딩 122=456종 · 계림 19장/티앤피 448장/두영 75장 사진 로드 · 깨진 사진 0 · 콘솔 오류 0).
   스크린샷은 `shots/v40.41-local` · `shots/v40.41-live`.
 
+
+## v41.6 — 견적서 현장선택 팝업을 기존 팝업 디자인·위치와 통일
+
+- **무엇** — v41.5에서 전용 시트(`.sheet` + `.esp-*`)로 만들었던 견적서 진입 현장선택 팝업을, 앱의 기존 현장 선택 창(`openHomeSitePicker`·`#sitePickOverlay`)과 같은 틀로 교체했다. 오버레이 `.overlay.spk-ov`(화면 가운데 정렬), 모달 `.spk-modal`, 머리 `.spk-head`(위치 핀 아이콘·제목·`.spk-x` 닫기), 부제 `.spk-sub2`, 본문 `.spk-grid`, 하단 `.spk-foot`까지 전부 공통 클래스만 쓴다. 전용 `.esp-*` CSS는 `estimate.css`에서 제거했다.
+- **현장 행** — 기존 창의 `spkCardHTML`(app-core)을 그대로 재사용해 픽셀 단위로 같은 한 줄 목록이다. 「견적서 있음/새 견적서」 표시는 카드 구조를 해치지 않도록 sub 줄(`동·호수/평형 · 견적서 있음`)에 합쳐 넣었고, 기간은 `spkPeriodText`를 그대로 쓴다.
+- **동작은 그대로** — 기존 창과 달리 선택 2단계가 아니라 카드를 누르면 바로 그 현장 견적서로 이동한다. 하단에는 「전체 견적서 목록 보기」 버튼 하나만 `.spk-new` 스타일로 전체 폭에 넣었고(공통 `.spk-foot`이 2열 격자라 `grid-column:1/-1` 인라인 지정만 추가), 닫기는 `.spk-x`와 배경 클릭이 맡는다.
+- **판** — `?v=41.6` · `sw.js` `CACHE = ohu-schedule-v41.6` · `CARD_V` 41.6. 앱 전용 변경이라 PC 키트 zip과 전용 노드 버전(41.3)은 그대로.
 
 ## v41.5 — 견적서 초기화 버튼 + 진입 시 현장선택 팝업
 
