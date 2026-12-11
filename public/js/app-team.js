@@ -124,11 +124,6 @@ function teamAnchor(){
   var t = new Date();
   return new Date(t.getFullYear(), t.getMonth(), 1);
 }
-function teamSelDate(){
-  var anchor = teamAnchor(), am = fmtDate(anchor).slice(0, 7), today = todayStr();
-  if (state.teamSel && String(state.teamSel).slice(0, 7) === am) return state.teamSel;
-  return today.slice(0, 7) === am ? today : fmtDate(anchor);
-}
 function teamDay(s){ return String(s || '').slice(0, 10); }
 function teamFmtDay(s){
   var d = toDate(teamDay(s));
@@ -181,15 +176,6 @@ function teamEventCompare(a, b){
 }
 function teamSortEvents(list){
   return (list || []).slice().sort(teamEventCompare);
-}
-function teamDayEvents(date){
-  var out = [];
-  var list = teamEventsList();
-  for (var i = 0; i < list.length; i++){
-    var ev = list[i] || {}, r = teamRange(ev);
-    if (r.a && r.a <= date && date <= r.b) out.push(ev);
-  }
-  return teamSortEvents(out);
 }
 function teamFilterPass(ev){
   if (state.teamMemberFilter !== 'all'){

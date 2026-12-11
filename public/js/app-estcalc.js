@@ -531,7 +531,6 @@ function ecIn(path, v, cls, step, label){
 }
 function ecTitle(key){ return key === '창호' ? '창호 계산기' : (key === '타일' ? '타일 계산기' : (EC_DEFS[key] ? EC_DEFS[key].title : key + ' 계산기')); }
 function ecSub(key){ return key === '창호' ? '창 크기(mm)로 ㎡ · 금액' : (key === '타일' ? '공간 크기로 박스 · 부자재 · 인건비' : (EC_DEFS[key] ? EC_DEFS[key].sub : '')); }
-function ecHasCalc(key){ return !!EC_CODE[key]; }
 function ecChipHTML(st){ return '<i class="ec-st ' + st.cls + '" data-ec-st>' + esc(st.text) + '</i>'; }
 
 function estCalcHTML(key){

@@ -1948,11 +1948,6 @@
     }
     return out;
   }
-  function allApprovedChangeItems(){
-    var out = [];
-    for (var i = 0; i < state.sites.length; i++) out = out.concat(approvedChangeItems(state.sites[i]));
-    return out;
-  }
 
   /* 매출 내역 박스 — 기본 계약 + 합의 추가공사 = 총 매출을 한눈에. 서명 대기는 그 아래에 따로. */
   function revenueBoxHTML(o){
@@ -2526,48 +2521,6 @@
     render();
   }
 
-  /* ===== 사업 전체 손익 (v37.5) — 손익정산 탭 맨 아래 요약 =====
-     state.sites 의 finance/payments 는 관리자 응답에만 실린다(고객·시공자 응답에는 없음).
-     그래도 화면 코드에서 한 번 더 관리자만으로 막는다. */
-  function businessSummaryHTML(){
-    if (!state.canEdit || PARTNER_MODE || CLIENT_MODE) return '';
-    var t = financeTotals();
-    var expectedProfit = t.expectedRevenue - t.spend;
-    var expectedMargin = t.expectedRevenue > 0 ? expectedProfit / t.expectedRevenue * 100 : 0;
-    var html = '<section class="fincard bizcard" id="sec-biz">'
-      + '<div class="fin-head"><b>사업 전체 손익</b><span class="tag">관리자 전용</span>'
-      +   '<span class="ac-status">' + state.sites.length + '개 현장 · 지출 ' + t.count + '건</span></div>'
-      + '<div class="bizgrid">'
-      +   fstatHTML('rev', '전체 총 매출', moneyText(t.revenue) + '<i>원</i>')
-      +   fstatHTML('', '전체 총 실지출 (세전)', moneyText(t.spend) + '<i>원</i>')
-      +   fstatHTML(expectedProfit >= 0 ? 'profit' : 'loss', '전체 예상 순이익', moneyText(expectedProfit) + '<i>원</i>')
-      +   fstatHTML(expectedMargin >= 0 ? 'profit' : 'loss', '전체 마진율', pctText(expectedMargin))
-      + '</div>'
-      + '<p class="fin-note">매출 <b>' + moneyText(t.revenue) + '원</b> = 계약(또는 입금 합계) <b>' + moneyText(t.baseRevenue) + '원</b>'
-      +   ' + 서명 완료 추가공사 <b>' + moneyText(t.changeTotal) + '원</b>(' + t.changeCount + '건)'
-      +   (t.changePendingCount ? ' · 서명 대기 <b>' + t.changePendingCount + '건 ' + moneyText(t.changePendingTotal) + '원</b>은 예상에만 반영' : '')
-      +   '<br>지출은 세전 <b>' + moneyText(t.spend) + '원</b> 기준 — 부가세 매입 <b>' + moneyText(t.vat) + '원</b> · '
-      +   '원천세 <b>' + moneyText(t.withholdingTax) + '원</b> · 부가세 포함 실지출 <b>' + moneyText(t.netPaid) + '원</b>'
-      +   '<br>확정 순이익 <b>' + moneyText(t.profit) + '원</b> (마진 ' + pctText(t.margin) + ')</p>';
-
-    if (!state.sites.length){
-      html += '<p class="fin-empty">아직 등록된 현장이 없어요.</p>';
-    } else {
-      html += '<div class="bizlist">';
-      for (var i = 0; i < state.sites.length; i++){
-        var s = state.sites[i];
-        var f = financeOf(s);
-        html += '<button type="button" class="bizrow2" data-act="open-site" data-id="' + esc(s.id) + '">'
-          + '<span class="bz-n">' + esc(s.name) + '</span>'
-          + '<span class="bz-m">매출 ' + moneyText(f.revenue) + ' · 지출 ' + moneyText(f.spend) + '</span>'
-          + '<span class="bz-v ' + (f.profit >= 0 ? 'profit' : 'loss') + '">' + (f.profit >= 0 ? '+' : '-') + moneyText(Math.abs(f.profit)) + '원</span>'
-          + '<span class="bz-p">' + pctText(f.margin) + '</span>'
-          + '</button>';
-      }
-      html += '</div>';
-    }
-    return html + '</section>';
-  }
 
   /* 현장 입금 예정(미수금) — 아직 입금 체크가 안 된 금액.
      v38.27 — 서명까지 끝난 추가공사 금액 중 `입금 확인`이 안 된 몫도 미수금에 함께 잡는다.
@@ -2618,10 +2571,6 @@
   ];
   function mailKind(){
     return (state.mailKind === 'money' || state.mailKind === 'finance') ? state.mailKind : 'schedule';
-  }
-  function mailKindLabel(kind){
-    for (var i = 0; i < MAIL_KINDS.length; i++) if (MAIL_KINDS[i].key === kind) return MAIL_KINDS[i].label;
-    return MAIL_KINDS[0].label;
   }
   function mailSubjectText(site, kind){
     var base = site ? site.name : BRAND.name;

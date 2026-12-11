@@ -74,52 +74,7 @@
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'
   };
 
-  function optItems(){
-    if (PARTNER_MODE || CLIENT_MODE || !state.canEdit || !state.loaded) return [];
-    var site = currentSite();
-    var onSchedule = state.tab === 'schedule';
-    var onTasks = onSchedule && normSubTab(state.subTab) === 'tasks';
-    var items = [];
-    /* v37.9 — `고객 공유`·`시공자 공유`는 `메뉴` 팝업의 `고객발송`·`시공자발송`으로 옮겼다. */
-    if (onSchedule && site){
-      if (onTasks) items.push({ act: 'add-task', label: '공정 추가', icon: 'plus' });
-      items.push({ act: 'pdf-save', label: 'PDF 저장', icon: 'pdf' });
-      items.push({ act: 'print', label: '인쇄', icon: 'print', key: '미리보기' });
-    } else if (state.tab === 'agenda'){
-      items.push({ act: 'print', label: '달력 인쇄', icon: 'cal', key: '미리보기' });
-      items.push({ act: 'print-2m', label: '2달 묶어 인쇄', icon: 'print', key: 'A4 1장' });
-      items.push({ act: 'pdf-save', label: 'PDF 저장', icon: 'pdf' });
-    } else {
-      items.push({ act: 'pdf-save', label: 'PDF 저장', icon: 'pdf' });
-      items.push({ act: 'print', label: '인쇄', icon: 'print', key: '미리보기' });
-    }
-    /* v37.9 — `설정`은 항상 이 메뉴의 맨 마지막(제일 하단)에 둔다. */
-    items.push({ sep: true });
-    items.push({ act: 'settings-open', label: '설정', icon: 'gear' });
-    return items;
-  }
 
-  function renderOptFab(){
-    var fab = document.getElementById('optFab');
-    var menu = document.getElementById('optMenu');
-    if (!fab || !menu) return;
-    var items = optItems();
-    if (!items.length){
-      fab.hidden = true;
-      state.optOpen = false;
-      syncOptFab();
-      return;
-    }
-    fab.hidden = false;
-    menu.innerHTML = items.map(function(it){
-      if (it.sep) return '<span class="sep" role="separator"></span>';
-      return '<button type="button" role="menuitem" data-act="' + it.act + '">'
-        + '<span class="ic" aria-hidden="true">' + (OPT_ICON[it.icon] || '') + '</span>'
-        + '<span>' + esc(it.label) + '</span>'
-        + (it.key ? '<span class="kbd">' + esc(it.key) + '</span>' : '') + '</button>';
-    }).join('');
-    syncOptFab();
-  }
 
   function syncOptFab(){
     var fab = document.getElementById('optFab');
@@ -1889,14 +1844,6 @@
     return out;
   }
 
-  function orderIdsOf(container){
-    var out = [], nodes = container ? container.querySelectorAll('[data-id]') : [];
-    for (var i = 0; i < nodes.length; i++){
-      var id = nodes[i].getAttribute('data-id');
-      if (id) out.push(id);
-    }
-    return out;
-  }
 
   function orderPressCancel(){
     if (orderPress && orderPress.timer) clearTimeout(orderPress.timer);
@@ -3614,15 +3561,6 @@
     document.documentElement.style.setProperty('--cal-row-h', h + 'mm');
     window.__agendaPrintRows = { rows: rows, rowH: h };
   }
-  function printScreen(){
-    var st = document.getElementById('printPageStyle');
-    if (!st){ st = document.createElement('style'); st.id = 'printPageStyle'; document.head.appendChild(st); }
-    st.textContent = state.tab === 'agenda'
-      ? '@page{size:A4 landscape;margin:8mm}'
-      : '@page{size:A4 portrait;margin:10mm}';
-    if (state.tab === 'agenda') fitAgendaPrintRows();
-    setTimeout(function(){ try { window.print(); } catch(e){} }, 80);
-  }
   /* 브라우저 기본 인쇄(Ctrl+P)에서도 같은 높이로 맞춘다. */
   window.addEventListener('beforeprint', function(){ if (state.tab === 'agenda') fitAgendaPrintRows(); });
 
@@ -3746,10 +3684,6 @@
     var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
     var f = 1 - a;
     return 'rgb(' + Math.round(r * a + 255 * f) + ',' + Math.round(g * a + 255 * f) + ',' + Math.round(b * a + 255 * f) + ')';
-  }
-  function pvAlpha(hex, a){
-    var h = pvHex6(hex);
-    return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16) + ',' + a + ')';
   }
 
   /* ---------- 전체일정 — 한 달치 달력(연속 막대) ---------- */
@@ -4286,10 +4220,6 @@
     return doc;
   }
 
-  function pvPagesHTML(){
-    var docEl = document.querySelector('#pvStage .pv-doc');
-    return docEl;
-  }
 
   function openPrintPreview(opts){
     opts = opts || {};
@@ -5388,15 +5318,6 @@
     var d = asDraftFor(site);
     return d[name] == null ? '' : String(d[name]);
   }
-  function asDraftDirty(){
-    var d = asDraft();
-    for (var k in d){
-      if (!Object.prototype.hasOwnProperty.call(d, k)) continue;
-      if (k === 'siteId') continue;
-      if (String(d[k] || '') !== '') return true;
-    }
-    return !!(state.asFiles && state.asFiles.length);
-  }
   function asDraftSet(el){
     if (!el || !el.name) return;
     var d = asDraft();
@@ -5648,30 +5569,6 @@
     var url = asPartnerUrl(site, a.process);
     if (url) lines.push('하자 페이지: ' + url);
     return lines.join('\n');
-  }
-  function asSmsButtonHTML(site, a, cls){
-    var contacts = asNotifyContacts(site, a.process);
-    var body = asSmsBody(site, a, contacts[0] || null);
-    var btns = contacts.map(function(c){
-      var co = String(c.company || '').trim();
-      var nm = String(c.name || '').trim();
-      var who = (co && nm && co !== nm) ? (co + ' ' + nm) : (co || nm);
-      var href = smsHref([String(c.phone).replace(/[^0-9]/g, '')], body);
-      return '<a class="as-sms' + (cls ? ' ' + cls : '') + '" href="' + esc(href) + '" data-act="as-sms-send" data-id="' + esc(a.id) + '"'
-        + ' aria-label="' + esc((who || '담당') + '에게 문자 보내기') + '">'
-        + '<span>' + esc(who || '담당 기사') + ' 문자 보내기</span></a>';
-    }).join('');
-    if (contacts.length && contacts[0].fromSite){
-      return contacts.length === 1 ? btns : ('<div class="as-sms-multi">' + btns + '</div>');
-    }
-    var directBox = '<div class="as-sms-direct">'
-      + '<input type="tel" inputmode="tel" class="as-sms-tel" placeholder="직접 번호 입력 (010-0000-0000)" aria-label="문자 보낼 번호 직접 입력">'
-      + '<button type="button" class="btn sm ghost" data-act="as-sms-direct" data-id="' + esc(a.id) + '">문자</button>'
-      + '</div>';
-    return '<div class="as-sms-pick">'
-      + (btns ? '<div class="as-sms-multi">' + btns + '</div>' : '')
-      + directBox
-      + '</div>';
   }
 
   function asAdminDetailBodyHTML(site, a){
@@ -6641,19 +6538,6 @@
     else openShareSheet(text, '시공자에게 보낼 안내');
   }
 
-  async function copyPartnerLink(){
-    var site = currentSite();
-    if (!site){ toast('먼저 현장을 선택해 주세요'); return; }
-    var key = await ensurePartnerKey(site);
-    if (!key) return;
-    var text = partnerShareText(site, key);
-    var ok = await copyText(text);
-    if (ok){
-      toast('시공자용 링크를 복사했어요 · 카톡에 붙여넣어 보내세요', { label: '미리보기', fn: function(){ openShareSheet(text, '시공자에게 보낼 안내'); } });
-    } else {
-      openShareSheet(text, '시공자에게 보낼 안내');
-    }
-  }
 
   /* v37 — 공유 링크 재발급. 링크가 외부에 돌았을 때 옛 링크를 그 즉시 끊고 새 링크를 준다. */
   async function rotateShareLink(kind, siteId){

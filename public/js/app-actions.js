@@ -535,12 +535,6 @@
     if (a.status === 'assigned') return '진행중';
     return '접수';
   }
-  function contactAsChipHTML(a){
-    var cls = a.hold ? ' hold' : (a.status === 'done' ? ' done' : '');
-    return '<span class="c-assign as' + cls + '"><em class="c-as-tag">AS</em>'
-      + esc(a.site || '현장') + (a.process ? ' ' + esc(normProcName(a.process)) : '')
-      + '<em class="c-as-st">' + contactAsStatusLabel(a) + '</em></span>';
-  }
 
   /* ================= v39.81 — 거래처 · 담당자 시안 개편 =================
      시안: 위 3탭(거래처 · 연락처 · 즐겨찾기) → 검색·필터 → 분류 칩·정렬 → 한 줄 카드
@@ -1215,18 +1209,6 @@
       + '</div>';
   }
 
-  /* 공정 입력(시공담당자정보)에서 거래처를 바로 불러오는 칩. */
-  function contactQuickHTML(siteId){
-    var list = contactsForSite(siteId);
-    if (!list.length) return '';
-    return '<div class="wk-quick wk-contact"><span class="wk-quick-t">거래처</span>'
-      + list.slice(0, 8).map(function(c){
-          var label = [c.company || c.name, c.trade].filter(Boolean).join(' · ');
-          return '<span class="wk-chipwrap"><button type="button" class="wk-chip" data-act="pick-contact" data-id="' + esc(c.id) + '"'
-            + ' title="' + esc([c.company, c.name, c.trade, c.phone].filter(Boolean).join(' · ')) + '">' + esc(label) + '</button></span>';
-        }).join('')
-      + '</div>';
-  }
 
   /* ================= 전체 미수금 · AS 현황 (v38.6) =================
      진행/완료 모든 현장의 미수금(입금 예정일 순)과 AS 접수·미완료 건을 한 화면에 모은다.

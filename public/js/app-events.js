@@ -5534,7 +5534,6 @@
     if (!Array.isArray(state.matCompare)) state.matCompare = [];
     return state.matCompare;
   }
-  function matCompareHas(id){ return matCompareList().indexOf(id) >= 0; }
   /* v39.83 — 비교는 같은 자재군 안에서만. 가구 도어/가구 필름은 나눠서 본다. */
   function matCompareGroupOf(m){
     if (!m) return '';
@@ -5844,10 +5843,6 @@
     return '<button type="button" class="mstar' + (matIsFav(m.id) ? ' on' : '') + '" data-act="mat-fav" data-id="' + esc(m.id) + '" aria-label="즐겨찾기" aria-pressed="' + (matIsFav(m.id) ? 'true' : 'false') + '">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.4l2.65 5.4 5.95.85-4.3 4.2 1.02 5.93L12 16.98l-5.32 2.8 1.02-5.93-4.3-4.2 5.95-.85z"/></svg>'
       + '</button>';
-  }
-  function matCard2HTML(m, kind, opts){
-    opts = opts || {};
-    return mat4Card(m, kind, !!opts.on);
   }
   function matRowHTML(m, kind){
     var p = matNameParts(m);
@@ -6545,12 +6540,6 @@
       var p = (new URL(m.source).pathname || '').replace(/\/+$/, '');
       return !(p === '' || p === '/index.html' || p === '/index.php' || p === '/main');
     } catch (e) { return false; }
-  }
-  function mat4ReviewChip(m){
-    var st = (m && m.reviewStatus) || '검수대기';
-    if (st === '확인완료') return '<span class="m4-chip ok">검수 완료</span>';
-    if (st === '수정필요') return '<span class="m4-chip fix">수정 필요</span>';
-    return '<span class="m4-chip todo">검수 전</span>';
   }
   /* 카드에는 상태 하나만 — 비활성·중복처럼 바로 판단할 것이 먼저, 그다음 검증 완료/유통 확인.
      v38.32 부터 검수 전(2.1 표기)은 띄우지 않는다 — 13,277종 전부 `검수 전`이 되어 아무 정보도 아니었다. */
@@ -7314,13 +7303,6 @@
     if (film && !door) return 'film';
     return '';
   }
-  function matSizeTag(m){
-    if (!m) return '';
-    var d = matDimTag(m);
-    if (d) return d;
-    var t = matThickTag(m);
-    return t ? '두께 ' + t : '';
-  }
   function mpFmtNum(n){
     return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
@@ -7515,8 +7497,6 @@
     if (!mpPool().length) return;
     state.mpEmptyNote = '이 항목에 연결된 자재가 아직 없어 ' + (state.matCat === 'all' ? '전체 자재' : matCatLabel(state.matCat)) + '에서 골라 주세요.';
   }
-  function mpTitleText(){ return String(pickTitle() || '자재 고르기').replace(/\s*·\s*공통 연결$/, ''); }
-  function mpSiteText(){ var st = currentSite(); return st ? String(st.name || '현장') : '자재 고르기'; }
   function mpCur(){ try { return pickSlotMaterial(); } catch(e){ return null; } }
   function mpCurId(){ var c = mpCur(); return c ? String(c.materialId || c.id || '') : ''; }
   function mpSelected(m){
@@ -7530,20 +7510,6 @@
   function mpSpaceKey(){
     var p = state.matPick;
     return (p && (p.mode === 'slot' || p.mode === 'common')) ? String(p.space || '') : '';
-  }
-  function mpHeroSrc(){
-    var site = currentSite();
-    var p = site ? proposalOf(site) : null;
-    var sp = mpSpaceKey() ? propSpaceOf(mpSpaceKey()) : null;
-    var src = '';
-    if (p && sp){ try { src = fxSpacePhoto(p, sp).src; } catch(e){} }
-    if (!src && p){
-      var list = spacesOf(p), pickSp = null;
-      for (var i = 0; i < list.length; i++){ if (list[i].key === 'living'){ pickSp = list[i]; break; } }
-      if (!pickSp && list.length) pickSp = list[0];
-      if (pickSp){ try { src = fxSpacePhoto(p, pickSp).src; } catch(e){} }
-    }
-    return src || '/img/spaces/living.jpg';
   }
   /* 이 공간에서 실제로 쓰는 분류 — 공간 안 모든 항목의 연결 분류에서 모은다(품목에 맞는 칩 순서). */
   function mpSpaceCats(){
@@ -7814,10 +7780,6 @@
       + '<button type="button" class="mp-sort" data-act="mp-sort-cycle" data-kind="' + MPK + '" aria-label="목록 정렬 바꾸기">'
       +   esc(mpSortLabel(s.sort)) + '<i class="car" aria-hidden="true">' + (FX_ICO.caret || '') + '</i></button>'
       + '</div>';
-  }
-  function mpGateHTML(){
-    if (mpLib() || !state.matPick || !/^(slot|common|grout|extra)$/.test(String(state.matPick.mode || ''))) return '';
-    return '';
   }
 
   /* ---- 카드 ---- */
@@ -8207,10 +8169,6 @@
     }
     order.sort(function(a, b){ return map[b] - map[a] || String(a).localeCompare(String(b), 'ko'); });
     return { map: map, order: order };
-  }
-  function mpVal(label, n, on, f, v){
-    return '<button type="button" class="mpf-v' + (on ? ' on' : '') + '" data-act="mp-set" data-f="' + f + '" data-v="' + esc(v) + '">'
-      + esc(label) + (n ? '<em>' + n.toLocaleString('ko-KR') + '</em>' : '') + '</button>';
   }
   /* ===== v39.83 — `자재 찾기` 2단 필터 시트 =====
      왼쪽 세로 탭(자재리스트·브랜드·종류·시리즈·마감·재질·색상·사이즈·두께) + 오른쪽 3열 카드.

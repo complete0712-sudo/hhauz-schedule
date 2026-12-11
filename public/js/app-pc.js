@@ -49,15 +49,6 @@ function pcMoney(n){
   n = Math.round(Number(n) || 0);
   return n === 0 ? '0' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
-function pcMoneyShort(n){
-  n = Number(n) || 0;
-  var neg = n < 0; n = Math.abs(n);
-  var s;
-  if (n >= 100000000) s = String(Math.round(n / 10000000) / 10).replace(/\.0$/, '') + '억';
-  else if (n >= 10000) s = pcMoney(Math.round(n / 10000)) + '만';
-  else s = pcMoney(n);
-  return (neg ? '-' : '') + s;
-}
 function pcWeekdayKo(i){ return ['일', '월', '화', '수', '목', '금', '토'][i]; }
 function pcTodayLabel(){
   var d = toDate(todayStr());
@@ -342,7 +333,6 @@ function pcNavRefresh(){
    숫자는 모두 실제 데이터(state.sites · 공정 · estimates · 계약 · 지출)에서 계산한다. */
 var PC_WEEK_KO = ['일', '월', '화', '수', '목', '금', '토'];
 function pcYmOf(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
-function pcMonthName(ym){ return String(Number(String(ym).slice(5, 7))) + '월'; }
 function pcLastMonths(n){
   var base = toDate(todayStr()) || new Date();
   var out = [];
@@ -618,15 +608,6 @@ function pcTeamEventsOn(day){
 function pcTeamEventChip(ev){
   var lb = String(ev.label || '기타');
   return '<em class="pcd-tmchip" style="--tc:' + esc(teamLabelColorOf ? teamLabelColorOf(lb) : (ev.color || '#8A6D53')) + '">' + esc(lb) + '</em>';
-}
-function pcTeamDayCount(){
-  var today = todayStr();
-  var base = toDate(today);
-  var dow = base.getDay();
-  var monday = new Date(base.getFullYear(), base.getMonth(), base.getDate() + (dow === 0 ? -6 : 1 - dow) + (Number(state.pcWeek) || 0) * 7);
-  var n = 0;
-  for (var i = 0; i < 7; i++) n += pcTeamEventsOn(fmtDate(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i))).length;
-  return n;
 }
 function pcWeekHTML(){
   var base = toDate(todayStr());
