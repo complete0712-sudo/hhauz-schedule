@@ -4,21 +4,20 @@
    · 공사 순서로 재배열한 품목, 인건비는 각 공종 맨 아래
    · 마루/장판(장판 1.8~5.0T · 헤링본 추가)
    · 계약관리 · 손익관리와 연동하지 않는다(자동 덮어쓰기 · 지출 반영 없음) — 독립 데이터 `estimates`
-   화면: 목록 → 작성(품목 · 집계 · 변경·추가 · 고객용) → 인쇄/PDF
+   화면: 목록 → 작성(품목 · 집계 · 고객용) → 인쇄/PDF
+   (v41.5) 추가·변경 편집 페이지는 제거했다. 저장된 changes 데이터와 승인분의
+   최종 금액 반영(estCalc)·고객용 문서 표시는 그대로 유지한다.
    (v40.46b) 견적서를 열면 고른 첫 품목이 바로 보이게 스크롤하고, 저장 표시 폭을 고정했다. */
 'use strict';
 
 var EST_DB_URL = '/data/estimate-db.json?v=40.70';
 var EST_UNITS = ['평', '㎡', 'm', '식', '개', '세트', '회', '품', '롤', 'BOX', '짝', '개소', 'H', '회로', '구', '1T', '자'];
-var EST_CHANGE_KIND = ['추가', '변경', '삭제'];
-var EST_CHANGE_STATUS = ['요청', '승인', '완료', '반려'];
 var EST_VAT = 0.1;
 
 var EST = {
   db: null, dbLoading: null,
   view: 'list', id: '', tab: 'items',
   open: {}, q: '', selOnly: false, space: '', menu: '', filter: false,
-  chgTab: 'edit', chgFilter: '', chgMenu: '', chgAdd: null, chgPick: false,
   add: null, draft: null, saving: false, timer: null, dirty: false, infoOpen: false,
   lastFocus: null, pdfBusy: false, siteGate: true
 };
@@ -302,7 +301,9 @@ function estCalc(est){
   return out;
 }
 
-/* ================= 변경·추가견적 ================= */
+/* ================= 변경·추가견적 (데이터만 — 편집 페이지는 v41.5에서 제거) =================
+   저장된 changes 는 지우지 않는다. 정규화·금액 계산은 estCalc(승인·완료만 최종 금액 반영)와
+   고객용 문서 표시가 계속 쓰므로 남겨 둔다. */
 function estChgAmount(ch){
   if (ch.qty !== undefined && ch.qty !== null && ch.sale !== undefined && ch.sale !== null){
     return (ch.kind === '삭제' ? -1 : 1) * Math.round(estNum(ch.qty) * estNum(ch.sale));
@@ -326,21 +327,6 @@ function estChgList(){
   var arr = (EST.draft && EST.draft.changes) || [];
   return arr.map(estChgNorm);
 }
-function estChgCounts(){
-  var o = { '': 0, '추가': 0, '변경': 0, '삭제': 0 };
-  estChgList().forEach(function(c){ o['']++; o[c.kind] = (o[c.kind] || 0) + 1; });
-  return o;
-}
-function estChangeSummaryHTML(e){
-  var c = estCalc(e);
-  var allT = c.change.allTotal || 0;
-  return '<div class="hr"><span>기존 견적금액 <u class="hr-note">VAT 포함</u></span><b>' + estWon(c.total) + '<u>원</u></b></div>'
-    + '<div class="hr"><span>추가·변경금액 <u class="hr-note">VAT 포함</u></span><b class="' + (allT < 0 ? 'neg' : 'pos') + '">' + (allT > 0 ? '+' : '') + estWon(allT) + '<u>원</u></b></div>'
-    + '<div class="hr total"><span>변경 후 총액</span><b>' + estWon(c.total + allT) + '<u>원</u></b></div>'
-    + '<div class="hr-sub"><span>공급가 ' + estWon(c.supply + c.change.all) + ' · 부가세 ' + estWon(c.total + allT - c.supply - c.change.all) + '</span>'
-    + '<em class="es-band ' + (c.change.wait ? 'low' : 'ok') + '">' + (c.change.wait ? '대기 ' + estWon(c.change.wait) : '확정 반영') + '</em></div>';
-}
-
 /* ================= 목록 ================= */
 function estListHTML(){
   var list = estList();
@@ -629,181 +615,6 @@ function estSummaryHTMLTab(){
     + '</div>';
 }
 
-/* ================= 작성 — 변경·추가공사 ================= */
-function estChgRowHTML(ch){
-  var open = EST.chgMenu === ch.id;
-  var amt = estChgAmount(ch);
-  var badge = ch.kind === '추가' ? 'add' : ch.kind === '삭제' ? 'del' : 'mod';
-  var row = '<div class="chg-row' + (ch.inc === false ? ' off' : '') + (open ? ' menu' : '') + '" data-est-ch="' + esc(ch.id) + '">'
-    + '<button type="button" class="est-ck' + (ch.inc !== false ? ' on' : '') + '" data-act="est-ch-inc" data-id="' + esc(ch.id) + '" aria-pressed="' + (ch.inc !== false) + '" aria-label="합계 포함">' + (ch.inc !== false ? estIcon('check') : '') + '</button>'
-    + '<div class="chg-n"><b>' + esc(ch.name || '변경 항목') + '</b>' + (ch.spec ? '<em>' + esc(ch.spec) + '</em>' : '') + '</div>'
-    + '<span class="chg-badge ' + badge + '">' + esc(ch.kind) + '</span>'
-    + '<div class="est-r2"><span class="est-u">' + esc(ch.unit || '식') + '</span>'
-    + '<div class="est-step">'
-    + '<button type="button" data-act="est-ch-step" data-id="' + esc(ch.id) + '" data-step="-1" aria-label="수량 줄이기">' + estIcon('minus') + '</button>'
-    + '<input class="no-box" type="number" inputmode="decimal" step="1" min="0" data-est-chf="qty" data-ch="' + esc(ch.id) + '" value="' + (estNum(ch.qty) || '') + '" aria-label="수량">'
-    + '<button type="button" data-act="est-ch-step" data-id="' + esc(ch.id) + '" data-step="1" aria-label="수량 늘리기">' + estIcon('plusline') + '</button>'
-    + '</div>'
-    + '<input class="est-p no-box" type="number" inputmode="numeric" step="100" min="0" data-est-chf="sale" data-ch="' + esc(ch.id) + '" value="' + (estNum(ch.sale) || '') + '" aria-label="단가">'
-    + '<span class="chg-a' + (amt < 0 ? ' neg' : '') + '">' + (amt < 0 ? '-' : '') + estWon(Math.abs(amt)) + '<u>원</u></span></div>'
-    + '<button type="button" class="est-more' + (open ? ' on' : '') + '" data-act="est-ch-menu" data-id="' + esc(ch.id) + '" aria-label="상세 편집" aria-expanded="' + open + '">' + estIcon('dots') + '</button>'
-    + '</div>';
-  if (open){
-    row += '<div class="chg-det" data-ch-det="' + esc(ch.id) + '">'
-      + '<label class="cd-wide"><i>품목명</i><input class="no-box" data-est-chf="name" data-ch="' + esc(ch.id) + '" value="' + esc(ch.name || '') + '" placeholder="예: 주방 상판 변경"></label>'
-      + '<label class="cd-wide"><i>상세내용</i><input class="no-box" data-est-chf="spec" data-ch="' + esc(ch.id) + '" value="' + esc(ch.spec || '') + '" placeholder="예: 인조대리석 → 세라믹 상판"></label>'
-      + '<label><i>구분</i><select class="no-box" data-est-chf="kind" data-ch="' + esc(ch.id) + '">' + EST_CHANGE_KIND.map(function(k){ return '<option' + (ch.kind === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></label>'
-      + '<label><i>공종</i><select class="no-box" data-est-chf="trade" data-ch="' + esc(ch.id) + '">' + (EST.db.trades || []).map(function(t){ return '<option value="' + esc(t.key) + '"' + (ch.trade === t.key ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select></label>'
-      + '<label><i>단위</i><input class="no-box" data-est-chf="unit" data-ch="' + esc(ch.id) + '" value="' + esc(ch.unit || '식') + '"></label>'
-      + '<label><i>단가</i><input class="no-box" type="number" inputmode="numeric" step="100" data-est-chf="sale" data-ch="' + esc(ch.id) + '" value="' + (estNum(ch.sale) || '') + '"></label>'
-      + '<label class="cd-wide"><i>비고</i><input class="no-box" data-est-chf="note" data-ch="' + esc(ch.id) + '" value="' + esc(ch.note || '') + '" placeholder="선택"></label>'
-      + '<label><i>요청일</i><input class="no-box" type="date" data-est-chf="date" data-ch="' + esc(ch.id) + '" value="' + esc(ch.date || '') + '"></label>'
-      + '<label><i>상태</i><select class="no-box" data-est-chf="status" data-ch="' + esc(ch.id) + '">' + EST_CHANGE_STATUS.map(function(st){ return '<option' + (ch.status === st ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select></label>'
-      + '<div class="cd-foot"><span>이익률은 품목 탭에서 관리합니다 · 금액은 공급가 기준</span>'
-      + '<button type="button" class="est-del" data-act="est-ch-del" data-id="' + esc(ch.id) + '">' + estIcon('trash') + '줄 삭제</button></div>'
-      + '</div>';
-  }
-  return row;
-}
-
-function estChgHistoryHTML(){
-  var list = estChgList().slice().sort(function(a, b){ return String(b.date || '').localeCompare(String(a.date || '')); });
-  if (!list.length) return '<div class="est-empty sm"><b>변경 이력이 없어요</b><p>추가·변경견적에서 줄을 만들면 요청일 순으로 여기에 쌓입니다.</p></div>';
-  var rows = list.map(function(ch){
-    var amt = estChgAmount(ch);
-    var stc = ch.status === '승인' || ch.status === '완료' ? 'ok' : ch.status === '반려' ? 'no' : 'wait';
-    return '<div class="chg-hrow" data-est-ch="' + esc(ch.id) + '">'
-      + '<span class="chg-hdate">' + esc(estDotDate(ch.date) || '—') + '</span>'
-      + '<span class="chg-badge ' + (ch.kind === '추가' ? 'add' : ch.kind === '삭제' ? 'del' : 'mod') + '">' + esc(ch.kind) + '</span>'
-      + '<div class="chg-hn"><b>' + esc(ch.name || '변경 항목') + '</b><em>' + esc(estTradeName(ch.trade)) + (ch.spec ? ' · ' + esc(ch.spec) : '') + '</em></div>'
-      + '<span class="chg-ha' + (amt < 0 ? ' neg' : '') + '">' + (amt > 0 ? '+' : '') + estWon(amt) + '원</span>'
-      + '<span class="chg-hst ' + stc + '">' + esc(ch.status || '요청') + '</span>'
-      + '</div>';
-  }).join('');
-  var c = estCalc(EST.draft);
-  return '<div class="chg-hist"><div class="chg-hhead"><b>변경 이력</b><span>' + list.length + '건 · 승인분만 최종금액에 반영</span></div>'
-    + rows
-    + '<div class="chg-htot"><span>승인 ' + estWon(c.change.sum) + '원 · 대기 ' + estWon(c.change.wait) + '원</span><b>최종 ' + estWon(c.finalTotal) + '원</b></div></div>';
-}
-
-function estChgCompareHTML(){
-  var c = estCalc(EST.draft);
-  var base = {};
-  (c.trades || []).forEach(function(t){ base[t.key] = t.supply; });
-  var add = {}, seen = {};
-  estChgList().forEach(function(ch){
-    if (ch.inc === false) return;
-    var k = ch.trade || '기타';
-    add[k] = (add[k] || 0) + estChgAmount(ch);
-    seen[k] = true;
-  });
-  var keys = Object.keys(base).concat(Object.keys(add).filter(function(k){ return !base[k] && !seen['b' + k]; }));
-  var uniq = [];
-  keys.forEach(function(k){ if (uniq.indexOf(k) < 0) uniq.push(k); });
-  uniq.sort(function(a, b){
-    var ta = estDbTrade(a), tb = estDbTrade(b);
-    return (ta ? ta.order : 99) - (tb ? tb.order : 99);
-  });
-  var rows = uniq.map(function(k){
-    var b = base[k] || 0, d = add[k] || 0;
-    return '<tr><td>' + esc(estTradeName(k)) + '</td><td class="r">' + estWon(b) + '</td>'
-      + '<td class="r ' + (d < 0 ? 'neg' : d > 0 ? 'pos' : '') + '">' + (d > 0 ? '+' : '') + estWon(d) + '</td>'
-      + '<td class="r">' + estWon(b + d) + '</td></tr>';
-  }).join('');
-  return '<div class="chg-compare">'
-    + '<div class="chg-hhead"><b>최종금액 비교</b><span>당초 견적 + 승인·대기 변경 = 최종（공급가 기준）</span></div>'
-    + '<div class="est-tablewrap"><table class="est-table"><thead><tr><th>공종</th><th class="r">당초</th><th class="r">증감</th><th class="r">최종</th></tr></thead>'
-    + '<tbody>' + (rows || '<tr><td colspan="4" class="chg-none">아직 변경 줄이 없습니다</td></tr>') + '</tbody>'
-    + '<tfoot><tr><th>합계</th><th class="r">' + estWon(c.supply) + '</th><th class="r">' + (c.change.sum > 0 ? '+' : '') + estWon(c.change.sum) + '</th><th class="r">' + estWon(c.supply + c.change.sum) + '</th></tr></tfoot></table></div>'
-    + '<div class="chg-cmp2">'
-    + '<div><i>당초 총액(VAT 포함)</i><b>' + estWon(c.total) + '원</b></div>'
-    + '<div><i>증감(VAT 포함)</i><b class="' + (c.change.total < 0 ? 'neg' : 'pos') + '">' + (c.change.total > 0 ? '+' : '') + estWon(c.change.total) + '원</b></div>'
-    + '<div class="on"><i>변경 후 총액</i><b>' + estWon(c.finalTotal) + '원</b></div>'
-    + '</div></div>';
-}
-
-function estChgPickHTML(){
-  var items = EST.draft.items || [];
-  if (!items.length) return '<div class="chg-pick"><div class="chg-pickh"><b>기존견적 불러오기</b><button type="button" data-act="est-ch-pick" aria-label="닫기">✕</button></div><p class="chg-none">이 견적서에 고른 품목이 없습니다. 품목 탭에서 먼저 담아 주세요.</p></div>';
-  var rows = items.map(function(l){
-    return '<div class="chg-prow" data-est-pickitem="' + esc(l.id) + '">'
-      + '<div class="chg-pn"><b>' + esc(l.name) + '</b><em>' + esc(estTradeName(l.trade)) + ' · ' + estWon(l.sale) + '원 / ' + esc(l.unit) + '</em></div>'
-      + '<button type="button" data-act="est-ch-pick-add" data-id="' + esc(l.id) + '" data-kind="변경">변경</button>'
-      + '<button type="button" data-act="est-ch-pick-add" data-id="' + esc(l.id) + '" data-kind="삭제">삭제</button>'
-      + '</div>';
-  }).join('');
-  return '<div class="chg-pick"><div class="chg-pickh"><b>기존견적 불러오기</b><button type="button" data-act="est-ch-pick" aria-label="닫기">✕</button></div>'
-    + '<p class="chg-pickp">현재 견적서 품목을 변경 또는 삭제 줄로 가져옵니다. 금액은 기존 단가·수량 그대로 들어갑니다.</p>'
-    + rows + '</div>';
-}
-
-function estChgAddFormHTML(){
-  var a = EST.chgAdd || { name: '', spec: '', unit: '식', qty: 1, sale: '', kind: '추가', trade: (EST.db.trades[0] || {}).key };
-  return '<div class="chg-addform">'
-    + '<div class="chg-af-grid">'
-    + '<label class="af-wide"><i>품목명</i><input class="no-box" data-chadd="name" value="' + esc(a.name) + '" placeholder="예: 주방 상판 변경"></label>'
-    + '<label class="af-wide"><i>상세내용</i><input class="no-box" data-chadd="spec" value="' + esc(a.spec) + '" placeholder="예: 인조대리석 → 세라믹"></label>'
-    + '<label><i>구분</i><select class="no-box" data-chadd="kind">' + EST_CHANGE_KIND.map(function(k){ return '<option' + (a.kind === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></label>'
-    + '<label><i>공종</i><select class="no-box" data-chadd="trade">' + (EST.db.trades || []).map(function(t){ return '<option value="' + esc(t.key) + '"' + (a.trade === t.key ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select></label>'
-    + '<label><i>단위</i><input class="no-box" data-chadd="unit" value="' + esc(a.unit) + '"></label>'
-    + '<label><i>수량</i><input class="no-box" type="number" inputmode="decimal" step="1" data-chadd="qty" value="' + (estNum(a.qty) || 1) + '"></label>'
-    + '<label><i>단가</i><input class="no-box" type="number" inputmode="numeric" step="100" data-chadd="sale" value="' + (estNum(a.sale) || '') + '" placeholder="0"></label>'
-    + '</div>'
-    + '<div class="chg-af-acts"><button type="button" class="btn sm ghost" data-act="est-ch-add-cancel">취소</button>'
-    + '<button type="button" class="btn sm primary" data-act="est-ch-add-save">추가</button></div>'
-    + '</div>';
-}
-
-function estChangesHTML(){
-  var e = EST.draft;
-  if (!Array.isArray(e.changes)) e.changes = [];
-  var c = estCalc(e);
-  var sub = EST.chgTab || 'edit';
-  var subs = [['edit', '추가·변경견적', 'plus'], ['history', '변경이력', 'history'], ['compare', '최종금액 비교', 'compare']];
-  var head = '<div class="chg-refnote">이 화면은 견적서 안의 참고 증감입니다. 실제 계약·서명 반영은 계약관리 > 추가견적에서 합니다.</div>'
-    + '<div class="chg-subtabs">'
-    + subs.map(function(t){
-      return '<button type="button" class="chg-sub' + (sub === t[0] ? ' on' : '') + '" data-act="est-ch-sub" data-sub="' + t[0] + '">' + estIcon(t[2]) + '<span>' + t[1] + '</span></button>';
-    }).join('')
-    + '</div>';
-  if (sub === 'history') return '<div class="chg">' + head + estChgHistoryHTML() + '</div>';
-  if (sub === 'compare') return '<div class="chg">' + head + estChgCompareHTML() + '</div>';
-
-  var counts = estChgCounts();
-  var f = EST.chgFilter || '';
-  var chips = [['', '전체', 'dot'], ['추가', '추가', 'plus'], ['변경', '변경', 'change'], ['삭제', '삭제', 'minus']]
-    .map(function(k){
-      return '<button type="button" class="chg-chip' + (f === k[0] ? ' on' : '') + '" data-act="est-ch-filter" data-f="' + k[0] + '">' + estIcon(k[2]) + '<span>' + k[1] + '</span><em>' + (counts[k[0]] || 0) + '</em></button>';
-    }).join('');
-  var list = estChgList().filter(function(ch){ return !f || ch.kind === f; });
-  var table = '<div class="chg-table"><div class="chg-hrow2"><span></span><span>품목 / 상세내용</span><span>구분</span><span>단위</span><span>수량</span><span>단가</span><span>금액</span><span></span></div>'
-    + list.map(estChgRowHTML).join('')
-    + (list.length ? '' : '<div class="chg-none">' + (f ? esc(f) + ' 줄이 없습니다' : '추가·변경할 품목을 넣어 보세요') + '</div>')
-    + '</div>';
-  var acts = '<div class="chg-acts">'
-    + '<button type="button" class="chg-a-add" data-act="est-ch-add">' + estIcon('plusline') + '품목 추가</button>'
-    + '<button type="button" class="chg-a-copy" data-act="est-ch-copy">' + estIcon('copy') + '복사 추가</button>'
-    + '<button type="button" class="chg-a-pick' + (EST.chgPick ? ' on' : '') + '" data-act="est-ch-pick">' + estIcon('file') + '기존견적 불러오기</button>'
-    + '</div>';
-  var memo = '<label class="chg-memo"><span>변경 사유 / 메모</span>'
-    + '<textarea class="no-box" data-est-chmemo rows="2" placeholder="추가·변경 사유를 입력하세요.">' + esc(e.changeMemo || '') + '</textarea></label>';
-
-  var addTotal = c.supply + c.change.all;
-  var envVat = (c.total + (c.change.allTotal || 0)) - addTotal;
-  var sum2 = '<div class="chg-sum2">'
-    + '<div class="cs2"><div class="r"><span>기존 견적금액</span><b>' + estWon(c.total) + '원</b></div>'
-    + '<div class="r"><span>추가·변경금액</span><b class="' + ((c.change.allTotal || 0) < 0 ? 'neg' : 'pos') + '">' + ((c.change.allTotal || 0) > 0 ? '+' : '') + estWon(c.change.allTotal || 0) + '원</b></div>'
-    + '<div class="r total"><span>변경 후 총 계약금액</span><b>' + estWon(c.total + (c.change.allTotal || 0)) + '원</b></div></div>'
-    + '<div class="cs2"><div class="r"><span>공급가액</span><b>' + estWon(addTotal) + '원</b></div>'
-    + '<div class="r"><span>부가세(10%)</span><b>' + estWon(envVat) + '원</b></div>'
-    + '<div class="r total"><span>총액</span><b>' + estWon(addTotal + envVat) + '원</b></div></div>'
-    + '</div>';
-
-  return '<div class="chg">' + head + '<div class="chg-chips">' + chips + '</div>' + table
-    + acts + (EST.chgAdd ? estChgAddFormHTML() : '') + (EST.chgPick ? estChgPickHTML() : '')
-    + memo + sum2 + '</div>';
-}
-
 function estDocMeta(e){
   return {
     company: e.company || {},
@@ -961,18 +772,6 @@ function estBbarHTML(){
     + '</div>';
 }
 
-function estChgBbarHTML(){
-  var c = estCalc(EST.draft);
-  var wait = estChgList().filter(function(ch){ return ch.inc !== false && ch.status !== '승인' && ch.status !== '완료' && ch.status !== '반려'; });
-  return '<div class="bb-line"><span>변경 <b>' + c.change.count + '</b>건</span>'
-    + '<span class="bb-s">승인 ' + estWon(c.change.sum) + '원</span>'
-    + '<span class="bb-total">최종 <b>' + estWon(c.finalTotal) + '</b><u>원</u></span></div>'
-    + '<div class="bb-acts two">'
-    + '<button type="button" class="bb-add" data-act="est-save-draft">' + estIcon('save') + '임시저장</button>'
-    + '<button type="button" class="bb-prev" data-act="est-ch-confirm">' + estIcon('check') + (wait.length ? '추가견적 확정' : '확정됨') + '</button>'
-    + '</div>';
-}
-
 function estEditorHTML(){
   var e = EST.draft;
   if (!e) return '';
@@ -980,13 +779,11 @@ function estEditorHTML(){
   var tabs = [
     ['items', '품목', 'layers', c.count],
     ['sum', '집계', 'chart', c.trades.length],
-    ['changes', '변경·추가', 'plus', (e.changes || []).length],
     ['doc', '고객용', 'user', '']
   ];
   var body = EST.tab === 'sum' ? estSummaryHTMLTab()
-    : EST.tab === 'changes' ? estChangesHTML()
-      : EST.tab === 'doc' ? estDocTabHTML()
-        : estItemsHTML();
+    : EST.tab === 'doc' ? estDocTabHTML()
+      : estItemsHTML();
   var scope = String(e.scope || '').split('(')[0].trim();
   var meta = (e.pyeong || '평형 미입력') + (scope ? ' · ' + scope.slice(0, 18) : '');
   var dates = e.quoteDate ? (estDotDate(e.quoteDate) + (e.validUntil ? ' ~ ' + estDotDate(e.validUntil) : '')) : '견적일 미입력';
@@ -1017,7 +814,7 @@ function estEditorHTML(){
         + '<span class="hm-date">' + estIcon('calendar') + esc(dates) + '</span></div>'
         + '<button type="button" class="est-hero-info" data-act="est-info" aria-expanded="' + (EST.infoOpen ? 'true' : 'false') + '">기본정보 <b>' + (EST.infoOpen ? '닫기' : '열기') + '</b></button>'
         + '</div>'
-        + '<div class="est-hero-r" id="estSum">' + (EST.tab === 'changes' ? estChangeSummaryHTML(e) : estSummaryHTML(e)) + '</div>'
+        + '<div class="est-hero-r" id="estSum">' + estSummaryHTML(e) + '</div>'
         + '</div>'
         + (EST.infoOpen ? '<div class="est-info" id="estInfo">' + estInfoFields(e) + '</div>' : ''))
     + '<div class="est-tabs" role="tablist">'
@@ -1027,8 +824,7 @@ function estEditorHTML(){
     }).join('')
     + '</div>'
     + '<div class="est-body" id="estBody">' + body + '</div>'
-    + (EST.tab === 'items' ? '<div class="est-bbar" id="estBbar">' + estBbarHTML() + '</div>'
-      : EST.tab === 'changes' ? '<div class="est-bbar" id="estBbar">' + estChgBbarHTML() + '</div>' : '')
+    + (EST.tab === 'items' ? '<div class="est-bbar" id="estBbar">' + estBbarHTML() + '</div>' : '')
     + '</div>';
 }
 
@@ -1093,7 +889,6 @@ function estOpenEditor(id){
   EST.space = '';
   EST.menu = '';
   EST.filter = false;
-  EST.chgTab = 'edit'; EST.chgFilter = ''; EST.chgMenu = ''; EST.chgAdd = null; EST.chgPick = false;
   EST.add = null;
   EST.open = {};
   EST.draft.changes.forEach(estChgNorm);
@@ -1381,9 +1176,9 @@ function estRefreshNumbers(){
   if (!EST.draft) return;
   var c = estCalc(EST.draft);
   var sum = document.getElementById('estSum');
-  if (sum) sum.innerHTML = EST.tab === 'changes' ? estChangeSummaryHTML(EST.draft) : estSummaryHTML(EST.draft);
+  if (sum) sum.innerHTML = estSummaryHTML(EST.draft);
   var bb = document.getElementById('estBbar');
-  if (bb) bb.innerHTML = EST.tab === 'changes' ? estChgBbarHTML() : estBbarHTML();
+  if (bb) bb.innerHTML = estBbarHTML();
   (EST.draft.items || []).forEach(function(l){
     estSyncLineInputs(l);
     estSyncLineAmount(l);
@@ -1392,11 +1187,6 @@ function estRefreshNumbers(){
   /* 탭의 품목 수 배지도 함께 */
   var cnt = document.querySelector('[data-act="est-tab"][data-tab="items"] em');
   if (cnt) cnt.textContent = c.count;
-  /* 변경 줄 VAT */
-  (EST.draft.changes || []).forEach(function(ch){
-    var el = document.querySelector('[data-est-chvat="' + ch.id + '"]');
-    if (el) el.textContent = estWon(Math.round(estNum(ch.amount) * EST_VAT));
-  });
   /* 고객용 탭은 합계가 바뀌면 문서를 다시 그린다(입력 중이 아닐 때만). */
   if (EST.tab === 'doc'){
     var focus = document.activeElement;
@@ -1506,13 +1296,6 @@ function estAddItem(){
   toast('품목을 추가했어요');
 }
 
-function estAddChange(){
-  EST.chgAdd = { name: '', spec: '', unit: '식', qty: 1, sale: '', kind: '추가', trade: (EST.db.trades[0] || {}).key };
-  EST.chgTab = 'edit';
-  renderView();
-  setTimeout(function(){ var i = document.querySelector('[data-chadd="name"]'); if (i) i.focus(); }, 60);
-}
-
 function estSetPath(obj, path, value){
   var parts = path.split('.');
   var o = obj;
@@ -1568,48 +1351,6 @@ function estBindInputs(){
       if (EST.tab === 'doc') estRefreshNumbers();
       return;
     }
-    /* 변경 줄 (상세 패널 포함) */
-    var chAttr = t.getAttribute('data-ch');
-    if (chAttr && EST.draft){
-      var ch0 = estChgList().filter(function(x){ return x.id === chAttr; })[0];
-      if (ch0){
-        var f0 = t.getAttribute('data-est-chf');
-        if (f0 === 'qty' || f0 === 'sale') ch0[f0] = estNum(t.value);
-        else if (f0) ch0[f0] = t.value;
-        if (f0 === 'name') ch0.content = t.value;
-        ch0.amount = estChgAmount(ch0);
-        EST.draft.changes = estChgList();
-        estRefreshNumbers();
-        estQueueSave();
-      }
-      return;
-    }
-    /* 추가 폼 */
-    var caF = t.getAttribute('data-chadd');
-    if (caF){
-      if (!EST.chgAdd) EST.chgAdd = { unit: '식', qty: 1, kind: '추가' };
-      EST.chgAdd[caF] = (caF === 'qty' || caF === 'sale') ? estNum(t.value) : t.value;
-      return;
-    }
-    /* 변경 사유 메모 */
-    if (t.hasAttribute && t.hasAttribute('data-est-chmemo')){
-      EST.draft.changeMemo = t.value;
-      estQueueSave();
-      return;
-    }
-    /* 변경 줄 */
-    var chId = t.getAttribute('data-est-chf');
-    if (chId && EST.draft && t.closest && t.closest('[data-est-ch]')){
-      var row = t.closest('[data-est-ch]');
-      var id = row.getAttribute('data-est-ch');
-      var ch = (EST.draft.changes || []).filter(function(x){ return x.id === id; })[0];
-      if (ch){
-        ch[chId] = chId === 'amount' ? estNum(t.value) : t.value;
-        estRefreshNumbers();
-        estQueueSave();
-      }
-      return;
-    }
     /* 직접 추가 폼 */
     var addF = t.getAttribute('data-est-add');
     if (addF){
@@ -1657,26 +1398,11 @@ function estBindInputs(){
       }
       return;
     }
-    var chSel = t.getAttribute('data-ch');
-    if (chSel && EST.draft){
-      var cc0 = estChgList().filter(function(x){ return x.id === chSel; })[0];
-      if (cc0){
-        var ff = t.getAttribute('data-est-chf');
-        if (ff){ cc0[ff] = t.value; cc0.amount = estChgAmount(cc0); EST.draft.changes = estChgList(); estQueueSave(); estRefreshNumbers(); }
-      }
-      return;
-    }
-    if (t.getAttribute('data-chadd')){ if (EST.chgAdd) EST.chgAdd[t.getAttribute('data-chadd')] = t.value; return; }
     if (t.hasAttribute && t.hasAttribute('data-est-space')){
       EST.space = t.value || '';
       var bd = document.getElementById('estBody');
       if (bd){ bd.innerHTML = estItemsHTML(); estMarkInputs(bd); }
       return;
-    }
-    if (t.getAttribute('data-est-chf') && EST.draft && t.closest && t.closest('[data-est-ch]')){
-      var id = t.closest('[data-est-ch]').getAttribute('data-est-ch');
-      var ch = (EST.draft.changes || []).filter(function(x){ return x.id === id; })[0];
-      if (ch){ ch[t.getAttribute('data-est-chf')] = t.value; estQueueSave(); estRefreshNumbers(); }
     }
   }, true);
 }
@@ -1838,90 +1564,6 @@ function estimateAct(act, el){
       break;
     case 'est-add-cancel': EST.add = null; renderView(); break;
     case 'est-add-save': estAddItem(); break;
-    case 'est-ch-add': estAddChange(); break;
-    case 'est-ch-add-cancel': EST.chgAdd = null; renderView(); break;
-    case 'est-ch-add-save': {
-      var a = EST.chgAdd || {};
-      if (!String(a.name || '').trim() || !estNum(a.sale)){
-        toast('품목명과 단가를 넣어 주세요');
-        break;
-      }
-      EST.draft.changes.push(estChgNorm({
-        id: 'ch' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4),
-        date: todayStr(), kind: a.kind || '추가', trade: a.trade || '기타',
-        name: a.name, content: a.name, spec: a.spec, unit: a.unit || '식',
-        qty: estNum(a.qty) || 1, sale: estNum(a.sale), note: '',
-        status: '요청', inc: true
-      }));
-      EST.chgAdd = null; estQueueSave(); renderView(); break;
-    }
-    case 'est-ch-sub': EST.chgTab = el.getAttribute('data-sub') || 'edit'; EST.chgMenu = ''; renderView(); break;
-    case 'est-ch-filter': EST.chgFilter = el.getAttribute('data-f') || ''; renderView(); break;
-    case 'est-ch-menu':
-      EST.chgMenu = EST.chgMenu === id ? '' : id; renderView(); break;
-    case 'est-ch-inc': {
-      var ci = estChgList().filter(function(c){ return c.id === id; })[0];
-      if (ci){ ci.inc = ci.inc === false; EST.draft.changes = estChgList(); estQueueSave(); renderView(); }
-      break;
-    }
-    case 'est-ch-step': {
-      var cs = estChgList().filter(function(c){ return c.id === id; })[0];
-      if (cs){
-        var d2 = Number(el.getAttribute('data-step')) || 0;
-        cs.qty = Math.max(0, Math.round((estNum(cs.qty) + d2) * 100) / 100);
-        EST.draft.changes = estChgList(); estQueueSave(); renderView();
-      }
-      break;
-    }
-    case 'est-ch-copy': {
-      var src = estChgList().filter(function(c){ return c.id === EST.chgMenu; })[0]
-        || estChgList().filter(function(c){ return c.inc !== false; }).slice(-1)[0];
-      if (!src){ toast('복사할 줄을 먼저 골라 주세요'); break; }
-      var cp = JSON.parse(JSON.stringify(src));
-      cp.id = 'ch' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
-      cp.name = (src.name || '변경 항목') + ' (복사)';
-      cp.content = cp.name; cp.status = '요청'; cp.inc = true;
-      EST.draft.changes.push(estChgNorm(cp)); EST.chgMenu = cp.id; estQueueSave(); renderView(); break;
-    }
-    case 'est-ch-pick': EST.chgPick = !EST.chgPick; renderView(); break;
-    case 'est-ch-pick-add': {
-      var pid = el.getAttribute('data-id');
-      var kind = el.getAttribute('data-kind') || '변경';
-      var ln = (EST.draft.items || []).filter(function(l){ return l.id === pid; })[0];
-      if (!ln) break;
-      EST.draft.changes.push(estChgNorm({
-        id: 'ch' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4),
-        date: todayStr(), kind: kind, trade: ln.trade,
-        name: ln.name, content: ln.name, spec: ln.spec || '', unit: ln.unit,
-        qty: estNum(ln.qty) || 1, sale: estNum(ln.sale), note: '기존견적에서 불러옴',
-        status: '요청', inc: true
-      }));
-      estQueueSave(); renderView(); break;
-    }
-    case 'est-save-draft':
-      estSave(true);
-      toast('임시저장했습니다');
-      break;
-    case 'est-ch-confirm': {
-      var list = estChgList();
-      var n = 0;
-      list.forEach(function(c){
-        if (c.inc !== false && c.status !== '반려' && c.status !== '승인' && c.status !== '완료') n++;
-        if (c.inc !== false && c.status !== '반려'){ c.status = '승인'; c.confirmedAt = new Date().toISOString(); }
-      });
-      EST.draft.changes = list;
-      estQueueSave();
-      renderView();
-      var cc = estCalc(EST.draft);
-      toast(n ? n + '건 확정 · 최종 ' + estWon(cc.finalTotal) + '원' : '이미 확정된 추가견적입니다');
-      break;
-    }
-    case 'est-ch-del': {
-      var cid = el.getAttribute('data-id');
-      EST.draft.changes = (EST.draft.changes || []).filter(function(c){ return c.id !== cid; });
-      if (EST.chgMenu === cid) EST.chgMenu = '';
-      estQueueSave(); renderView(); break;
-    }
     case 'est-print': estPrint(); break;
     case 'est-pdf': estPdf(); break;
   }
