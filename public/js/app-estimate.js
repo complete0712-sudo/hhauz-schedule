@@ -950,12 +950,15 @@ function estForSite(site){
   });
   return best;
 }
+/* v41.6 — 현장선택 팝업은 앱의 기존 현장 선택 창(openHomeSitePicker·#sitePickOverlay)과
+   디자인·위치를 통일한다: 가운데 모달(.spk-ov/.spk-modal) + spkCardHTML 한 줄 목록.
+   동작만 다르다 — 카드를 누르면 바로 그 현장 견적서로 이동한다(2단계 선택 완료 없음). */
 function estSitePickOpen(){
   var ov = document.getElementById('estSitePickOverlay');
   if (!ov){
     ov = document.createElement('div');
     ov.id = 'estSitePickOverlay';
-    ov.className = 'overlay';
+    ov.className = 'overlay spk-ov';
     ov.hidden = true;
     document.body.appendChild(ov);
     ov.addEventListener('click', function(ev){ if (ev.target === ov) estSitePickClose(); });
@@ -963,23 +966,23 @@ function estSitePickOpen(){
   var sites = (typeof state !== 'undefined' && state && state.sites) || [];
   var rows = sites.map(function(s){
     var found = estForSite(s);
-    var sub = String(s.unit || s.pyeong || s.address || '').trim();
-    return '<button type="button" class="esp-row" data-act="est-site-pick" data-id="' + esc(s.id) + '">'
-      + '<span class="esp-main"><b>' + esc(s.name || '현장명 없음') + '</b>'
-      + (found ? '<em class="esp-badge">견적서 있음</em>' : '<em class="esp-badge new">새 견적서</em>')
-      + '</span>'
-      + (sub ? '<span class="esp-sub">' + esc(sub) + '</span>' : '')
-      + '</button>';
+    /* 배지는 spkCardHTML의 sub 줄에 함께 넣는다(기존 창과 같은 한 줄 목록 모양 유지). */
+    var parts = [String(s.unit || s.viewPin || s.pyeong || '').trim(), found ? '견적서 있음' : '새 견적서'].filter(Boolean);
+    return spkCardHTML({
+      act: 'est-site-pick', id: s.id, name: s.name || '현장명 없음', sub: parts.join(' · '),
+      period: spkPeriodText(s), on: false
+    });
   }).join('');
-  if (!rows) rows = '<p class="esp-empty">등록된 현장이 없어요.<br>현장 등록은 일정 화면에서 먼저 해 주세요.</p>';
-  ov.innerHTML = '<div class="sheet esp-sheet" role="dialog" aria-modal="true" aria-label="현장 선택">'
-    + '<div class="sh-head"><h3>현장 선택</h3>'
-    + '<button type="button" class="x" data-act="est-site-all" aria-label="닫기">×</button></div>'
-    + '<div class="sh-body esp-body">'
-    + '<p class="esp-sub2">견적서를 작성할 현장을 선택해 주세요.</p>'
-    + rows
-    + '<button type="button" class="esp-all" data-act="est-site-all">전체 견적서 목록 보기</button>'
-    + '</div></div>';
+  if (!rows) rows = '<p class="spk-empty">등록된 현장이 없어요.<br>현장 등록은 일정 화면에서 먼저 해 주세요.</p>';
+  ov.innerHTML = '<div class="spk-modal" role="dialog" aria-modal="true" aria-labelledby="estSpkTitle">'
+    + '<div class="spk-head"><span class="spk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2s7.2-6.3 7.2-11.6a7.2 7.2 0 1 0-14.4 0C4.8 14.9 12 21.2 12 21.2z"/><circle cx="12" cy="9.4" r="2.6"/></svg></span>'
+    +   '<h2 id="estSpkTitle">현장 선택</h2>'
+    + '<button type="button" class="spk-x" data-act="est-site-close" aria-label="닫기">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+    + '<p class="spk-sub2">견적서 · 작업할 현장을 선택해 주세요.</p>'
+    + '<div class="spk-grid">' + rows + '</div>'
+    + '<div class="spk-foot"><button type="button" class="spk-new" data-act="est-site-all" style="grid-column:1/-1">전체 견적서 목록 보기</button></div>'
+    + '</div>';
   ov.hidden = false;
 }
 function estSitePickClose(){
@@ -1430,6 +1433,10 @@ function estimateAct(act, el){
     case 'est-site-all':
       estSitePickClose();
       renderView();
+      break;
+    /* v41.6 — 팝업 닫기 버튼(.spk-x): 목록으로 가지 않고 닫기만 한다 */
+    case 'est-site-close':
+      estSitePickClose();
       break;
     case 'est-open': estOpenEditor(id); break;
     case 'est-copy': estCopy(id); break;

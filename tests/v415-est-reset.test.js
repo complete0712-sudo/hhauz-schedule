@@ -4,6 +4,8 @@
 //   ③ 추가견적: 결정이 끝난 줄(승인·완료·반려·확정 시각)은 남고, 요청 중인 줄만 지워진다. 서버 저장 뒤에도 같다.
 //   ④ 진입: 견적 화면에 들어오면 현장선택 팝업이 뜨는 구조이고, 현장을 고르면 그 현장 견적서를 열거나
 //      (없으면) 현장 정보가 채워진 새 견적서를 만든다. 전체 견적서 목록으로 가는 우회 선택지도 있다.
+//   ⑤ v41.6: 팝업은 앱의 기존 현장 선택 창과 같은 spk 틀(가운데 모달·spkCardHTML 행)을 쓰고,
+//      전용 .esp- 마크업·스타일은 없다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,6 +14,8 @@ import { startApp } from './helpers/app-server.mjs';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const est = read('public/js/app-estimate.js');
+const core = read('public/js/app-core.js');
+const estCss = read('public/css/estimate.css');
 const events = read('public/js/app-events.js');
 const plain = (o) => JSON.parse(JSON.stringify(o));
 
@@ -20,6 +24,21 @@ const fn = (src, name) => {
   assert.ok(i >= 0, name + ' 함수가 없습니다');
   const j = src.indexOf('\nfunction ', i + 1);
   return src.slice(i, j < 0 ? src.length : j);
+};
+const vr = (src, name) => {
+  const i = src.indexOf('var ' + name + ' =');
+  assert.ok(i >= 0, name + ' 변수가 없습니다');
+  const j = src.indexOf("';", i);
+  assert.ok(j >= 0, name + ' 변수 끝을 찾지 못했습니다');
+  return src.slice(i, j + 2);
+};
+/* app-core.js 는 들여쓰기된 블록 안에 함수가 있어 경계를 들여쓰기 포함으로 찾는다 */
+const fnCore = (src, name) => {
+  const i = src.indexOf('function ' + name + '(');
+  assert.ok(i >= 0, name + ' 함수가 없습니다');
+  const rest = src.slice(i + 1);
+  const m = rest.search(/\n\s*function [A-Za-z_$]/);
+  return m < 0 ? src.slice(i) : src.slice(i, i + 1 + m);
 };
 
 /* ---------------- 초기화 ---------------- */
@@ -141,11 +160,28 @@ test('진입 구조 — 목록을 그리면 현장선택 팝업이 뜨고, 탭�
   assert.match(events, /nextTab === 'estimate' && typeof estSiteGateReset === 'function'/,
     '견적 탭에 새로 들어올 때 게이트를 되돌려야 합니다');
   const open = fn(est, 'estSitePickOpen');
-  assert.match(open, /data-act="est-site-pick"/, '현장 행이 있어야 합니다');
+  assert.match(open, /act: 'est-site-pick'/, '현장 행이 있어야 합니다');
   assert.match(open, /data-act="est-site-all"/, '닫기·우회 동작이 있어야 합니다');
   assert.match(open, /전체 견적서 목록 보기/, '전체 목록 우회 선택지가 있어야 합니다');
   assert.match(est, /case 'est-site-pick':/, '현장 선택 동작이 있어야 합니다');
   assert.match(est, /case 'est-site-all':/, '전체 목록 동작이 있어야 합니다');
+});
+
+/* v41.6 — 팝업 디자인·위치는 앱의 기존 현장 선택 창(spk)과 동일해야 한다 */
+test('진입 구조 — 팝업은 기존 현장 선택 창과 같은 spk 틀(가운데 모달)을 쓴다', () => {
+  const open = fn(est, 'estSitePickOpen');
+  assert.match(open, /overlay spk-ov/, '오버레이가 가운데 정렬 spk-ov 여야 합니다');
+  assert.match(open, /spk-modal/, '가운데 모달 spk-modal 이어야 합니다');
+  assert.match(open, /spk-head/, '머리 spk-head 가 있어야 합니다');
+  assert.match(open, /spk-sub2/, '부제 spk-sub2 가 있어야 합니다');
+  assert.match(open, /견적서 · 작업할 현장을 선택해 주세요\./, '부제는 기존 창 문구 형식을 따라야 합니다');
+  assert.match(open, /spk-grid/, '본문 spk-grid 가 있어야 합니다');
+  assert.match(open, /spkCardHTML\(/, '현장 행은 기존 창의 spkCardHTML로 그려야 합니다');
+  assert.match(open, /spk-foot/, '하단 spk-foot 이 있어야 합니다');
+  assert.match(open, /data-act="est-site-close"/, '닫기 버튼이 있어야 합니다');
+  assert.match(est, /case 'est-site-close':/, '닫기 동작이 있어야 합니다');
+  assert.doesNotMatch(open, /esp-|class="sheet|sh-head|sh-body/, '전용 시트 마크업이 남아 있으면 안 됩니다');
+  assert.doesNotMatch(estCss, /\.esp-/, '전용 .esp- 스타일이 남아 있으면 안 됩니다');
 });
 
 function loadPick() {
@@ -171,7 +207,11 @@ function loadPick() {
   };
   ctx.__el = el;
   vm.createContext(ctx);
-  vm.runInContext(fn(est, 'estForSite') + '\n' + fn(est, 'estSitePickOpen'), ctx);
+  /* v41.6 — 현장 행은 app-core 의 spkCardHTML(기존 현장 선택 창과 같은 함수)로 그린다 */
+  vm.runInContext(
+    vr(core, 'SPK_BLD_ICON') + '\n' + vr(core, 'SPK_CAL_ICON') + '\n'
+    + fnCore(core, 'spkDateText') + '\n' + fnCore(core, 'spkPeriodText') + '\n' + fnCore(core, 'spkCardHTML') + '\n'
+    + fn(est, 'estForSite') + '\n' + fn(est, 'estSitePickOpen'), ctx);
   return ctx;
 }
 
@@ -185,6 +225,14 @@ test('진입 동작 — 팝업에 현장 목록·견적서 있음 표시·전체
   assert.match(html, /새 견적서/, '견적서가 없는 현장 표시');
   assert.match(html, /전체 견적서 목록 보기/);
   assert.equal(ctx.__el.hidden, false, '팝업이 열려야 합니다');
+  /* v41.6 — 그려진 팝업도 spk 틀이고 전용 마크업이 없어야 한다 */
+  assert.match(html, /spk-modal/, 'spk 모달로 그려져야 합니다');
+  assert.match(html, /spk-head/, 'spk 머리가 있어야 합니다');
+  assert.match(html, /spk-grid/, 'spk 본문이 있어야 합니다');
+  assert.match(html, /spk-row/, '현장 행이 spk 행이어야 합니다');
+  assert.match(html, /spk-foot/, 'spk 하단이 있어야 합니다');
+  assert.doesNotMatch(html, /esp-|class="sheet/, '전용 마크업이 그려지면 안 됩니다');
+  assert.equal(ctx.__el.className, 'overlay spk-ov', '오버레이가 가운데 정렬이어야 합니다');
 });
 
 test('진입 동작 — 현장 ↔ 견적서 연결은 현장명 일치, 여럿이면 가장 최근 것', () => {
