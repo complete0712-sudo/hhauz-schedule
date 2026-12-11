@@ -843,6 +843,7 @@ function pcSearchRender(q){
   var rows = pcSearchRows(q);
   if (!rows.length){
     box.innerHTML = '<div class="pcso-none">‘' + esc(q) + '’에 맞는 결과가 없어요.</div>';
+    pcSearchIdx = -1;
     return;
   }
   var groups = [['site', '현장'], ['client', '고객'], ['mat', '자재']];
@@ -858,6 +859,22 @@ function pcSearchRender(q){
     }).join('');
   });
   box.innerHTML = html;
+  pcSearchSel(0);
+}
+var pcSearchIdx = -1;
+function pcSearchSel(i){
+  var rows = document.querySelectorAll('#pcSearchBody .pcso-row');
+  if (!rows.length){ pcSearchIdx = -1; return; }
+  pcSearchIdx = ((i % rows.length) + rows.length) % rows.length;
+  rows.forEach(function(r, j){ r.classList.toggle('on', j === pcSearchIdx); });
+  var cur = rows[pcSearchIdx];
+  if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
+}
+function pcSearchMove(d){ pcSearchSel((pcSearchIdx < 0 ? 0 : pcSearchIdx) + d); }
+function pcSearchEnter(){
+  var rows = document.querySelectorAll('#pcSearchBody .pcso-row');
+  var cur = rows[pcSearchIdx < 0 ? 0 : pcSearchIdx];
+  if (cur) cur.click();
 }
 
 /* ================= 도움말 · 전체화면 ================= */
@@ -1004,12 +1021,19 @@ function pcBind(){
   document.addEventListener('keydown', function(e){
     var mod = e.ctrlKey || e.metaKey;
     if (mod && (e.key === 'k' || e.key === 'K')){ e.preventDefault(); pcSearchOpen(); return; }
+    var sov = document.getElementById('pcSearchOverlay');
+    if (sov && !sov.hidden){
+      if (e.key === 'ArrowDown'){ e.preventDefault(); pcSearchMove(1); return; }
+      if (e.key === 'ArrowUp'){ e.preventDefault(); pcSearchMove(-1); return; }
+      if (e.key === 'Enter' && e.target && e.target.id === 'pcSearchInput'){ e.preventDefault(); pcSearchEnter(); return; }
+    }
     if (e.key !== 'Escape') return;
     var ov = document.getElementById('pcSearchOverlay');
     if (ov && !ov.hidden){ pcSearchClose(); return; }
     var ho = document.getElementById('pcHelpOverlay');
     if (ho && !ho.hidden){ pcHelpClose(); }
   });
+  pcFocusWatch();
   var lastWide = null;
   var onResize = function(){
     var wide = pcIsPC();
@@ -1018,6 +1042,34 @@ function pcBind(){
   };
   window.addEventListener('resize', onResize);
   lastWide = pcIsPC();
+}
+
+
+/* v41.13 — PC 모달 포커스: 열리면 첫 입력으로 이동, 닫히면 원래 자리로 복귀 */
+function pcFocusWatch(){
+  if (pcFocusWatch.on) return; pcFocusWatch.on = true;
+  var stack = [];
+  function vis(el){ return !el.hidden && el.getClientRects().length > 0; }
+  function scan(){
+    if (typeof pcIsPC !== 'function' || !pcIsPC()) return;
+    var els = document.querySelectorAll('.overlay, .sheetwrap, .spk-ov');
+    for (var i = 0; i < els.length; i++){
+      var el = els[i], at = -1;
+      for (var j = 0; j < stack.length; j++) if (stack[j].el === el) at = j;
+      if (vis(el) && at < 0){
+        var prev = document.activeElement;
+        stack.push({ el: el, prev: prev });
+        if (!el.contains(prev)){
+          var t = el.querySelector('input:not([type="hidden"]):not([readonly]), select, textarea') || el.querySelector('button:not([disabled]), a[href]');
+          if (t) (function(tt){ setTimeout(function(){ try { tt.focus(); } catch(e){} }, 40); })(t);
+        }
+      } else if (!vis(el) && at >= 0){
+        var rec = stack.splice(at, 1)[0];
+        if (rec.prev && rec.prev.isConnected && rec.prev !== document.body){ try { rec.prev.focus(); } catch(e){} }
+      }
+    }
+  }
+  if (document.body && window.MutationObserver) new MutationObserver(scan).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
 }
 
 /* ================= 마감재 PC 표(dataview) ================= */

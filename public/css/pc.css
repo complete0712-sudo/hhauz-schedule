@@ -31,7 +31,7 @@
   }
   html:not([data-view="mobile"]) .main{min-width:0; background:var(--pc-bg); display:flex; flex-direction:column}
   html:not([data-view="mobile"]) .content{
-    max-width:none !important; width:100%; margin:0; padding:22px 28px 40px !important;
+    max-width:1560px !important; width:100%; margin:0 auto; padding:22px 28px 40px !important;
     flex:1 1 auto;
   }
   html:not([data-view="mobile"]) body.home-view{background:var(--pc-bg)}
@@ -45,7 +45,7 @@
   /* 마감재 작업 공간에서도 사이드바를 유지한다(기존 규칙이 숨기고 있었다). */
   html:not([data-view="mobile"]) body.mat-ws .sidebar{display:flex !important}
   html:not([data-view="mobile"]) body.mat-ws .app{grid-template-columns:236px minmax(0,1fr) !important}
-  html:not([data-view="mobile"]) body.mat-ws .content{padding:0 !important}
+  html:not([data-view="mobile"]) body.mat-ws .content{padding:0 !important; max-width:none !important; margin:0}
 
   /* ---------------- 좌측 사이드바 ---------------- */
   html:not([data-view="mobile"]) .sidebar{
@@ -882,4 +882,29 @@
   }
   html:not([data-view="mobile"]) .pc-modal-back:hover{ background:#F2EBE1; color:#2B231D; }
   html:not([data-view="mobile"]) .pc-modal-back svg{ width:14px; height:14px; }
+}
+
+/* ================= v41.13 — PC 사용성 다듬기 ================= */
+@media (min-width:900px){
+  html:not([data-view="mobile"]) .overlay .sheet{max-width:720px}
+  html:not([data-view="mobile"]) .sheetwrap .all-sheet{max-width:720px}
+  html:not([data-view="mobile"]) .spk-modal{max-width:480px}
+  html:not([data-view="mobile"]) body.est-view .content{max-width:1180px}
+  html:not([data-view="mobile"]) .pcso-row.on{background:#FAF6F0; box-shadow:inset 0 0 0 1px #E7DCCB}
+  html:not([data-view="mobile"]) .pcd-ev{padding:6px 7px}
+  html:not([data-view="mobile"]) .pcd-ev b{font-size:11px}
+  html:not([data-view="mobile"]) .pcd-ev small{font-size:11px}
+  html:not([data-view="mobile"]) .pcd-evmore{font-size:11px}
+  html:not([data-view="mobile"]) .pcd-mt small{font-size:11px}
+  html:not([data-view="mobile"]) .pcd-tmempty{font-size:11px}
+  html:not([data-view="mobile"]) .pcd-dh b{font-size:11px}
+  html:not([data-view="mobile"]) .pcd-dh em{font-size:11px}
+  html:not([data-view="mobile"]) .pcd-lrow > small{font-size:11px}
+  html:not([data-view="mobile"]) .pcd-arow .pcd-lt small{font-size:11px}
+  html:not([data-view="mobile"]) .pcd-fbox small{font-size:11px}
+  html:not([data-view="mobile"]) .pcd-sn small{font-size:11px}
+}
+@media print{
+  .pchead{display:none !important}
+  .pcd-card{break-inside:avoid}
 }
