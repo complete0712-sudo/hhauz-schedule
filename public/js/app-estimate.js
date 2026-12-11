@@ -82,15 +82,6 @@ function estWon(n){
   n = Math.round(Number(n) || 0);
   return n === 0 ? '0' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
-function estShortWon(n){
-  n = Math.round(Number(n) || 0);
-  var neg = n < 0; n = Math.abs(n);
-  var s;
-  if (n >= 100000000) s = String(Math.round(n / 10000000) / 10).replace(/\.0$/, '') + '억';
-  else if (n >= 10000) s = estWon(Math.round(n / 10000)) + '만';
-  else s = estWon(n);
-  return (neg ? '-' : '') + s;
-}
 function estNum(v){ var n = Number(v); return isFinite(n) ? n : 0; }
 function estPct(v){ return (isFinite(v) ? v : 0).toFixed(1) + '%'; }
 /* 이익률 구간 — 기본 단가의 목표는 15~25%. 15% 미만 주의, 0% 미만 경고, 25% 초과는 여유. */
@@ -112,12 +103,6 @@ function estStamp(iso){
   if (isNaN(d.getTime())) return '';
   return (d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
 }
-function estStampFull(iso){
-  if (!iso) return '';
-  var d = new Date(iso);
-  if (isNaN(d.getTime())) return '';
-  return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-}
 function estStampLine(e){
   if (!e) return '';
   var made = estStamp(e.createdAt), saved = estStamp(e.updatedAt);
@@ -137,7 +122,6 @@ function estLineId(){ return 'el' + Date.now().toString(36) + Math.random().toSt
 function estTradeKey(key){ return EST_TRADE_MERGE[key] || key; }
 function estDbTrade(key){ key = estTradeKey(key); return (EST.db && EST.db.trades || []).filter(function(t){ return t.key === key; })[0] || null; }
 function estTradeName(key){ var t = estDbTrade(key); return t ? t.name : key; }
-function estTradeNote(key){ var t = estDbTrade(key); return t ? (t.note || '') : ''; }
 function estItemsOf(key){ return (EST.db && EST.db.items || []).filter(function(it){ return it.trade === key && !it.hide; }); }
 function estDbItem(id){ return (EST.db && EST.db.items || []).filter(function(it){ return it.id === id; })[0] || null; }
 function estList(){
@@ -322,10 +306,6 @@ function estChgNorm(ch){
   if (ch.inc === undefined) ch.inc = true;
   ch.amount = estChgAmount(ch);
   return ch;
-}
-function estChgList(){
-  var arr = (EST.draft && EST.draft.changes) || [];
-  return arr.map(estChgNorm);
 }
 /* ================= 목록 ================= */
 function estListHTML(){
@@ -615,12 +595,6 @@ function estSummaryHTMLTab(){
     + '</div>';
 }
 
-function estDocMeta(e){
-  return {
-    company: e.company || {},
-    manager: e.manager || {}
-  };
-}
 function estDocPages(e){
   var c = estCalc(e);
   var lines = (e.items || []).slice().sort(function(a, b){
@@ -1686,7 +1660,6 @@ function qaWaste(trade, fallback){
 }
 function qaUp(n, step){ step = step || 1; return Math.ceil(n / step - 1e-9) * step; }
 function qaR1(n){ return Math.round(n * 10) / 10; }
-function qaWon(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
 // v40.60 — 34평 기본 가이드 (#40373) 수량표·면적 기준·부속 연동
 // v40.67 — 기본값을 대표님이 2026-12-10 직접 작성한 34평 견적서(est_mxgtgxkb129 · 두산알프하임, 76개 품목)로

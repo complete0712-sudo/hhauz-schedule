@@ -2324,8 +2324,16 @@ function normalizeDoc(raw) {
     estimates: cleanEstimateList(raw.estimates),
     /* v40.48 — 홈 카테고리 개인화 설정(관리자 응답에만 실린다). */
     homeLayout: cleanHomeLayout(raw.homeLayout),
+    /* v41.8 — 공용 홈 대표 이미지. 예전에는 읽을 때마다 이 값이 빠져, 한 번 고른 대표 이미지가
+       다음 저장에서 사라지고(정리 단계가 '안 쓰는 파일'로 보고) 그 사진 파일까지 지워질 수 있었다. */
+    homeHeroImage: cleanHomeHeroId(raw.homeHeroImage),
     sites
   };
+}
+
+function cleanHomeHeroId(v) {
+  if (typeof v !== 'string' || !v) return '';
+  return cleanPhotoId(v) || cleanId(v) || '';
 }
 
 /*
@@ -2481,8 +2489,18 @@ function mergeDoc(base, mine, latest) {
     teamLabels: mergeList((base || {}).teamLabels, (mine || {}).teamLabels, (latest || {}).teamLabels),
     teamRequests: mergeList((base || {}).teamRequests, (mine || {}).teamRequests, (latest || {}).teamRequests),
     estimates: mergeList((base || {}).estimates, (mine || {}).estimates, (latest || {}).estimates),
+    /* v41.8 — 동시 저장이 부딪혀 다시 합칠 때 이 두 값이 빠져, 홈 화면 설정·홈 대표 이미지가 조용히 사라졌다.
+       내가 바꿨으면 내 값, 아니면 그 사이 저장된 값. */
+    homeLayout: pickTop(base, mine, latest, 'homeLayout', null),
+    homeHeroImage: pickTop(base, mine, latest, 'homeHeroImage', ''),
     sites
   };
+}
+
+function pickTop(base, mine, latest, key, empty) {
+  const b = (base || {})[key], m = (mine || {})[key], l = (latest || {})[key];
+  const v = jsonEq(b, m) ? l : m;
+  return v === undefined ? empty : v;
 }
 
 async function readDoc() {

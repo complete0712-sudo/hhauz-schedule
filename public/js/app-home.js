@@ -48,14 +48,6 @@ function hcPatchTitle(id, title){
   var els = document.querySelectorAll('[data-cat-id="' + id + '"] .hm2-ct');
   for (var i = 0; i < els.length; i++) els[i].textContent = title;
 }
-function hcSetTitle(id, title){
-  var t = homeLayoutCleanTitle(title);
-  hcApply(function(cats){
-    for (var i = 0; i < cats.length; i++) if (cats[i].id === id) cats[i].title = t;
-  });
-  hcPatchTitle(id, t);
-  return t;
-}
 function hcSetIcon(id, icon){
   if (typeof UI_ICON === 'undefined' || !UI_ICON[icon]) return;
   hcApply(function(cats){
@@ -289,36 +281,6 @@ function hcRender(){
   delete ov.__hhauzSoft;
 }
 
-/* ---------- 홈 제목 눌러 바로 수정 ---------- */
-function homeCatRenameStart(id){
-  var list = document.querySelectorAll('[data-cat-id="' + id + '"] .hm2-ct');
-  var host = null;
-  for (var i = 0; i < list.length; i++){
-    if (list[i].getClientRects().length){ host = list[i]; break; }
-  }
-  if (!host) host = list[0] || null;
-  if (!host || host.querySelector('input')) return;
-  var cur = host.textContent || '';
-  host.innerHTML = '<input class="hm2-renin" maxlength="20" value="' + esc(cur) + '" aria-label="카테고리 이름">';
-  var inp = host.querySelector('input');
-  var done = false;
-  function commit(ok){
-    if (done) return;
-    done = true;
-    var v = ok ? homeLayoutCleanTitle(inp.value, cur) : cur;
-    if (v !== cur){
-      hcSetTitle(id, v);
-      toast('카테고리 이름을 바꿨어요');
-    }
-    render();
-  }
-  inp.addEventListener('keydown', function(e){
-    if (e.key === 'Enter'){ e.preventDefault(); commit(true); }
-    else if (e.key === 'Escape' || e.key === 'Esc'){ e.preventDefault(); commit(false); }
-  });
-  inp.addEventListener('blur', function(){ commit(true); });
-  try { inp.focus(); inp.select(); } catch(e){}
-}
 
 /* ---------- 시트 안 입력(이름) ---------- */
 function hcBind(){

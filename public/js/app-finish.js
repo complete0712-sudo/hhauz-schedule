@@ -148,10 +148,6 @@
   }
   function fxPct(c){ return c.n ? Math.round((c.done / c.n) * 100) : 0; }
 
-  /* 대표 사진 — v39.71 부터 시안용 가로 배너(크림·오크 하이엔드 톤) 한 장을 쓴다. */
-  function fxHeroSrc(p){
-    return '/img/spaces/hero-banner.jpg';
-  }
   /* 공간 카드 사진 — 현장에서 올린 사진이 있으면 그 사진, 없으면 그 공간에 맞는 기본 인테리어. */
   var FX_SPACE_IMG = {
     entry: 'entrance', lbath: 'living-bath', bath: 'living-bath',
@@ -246,16 +242,6 @@
       + '<div class="fx-panel fx-panel-menu" id="fxMenuPanel" hidden>' + menu + '</div>'
       + '</header>';
   }
-  function fxHeroHTML(site, p){
-    return '<div class="fx-hero">'
-      + '<img src="' + esc(fxHeroSrc(p)) + '" alt="" decoding="async" referrerpolicy="no-referrer">'
-      + '<div class="fx-hero-shade" aria-hidden="true"></div>'
-      + '<div class="fx-hero-t">'
-      +   '<span class="fx-hero-badge">' + esc(site.name) + '</span>'
-      +   '<h1>마감재 리스트</h1><p>공간별 자재 선정 · 관리</p>'
-      + '</div>'
-      + '</div>';
-  }
   /* 진행률 — 원형 도넛 + 선택 완료 / 미선택 */
   function fxDonutHTML(pct){
     var r = 15.4, len = 2 * Math.PI * r, left = len * (1 - Math.min(100, Math.max(0, pct)) / 100);
@@ -266,21 +252,6 @@
       + '</svg>'
       + '<b>' + pct + '%</b>'
       + '</div>';
-  }
-  function fxProgressHTML(c){
-    var pct = fxPct(c);
-    var left = Math.max(0, c.n - c.done);
-    return '<section class="fx-prog">'
-      + fxDonutHTML(pct)
-      + '<div class="fx-prog-l">'
-      +   '<span class="fx-prog-k">마감재 진행률</span>'
-      +   '<span class="fx-prog-sub"><b>' + c.done + '</b> / ' + c.n + '개 선택완료</span>'
-      + '</div>'
-      + '<div class="fx-prog-r">'
-      +   '<div class="fx-strow"><i class="fx-dot is-done">' + fxS('check') + '</i><span>선택 완료</span><b>' + c.done + '</b></div>'
-      +   '<div class="fx-strow"><i class="fx-dot is-empty">' + fxS('circle') + '</i><span>미선택</span><b>' + left + '</b></div>'
-      + '</div>'
-      + '</section>';
   }
   /* ---------- 3개 보기 탭 (v40.26 — 자재 선택 · 자재 목록 · 선택 현황. 비교담기 탭은 없앴다) ---------- */
   function fxView(){
@@ -619,40 +590,6 @@
     var list = fxRecentStore().filter(function(x){ return x !== key; });
     list.unshift(key);
     try { localStorage.setItem(FX_RECENT_KEY + (state.currentId || ''), JSON.stringify(list.slice(0, 12))); } catch(e){}
-  }
-  function fxRecentRows(p, rows, max){
-    var byKey = {};
-    rows.forEach(function(x){ byKey[x.spaceKey + '.' + x.itemKey] = x; });
-    var out = [], seen = {};
-    fxRecentStore().forEach(function(k){
-      var x = byKey[k];
-      if (x && x.v && !seen[k]){ seen[k] = 1; out.push(x); }
-    });
-    /* 이 기기에 기록이 없으면 — 슬롯에 담긴 순서의 뒤쪽(최근)부터 채운다. */
-    for (var i = rows.length - 1; i >= 0; i--){
-      var x = rows[i], k2 = x.spaceKey + '.' + x.itemKey;
-      if (!x.v || seen[k2]) continue;
-      seen[k2] = 1; out.push(x);
-    }
-    return out.slice(0, max || 10);
-  }
-  function fxRecentHTML(p, rows){
-    var list = fxRecentRows(p, rows, 10);
-    if (!list.length) return '';
-    var cards = list.map(function(x){
-      var v = x.v;
-      var title = finMatName(v) || v.model || x.label;
-      return '<button type="button" class="fx-rc" data-act="mat-open" data-space="' + esc(x.spaceKey) + '" data-item="' + esc(x.itemKey) + '">'
-        + '<span class="fx-rc-ph">' + matSwatchHTML(v, 'fx-thumb') + '</span>'
-        + '<span class="fx-rc-b"><b>' + esc(specShort(title)) + '</b>'
-        + '<em>' + esc(x.label) + ' · ' + esc(x.spaceKo) + '</em></span>'
-        + '</button>';
-    }).join('');
-    return '<section class="fx-recent">'
-      + '<div class="fx-recent-h"><b>최근 선택한 마감재</b>'
-      +   '<button type="button" class="fx-recent-more" data-act="fxv-tab" data-view="list">더보기' + fxS('chev') + '</button></div>'
-      + '<div class="fx-recent-r">' + cards + '</div>'
-      + '</section>';
   }
 
   /* ---------- 공간별 3열 카드 ---------- */

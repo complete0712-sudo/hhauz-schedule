@@ -1611,11 +1611,6 @@ function sdmMatHash(list) {
   for (var i = 0; i < s.length; i++) h = (((h * 33) ^ s.charCodeAt(i)) >>> 0);
   return h.toString(36);
 }
-/* 마감재 사진 주소 모으기 — 서버(ComfyUI 업로드)가 읽을 수 있는 것만. 최대 6장.
-   v40.81 — 사진과 함께 이름·분류·자리도 보낸다(materialMeta). 서버가 그것으로 영역(바닥·벽·가구…)을 정한다. */
-function sdmMaterialRefs(list) {
-  return sdmMaterialPayload(list).images;
-}
 function sdmMaterialPayload(list) {
   var images = [];
   var meta = [];

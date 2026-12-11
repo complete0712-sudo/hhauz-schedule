@@ -643,14 +643,6 @@
     electronics: ['조리·주방가전', '청소·세탁', '공조·환기', '냉장·김치냉장고', '욕실가전'],
     grout: ['케라폭시·에폭시 줄눈', '시멘트계 줄눈']
   };
-  /* v40.23 — 묶음(타일)을 골랐을 때 세부 분류 순서는 네 묶음을 이어 붙인다. */
-  function subOrderFor(key){
-    var g = MAT_GROUPS[key];
-    if (!g) return SUB_TYPE_ORDER[key] || [];
-    var out = [];
-    g.cats.forEach(function(k){ (SUB_TYPE_ORDER[k] || []).forEach(function(s){ if (out.indexOf(s) < 0) out.push(s); }); });
-    return out;
-  }
 
   /* v40.23 — 공간별로 실제 쓰는 자재 분류. 자재 고르기를 열면 이 순서대로 위에 오고
      나머지는 `전체 자재`로 내려간다(화면에 순위 라벨은 쓰지 않는다). */
@@ -867,10 +859,6 @@
       return { cat: 'furniture_film' };
     }
     return SLOT_FILTER[itemKey] || { cat: 'all' };
-  }
-  function slotDefaultCat(spaceKey, itemKey){
-    var f = slotDefaultFilter(spaceKey, itemKey);
-    return f.cat || (f.cats && f.cats[0]) || 'all';
   }
 
   /* ================= v38.19 — 마감재 리스트 항목 카탈로그 (기본값) =================
@@ -1750,10 +1738,8 @@
   }
   /* 큰 사진 카드(그리드) — 브랜드 · 제품명 2줄 · 모델/규격 1줄. */
   /* 인기 표기 — pop_rank(다나와 순위)가 있는 자재만. `인기` 뱃지에 순위를 붙이고, 20위 밖은 숫자를 접는다. */
-  function matPopBadge(m){
-    if (!m || !m.pop) return '';
-    return '인기' + (m.pop <= 20 ? ' ' + m.pop + '위' : '');
-  }
+  /* v41.8 — 여기 있던 matPopBadge(m.pop 글자판)는 app-events.js 의 같은 이름 함수(m.popularRank 배지)에 덮여
+     한 번도 쓰이지 않았다. 같은 이름 두 개가 조용히 덮어쓰는 일을 막으려 이쪽을 지운다(테스트가 중복 이름을 막는다). */
   function matReviewText(n){
     try { return Number(n).toLocaleString('ko-KR'); } catch(e){ return String(n); }
   }
@@ -2873,10 +2859,6 @@
       + '</button>'
       + '</div>';
   }
-  function homeHeroSrc(){
-    var site = currentSite();
-    return site ? siteCoverSrc(site) : (state.homeHeroImage ? matImageSrc(state.homeHeroImage) : '/img/finish-hero.jpg');
-  }
   async function setSiteCoverImage(siteId, img){
     var targetId = siteId || state.currentId || '';
     if (targetId === '__new__'){
@@ -2900,9 +2882,6 @@
     if (typeof syncSiteHeroPreview === 'function') syncSiteHeroPreview();
     if (typeof refreshHomeSitePickerThumbs === 'function') refreshHomeSitePickerThumbs();
     return res;
-  }
-  async function setHomeHeroImage(img){
-    return setSiteCoverImage(state.coverTargetSiteId || state.currentId || '', img);
   }
   async function setSpaceImage(spaceKey, img){
     if (spaceKey === '__home_hero' || spaceKey === '__cover') return setSiteCoverImage(state.coverTargetSiteId || state.currentId || '', img);
@@ -3780,11 +3759,6 @@
     }
   }
 
-  /* ================= v38.19 — 항목 관리 (관리자 전용) =================
-     공간(종류)마다 항목을 추가·이름·그룹·분류 연결·노출·순서까지 바꾼다.
-     저장은 Redis `hhauz:finish-items` — 현장·공정·정산 데이터는 건드리지 않는다.
-     기본 항목은 지우지 않고 `중지`(숨김)만 한다 — 연결된 제품·과거 현장 값이 그대로 남는다. */
-  function finFaKey(it){ return state.faKind + '.' + it.k; }
   function renderFinAdmin(){
     var body = document.getElementById('finAdmBody');
     if (!body) return;
@@ -4835,14 +4809,6 @@
     else state.ppZoom = Math.max(0.2, Math.round((cur - 0.1) * 10) / 10);
     render();
   }
-  function printDoc(kind){
-    var st = document.getElementById('printPageStyle');
-    if (!st){ st = document.createElement('style'); st.id = 'printPageStyle'; document.head.appendChild(st); }
-    st.textContent = kind === 'finish' ? '@page{size:A4 landscape;margin:10mm}' : '@page{size:A4 landscape;margin:0}';
-    document.body.classList.remove('print-proposal', 'print-finish');
-    document.body.classList.add(kind === 'finish' ? 'print-finish' : 'print-proposal');
-    setTimeout(function(){ try { window.print(); } catch(e){} }, 160);
-  }
 
   /* ---------- 제안서 이미지 넣기 ----------
      왼쪽 사진 칸을 누르면 ① 기기에서 올리기 ② 이 현장에 이미 올린 사진에서 고르기 중에 고른다. */
@@ -5081,11 +5047,6 @@
 
   function holidayName(dateStr){ return KR_HOLIDAYS[String(dateStr == null ? '' : dateStr)] || ''; }
   function isHoliday(dateStr){ return holidayName(dateStr) !== ''; }
-  function isRedDay(dateStr){
-    if (isHoliday(dateStr)) return true;
-    var d = toDate(dateStr);
-    return !!d && d.getDay() === 0;
-  }
 
   /* ================= api ================= */
   function apiError(message, code){
