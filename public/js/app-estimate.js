@@ -135,10 +135,11 @@ function estDateStr(d){
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 function estLineId(){ return 'el' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-function estDbTrade(key){ return (EST.db && EST.db.trades || []).filter(function(t){ return t.key === key; })[0] || null; }
+function estTradeKey(key){ return EST_TRADE_MERGE[key] || key; }
+function estDbTrade(key){ key = estTradeKey(key); return (EST.db && EST.db.trades || []).filter(function(t){ return t.key === key; })[0] || null; }
 function estTradeName(key){ var t = estDbTrade(key); return t ? t.name : key; }
 function estTradeNote(key){ var t = estDbTrade(key); return t ? (t.note || '') : ''; }
-function estItemsOf(key){ return (EST.db && EST.db.items || []).filter(function(it){ return it.trade === key; }); }
+function estItemsOf(key){ return (EST.db && EST.db.items || []).filter(function(it){ return it.trade === key && !it.hide; }); }
 function estDbItem(id){ return (EST.db && EST.db.items || []).filter(function(it){ return it.id === id; })[0] || null; }
 function estList(){
   var list = Array.isArray(state.estimates) ? state.estimates.slice() : [];
@@ -158,12 +159,87 @@ function estLoadDb(){
   EST.dbLoading = fetch(EST_DB_URL, { cache: 'no-cache' })
     .then(function(r){ if (!r.ok) throw new Error('단가DB를 불러오지 못했어요'); return r.json(); })
     .then(function(db){
+      estDbMerge(db);
       EST.db = db;
       EST.dbLoading = null;
       return db;
     })
     .catch(function(err){ EST.dbLoading = null; throw err; });
   return EST.dbLoading;
+}
+
+/* ================= v41.4 견적 항목 정리 =================
+   대표님 지시: "견적서의 공종별 세부 분리된 항목이 인터넷 보편적 견적서보다 너무 분리되어 있다면 병합/변경.
+   단 너무 합쳐서 기시성이 떨어질 항목은 진행하지 말 것."
+   · 단가DB 파일(견적서 엑셀에서 만드는 estimate-db.json)은 그대로 두고, 불러온 뒤 여기서 한 번 정리한다
+     → 엑셀로 단가DB 를 다시 만들어도 정리가 그대로 따라간다.
+   · 공종 27개 → 22개: 품목 1~2개짜리 작은 공종을 보편 견적서처럼 옆 공종에 붙인다.
+   · 같은 일을 두 줄로 나눈 품목은 한 줄로(금액 합은 그대로), 같은 일을 단위만 달리 둔 중복 품목은 목록에서 숨긴다.
+   · 예전 견적서에 저장된 옛 품목·옛 공종 줄은 그대로 열리고 금액도 그대로다(숨긴 품목은 직접 추가 품목처럼 보인다).
+   · 합치지 않은 것(기시성): 인건비 기술자/준기술자/보조, 도기·수전 보급형/브랜드, 마루 등급, 창호 브랜드·종류,
+     에어컨 대수, 탄성코트 1곳/추가(단가가 다름), 욕실별 타일 박스. */
+var EST_TRADE_MERGE = { '실측': '설계', '운반': '가설', '준공': '감리', 'A/S': '감리', '실리콘': '청소' };
+var EST_TRADE_RENAME = {
+  '설계': ['설계·실측', '도면·실측·먹매김'],
+  '가설': ['가설·보양·양중', '보양·동의·자재 양중'],
+  '감리': ['감리·준공·A/S', '감리·준공 점검·하자 보수'],
+  '청소': ['실리콘·청소', '코킹 마감·공정·입주 청소']
+};
+/* 두 줄 → 한 줄 (욕실 1곳·1식 기준 단가를 더한다) */
+var EST_ITEM_MERGE = [
+  { id: 'e540', from: ['e021', 'e037'], trade: '철거', mid: '욕실 철거', name: '욕실 철거 (타일·도기·천장재)', spec: '욕실 1곳 · 폐기물 반출 별도', unit: '개소' },
+  { id: 'e541', from: ['e036', 'e051'], trade: '철거', mid: '전기·잡철물 철거', name: '전기·액세서리 철거 (전등·콘센트·인터폰·도어락)', spec: '세대 1식', unit: '식' }
+];
+/* 작은 부속을 세트에 넣는다 — 청소건은 보편 견적서에서 욕실 액세서리 세트에 들어간다. */
+var EST_ITEM_FOLD = [{ id: 'e286', into: ['e281', 'e282'], label: '청소건 포함' }];
+/* 같은 일 · 다른 단위 중복 — 34평 기본 견적이 쓰는 쪽(본)만 목록에 남긴다. */
+var EST_ITEM_HIDE = { e164: 'e188', e180: 'e189' };
+/* 공종 자리 바꿈 — 욕실 타일 일괄(개소) 두 줄은 타일 일이라 타일 공종으로. */
+var EST_ITEM_MOVE = { e295: { trade: '타일', mid: '욕실 타일 일괄' }, e296: { trade: '타일', mid: '욕실 타일 일괄' } };
+var EST_MONEY_F = ['sale', 'cost', 'mat', 'labor', 'out', 'trans', 'exp'];
+
+function estDbMerge(db){
+  if (!db || db.merged) return db;
+  var items = Array.isArray(db.items) ? db.items : [];
+  var byId = {};
+  items.forEach(function(it){ byId[it.id] = it; });
+  db.trades = (db.trades || []).filter(function(t){ return !EST_TRADE_MERGE[t.key]; }).map(function(t){
+    var r = EST_TRADE_RENAME[t.key];
+    return r ? Object.assign({}, t, { name: r[0], note: r[1] }) : t;
+  });
+  items.forEach(function(it){
+    if (EST_TRADE_MERGE[it.trade]){ if (!it.mid) it.mid = it.trade; it.trade = EST_TRADE_MERGE[it.trade]; }
+    var mv = EST_ITEM_MOVE[it.id];
+    if (mv){ it.trade = mv.trade; it.mid = mv.mid; }
+    if (EST_ITEM_HIDE[it.id]){ it.hide = true; it.into = EST_ITEM_HIDE[it.id]; }
+  });
+  EST_ITEM_MERGE.forEach(function(m){
+    if (byId[m.id]) return;
+    var src = m.from.map(function(id){ return byId[id]; }).filter(Boolean);
+    if (src.length !== m.from.length) return;
+    var it = { id: m.id, trade: m.trade, mid: m.mid, name: m.name, brand: '', spec: m.spec, unit: m.unit, kind: 'work',
+      note: '병합: ' + src.map(function(x){ return x.name; }).join(' + '), merged: m.from.slice() };
+    EST_MONEY_F.forEach(function(f){ it[f] = src.reduce(function(a, x){ return a + estNum(x[f]); }, 0); });
+    var at = items.indexOf(src[0]);
+    items.splice(at < 0 ? items.length : at, 0, it);
+    byId[m.id] = it;
+    src.forEach(function(x){ x.hide = true; x.into = m.id; });
+  });
+  EST_ITEM_FOLD.forEach(function(f){
+    var part = byId[f.id];
+    if (!part || part.hide) return;
+    f.into.forEach(function(id){
+      var it = byId[id];
+      if (!it) return;
+      EST_MONEY_F.forEach(function(k){ it[k] = estNum(it[k]) + estNum(part[k]); });
+      it.name = String(it.name).replace(/\)$/, ' · ' + f.label + ')');
+      if (it.name.indexOf(f.label) < 0) it.name += ' (' + f.label + ')';
+    });
+    part.hide = true; part.into = f.into[0];
+  });
+  db.items = items;
+  db.merged = 1;
+  return db;
 }
 
 /* ================= 계산 ================= */
@@ -184,7 +260,8 @@ function estCalc(est){
     var lm = estNum(line.sale) > 0 ? (estNum(line.sale) - estNum(line.cost)) / estNum(line.sale) * 100 : 0;
     if (lm < 0) out.negative++;
     else if (lm < 15) out.low++;
-    var t = by[line.trade] || (by[line.trade] = { key: line.trade, name: estTradeName(line.trade), supply: 0, cost: 0, count: 0 });
+    var tk = estTradeKey(line.trade);
+    var t = by[tk] || (by[tk] = { key: tk, name: estTradeName(tk), supply: 0, cost: 0, count: 0 });
     t.supply += s; t.cost += c; t.count++;
     /* 원가 구성 — 품목의 재료/노무/외주/운반/경비를 원가 수정 비율만큼 따라간다. */
     var base = estNum(line.mat) + estNum(line.labor) + estNum(line.out) + estNum(line.trans) + estNum(line.exp);
@@ -404,6 +481,9 @@ function estTradeSectionHTML(key){
   var body = '';
   if (opened){
     body = '<div class="est-tb">'
+      /* v41.4 — 창호·타일 계산기(app-estcalc.js): 크기만 넣으면 수량·금액 자동, [견적에 반영]으로 아래 품목을 채운다.
+         v41.4 — 철거·전기·목공·욕실·필름·도장·도배·마루 계산기도 같은 자리에. */
+      + (typeof estCalcHTML === 'function' ? estCalcHTML(key) : '')
       + '<div class="est-hrow">'
       +   '<button type="button" class="est-ck est-ckall' + (allSel && lines.length ? ' on' : '') + '" data-act="est-trade-all" data-key="' + esc(key) + '"'
       +     ' aria-pressed="' + (allSel && lines.length ? 'true' : 'false') + '" aria-label="' + esc(trade.name) + ' 전체 선택">' + (allSel && lines.length ? estIcon('check') : '') + '</button>'
@@ -465,6 +545,7 @@ function estItemsHTML(){
   if (q){
     var hits = (EST.db.items || []).filter(function(it){
       if (space && it.trade !== space) return false;
+      if (it.hide) return false;
       return (it.name + ' ' + it.mid + ' ' + estTradeName(it.trade)).toLowerCase().indexOf(q) >= 0;
     }).slice(0, 80);
     var lines = {};
@@ -481,7 +562,7 @@ function estItemsHTML(){
     if (EST.selOnly && !has) return '';
     return estTradeSectionHTML(t.key);
   }).join('');
-  return qaBarHTML() + tools + '<div class="est-trades">' + sections + '</div>';
+  return qaBarHTML() + (typeof ecNavHTML === 'function' ? ecNavHTML() : '') + tools + '<div class="est-trades">' + sections + '</div>';
 }
 
 function estSummaryHTMLTab(){
@@ -738,7 +819,7 @@ function estDocPages(e){
   /* 공종 머리 + 품목 줄을 블록으로 만들어 A4 한 장에 담기는 만큼씩 나눈다. */
   var blocks = [];
   var by = {};
-  lines.forEach(function(l){ (by[l.trade] = by[l.trade] || []).push(l); });
+  lines.forEach(function(l){ var tk = estTradeKey(l.trade); (by[tk] = by[tk] || []).push(l); });
   Object.keys(by).sort(function(a, b){
     var ta = estDbTrade(a), tb = estDbTrade(b);
     return (ta ? ta.order : 99) - (tb ? tb.order : 99);
@@ -1016,6 +1097,7 @@ function estOpenEditor(id){
   /* v40.48 — 예전에 수량 0 으로 저장된 줄은 열자마자 1(평 단위면 평형)로 채운다. */
   var qtyFixed = false;
   EST.draft.items.forEach(function(l){
+    l.trade = estTradeKey(l.trade);          /* v41.4 — 합친 공종(실측·운반·준공·A/S·실리콘)의 옛 줄 */
     EST.open[l.trade] = true;
     if (!(estNum(l.qty) > 0)){ l.qty = estDefaultQty(l, EST.draft); qtyFixed = true; }
   });
@@ -1362,6 +1444,8 @@ function estBindInputs(){
         if (f === 'qty' || f === 'sale' || f === 'cost') line[f] = estNum(t.value);
         else line[f] = t.value;
         if (f === 'qty') qaMarkManual(line);
+        /* v41.4 — 계산기로 채운 줄을 손으로 고치면 그때부터 직접 입력한 줄 */
+        if (f === 'qty' && line.calc){ delete line.calc; delete line.calcWhy; var tg = document.querySelector('[data-est-line="' + line.id + '"] .ec-tag'); if (tg && tg.parentNode) tg.parentNode.removeChild(tg); }
         /* v40.66(#40883) — 라인조명·마그네틱 수량을 직접 치면 SMPS 도 그 자리에서 따라간다.
            전체를 다시 그리지 않고 e107 줄만 고치므로 입력 포커스·커서는 그대로다. */
         if (f === 'qty') estSmpsFollow();
@@ -1510,6 +1594,8 @@ function estimateAct(act, el){
   /* 사용자가 누른 동작은 입력 중이어도 화면을 다시 그린다(검색창에 커서가 있어도 탭이 바뀌게). */
   EST.force = true;
   var id = el.getAttribute('data-id') || '';
+  /* v41.4 — 창호·타일 계산기 */
+  if (act.indexOf('est-calc-') === 0){ if (typeof estCalcAct === 'function') estCalcAct(act, el); return; }
   switch (act){
     case 'est-reload': EST.db = null; renderView(); break;
     case 'est-new': estNew(); break;
@@ -1812,7 +1898,7 @@ function estPdf(){
 var QA_TILE_BOX = { '300×300': [0.99, 11], '300×600': [1.44, 8], '600×600': [1.44, 4], '600×1200': [1.44, 2], '900×900': [1.62, 2], '1200×1200': [1.44, 1] };
 var QA_TILE_AREA = { e219: 'bathWall', e220: 'bathWall', e227: 'bathFloor', e216: 'kitchenWall', e217: 'kitchenWall', e231: 'entryFloor' };
 var QA_TILE_SIZE = { bathWall: '300×600', bathFloor: '300×300', kitchenWall: '300×600', entryFloor: '600×600' };
-var QA_PER_BATH = ['e295', 'e296', 'e037', 'e253', 'e021', 'e268', 'e269', 'e270', 'e271', 'e518', 'e272', 'e273', 'e274', 'e275',
+var QA_PER_BATH = ['e540', 'e295', 'e296', 'e037', 'e253', 'e021', 'e268', 'e269', 'e270', 'e271', 'e518', 'e272', 'e273', 'e274', 'e275',
   'e292', 'e293', 'e294', 'e281', 'e282', 'e283', 'e284', 'e076', 'e267', 'e287', 'e276', 'e277', 'e280', 'e278', 'e279', 'e515'];
 var QA_PER_DOOR = ['e184', 'e185', 'e186', 'e187', 'e026', 'e516', 'e328', 'e318'];
 var QA_WALLPAPER = { e368: '실크', e373: '실크', e369: '합지' };
@@ -1832,6 +1918,7 @@ function qaWon(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,
 //   그대로 바꿨다. 품목·수량·단가(sale/cost)를 이 표에서 그대로 쓰므로 `34평` 버튼을 누르면 그 견적서와
 //   76개 품목·수량·단가가 100% 같게 담긴다. (단가DB public/data/estimate-db.json 은 건드리지 않는다 —
 //   이 표가 34평 기본 단가이고, 표에 없는 다른 품목은 지금처럼 단가DB 값을 쓴다.)
+//   v41.4 — 항목 정리(욕실 철거 2줄→1 · 전기·액세서리 철거 2줄→1 · 청소건→액세서리 세트)로 73줄, 금액 합은 그대로.
 var QA_EPY_RATIO = 27 / 34;          /* 공급 34평 = 전용 27평 */
 var QA_GUIDE_PY = 34;                /* 아래 수치의 기준 평형 */
 /* k — 수량 규칙
@@ -1858,10 +1945,9 @@ var QA_T34 = [
   { id: 'e026', trade: '철거', mid: '문틀·문짝 철거', name: '방문·문틀 철거', unit: '세트', q: 5, k: 'door', s: 56000, c: 28000, why: '방문·문틀 5세트' },
   { id: 'e027', trade: '철거', mid: '몰딩 철거', name: '몰딩·걸레받이 철거', unit: 'm', q: 68, k: 'lin', s: 1500, c: 750, why: '몰딩·걸레받이 철거 68m' },
   { id: 'e022', trade: '철거', mid: '', name: '마루 철거', unit: '평', q: 34, k: 'lin', s: 31000, c: 15500, why: '마루 철거 34평' },
-  { id: 'e021', trade: '철거', mid: '', name: '욕실 도기·천장재 철거', unit: '식', q: 2, k: 'bath', s: 150000, c: 75000, why: '욕실 도기·천장 2식' },
-  { id: 'e037', trade: '철거', mid: '철거', name: '욕실 타일 철거', unit: '개소', q: 2, k: 'bath', s: 364000, c: 182000, why: '욕실 타일 철거 2개소' },
-  { id: 'e036', trade: '철거', mid: '', name: '전등·콘센트·스위치 철거', unit: '식', q: 1, k: 'fix', s: 150000, c: 75000, why: '전등·콘센트 철거 1식' },
-  { id: 'e051', trade: '철거', mid: '', name: '인터폰·도어락·액세서리 철거', unit: '식', q: 1, k: 'fix', s: 91000, c: 45500, why: '인터폰·도어락 철거 1식' },
+  /* v41.4 — 욕실 도기·천장재 철거(e021) + 욕실 타일 철거(e037) → 욕실 철거 한 줄, 전등·콘센트(e036) + 인터폰·도어락(e051) → 한 줄 (금액 합 그대로) */
+  { id: 'e540', trade: '철거', mid: '욕실 철거', name: '욕실 철거 (타일·도기·천장재)', unit: '개소', q: 2, k: 'bath', s: 514000, c: 257000, why: '욕실 철거 2개소' },
+  { id: 'e541', trade: '철거', mid: '전기·잡철물 철거', name: '전기·액세서리 철거 (전등·콘센트·인터폰·도어락)', unit: '식', q: 1, k: 'fix', s: 241000, c: 120500, why: '전기·액세서리 철거 1식' },
   { id: 'e019', trade: '철거', mid: '폐기물 상차·운반', name: '폐기물 반출 (1톤 트럭)', unit: '대', q: 2, k: 'lin', s: 455000, c: 227500, why: '폐기물 반출 2대' },
   { id: 'e054', trade: '철거', mid: '', name: '폐기물 상하차·현장 정리', unit: '식', q: 1, k: 'fix', s: 137000, c: 68500, why: '상하차·현장 정리 1식' },
   { id: 'e113', trade: '전기', mid: '입배선', name: '전체 입배선 교체 (2.5SQ)', unit: '평', q: 34, k: 'lin', s: 51000, c: 40000, why: '입배선 2.5SQ 34평' },
@@ -1889,10 +1975,9 @@ var QA_T34 = [
   { id: 'e276', trade: '욕실', mid: '', name: '욕실 상부장 (플랩·슬라이딩 1200 기성)', unit: '개', q: 2, k: 'bath', s: 250000, c: 200000, why: '욕실 상부장 2개' },
   { id: 'e292', trade: '욕실', mid: '도기세팅', name: '욕실 천장재 SMC', unit: '세트', q: 2, k: 'bath', s: 250000, c: 200000, why: '욕실 천장재 2세트' },
   { id: 'e290', trade: '욕실', mid: '도기세팅', name: '샤워 파티션 (강화유리)', unit: '세트', q: 1, k: 'fix', s: 280000, c: 224000, why: '샤워 파티션 1세트' },
-  { id: 'e281', trade: '욕실', mid: '', name: '욕실 액세서리 세트 (보급형)', unit: '세트', q: 2, k: 'bath', s: 50000, c: 40000, why: '욕실 액세서리 2세트' },
+  { id: 'e281', trade: '욕실', mid: '', name: '욕실 액세서리 세트 (보급형 · 청소건 포함)', unit: '세트', q: 2, k: 'bath', s: 90000, c: 72000, why: '욕실 액세서리 2세트' },
   { id: 'e283', trade: '욕실', mid: '도기세팅', name: '환풍기 (힘펠 휴젠뜨)', unit: '개', q: 2, k: 'bath', s: 220000, c: 176000, why: '환풍기 2개' },
   { id: 'e267', trade: '욕실', mid: '', name: '육가·트렌치 유가', unit: '개', q: 2, k: 'bath', s: 108000, c: 86000, why: '육가·트렌치 2개' },
-  { id: 'e286', trade: '욕실', mid: '', name: '청소건', unit: '개', q: 2, k: 'bath', s: 40000, c: 32000, why: '청소건 2개' },
   { id: 'e519', trade: '중문', mid: '3연동 중문', name: '원슬라이딩 중문', unit: '세트', q: 1, k: 'fix', s: 800000, c: 640000, why: '원슬라이딩 중문 1세트' },
   { id: 'e330', trade: '필름', mid: '', name: '현관문 필름 (방화문)', unit: '개소', q: 1, k: 'fix', s: 220000, c: 176000, why: '현관문 필름 1개소' },
   { id: 'e312', trade: '도장', mid: '도장', name: '발코니 탄성코트 (추가 1곳)', unit: '개소', q: 2, k: 'lin', s: 162000, c: 130000, why: '발코니 탄성코트 추가 2곳' },
@@ -1907,10 +1992,10 @@ var QA_T34 = [
   { id: 'e400', trade: '가구', mid: '', name: '키큰장·냉장고장', unit: 'm', q: 1, k: 'lin', s: 650000, c: 520000, why: '키큰장·냉장고장 1m' },
   { id: 'e402', trade: '가구', mid: '', name: '붙박이장·드레스룸장', unit: 'm', q: 3, k: 'lin', s: 650000, c: 520000, why: '붙박이장·드레스룸 3m' },
   { id: 'elmxgu3bu97449', trade: '가구', mid: '직접 입력', name: '신발장', unit: 'm', q: 1.2, k: 'lin', s: 520000, c: 360000, why: '신발장 1.2m' },
-  { id: 'e454', trade: '실리콘', mid: '실리콘 코킹', name: '실리콘 마감 (전체)', unit: '평', q: 34, k: 'lin', s: 10000, c: 8000, why: '실리콘 34평' },
+  { id: 'e454', trade: '청소', mid: '실리콘 코킹', name: '실리콘 마감 (전체)', unit: '평', q: 34, k: 'lin', s: 10000, c: 8000, why: '실리콘 34평' },
   { id: 'e460', trade: '청소', mid: '공사 청소', name: '공정 중 분진 청소', unit: '평', q: 34, k: 'lin', s: 10000, c: 8000, why: '분진 청소 34평' },
-  { id: 'e464', trade: '준공', mid: '', name: '준공 점검·펀치리스트', unit: '식', q: 1, k: 'fix', s: 20000, c: 15000, why: '준공 점검 1식' },
-  { id: 'e463', trade: '운반', mid: '', name: '자재 양중', unit: '회', q: 2, k: 'lin', s: 225000, c: 180000, why: '자재 양중 2회' },
+  { id: 'e464', trade: '감리', mid: '', name: '준공 점검·펀치리스트', unit: '식', q: 1, k: 'fix', s: 20000, c: 15000, why: '준공 점검 1식' },
+  { id: 'e463', trade: '가설', mid: '', name: '자재 양중', unit: '회', q: 2, k: 'lin', s: 225000, c: 180000, why: '자재 양중 2회' },
   { id: 'e479', trade: '감리', mid: '', name: '현장 감리', unit: '평', q: 34, k: 'lin', s: 20000, c: 16000, why: '현장 감리 34평' },
   { id: 'e481', trade: '감리', mid: '', name: '품질 점검 (방문 1회)', unit: '회', q: 1, k: 'fix', s: 226000, c: 181000, why: '품질 점검 1회' },
   { id: 'e468', trade: '기타', mid: '', name: '현장 경비·소모품', unit: '평', q: 34, k: 'lin', s: 8000, c: 6400, why: '현장 경비 34평' },
@@ -2022,6 +2107,8 @@ function qaRule(line, e){
   if (!qaOn(e)) return null;
   var b = qaBase(e);
   if (!b.ok || !line) return null;
+  /* v41.4 — 창호·타일 계산기로 채운 줄은 자동 물량이 건드리지 않는다. */
+  if (line.calc) return null;
   var id = line.id, unit = line.unit;
   var wT = qaWaste('타일', 0.08), wM = qaWaste('마루', 0.07), wW = qaWaste('도배', 0.10), wF = 0.15, wB = 0.05;
   var r = null;
@@ -2120,6 +2207,7 @@ function qaRefill(all){
     (e.items || []).forEach(function(l){
       var dep = l.unit === 'BOX' || l.id === 'e243';
       if (dep !== second) return;
+      if (l.calc) return;            /* v41.4 — 계산기로 채운 줄은 「수량 다시 채우기」도 그대로 둔다 */
       if (!l.qa && !all) return;
       var r = qaRule(l, e);
       if (r && r.qty){ if (l.qty !== r.qty) n++; l.qty = r.qty; l.qa = 1; }
@@ -2233,6 +2321,7 @@ function qaApplyPreset(py){
   e.qa.rooms = keepRooms > 0 ? Math.max(QA_CNT.rooms[0], Math.round(keepRooms)) : P.rooms;
   e.qa.baths = keepBaths > 0 ? Math.max(QA_CNT.baths[0], Math.round(keepBaths)) : P.baths;
   e.smpsOff = 0;                         /* 기본 반영은 SMPS 도 다시 담는다 */
+  if (e.calc && e.calc.f) e.calc.f = {};   /* v41.4 — 일반 계산기 입력값도 새 평형 기본값으로 */
   if (!Array.isArray(e.items)) e.items = [];
   var rooms = estNum(e.qa.rooms) || P.rooms, baths = estNum(e.qa.baths) || P.baths;
   var add = 0, up = 0;
@@ -2252,6 +2341,7 @@ function qaApplyPreset(py){
     if (!line.mid && r.mid) line.mid = r.mid;
     line.qty = qty; line.sale = r.s; line.cost = r.c;
     line.qa = 1; line.tmpl = 1;
+    delete line.calc; delete line.calcWhy;   /* v41.4 — 평형 기본을 다시 담으면 계산기 표시도 푼다 */
   });
   qaSyncSmps(e, true);
   /* 담긴 공종은 펼쳐서 바로 보이게 */
@@ -2290,6 +2380,7 @@ function qaCountApply(e){
     if (!l) return;
     var r = QA34[l.id];
     if (!r) return;
+    if (l.calc) return;      /* v41.4 — 계산기로 채운 줄은 방·욕실 수가 바뀌어도 그대로(계산기에서 다시 반영) */
     var qty = qaTmplQty(r, py, rooms, baths);
     if (estNum(l.qty) !== qty){ l.qty = qty; n++; touched.push(l); }
     l.qa = 1; l.tmpl = 1;
@@ -2339,6 +2430,8 @@ function qaSetCount(key, d){
 }
 
 function qaLineNoteHTML(line){
+  /* v41.4 — 계산기로 채운 줄: 어디서 왔는지 보여 준다 */
+  if (line && line.calc) return '<span class="qa-tag ec-tag">' + esc(line.calcWhy || (line.calc === 'win' ? '창호 계산기' : (line.calc === 'tile' ? '타일 계산기' : '계산기'))) + '</span>';
   var r = qaRule(line);
   if (!r) return '';
   var out = '';
@@ -2394,7 +2487,7 @@ function qaBarHTML(){
   }
   if (!b.py){
     return '<div class="qa-bar off">' + pys + '<div class="qa-top"><b>물량 자동 산출</b>' + qaToggleHTML() + '</div>'
-      + '<p class="qa-note">위에서 평형(24 · 34 · 38 · 42평)을 누르면 34평 기본 76개 품목이 그 평수 수량으로 담겨요. 기본정보에 평형을 직접 넣어도 됩니다.</p></div>';
+      + '<p class="qa-note">위에서 평형(24 · 34 · 38 · 42평)을 누르면 34평 기본 73개 품목이 그 평수 수량으로 담겨요. 기본정보에 평형을 직접 넣어도 됩니다.</p></div>';
   }
   var auto = (e.items || []).filter(function(l){ return l.qa; }).length;
   var q = e.qa || {};
@@ -2411,7 +2504,7 @@ function qaBarHTML(){
     + '<div class="qa-chips"><span>' + b.py + '평 · 전용 약 ' + Math.round(b.area) + '㎡ · 방 ' + b.rooms + ' · 욕실 ' + b.baths + '</span>'
     + '<button type="button" class="qa-edit' + (EST.qaOpen ? ' on' : '') + '" data-act="est-qa-edit">' + (EST.qaOpen ? '닫기' : '기준 수정 ›') + '</button></div>'
     + form
-    + '<p class="qa-note">평형 버튼 = 34평 기본 76개 품목을 그 평수로 담기 · 방·욕실 개수를 바꾸면 문·욕실 품목 수량이 바로 바뀝니다 · 갈색 수량 = 자동 참고값' + (auto ? ' (' + auto + '줄)' : '') + ' · 직접 고치면 그 값이 우선 · 발주 수량은 할증 포함 추정치예요</p>'
+    + '<p class="qa-note">평형 버튼 = 34평 기본 73개 품목을 그 평수로 담기 · 방·욕실 개수를 바꾸면 문·욕실 품목 수량이 바로 바뀝니다 · 갈색 수량 = 자동 참고값' + (auto ? ' (' + auto + '줄)' : '') + ' · 직접 고치면 그 값이 우선 · 발주 수량은 할증 포함 추정치예요</p>'
     + '</div>';
 }
 function qaMarkManual(line){

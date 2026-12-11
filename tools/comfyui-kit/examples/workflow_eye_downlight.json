@@ -644,7 +644,7 @@
   }
  },
  "135": {
-  "class_type": "ImageCompositeMasked",
+  "class_type": "OHUCompositeGuard",
   "inputs": {
    "destination": [
     "126",
@@ -654,16 +654,17 @@
     "134",
     0
    ],
-   "x": 0,
-   "y": 0,
-   "resize_source": false,
    "mask": [
     "119",
     1
+   ],
+   "material": [
+    "118",
+    0
    ]
   },
   "_meta": {
-   "title": "바닥만 합성"
+   "title": "바닥 합성 검사"
   }
  },
  "136": {
@@ -855,7 +856,7 @@
   }
  },
  "144": {
-  "class_type": "ImageCompositeMasked",
+  "class_type": "OHUCompositeGuard",
   "inputs": {
    "destination": [
     "135",
@@ -865,16 +866,17 @@
     "143",
     0
    ],
-   "x": 0,
-   "y": 0,
-   "resize_source": false,
    "mask": [
     "122",
     1
+   ],
+   "material": [
+    "121",
+    0
    ]
   },
   "_meta": {
-   "title": "벽만 합성"
+   "title": "벽 합성 검사"
   }
  },
  "145": {
@@ -1049,7 +1051,7 @@
    "cfg": 4.5,
    "sampler_name": "dpmpp_2m",
    "scheduler": "karras",
-   "denoise": 0.22
+   "denoise": 0.2
   },
   "_meta": {
    "title": "3차 미세 디테일 (tile)"

@@ -111,10 +111,13 @@ for %%F in (
     set MISS=1
   )
 )
+rem v41.1 - 모델 파일 크기 검사: 다운로드가 끊겨 잘린 파일을 잡는다(verify_models.py)
+"%PY%" "%~dp0verify_models.py" "%COMFY_DIR%" sdxl
+if errorlevel 1 set MISS=1
 if "%MISS%"=="1" (
   echo.
-  echo  일부 파일이 없습니다. 인터넷을 확인하고 이 파일을 다시 실행하면
-  echo  이미 받은 파일은 건너뛰고 없는 것만 받습니다.
+  echo  일부 파일이 없거나 크기가 맞지 않습니다. 인터넷을 확인하고 이 파일을 다시 실행하면
+  echo  이미 받은 파일은 건너뛰고 없는 것만 받습니다. 크기가 다른 파일은 지우고 다시 실행하세요.
 ) else (
   echo.
   echo  모두 준비되었습니다. [O] 10개. 이제 2_start_OHU_comfyui.bat 을 켜세요.

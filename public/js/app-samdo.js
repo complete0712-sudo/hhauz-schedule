@@ -409,8 +409,11 @@ function sdComfyResultHTML() {
   }
   if (!r) return '';
   if (r.online !== true) {
+    /* v41.1 — 실패 원인 분류(서버 꺼짐/프록시/주소 오류)를 함께 보여 준다 */
     return '<div class="sd-note bad"><b>ComfyUI 에 연결하지 못했습니다' + (r.code ? ' · ' + esc(r.code) : '') + '</b>'
-      + '<span>' + esc(r.message || '주소와 PC 상태를 확인해 주세요.') + '</span></div>';
+      + '<span>' + esc(r.message || '주소와 PC 상태를 확인해 주세요.') + '</span>'
+      + (r.diagnosis && r.diagnosis.message ? '<span>' + esc(r.diagnosis.message) + '</span>' : '')
+      + '</div>';
   }
   var gpu = r.gpu || {};
   var vram = gpu.vramTotalMb ? (Math.round(gpu.vramTotalMb / 1024 * 10) / 10) + 'GB' : '—';
@@ -437,6 +440,14 @@ function sdComfyResultHTML() {
     paramRows += r.sam.available
       ? '<li class="ok"><em>SAM 정밀 경계</em><span>' + esc(r.sam.node || '') + '</span><b>우선 사용</b></li>'
       : '<li class="mute"><em>SAM 정밀 경계</em><span>없으면 OneFormer 사용</span><b>선택 사항</b></li>';
+  }
+  /* v41.1 — VRAM 으로 가능한 화질 단계(추정치) */
+  if (r.vramGuide && Array.isArray(r.vramGuide.rows)) {
+    paramRows += r.vramGuide.rows.map(function (g) {
+      var cls = g.ok ? 'ok' : (g.unknown ? 'mute' : 'bad');
+      var label = g.ok ? '가능' : (g.unknown ? '확인 불가' : 'VRAM 부족');
+      return '<li class="' + cls + '"><em>' + esc(g.label) + ' 화질</em><span>필요 VRAM 약 ' + Math.round(g.needMb / 1024) + 'GB (추정)</span><b>' + label + '</b></li>';
+    }).join('');
   }
   var paramBad = (r.paramChecks || []).filter(function (p) { return p.ok === false; });
   var fix = [];
@@ -1869,7 +1880,22 @@ function sdmAreasHTML() {
   var applied = sdmAppliedLine(c);
   var cov = String(c.coverageLine || '');
   var struct = (SDM.structureScore == null) ? '' : '구조 일치 ' + SDM.structureScore + '%';
-  if (!line && !c.modeLabel && !eng && !scene && !applied && !cov && !struct) return '';
+  /* v41.1 — 서버 검수 기록(재시도 전후·경고) · 성능 기록 · 합성 검사 */
+  var stRec = c.structure || null;
+  if (!struct && stRec && stRec.score != null) struct = '구조 일치 ' + (stRec.afterScore != null ? stRec.afterScore : stRec.score) + '%';
+  var structNote = (stRec && stRec.beforeScore != null && stRec.afterScore != null)
+    ? '재시도 전 ' + stRec.beforeScore + '% → 후 ' + stRec.afterScore + '%' : '';
+  var structWarn = (stRec && stRec.warning) ? String(stRec.warning) : '';
+  var perfTxt = '';
+  if (c.perf) {
+    var pf = [];
+    if (c.perf.ms != null) { var secs = Math.round(c.perf.ms / 1000); pf.push('소요 ' + (secs >= 60 ? Math.floor(secs / 60) + '분 ' + (secs % 60) + '초' : secs + '초')); }
+    if (c.perf.vramUsedMb != null && c.perf.vramTotalMb) pf.push('VRAM ' + (Math.round(c.perf.vramUsedMb / 102.4) / 10) + '/' + (Math.round(c.perf.vramTotalMb / 102.4) / 10) + 'GB(완료 시점)');
+    if (c.perf.gpu) pf.push(String(c.perf.gpu).replace(/^NVIDIA\s+/i, ''));
+    perfTxt = pf.join(' · ');
+  }
+  var guardTxt = String(c.guardLine || c.guardNote || '');
+  if (!line && !c.modeLabel && !eng && !scene && !applied && !cov && !struct && !perfTxt && !guardTxt) return '';
   return '<div class="sdm-areas">'
     + (c.modeLabel ? '<em class="sdm-area-mode">' + esc(c.modeLabel) + '</em>' : '')
     + (line ? '<p><b>자재가 들어간 자리</b><span>' + esc(line) + '</span></p>' : '')
@@ -1878,7 +1904,10 @@ function sdmAreasHTML() {
     + (scene ? '<p><b>사진 자동 인식</b><span>' + esc(scene) + '</span></p>' : '')
     + (applied ? '<p><b>적용값</b><span>' + esc(applied) + '</span></p>' : '')
     + (cov ? '<p><b>영역 비율</b><span>' + esc(cov) + '</span></p>' : '')
-    + (struct ? '<p><b>자동 검수</b><span>' + esc(struct) + ' (원본과 결과의 윤곽 비교)</span></p>' : '')
+    + (struct ? '<p><b>자동 검수</b><span>' + esc(struct) + (structNote ? ' · ' + esc(structNote) : ' (원본과 결과의 윤곽 비교)') + '</span></p>' : '')
+    + (structWarn ? '<p><b>구조 경고</b><span style="color:#b3261e">' + esc(structWarn) + '</span></p>' : '')
+    + (perfTxt ? '<p><b>성능</b><span>' + esc(perfTxt) + '</span></p>' : '')
+    + (guardTxt ? '<p><b>합성 검사</b><span>' + esc(guardTxt) + '</span></p>' : '')
     + '</div>';
 }
 
@@ -2005,7 +2034,55 @@ async function sdmMeasureStructure() {
     if (SDM.resultSrc !== key || !b) return;
     SDM.structureScore = sdmEdgeScore(a.g, b.g, a.w, a.h);
     if (SDM.open) sdmPaint();
+    /* v41.1 — 서버에 보고한다. 기준 미달이면 서버가 구조 강도를 올려 자동 1회 재시도한다. */
+    sdmReportStructure(SDM.structureScore);
   } catch (e) { /* 검수 실패는 조용히 넘긴다 */ }
+}
+
+/*
+ * v41.1 — 구조 일치율 보고. 결과 파일마다 한 번만 보낸다.
+ * 서버가 재시도를 시작하면(retry) 새 결과를 기다리고 검수까지 이어서 진행한다 —
+ * 새 결과는 다시 측정·보고되지만 서버는 재시도 결과를 기록만 하고 다시 재시도하지 않는다.
+ */
+async function sdmReportStructure(score) {
+  try {
+    var job = SDM.job;
+    if (!job || !job.id || !job.resultFileId) return;
+    var rid = job.resultFileId;
+    if (SDM._structReportedFor === rid) return;
+    SDM._structReportedFor = rid;
+    var r = await sdApi('POST', '/jobs/' + encodeURIComponent(job.id) + '/structure', { score: score }, 30000);
+    if (!r || !r.ok) return;
+    if (!r.retry) { await sdmRefresh(); sdmPaintIfOpen(); return; }
+    if (r.job) sdmSetJob(r.job);
+    SDM.stage = 'running';
+    SDM.busy = true;
+    sdmPaintIfOpen();
+    sdmPollStart();
+    var cw = await sdComfyWait(job.id);
+    if (cw && cw.state === 'done') {
+      var rev = await sdApi('POST', '/jobs/' + encodeURIComponent(job.id) + '/review', {}, 50000);
+      if (rev && rev.job) sdmSetJob(rev.job);
+      await sdmRefresh();
+      var j2 = SDM.job || {};
+      if (j2.status === 'completed' && j2.resultFileId) {
+        SDM.stage = 'done';
+        SDM.structureScore = null;
+        SDM._structFor = '';
+        try { SDM.resultSrc = await sdBlobUrl(j2.id, j2.resultFileId); } catch (e) {}
+      } else {
+        SDM.stage = 'failed';
+        SDM.error = j2.errorMessage || '구조 자동 재시도 렌더링이 끝나지 않았습니다.';
+        SDM.errorCode = j2.errorCode || '';
+      }
+    } else {
+      SDM.stage = 'failed';
+      SDM.error = (cw && cw.error) || '구조 자동 재시도 결과를 확인하지 못했습니다.';
+    }
+    SDM.busy = false;
+    sdmPollStop();
+    sdmPaintIfOpen();
+  } catch (e) { /* 보고 실패는 조용히 — 결과 표시는 그대로 둔다 */ }
 }
 
 function sdmChipsHTML() {

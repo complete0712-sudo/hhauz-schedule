@@ -58,7 +58,10 @@ import {
   /* v40.87 — 영역 % 수집 · 적용값 요약 · 스케일 추정(반경 환산) */
   collectRegionCoverage, regionCoverageLine, viewLightLine, downlightRadiusForScale,
   /* v40.88 — 기존 조명 추정 적용 · 원본 톤 맞춤 · SAM 탐지 */
-  adjustLightForTone, lightEstimateHint, probeSam, DIRECTION_KO
+  adjustLightForTone, lightEstimateHint, probeSam, DIRECTION_KO,
+  /* v41.1 — 구조 자동 감지(판정·단계 상승) · 성능 기록 · 합성 검사 보고 수집 */
+  structureVerdict, nextStructureStep, STRUCTURE_MIN_SCORE,
+  getSystemStats, perfRecord, collectGuardReports, guardReportsLine
 } from '../lib/samdo/comfyui.js';
 /* v40.83 — 공간 사진 자동 인식(시점 · 남길 물체 · 지울 도면 표시) */
 import { analyzeScene, sceneForSdxl, sceneLine, daylightNoteOf } from '../lib/samdo/scene.js';
@@ -489,6 +492,19 @@ async function handleComfyStatus(req, res, body, cfg) {
     coverage = collectRegionCoverage(h.row, job.comfy.regionMaskNodes);
     coverageLine = regionCoverageLine(coverage);
   } catch (e) { coverage = []; coverageLine = ''; }
+  /* v41.1 — 합성 검사 보고: 영역별 마스크 밖 변화량·자재 색 거리·폴백 여부. 실패해도 완료는 진행한다. */
+  var guardReports = [];
+  var guardLine = '';
+  try {
+    guardReports = collectGuardReports(h.row, job.comfy.guardNodes);
+    guardLine = guardReportsLine(guardReports);
+  } catch (e) { guardReports = []; guardLine = ''; }
+  /* v41.1 — 성능 기록: 제출→완료 소요 시간 + 완료 시점 VRAM 스냅샷. 조회 실패해도 완료는 진행한다. */
+  var perf = null;
+  try {
+    var statsNow = await getSystemStats(job.comfy.url, 6000);
+    perf = perfRecord({ submittedAt: job.comfy.submittedAt, finishedAt: new Date().toISOString(), quality: job.quality, stats: statsNow });
+  } catch (e) { perf = null; }
   var saved2 = await updateJob(job.id, function (j) {
     if (j.status === 'cancelled') return null;
     if (j.resultFileId) return null;
@@ -512,6 +528,8 @@ async function handleComfyStatus(req, res, body, cfg) {
     j.resultHeight = null;
     /* v40.87 — 영역 % */
     if (j.comfy) { j.comfy.coverage = coverage; j.comfy.coverageLine = coverageLine; }
+    /* v41.1 — 합성 검사 보고 · 성능 기록 */
+    if (j.comfy) { j.comfy.guardReports = guardReports; j.comfy.guardLine = guardLine; if (perf) j.comfy.perf = perf; }
     j.comfy.finishedAt = new Date().toISOString();
     j.comfy.output = img;
     j.status = 'reviewing';
@@ -525,6 +543,117 @@ async function handleComfyStatus(req, res, body, cfg) {
   await indexPut(summaryOf(saved2.job));
   await bumpStats(ymNow(), { calls: 1, model: 'comfyui-sdxl', siteId: job.projectId });
   return sendJson(res, 200, { ok: true, state: 'done', job: saved2.job, comfy: saved2.job.comfy });
+}
+
+/*
+ * `comfy_structure` — v41.1 구조 자동 감지 (POST /api/samdo/jobs/{id}/structure, body { score }).
+ * 브라우저가 잰 구조 일치율(원본↔결과 Sobel 엣지 겹침 — 서버는 JPEG 디코딩을 하지 않아
+ * 브라우저 측정값을 쓴다)을 기록하고, 기준 미달이면 구조 강도를 한 단계 올려 자동 1회 재제출한다.
+ *   · 재시도는 정확히 1회 — 재시도 결과의 보고는 afterScore 로 기록만 한다.
+ *   · 재시도 후에도 미달이면 경고를 남기고 결과는 그대로 돌려준다(사용자 판단).
+ *   · Qwen 엔진은 구조를 거는 ControlNet 이 없어 경고만 기록한다.
+ */
+async function handleComfyStructure(req, res, id, body, cfg, providers) {
+  var b = (body && typeof body === 'object') ? body : {};
+  var jobId = cleanId(String(id || b.jobId || q(req, 'jobId') || ''));
+  var job = jobId ? await readJob(jobId) : null;
+  if (!job) return sendJson(res, 404, { ok: false, code: 'SAMDO_NOT_FOUND', error: '작업을 찾지 못했습니다.' });
+  var score = Number(b.score);
+  if (!Number.isFinite(score) || score < 0 || score > 100) {
+    return sendJson(res, 400, { ok: false, code: 'COMFY_BAD_SCORE', error: '구조 일치율 값이 올바르지 않습니다.' });
+  }
+  if (!job.comfy || !job.comfy.promptId || !job.resultFileId) {
+    return sendJson(res, 409, { ok: false, code: 'COMFY_NO_RESULT', error: '구조 검수를 할 ComfyUI 결과가 없습니다.' });
+  }
+  var c = job.comfy;
+  var verdict = structureVerdict(score);
+  var awaitingAfter = !!(c.structureRetry && c.structureRetry.pendingResult);
+
+  /* 이미 이 결과로 판정이 끝났으면 그대로 — 브라우저가 다시 불러도 재시도는 없다(멱등). */
+  if (c.structure && c.structure.resultId === job.resultFileId && !awaitingAfter) {
+    return sendJson(res, 200, { ok: true, retry: false, structure: c.structure, job: job });
+  }
+
+  async function recordOnly(structure) {
+    var r = await updateJob(job.id, function (j) {
+      if (!j.comfy) return null;
+      j.comfy.structure = structure;
+      return j;
+    });
+    var jj = (r && r.job) || job;
+    return sendJson(res, 200, { ok: true, retry: false, warning: !!structure.warning, structure: structure, job: jj });
+  }
+
+  /* 재시도 결과에 대한 보고 — 전후 일치율을 나란히 남기고 여기서 끝낸다. */
+  if (awaitingAfter) {
+    var after = await updateJob(job.id, function (j) {
+      if (!j.comfy) return null;
+      var s = j.comfy.structure || {};
+      s.afterScore = verdict.score;
+      s.resultId = j.resultFileId;
+      s.checkedAt = new Date().toISOString();
+      s.warning = verdict.pass ? '' : '구조 변경 의심 — 구조 강도를 올려 다시 그렸지만 일치율이 기준(' + STRUCTURE_MIN_SCORE + '%)에 못 미쳤습니다';
+      j.comfy.structure = s;
+      if (j.comfy.structureRetry) j.comfy.structureRetry.pendingResult = false;
+      return j;
+    });
+    var ajob = (after && after.job) || job;
+    return sendJson(res, 200, { ok: true, retry: false, warning: !verdict.pass, structure: ajob.comfy ? ajob.comfy.structure : null, job: ajob });
+  }
+
+  var first = {
+    score: verdict.score, threshold: STRUCTURE_MIN_SCORE,
+    resultId: job.resultFileId, checkedAt: new Date().toISOString(), warning: ''
+  };
+  if (verdict.pass) return recordOnly(first);
+
+  /* 기준 미달 — 올릴 단계가 있고 ComfyUI 로 다시 돌릴 수 있을 때만 재시도한다. */
+  var step = c.engine === 'sdxl' ? nextStructureStep(c.mode, c.structureBoost) : null;
+  var canRun = !!(providers.image && providers.image.provider === 'comfyui');
+  if (!step || !canRun) {
+    first.warning = '구조 변경 의심 — 일치율 ' + verdict.score + '% (기준 ' + STRUCTURE_MIN_SCORE + '%)';
+    return recordOnly(first);
+  }
+  var src = await readSamdoFile(job.sourceFileId);
+  if (!src || !src.base64) {
+    first.warning = '구조 변경 의심 — 일치율 ' + verdict.score + '% · 원본을 다시 읽지 못해 자동 재시도를 하지 못했습니다';
+    return recordOnly(first);
+  }
+  var srcBuf = Buffer.from(src.base64, 'base64');
+  var srcType = sniffImage(srcBuf) || src.type || 'image/png';
+  var jobForSubmit = Object.assign({}, job, { mode: step.mode, structureBoost: step.boosted });
+  var sub = await comfySubmit(jobForSubmit, providers, { base64: src.base64, type: srcType });
+  if (!sub.ok) {
+    first.warning = '구조 변경 의심 — 일치율 ' + verdict.score + '% · 자동 재시도 제출 실패(' + (sub.code || 'COMFY_FAILED') + ')';
+    return recordOnly(first);
+  }
+  var oldResultId = job.resultFileId;
+  var retried = await updateJob(job.id, function (j) {
+    if (j.status === 'cancelled') return null;
+    j.comfy = comfyRecord(sub, j, providers.image.url);
+    j.comfy.structure = {
+      score: verdict.score, beforeScore: verdict.score, threshold: STRUCTURE_MIN_SCORE,
+      retried: true, checkedAt: new Date().toISOString(),
+      warning: '구조 변경 의심 — 구조 강도를 올려 다시 렌더링 중입니다'
+    };
+    j.comfy.structureRetry = { fromScore: verdict.score, mode: step.mode, boosted: step.boosted, pendingResult: true, at: new Date().toISOString() };
+    if (sub.scene) j.scene = sub.scene;
+    j.resultFileId = '';
+    j.resultMime = '';
+    j.resultBytes = 0;
+    j.resultWidth = null;
+    j.resultHeight = null;
+    j.status = 'generating';
+    j.reviewStatus = '';
+    return j;
+  });
+  if (!retried.ok || !retried.job) {
+    return sendJson(res, 409, { ok: false, code: 'SAMDO_CANCELLED', error: '취소된 작업입니다.' });
+  }
+  if (oldResultId) { try { await deleteSamdoFile(oldResultId); } catch (e) {} }
+  await indexPut(summaryOf(retried.job));
+  await bumpStats(ymNow(), { calls: 1, model: 'comfyui-sdxl', siteId: job.projectId });
+  return sendJson(res, 200, { ok: true, retry: true, structure: retried.job.comfy.structure, job: retried.job, comfy: retried.job.comfy });
 }
 
 /* 자재 사진 참조(사진 id · 공개 주소 · data URL) → 실제 바이트. 못 읽으면 null(그 자재는 건너뜀). */
@@ -661,6 +790,9 @@ async function comfySubmit(job, providers, src) {
     lightBrightness: effBright, downlight: job.downlight,
     /* v40.89 — 카메라 후처리(작업에 저장된 값 · 옛 작업은 기본 켬·약하게) */
     cameraFinish: job.cameraFinish, cameraFinishLevel: job.cameraFinishLevel,
+    /* v41.1 — 구조 부스트(자동 재시도 때만 job 에 실려 온다) · 합성 검사 */
+    structureBoost: job.structureBoost === true,
+    compositeGuard: job.compositeGuard !== false,
     /* v40.88 — 마스크 소스 */
     maskSource: maskSource,
     /* v40.87 — 스케일 추정이 정한 반경(없으면 undefined → 기본값) */
@@ -673,22 +805,27 @@ async function comfySubmit(job, providers, src) {
     models: models,
     tag: job.id
   };
-  var built = buildEngineWorkflow(buildArgs);
+  var curArgs = Object.assign({}, buildArgs);
+  var built = buildEngineWorkflow(curArgs);
   var sub = await submitPrompt(url, built.workflow, 20000);
   var finishNote = '';
-  /* v40.89 — fail-soft: PC 에 카메라 후처리 노드가 없어(키트 미갱신) 제출이 막히면
-     후처리만 빼고 한 번 다시 제출한다 — 후처리 실패가 렌더 전체를 막지 않게. */
-  if (!sub.ok && built.cameraFinish) {
+  var guardNote = '';
+  /* fail-soft (v40.89 카메라 후처리 · v41.1 합성 검사): PC 에 전용 노드가 없어(키트 미갱신)
+     제출이 막히면 그 기능만 빼고 다시 제출한다 — 노드 하나가 렌더 전체를 막지 않게.
+     두 노드가 다 없으면 한 번씩 차례로 빼며 최대 2회까지 다시 만든다. */
+  for (var dropTry = 0; dropTry < 2 && !sub.ok; dropTry++) {
     var errText = String(sub.message || '') + ' ' + JSON.stringify(sub.nodeErrors || {});
-    if (errText.indexOf('OHUCameraFinish') >= 0) {
-      var rebuilt = buildEngineWorkflow(Object.assign({}, buildArgs, { cameraFinish: false }));
-      var sub2 = await submitPrompt(url, rebuilt.workflow, 20000);
-      if (sub2.ok) {
-        built = rebuilt;
-        sub = sub2;
-        finishNote = '카메라 후처리 노드 없음 — 후처리 없이 진행(PC 키트 갱신 필요)';
-      }
-    }
+    if (built.compositeGuard && errText.indexOf('OHUCompositeGuard') >= 0) {
+      curArgs = Object.assign({}, curArgs, { compositeGuard: false });
+      guardNote = '합성 검사 노드 없음 — 일반 합성으로 진행(PC 키트 갱신 필요)';
+    } else if (built.cameraFinish && errText.indexOf('OHUCameraFinish') >= 0) {
+      curArgs = Object.assign({}, curArgs, { cameraFinish: false });
+      finishNote = '카메라 후처리 노드 없음 — 후처리 없이 진행(PC 키트 갱신 필요)';
+    } else break;
+    var rebuilt = buildEngineWorkflow(curArgs);
+    var subNext = await submitPrompt(url, rebuilt.workflow, 20000);
+    if (subNext.ok) { built = rebuilt; sub = subNext; break; }
+    built = rebuilt; sub = subNext;
   }
   if (!sub.ok) return { ok: false, stage: 'prompt', code: sub.code || 'COMFY_PROMPT', message: sub.message, nodeErrors: sub.nodeErrors, built: built };
   /* v40.87 — 완료 후 coverage 를 읽을 영역 마스크 노드 목록(노드 id ↔ 영역) */
@@ -696,6 +833,13 @@ async function comfySubmit(job, providers, src) {
     return built.workflow[id] && built.workflow[id].class_type === 'OHURegionMask';
   }).map(function (id) {
     return { id: id, region: String((built.workflow[id].inputs || {}).region || '') };
+  });
+  /* v41.1 — 완료 후 합성 검사 보고를 읽을 노드 목록(노드 id ↔ 영역) */
+  var guardNodes = Object.keys(built.workflow || {}).filter(function (id) {
+    return built.workflow[id] && built.workflow[id].class_type === 'OHUCompositeGuard';
+  }).map(function (id, idx) {
+    /* 가드 노드는 인페인팅 순서대로 만들어진다 — inpainted[idx] 가 그 영역이다 */
+    return { id: id, region: String((built.inpainted || [])[idx] || '') };
   });
   var vlBits = viewLightLine({
     viewAngle: built.viewAngle, lightTempK: built.lightTempK, lightBrightness: built.lightBrightness,
@@ -713,6 +857,9 @@ async function comfySubmit(job, providers, src) {
     /* v40.89 — 카메라 후처리 · 3차 미세 디테일 적용 여부 */
     cameraFinish: built.cameraFinish, cameraFinishLevel: built.cameraFinishLevel,
     detailPass: !!built.detailPass, finishNote: finishNote,
+    /* v41.1 — 구조 부스트 · 합성 검사 노드/메모 */
+    structureBoost: !!built.structureBoost, compositeGuard: built.compositeGuard !== false,
+    guardNodes: guardNodes, guardNote: guardNote,
     /* v41.0 — A~E 단계 구성 */
     stages: built.stages || [],
     /* v41.2 — 실제로 들어간 울트라 실사 단계 */
@@ -733,6 +880,76 @@ async function comfySubmit(job, providers, src) {
         + (vlBits ? ' · ' + vlBits : '') + ' · '
         + built.size.width + '×' + built.size.height + ' → ' + built.output.width + '×' + built.output.height
       : describeRun({ quality: job.quality, mode: built.mode, size: built.size, output: built.output, materials: built.info.materials, viewAngle: built.viewAngle, lightTempK: built.lightTempK, lightBrightness: built.lightBrightness, downlight: built.downlight, downlightRadius: built.downlightRadius, cameraFinish: built.cameraFinish, cameraFinishLevel: built.cameraFinishLevel, daylightNote: daylightNote, scaleNote: scaleNote, lightNote: lightNote, toneNote: toneNote, maskNote: maskNote, cameraNote: built.cameraNote || '' })
+  };
+}
+
+/*
+ * ComfyUI 제출 결과 → 작업에 남길 comfy 기록 한 덩어리.
+ * handleRun(첫 실행)과 구조 자동 재시도(handleComfyStructure)가 같은 모양을 쓴다.
+ */
+function comfyRecord(sub, j, url) {
+  return {
+    url: url,
+    promptId: sub.promptId,
+    submittedAt: new Date().toISOString(),
+    size: sub.size,
+    output: sub.output || null,
+    preset: sub.preset ? sub.preset.key : '',
+    /* v40.81 — v3 그래프: Tile 디테일 패스를 쓰고, 어느 자재가 어느 영역에 들어갔는지 남긴다. */
+    mode: sub.mode || j.mode || DEFAULT_MODE,
+    modeLabel: sub.engine === 'qwen' ? MODE_LABELS.photo : (MODE_LABELS[sub.mode || j.mode || DEFAULT_MODE] || ''),
+    materials: sub.materials || [],
+    /* v40.82 — 자재대로 다시 그린 영역(인페인팅) */
+    inpainted: sub.inpainted || [],
+    /* v40.85 — 각도·조명 적용값 */
+    viewAngle: sub.viewAngle || 'top',
+    viewLabel: sub.viewLabel || (VIEW_ANGLES[sub.viewAngle] ? VIEW_ANGLES[sub.viewAngle].label : '탑뷰'),
+    lightTempK: sub.lightTempK || 3500,
+    lightBrightness: sub.lightBrightness == null ? 1 : sub.lightBrightness,
+    downlight: sub.downlight !== false,
+    /* v40.87 — 반경·추정 정보 · 영역 %(완료 때 채운다) */
+    downlightRadius: sub.downlightRadius == null ? 0.13 : sub.downlightRadius,
+    scaleNote: sub.scaleNote || '',
+    daylightNote: sub.daylightNote || '',
+    regionMaskNodes: sub.regionMaskNodes || [],
+    coverage: [],
+    coverageLine: '',
+    /* v40.88 — 추정·톤·마스크·카메라 메모 */
+    lightNote: sub.lightNote || '',
+    toneNote: sub.toneNote || '',
+    maskSource: sub.maskSource || 'oneformer',
+    cameraNote: sub.cameraNote || '',
+    /* v40.89 — 카메라 후처리 · 3차 미세 디테일 */
+    cameraFinish: sub.cameraFinish !== false,
+    cameraFinishLevel: sub.cameraFinishLevel || 'low',
+    detailPass: !!sub.detailPass,
+    finishNote: sub.finishNote || '',
+    /* v41.0 — A~E 단계 구성 */
+    stages: sub.stages || [],
+    /* v41.2 — 실제로 들어간 울트라 실사 단계 */
+    ultraStages: sub.ultraStages || [],
+    ultraStageLabels: sub.ultraStageLabels || [],
+    /* v41.1 — 구조 부스트 · 합성 검사(노드·메모·보고) · 성능 기록 · 구조 검수 */
+    structureBoost: !!sub.structureBoost,
+    guardNodes: sub.guardNodes || [],
+    guardNote: sub.guardNote || '',
+    guardReports: [],
+    guardLine: '',
+    perf: null,
+    structure: null,
+    /* v40.83 — 쓴 엔진 · 공간 사진 자동 인식 */
+    engine: sub.engine || 'sdxl',
+    engineLabel: sub.engineLabel || '',
+    engineWhy: sub.engineWhy || '',
+    variant: sub.variant || '',
+    sceneLine: sub.sceneLine || '',
+    tile: sub.engine !== 'qwen',
+    upscale: true,
+    sampler: (sub.preset && sub.preset.sampler) || '',
+    pipeline: sub.pipeline || [],
+    materialImages: sub.materialNames.length ? sub.materialNames.length : 0,
+    uploadedSource: sub.uploadedSource || '',
+    describe: sub.describe || ''
   };
 }
 
@@ -1026,61 +1243,7 @@ async function handleRun(req, res, id, cfg, providers) {
       var claimed2 = await updateJob(id, function (j) {
         if (j.status === 'cancelled') return null;
         j.status = 'generating';
-        j.comfy = {
-          url: providers.image.url,
-          promptId: sub.promptId,
-          submittedAt: new Date().toISOString(),
-          size: sub.size,
-          output: sub.output || null,
-          preset: sub.preset ? sub.preset.key : '',
-          /* v40.81 — v3 그래프: Tile 디테일 패스를 쓰고, 어느 자재가 어느 영역에 들어갔는지 남긴다. */
-          mode: sub.mode || j.mode || DEFAULT_MODE,
-          modeLabel: sub.engine === 'qwen' ? MODE_LABELS.photo : (MODE_LABELS[sub.mode || j.mode || DEFAULT_MODE] || ''),
-          materials: sub.materials || [],
-          /* v40.82 — 자재대로 다시 그린 영역(인페인팅) */
-          inpainted: sub.inpainted || [],
-          /* v40.85 — 각도·조명 적용값 */
-          viewAngle: sub.viewAngle || 'top',
-          viewLabel: sub.viewLabel || (VIEW_ANGLES[sub.viewAngle] ? VIEW_ANGLES[sub.viewAngle].label : '탑뷰'),
-          lightTempK: sub.lightTempK || 3500,
-          lightBrightness: sub.lightBrightness == null ? 1 : sub.lightBrightness,
-          downlight: sub.downlight !== false,
-          /* v40.87 — 반경·추정 정보 · 영역 %(완료 때 채운다) */
-          downlightRadius: sub.downlightRadius == null ? 0.13 : sub.downlightRadius,
-          scaleNote: sub.scaleNote || '',
-          daylightNote: sub.daylightNote || '',
-          regionMaskNodes: sub.regionMaskNodes || [],
-          coverage: [],
-          coverageLine: '',
-          /* v40.88 — 추정·톤·마스크·카메라 메모 */
-          lightNote: sub.lightNote || '',
-          toneNote: sub.toneNote || '',
-          maskSource: sub.maskSource || 'oneformer',
-          cameraNote: sub.cameraNote || '',
-          /* v40.89 — 카메라 후처리 · 3차 미세 디테일 */
-          cameraFinish: sub.cameraFinish !== false,
-          cameraFinishLevel: sub.cameraFinishLevel || 'low',
-          detailPass: !!sub.detailPass,
-          finishNote: sub.finishNote || '',
-          /* v41.0 — A~E 단계 구성 */
-          stages: sub.stages || [],
-          /* v41.2 — 실제로 들어간 울트라 실사 단계 */
-          ultraStages: sub.ultraStages || [],
-          ultraStageLabels: sub.ultraStageLabels || [],
-          /* v40.83 — 쓴 엔진 · 공간 사진 자동 인식 */
-          engine: sub.engine || 'sdxl',
-          engineLabel: sub.engineLabel || '',
-          engineWhy: sub.engineWhy || '',
-          variant: sub.variant || '',
-          sceneLine: sub.sceneLine || '',
-          tile: sub.engine !== 'qwen',
-          upscale: true,
-          sampler: (sub.preset && sub.preset.sampler) || '',
-          pipeline: sub.pipeline || [],
-          materialImages: sub.materialNames.length ? sub.materialNames.length : 0,
-          uploadedSource: sub.uploadedSource || '',
-          describe: sub.describe || ''
-        };
+        j.comfy = comfyRecord(sub, j, providers.image.url);
         /* v40.83 — 다시 돌릴 때 같은 분석을 쓴다 */
         if (sub.scene) j.scene = sub.scene;
         return j;
@@ -1502,6 +1665,8 @@ export default async function handler(req, res) {
     }
     if (method !== 'POST') return sendJson(res, 405, { ok: false, error: 'Method Not Allowed' });
     if (sub === 'run') return handleRun(req, res, id, cfg, providers);
+    /* v41.1 — 구조 일치율 보고 + 자동 1회 재시도 */
+    if (sub === 'structure') return handleComfyStructure(req, res, id, body, cfg, providers);
     if (sub === 'review') return handleReview(req, res, id, cfg, providers);
     if (sub === 'retry') return handleRetry(req, res, id, cfg);
     if (sub === 'cancel') return handleCancel(req, res, id);
