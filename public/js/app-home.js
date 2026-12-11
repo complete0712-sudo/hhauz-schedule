@@ -254,7 +254,7 @@ function hcCatHTML(){
   var idx = hcIndexOf(c.id), n = hcCats().length;
   return hcHeadHTML('카테고리 편집', '이름 · 아이콘 · 순서 · 표시를 바꿉니다')
     + '<div class="hc-body">'
-    +   '<button type="button" class="hc-back" data-act="hc-list">‹ 카테고리 관리</button>'
+    +   '<button type="button" class="hc-back" data-act="hc-list">← 카테고리 관리</button>'
     +   '<label class="hc-f"><span>이름</span>'
     +     '<input id="hcName" maxlength="20" value="' + esc(c.title) + '" placeholder="카테고리 이름" autocomplete="off"></label>'
     +   '<div class="hc-f"><span>아이콘</span><div class="hc-icons">' + icons + '</div></div>'

@@ -2245,7 +2245,8 @@
     }
 
     if (isAdmin && sub !== 'tasks' && !winBarOn()){
-      html += '<div class="subback"><button type="button" class="linkbtn" data-act="go-home">← 홈으로 돌아가기</button></div>';
+      /* v41.15 — 뒤로 버튼 통일: 목록 아래 가운데가 아니라 화면 맨 위 왼쪽 첫 칸. */
+      html = '<div class="subback"><button type="button" class="linkbtn" data-act="go-home">← 홈으로 돌아가기</button></div>' + html;
     }
     /* 시공자 화면 — 상세 정보는 공정 아래에 두고, 맨 위는 원터치 복사 카드가 맡는다. */
     if (PARTNER_MODE && sub === 'tasks'){
