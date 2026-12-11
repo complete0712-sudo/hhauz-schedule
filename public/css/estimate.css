@@ -363,6 +363,25 @@ body.est-view .content{padding-bottom:10px}
 .est-eh-acts button{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--card);
   color:var(--sub);display:grid;place-items:center;cursor:pointer;padding:0;font-family:inherit}
 .est-eh-acts button:hover{color:var(--ink);border-color:var(--line-strong);background:var(--bg-2)}
+/* v41.5 — 초기화 버튼은 아이콘만으로 알아보기 어려워 글자 라벨을 함께 보인다 */
+.est-eh-acts button.est-reset{width:auto;padding:0 10px;display:flex;align-items:center;gap:5px;
+  font-size:12px;font-weight:700;white-space:nowrap}
+
+/* v41.5 — 진입 시 현장선택 팝업 (기존 시트 창과 같은 틀) */
+.esp-sheet{max-width:400px}
+.esp-body{padding:10px 16px 18px;max-height:70vh;overflow-y:auto}
+.esp-sub2{margin:4px 0 10px;font-size:12.5px;color:var(--faint)}
+.esp-row{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:11px 12px;margin:0 0 8px;
+  border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);cursor:pointer;font-family:inherit}
+.esp-row:hover{border-color:var(--line-strong);background:var(--bg-2)}
+.esp-main{display:flex;align-items:center;gap:8px}
+.esp-main b{font-size:14px;font-weight:700}
+.esp-badge{font-style:normal;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;
+  background:var(--bg-2);color:var(--sub);border:1px solid var(--line);white-space:nowrap}
+.esp-sub{font-size:12px;color:var(--faint)}
+.esp-all{display:block;width:100%;margin-top:4px;padding:11px;border-radius:11px;border:1px dashed var(--line-strong);
+  background:transparent;color:var(--ink);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.esp-empty{margin:10px 0;font-size:13px;color:var(--faint);text-align:center;line-height:1.5}
 
 /* 요약 카드 */
 .est-hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);background:var(--card);

@@ -2935,6 +2935,8 @@
         if (nextTab === 'unpaid' && wantFocus) state.unpaidFocus = wantFocus === 'as' ? 'as' : 'due';
         if (state.tab !== nextTab || backToTasks || (nextTab === 'unpaid' && wantFocus)){
           state.tab = nextTab;
+          /* v41.5 — 견적 화면에 새로 들어갈 때마다 현장선택 팝업부터 띄운다 */
+          if (nextTab === 'estimate' && typeof estSiteGateReset === 'function') estSiteGateReset();
           if (nextTab === 'schedule') state.subTab = 'tasks';
           if (nextTab === 'team') state.teamReqKind = '';
           state.finEdit = null;
