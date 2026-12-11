@@ -443,7 +443,8 @@ try { importScripts('/js/brand.js?v=40.68'); } catch (e) {}
    합성 검사 노드(자재 마스크 밖 오적용 폴백 · 색 드리프트) · 연결 진단(노드 버전 · VRAM 가이드 ·
    실패 원인 분류) · 설치 시 모델 크기 검증 · 성능 기록(소요 시간 · VRAM). 화면 캐시 올림. */
 /* v41.3 — v41.1(상용화 완성도) + v41.2(울트라 실사 단계) 병합판. 전용 노드 버전 대조 기준 41.3. 화면 캐시 올림. */
-const CACHE = 'ohu-schedule-v41.3';
+/* v41.4 — 견적 계산기 이식(창호·타일 + 수량산출 8종, 공종 27→22 병합). 앱 전용 변경, PC 키트·노드 버전(41.3)은 그대로. 화면 캐시 올림. */
+const CACHE = 'ohu-schedule-v41.4';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
