@@ -36,8 +36,9 @@ body.est-view .chips-wrap{display:none}
 body.est-view .content{padding-bottom:10px}
 .est-ed{display:flex;flex-direction:column;min-height:0;height:calc(100dvh - 190px);background:var(--bg)}
 .est-ehead{display:flex;align-items:center;gap:8px;padding:8px 0 6px}
-.est-back{width:34px;height:34px;flex:0 0 auto;border-radius:10px;border:1px solid var(--line);background:var(--card);
-  color:var(--ink);font-size:20px;line-height:1;cursor:pointer;font-family:inherit}
+.est-back{width:34px;height:34px;flex:0 0 auto;display:grid;place-items:center;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);cursor:pointer;font-family:inherit}
+.est-back svg{width:18px;height:18px}
 .est-title{flex:1 1 0;width:0;min-width:0;height:36px;border:1px solid transparent;background:transparent;border-radius:9px;
   font-family:inherit;font-size:16px;font-weight:800;letter-spacing:var(--ls);color:var(--ink);padding:0 8px}
 .est-title:hover{border-color:var(--line)}

@@ -1,4 +1,4 @@
-// v41.14 — PC 팝업 위치 통일 + 가시성 강화
+// v41.15 — PC 팝업 위치 통일 + 가시성 강화
 //   팝업 계약: PC의 모든 대화상자는 종류와 무관하게 화면 정중앙.
 //   가시성: 보조 글자 대비 상향 + 주요 글자 한 단계 확대 (PC 구간만).
 import test from 'node:test';
@@ -8,8 +8,8 @@ import { readFileSync } from 'node:fs';
 const pc = readFileSync(new URL('../public/css/pc.css', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 
-test('판 — sw 캐시가 v41.14', () => {
-  assert.match(sw, /ohu-schedule-v41\.14/);
+test('판 — sw 캐시가 v41.15', () => {
+  assert.match(sw, /ohu-schedule-v41\.15/);
 });
 
 test('팝업 통일 — 통합검색도 상단 고정이 아니라 정중앙', () => {

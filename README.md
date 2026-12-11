@@ -1533,6 +1533,14 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
   스크린샷은 `shots/v40.41-local` · `shots/v40.41-live`.
 
 
+## v41.15 — 모바일 마감재 리스트 스크롤 + 뒤로 버튼 통일
+
+- **왜** — 대표 지시(2026-12-12): 모바일에서 마감재 리스트가 스크롤이 안 됨. 뒤로가기 버튼 위치가 다 다르고 글씨체·폰트·색상도 제각각.
+- **모바일 마감재 리스트 스크롤** — 원인: 자재 고르기 시트(`.mat4.mp.mp-pick`)에서 `.mp-body-pick`·`.mp-main`이 `display:block`이라 `.mp-scroll`의 `height:100%`가 풀려(부모 높이不定) 목록이 7,678px까지 자라 시트에 잘리고 스크롤이 안 됐다. 실측: `scrollHeight == clientHeight == 7,678`, `scrollTop` 0 고정(프로그램·터치 드래그 모두). 수정: 두 단계를 `flex-direction:column` 체인으로 묶어(`flex:1 1 auto`·`min-height:0`) 스크롤 영역 높이를 확정. 라이브러리 화면(`.mp-page`)은 원래 flex 체인이라 정상이었다.
+- **뒤로 버튼 통일** — 자리: 머리 왼쪽 첫 칸으로 통일(관리자 하위 화면의 `← 홈으로 돌아가기`는 목록 아래 가운데 → 화면 맨 위 왼쪽으로 이동). 크기: 아이콘형(`m4-back`·`mp-back`·`ppr-back`·`est-back`) 34px 정사각, 테두리·배경·모서리(10px)·화살표(18px SVG) 동일. 견적서 뒤로(`‹` 문자 20px)는 다른 버튼과 같은 셰브론 SVG로 교체. 글자형(`wback`·`pc-modal-back`·`fxp-back`·`hc-back`·`subback`) 글씨 13.5px/800·색 `ink`·화살표 `←`로 통일(`wback` 15px, `pc-modal-back` 12px #5F544A, `fxp-back` 12px sub, `hc-back` 11.5px #5A4D42, `subback` 13px 테두리 버튼 → 전부 통일). 닫기(X) 버튼은 건드리지 않음.
+- **판** — `?v=41.15` · `sw.js` `CACHE = ohu-schedule-v41.15` · `CARD_V` 41.15.
+- **검증** — `tests/v4115-mobile-back.test.js` 추가(정적 단언 9개). 모바일 실측: 수정 후 `.mp-scroll` 스크롤·터치 드래그 재확인.
+
 ## v41.14 — PC 팝업 위치 통일 + 가시성 강화
 
 - **왜** — 대표 지시(2026-12-12): 가시성을 최대한 좋게, 누가 써도 PC 편의성이 가장 좋아야 하고, 팝업창 나오는 위치는 동일해야 함.

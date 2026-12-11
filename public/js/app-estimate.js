@@ -763,7 +763,7 @@ function estEditorHTML(){
   var dates = e.quoteDate ? (estDotDate(e.quoteDate) + (e.validUntil ? ' ~ ' + estDotDate(e.validUntil) : '')) : '견적일 미입력';
   return '<div class="est-ed" data-est-ed="1">'
     + '<div class="est-ehead">'
-    + '<button type="button" class="est-back" data-act="est-back" aria-label="견적서 목록">‹</button>'
+    + '<button type="button" class="est-back" data-act="est-back" aria-label="견적서 목록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-7 6.5 7 6.5"/></svg></button>'
     + '<div class="est-eh-ttl"><b>견적서</b><span class="est-save" id="estSaveState">' + (EST.saving ? '저장 중…' : (EST.dirty ? '저장 대기' : '저장됨')) + '</span>'
     +   (EST.saving || EST.dirty ? '' : estStampLine(e))
     + '</div>'
