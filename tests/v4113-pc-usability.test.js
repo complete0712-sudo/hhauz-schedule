@@ -1,4 +1,4 @@
-// v41.15 — PC 버전 사용성 최적화 (사용편의성 최우선)
+// v41.16 — PC 버전 사용성 최적화 (사용편의성 최우선)
 //   감사(2026-12-11)에서 나온 추천 묶음 8종: 본문 폭 캡 · 통합검색 키보드 ·
 //   시트 폭/정렬 · 인쇄 헤더 · 대시보드 글자 하한 · 모달 포커스 · 견적 폭 제한.
 import test from 'node:test';
@@ -10,8 +10,8 @@ const app = readFileSync(new URL('../public/css/app.css', import.meta.url), 'utf
 const pcjs = readFileSync(new URL('../public/js/app-pc.js', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 
-test('판 — sw 캐시가 v41.15', () => {
-  assert.match(sw, /ohu-schedule-v41\.15/);
+test('판 — sw 캐시가 v41.17', () => {
+  assert.match(sw, /ohu-schedule-v41\.17/);
 });
 
 test('본문 폭 — PC .content 는 1560px 캡 + 중앙 정렬, 자재 작업공간만 전폭 유지', () => {

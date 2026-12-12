@@ -40,6 +40,15 @@ checks["2700K 빛은 따뜻함(R>B)"] = lit[50, 60][0] > lit[50, 60][2]
 checks["마커 없으면 원본 그대로·count 0"] = (
     lambda r: r[2] == [] and np.allclose(r[0], base[:H, :W] if False else np.full((H, W, 3), 0.5, np.float32))
 )(m.downlight_np(np.full((H, W, 3), 0.5, np.float32), 3500, 1.0, 0.25))
+
+# ③-b 탑뷰 — 마커 원반을 주변 색으로 지우고 풀만 남긴다(기구·발광 원반 방지)
+lit_top, field_top, mk_top = m.downlight_np(img, 4000, 1.0, 0.13, True)
+checks["탑뷰: 마커 2개 탐지(동일)"] = len(mk_top) == 2
+checks["탑뷰: 노란 채도가 사라짐"] = sat(lit_top[50, 60]) < sat(img[50, 60]) * 0.7
+checks["탑뷰: 중심이 밝은 원반이 아님(구 모드보다 어두움)"] = float(lit_top[50, 60].max()) < float(lit[50, 60].max()) - 0.1
+checks["탑뷰: 중심이 주변색에 가까움(회색 배경 기준)"] = abs(float(lit_top[50, 60].mean()) - 0.5) < 0.35
+checks["탑뷰: 풀 중심 밝기 0.6으로 제한"] = abs(float(field_top.max()) - 0.6) < 0.02 and float(field_top[50, 60]) > 0.5
+checks["탑뷰: 풀은 그대로 존재(멀어질수록 약해짐)"] = field_top[50, 60] > field_top[50, 75] > field_top[50, 90]
 line = np.full((H, W, 3), 0.5, np.float32); line[100:104, :] = [1.0, 0.85, 0.05]
 checks["길쭉한 노란 선은 마커 아님"] = m.find_yellow_markers(line) == []
 

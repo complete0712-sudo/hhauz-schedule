@@ -19,6 +19,10 @@ const OUTPUTS = {
   OHUDownlight: 3, OHULightAdjust: 1, OHUReprojectView: 2,
   // v40.89 — 카메라 후처리
   OHUCameraFinish: 1,
+  // v41.12 — 원본 톤 맞춤
+  ColorMatchV2: 1,
+  // v41.17 — 원본 톤 맞춤(LC Tone Match)
+  LCToneMatch: 1,
   // v41.1 — 합성 검사(출력: image · report)
   OHUCompositeGuard: 2,
 };
