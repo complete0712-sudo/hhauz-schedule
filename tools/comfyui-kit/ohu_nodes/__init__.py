@@ -42,12 +42,16 @@ OHULineClean (v41.22)
     · 스크린샷 가장자리의 검은 액자를 잘라내고, 테두리에 붙은 검은 덩어리를 주변 색으로 메움
     · 그레이스케일 closing 으로 width 보다 얇은 어두운 선만 주변 면 색으로 메움(면·재질은 유지)
   출력: image / line_mask / report
+
+OHUAutoLevels (v41.22)
+  결과의 흑점·백점을 펴서 우유빛 막을 걷는다. 원본 스케치의 좁은 밝기 범위(흑점 ~75)를 모델이
+  물려받는 문제의 후처리. 흑점이 이미 30 미만인 사진은 그대로 둔다. 출력: image / report
 """
 import numpy as np
 
 # v41.1 — 앱(lib/samdo/comfyui.js OHU_NODES_VERSION)과 대조하는 노드 팩 버전.
 # object_info 에는 임의 상수가 실리지 않으므로 OHUDownlight 의 선택 입력 기본값으로 실어 보낸다.
-OHU_NODES_VERSION = "41.22"
+OHU_NODES_VERSION = "41.23"
 
 REGION_COLORS = {
     "floor": [(80, 50, 50), (255, 9, 92)],
@@ -750,6 +754,27 @@ def line_clean_np(img, width=2, strength=0.06, passes=2):
         changed = np.maximum(changed, m)
     return np.clip(out, 0, 1), changed
 
+def keep_small_details(orig, cleaned, m, keep_frac=0.012, max_aspect=3.0):
+    """선 정리로 메운 곳 중 작고 둥근 덩어리(손잡이·버튼·콘센트)는 원본으로 되돌린다.
+    길쭉한 것(선)만 지워진 채로 남는다. OpenCV 가 없으면 건너뛴다(선 정리 결과 그대로)."""
+    try:
+        import cv2
+    except Exception:
+        return cleaned, -1
+    h, w = m.shape
+    lim = max(4, int(max(h, w) * keep_frac))
+    n, lab, st, _ = cv2.connectedComponentsWithStats((m > 0.3).astype(np.uint8), 8)
+    keep = np.zeros(n, bool)
+    for i in range(1, n):
+        bw, bh = int(st[i, 2]), int(st[i, 3])
+        if max(bw, bh) <= lim and max(bw, bh) / max(1, min(bw, bh)) <= max_aspect:
+            keep[i] = True
+    km = cv2.dilate(keep[lab].astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    out = cleaned.copy()
+    out[km] = orig[km]
+    return out, int(keep.sum())
+
+
 def fill_dark_border(img, dark=0.25, band=0.08, rounds=200):
     """테두리 띠 안에 남은 거의 검은 덩어리(액자 잔여·모서리 홈)를 주변 색으로 메운다."""
     h, w = img.shape[:2]
@@ -792,6 +817,8 @@ class OHULineClean:
             # auto: 진한 얇은 선 비율이 SKETCH_INK_MIN 이상일 때만 선을 지운다(실사 사진의 줄눈 보호)
             "optional": {
                 "mode": (["auto", "on", "off"], {"default": "auto"}),
+                # v41.22 — 손잡이·버튼처럼 작고 둥근 디테일은 지우지 않는다
+                "keep_details": ("BOOLEAN", {"default": True}),
             },
         }
 
@@ -800,7 +827,7 @@ class OHULineClean:
     FUNCTION = "run"
     CATEGORY = "O:HU"
 
-    def run(self, image, width, strength, crop_frame=True, mode="auto"):
+    def run(self, image, width, strength, crop_frame=True, mode="auto", keep_details=True):
         import torch
 
         outs, masks, reps = [], [], []
@@ -812,18 +839,77 @@ class OHULineClean:
                 a, _ = fill_dark_border(a)
             ink = sketch_ink_ratio(a, int(width))
             apply = mode == "on" or (mode == "auto" and ink >= SKETCH_INK_MIN)
+            kept = 0
             if apply:
                 o, m = line_clean_np(a, int(width), float(strength))
+                if keep_details:
+                    o, kept = keep_small_details(a, o, m)
             else:
                 o, m = a, np.zeros(a.shape[:2], np.float32)
             outs.append(torch.from_numpy(np.ascontiguousarray(o, dtype=np.float32)))
             masks.append(torch.from_numpy(np.ascontiguousarray(m, dtype=np.float32)))
-            rep = f"sketch={'yes' if apply else 'no'} ink={100*ink:.2f}% lines={100*(m>0.5).mean():.1f}% crop={cut}"
+            rep = f"sketch={'yes' if apply else 'no'} ink={100*ink:.2f}% lines={100*(m>0.5).mean():.1f}% kept={kept} crop={cut}"
             reps.append(rep)
             print(f"[O:HU] 선 정리: {'스케치로 판단' if apply else '사진으로 판단 — 선 유지'} (진한 선 {100*ink:.2f}%) · 메움 {100*(m>0.5).mean():.1f}% · 테두리 {cut}")
         hmin = min(t.shape[0] for t in outs); wmin = min(t.shape[1] for t in outs)
         outs = [t[:hmin, :wmin] for t in outs]; masks = [t[:hmin, :wmin] for t in masks]
         return (torch.stack(outs), torch.stack(masks), " | ".join(reps))
+
+
+# ---------------------------------------------------------------------------
+# OHUAutoLevels (v41.22) — 우유빛 막 걷기(흑점·백점 펴기)
+#   스케치업 캡처는 가장 어두운 곳이 휘도 74/255 정도라 검정이 없다. 편집 모델은 이 밝기 범위를
+#   그대로 물려받아 결과 흑점이 76~78 에 머문다(A~E 실측) — 실제 사진(10~25)과 달리 뿌옇게 보이는 원인.
+#   가장자리 5% 를 뺀 휘도의 0.5%/99.7% 지점을 black/white 목표로 늘리고 중간톤을 살짝 눌러
+#   사진 밀도를 만든다. 이미 범위가 넓은 사진(흑점 < skip_below)은 건드리지 않는다.
+# ---------------------------------------------------------------------------
+def auto_levels_np(img, black=14, white=250, gamma=1.08, saturation=1.08, strength=1.0, skip_below=30):
+    a = np.clip(img[..., :3], 0, 1).astype(np.float32)
+    h, w = a.shape[:2]
+    by, bx = max(1, h // 20), max(1, w // 20)
+    lum = a[by:h - by, bx:w - bx].mean(-1) * 255.0
+    lo, hi = float(np.percentile(lum, 0.5)), float(np.percentile(lum, 99.7))
+    info = {"lo": lo, "hi": hi, "applied": False}
+    if lo < skip_below or hi - lo < 40 or strength <= 0:
+        return a, info
+    x = np.clip((a * 255.0 - lo) / (hi - lo), 0, 1) ** gamma
+    o = (black + (white - black) * x) / 255.0
+    if saturation != 1.0:
+        m = o.mean(-1, keepdims=True)
+        o = np.clip(m + (o - m) * saturation, 0, 1)
+    o = a + (o - a) * float(strength)
+    info["applied"] = True
+    return np.clip(o, 0, 1).astype(np.float32), info
+
+
+class OHUAutoLevels:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "image": ("IMAGE",),
+                "strength": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1.0, "step": 0.05}),
+                "black": ("INT", {"default": 14, "min": 0, "max": 60}),
+                "white": ("INT", {"default": 250, "min": 200, "max": 255}),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE", "STRING")
+    RETURN_NAMES = ("image", "report")
+    FUNCTION = "run"
+    CATEGORY = "O:HU"
+
+    def run(self, image, strength, black, white):
+        import torch
+
+        outs, reps = [], []
+        for i in range(image.shape[0]):
+            a = image[i].clamp(0, 1).cpu().numpy()
+            o, inf = auto_levels_np(a, black=int(black), white=int(white), strength=float(strength))
+            outs.append(torch.from_numpy(np.ascontiguousarray(o)))
+            reps.append(f"levels={'yes' if inf['applied'] else 'no'} black={inf['lo']:.0f} white={inf['hi']:.0f}")
+            print(f"[O:HU] 막 걷기: 원래 흑점 {inf['lo']:.0f} · 백점 {inf['hi']:.0f} → " + (f"{int(black)}~{int(white)}" if inf['applied'] else "이미 범위가 넓어 그대로"))
+        return (torch.stack(outs), " | ".join(reps))
 
 NODE_CLASS_MAPPINGS = {
     "OHURegionMask": OHURegionMask,
@@ -833,6 +919,7 @@ NODE_CLASS_MAPPINGS = {
     "OHUCameraFinish": OHUCameraFinish,
     "OHUCompositeGuard": OHUCompositeGuard,
     "OHULineClean": OHULineClean,
+    "OHUAutoLevels": OHUAutoLevels,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "OHURegionMask": "O:HU 영역 마스크",
@@ -842,4 +929,5 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "OHUCameraFinish": "O:HU 카메라 후처리",
     "OHUCompositeGuard": "O:HU 합성 검사",
     "OHULineClean": "O:HU 선 정리",
+    "OHUAutoLevels": "O:HU 막 걷기(흑점·백점)",
 }

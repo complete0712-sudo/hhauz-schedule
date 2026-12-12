@@ -67,8 +67,42 @@ wp, hp = m.reproject_np(img2, depth, 0, -18, 1.0)
 checks["pitch 도 동작"] = wp.shape == img2.shape and hp.shape == (H, W)
 
 # ⑤ 노드 등록
-checks["노드 6종 등록"] = set(m.NODE_CLASS_MAPPINGS) == {"OHURegionMask", "OHUDownlight", "OHULightAdjust", "OHUReprojectView", "OHUCameraFinish", "OHUCompositeGuard"}
+checks["노드 8종 등록"] = set(m.NODE_CLASS_MAPPINGS) == {"OHURegionMask", "OHUDownlight", "OHULightAdjust", "OHUReprojectView", "OHUCameraFinish", "OHUCompositeGuard", "OHULineClean", "OHUAutoLevels"}
 checks["표시명 등록"] = m.NODE_DISPLAY_NAME_MAPPINGS["OHUDownlight"] == "O:HU 다운라이트"
+checks["노드 버전은 41.23"] = m.OHU_NODES_VERSION == "41.23"
+
+# ⑤-b 선 정리 — 얇은 검은 선이 지워지고 면은 그대로
+lc_img = np.full((60, 80, 3), 0.7, np.float32); lc_img[20:22, 10:70] = 0.0
+cleaned, changed = m.line_clean_np(lc_img)
+checks["선 정리: 얇은 검은 선이 밝아짐"] = float(cleaned[21, 40].mean()) > 0.5
+checks["선 정리: 선에서 먼 면은 그대로"] = abs(float(cleaned[50, 40].mean()) - 0.7) < 0.05
+checks["선 정리: 바뀐 곳이 기록됨"] = float(changed[21, 40]) > 0.5
+checks["선 정리: 깨끗한 사진은 거의 안 바뀜"] = float(m.line_clean_np(np.full((60, 80, 3), 0.7, np.float32))[1].max()) < 0.1
+# v41.23 — keep_details: OpenCV 가 없으면 건너뛰고(-1) 선 정리 결과 그대로
+kept, n_kept = m.keep_small_details(lc_img, cleaned, changed)
+try:
+    import cv2
+    checks["keep_details: OpenCV 있으면 개수 반환"] = n_kept >= 0
+except Exception:
+    checks["keep_details: OpenCV 없으면 -1 로 건너뜀"] = n_kept == -1 and np.allclose(kept, cleaned)
+checks["선 정리 노드 keep_details 기본값 True"] = m.OHULineClean.INPUT_TYPES()["optional"]["keep_details"][1]["default"] is True
+
+# ⑤-c 막 걷기 — 좁은 밝기 범위를 14~250 으로 펴고 이미 넓은 사진은 건드리지 않음
+narrow = np.full((60, 80, 3), 0.45, np.float32)
+narrow[10:20, 10:20] = 0.30  # 흑점 76/255 근처
+narrow[40:50, 60:70] = 0.72  # 백점 184/255 근처
+lv, inf = m.auto_levels_np(narrow)
+checks["막 걷기: 좁은 범위는 적용됨"] = inf["applied"] is True
+checks["막 걷기: 어두운 곳이 더 어두워짐"] = float(lv[15, 15].mean()) < float(narrow[15, 15].mean()) - 0.05
+checks["막 걷기: 밝은 곳이 더 밝아짐"] = float(lv[45, 65].mean()) > float(narrow[45, 65].mean()) + 0.02
+wide = np.full((60, 80, 3), 0.5, np.float32); wide[10:20, 10:20] = 0.04  # 흑점 10/255
+lv2, inf2 = m.auto_levels_np(wide)
+checks["막 걷기: 이미 넓은 사진은 그대로"] = inf2["applied"] is False and np.allclose(lv2, wide)
+lv3, inf3 = m.auto_levels_np(narrow, strength=0.0)
+checks["막 걷기: strength 0 이면 그대로"] = inf3["applied"] is False and np.allclose(lv3, narrow)
+checks["막 걷기 노드 기본값 black 14 · white 250"] = (
+    m.OHUAutoLevels.INPUT_TYPES()["required"]["black"][1]["default"] == 14 and
+    m.OHUAutoLevels.INPUT_TYPES()["required"]["white"][1]["default"] == 250)
 
 # ⑥ torch 노드 실행 (배치·출력 모양)
 import torch
