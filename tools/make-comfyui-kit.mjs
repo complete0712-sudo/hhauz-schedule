@@ -46,7 +46,7 @@ const FILES = [
 /* 예시 JSON — 앱이 실제로 보내는 그래프로 다시 쓴다(자재 3개 · 고화질). */
 for (const mode of ['photo', 'structure']) {
   const ex = buildWorkflow({
-    quality: 'high', mode, srcWidth: 4000, srcHeight: 3000, sourceName: 'ohau-source.png', seed: 123456789,
+    quality: 'high', mode, srcWidth: 4000, srcHeight: 3000, sourceName: 'ohau-source.png', seed: 123456789, lineClean: true,
     materials: [
       { image: 'ohau-material-01.png', title: '오크 헤링본 강마루', label: '바닥', category: '바닥재' },
       { image: 'ohau-material-02.png', title: '실크벽지 웜그레이', label: '벽', category: '벽지' },
@@ -59,7 +59,7 @@ for (const mode of ['photo', 'structure']) {
 /* v40.83 — 고사양 실사 엔진(Qwen) 예시: GGUF · 고화질 · 자재 2장 */
 {
   const qx = buildEngineWorkflow({
-    engine: 'qwen', variant: 'gguf', quality: 'high', srcWidth: 4000, srcHeight: 3000, sourceName: 'ohau-source.png', seed: 123456789,
+    engine: 'qwen', variant: 'gguf', quality: 'high', srcWidth: 4000, srcHeight: 3000, sourceName: 'ohau-source.png', seed: 123456789, lineClean: true,
     materials: [
       { image: 'ohau-material-01.png', title: '포세린 600각 그레이', label: '바닥', category: '바닥재' },
       { image: 'ohau-material-02.png', title: '그레이 모자이크 벽타일', label: '벽', category: '벽타일' }
@@ -71,7 +71,7 @@ for (const mode of ['photo', 'structure']) {
 /* v40.85 — 다른 각도(눈높이) + 천장 다운라이트 + 전구색 예시 */
 {
   const ex = buildWorkflow({
-    quality: 'high', mode: 'structure', srcWidth: 4000, srcHeight: 3000, sourceName: 'ohau-source.png', seed: 123456789,
+    quality: 'high', mode: 'structure', srcWidth: 4000, srcHeight: 3000, sourceName: 'ohau-source.png', seed: 123456789, lineClean: true,
     viewAngle: 'eye', lightTempK: 2700, lightBrightness: 1.2, downlight: true,
     materials: [
       { image: 'ohau-material-01.png', title: '오크 헤링본 강마루', label: '바닥', category: '바닥재' },

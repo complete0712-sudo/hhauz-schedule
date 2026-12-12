@@ -1533,6 +1533,16 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
   스크린샷은 `shots/v40.41-local` · `shots/v40.41-live`.
 
 
+## v41.22 — 스케치업 캡처 정리: 검은 윤곽선·액자 제거(OHULineClean)
+
+- **왜** — 실물 렌더 12~14차(SDXL)·30~40차(침실)에서 남은 문제: 결과가 스케치업 캡처에 필터만 씌운 것처럼 나오고 검은 윤곽선·액자 테두리가 그대로 남는다. Qwen 편집 모델은 입력을 최대한 보존하려 해서 검은 선을 "지켜야 할 구조"로 본다. 게다가 4스텝 Lightning은 cfg 1이라 네거티브("black outlines, sketchup look")가 전혀 작동하지 않는다.
+- **전용 노드 OHULineClean** — 생성 전에 원본을 정리한다(키트 v41.22, 노드 버전 41.22). 스크린샷 검은 액자 잘라내기(`crop_frame`) → 테두리에 붙은 검은 덩어리 메우기 → 그레이스케일 closing으로 얇은 윤곽선만 주변 면 색으로 메우기(면·재질 색은 유지). 입력 width(기본 2)·strength(기본 0.06)·crop_frame(기본 true)·**mode(기본 auto)**. auto는 얇은 검은 선이 화면의 0.45% 이상일 때만 지워서 실사 사진의 줄눈은 건드리지 않는다(판별 기준 `SKETCH_INK_MIN = 0.0045`, 앱 `structure.js`와 같은 값). 출력 image/line_mask/report. 노드가 없는 PC(옛 키트)에서는 앱이 선 정리를 빼고 렌더를 계속한다.
+- **앱 배선** — Qwen 생성기(`comfy-qwen.js`)가 직접 한다: ① 원본 바로 뒤에 OHULineClean 삽입(`opt.lineClean`, mode auto 기본) ② 1패스 지시문에 `SKETCH_SENTENCE`(3D 캡처면 그린 선을 지우고 평면 색을 실제 재질로)를 붙이고 "Keep exactly … every object in the same place and shape"를 "Keep the same … but redraw all of their surfaces as real materials"로 누그러뜨림 — Lightning(cfg 1)은 부정문을 무시하므로 피해야 할 것도 긍정 지시문 안에 적는다. ③ Z-Image 질감 패스 세기 `opt.zDenoise`(기본 0.32, 0.2~0.5 clamp). `comfyui.js`는 Qwen·SDXL 양 경로에 lineClean을 배선하고(생성기가 넣으면 그래프 패치는 중복 삽입 안 함), `proStages`·`ultraStages`·연결 테스트·`pickEngine`·진단에 반영한다(준비 판정에는 안 넣는다). 신규 `lib/samdo/sketch-clean.js`는 그래프 패치(SDXL용·호환용)를 맡는다.
+- **구조 검수 오탐 방지** — `structure.js`의 `structureScore`에 `opts.cleanSource`(true | 'auto') 추가. 스케치업 캡처를 원본으로 비교하면 결과(사진)에는 없는 검은 윤곽선이 원본 엣지를 차지해 배치가 그대로여도 점수가 낮게 나와 "구조 변경 의심" 오탐과 불필요한 재렌더를 만들었다. cleanSource면 원본에서 얇은 어두운 선을 먼저 메운 뒤(PC 노드와 같은 closing) 비교한다. 면 경계(밝기가 바뀌는 곳)는 남으므로 구조 검사는 그대로 유효하다.
+- **함께 배포** — v41.19(조명 온도 분리 `lightAdjustTemp`)·v41.20(자동 색 인식 `auto-colors.js`)·v41.21(공간별 자동 인식 + 다운라이트 후처리 `marker_image`)이 로컬에만 있던 것을 v41.22에 묶어 함께 배포한다. 노드 팩 버전은 41.22(노드 파일 변경 있음).
+- **판** — `?v=41.22` · `sw.js` `CACHE = ohu-schedule-v41.22` · `CARD_V` 41.22.
+- **검증** — `tests/v4122-sketch-clean.test.js`(18개: 원본 찾기·노드 끼우기·지시문 보정·한 번에·감지·빌더 배선·판 + 최종본 SKETCH_SENTENCE·생성기 직접 선 정리·zDenoise·mode·구조 검수 cleanSource). v4120 구문 오류(고아 블록) 수정, mock 기본 노드 버전 41.16→41.22, paramChecks 행 3개로 갱신, Qwen 지시문 단언을 최종 문구로 갱신("duplicate objects"·"Keep the same"·길이 상한 1600). 전체 테스트 478/478.
+
 ## v41.18 — SDXL 제출 불가 수정: ImageScaleToTotalPixels resolution_steps + LCToneMatch split 값
 
 - **왜** — 12차 SDXL 검증 렌더 제출이 거절됨. ① `ImageScaleToTotalPixels`가 ComfyUI 0.30에서 `resolution_steps`(필수 입력)를 요구하는데 빌더가 안 넘김 ② `LCToneMatch`의 `split`이 설치된 LC123 버전에서는 `'guided'`가 아니라 `'guided (no halos)'`·`'blur (old)'`만 허용됨. 앱 연결 테스트가 짚었던 `ImageScaleToTotalPixels(resolution_steps)` 막힘이 바로 이것.

@@ -143,7 +143,7 @@ function objectInfo(opts) {
       input: {
         required: { image: ['IMAGE', {}], color_temp: ['INT', {}], brightness: ['FLOAT', {}], radius: ['FLOAT', { default: opts.downlightRadiusDefault != null ? opts.downlightRadiusDefault : 0.13, min: 0.05, max: 0.6, step: 0.01 }] },
         /* v41.1 — 노드 팩 버전 표시 입력. opts.nodesVersion 으로 옛 키트를 흉내 낼 수 있다. */
-        optional: { ohu_nodes_version: ['STRING', { default: opts.nodesVersion != null ? opts.nodesVersion : '41.16' }] }
+        optional: { ohu_nodes_version: ['STRING', { default: opts.nodesVersion != null ? opts.nodesVersion : '41.22' }] }
       }
     },
     /* v41.1 — 합성 검사 노드 */

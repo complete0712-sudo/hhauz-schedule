@@ -8,8 +8,8 @@ import { readFileSync } from 'node:fs';
 const pc = readFileSync(new URL('../public/css/pc.css', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 
-test('판 — sw 캐시가 v41.18', () => {
-  assert.match(sw, /ohu-schedule-v41\.18/);
+test('판 — sw 캐시가 v41.22', () => {
+  assert.match(sw, /ohu-schedule-v41\.22/);
 });
 
 test('팝업 통일 — 통합검색도 상단 고정이 아니라 정중앙', () => {

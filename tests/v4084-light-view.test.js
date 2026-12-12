@@ -122,6 +122,23 @@ test('파라미터 정리 — 범위 밖은 자르고, 모르는 각도는 top, 
   assert.match(b.info.positive, /bright and luminous/);
 });
 
+/* v41.19 — 조명 보정 색온도 분리: 생성 이미지가 따뜻하면 4000K 틴트가 주황빛을 두 배로 만든다.
+   lightAdjustTemp 를 주면 보정만 그 값으로 하고 지시문·다운라이트는 lightTempK 그대로. */
+test('Qwen — lightAdjustTemp 가 있으면 조명 보정만 그 값으로, 없으면 lightTempK', () => {
+  const b = buildQwenWorkflow({ source: 's.png', quality: 'high', variant: 'fp8', seed: 1, lightTempK: 4000, lightAdjustTemp: 5500 });
+  const adj = ofType(b.prompt, 'OHULightAdjust');
+  assert.equal(adj.length, 1);
+  assert.equal(adj[0][1].inputs.color_temp, 5500, '보정은 5500K');
+  assert.equal(ofType(b.prompt, 'OHUDownlight')[0][1].inputs.color_temp, 4000, '다운라이트는 4000K 그대로');
+  assert.match(b.info.positive, /4000K/, '지시문도 4000K 그대로');
+  assert.equal(b.info.lightAdjustTemp, 5500);
+  const dflt = buildQwenWorkflow({ source: 's.png', quality: 'high', variant: 'fp8', seed: 1, lightTempK: 4000 });
+  assert.equal(ofType(dflt.prompt, 'OHULightAdjust')[0][1].inputs.color_temp, 4000, '안 주면 lightTempK');
+  assert.equal(dflt.info.lightAdjustTemp, 4000);
+  const clip = buildQwenWorkflow({ source: 's.png', quality: 'high', variant: 'fp8', seed: 1, lightTempK: 4000, lightAdjustTemp: 9000 });
+  assert.equal(ofType(clip.prompt, 'OHULightAdjust')[0][1].inputs.color_temp, 6500, '범위 밖은 6500으로 자름');
+});
+
 /* ============================================================ ④ Qwen */
 
 test('Qwen — 각도·천장 다운라이트·색온도 지시와 최종 조명 보정', () => {
@@ -134,7 +151,7 @@ test('Qwen — 각도·천장 다운라이트·색온도 지시와 최종 조명
   const enc = ofType(b.prompt, 'TextEncodeQwenImageEditPlus')[0][1];
   assert.match(enc.inputs.prompt, /Change the viewpoint to eye level/);
   assert.match(enc.inputs.prompt, /Keep the room layout/);
-  assert.ok(!/Keep exactly the same camera angle/.test(enc.inputs.prompt), '각도를 바꿀 때는 카메라 고정 문구를 쓰지 않는다');
+  assert.ok(!/Keep the same camera angle/.test(enc.inputs.prompt), '각도를 바꿀 때는 카메라 고정 문구를 쓰지 않는다');
   assert.match(enc.inputs.prompt, /recessed ceiling downlights at exactly those ceiling positions/);
   assert.match(enc.inputs.prompt, /never move them onto walls/);
   assert.match(enc.inputs.prompt, /2700K/);
@@ -156,7 +173,7 @@ test('Qwen — 각도·천장 다운라이트·색온도 지시와 최종 조명
 
   /* top 기본값 — 카메라 고정 문구 유지, 다운라이트 지시 포함 */
   const t = qwenInstruction({ first: true, materials: [], scene });
-  assert.match(t, /Keep exactly the same camera angle/);
+  assert.match(t, /Keep the same camera angle/);
   assert.match(t, /do not draw any light fixtures, ceiling lights, or glowing discs/);
   assert.match(t, /only soft pools of 3500K light on the floor and water below those positions/);
   assert.match(t, /3500K/);
