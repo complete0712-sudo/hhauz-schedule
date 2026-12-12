@@ -1533,6 +1533,13 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
   스크린샷은 `shots/v40.41-local` · `shots/v40.41-live`.
 
 
+## v41.25 — PC 참조 사진 자동 연결 + 참조 잔상 수정
+
+- **왜** — v41.23의 styleRef는 설정 화면에 사진을 올리는 칸 + 렌더 라우트 연결이 남아 있었다. 협업자 연결본: PC의 ComfyUI input 폴더에 `ohau-style-default.jpg` 한 장만 넣어 두면 매 렌더마다 앱이 알아서 찾아 고화질(Qwen) 1패스에 넣는다. 공간별 파일(`ohau-style-bedroom/bathroom/kitchen/living`)이 있으면 자동 인식한 공간에 맞는 것을 먼저 찾고, 없으면 default를 쓴다. 두 번째 문제: 참조 그림을 TextEncodeQwenImageEditPlus에 vae와 함께 주면 그림 1이 내부에서 1024×1024 면적으로 다시 맞춰져 샘플러 캔버스(약 3% 차이)와 어긋나 가장자리로 갈수록 커지는 반투명 잔상이 생겼다.
+- **고침** — `api/samdo.js`: 고화질(Qwen) 렌더 직전 `findPcStyleRef`로 참조 파일명을 찾아 `styleRef`로 전달(못 찾으면 참조 없이 종전대로, 실패해도 렌더 계속). `lib/samdo/comfyui.js`: `findPcStyleRef` 신설(`/view`로 input 폴더의 `ohau-style-{kind}.{jpg,jpeg,png,webp}` 존재만 확인, 올리기 없음) + `refLatent` 단계 감지(ReferenceLatent·ImageScaleToTotalPixels 노드). `lib/samdo/comfy-qwen.js`: refLatent가 있을 때만 지시문 노드에 vae를 빼고(그림은 시각 인식에만 씀) 캔버스 latent 자체를 ReferenceLatent로 붙이고, 자재 그림도 1MP로 맞춰 따로 인코드해 붙인다. 없으면 종전 방식. 조명 다시 입히기 패스도 같은 규칙. 테스트 `tests/v412-ultra-real.test.js`의 pickEngine 단계 기대값에 `refLatent: false` 추가.
+- **판** — `?v=41.25` · `sw.js` `CACHE = ohu-schedule-v41.25` · `CARD_V` 41.25. 노드 팩 버전은 41.23 유지(노드 파일 변경 없음, 키트 zip 교체 없음).
+- **검증** — 전체 테스트 487/487.
+
 ## v41.24 — styleRef 규칙 정정: 원본에 있는 가구·자재는 참조 모습으로 그려도 됨
 
 - **왜** — v41.23의 참조 문장이 "참조 사진의 가구·자재는 아무것도 가져오지 마"로 너무 엄격했다. 사용자 정정: 지시문(원본)에 배치된 가구·자재는 참조 사진 모습으로 그려도 되고, 원본에 없는 배치나 가구를 새로 만들지만 않으면 된다.
