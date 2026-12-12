@@ -1,4 +1,4 @@
-// v41.23 — 스케치업 캡처 정리(검은 윤곽선·액자 제거)
+// v41.24 — 스케치업 캡처 정리(검은 윤곽선·액자 제거)
 //   증상: 결과가 스케치업 캡처에 필터만 씌운 것처럼 나오고 검은 윤곽선·액자 테두리가 그대로 남는다.
 //   원인: Qwen 편집 모델은 입력을 최대한 보존하려 해서 검은 선을 "지켜야 할 구조"로 본다.
 //         4스텝 Lightning 은 cfg 1 이라 네거티브("black outlines, sketchup look")도 작동하지 않는다.
@@ -163,7 +163,7 @@ test('SDXL — stages.lineClean이면 OHULineClean이 끼워진다', () => {
   assert.equal(ofType(off.workflow, LINE_CLEAN_NODE).length, 0);
 });
 
-test('판 — 노드 버전은 41.23', () => {
+test('판 — 노드 버전은 41.23 (앱 41.24와 별개, 노드 파일 변경 없음)', () => {
   assert.equal(OHU_NODES_VERSION, '41.23');
 });
 

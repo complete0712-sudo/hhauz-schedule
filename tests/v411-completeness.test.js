@@ -151,7 +151,7 @@ test('노드 버전 대조 — object_info 의 OHUDownlight 선택 입력 기본
   const info = (v) => ({ OHUDownlight: { input: { required: {}, optional: { ohu_nodes_version: ['STRING', { default: v }] } } } });
   const ok = ohuNodesVersionCheck(info(OHU_NODES_VERSION));
   assert.equal(ok.ok, true);
-  assert.equal(ok.actual, '41.23');
+  assert.equal(ok.actual, '41.23'); /* v41.24 — 노드 파일 변경 없어 노드 버전은 41.23 유지(앱 버전과 별개, v41.17 선례) */
   const old = ohuNodesVersionCheck(info('40.85'));
   assert.equal(old.ok, false);
   assert.equal(old.actual, '40.85');

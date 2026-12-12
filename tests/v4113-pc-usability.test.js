@@ -10,8 +10,8 @@ const app = readFileSync(new URL('../public/css/app.css', import.meta.url), 'utf
 const pcjs = readFileSync(new URL('../public/js/app-pc.js', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 
-test('판 — sw 캐시가 v41.23', () => {
-  assert.match(sw, /ohu-schedule-v41\.23/);
+test('판 — sw 캐시가 v41.24', () => {
+  assert.match(sw, /ohu-schedule-v41\.24/);
 });
 
 test('본문 폭 — PC .content 는 1560px 캡 + 중앙 정렬, 자재 작업공간만 전폭 유지', () => {

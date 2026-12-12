@@ -1,4 +1,4 @@
-// v41.23 — 분위기 참조 사진(styleRef) · 막 걷기(OHUAutoLevels) · FP8 VRAM 선택
+// v41.24 — 분위기 참조 사진(styleRef) · 막 걷기(OHUAutoLevels) · FP8 VRAM 선택
 //   증상: (1) A~E 실측에서 결과가 뿌옇다 — 스케치 원본의 좁은 밝기 범위(흑점 ~75)를 모델이
 //         그대로 물려받아 흑점이 76~78에 머문다. (2) 기준 사진의 빛·색감을 지시문만으로 못 잡는다.
 //   대책: (1) 저장 바로 앞 OHUAutoLevels 로 흑점·백점을 14~250 으로 펴서 막을 걷는다.
@@ -19,13 +19,14 @@ function checkRefs(g) {
 
 /* ── 분위기 참조 문장 ─────────────────────────────────────── */
 
-test('styleRefSentence — 빛·색감·사진 질감만 참조하고 배치·가구는 가져오지 않는다', () => {
+test('styleRefSentence — 빛·사진 질감만 참조하고, 원본에 있는 가구·자재는 참조 모습으로 그려도 되며, 없는 배치·가구는 만들지 않는다', () => {
   const s = styleRefSentence(3);
   assert.match(s, /Picture 3 is a reference photograph/);
   assert.match(s, /Match only its photographic qualities/);
   assert.match(s, /natural light falloff/);
-  assert.match(s, /Do not copy anything else from picture 3/);
-  assert.match(s, /not its layout, walls, windows, furniture/);
+  assert.match(s, /Objects and materials that already exist in the original picture may be drawn to look like the ones in picture 3/);
+  assert.match(s, /Do not add anything that is not in the original picture/);
+  assert.match(s, /no new layout, walls, windows, furniture/);
 });
 
 /* ── 공간 종류 판별 ───────────────────────────────────────── */

@@ -82,7 +82,7 @@ test('Qwen — toneMatch 가 켜지면 저장 바로 앞에 LCToneMatch (참조=
   assert.equal(refNode.class_type, 'ImageScaleBy');
   /* xhigh 최종 배율 = finalLongSide 3072 / long1MP(1600×1200) ≈ 2.6604 */
   assert.ok(Math.abs(refNode.inputs.scale_by - 2.6604) < 0.0001, '최종 배율 ≈2.6604, 실제값 ' + refNode.inputs.scale_by);
-  /* v41.23 — 참조는 1MP 맞춤(FluxKontextImageScale)을 먼저 거쳐 결과와 같은 자름·비율이 된다.
+  /* v41.24 — 참조는 1MP 맞춤(FluxKontextImageScale)을 먼저 거쳐 결과와 같은 자름·비율이 된다.
      그 앞이 다운라이트 처리된 원본(seeded) — 원본(src)을 그대로 쓰면 노란 마커가 저주파 색으로
      스며들어 빛나는 구가 되살아난다 (15차 실증) */
   const tmBase = b.prompt[refNode.inputs.image[0]];

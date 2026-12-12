@@ -98,7 +98,7 @@ test('감지 — 깔린 단계만 켜지고 빠진 것을 이름으로 알려 �
     assert.deepEqual(t.qwen.workflowIssues, []);
     const p = await pickEngine(some.url, 'auto');
     /* v41.12 — stageFlags 에 relight · lightMigration 이 늘었다(둘 다 미설치라 false) */
-    /* v41.23 — 막 걷기(autoLevels)도 stageFlags 에 늘었다(미설치라 false) */
+    /* v41.24 — 막 걷기(autoLevels)도 stageFlags 에 늘었다(미설치라 false) */
     assert.deepEqual(p.stages, { realLora: true, zimage: false, seedvr2: false, finish: true, relight: false, lightMigration: false, lineClean: false, autoLevels: false });
     const ta = await testConnection(all.url);
     assert.deepEqual([ta.qwen.stages.realLora, ta.qwen.stages.zimage, ta.qwen.stages.seedvr2, ta.qwen.stages.finish], [true, true, true, true]);
