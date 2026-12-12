@@ -92,9 +92,9 @@ test('Qwen 그래프 — GGUF 기본 · Lightning 4스텝 · 자재 3장이면 2
   assert.match(t1, /white rectangular bath seat device on the bathtub/);
   assert.match(t1, /Do not add, remove or duplicate anything/);
   assert.match(t1, /Remove all drawing annotations \(arrows and leader lines, text labels, yellow light-marker symbols\)/);
-  /* v40.85 — 노란 표시는 천장조명: 벽이 아닌 천장 그 자리에 다운라이트 */
-  assert.match(t1, /recessed ceiling downlights at exactly those ceiling positions/);
-  assert.match(t1, /never move them onto walls/);
+  /* v41.16 — 탑뷰: 노란 표시는 기구가 아니라 빛 웅덩이만(천장 그 자리에 다운라이트를 그리면 안 됨) */
+  assert.match(t1, /do not draw any light fixtures, ceiling lights, or glowing discs/);
+  assert.match(t1, /only soft pools of 3500K light on the floor and water below those positions/);
   assert.match(t1, /high viewpoint/);
   assert.match(t1, /Replace the floor finish with the material shown in picture 2 \(포세린 600각 그레이\)/);
   assert.match(t1, /Replace the walls finish with the material shown in picture 3/);

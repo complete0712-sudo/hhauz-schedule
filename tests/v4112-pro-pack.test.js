@@ -28,6 +28,7 @@ const fakeInfo = {
   DownLoadSAM2Model: { input: { required: { model: [['sam2.1_hiera_base_plus.safetensors', 'sam2.1_hiera_large.safetensors']] } } },
   Sam2Segment: {},
   ColorMatchV2: {},
+  LCToneMatch: {},
   LoraLoaderModelOnly: { input: { required: { lora_name: [[QWEN_MODELS.lightning, QWEN_MODELS.relight]] } } }
 };
 
@@ -37,11 +38,12 @@ test('proStages — 실제 선택지 문자열을 집어 온다 (Small 우선 ·
   assert.equal(p.groundingModel, 'GroundingDINO: SwinT OGC (694MB)');
   assert.equal(p.sam2Model, 'sam2.1_hiera_base_plus.safetensors');
   assert.equal(p.colorMatch, true);
+  assert.equal(p.toneMatch, true);
 });
 
 test('proStages — 팩이 없으면 전부 빈 값', () => {
-  assert.deepEqual(proStages({}), { da3Model: null, groundingModel: null, sam2Model: null, colorMatch: false });
-  assert.deepEqual(proStages(null), { da3Model: null, groundingModel: null, sam2Model: null, colorMatch: false });
+  assert.deepEqual(proStages({}), { da3Model: null, groundingModel: null, sam2Model: null, colorMatch: false, toneMatch: false });
+  assert.deepEqual(proStages(null), { da3Model: null, groundingModel: null, sam2Model: null, colorMatch: false, toneMatch: false });
 });
 
 test('proStages — DA3 Large 만 있으면 쓰지 않는다 (CC BY-NC 회피)', () => {
