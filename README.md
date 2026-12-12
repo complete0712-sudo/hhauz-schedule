@@ -1533,6 +1533,14 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
   스크린샷은 `shots/v40.41-local` · `shots/v40.41-live`.
 
 
+## v41.18 — SDXL 제출 불가 수정: ImageScaleToTotalPixels resolution_steps + LCToneMatch split 값
+
+- **왜** — 12차 SDXL 검증 렌더 제출이 거절됨. ① `ImageScaleToTotalPixels`가 ComfyUI 0.30에서 `resolution_steps`(필수 입력)를 요구하는데 빌더가 안 넘김 ② `LCToneMatch`의 `split`이 설치된 LC123 버전에서는 `'guided'`가 아니라 `'guided (no halos)'`·`'blur (old)'`만 허용됨. 앱 연결 테스트가 짚었던 `ImageScaleToTotalPixels(resolution_steps)` 막힘이 바로 이것.
+- **수정** — `comfy-workflow.js`: 1MP 리사이즈에 `resolution_steps: 1`(노드 기본값) 추가. `comfy-workflow.js`·`comfy-qwen.js`: 톤 매칭 `split` 기본값을 `'guided (no halos)'`로.
+- **교훈** — `/object_info/<노드>`는 없는 노드에도 상태 200에 빈 본문 `{}`을 돌려준다. 노드 존재 확인은 상태 코드가 아니라 **본문 길이**로 할 것. 이 때문에 10:10에 controlnet_aux·IPAdapter_plus가 있는 줄 알고 앱 판정을 오판으로 단정했다가 10:24에 정정함.
+- **판** — `?v=41.18` · `sw.js` `CACHE = ohu-schedule-v41.18` · `CARD_V` 41.18.
+- **검증** — `tests/comfyui.test.js`에 `resolution_steps` 단언 추가, `tests/v4117-tone-match.test.js`의 split 기대값 수정. 전체 테스트 451/451. 12차 SDXL 렌더 제출 성공(prompt_id 52b4a128)으로 실물 검증됨.
+
 ## v41.17 — 구조 보존 denoise + LC Tone Match(원본 톤 맞춤)
 
 - **왜** — 실물 렌더 9~11차(2026-12-12, Runpod RTX 4090)에서 남은 문제: ① 주황빛 재등장(울트라·실사 LoRA 켜면) ② 모자이크 규격 지시(100mm)가 안 먹힘 ③ denoise만으로는 구조·실사감을 동시에 못 잡음(0.75는 윤곽선 잔상, 1.0은 구조 왜곡).

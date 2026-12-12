@@ -25,7 +25,8 @@
     0
    ],
    "upscale_method": "lanczos",
-   "megapixels": 1
+   "megapixels": 1,
+   "resolution_steps": 1
   },
   "_meta": {
    "title": "1MP 리사이즈"
@@ -40,7 +41,8 @@
    ],
    "color_temp": 3500,
    "brightness": 1,
-   "radius": 0.13
+   "radius": 0.13,
+   "top_view": true
   },
   "_meta": {
    "title": "천장 표시 위치 다운라이트"
@@ -53,7 +55,7 @@
     "100",
     1
    ],
-   "text": "professional architectural interior photography, RAW photo, photorealistic, finished Korean apartment interior after remodeling, soft natural daylight through windows, realistic global illumination, soft shadows, physically accurate reflections, real material textures with fine surface detail, subtle imperfections, high dynamic range, shot on Canon EOS R5, 24mm tilt-shift lens, f/8, sharp focus, ultra detailed, magazine quality, floor: 오크 헤링본 강마루, natural wood grain, walls: 실크벽지 웜그레이, cabinets and built-in furniture: 무광 화이트 하부장, matte finish, no shine, rough high-roughness surface with only diffuse reflections, no mirror reflections, recessed ceiling downlights exactly at the marked ceiling positions, soft pools of light on the floor and walls below them, no wall sconces, warm white 3500K light"
+   "text": "professional architectural interior photography, RAW photo, photorealistic, finished Korean apartment interior after remodeling, soft natural daylight through windows, realistic global illumination, soft shadows, physically accurate reflections, real material textures with fine surface detail, subtle imperfections, high dynamic range, shot on Canon EOS R5, 24mm tilt-shift lens, f/8, sharp focus, ultra detailed, magazine quality, floor: 오크 헤링본 강마루, natural wood grain, walls: 실크벽지 웜그레이, cabinets and built-in furniture: 무광 화이트 하부장, matte finish, no shine, rough high-roughness surface with only diffuse reflections, no mirror reflections, soft pools of light on the floor below the marked ceiling positions, no light fixtures, no glowing discs, no wall sconces, warm white 3500K light"
   },
   "_meta": {
    "title": "긍정 프롬프트"
