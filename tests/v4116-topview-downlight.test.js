@@ -18,9 +18,9 @@ const base = {
   size: { width: 1163, height: 713 }, scene, lightTempK: 4000, downlight: true,
 };
 
-test('판 — sw 캐시가 v41.18', () => {
+test('판 — sw 캐시가 v41.22', () => {
   const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /ohu-schedule-v41\.18/);
+  assert.match(sw, /ohu-schedule-v41\.22/);
 });
 
 test('탑뷰 지시문 — 기구를 그리지 말고 빛 웅덩이만', () => {
@@ -50,11 +50,14 @@ test('워크플로 — 탑뷰면 OHUDownlight top_view true, 눈높이면 false'
 
 test('노드 — downlight_np top_view·원반 지우기·버전', () => {
   const node = readFileSync(new URL('../tools/comfyui-kit/ohu_nodes/__init__.py', import.meta.url), 'utf8');
-  assert.match(node, /def downlight_np\(img, color_temp=3500, brightness=1\.0, radius=0\.13, top_view=False\)/);
+  assert.match(node, /def downlight_np\(img, color_temp=3500, brightness=1\.0, radius=0\.13, top_view=False, marker_img=None\)/);
   assert.match(node, /"top_view": \("BOOLEAN", \{"default": False\}\)/);
-  assert.match(node, /OHU_NODES_VERSION = "41\.16"/);
+  /* v41.21 — 후처리용 marker_image 입력. 원본에서 마커 위치를 재서 최종 이미지에 웅덩이를 그린다. */
+  assert.match(node, /"marker_image": \("IMAGE",\)/);
+  assert.match(node, /marker_img=m/);
+  assert.match(node, /OHU_NODES_VERSION = "41\.22"/);
   const app = readFileSync(new URL('../lib/samdo/comfyui.js', import.meta.url), 'utf8');
-  assert.match(app, /OHU_NODES_VERSION = '41\.16'/);
+  assert.match(app, /OHU_NODES_VERSION = '41\.22'/);
 });
 
 test('구조 보존 denoise — 기본 1, 지정하면 패스 KSampler에 그대로', () => {

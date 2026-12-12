@@ -188,10 +188,13 @@ test('파라미터 대조 — 노드 기본값이 기대값과 같은지 읽고,
     const r = await testConnection(good.url);
     assert.equal(r.ok, true);
     /* v41.1 — 파라미터 대조에 전용 노드 버전 행이 하나 더 붙는다 */
-    assert.equal(r.paramChecks.length, 2);
+    /* v41.22 — 선 정리 노드 행이 하나 더 붙는다(없으면 안내만, 준비 판정은 안 깬다) */
+    assert.equal(r.paramChecks.length, 3);
     assert.equal(r.paramChecks[0].ok, true, '기본 mock 은 0.13');
     assert.equal(r.paramChecks[1].key, 'ohuNodesVersion');
-    assert.equal(r.paramChecks[1].ok, true, '기본 mock 노드 버전은 41.16');
+    assert.equal(r.paramChecks[1].ok, true, '기본 mock 노드 버전은 41.22');
+    assert.equal(r.paramChecks[2].key, 'lineClean');
+    assert.equal(r.paramChecks[2].ok, false, 'mock에는 OHULineClean이 없어 안내만');
     assert.equal(r.ready, true);
   } finally { await good.close(); }
 

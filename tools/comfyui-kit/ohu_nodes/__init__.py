@@ -35,12 +35,19 @@ OHUCompositeGuard (v41.1)
   버리고 합성 전 이미지로 폴백한다. 자재 참조 이미지가 있으면 적용 영역 평균색과
   참조 평균색의 Lab 거리(ΔE)도 보고 문자열에 남긴다(경고 판정은 앱이 한다).
   출력: image / report("outside_change=0.0041 color_drift=6.2 status=ok")
+
+OHULineClean (v41.22)
+  스케치업 캡처를 생성 모델에 넣기 전에 정리한다. 편집 모델(Qwen)은 입력을 최대한
+  보존하려 해서 검은 Edges/Profiles 선이 결과에 그대로 남는다(실사화가 약해 보이는 주원인).
+    · 스크린샷 가장자리의 검은 액자를 잘라내고, 테두리에 붙은 검은 덩어리를 주변 색으로 메움
+    · 그레이스케일 closing 으로 width 보다 얇은 어두운 선만 주변 면 색으로 메움(면·재질은 유지)
+  출력: image / line_mask / report
 """
 import numpy as np
 
 # v41.1 — 앱(lib/samdo/comfyui.js OHU_NODES_VERSION)과 대조하는 노드 팩 버전.
 # object_info 에는 임의 상수가 실리지 않으므로 OHUDownlight 의 선택 입력 기본값으로 실어 보낸다.
-OHU_NODES_VERSION = "41.16"
+OHU_NODES_VERSION = "41.22"
 
 REGION_COLORS = {
     "floor": [(80, 50, 50), (255, 9, 92)],
@@ -225,12 +232,25 @@ def _ring_median(a, cx, cy, mr):
     return np.median(patch[ring], axis=0)
 
 
-def downlight_np(img, color_temp=3500, brightness=1.0, radius=0.13, top_view=False):
+def downlight_np(img, color_temp=3500, brightness=1.0, radius=0.13, top_view=False, marker_img=None):
     """마커 위치에 색온도 빛 웅덩이를 screen 블렌드로 심는다. 반환 (image, light_mask, markers).
-    top_view=True면 마커 원반을 주변 색으로 지우고 부드러운 풀만 그린다(탑뷰에서 기구·발광 원반이 그려지지 않게)."""
+    top_view=True면 마커 원반을 주변 색으로 지우고 부드러운 풀만 그린다(탑뷰에서 기구·발광 원반이 그려지지 않게).
+    marker_img가 주어지면 후처리 모드 — marker_img(원본)에서 마커 위치를 재서 img(최종 렌더)에
+    웅덩이를 그린다. 모델이 웅덩이를 등 기구 원반으로 바꾸거나 위치를 옮겨도, 최종 이미지에
+    마커 위치 그대로 원형 웅덩이가 남는다 (v41.21). 이 모드에서는 지우기(erase)를 하지 않는다 —
+    최종 이미지에는 노란 마커가 없으므로 지울 것이 없고, 지우면 최종 이미지를 훼손한다."""
     a = np.clip(np.asarray(img, dtype=np.float32), 0.0, 1.0).copy()
     h, w = a.shape[:2]
-    markers = find_yellow_markers(a)
+    if marker_img is not None:
+        m = np.clip(np.asarray(marker_img, dtype=np.float32), 0.0, 1.0)
+        mh, mw = m.shape[:2]
+        sx, sy = w / max(mw, 1), h / max(mh, 1)
+        markers = [(cx * sx, cy * sy, mr * (sx + sy) / 2.0)
+                   for cx, cy, mr in find_yellow_markers(m)]
+        from_marker_img = True
+    else:
+        markers = find_yellow_markers(a)
+        from_marker_img = False
     field = np.zeros((h, w), dtype=np.float32)
     if not markers:
         return a, field, markers
@@ -245,7 +265,7 @@ def downlight_np(img, color_temp=3500, brightness=1.0, radius=0.13, top_view=Fal
             # 탑뷰: 풀 크기는 그대로, 중심 밝기만 0.6으로 낮춘다(밝은 원반이 남으면 모델이 광원으로 그림)
             fall = fall * 0.6
         field = np.maximum(field, fall)
-        if top_view:
+        if top_view and not from_marker_img:
             # 탑뷰: 마커 원반+광선까지 주변 색으로 지운다(밝은 원반이 남으면 모델이 광원으로 그림).
             # core(가우시안)는 원반 가장자리·광선을 덜 지워 노란 잔상이 남으므로, 원반 반경 2.3배까지
             # 완전히 지우고 0.5배 구간으로 부드럽게 이어지는 원반 마스크를 쓴다.
@@ -253,8 +273,9 @@ def downlight_np(img, color_temp=3500, brightness=1.0, radius=0.13, top_view=Fal
             erase = np.clip((mr * 2.3 - dist) / max(mr * 0.5, 3.0) + 0.5, 0.0, 1.0)[..., None]
             fill = _ring_median(a, cx, cy, mr)
             a = a * (1.0 - erase) + fill[None, None, :] * erase
-        else:
-            # 마커 원반은 빛 색으로 덮는다(표시가 남지 않게)
+        elif not top_view and not from_marker_img:
+            # 마커 원반은 빛 색으로 덮는다(표시가 남지 않게). 후처리 모드에서는 최종 이미지에
+            # 마커가 없으므로 덮지 않는다 — 덮으면 밝은 원반이 새로 생긴다.
             cover = np.clip(core * 1.15, 0.0, 1.0)[..., None]
             a = a * (1.0 - cover) + (light * 0.98) * cover
     glow = np.clip(field * float(brightness) * 0.9, 0.0, 1.0)[..., None]
@@ -427,8 +448,10 @@ class OHUDownlight:
                 "top_view": ("BOOLEAN", {"default": False}),
             },
             # v41.1 — 노드 팩 버전을 앱이 object_info 로 읽어 대조하기 위한 표시 입력(동작에는 영향 없음)
+            # v41.21 — 후처리 모드용 마커 참조 이미지. 주면 원본에서 마커 위치를 재서 최종 이미지에 웅덩이를 그린다.
             "optional": {
                 "ohu_nodes_version": ("STRING", {"default": OHU_NODES_VERSION}),
+                "marker_image": ("IMAGE",),
             },
         }
 
@@ -437,17 +460,21 @@ class OHUDownlight:
     FUNCTION = "run"
     CATEGORY = "O:HU"
 
-    def run(self, image, color_temp, brightness, radius, top_view=False, ohu_nodes_version=None):
+    def run(self, image, color_temp, brightness, radius, top_view=False, ohu_nodes_version=None, marker_image=None):
         import torch
 
         outs, masks, total = [], [], 0
         for i in range(image.shape[0]):
             a = image[i].clamp(0, 1).cpu().numpy()[..., :3]
-            lit, field, markers = downlight_np(a, color_temp, brightness, radius, bool(top_view))
+            m = None
+            if marker_image is not None:
+                j = min(i, marker_image.shape[0] - 1)
+                m = marker_image[j].clamp(0, 1).cpu().numpy()[..., :3]
+            lit, field, markers = downlight_np(a, color_temp, brightness, radius, bool(top_view), marker_img=m)
             outs.append(torch.from_numpy(lit))
             masks.append(torch.from_numpy(field))
             total += len(markers)
-            print(f"[O:HU] 다운라이트: 천장 표시 {len(markers)}개 · {int(color_temp)}K · 밝기 {float(brightness):.2f}")
+            print(f"[O:HU] 다운라이트: 천장 표시 {len(markers)}개 · {int(color_temp)}K · 밝기 {float(brightness):.2f}" + (" · 후처리" if m is not None else ""))
         return (torch.stack(outs), torch.stack(masks), total)
 
 
@@ -658,6 +685,146 @@ class OHUCompositeGuard:
         return (torch.stack(outs), reports)
 
 
+
+# ---------------------------------------------------------------------------
+# OHULineClean (v41.22) — 스케치업 캡처 정리: 검은 윤곽선 · 액자 테두리 제거
+# ---------------------------------------------------------------------------
+
+def _lc_gmax(a, r):
+    o = a.copy()
+    for dy in range(-r, r+1):
+        for dx in range(-r, r+1):
+            if dx*dx+dy*dy > r*r+r: continue
+            o = np.maximum(o, np.roll(np.roll(a, dy, 0), dx, 1))
+    return o
+
+def _lc_gmin(a, r):
+    o = a.copy()
+    for dy in range(-r, r+1):
+        for dx in range(-r, r+1):
+            if dx*dx+dy*dy > r*r+r: continue
+            o = np.minimum(o, np.roll(np.roll(a, dy, 0), dx, 1))
+    return o
+
+def crop_frame(img, dark=0.12, min_frac=0.97, max_crop=0.08):
+    """가장자리의 검은 액자(스크린샷 테두리)를 잘라낸다."""
+    h, w = img.shape[:2]
+    lum = img[..., :3].mean(-1)
+    darkpx = lum < dark
+    def scan(arr_fn, n, limit):
+        k = 0
+        while k < limit and arr_fn(k).mean() >= min_frac: k += 1
+        return k
+    t = scan(lambda k: darkpx[k, :], h, int(h*max_crop))
+    b = scan(lambda k: darkpx[h-1-k, :], h, int(h*max_crop))
+    l = scan(lambda k: darkpx[:, k], w, int(w*max_crop))
+    r = scan(lambda k: darkpx[:, w-1-k], w, int(w*max_crop))
+    if t+b+l+r == 0: return img, (0,0,0,0)
+    pad = 2
+    t, b, l, r = [x+pad if x else 0 for x in (t,b,l,r)]
+    return img[t:h-b, l:w-r], (t,b,l,r)
+
+# 얇은 어두운 선 비율 — 스케치업 캡처 실측 0.70~2.65% · 실사 렌더 0.16~0.28% (긴 변 512~1376px).
+# 앱 structure.js 의 SKETCH_INK_MIN 과 같은 값·같은 기준이다.
+SKETCH_INK_MIN = 0.0045
+
+
+def sketch_ink_ratio(img, width=2):
+    """주변보다 0.15 이상 어둡고(closing 차이) 휘도 0.5 미만인 얇은 선 픽셀 비율. 스케치업 Edges/Profiles 판별용."""
+    g = img[..., :3].astype(np.float32).mean(-1)
+    c = _lc_gmin(_lc_gmax(g, width), width)
+    return float((((c - g) > 0.15) & (g < 0.5)).mean())
+
+
+def line_clean_np(img, width=2, strength=0.06, passes=2):
+    """얇고 어두운 윤곽선(스케치업 Edges/Profiles)을 주변 면 색으로 메운다.
+    그레이스케일 closing(팽창→침식)은 width 보다 얇은 어두운 선만 채우고 면은 그대로 둔다.
+    선과 면의 밝기 차이가 strength 를 넘는 곳만 바꾼다."""
+    out = img[..., :3].astype(np.float32).copy()
+    changed = np.zeros(out.shape[:2], np.float32)
+    for _ in range(passes):
+        closed = np.stack([_lc_gmin(_lc_gmax(out[..., c], width), width) for c in range(3)], -1)
+        diff = (closed - out).mean(-1)
+        m = np.clip((diff - strength) / strength, 0, 1)
+        out = out + (closed - out) * m[..., None]
+        changed = np.maximum(changed, m)
+    return np.clip(out, 0, 1), changed
+
+def fill_dark_border(img, dark=0.25, band=0.08, rounds=200):
+    """테두리 띠 안에 남은 거의 검은 덩어리(액자 잔여·모서리 홈)를 주변 색으로 메운다."""
+    h, w = img.shape[:2]
+    lum = img[..., :3].mean(-1)
+    dk = lum < dark
+    # 테두리에 닿아 있는 어두운 덩어리만(가장자리에서 번져 들어가며 찾는다). 방 안 검은 물체는 건드리지 않음
+    mask = np.zeros((h, w), bool)
+    mask[0] = dk[0]; mask[-1] = dk[-1]; mask[:, 0] |= dk[:, 0]; mask[:, -1] |= dk[:, -1]
+    for _ in range(int(max(h, w) * band)):
+        g = mask | np.roll(mask, 1, 0) | np.roll(mask, -1, 0) | np.roll(mask, 1, 1) | np.roll(mask, -1, 1)
+        g &= dk
+        if (g == mask).all(): break
+        mask = g
+    if mask.mean() > 0.05: return img, 0   # 너무 크면 액자가 아니라 장면 — 손대지 않음
+    if mask.any(): mask = _lc_gmax(mask.astype(np.float32), 4) > 0   # 덩어리 가장자리의 어두운 선·JPEG 번짐까지 함께
+    if not mask.any(): return img, 0
+    out = img.copy(); hole = mask.copy()
+    for _ in range(rounds):
+        if not hole.any(): break
+        acc = np.zeros_like(out); cnt = np.zeros((h, w), np.float32)
+        for dy, dx in ((1,0),(-1,0),(0,1),(0,-1)):
+            v = ~np.roll(np.roll(hole, dy, 0), dx, 1)
+            acc += np.roll(np.roll(out, dy, 0), dx, 1) * v[..., None]; cnt += v
+        grow = hole & (cnt > 0)
+        out[grow] = acc[grow] / cnt[grow][:, None]
+        hole &= ~grow
+    return out, int(mask.sum())
+
+
+class OHULineClean:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "image": ("IMAGE",),
+                "width": ("INT", {"default": 2, "min": 1, "max": 4, "step": 1}),
+                "strength": ("FLOAT", {"default": 0.06, "min": 0.02, "max": 0.3, "step": 0.01}),
+                "crop_frame": ("BOOLEAN", {"default": True}),
+            },
+            # auto: 진한 얇은 선 비율이 SKETCH_INK_MIN 이상일 때만 선을 지운다(실사 사진의 줄눈 보호)
+            "optional": {
+                "mode": (["auto", "on", "off"], {"default": "auto"}),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE", "MASK", "STRING")
+    RETURN_NAMES = ("image", "line_mask", "report")
+    FUNCTION = "run"
+    CATEGORY = "O:HU"
+
+    def run(self, image, width, strength, crop_frame=True, mode="auto"):
+        import torch
+
+        outs, masks, reps = [], [], []
+        for i in range(image.shape[0]):
+            a = image[i].clamp(0, 1).cpu().numpy()[..., :3].astype(np.float32)
+            cut = (0, 0, 0, 0)
+            if crop_frame:
+                a, cut = globals()["crop_frame"](a)
+                a, _ = fill_dark_border(a)
+            ink = sketch_ink_ratio(a, int(width))
+            apply = mode == "on" or (mode == "auto" and ink >= SKETCH_INK_MIN)
+            if apply:
+                o, m = line_clean_np(a, int(width), float(strength))
+            else:
+                o, m = a, np.zeros(a.shape[:2], np.float32)
+            outs.append(torch.from_numpy(np.ascontiguousarray(o, dtype=np.float32)))
+            masks.append(torch.from_numpy(np.ascontiguousarray(m, dtype=np.float32)))
+            rep = f"sketch={'yes' if apply else 'no'} ink={100*ink:.2f}% lines={100*(m>0.5).mean():.1f}% crop={cut}"
+            reps.append(rep)
+            print(f"[O:HU] 선 정리: {'스케치로 판단' if apply else '사진으로 판단 — 선 유지'} (진한 선 {100*ink:.2f}%) · 메움 {100*(m>0.5).mean():.1f}% · 테두리 {cut}")
+        hmin = min(t.shape[0] for t in outs); wmin = min(t.shape[1] for t in outs)
+        outs = [t[:hmin, :wmin] for t in outs]; masks = [t[:hmin, :wmin] for t in masks]
+        return (torch.stack(outs), torch.stack(masks), " | ".join(reps))
+
 NODE_CLASS_MAPPINGS = {
     "OHURegionMask": OHURegionMask,
     "OHUDownlight": OHUDownlight,
@@ -665,6 +832,7 @@ NODE_CLASS_MAPPINGS = {
     "OHUReprojectView": OHUReprojectView,
     "OHUCameraFinish": OHUCameraFinish,
     "OHUCompositeGuard": OHUCompositeGuard,
+    "OHULineClean": OHULineClean,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "OHURegionMask": "O:HU 영역 마스크",
@@ -673,4 +841,5 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "OHUReprojectView": "O:HU 각도 재투영",
     "OHUCameraFinish": "O:HU 카메라 후처리",
     "OHUCompositeGuard": "O:HU 합성 검사",
+    "OHULineClean": "O:HU 선 정리",
 }

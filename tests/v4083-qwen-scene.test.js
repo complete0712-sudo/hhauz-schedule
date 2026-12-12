@@ -90,7 +90,7 @@ test('Qwen 그래프 — GGUF 기본 · Lightning 4스텝 · 자재 3장이면 2
   assert.match(t1, /real professional interior photograph of a bathroom/);
   assert.match(t1, /octagonal wall mirror/);
   assert.match(t1, /white rectangular bath seat device on the bathtub/);
-  assert.match(t1, /Do not add, remove or duplicate anything/);
+  assert.match(t1, /Do not add, remove or duplicate objects/);
   assert.match(t1, /Remove all drawing annotations \(arrows and leader lines, text labels, yellow light-marker symbols\)/);
   /* v41.16 — 탑뷰: 노란 표시는 기구가 아니라 빛 웅덩이만(천장 그 자리에 다운라이트를 그리면 안 됨) */
   assert.match(t1, /do not draw any light fixtures, ceiling lights, or glowing discs/);
@@ -125,7 +125,7 @@ test('지시문 — 분석이 없어도 기본 실사화 지시는 들어가고,
   const t = qwenInstruction({ first: true, materials: [], scene: null, extra: '창가에\n화분', remove: 'x'.repeat(500) });
   assert.match(t, /real professional interior photograph,/);
   assert.match(t, /창가에 화분/);
-  assert.ok(t.length < 1200);
+  assert.ok(t.length < 1600, 'v41.22 SKETCH_SENTENCE가 붙어 길어짐');
   assert.ok(!/annotations/.test(t), '표시가 없다고 알면 지우라는 말도 없다');
 });
 
