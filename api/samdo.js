@@ -52,7 +52,7 @@ import {
   COMFY_MODELS, normalizeUrl, presetOf, testConnection, buildWorkflow, buildComfyPrompt,
   uploadImage, submitPrompt, getHistory, pickOutputImage, historyState, fetchView, describeRun,
   MODES, MODE_LABELS, DEFAULT_MODE, REGIONS, regionOfMaterial,
-  buildEngineWorkflow, pickEngine, ENGINE_LABELS, QWEN_MODELS,
+  buildEngineWorkflow, pickEngine, ENGINE_LABELS, QWEN_MODELS, findPcStyleRef,
   /* v40.85 — 다른 각도로 보기 · 조명색/밝기 · 천장 다운라이트 */
   normalizeViewLight, VIEW_ANGLES,
   /* v40.87 — 영역 % 수집 · 적용값 요약 · 스케일 추정(반경 환산) */
@@ -784,8 +784,16 @@ async function comfySubmit(job, providers, src) {
   if (pro.groundingModel && pro.sam2Model) { maskSource = 'grounded'; maskNote = '텍스트 검출+SAM2 정밀 마스크'; }
   var proNote = [pro.da3Model ? '깊이 DA3' : '', pro.colorMatch ? '원본 톤 맞춤' : ''].filter(Boolean).join(' · ');
 
+  /* v41.25 — 분위기 참조 사진: PC 의 ComfyUI input 폴더에 넣어 둔 ohau-style-*.jpg 를 공간에 맞춰 자동으로 쓴다.
+     고화질(Qwen) 엔진 전용. 못 찾으면 참조 없이 종전대로. */
+  var styleRefFound = null;
+  if (picked.engine === 'qwen') {
+    try { styleRefFound = await findPcStyleRef(url, (scene && scene.space) || (job.fields && job.fields.space) || '', 6000); } catch (e) { styleRefFound = null; }
+  }
+
   var buildArgs = {
     engine: picked.engine,
+    styleRef: styleRefFound ? styleRefFound.styleRef : '',
     variant: picked.variant,
     /* v41.2 — PC 에 깔린 울트라 실사 단계만 */
     stages: picked.stages || null,

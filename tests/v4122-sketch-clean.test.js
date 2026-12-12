@@ -163,7 +163,7 @@ test('SDXL — stages.lineClean이면 OHULineClean이 끼워진다', () => {
   assert.equal(ofType(off.workflow, LINE_CLEAN_NODE).length, 0);
 });
 
-test('판 — 노드 버전은 41.23 (앱 41.24와 별개, 노드 파일 변경 없음)', () => {
+test('판 — 노드 버전은 41.23 (앱 41.25와 별개, 노드 파일 변경 없음)', () => {
   assert.equal(OHU_NODES_VERSION, '41.23');
 });
 
