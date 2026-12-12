@@ -15,8 +15,8 @@ const estJs = readFileSync(new URL('../public/js/app-estimate.js', import.meta.u
 const homeJs = readFileSync(new URL('../public/js/app-home.js', import.meta.url), 'utf8');
 const photosJs = readFileSync(new URL('../public/js/app-photos.js', import.meta.url), 'utf8');
 
-test('판 — sw 캐시가 v41.17', () => {
-  assert.match(sw, /ohu-schedule-v41\.17/);
+test('판 — sw 캐시가 v41.18', () => {
+  assert.match(sw, /ohu-schedule-v41\.18/);
 });
 
 test('모바일 마감재 리스트 — 고르기 시트의 본문·목록이 flex 체인이라 스크롤 영역이 확정된다', () => {

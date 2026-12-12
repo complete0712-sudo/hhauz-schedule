@@ -97,6 +97,7 @@ test('워크플로우(기본) — v3: 1MP · Depth+Canny · 자재 없으면 One
   assert.equal(one(wf, 'LoadImage').inputs.image, 'src.png');
   assert.equal(inputOf(wf, 'ImageScaleToTotalPixels', 'megapixels'), 1);
   assert.equal(inputOf(wf, 'ImageScaleToTotalPixels', 'upscale_method'), 'lanczos');
+  assert.equal(inputOf(wf, 'ImageScaleToTotalPixels', 'resolution_steps'), 1);
   assert.equal(inputOf(wf, 'DepthAnythingV2Preprocessor', 'ckpt_name'), COMFY_MODELS.depthAnything);
   assert.equal(inputOf(wf, 'ControlNetLoader', 'control_net_name'), COMFY_MODELS.controlnetUnion);
   const types = ofType(wf, 'SetUnionControlNetType').map(([, n]) => n.inputs.type);

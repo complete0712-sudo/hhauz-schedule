@@ -73,7 +73,8 @@
    ],
    "color_temp": 3500,
    "brightness": 1,
-   "radius": 0.13
+   "radius": 0.13,
+   "top_view": true
   },
   "_meta": {
    "title": "천장 표시 위치 다운라이트"
@@ -116,7 +117,7 @@
     "201",
     0
    ],
-   "prompt": "Turn picture 1 into a real professional interior photograph, as if shot with a full-frame camera: true-to-life materials with fine surface texture, natural daylight mixed with warm interior lighting, soft realistic shadows, physically accurate reflections and glass. Keep exactly the same camera angle, room layout, wall positions, proportions, and every object in the same place and shape. Do not add, remove or duplicate anything. Light the room with recessed ceiling downlights casting soft pools of 3500K light; do not add wall sconces. Overall lighting: warm white 3500K, balanced exposure. Replace the floor finish with the material shown in picture 2 (포세린 600각 그레이), matching its color, pattern and texture at realistic real-world scale. Replace the walls finish with the material shown in picture 3 (그레이 모자이크 벽타일), matching its color, pattern and texture at realistic real-world scale.",
+   "prompt": "Turn picture 1 into a real professional interior photograph, as if shot with a full-frame camera: true-to-life materials with fine surface texture, natural daylight mixed with warm white interior lighting, soft realistic shadows, physically accurate reflections and glass. Keep exactly the same camera angle, room layout, wall positions, proportions, and every object in the same place and shape. Do not add, remove or duplicate anything. Light the room with recessed ceiling downlights casting soft pools of 3500K light; do not add wall sconces. Overall lighting: warm white 3500K, balanced exposure. Replace the floor finish with the material shown in picture 2 (포세린 600각 그레이), matching its color, pattern and texture at realistic real-world scale. Replace the walls finish with the material shown in picture 3 (그레이 모자이크 벽타일), matching its color, pattern and texture at realistic real-world scale.",
    "vae": [
     "202",
     0

@@ -50,12 +50,12 @@ test('입력 중에는 전체를 다시 그리지 않고 SMPS 줄만 고친다',
   assert.match(rebuild, /keep\.sel/, '다시 그려도 커서 위치를 되돌려야 합니다(입력 중 끊김 방지)');
 });
 
-test('판 번호 v41.17 — 화면·서비스워커·매니페스트가 같다', () => {
-  assert.match(sw, /const CACHE = 'ohu-schedule-v41\.17'/);
+test('판 번호 v41.18 — 화면·서비스워커·매니페스트가 같다', () => {
+  assert.match(sw, /const CACHE = 'ohu-schedule-v41\.18'/);
   for (const p of ['admin.html', 'index.html', 'partner.html']) {
     const vs = [...html(p).matchAll(/\/(?:js|css)\/[\w.-]+\?v=([\w.-]+)/g)].map((m) => m[1]);
     assert.ok(vs.length >= 10);
     assert.equal(new Set(vs).size, 1, p + ' 의 ?v= 판이 서로 다릅니다: ' + [...new Set(vs)].join(', '));
-    assert.equal(vs[0], '41.17', p + ' 판 번호가 41.17 가 아닙니다');
+    assert.equal(vs[0], '41.18', p + ' 판 번호가 41.18 가 아닙니다');
   }
 });

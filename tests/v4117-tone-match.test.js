@@ -34,7 +34,7 @@ test('SDXL — toneMatch 가 켜지면 저장 바로 앞에 LCToneMatch (참조=
   assert.equal(inp.tone_match, 0.85);
   assert.equal(inp.refinement_strength, 0.55);
   assert.equal(inp.detail_radius, 32);
-  assert.equal(inp.split, 'guided');
+  assert.equal(inp.split, 'guided (no halos)');
   /* 참조는 원본을 최종 크기(고화질 hiresScale 1.5배)로 맞춘다.
      참조 원본은 condImg — 다운라이트 기본 켬이라 OHUDownlight 출력이다 */
   const refNode = b.prompt[inp.reference[0]];
@@ -77,7 +77,7 @@ test('Qwen — toneMatch 가 켜지면 저장 바로 앞에 LCToneMatch (참조=
   assert.equal(tm.length, 1);
   const inp = tm[0][1].inputs;
   assert.equal(inp.tone_match, 0.85);
-  assert.equal(inp.split, 'guided');
+  assert.equal(inp.split, 'guided (no halos)');
   const refNode = b.prompt[inp.reference[0]];
   assert.equal(refNode.class_type, 'ImageScaleBy');
   /* xhigh 최종 배율 = finalLongSide 3072 / long1MP(1600×1200) ≈ 2.6604 */

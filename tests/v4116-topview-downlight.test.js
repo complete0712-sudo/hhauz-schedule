@@ -18,9 +18,9 @@ const base = {
   size: { width: 1163, height: 713 }, scene, lightTempK: 4000, downlight: true,
 };
 
-test('판 — sw 캐시가 v41.17', () => {
+test('판 — sw 캐시가 v41.18', () => {
   const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /ohu-schedule-v41\.17/);
+  assert.match(sw, /ohu-schedule-v41\.18/);
 });
 
 test('탑뷰 지시문 — 기구를 그리지 말고 빛 웅덩이만', () => {
