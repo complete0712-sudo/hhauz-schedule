@@ -143,7 +143,7 @@ function objectInfo(opts) {
       input: {
         required: { image: ['IMAGE', {}], color_temp: ['INT', {}], brightness: ['FLOAT', {}], radius: ['FLOAT', { default: opts.downlightRadiusDefault != null ? opts.downlightRadiusDefault : 0.13, min: 0.05, max: 0.6, step: 0.01 }] },
         /* v41.1 — 노드 팩 버전 표시 입력. opts.nodesVersion 으로 옛 키트를 흉내 낼 수 있다. */
-        optional: { ohu_nodes_version: ['STRING', { default: opts.nodesVersion != null ? opts.nodesVersion : '41.22' }] }
+        optional: { ohu_nodes_version: ['STRING', { default: opts.nodesVersion != null ? opts.nodesVersion : '41.23' }] }
       }
     },
     /* v41.1 — 합성 검사 노드 */
@@ -200,8 +200,9 @@ function objectInfo(opts) {
       input: { required: { clip: ['CLIP', {}], prompt: ['STRING', {}] }, optional: { vae: ['VAE', {}], image1: ['IMAGE', {}], image2: ['IMAGE', {}], image3: ['IMAGE', {}] } }
     };
     info.FluxKontextImageScale = { input: { required: { image: ['IMAGE', {}] } } };
-    info.UNETLoader = { input: { required: { unet_name: [opts.qwen === 'fp8' ? [Q.unetFp8] : ['flux1-dev.safetensors'], {}], weight_dtype: [['default', 'fp8_e4m3fn'], {}] } } };
-    if (opts.qwen === 'gguf') info.UnetLoaderGGUF = { input: { required: { unet_name: [[Q.unetGguf], {}] } } };
+    info.UNETLoader = { input: { required: { unet_name: [opts.qwen === 'gguf' ? ['flux1-dev.safetensors'] : [Q.unetFp8], {}], weight_dtype: [['default', 'fp8_e4m3fn'], {}] } } };
+    /* v41.23 — opts.qwen === 'both' 면 FP8·GGUF 본체가 둘 다 있는 PC 를 흉내 낸다(VRAM 선택 시험용) */
+    if (opts.qwen === 'gguf' || opts.qwen === 'both') info.UnetLoaderGGUF = { input: { required: { unet_name: [[Q.unetGguf], {}] } } };
   }
   /* v41.2 — 울트라 실사 단계. opts.ultra: true 면 전부, 배열이면 그 단계만.
      finish 단계의 OHUCameraFinish 는 기본 노드 목록에 이미 들어 있다(전용 노드 5종). */

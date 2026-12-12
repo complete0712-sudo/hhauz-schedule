@@ -1533,6 +1533,17 @@ v37 부터 서명키는 PIN 과 별개라, **`EDIT_PIN` 을 바꿔도 이미 발
   스크린샷은 `shots/v40.41-local` · `shots/v40.41-live`.
 
 
+## v41.23 — 분위기 참조 사진(styleRef) · 막 걷기(OHUAutoLevels) · FP8 VRAM 선택
+
+- **왜** — A~E 통제 실험 실측에서 남은 문제: (1) 결과가 뿌옇다 — 스케치 원본의 좁은 밝기 범위(흑점 ~75)를 모델이 그대로 물려받아 흑점이 76~78에 머문다. (2) 기준 사진 4장의 빛·색감을 지시문만으로 못 잡는다. (3) FP8 본체(약 20GB)가 깔린 작은 VRAM PC에서 OOM 위험.
+- **분위기 참조 사진(styleRef)** — 실제 완공 현장 사진 한 장을 1패스에 함께 넣어 빛·색감·사진 질감만 참조한다(`comfy-qwen.js` `styleRefSentence`·`opt.styleRef`·`opt.stylePic`, `comfyui.js` `STYLE_REF_KINDS`·`styleRefKind`·`pickStyleRef`·`prepareStyleRef`). 등록은 처음 한 번만: 설정에 마음에 드는 완공 현장 사진 한 장을 올려 두면 모든 공간에 쓰고, 욕실처럼 따로 맞추고 싶은 공간만 나중에 한 장씩 더 넣는다(선택). 공간 판단은 자동: 렌더 전 사진 자동 인식(침실·욕실 등)으로 그 공간에 맞는 사진을 고르고, 판단이 안 되면 기본 사진을 쓴다. PC 전송도 처음 한 번만: 같은 사진은 ComfyUI에 다시 올리지 않고 재사용하고, 사진을 바꾸면 그때만 새로 올린다. 실패해도 렌더는 계속된다: 사진이 없거나 전송이 실패하면 참조 없이 지금처럼 그린다. 1패스는 자재 1장+참조 1장(그림 칸 3개 제한 때문). **앱 연결은 아직 안 됨** — 설정 화면에 참조 사진 올리는 칸 + 렌더 실행 라우트(`api/samdo.js`)에서 렌더 직전 `prepareStyleRef` 호출 후 `styleRef`를 `buildEngineWorkflow`에 넘기는 한 줄이 남았다(연결용 파일 2개는 사용자에게 전달 완료).
+- **막 걷기(OHUAutoLevels)** — 새 울트라 단계. 저장 바로 앞에서 흑점·백점 14~250으로 펴는 후처리 노드(`auto_levels_np`, 노드 버전 41.23). 이미 범위가 넓은 사진(흑점 < 30)은 건드리지 않는다. `comfy-qwen.js`에 `stages.autoLevels` 배선(맨 끝, 톤 맞춤 뒤). `comfyui.js`의 `ultraStages`·`stageFlags`·`ULTRA_STAGES`('막 걷기')·연결 테스트·`pickEngine`에 반영한다(준비 판정에는 안 넣는다).
+- **선 정리 디테일 보호(keep_details)** — `keep_small_details()`(OpenCV 연결 요소 분석): 선 정리로 메운 곳 중 작고 둥근 덩어리(손잡이·버튼·콘센트)는 원본으로 복원. OHULineClean에 `keep_details` 입력(기본 True) 추가. OpenCV가 없으면 건너뛴다.
+- **FP8 본체 VRAM 선택** — `comfyui.js`에 `FP8_MIN_VRAM_MB = 22528`, `hasFp8`/`hasGguf` 감지, `pickEngine`이 두 본체가 다 있으면 VRAM을 읽어 22GB 미만이면 GGUF 선택(OOM 방지). 키트 `3_install_qwen_engine.bat`에도 nvidia-smi로 VRAM을 읽어 추천 번호 표시 추가.
+- **그 외** — 톤 맞춤 참조 기하 수정(`tmBase` — 참조를 FluxKontextImageScale에 한 번 더 태워 결과와 같은 자름·비율로 맞춤, 잔상 겹침 수정), 선 정리 켠 작업의 톤 맞춤 기본값 0.85→0.45(스케치 회색 톤을 0.85로 입히면 뿌옇다). 키트 README에 신규 기능 설명 추가.
+- **판** — `?v=41.23` · `sw.js` `CACHE = ohu-schedule-v41.23` · `CARD_V` 41.23. 노드 팩 버전은 41.23(노드 파일 변경 있음: OHUAutoLevels 신규 + OHULineClean keep_details).
+- **검증** — `tests/v4123-style-autolevels.test.js`(9개: 참조 문장·공간 판별·사진 선택·Qwen 배선·막 걷기·톤 맞춤 기본값·FP8 VRAM 선택·감지) + `tests/py/ohu_light_nodes_test.py`에 선 정리·keep_details·막 걷기 검사 13개 추가(numpy 41/41, torch 3개는 이 VM에 torch가 없어 미실행). 전체 테스트 487/487.
+
 ## v41.22 — 스케치업 캡처 정리: 검은 윤곽선·액자 제거(OHULineClean)
 
 - **왜** — 실물 렌더 12~14차(SDXL)·30~40차(침실)에서 남은 문제: 결과가 스케치업 캡처에 필터만 씌운 것처럼 나오고 검은 윤곽선·액자 테두리가 그대로 남는다. Qwen 편집 모델은 입력을 최대한 보존하려 해서 검은 선을 "지켜야 할 구조"로 본다. 게다가 4스텝 Lightning은 cfg 1이라 네거티브("black outlines, sketchup look")가 전혀 작동하지 않는다.

@@ -30,6 +30,14 @@ echo  파이썬       : %PY%
 echo.
 
 set "VARIANT=%~1"
+rem v41.22 - 그래픽카드 메모리를 읽어 맞는 번호를 추천한다. 블록 밖에서 처리.
+set "VRAM_MB="
+for /f "tokens=1" %%V in ('nvidia-smi --query-gpu^=memory.total --format^=csv^,noheader^,nounits 2^>nul') do if not defined VRAM_MB set "VRAM_MB=%%V"
+set "REC=1"
+if defined VRAM_MB if %VRAM_MB% GEQ 22000 set "REC=2"
+if defined VRAM_MB echo  이 PC 그래픽카드 메모리: %VRAM_MB% MB  →  추천 번호 %REC%
+if not defined VRAM_MB echo  그래픽카드 메모리를 읽지 못했습니다. 모르면 1번을 고르세요.
+echo.
 if "%VARIANT%"=="" (
   echo  이 PC 그래픽카드 메모리 - VRAM 에 맞는 번호를 고르세요.
   echo    1  VRAM 12~16GB   - GGUF 4비트 본체 12.8GB · ComfyUI-GGUF 노드
